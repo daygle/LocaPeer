@@ -89,6 +89,16 @@ class LocaPeerApplication : Application(), Configuration.Provider {
         // works for BiometricPrompt re-locking. Done synchronously here so the first
         // composition sees the right value.
         appLockManager.onAppStart()
+        // A permission granted in system settings is only observed when the app comes back to
+        // the foreground. Ask a running heartbeat service to re-check Activity Recognition so
+        // a later grant starts AR-fused labels and the arrival fast path without a restart.
+        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(
+            androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_START) {
+                    com.locapeer.beacon.HeartbeatService.requestActivityRecognitionRefresh(this)
+                }
+            }
+        )
         // Seed display formatting from the device, then keep it in sync with user settings so
         // the app's synchronous time/speed formatters reflect the current preference.
         DisplayFormat.init(this)

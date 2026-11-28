@@ -57,6 +57,15 @@ fun PermissionsScreen(onNavigateBack: () -> Unit) {
     val motionPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         rememberPermissionState(Manifest.permission.ACTIVITY_RECOGNITION) else null
 
+    // Activity Recognition is registered once when the heartbeat service starts, so a grant
+    // made here while it is already running must be pushed to the service at once. Without
+    // this, motion labels and the AR arrival fast path stayed off until a restart.
+    LaunchedEffect(motionPermission?.status?.isGranted) {
+        if (motionPermission?.status?.isGranted == true) {
+            com.locapeer.beacon.HeartbeatService.requestActivityRecognitionRefresh(context)
+        }
+    }
+
     // Background location and battery optimization can change while the app is backgrounded (the
     // user toggles them in system settings), so re-read them whenever we return to the foreground.
     var backgroundLocationGranted by remember { mutableStateOf(PermissionManager.hasBackgroundLocation(context)) }
@@ -69,6 +78,8 @@ fun PermissionsScreen(onNavigateBack: () -> Unit) {
                 backgroundLocationGranted = PermissionManager.hasBackgroundLocation(context)
                 batteryOptimizationIgnored = PermissionManager.isIgnoringBatteryOptimizations(context)
                 exactAlarmsAllowed = PermissionManager.canScheduleExactAlarms(context)
+                // Covers a grant made in the system app settings while this screen was away.
+                com.locapeer.beacon.HeartbeatService.requestActivityRecognitionRefresh(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

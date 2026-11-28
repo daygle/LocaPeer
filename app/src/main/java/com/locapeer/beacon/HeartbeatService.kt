@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.location.Location
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
@@ -81,6 +82,7 @@ const val ACTION_PULSE_CHECK = "com.locapeer.PULSE_CHECK"
 // at the live cadence now (the LiveViewRegistry lease drives the ongoing interval).
 const val ACTION_LIVE_VIEW = "com.locapeer.LIVE_VIEW"
 const val ACTION_ACTIVITY_TRANSITION = "com.locapeer.ACTIVITY_TRANSITION"
+const val ACTION_REFRESH_ACTIVITY_RECOGNITION = "com.locapeer.REFRESH_ACTIVITY_RECOGNITION"
 
 /** Slack added to the doze-backstop alarm so the handler normally fires first. */
 private const val PULSE_BACKSTOP_SLACK_MS = 90_000L
@@ -128,10 +130,15 @@ private const val STATIONARY_POLL_MS = 30_000L
  * single biggest location-power saving.
  */
 private const val STATIONARY_AR_STILL_POLL_MS = 120_000L
-
-private fun MotionState.isMoving(): Boolean =
-    this == MotionState.WALKING || this == MotionState.RUNNING ||
-        this == MotionState.CYCLING || this == MotionState.DRIVING
+/**
+ * Freshness bound on the fix requested by the Activity Recognition arrival fast path.
+ * Zero forces a new fix: a cached reading from the last driving poll could be tens of
+ * seconds old and hundreds of metres behind where the device actually stopped.
+ */
+private const val ARRIVAL_FIX_MAX_AGE_MS = 0L
+/** How long the AR arrival fast path waits for that fresh fix before giving up (the
+ *  normal GPS transition still covers the arrival at its slower pace). */
+private const val ARRIVAL_FIX_TIMEOUT_MS = 10_000L
 
 @AndroidEntryPoint
 class HeartbeatService : LifecycleService() {
@@ -140,6 +147,25 @@ class HeartbeatService : LifecycleService() {
         /** Process-local liveness flag so the watchdog worker can detect a dead service. */
         @Volatile var isRunning = false
             private set
+
+        /**
+         * Ask a running service to re-check the Activity Recognition permission. Called when
+         * the app returns to the foreground and when the permission screen sees
+         * ACTIVITY_RECOGNITION turn on, so a grant made after the service started takes effect
+         * without a restart. Ignored when the service is not running: its start path registers
+         * the subscription itself.
+         */
+        fun requestActivityRecognitionRefresh(context: Context) {
+            if (!isRunning) return
+            try {
+                context.startService(
+                    Intent(context, HeartbeatService::class.java)
+                        .setAction(ACTION_REFRESH_ACTIVITY_RECOGNITION)
+                )
+            } catch (e: Exception) {
+                Log.w(TAG, "Activity Recognition refresh request failed", e)
+            }
+        }
     }
 
     @Inject lateinit var keyManager: KeyManager
@@ -206,6 +232,18 @@ class HeartbeatService : LifecycleService() {
      *  restore, which could otherwise read a stale flag mid-write and undo the command. */
     @Volatile private var sosCommandReceived = false
     @Volatile private var currentMotionState = MotionState.UNKNOWN
+    /** AR-driven fast path for an arrival (see [ArArrivalPulse]). */
+    private val arArrivalPulse = ArArrivalPulse()
+    /** True once the AR fast path reported this stop, so the later GPS
+     *  moving -> STATIONARY transition does not pulse a second time. Set only when the
+     *  AR arrival reading passes the sharing gate (see [broadcastHeartbeat]). */
+    private var arrivalPulseSent = false
+    /** Set when the AR fast path queues its pulse, and consumed by the next heartbeat
+     *  attempt. A pulse cancelled before it runs must not be taken for a delivered
+     *  arrival, or the GPS fallback for the same stop would be suppressed. */
+    private var arrivalPulsePending = false
+    /** True once the Activity Recognition transition subscription is active. */
+    private var activityRecognitionRegistered = false
     /**
      * Latest sensor-based reading from Activity Recognition, or null until the first
      * transition fires (also when AR is unavailable or its permission was denied).
@@ -305,6 +343,8 @@ class HeartbeatService : LifecycleService() {
                             diagnostics.onExitConfirmed()
                             currentMotionState = MotionState.UNKNOWN
                             candidateMotionCount = 0
+                            arrivalPulseSent = false
+                            arArrivalPulse.cancel()
                             // The device has PROVABLY left the anchor, so an AR STILL is
                             // wrong about right now whatever its age (fresh = AR lagging a
                             // trip start; stale = the transition was missed entirely). Drop
@@ -528,6 +568,20 @@ class HeartbeatService : LifecycleService() {
             // armed above alter the request independently of the cadence state.
             updateLocationRequest()
             reschedulePulse()
+            // Arriving is a one-off moving -> STATIONARY transition, and the fix that just
+            // settled the state is a usable destination position. Peers' geofence ENTER
+            // alerts are evaluated only on a received heartbeat, so without this they wait
+            // out the new stationary cadence (15 min by default) after the stop. Keep this
+            // after reschedulePulse(): pulseNow re-posts the runnable and must win. Repeated
+            // STATIONARY samples return early above, so an already-settled device adds no
+            // extra heartbeat. The AR fast path may have already reported this same stop,
+            // in which case a second heartbeat here would be pure duplication.
+            if (ArrivalPulse.shouldPulse(previous, newState)) {
+                if (!arrivalPulseSent) pulseNow()
+                arrivalPulseSent = false
+            } else if (newState.isMoving()) {
+                arrivalPulseSent = false
+            }
         }
     }
 
@@ -589,6 +643,10 @@ class HeartbeatService : LifecycleService() {
             // Consumed by every run, so a forced pulse that ends early can't leak the flag.
             val forced = forcePulse
             forcePulse = false
+            // Consumed by every run, like forcePulse: only the attempt started for the AR
+            // arrival is allowed to mark the stop as reported.
+            val arrivalPulse = arrivalPulsePending
+            arrivalPulsePending = false
 
             // Re-sample the inputs that can go stale with no event of their own, BEFORE
             // any early return: battery (previously only sampled deep inside a successful
@@ -675,7 +733,7 @@ class HeartbeatService : LifecycleService() {
             // rejected attempt that carries a position too, so a run of rejections can never
             // leave the loop waiting on a success that does not come. Only an attempt with no
             // position at all returns false, so the first fix still pulses immediately.
-            if (broadcastHeartbeat()) {
+            if (broadcastHeartbeat(arrivalPulse = arrivalPulse)) {
                 lastPulseElapsedMs = SystemClock.elapsedRealtime()
             }
 
@@ -875,6 +933,7 @@ class HeartbeatService : LifecycleService() {
                 }
             }
             ACTION_ACTIVITY_TRANSITION -> handleActivityTransition(intent)
+            ACTION_REFRESH_ACTIVITY_RECOGNITION -> refreshActivityRecognition()
         }
         return START_STICKY
     }
@@ -1140,6 +1199,8 @@ class HeartbeatService : LifecycleService() {
             Log.d(TAG, "Activity Recognition unavailable; motion labels use GPS only")
             return
         }
+        // Already subscribed: a permission refresh must not queue the same request again.
+        if (activityRecognitionRegistered) return
         val activityTypes: List<Int> = listOf(
             DetectedActivity.STILL,
             DetectedActivity.WALKING,
@@ -1159,6 +1220,7 @@ class HeartbeatService : LifecycleService() {
         try {
             ActivityRecognition.getClient(this)
                 .requestActivityTransitionUpdates(ActivityTransitionRequest(transitions), activityTransitionIntent())
+                .addOnSuccessListener { activityRecognitionRegistered = true }
                 .addOnFailureListener { Log.w(TAG, "Failed to subscribe to activity transitions", it) }
         } catch (e: Exception) {
             Log.w(TAG, "Activity Recognition subscription error", e)
@@ -1171,11 +1233,31 @@ class HeartbeatService : LifecycleService() {
         // revoked ACTIVITY_RECOGNITION while updates were registered, guarding on the
         // permission here would leave the transition PendingIntent live and keep waking
         // the service. Removal needs no permission; SecurityException is caught below.
+        activityRecognitionRegistered = false
         try {
             ActivityRecognition.getClient(this)
                 .removeActivityTransitionUpdates(activityTransitionIntent())
         } catch (e: Exception) {
             Log.w(TAG, "Failed to remove activity transition updates", e)
+        }
+    }
+
+    /**
+     * Re-check the Activity Recognition permission against the live subscription. Grants can
+     * arrive after the service started (the permission screen, or the system app settings),
+     * and registration otherwise only happens once in the start path - so without this a
+     * later grant would leave both AR-fused motion labels and the AR arrival fast path off
+     * until a restart. A revoked permission unsubscribes; an unchanged state is a no-op, so
+     * the foreground refresh is cheap.
+     */
+    private fun refreshActivityRecognition() {
+        when (arRegistrationAction(
+            granted = hasActivityRecognitionPermission(),
+            registered = activityRecognitionRegistered
+        )) {
+            ArRegistrationAction.REGISTER -> startActivityRecognition()
+            ArRegistrationAction.UNREGISTER -> stopActivityRecognition()
+            ArRegistrationAction.NONE -> Unit
         }
     }
 
@@ -1188,6 +1270,7 @@ class HeartbeatService : LifecycleService() {
             .lastOrNull { it.transitionType == ActivityTransition.ACTIVITY_TRANSITION_ENTER }
             ?.let { event ->
                 MotionFusion.fromActivityType(event.activityType)?.let { mapped ->
+                    val previousAr = arMotionState
                     arMotionState = mapped
                     // Every event refreshes the staleness clock, including a re-entry of
                     // the current state: a repeated reading is fresh evidence.
@@ -1199,6 +1282,16 @@ class HeartbeatService : LifecycleService() {
                     // timestamp alone can also un-stale a reading, so recompute even when
                     // the mapped state itself is unchanged.
                     if (isStarted) {
+                        // A moving reading means any arrival candidate is over (a red light
+                        // resuming, a brief slow patch), and a later real arrival must be
+                        // free to report itself.
+                        if (mapped.isMoving()) arrivalPulseSent = false
+                        // AR STILL after motion is the earliest reliable sign of an arrival.
+                        // It is minutes ahead of the GPS classifier's 4-sample settle, so
+                        // fetch one fresh fix now and let the fix corroborate the stop.
+                        if (arArrivalPulse.onArTransition(previousAr, mapped, currentMotionState)) {
+                            fetchFreshFixForArrival()
+                        }
                         if (refreshCadenceState()) {
                             updateLocationRequest()
                             reschedulePulse()
@@ -1236,19 +1329,7 @@ class HeartbeatService : LifecycleService() {
         try {
             fusedLocation.getCurrentLocation(request, null).addOnSuccessListener { loc ->
                 if (loc != null) {
-                    lastLat = loc.latitude
-                    lastLng = loc.longitude
-                    lastAccuracy = loc.accuracy
-                    // The forced fix replaces the reported position, so its capture
-                    // metadata must replace the previous fix's too.
-                    lastFixCapturedAtMs = loc.time
-                    lastFixProvider = loc.provider ?: ""
-                    lastFixElapsedNanos = loc.elapsedRealtimeNanos
-                    if (loc.hasBearing()) lastBearing = loc.bearing
-                    if (loc.hasAltitude()) lastAltitude = loc.altitude
-                    // This forced position bypasses the selector; drop its baseline so the
-                    // next live fix is taken rather than held against a one-shot fetch.
-                    fixSelector.reset()
+                    applyReportedFix(loc)
                     Log.d(TAG, "Force fetch successful")
                 } else {
                     // Timed out with no fix; the 10s SOS live request keeps trying, and
@@ -1267,6 +1348,93 @@ class HeartbeatService : LifecycleService() {
     }
 
     /**
+     * Fast arrival path: Activity Recognition just reported STILL after motion, so fetch a
+     * current fix before pulsing. A cached reading from the driving cadence could be tens
+     * of seconds old - hundreds of metres behind at road speed - so the request forces a
+     * new fix and caps how long the pulse waits. [ArArrivalPulse] rejects the arrival if the
+     * device moved on while the fix was in flight, or if the fix itself still reports
+     * motion (a red light that has just released).
+     */
+    @SuppressLint("MissingPermission")
+    private fun fetchFreshFixForArrival() {
+        val request = CurrentLocationRequest.Builder()
+            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+            .setMaxUpdateAgeMillis(ARRIVAL_FIX_MAX_AGE_MS)
+            .setDurationMillis(ARRIVAL_FIX_TIMEOUT_MS)
+            .build()
+        try {
+            fusedLocation.getCurrentLocation(request, null).addOnSuccessListener { loc ->
+                if (loc == null) {
+                    arArrivalPulse.onFixUnavailable()
+                    return@addOnSuccessListener
+                }
+                val accepted = arArrivalPulse.onFreshFix(
+                    speedMps = if (loc.hasSpeed()) loc.speed else null,
+                    arState = arMotionState,
+                    gpsState = currentMotionState
+                )
+                if (!accepted) {
+                    Log.d(TAG, "Arrival pulse skipped: motion resumed or fix not at rest")
+                    return@addOnSuccessListener
+                }
+                // This one-shot fix bypasses locationCallback, so it has to pass the same
+                // plausibility filter before replacing the reported position: an outlier
+                // with a resting speed would otherwise enter history and be broadcast to
+                // peers, potentially firing a false geofence alert.
+                if (!locationFilter.accept(
+                        loc.latitude,
+                        loc.longitude,
+                        loc.accuracy,
+                        loc.elapsedRealtimeNanos,
+                    )
+                ) {
+                    Log.d(TAG, "Arrival pulse skipped: implausible fix")
+                    return@addOnSuccessListener
+                }
+                // The fresh fix ends any post-schedule fresh-fix hold: it is exactly the
+                // live position that hold was waiting for, and broadcastHeartbeat would
+                // otherwise reject this pulse as stale.
+                awaitingFreshFix = false
+                // Report the fresh stop position, not the last driving fix the cadence
+                // would have shipped.
+                applyReportedFix(loc)
+                if (isStarted) {
+                    arrivalPulsePending = true
+                    Log.d(TAG, "Arrival pulse: AR STILL confirmed by a fresh fix")
+                    pulseNow()
+                }
+            }.addOnFailureListener {
+                arArrivalPulse.onFixUnavailable()
+                Log.w(TAG, "Arrival fix fetch failed", it)
+            }
+        } catch (e: Exception) {
+            arArrivalPulse.onFixUnavailable()
+            Log.w(TAG, "Arrival fix fetch unavailable", e)
+        }
+    }
+
+    /**
+     * Replace the reported position with a one-shot fix that bypassed the live stream (the
+     * SOS force fetch, or the AR arrival pulse). Capture metadata moves with the position,
+     * so neither a stored reading nor a broadcast mixes this fix with the previous one's
+     * age, provider or speed.
+     */
+    private fun applyReportedFix(loc: Location) {
+        lastLat = loc.latitude
+        lastLng = loc.longitude
+        lastAccuracy = loc.accuracy
+        lastFixCapturedAtMs = loc.time
+        lastFixProvider = loc.provider ?: ""
+        lastFixElapsedNanos = loc.elapsedRealtimeNanos
+        if (loc.hasSpeed()) lastSpeed = loc.speed
+        if (loc.hasBearing()) lastBearing = loc.bearing
+        if (loc.hasAltitude()) lastAltitude = loc.altitude
+        // This forced position bypasses the selector; drop its baseline so the next live
+        // fix is taken rather than held against a one-shot fetch.
+        fixSelector.reset()
+    }
+
+    /**
      * Recompute the pulse schedule against the current interval without sending an
      * early heartbeat: the next one fires once the interval has elapsed since the
      * last pulse. Firing immediately here caused extra history entries whenever the
@@ -1274,6 +1442,9 @@ class HeartbeatService : LifecycleService() {
      */
     private fun reschedulePulse() {
         handler.removeCallbacks(heartbeatRunnable)
+        // This cancels any queued AR arrival pulse; drop its marker too, so it cannot
+        // label a much later scheduled attempt as the arrival.
+        arrivalPulsePending = false
         if (lastPulseElapsedMs == 0L) {
             handler.post(heartbeatRunnable)
             return
@@ -1308,7 +1479,10 @@ class HeartbeatService : LifecycleService() {
      * so the next pulse can be scheduled from the attempt rather than from the last success.
      * Returns false only when no position exists at all (see the return statement).
      */
-    private fun broadcastHeartbeat(isSos: Boolean = this.isSos): Boolean {
+    private fun broadcastHeartbeat(
+        isSos: Boolean = this.isSos,
+        arrivalPulse: Boolean = false,
+    ): Boolean {
         // Snapshot the reported fix once, on the main thread, before anything async:
         // the fields are individually @Volatile but written as a group by the location
         // callback, so reading them again later (especially from the crypto worker
@@ -1392,6 +1566,11 @@ class HeartbeatService : LifecycleService() {
         if (cadencePulse) {
             if (verdict.accepted) consecutiveRejections = 0 else consecutiveRejections++
         }
+        // The AR fast path suppresses the later GPS moving -> STATIONARY pulse only once
+        // its own reading is actually shareable. A fix over the accuracy limit is stored
+        // as rejected here and never sent, so the GPS transition must stay free to pulse
+        // for the same stop instead of leaving watchers on the stationary cadence.
+        if (arrivalPulse && verdict.accepted && hasFix) arrivalPulseSent = true
         // One line per attempt, accepted or rejected, including the reason. The old code
         // was silent on rejection, which is why a six-reading gap took a manual
         // investigation to explain.
