@@ -139,7 +139,7 @@ def severity_rating(score: float) -> str:
 
 
 def first_fixed_version(advisory: dict, package: dict) -> str | None:
-    """Earliest fixed release above the pin, on the pin's qualifier line."""
+    """Earliest fixed release above the pin, qualified for its publication line."""
     candidates: list[str] = []
     qualifier = version_qualifier(package["version"])
     for affected in advisory.get("affected") or []:
@@ -152,7 +152,14 @@ def first_fixed_version(advisory: dict, package: dict) -> str | None:
         for range_entry in affected.get("ranges") or []:
             for event in range_entry.get("events") or []:
                 fixed = event.get("fixed")
-                if not fixed or version_qualifier(fixed) != qualifier:
+                if not fixed:
+                    continue
+                fixed_qualifier = version_qualifier(fixed)
+                if not fixed_qualifier:
+                    # OSV sometimes records the fix without a line suffix (for
+                    # example 33.7.2 for Guava); apply the pinned line's suffix.
+                    fixed += qualifier
+                elif fixed_qualifier != qualifier:
                     continue
                 try:
                     if version_key(fixed) > version_key(package["version"]):

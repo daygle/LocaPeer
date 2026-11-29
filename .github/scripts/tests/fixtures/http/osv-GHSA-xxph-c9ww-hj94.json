@@ -1,0 +1,29 @@
+{
+  "id": "GHSA-xxph-c9ww-hj94",
+  "summary": "Google Guava: CompactHashMap/CompactHashSet/MapMakerInternalMap deserialization triggers uncontrolled memory allocation",
+  "aliases": ["CVE-2026-102554"],
+  "database_specific": {
+    "severity": "HIGH"
+  },
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "Maven",
+        "name": "com.google.guava:guava"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "4.0"
+            },
+            {
+              "fixed": "33.7.2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
