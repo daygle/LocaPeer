@@ -1,0 +1,20 @@
+{
+  "results": [
+    {},
+    {},
+    {},
+    {},
+    {
+      "vulns": [
+        {
+          "id": "GHSA-act1-act1-act1",
+          "modified": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": "GHSA-act2-act2-act2",
+          "modified": "2026-11-01T00:00:00Z"
+        }
+      ]
+    }
+  ]
+}

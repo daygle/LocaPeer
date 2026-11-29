@@ -1,0 +1,13 @@
+{
+  "id": "GHSA-act1-act1-act1",
+  "summary": "Checkout leaks credentials",
+  "database_specific": {"severity": "HIGH"},
+  "affected": [
+    {
+      "package": {"ecosystem": "GitHub Actions", "name": "actions/checkout"},
+      "ranges": [
+        {"type": "ECOSYSTEM", "events": [{"introduced": "7.0.0"}, {"fixed": "7.0.2"}]}
+      ]
+    }
+  ]
+}

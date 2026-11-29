@@ -27,3 +27,4 @@ captures/
 # AI coding-agent session data (tool-internal scratch space; never user content)
 .freebuff/
 .artifacts/
+__pycache__/

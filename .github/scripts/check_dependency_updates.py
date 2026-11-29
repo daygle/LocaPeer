@@ -139,6 +139,54 @@ def severity_rating(score: float) -> str:
     return "UNKNOWN"
 
 
+# OSV cannot place a version inside a GitHub Actions advisory's range: its
+# ranges are ECOSYSTEM-typed with no ordering it knows, so a versioned query
+# returns nothing even for a known-vulnerable tag. Actions are queried by name
+# and their ranges are evaluated here instead.
+VERSIONLESS_ECOSYSTEMS = {"GitHub Actions"}
+
+
+def version_affected(advisory: dict, package: dict) -> bool:
+    """Whether the advisory's ranges or version list cover the pinned version.
+
+    Raises ValueError when a range boundary cannot be ordered, so a range this
+    check cannot read marks the run incomplete instead of passing silently.
+    """
+    current = package["version"]
+    current_key = version_key(current)
+    for affected in advisory.get("affected") or []:
+        affected_package = affected.get("package") or {}
+        if (
+            affected_package.get("ecosystem") != package["ecosystem"]
+            or affected_package.get("name") != package["package"]
+        ):
+            continue
+        listed = {version.lstrip("v") for version in affected.get("versions") or []}
+        if current.lstrip("v") in listed:
+            return True
+        for range_entry in affected.get("ranges") or []:
+            if range_entry.get("type") == "GIT":
+                continue
+            inside = False
+            for event in range_entry.get("events") or []:
+                if "introduced" in event:
+                    introduced = event["introduced"]
+                    if introduced == "0" or version_key(introduced) <= current_key:
+                        inside = True
+                elif "fixed" in event:
+                    if inside and current_key >= version_key(event["fixed"]):
+                        inside = False
+                elif "last_affected" in event:
+                    if inside and current_key > version_key(event["last_affected"]):
+                        inside = False
+                elif "limit" in event:
+                    if inside and current_key >= version_key(event["limit"]):
+                        inside = False
+            if inside:
+                return True
+    return False
+
+
 def first_fixed_version(advisory: dict, package: dict) -> str | None:
     """Earliest fixed release above the pin, qualified for its publication line."""
     candidates: list[str] = []
@@ -257,16 +305,17 @@ def scan_vulnerabilities(packages: list[dict]) -> tuple[list[dict], list[str]]:
     if not packages:
         return findings, failures
 
-    queries = [
-        {
+    queries = []
+    for package in packages:
+        query: dict = {
             "package": {
                 "ecosystem": package["ecosystem"],
                 "name": package["package"],
-            },
-            "version": package["version"],
+            }
         }
-        for package in packages
-    ]
+        if package["ecosystem"] not in VERSIONLESS_ECOSYSTEMS:
+            query["version"] = package["version"]
+        queries.append(query)
     try:
         batch = json.loads(fetch(OSV_QUERYBATCH, data={"queries": queries}))
     except Exception as error:  # noqa: BLE001 - report, keep checking
@@ -298,6 +347,16 @@ def scan_vulnerabilities(packages: list[dict]) -> tuple[list[dict], list[str]]:
         advisory = advisories.get(advisory_id)
         if advisory is None:
             continue
+        if package["ecosystem"] in VERSIONLESS_ECOSYSTEMS:
+            try:
+                if not version_affected(advisory, package):
+                    continue
+            except ValueError as error:
+                failures.append(
+                    f"OSV advisory {advisory_id} for {package['package']}: "
+                    f"unreadable affected range ({error})"
+                )
+                continue
         findings.append(
             {
                 "package": package["package"],

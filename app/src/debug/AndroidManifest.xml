@@ -2,11 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Debug-only. Exported so `adb shell am start` can seed the screenshot data; this
-         manifest is never merged into a release build. -->
+         manifest is never merged into a release build. Seeding deletes the user's own
+         heartbeats and turns sharing off, so the launch is restricted to callers holding
+         DUMP: the adb shell has it, while ordinary apps on the device cannot be granted it. -->
     <application>
         <activity
             android:name=".store.DemoSeedActivity"
             android:exported="true"
+            android:permission="android.permission.DUMP"
             android:theme="@style/Theme.LocaPeer" />
     </application>
 
