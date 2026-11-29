@@ -20,6 +20,7 @@ import sys
 import tomllib
 import urllib.request
 from pathlib import Path
+from urllib.parse import quote
 
 GOOGLE_MAVEN = "https://dl.google.com/android/maven2"
 MAVEN_CENTRAL = "https://repo.maven.apache.org/maven2"
@@ -61,7 +62,7 @@ EXTRA_COORDINATES = {
 
 USES = re.compile(
     r"uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)(?:/[^@\s]+)?"
-    r"@[0-9a-fA-F]{40}\s*#\s*(v\d+\.\d+\.\d+)"
+    r"@([0-9a-fA-F]{40})\s*#\s*(v\d+\.\d+\.\d+)"
 )
 
 
@@ -237,6 +238,18 @@ def latest_action(repo: str, token: str | None) -> str:
     return max(tags, key=version_key)
 
 
+def action_tag_commit(repo: str, tag: str, token: str | None) -> str:
+    """Return the commit a tag currently points at."""
+    ref = quote(tag, safe="")
+    payload = json.loads(
+        fetch(f"{GITHUB_API}/repos/{repo}/commits/{ref}", token)
+    )
+    sha = payload.get("sha")
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", sha):
+        raise ValueError(f"no commit SHA for {repo} tag {tag}")
+    return sha.lower()
+
+
 def scan_vulnerabilities(packages: list[dict]) -> tuple[list[dict], list[str]]:
     """Return OSV findings for the pinned versions and any failed lookups."""
     findings: list[dict] = []
@@ -355,13 +368,21 @@ def read_resolved_dependencies(path: Path) -> list[dict]:
     return packages
 
 
-def read_pinned_actions(root: Path) -> dict[str, str]:
-    pinned: dict[str, str] = {}
+def read_pinned_actions(root: Path) -> list[dict]:
+    """Return every action pin with its workflow, SHA and tag comment."""
+    pins: list[dict] = []
     for workflow in sorted((root / ".github" / "workflows").glob("*.y*ml")):
-        for repo, tag in USES.findall(workflow.read_text(encoding="utf-8")):
-            if repo not in pinned or version_key(tag) > version_key(pinned[repo]):
-                pinned[repo] = tag
-    return pinned
+        where = workflow.relative_to(root).as_posix()
+        for repo, sha, tag in USES.findall(workflow.read_text(encoding="utf-8")):
+            pins.append(
+                {
+                    "repo": repo,
+                    "sha": sha.lower(),
+                    "tag": tag,
+                    "workflow": where,
+                }
+            )
+    return pins
 
 
 def check(
@@ -441,7 +462,14 @@ def check(
         except Exception as error:  # noqa: BLE001 - report, keep checking
             failures.append(f"JDK toolchain: {error}")
 
-    for repo, current in read_pinned_actions(root).items():
+    latest_actions: dict[str, str] = {}
+    action_failures: set[str] = set()
+    tag_commits: dict[tuple[str, str], str | Exception] = {}
+    for pin in read_pinned_actions(root):
+        repo = pin["repo"]
+        current = pin["tag"]
+        sha = pin["sha"]
+        workflow = pin["workflow"]
         checked += 1
         packages.append(
             {
@@ -450,11 +478,32 @@ def check(
                 "ecosystem": "GitHub Actions",
             }
         )
-        try:
-            latest = latest_action(repo, token)
-            record(f"CI action {repo}", current, latest, ".github/workflows")
-        except Exception as error:  # noqa: BLE001 - report, keep checking
-            failures.append(f"{repo}: {error}")
+
+        if repo not in latest_actions and repo not in action_failures:
+            try:
+                latest_actions[repo] = latest_action(repo, token)
+            except Exception as error:  # noqa: BLE001 - report, keep checking
+                action_failures.add(repo)
+                failures.append(f"{repo}: {error}")
+        if repo in latest_actions:
+            record(f"CI action {repo}", current, latest_actions[repo], workflow)
+
+        tag_key = (repo, current)
+        if tag_key not in tag_commits:
+            try:
+                tag_commits[tag_key] = action_tag_commit(repo, current, token)
+            except Exception as error:  # noqa: BLE001 - report, keep checking
+                tag_commits[tag_key] = error
+        actual = tag_commits[tag_key]
+        if isinstance(actual, Exception):
+            failures.append(
+                f"Action pin {repo}@{sha} ({current}) in {workflow}: {actual}"
+            )
+        elif actual != sha:
+            failures.append(
+                f"Action pin {repo}@{sha} in {workflow}: SHA does not match "
+                f"tag {current} (tag points to {actual})."
+            )
 
     if resolved_dependencies is not None:
         try:
