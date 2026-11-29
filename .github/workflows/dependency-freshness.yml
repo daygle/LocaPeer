@@ -1,0 +1,74 @@
+name: Dependency freshness
+
+on:
+  schedule:
+    # Weekly on Monday, off the top of the hour to avoid the busiest slot.
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+# The job only reads the repository and maintains one issue.
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: dependency-freshness
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check for outdated components
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Compares the wrapper, version catalog, JDK toolchain and pinned CI
+      # actions with each project's latest stable release. Sets `outdated` for
+      # the issue steps below.
+      - name: Check versions
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/scripts/check_dependency_updates.py \
+            --report "$RUNNER_TEMP/outdated-dependencies.md" \
+            --github-output "$GITHUB_OUTPUT"
+
+      # A failed lookup can hide an update, so an incomplete run updates the
+      # issue too: the report says which checks could not be made.
+      - name: Open or update the issue
+        if: steps.check.outputs.outdated == 'true' || steps.check.outputs.incomplete == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          number=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title | startswith("Dependency freshness")) | .number' \
+            | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/outdated-dependencies.md"
+            echo "Updated issue #$number."
+          else
+            gh issue create \
+              --title "Dependency freshness report" \
+              --body-file "$RUNNER_TEMP/outdated-dependencies.md"
+          fi
+
+      # Closing needs both a complete run and nothing outdated; otherwise the
+      # issue would claim everything is current without having verified it.
+      - name: Close the issue when everything is current
+        if: steps.check.outputs.outdated == 'false' && steps.check.outputs.incomplete == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          number=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title | startswith("Dependency freshness")) | .number' \
+            | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue close "$number" \
+              --comment "All checked components are on their latest stable release again."
+          fi
