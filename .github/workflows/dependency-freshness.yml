@@ -1,0 +1,72 @@
+name: Dependency freshness
+
+on:
+  schedule:
+    # Weekly on Monday, off the top of the hour to avoid the busiest slot.
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+# The job only reads the repository and maintains one issue.
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: dependency-freshness
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check for outdated components
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Compares the wrapper, version catalog, JDK toolchain and pinned CI
+      # actions with each project's latest stable release. Sets `outdated` for
+      # the issue steps below.
+      - name: Check versions
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/scripts/check_dependency_updates.py \
+            --report "$RUNNER_TEMP/outdated-dependencies.md" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Open or update the issue
+        if: steps.check.outputs.outdated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          number=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title | startswith("Outdated dependencies")) | .number' \
+            | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/outdated-dependencies.md"
+            echo "Updated issue #$number."
+          else
+            gh issue create \
+              --title "Outdated dependencies" \
+              --body-file "$RUNNER_TEMP/outdated-dependencies.md"
+          fi
+
+      # Keeping a green run's issue open would leave stale advice in the
+      # tracker, so close it once everything is current again.
+      - name: Close the issue when everything is current
+        if: steps.check.outputs.outdated == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          number=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title | startswith("Outdated dependencies")) | .number' \
+            | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue close "$number" \
+              --comment "All checked components are on their latest stable release again."
+          fi
