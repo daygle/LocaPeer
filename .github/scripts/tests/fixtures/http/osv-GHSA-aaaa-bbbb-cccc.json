@@ -1,0 +1,14 @@
+{
+  "id": "GHSA-aaaa-bbbb-cccc",
+  "summary": "Guava test advisory with a | pipe and a short summary.",
+  "aliases": ["CVE-2026-0001"],
+  "database_specific": {
+    "severity": "HIGH"
+  },
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    }
+  ]
+}

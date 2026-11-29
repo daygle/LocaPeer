@@ -37,6 +37,8 @@ GUAVA_URL = "https://repo.maven.apache.org/maven2/com/google/guava/guava/maven-m
 AGP_URL = (
     "https://dl.google.com/android/maven2/com/android/tools/build/gradle/maven-metadata.xml"
 )
+OSV_QUERYBATCH_URL = "https://api.osv.dev/v1/querybatch"
+OSV_ADVISORY_URL = "https://api.osv.dev/v1/vulns/GHSA-aaaa-bbbb-cccc"
 
 
 def http_fixture(name: str) -> str:
@@ -52,11 +54,21 @@ def responses() -> dict[str, str]:
         JUNIT_URL: http_fixture("junit.xml"),
         GUAVA_URL: http_fixture("guava.xml"),
         AGP_URL: http_fixture("agp.xml"),
+        OSV_QUERYBATCH_URL: http_fixture("osv-querybatch-clean.json"),
     }
 
 
-def fetcher(payloads: dict[str, str], failing: set[str] | tuple = ()):
-    def fetch(url: str, token: str | None = None) -> str:
+def vulnerable_responses() -> dict[str, str]:
+    payloads = responses()
+    payloads[OSV_QUERYBATCH_URL] = http_fixture("osv-querybatch-vulnerable.json")
+    payloads[OSV_ADVISORY_URL] = http_fixture("osv-GHSA-aaaa-bbbb-cccc.json")
+    return payloads
+
+
+def fetcher(payloads: dict[str, str], failing: set[str] | tuple = (), requests=None):
+    def fetch(url: str, token: str | None = None, data: dict | None = None) -> str:
+        if requests is not None:
+            requests.append((url, data))
         if url in failing:
             raise OSError("simulated outage")
         try:
@@ -67,22 +79,28 @@ def fetcher(payloads: dict[str, str], failing: set[str] | tuple = ()):
     return fetch
 
 
-def run_checker(repo: Path, payloads: dict[str, str], failing=()):
-    with mock.patch.object(checker, "fetch", fetcher(payloads, failing)):
+def run_checker(repo: Path, payloads: dict[str, str], failing=(), requests=None):
+    with mock.patch.object(checker, "fetch", fetcher(payloads, failing, requests)):
         return checker.check(repo, None)
 
 
 class CheckTests(unittest.TestCase):
     def test_current_repository_reports_nothing(self):
-        outdated, failures, checked = run_checker(REPO_CLEAN, responses())
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_CLEAN, responses()
+        )
 
         self.assertEqual(outdated, [])
+        self.assertEqual(vulnerabilities, [])
         self.assertEqual(failures, [])
         self.assertEqual(checked, 7)
 
     def test_stale_repository_lists_every_outdated_component(self):
-        outdated, failures, checked = run_checker(REPO_STALE, responses())
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_STALE, responses()
+        )
 
+        self.assertEqual(vulnerabilities, [])
         self.assertEqual(failures, [])
         self.assertEqual(checked, 7)
         self.assertEqual(
@@ -127,29 +145,131 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(coordinates["coreKtx"], ("androidx.core", "core-ktx"))
         self.assertEqual(coordinates["guava"], ("com.google.guava", "guava"))
 
+    def test_current_repository_with_vulnerable_package_reports_the_finding(self):
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_CLEAN, vulnerable_responses()
+        )
+
+        self.assertEqual(outdated, [])
+        self.assertEqual(failures, [])
+        self.assertEqual(checked, 7)
+        self.assertEqual(len(vulnerabilities), 1)
+        finding = vulnerabilities[0]
+        self.assertEqual(finding["package"], "com.google.guava:guava")
+        self.assertEqual(finding["version"], "33.8.0-jre")
+        self.assertEqual(finding["severity"], "HIGH")
+        self.assertEqual(finding["advisory"], "GHSA-aaaa-bbbb-cccc")
+        self.assertEqual(finding["aliases"], ["CVE-2026-0001"])
+
+    def test_vulnerable_report_lists_severity_and_escapes_cells(self):
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_CLEAN, vulnerable_responses()
+        )
+
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
+
+        self.assertIn("## Known vulnerabilities", report)
+        self.assertIn(
+            "| `com.google.guava:guava` | 33.8.0-jre | HIGH "
+            "| [GHSA-aaaa-bbbb-cccc](https://osv.dev/vulnerability/GHSA-aaaa-bbbb-cccc) "
+            "(CVE-2026-0001) |",
+            report,
+        )
+        self.assertIn("with a \\| pipe", report)
+        self.assertIn(
+            "No outdated components were found, but the known vulnerabilities above "
+            "need attention.",
+            report,
+        )
+        self.assertNotIn(
+            "All checked components are on their latest stable release.", report
+        )
+
+    def test_osv_scan_queries_every_pinned_maven_package_and_action(self):
+        requests: list[tuple[str, dict | None]] = []
+        run_checker(REPO_CLEAN, vulnerable_responses(), requests=requests)
+
+        batch = next(data for url, data in requests if url == OSV_QUERYBATCH_URL)
+        self.assertEqual(len(batch["queries"]), 5)
+        self.assertIn(
+            {
+                "package": {
+                    "ecosystem": "Maven",
+                    "name": "com.google.guava:guava",
+                },
+                "version": "33.8.0-jre",
+            },
+            batch["queries"],
+        )
+        self.assertIn(
+            {
+                "package": {
+                    "ecosystem": "GitHub Actions",
+                    "name": "actions/checkout",
+                },
+                "version": "v7.0.1",
+            },
+            batch["queries"],
+        )
+
+    def test_severity_uses_cvss_vector_when_database_severity_is_absent(self):
+        advisory = {
+            "severity": [
+                {
+                    "type": "CVSS_V3",
+                    "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                }
+            ]
+        }
+
+        self.assertEqual(checker.severity_for(advisory), "CRITICAL")
+        self.assertEqual(
+            checker.severity_for({"database_specific": {"severity": "MODERATE"}}),
+            "MEDIUM",
+        )
+        self.assertEqual(checker.severity_for({}), "UNKNOWN")
+
     def test_total_outage_marks_the_run_incomplete(self):
         payloads = responses()
-        outdated, failures, checked = run_checker(
+        outdated, vulnerabilities, failures, checked = run_checker(
             REPO_CLEAN, payloads, failing=set(payloads)
         )
 
         self.assertEqual(outdated, [])
+        self.assertEqual(vulnerabilities, [])
         self.assertEqual(checked, 7)
-        self.assertEqual(len(failures), 7)
+        self.assertEqual(len(failures), 8)
+        self.assertTrue(any("OSV vulnerability scan" in failure for failure in failures))
 
-        report = checker.build_report(outdated, failures, checked)
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
         self.assertIn("cannot confirm", report)
         self.assertNotIn("All checked components are on their latest stable release.", report)
 
+    def test_osv_outage_marks_the_run_incomplete(self):
+        payloads = responses()
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_CLEAN, payloads, failing={OSV_QUERYBATCH_URL}
+        )
+
+        self.assertEqual(outdated, [])
+        self.assertEqual(vulnerabilities, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("OSV vulnerability scan", failures[0])
+
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
+        self.assertIn("## Could not check", report)
+        self.assertIn("cannot confirm", report)
+
     def test_one_failed_lookup_does_not_claim_everything_is_current(self):
-        outdated, failures, checked = run_checker(
+        outdated, vulnerabilities, failures, checked = run_checker(
             REPO_CLEAN, responses(), failing={JUNIT_URL}
         )
 
         self.assertEqual(outdated, [])
+        self.assertEqual(vulnerabilities, [])
         self.assertEqual(len(failures), 1)
 
-        report = checker.build_report(outdated, failures, checked)
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
         self.assertIn("## Could not check", report)
         self.assertIn("junit", report)
         self.assertNotIn("All checked components are on their latest stable release.", report)
@@ -157,14 +277,28 @@ class CheckTests(unittest.TestCase):
     def test_main_writes_step_outputs_for_a_stale_repository(self):
         outputs, report = self.run_main(REPO_STALE, responses())
 
-        self.assertEqual(outputs, ["outdated=true", "incomplete=false"])
+        self.assertEqual(
+            outputs, ["outdated=true", "vulnerable=false", "incomplete=false"]
+        )
         self.assertIn("| Gradle wrapper | 9.9.2 | 9.9.3 |", report)
 
     def test_main_writes_step_outputs_for_a_clean_repository(self):
         outputs, report = self.run_main(REPO_CLEAN, responses())
 
-        self.assertEqual(outputs, ["outdated=false", "incomplete=false"])
+        self.assertEqual(
+            outputs, ["outdated=false", "vulnerable=false", "incomplete=false"]
+        )
         self.assertIn("All checked components are on their latest stable release.", report)
+
+    def test_main_flags_vulnerabilities_without_calling_them_outdated(self):
+        outputs, report = self.run_main(REPO_CLEAN, vulnerable_responses())
+
+        self.assertEqual(
+            outputs, ["outdated=false", "vulnerable=true", "incomplete=false"]
+        )
+        self.assertIn("## Known vulnerabilities", report)
+        self.assertIn("GHSA-aaaa-bbbb-cccc", report)
+        self.assertNotIn("All checked components are on their latest stable release.", report)
 
     def test_main_flags_an_incomplete_run(self):
         payloads = responses()
@@ -172,7 +306,9 @@ class CheckTests(unittest.TestCase):
             REPO_CLEAN, payloads, failing=set(payloads)
         )
 
-        self.assertEqual(outputs, ["outdated=false", "incomplete=true"])
+        self.assertEqual(
+            outputs, ["outdated=false", "vulnerable=false", "incomplete=true"]
+        )
         self.assertIn("cannot confirm", report)
 
     def run_main(self, repo: Path, payloads: dict[str, str], failing=()):
