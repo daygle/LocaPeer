@@ -43,6 +43,7 @@ OSV_UNFIXED_ADVISORY_URL = "https://api.osv.dev/v1/vulns/GHSA-dddd-eeee-ffff"
 OSV_OTHER_QUALIFIER_ADVISORY_URL = (
     "https://api.osv.dev/v1/vulns/GHSA-eeee-ffff-0000"
 )
+OSV_GUAVA_ADVISORY_URL = "https://api.osv.dev/v1/vulns/GHSA-xxph-c9ww-hj94"
 
 
 def http_fixture(name: str) -> str:
@@ -227,6 +228,30 @@ class CheckTests(unittest.TestCase):
         report = checker.build_report(outdated, vulnerabilities, failures, checked)
         self.assertIn("| No fix available |", report)
         self.assertNotIn("34.0.0-android", report)
+
+    def test_unqualified_osv_fix_is_qualified_for_the_pinned_line(self):
+        payloads = responses()
+        payloads[OSV_QUERYBATCH_URL] = http_fixture(
+            "osv-querybatch-guava-unqualified-fix.json"
+        )
+        payloads[OSV_GUAVA_ADVISORY_URL] = http_fixture(
+            "osv-GHSA-xxph-c9ww-hj94.json"
+        )
+        outdated, vulnerabilities, failures, checked = run_checker(REPO_STALE, payloads)
+
+        self.assertEqual(failures, [])
+        finding = next(
+            item
+            for item in vulnerabilities
+            if item["advisory"] == "GHSA-xxph-c9ww-hj94"
+        )
+        self.assertEqual(finding["package"], "com.google.guava:guava")
+        self.assertEqual(finding["version"], "32.0.0-jre")
+        self.assertEqual(finding["fixed"], "33.7.2-jre")
+
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
+        self.assertIn("| 32.0.0-jre | HIGH | 33.7.2-jre |", report)
+        self.assertNotIn("No fix available", report)
 
     def test_osv_scan_queries_every_pinned_maven_package_and_action(self):
         requests: list[tuple[str, dict | None]] = []
