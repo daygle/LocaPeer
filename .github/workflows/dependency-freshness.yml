@@ -47,8 +47,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Compares the wrapper, version catalog, JDK toolchain and pinned CI
-      # actions with each project's latest stable release. Sets `outdated` for
-      # the issue steps below.
+      # actions with each project's latest stable release, and pinned Maven
+      # packages and actions with OSV advisories. Sets `outdated`, `vulnerable`
+      # and `incomplete` for the issue steps below.
       - name: Check versions
         id: check
         env:
@@ -59,9 +60,10 @@ jobs:
             --github-output "$GITHUB_OUTPUT"
 
       # A failed lookup can hide an update, so an incomplete run updates the
-      # issue too: the report says which checks could not be made.
+      # issue too: the report says which checks could not be made. Findings
+      # from the vulnerability scan keep it open as well.
       - name: Open or update the issue
-        if: steps.check.outputs.outdated == 'true' || steps.check.outputs.incomplete == 'true'
+        if: steps.check.outputs.outdated == 'true' || steps.check.outputs.vulnerable == 'true' || steps.check.outputs.incomplete == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -78,10 +80,11 @@ jobs:
               --body-file "$RUNNER_TEMP/outdated-dependencies.md"
           fi
 
-      # Closing needs both a complete run and nothing outdated; otherwise the
-      # issue would claim everything is current without having verified it.
+      # Closing needs a complete run with nothing outdated and no known
+      # vulnerabilities; otherwise the issue would claim everything is current
+      # without having verified it.
       - name: Close the issue when everything is current
-        if: steps.check.outputs.outdated == 'false' && steps.check.outputs.incomplete == 'false'
+        if: steps.check.outputs.outdated == 'false' && steps.check.outputs.vulnerable == 'false' && steps.check.outputs.incomplete == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -91,7 +94,7 @@ jobs:
             | head -n 1)
           if [ -n "$number" ]; then
             gh issue close "$number" \
-              --comment "All checked components are on their latest stable release again."
+              --comment "No known vulnerabilities were found and all checked components are on their latest stable release again."
           fi
 
       # The issue is updated first, then the run turns red: a lookup that failed

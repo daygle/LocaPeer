@@ -2,15 +2,18 @@
 """Report components in this repository that trail their latest stable release.
 
 Covers the Gradle wrapper, every versioned library/plugin in the version
-catalog, the JDK toolchain and the commit-pinned CI actions. Writes a Markdown
-report for the dependency-freshness workflow and sets the ``outdated`` and
-``incomplete`` step outputs; it never edits the repository.
+catalog, the JDK toolchain and the commit-pinned CI actions. Pinned Maven
+packages and CI actions are also checked against OSV advisories. Writes a
+Markdown report for the dependency-freshness workflow and sets the
+``outdated``, ``vulnerable`` and ``incomplete`` step outputs; it never edits
+the repository.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -23,8 +26,17 @@ MAVEN_CENTRAL = "https://repo.maven.apache.org/maven2"
 ADOPTIUM_RELEASES = "https://api.adoptium.net/v3/info/available_releases"
 GRADLE_CURRENT = "https://services.gradle.org/versions/current"
 GITHUB_API = "https://api.github.com"
+OSV_QUERYBATCH = "https://api.osv.dev/v1/querybatch"
+OSV_VULNERABILITY = "https://api.osv.dev/v1/vulns"
 TIMEOUT_SECONDS = 30
 USER_AGENT = "locapeer-dependency-freshness"
+SEVERITY_ORDER = {
+    "CRITICAL": 4,
+    "HIGH": 3,
+    "MEDIUM": 2,
+    "LOW": 1,
+    "UNKNOWN": 0,
+}
 
 # Prerelease markers used by Maven, Gradle, AndroidX and MapLibre. "globe" is
 # MapLibre's date-versioned preview channel.
@@ -53,8 +65,13 @@ USES = re.compile(
 )
 
 
-def fetch(url: str, token: str | None = None) -> str:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def fetch(url: str, token: str | None = None, data: dict | None = None) -> str:
+    headers = {"User-Agent": USER_AGENT}
+    body = None
+    if data is not None:
+        body = json.dumps(data).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(url, data=body, headers=headers)
     if token:
         request.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
@@ -71,6 +88,72 @@ def version_key(version: str) -> tuple[int, ...]:
 
 def is_stable(version: str) -> bool:
     return not PRERELEASE.search(version) and not MILESTONE.search(version)
+
+
+def cvss_v3_score(vector: str) -> float | None:
+    """Base score for a CVSS v3.x vector, or ``None`` if it cannot be read."""
+    metrics: dict[str, str] = {}
+    for part in vector.split("/"):
+        if ":" in part:
+            key, value = part.split(":", 1)
+            metrics[key] = value
+
+    scope_changed = metrics.get("S") == "C"
+    try:
+        attack_vector = {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.2}[metrics["AV"]]
+        attack_complexity = {"L": 0.77, "H": 0.44}[metrics["AC"]]
+        privileges = (
+            {"N": 0.85, "L": 0.68, "H": 0.5}
+            if scope_changed
+            else {"N": 0.85, "L": 0.62, "H": 0.27}
+        )[metrics["PR"]]
+        user_interaction = {"N": 0.85, "R": 0.62}[metrics["UI"]]
+        impact_weight = {"H": 0.56, "L": 0.22, "N": 0.0}
+        confidentiality = impact_weight[metrics["C"]]
+        integrity = impact_weight[metrics["I"]]
+        availability = impact_weight[metrics["A"]]
+    except KeyError:
+        return None
+
+    iss = 1 - (1 - confidentiality) * (1 - integrity) * (1 - availability)
+    if iss <= 0:
+        return 0.0
+    exploitability = 8.22 * attack_vector * attack_complexity * privileges * user_interaction
+    if scope_changed:
+        impact = 7.52 * (iss - 0.029) - 3.25 * (iss - 0.02) ** 15
+    else:
+        impact = 6.42 * iss
+    return min(math.ceil((impact + exploitability) * 10) / 10, 10.0)
+
+
+def severity_rating(score: float) -> str:
+    if score >= 9.0:
+        return "CRITICAL"
+    if score >= 7.0:
+        return "HIGH"
+    if score >= 4.0:
+        return "MEDIUM"
+    if score > 0.0:
+        return "LOW"
+    return "UNKNOWN"
+
+
+def severity_for(advisory: dict) -> str:
+    """Prefer the database severity; fall back to the advisory's CVSS vector."""
+    database_severity = (advisory.get("database_specific") or {}).get("severity")
+    if isinstance(database_severity, str):
+        normalized = database_severity.strip().upper()
+        if normalized == "MODERATE":
+            return "MEDIUM"
+        if normalized in SEVERITY_ORDER:
+            return normalized
+    for entry in advisory.get("severity") or []:
+        vector = entry.get("score") if isinstance(entry, dict) else None
+        if isinstance(vector, str) and vector.startswith("CVSS:3"):
+            score = cvss_v3_score(vector)
+            if score is not None:
+                return severity_rating(score)
+    return "UNKNOWN"
 
 
 def maven_base(group: str) -> str:
@@ -117,6 +200,76 @@ def latest_action(repo: str, token: str | None) -> str:
     return max(tags, key=version_key)
 
 
+def scan_vulnerabilities(packages: list[dict]) -> tuple[list[dict], list[str]]:
+    """Return OSV findings for the pinned versions and any failed lookups."""
+    findings: list[dict] = []
+    failures: list[str] = []
+    if not packages:
+        return findings, failures
+
+    queries = [
+        {
+            "package": {
+                "ecosystem": package["ecosystem"],
+                "name": package["package"],
+            },
+            "version": package["version"],
+        }
+        for package in packages
+    ]
+    try:
+        batch = json.loads(fetch(OSV_QUERYBATCH, data={"queries": queries}))
+    except Exception as error:  # noqa: BLE001 - report, keep checking
+        return findings, [f"OSV vulnerability scan: {error}"]
+
+    results = batch.get("results") or []
+    matches: list[tuple[dict, str]] = []
+    advisory_ids: list[str] = []
+    for index, package in enumerate(packages):
+        result = results[index] if index < len(results) else {}
+        for entry in result.get("vulns") or []:
+            advisory_id = entry.get("id")
+            if not advisory_id:
+                continue
+            matches.append((package, advisory_id))
+            if advisory_id not in advisory_ids:
+                advisory_ids.append(advisory_id)
+
+    advisories: dict[str, dict] = {}
+    for advisory_id in advisory_ids:
+        try:
+            advisories[advisory_id] = json.loads(
+                fetch(f"{OSV_VULNERABILITY}/{advisory_id}")
+            )
+        except Exception as error:  # noqa: BLE001 - report, keep checking
+            failures.append(f"OSV advisory {advisory_id}: {error}")
+
+    for package, advisory_id in matches:
+        advisory = advisories.get(advisory_id)
+        if advisory is None:
+            continue
+        findings.append(
+            {
+                "package": package["package"],
+                "version": package["version"],
+                "severity": severity_for(advisory),
+                "advisory": advisory_id,
+                "aliases": advisory.get("aliases") or [],
+                "summary": advisory.get("summary") or advisory.get("details") or "",
+                "url": f"https://osv.dev/vulnerability/{advisory_id}",
+            }
+        )
+
+    findings.sort(
+        key=lambda finding: (
+            -SEVERITY_ORDER.get(finding["severity"], 0),
+            finding["package"].lower(),
+            finding["advisory"],
+        )
+    )
+    return findings, failures
+
+
 def catalog_coordinates(catalog: dict) -> dict[str, tuple[str, str]]:
     coordinates: dict[str, tuple[str, str]] = {}
     for entry in (catalog.get("libraries") or {}).values():
@@ -150,9 +303,12 @@ def read_pinned_actions(root: Path) -> dict[str, str]:
     return pinned
 
 
-def check(root: Path, token: str | None) -> tuple[list[dict], list[str], int]:
+def check(
+    root: Path, token: str | None
+) -> tuple[list[dict], list[dict], list[str], int]:
     outdated: list[dict] = []
     failures: list[str] = []
+    packages: list[dict] = []
 
     def record(name: str, current: str, latest: str, where: str) -> None:
         if version_key(latest) > version_key(current):
@@ -190,6 +346,14 @@ def check(root: Path, token: str | None) -> tuple[list[dict], list[str], int]:
             failures.append(f"{ref}: no Maven coordinate could be mapped.")
             continue
         group, artifact = coordinate
+        packages.append(
+            {
+                "name": ref,
+                "package": f"{group}:{artifact}",
+                "version": current,
+                "ecosystem": "Maven",
+            }
+        )
         try:
             latest = latest_maven(group, artifact, current)
             record(ref, current, latest, f"{group}:{artifact}")
@@ -219,22 +383,59 @@ def check(root: Path, token: str | None) -> tuple[list[dict], list[str], int]:
 
     for repo, current in read_pinned_actions(root).items():
         checked += 1
+        packages.append(
+            {
+                "name": f"CI action {repo}",
+                "package": repo,
+                "version": current,
+                "ecosystem": "GitHub Actions",
+            }
+        )
         try:
             latest = latest_action(repo, token)
             record(f"CI action {repo}", current, latest, ".github/workflows")
         except Exception as error:  # noqa: BLE001 - report, keep checking
             failures.append(f"{repo}: {error}")
 
-    return outdated, failures, checked
+    vulnerabilities, vulnerability_failures = scan_vulnerabilities(packages)
+    failures.extend(vulnerability_failures)
+    return outdated, vulnerabilities, failures, checked
 
 
-def build_report(outdated: list[dict], failures: list[str], checked: int) -> str:
+def table_cell(value: str) -> str:
+    return " ".join(str(value).split()).replace("|", "\\|")
+
+
+def build_report(
+    outdated: list[dict], vulnerabilities: list[dict], failures: list[str], checked: int
+) -> str:
     lines = [
         "This issue is maintained automatically by the dependency-freshness "
         "workflow. Everything is compared with the latest stable release; "
-        "prereleases, release candidates and preview channels are ignored.",
+        "prereleases, release candidates and preview channels are ignored. "
+        "Pinned packages and CI actions are also checked against OSV "
+        "advisories for known vulnerabilities.",
         "",
     ]
+    if vulnerabilities:
+        lines += [
+            "## Known vulnerabilities",
+            "",
+            "| Package | Version | Severity | Advisory | Summary |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for item in vulnerabilities:
+            summary = table_cell(item["summary"])
+            if len(summary) > 140:
+                summary = summary[:137].rstrip() + "..."
+            advisory = f"[{item['advisory']}]({item['url']})"
+            if item["aliases"]:
+                advisory += f" ({table_cell(', '.join(item['aliases']))})"
+            lines.append(
+                f"| `{item['package']}` | {table_cell(item['version'])} "
+                f"| {item['severity']} | {advisory} | {summary} |"
+            )
+        lines.append("")
     if outdated:
         lines += [
             "## Outdated components",
@@ -248,6 +449,12 @@ def build_report(outdated: list[dict], failures: list[str], checked: int) -> str
                 f"| `{item['where']}` |"
             )
         lines.append("")
+    elif vulnerabilities:
+        lines += [
+            "No outdated components were found, but the known vulnerabilities "
+            "above need attention.",
+            "",
+        ]
     elif failures:
         # A failed lookup can hide an update, so never claim everything is
         # current when part of the check did not complete.
@@ -277,8 +484,8 @@ def main() -> int:
 
     root = Path(args.repo_root).resolve()
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    outdated, failures, checked = check(root, token)
-    report = build_report(outdated, failures, checked)
+    outdated, vulnerabilities, failures, checked = check(root, token)
+    report = build_report(outdated, vulnerabilities, failures, checked)
 
     print(report)
     if args.report:
@@ -286,6 +493,7 @@ def main() -> int:
     if args.github_output:
         with open(args.github_output, "a", encoding="utf-8") as output:
             output.write(f"outdated={'true' if outdated else 'false'}\n")
+            output.write(f"vulnerable={'true' if vulnerabilities else 'false'}\n")
             output.write(f"incomplete={'true' if failures else 'false'}\n")
     return 0
 
