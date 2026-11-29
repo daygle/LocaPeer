@@ -1,0 +1,29 @@
+{
+  "id": "GHSA-eeee-ffff-0000",
+  "summary": "Guava test advisory fixed only on the Android line.",
+  "aliases": ["CVE-2026-0003"],
+  "database_specific": {
+    "severity": "MEDIUM"
+  },
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "Maven",
+        "name": "com.google.guava:guava"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "34.0.0-android"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
