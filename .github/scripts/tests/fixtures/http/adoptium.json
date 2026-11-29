@@ -1,0 +1,5 @@
+{
+  "available_lts_releases": [8, 11, 17, 21, 25],
+  "most_recent_lts": 25,
+  "most_recent_feature_release": 27
+}

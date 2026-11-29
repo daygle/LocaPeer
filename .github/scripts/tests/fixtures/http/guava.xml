@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>com.google.guava</groupId>
+  <artifactId>guava</artifactId>
+  <versioning>
+    <versions>
+      <version>32.0.0-jre</version>
+      <version>32.0.0-android</version>
+      <version>33.8.0-jre</version>
+      <version>33.8.0-android</version>
+    </versions>
+  </versioning>
+</metadata>
