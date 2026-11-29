@@ -166,6 +166,11 @@ android {
         val recordScreenshots =
             providers.gradleProperty("roborazzi.test.record").getOrElse("false").toBoolean()
         unitTests.all {
+            // Robolectric's native graphics runtime loads its library with System.load, which
+            // JDK 24+ reports as a restricted method and warns will be blocked in a future
+            // release. Granting native access to the unnamed module keeps the screenshot tests
+            // working once that happens and removes the warning from every test run.
+            it.jvmArgs("--enable-native-access=ALL-UNNAMED")
             it.systemProperty("roborazzi.test.record", recordScreenshots.toString())
             it.systemProperty("roborazzi.test.verify", (!recordScreenshots).toString())
         }
