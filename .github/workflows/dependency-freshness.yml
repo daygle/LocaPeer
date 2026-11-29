@@ -37,34 +37,36 @@ jobs:
             --report "$RUNNER_TEMP/outdated-dependencies.md" \
             --github-output "$GITHUB_OUTPUT"
 
+      # A failed lookup can hide an update, so an incomplete run updates the
+      # issue too: the report says which checks could not be made.
       - name: Open or update the issue
-        if: steps.check.outputs.outdated == 'true'
+        if: steps.check.outputs.outdated == 'true' || steps.check.outputs.incomplete == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           number=$(gh issue list --state open --limit 100 --json number,title \
-            --jq '.[] | select(.title | startswith("Outdated dependencies")) | .number' \
+            --jq '.[] | select(.title | startswith("Dependency freshness")) | .number' \
             | head -n 1)
           if [ -n "$number" ]; then
             gh issue edit "$number" --body-file "$RUNNER_TEMP/outdated-dependencies.md"
             echo "Updated issue #$number."
           else
             gh issue create \
-              --title "Outdated dependencies" \
+              --title "Dependency freshness report" \
               --body-file "$RUNNER_TEMP/outdated-dependencies.md"
           fi
 
-      # Keeping a green run's issue open would leave stale advice in the
-      # tracker, so close it once everything is current again.
+      # Closing needs both a complete run and nothing outdated; otherwise the
+      # issue would claim everything is current without having verified it.
       - name: Close the issue when everything is current
-        if: steps.check.outputs.outdated == 'false'
+        if: steps.check.outputs.outdated == 'false' && steps.check.outputs.incomplete == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           number=$(gh issue list --state open --limit 100 --json number,title \
-            --jq '.[] | select(.title | startswith("Outdated dependencies")) | .number' \
+            --jq '.[] | select(.title | startswith("Dependency freshness")) | .number' \
             | head -n 1)
           if [ -n "$number" ]; then
             gh issue close "$number" \

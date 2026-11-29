@@ -3,8 +3,8 @@
 
 Covers the Gradle wrapper, every versioned library/plugin in the version
 catalog, the JDK toolchain and the commit-pinned CI actions. Writes a Markdown
-report for the dependency-freshness workflow and sets the ``outdated`` step
-output; it never edits the repository.
+report for the dependency-freshness workflow and sets the ``outdated`` and
+``incomplete`` step outputs; it never edits the repository.
 """
 
 from __future__ import annotations
@@ -248,6 +248,15 @@ def build_report(outdated: list[dict], failures: list[str], checked: int) -> str
                 f"| `{item['where']}` |"
             )
         lines.append("")
+    elif failures:
+        # A failed lookup can hide an update, so never claim everything is
+        # current when part of the check did not complete.
+        lines += [
+            "No outdated components were found in the checks that completed, but "
+            "some checks failed. This run cannot confirm that every component is "
+            "current, so the issue stays open until a clean run.",
+            "",
+        ]
     else:
         lines += ["All checked components are on their latest stable release.", ""]
     lines.append(f"Checked {checked} components.")
@@ -277,6 +286,7 @@ def main() -> int:
     if args.github_output:
         with open(args.github_output, "a", encoding="utf-8") as output:
             output.write(f"outdated={'true' if outdated else 'false'}\n")
+            output.write(f"incomplete={'true' if failures else 'false'}\n")
     return 0
 
 
