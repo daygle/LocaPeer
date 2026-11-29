@@ -1,0 +1,29 @@
+{
+  "id": "GHSA-ffff-0000-1111",
+  "summary": "Log4j test advisory for a resolved transitive dependency.",
+  "aliases": ["CVE-2026-0004"],
+  "database_specific": {
+    "severity": "HIGH"
+  },
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "Maven",
+        "name": "org.apache.logging.log4j:log4j-core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "2.0"
+            },
+            {
+              "fixed": "2.15.0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

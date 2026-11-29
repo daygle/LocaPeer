@@ -3,10 +3,10 @@
 
 Covers the Gradle wrapper, every versioned library/plugin in the version
 catalog, the JDK toolchain and the commit-pinned CI actions. Pinned Maven
-packages and CI actions are also checked against OSV advisories. Writes a
-Markdown report for the dependency-freshness workflow and sets the
-``outdated``, ``vulnerable`` and ``incomplete`` step outputs; it never edits
-the repository.
+packages, the resolved Gradle runtime graph and CI actions are also checked
+against OSV advisories. Writes a Markdown report for the dependency-freshness
+workflow and sets the ``outdated``, ``vulnerable`` and ``incomplete`` step
+outputs; it never edits the repository.
 """
 
 from __future__ import annotations
@@ -332,6 +332,29 @@ def catalog_coordinates(catalog: dict) -> dict[str, tuple[str, str]]:
     return coordinates
 
 
+def read_resolved_dependencies(path: Path) -> list[dict]:
+    """Read the resolved component list written by dependency-graph.gradle."""
+    packages: list[dict] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        coordinate = line.strip()
+        if not coordinate or coordinate.startswith("#"):
+            continue
+        parts = coordinate.split(":")
+        if len(parts) != 3 or not all(parts):
+            raise ValueError(f"malformed component {coordinate!r} in {path}")
+        group, artifact, version = parts
+        packages.append(
+            {
+                "package": f"{group}:{artifact}",
+                "version": version,
+                "ecosystem": "Maven",
+            }
+        )
+    if not packages:
+        raise ValueError(f"no Maven components in {path}")
+    return packages
+
+
 def read_pinned_actions(root: Path) -> dict[str, str]:
     pinned: dict[str, str] = {}
     for workflow in sorted((root / ".github" / "workflows").glob("*.y*ml")):
@@ -342,7 +365,7 @@ def read_pinned_actions(root: Path) -> dict[str, str]:
 
 
 def check(
-    root: Path, token: str | None
+    root: Path, token: str | None, resolved_dependencies: Path | None = None
 ) -> tuple[list[dict], list[dict], list[str], int]:
     outdated: list[dict] = []
     failures: list[str] = []
@@ -386,7 +409,6 @@ def check(
         group, artifact = coordinate
         packages.append(
             {
-                "name": ref,
                 "package": f"{group}:{artifact}",
                 "version": current,
                 "ecosystem": "Maven",
@@ -423,7 +445,6 @@ def check(
         checked += 1
         packages.append(
             {
-                "name": f"CI action {repo}",
                 "package": repo,
                 "version": current,
                 "ecosystem": "GitHub Actions",
@@ -435,7 +456,21 @@ def check(
         except Exception as error:  # noqa: BLE001 - report, keep checking
             failures.append(f"{repo}: {error}")
 
-    vulnerabilities, vulnerability_failures = scan_vulnerabilities(packages)
+    if resolved_dependencies is not None:
+        try:
+            packages.extend(read_resolved_dependencies(resolved_dependencies))
+        except Exception as error:  # noqa: BLE001 - report, keep checking
+            failures.append(f"Resolved dependency graph: {error}")
+
+    unique_packages: dict[tuple[str, str, str], dict] = {}
+    for package in packages:
+        unique_packages[
+            (package["ecosystem"], package["package"], package["version"])
+        ] = package
+
+    vulnerabilities, vulnerability_failures = scan_vulnerabilities(
+        list(unique_packages.values())
+    )
     failures.extend(vulnerability_failures)
     return outdated, vulnerabilities, failures, checked
 
@@ -451,8 +486,8 @@ def build_report(
         "This issue is maintained automatically by the dependency-freshness "
         "workflow. Everything is compared with the latest stable release; "
         "prereleases, release candidates and preview channels are ignored. "
-        "Pinned packages and CI actions are also checked against OSV "
-        "advisories for known vulnerabilities.",
+        "Pinned packages, the resolved Gradle runtime graph and CI actions "
+        "are also checked against OSV advisories for known vulnerabilities.",
         "",
     ]
     if vulnerabilities:
@@ -517,13 +552,20 @@ def main() -> int:
     parser.add_argument("--repo-root", default=".", help="repository root to inspect")
     parser.add_argument("--report", help="write the Markdown report to this path")
     parser.add_argument(
-        "--github-output", help="append the outdated step output to this file"
+        "--github-output", help="append the step outputs to this file"
+    )
+    parser.add_argument(
+        "--resolved-dependencies",
+        help="file of resolved group:artifact:version lines to scan",
     )
     args = parser.parse_args()
 
     root = Path(args.repo_root).resolve()
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    outdated, vulnerabilities, failures, checked = check(root, token)
+    resolved = (
+        Path(args.resolved_dependencies) if args.resolved_dependencies else None
+    )
+    outdated, vulnerabilities, failures, checked = check(root, token, resolved)
     report = build_report(outdated, vulnerabilities, failures, checked)
 
     print(report)

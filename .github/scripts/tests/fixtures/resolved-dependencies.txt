@@ -1,0 +1,3 @@
+# Resolved runtime classpath fixture for checker tests.
+com.google.guava:guava:33.8.0-jre
+org.apache.logging.log4j:log4j-core:2.14.1

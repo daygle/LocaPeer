@@ -25,6 +25,7 @@ FIXTURES = Path(__file__).parent / "tests" / "fixtures"
 REPO_STALE = FIXTURES / "repo-stale"
 REPO_CLEAN = FIXTURES / "repo-clean"
 HTTP_FIXTURES = FIXTURES / "http"
+RESOLVED_DEPENDENCIES = FIXTURES / "resolved-dependencies.txt"
 
 GRADLE_URL = "https://services.gradle.org/versions/current"
 ADOPTIUM_URL = "https://api.adoptium.net/v3/info/available_releases"
@@ -44,6 +45,7 @@ OSV_OTHER_QUALIFIER_ADVISORY_URL = (
     "https://api.osv.dev/v1/vulns/GHSA-eeee-ffff-0000"
 )
 OSV_GUAVA_ADVISORY_URL = "https://api.osv.dev/v1/vulns/GHSA-xxph-c9ww-hj94"
+OSV_TRANSITIVE_ADVISORY_URL = "https://api.osv.dev/v1/vulns/GHSA-ffff-0000-1111"
 
 
 def http_fixture(name: str) -> str:
@@ -84,9 +86,11 @@ def fetcher(payloads: dict[str, str], failing: set[str] | tuple = (), requests=N
     return fetch
 
 
-def run_checker(repo: Path, payloads: dict[str, str], failing=(), requests=None):
+def run_checker(
+    repo: Path, payloads: dict[str, str], failing=(), requests=None, resolved=None
+):
     with mock.patch.object(checker, "fetch", fetcher(payloads, failing, requests)):
-        return checker.check(repo, None)
+        return checker.check(repo, None, resolved)
 
 
 class CheckTests(unittest.TestCase):
@@ -253,6 +257,69 @@ class CheckTests(unittest.TestCase):
         self.assertIn("| 32.0.0-jre | HIGH | 33.7.2-jre |", report)
         self.assertNotIn("No fix available", report)
 
+    def test_resolved_graph_adds_transitive_packages_to_the_scan(self):
+        payloads = responses()
+        payloads[OSV_QUERYBATCH_URL] = http_fixture("osv-querybatch-transitive.json")
+        payloads[OSV_TRANSITIVE_ADVISORY_URL] = http_fixture(
+            "osv-GHSA-ffff-0000-1111.json"
+        )
+        requests: list[tuple[str, dict | None]] = []
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_CLEAN,
+            payloads,
+            requests=requests,
+            resolved=RESOLVED_DEPENDENCIES,
+        )
+
+        self.assertEqual(outdated, [])
+        self.assertEqual(failures, [])
+        batch = next(data for url, data in requests if url == OSV_QUERYBATCH_URL)
+        self.assertEqual(len(batch["queries"]), 6)
+        self.assertEqual(
+            sum(
+                1
+                for query in batch["queries"]
+                if query["package"]["name"] == "com.google.guava:guava"
+            ),
+            1,
+        )
+        self.assertIn(
+            {
+                "package": {
+                    "ecosystem": "Maven",
+                    "name": "org.apache.logging.log4j:log4j-core",
+                },
+                "version": "2.14.1",
+            },
+            batch["queries"],
+        )
+
+        finding = next(
+            item
+            for item in vulnerabilities
+            if item["advisory"] == "GHSA-ffff-0000-1111"
+        )
+        self.assertEqual(finding["package"], "org.apache.logging.log4j:log4j-core")
+        self.assertEqual(finding["version"], "2.14.1")
+        self.assertEqual(finding["fixed"], "2.15.0")
+
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
+        self.assertIn("| 2.14.1 | HIGH | 2.15.0 |", report)
+
+    def test_missing_resolved_graph_marks_the_run_incomplete(self):
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_CLEAN,
+            responses(),
+            resolved=REPO_CLEAN / "missing-resolved-dependencies.txt",
+        )
+
+        self.assertEqual(vulnerabilities, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("Resolved dependency graph", failures[0])
+
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
+        self.assertIn("cannot confirm", report)
+
     def test_osv_scan_queries_every_pinned_maven_package_and_action(self):
         requests: list[tuple[str, dict | None]] = []
         run_checker(REPO_CLEAN, vulnerable_responses(), requests=requests)
@@ -368,6 +435,21 @@ class CheckTests(unittest.TestCase):
         self.assertIn("GHSA-aaaa-bbbb-cccc", report)
         self.assertNotIn("All checked components are on their latest stable release.", report)
 
+    def test_main_scans_resolved_dependencies(self):
+        payloads = responses()
+        payloads[OSV_QUERYBATCH_URL] = http_fixture("osv-querybatch-transitive.json")
+        payloads[OSV_TRANSITIVE_ADVISORY_URL] = http_fixture(
+            "osv-GHSA-ffff-0000-1111.json"
+        )
+        outputs, report = self.run_main(
+            REPO_CLEAN, payloads, resolved=RESOLVED_DEPENDENCIES
+        )
+
+        self.assertEqual(
+            outputs, ["outdated=false", "vulnerable=true", "incomplete=false"]
+        )
+        self.assertIn("log4j-core", report)
+
     def test_main_flags_an_incomplete_run(self):
         payloads = responses()
         outputs, report = self.run_main(
@@ -379,7 +461,9 @@ class CheckTests(unittest.TestCase):
         )
         self.assertIn("cannot confirm", report)
 
-    def run_main(self, repo: Path, payloads: dict[str, str], failing=()):
+    def run_main(
+        self, repo: Path, payloads: dict[str, str], failing=(), resolved=None
+    ):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "output"
             report = Path(directory) / "report.md"
@@ -392,6 +476,8 @@ class CheckTests(unittest.TestCase):
                 "--report",
                 str(report),
             ]
+            if resolved is not None:
+                argv += ["--resolved-dependencies", str(resolved)]
             with mock.patch.object(checker, "fetch", fetcher(payloads, failing)), \
                     mock.patch.object(sys, "argv", argv), \
                     contextlib.redirect_stdout(io.StringIO()):
