@@ -24,9 +24,16 @@ _SPEC.loader.exec_module(checker)
 FIXTURES = Path(__file__).parent / "tests" / "fixtures"
 REPO_STALE = FIXTURES / "repo-stale"
 REPO_CLEAN = FIXTURES / "repo-clean"
+REPO_ACTION_PINS = FIXTURES / "repo-action-pins"
+REPO_ACTION_MISMATCH = FIXTURES / "repo-action-mismatch"
 HTTP_FIXTURES = FIXTURES / "http"
 RESOLVED_DEPENDENCIES = FIXTURES / "resolved-dependencies.txt"
 
+GITHUB_API = "https://api.github.com"
+CHECKOUT_SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1"
+CHECKOUT_OLD_SHA = "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0"
+CHECKOUT_V7_0_1_COMMIT_URL = f"{GITHUB_API}/repos/actions/checkout/commits/v7.0.1"
+CHECKOUT_V7_0_0_COMMIT_URL = f"{GITHUB_API}/repos/actions/checkout/commits/v7.0.0"
 GRADLE_URL = "https://services.gradle.org/versions/current"
 ADOPTIUM_URL = "https://api.adoptium.net/v3/info/available_releases"
 CHECKOUT_URL = "https://api.github.com/repos/actions/checkout/releases?per_page=100"
@@ -57,6 +64,8 @@ def responses() -> dict[str, str]:
         GRADLE_URL: http_fixture("gradle-current.json"),
         ADOPTIUM_URL: http_fixture("adoptium.json"),
         CHECKOUT_URL: http_fixture("checkout-releases.json"),
+        CHECKOUT_V7_0_1_COMMIT_URL: http_fixture("checkout-v7.0.1-commit.json"),
+        CHECKOUT_V7_0_0_COMMIT_URL: http_fixture("checkout-v7.0.0-commit.json"),
         CORE_KTX_URL: http_fixture("core-ktx.xml"),
         JUNIT_URL: http_fixture("junit.xml"),
         GUAVA_URL: http_fixture("guava.xml"),
@@ -142,6 +151,77 @@ class CheckTests(unittest.TestCase):
             latest = checker.latest_action("actions/checkout", token=None)
 
         self.assertEqual(latest, "v7.0.1")
+
+    def test_action_pins_are_tracked_per_workflow(self):
+        pins = checker.read_pinned_actions(REPO_ACTION_PINS)
+
+        self.assertEqual(
+            [
+                (pin["workflow"], pin["tag"], pin["sha"])
+                for pin in pins
+            ],
+            [
+                (
+                    ".github/workflows/example.yml",
+                    "v7.0.1",
+                    CHECKOUT_SHA,
+                ),
+                (
+                    ".github/workflows/legacy.yml",
+                    "v7.0.0",
+                    CHECKOUT_OLD_SHA,
+                ),
+            ],
+        )
+
+        requests: list[tuple[str, dict | None]] = []
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_ACTION_PINS, responses(), requests=requests
+        )
+
+        self.assertEqual(vulnerabilities, [])
+        self.assertEqual(failures, [])
+        self.assertEqual(checked, 8)
+        self.assertEqual(
+            [
+                (item["current"], item["latest"], item["where"])
+                for item in outdated
+            ],
+            [("v7.0.0", "v7.0.1", ".github/workflows/legacy.yml")],
+        )
+        batch = next(data for url, data in requests if url == OSV_QUERYBATCH_URL)
+        self.assertEqual(
+            sorted(
+                query["version"]
+                for query in batch["queries"]
+                if query["package"]["name"] == "actions/checkout"
+            ),
+            ["v7.0.0", "v7.0.1"],
+        )
+
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
+        self.assertIn(
+            "| CI action actions/checkout | v7.0.0 | v7.0.1 "
+            "| `.github/workflows/legacy.yml` |",
+            report,
+        )
+
+    def test_action_pin_sha_must_match_tag_comment(self):
+        outdated, vulnerabilities, failures, checked = run_checker(
+            REPO_ACTION_MISMATCH, responses()
+        )
+
+        self.assertEqual(vulnerabilities, [])
+        self.assertEqual(checked, 7)
+        self.assertEqual(len(failures), 1)
+        self.assertIn("SHA does not match tag v7.0.0", failures[0])
+        self.assertIn(CHECKOUT_SHA, failures[0])
+        self.assertIn(CHECKOUT_OLD_SHA, failures[0])
+        self.assertIn(".github/workflows/example.yml", failures[0])
+
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
+        self.assertIn("## Could not check", report)
+        self.assertIn("SHA does not match tag v7.0.0", report)
 
     def test_coordinates_come_from_the_catalog(self):
         catalog = checker.tomllib.loads(
@@ -373,7 +453,7 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(outdated, [])
         self.assertEqual(vulnerabilities, [])
         self.assertEqual(checked, 7)
-        self.assertEqual(len(failures), 8)
+        self.assertEqual(len(failures), 9)
         self.assertTrue(any("OSV vulnerability scan" in failure for failure in failures))
 
         report = checker.build_report(outdated, vulnerabilities, failures, checked)
