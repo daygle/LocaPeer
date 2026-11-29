@@ -18,7 +18,31 @@ internal object ArrivalPulse {
 
     fun shouldPulse(previous: MotionState, current: MotionState): Boolean =
         current == MotionState.STATIONARY && previous.isMoving()
+
+    /** Smallest distance between two fixes that still counts as one stop. */
+    const val SAME_STOP_MIN_M = 50.0
+    /**
+     * Largest such distance, however coarse the fixes. Geofences can be street-sized, so an
+     * earlier AR arrival (a red light, a slow queue) further back than this is a different
+     * place, and the GPS settle at the real destination must report itself.
+     */
+    const val SAME_STOP_MAX_M = 100.0
+
+    /**
+     * Whether the GPS settle position is the stop the AR fast path already reported, so its
+     * pulse would only repeat it. The fixes' combined accuracy widens the match, within
+     * [SAME_STOP_MIN_M]..[SAME_STOP_MAX_M].
+     */
+    fun isSameStop(distanceM: Double, reportedAccuracyM: Float, settleAccuracyM: Float): Boolean {
+        val tolerance = (reportedAccuracyM.toDouble() + settleAccuracyM.toDouble())
+            .takeIf { it.isFinite() } ?: SAME_STOP_MAX_M
+        return distanceM.isFinite() &&
+            distanceM <= tolerance.coerceIn(SAME_STOP_MIN_M, SAME_STOP_MAX_M)
+    }
 }
+
+/** The position an arrival heartbeat shared (see [ArrivalPulse.isSameStop]). */
+internal data class ReportedStop(val lat: Double, val lng: Double, val accuracyM: Float)
 
 /**
  * Fast arrival path driven by Activity Recognition.

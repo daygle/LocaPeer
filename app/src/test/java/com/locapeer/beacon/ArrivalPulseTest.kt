@@ -56,4 +56,27 @@ class ArrivalPulseTest {
             }
         }
     }
+
+    @Test
+    fun `a GPS settle beside the AR-reported stop is the same stop`() {
+        assertTrue(ArrivalPulse.isSameStop(distanceM = 20.0, reportedAccuracyM = 8f, settleAccuracyM = 10f))
+        // Combined accuracy widens the match above the floor.
+        assertTrue(ArrivalPulse.isSameStop(distanceM = 70.0, reportedAccuracyM = 40f, settleAccuracyM = 40f))
+    }
+
+    @Test
+    fun `an AR arrival further back never suppresses the destination pulse`() {
+        // A red light 400 m before home: the GPS settle at home must still pulse.
+        assertFalse(ArrivalPulse.isSameStop(distanceM = 400.0, reportedAccuracyM = 10f, settleAccuracyM = 10f))
+        // Coarse fixes cannot stretch the match past the ceiling.
+        assertFalse(ArrivalPulse.isSameStop(distanceM = 150.0, reportedAccuracyM = 500f, settleAccuracyM = 500f))
+        assertFalse(ArrivalPulse.isSameStop(distanceM = 60.0, reportedAccuracyM = 5f, settleAccuracyM = 5f))
+    }
+
+    @Test
+    fun `non-finite inputs fail towards pulsing again`() {
+        assertFalse(ArrivalPulse.isSameStop(Double.NaN, 10f, 10f))
+        assertTrue(ArrivalPulse.isSameStop(30.0, Float.NaN, 10f))
+        assertFalse(ArrivalPulse.isSameStop(150.0, Float.POSITIVE_INFINITY, 10f))
+    }
 }
