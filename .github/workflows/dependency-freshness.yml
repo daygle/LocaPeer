@@ -5,21 +5,42 @@ on:
     # Weekly on Monday, off the top of the hour to avoid the busiest slot.
     - cron: "23 5 * * 1"
   workflow_dispatch:
+  # Validate the checker itself on changes, without touching issues from a PR.
+  pull_request:
+    paths:
+      - ".github/scripts/**"
+      - ".github/workflows/dependency-freshness.yml"
 
-# The job only reads the repository and maintains one issue.
 permissions:
   contents: read
-  issues: write
 
 concurrency:
-  group: dependency-freshness
+  group: dependency-freshness-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  test:
+    name: Checker tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The fixtures serve every HTTP response, so this never needs network access.
+      - name: Run checker tests
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+
   check:
     name: Check for outdated components
+    # Pull requests only exercise the tests above; issue writes come from main.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
 
     steps:
       - name: Checkout Code
@@ -72,3 +93,11 @@ jobs:
             gh issue close "$number" \
               --comment "All checked components are on their latest stable release again."
           fi
+
+      # The issue is updated first, then the run turns red: a lookup that failed
+      # can hide an update, so a green run must mean every check completed.
+      - name: Fail when the check was incomplete
+        if: steps.check.outputs.incomplete == 'true'
+        run: |
+          echo "::error title=Incomplete dependency check::Some version lookups failed; the issue lists what could not be checked."
+          exit 1

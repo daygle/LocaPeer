@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>junit</groupId>
+  <artifactId>junit</artifactId>
+  <versioning>
+    <versions>
+      <version>4.12</version>
+      <version>4.13</version>
+      <version>4.13.2</version>
+    </versions>
+  </versioning>
+</metadata>
