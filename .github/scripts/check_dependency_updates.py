@@ -138,6 +138,32 @@ def severity_rating(score: float) -> str:
     return "UNKNOWN"
 
 
+def first_fixed_version(advisory: dict, package: dict) -> str | None:
+    """Earliest fixed release above the pin, on the pin's qualifier line."""
+    candidates: list[str] = []
+    qualifier = version_qualifier(package["version"])
+    for affected in advisory.get("affected") or []:
+        affected_package = affected.get("package") or {}
+        if (
+            affected_package.get("ecosystem") != package["ecosystem"]
+            or affected_package.get("name") != package["package"]
+        ):
+            continue
+        for range_entry in affected.get("ranges") or []:
+            for event in range_entry.get("events") or []:
+                fixed = event.get("fixed")
+                if not fixed or version_qualifier(fixed) != qualifier:
+                    continue
+                try:
+                    if version_key(fixed) > version_key(package["version"]):
+                        candidates.append(fixed)
+                except ValueError:
+                    continue
+    if not candidates:
+        return None
+    return min(candidates, key=version_key)
+
+
 def severity_for(advisory: dict) -> str:
     """Prefer the database severity; fall back to the advisory's CVSS vector."""
     database_severity = (advisory.get("database_specific") or {}).get("severity")
@@ -162,14 +188,18 @@ def maven_base(group: str) -> str:
     return MAVEN_CENTRAL
 
 
+def version_qualifier(version: str) -> str:
+    """Suffix of a parallel publication line, such as ``-jre`` or ``-android``."""
+    return version[version.index("-") :] if "-" in version else ""
+
+
 def latest_maven(group: str, artifact: str, current: str) -> str:
     url = f"{maven_base(group)}/{group.replace('.', '/')}/{artifact}/maven-metadata.xml"
     versions = re.findall(r"<version>([^<]+)</version>", fetch(url))
     candidates = [version for version in versions if is_stable(version)]
     # Guava publishes parallel -jre/-android lines; stay on the current one.
-    if "-" in current:
-        qualifier = current[current.index("-") :]
-        candidates = [version for version in candidates if version.endswith(qualifier)]
+    qualifier = version_qualifier(current)
+    candidates = [version for version in candidates if version.endswith(qualifier)]
     if not candidates:
         raise LookupError(f"no stable versions at {url}")
     return max(candidates, key=version_key)
@@ -252,6 +282,7 @@ def scan_vulnerabilities(packages: list[dict]) -> tuple[list[dict], list[str]]:
             {
                 "package": package["package"],
                 "version": package["version"],
+                "fixed": first_fixed_version(advisory, package),
                 "severity": severity_for(advisory),
                 "advisory": advisory_id,
                 "aliases": advisory.get("aliases") or [],
@@ -421,8 +452,8 @@ def build_report(
         lines += [
             "## Known vulnerabilities",
             "",
-            "| Package | Version | Severity | Advisory | Summary |",
-            "| --- | --- | --- | --- | --- |",
+            "| Package | Version | Severity | Fixed in | Advisory | Summary |",
+            "| --- | --- | --- | --- | --- | --- |",
         ]
         for item in vulnerabilities:
             summary = table_cell(item["summary"])
@@ -431,9 +462,10 @@ def build_report(
             advisory = f"[{item['advisory']}]({item['url']})"
             if item["aliases"]:
                 advisory += f" ({table_cell(', '.join(item['aliases']))})"
+            fixed = table_cell(item["fixed"] or "No fix available")
             lines.append(
                 f"| `{item['package']}` | {table_cell(item['version'])} "
-                f"| {item['severity']} | {advisory} | {summary} |"
+                f"| {item['severity']} | {fixed} | {advisory} | {summary} |"
             )
         lines.append("")
     if outdated:

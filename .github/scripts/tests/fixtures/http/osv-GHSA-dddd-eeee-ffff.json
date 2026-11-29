@@ -1,0 +1,26 @@
+{
+  "id": "GHSA-dddd-eeee-ffff",
+  "summary": "Guava test advisory without a fixed release.",
+  "aliases": ["CVE-2026-0002"],
+  "database_specific": {
+    "severity": "MEDIUM"
+  },
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "Maven",
+        "name": "com.google.guava:guava"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

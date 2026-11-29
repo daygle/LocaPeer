@@ -1,0 +1,16 @@
+{
+  "results": [
+    {},
+    {},
+    {
+      "vulns": [
+        {
+          "id": "GHSA-dddd-eeee-ffff",
+          "modified": "2026-11-01T00:00:00Z"
+        }
+      ]
+    },
+    {},
+    {}
+  ]
+}
