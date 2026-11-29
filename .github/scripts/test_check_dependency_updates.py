@@ -190,14 +190,15 @@ class CheckTests(unittest.TestCase):
             [("v7.0.0", "v7.0.1", ".github/workflows/legacy.yml")],
         )
         batch = next(data for url, data in requests if url == OSV_QUERYBATCH_URL)
-        self.assertEqual(
-            sorted(
-                query["version"]
-                for query in batch["queries"]
-                if query["package"]["name"] == "actions/checkout"
-            ),
-            ["v7.0.0", "v7.0.1"],
-        )
+        # One query per pin, by name only: each pin's version is then matched
+        # against the advisory ranges locally (see version_affected).
+        checkout_queries = [
+            query
+            for query in batch["queries"]
+            if query["package"]["name"] == "actions/checkout"
+        ]
+        self.assertEqual(len(checkout_queries), 2)
+        self.assertTrue(all("version" not in query for query in checkout_queries))
 
         report = checker.build_report(outdated, vulnerabilities, failures, checked)
         self.assertIn(
@@ -422,10 +423,52 @@ class CheckTests(unittest.TestCase):
                     "ecosystem": "GitHub Actions",
                     "name": "actions/checkout",
                 },
-                "version": "v7.0.1",
             },
             batch["queries"],
         )
+
+    def test_action_advisory_ranges_are_matched_locally(self):
+        # OSV returns no match for a versioned GitHub Actions query, so actions
+        # are queried by name and only advisories covering the pin are kept.
+        payloads = responses()
+        payloads[OSV_QUERYBATCH_URL] = http_fixture("osv-querybatch-action.json")
+        for advisory in ("GHSA-act1-act1-act1", "GHSA-act2-act2-act2"):
+            payloads[f"https://api.osv.dev/v1/vulns/{advisory}"] = http_fixture(
+                f"osv-{advisory}.json"
+            )
+        _, vulnerabilities, failures, _ = run_checker(REPO_CLEAN, payloads)
+
+        self.assertEqual(failures, [])
+        self.assertEqual(
+            [(v["package"], v["advisory"], v["fixed"]) for v in vulnerabilities],
+            [("actions/checkout", "GHSA-act1-act1-act1", "7.0.2")],
+        )
+
+    def test_version_affected_handles_every_event_kind(self):
+        package = {
+            "package": "o/a",
+            "version": "v2.0.0",
+            "ecosystem": "GitHub Actions",
+        }
+
+        def advisory(events=None, versions=None):
+            entry = {"package": {"ecosystem": "GitHub Actions", "name": "o/a"}}
+            if events is not None:
+                entry["ranges"] = [{"type": "ECOSYSTEM", "events": events}]
+            if versions is not None:
+                entry["versions"] = versions
+            return {"affected": [entry]}
+
+        affected = checker.version_affected
+        self.assertTrue(affected(advisory([{"introduced": "0"}]), package))
+        self.assertTrue(affected(advisory([{"introduced": "1.0.0"}, {"fixed": "2.0.1"}]), package))
+        self.assertFalse(affected(advisory([{"introduced": "1.0.0"}, {"fixed": "2.0.0"}]), package))
+        self.assertTrue(affected(advisory([{"introduced": "0"}, {"last_affected": "2.0.0"}]), package))
+        self.assertFalse(affected(advisory([{"introduced": "2.1.0"}]), package))
+        self.assertFalse(affected(advisory([{"introduced": "0"}, {"limit": "2.0.0"}]), package))
+        self.assertTrue(affected(advisory(versions=["2.0.0"]), package))
+        with self.assertRaises(ValueError):
+            affected(advisory([{"introduced": "0"}, {"fixed": "abc"}]), package)
 
     def test_severity_uses_cvss_vector_when_database_severity_is_absent(self):
         advisory = {

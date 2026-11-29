@@ -1,0 +1,13 @@
+{
+  "id": "GHSA-act2-act2-act2",
+  "summary": "Old checkout issue fixed long ago",
+  "database_specific": {"severity": "CRITICAL"},
+  "affected": [
+    {
+      "package": {"ecosystem": "GitHub Actions", "name": "actions/checkout"},
+      "ranges": [
+        {"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"last_affected": "6.9.9"}]}
+      ]
+    }
+  ]
+}
