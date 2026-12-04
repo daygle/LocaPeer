@@ -183,9 +183,7 @@ internal fun QrScannerView(
             cameraStateObserver?.let { observer ->
                 boundCamera?.cameraInfo?.cameraState?.removeObserver(observer)
             }
-            if (providerFuture.isDone) {
-                val _ = runCatching { providerFuture.get().unbindAll() }
-            }
+            if (providerFuture.isDone) runCatching { providerFuture.get().unbindAll() }
             analysisExecutor.shutdown()
         }
     }

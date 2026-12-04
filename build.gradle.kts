@@ -42,7 +42,7 @@ buildscript {
 plugins {
     alias(libs.plugins.android.application) apply false
     // The three Kotlin plugin versions float with the `kotlinVersion` Gradle property
-    // (default in gradle.properties). settings.gradle.kts declares them in
+    // (default 2.4.21 in gradle.properties). settings.gradle.kts declares them in
     // pluginManagement.plugins { }, and -PkotlinVersion overrides the property for a
     // build that has to run on another Kotlin release. Pinning an explicit version here
     // would bypass that default and break the override, so they must stay version-less.
