@@ -74,6 +74,9 @@ import com.locapeer.supervised.UnlockResponsePayload
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrFilter
+import com.locapeer.nostr.HistoryPage
+import com.locapeer.nostr.LEGACY_CATCH_UP_LIMIT
+import com.locapeer.nostr.RelayUpdate
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -83,6 +86,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -108,10 +112,8 @@ private const val MSG_EPOCH_SAVE_INTERVAL_S = 300L
 // Cap on remembered "delete this message" targets that have not arrived yet.
 private const val MAX_EARLY_DELETIONS = 500
 private const val MAX_CATCHUP_SECONDS = 30L * 24 * 3600  // 30 days
-// Heartbeats are far more numerous than control events, so cap their replay window
-// tighter; relays also cap response sizes, which the limit below reflects.
+// Heartbeats are far more numerous than control events, so cap their replay window tighter.
 private const val MAX_HB_CATCHUP_SECONDS = 7L * 24 * 3600  // 7 days
-private const val HB_CATCHUP_LIMIT = 1000
 // Catch-up bursts (relays flushing stored events at once) can deliver hundreds of
 // heartbeats in a moment. Inserting them one-by-one fires a Room invalidation per row,
 // which fans out to every observing UI Flow and freezes the main thread. Instead we
@@ -406,6 +408,8 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Highest heartbeat event epoch persisted as the catch-up baseline (throttled). */
     @Volatile private var lastPersistedHbEpoch = 0L
+    @Volatile private var heartbeatCatchUpEpoch = 0L
+    @Volatile private var heartbeatsInSync = false
 
     /** Start of this session's control catch-up; saved as the next baseline once a relay has
      *  finished replaying it (0 = not subscribed yet, or already saved). */
@@ -413,6 +417,7 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Message sync point last written to disk (throttled, see [advanceMessageBaseline]). */
     @Volatile private var lastPersistedMsgEpoch = 0L
+    @Volatile private var messageCatchUpEpoch = 0L
 
     /** True once a connected relay has finished replaying the message catch-up, so "now" is a
      *  valid sync point. Cleared whenever no relay is connected: the next connection replays
@@ -516,30 +521,17 @@ class HeartbeatReceiver @Inject constructor(
             prefs.leftCircles.onEach { leftCircles = it }.launchIn(scope)
             prefs.pendingCircleDisbands.onEach { pendingDisbands = it }.launchIn(scope)
         }
-        // Sync points only advance once a relay has actually replayed the catch-up (EOSE).
-        // Saving them when the subscription is merely queued would skip everything sent in
-        // the meantime if the app started offline and was killed before it ever connected.
-        relayClient.eoseEvents
-            .onEach { subId ->
-                when (subId) {
-                    SUB_ID_CONTROL -> {
-                        val epoch = pendingControlEpoch
-                        if (epoch > 0L) {
-                            pendingControlEpoch = 0L
-                            prefs.setLastControlSubEpoch(epoch)
-                        }
-                    }
-                    SUB_ID_MSG_CATCHUP -> {
-                        messagesInSync = true
-                        advanceMessageBaseline()
-                    }
+        relayClient.relayStatus
+            .onEach { status ->
+                if (status.values.none { it }) {
+                    messagesInSync = false
+                    heartbeatsInSync = false
                 }
             }
             .launchIn(scope)
-        relayClient.relayStatus
-            .onEach { status -> if (status.values.none { it }) messagesInSync = false }
-            .launchIn(scope)
+        val receivingUpdates = kotlinx.coroutines.CompletableDeferred<Unit>()
         scope.launch {
+            receivingUpdates.await()
             val (_, pubHex) = keyManager.ensureKeypair()
             relayClient.connect()
             val nowEpoch = Instant.now().epochSecond
@@ -594,18 +586,18 @@ class HeartbeatReceiver @Inject constructor(
             // MAX_CATCHUP_SECONDS caps history so we don't request ancient events.
             val lastControlEpoch = prefs.getLastControlSubEpoch()
             val catchUpSince = maxOf(lastControlEpoch - 5, nowEpoch - MAX_CATCHUP_SECONDS)
+            pendingControlEpoch = nowEpoch
             relayClient.subscribe(
                 SUB_ID_CONTROL,
                 NostrFilter(
                     kinds = CONTROL_KINDS,
                     pTags = listOf(pubHex),
-                    since = catchUpSince
+                    since = catchUpSince,
+                    limit = LEGACY_CATCH_UP_LIMIT,
+                    historyPage = HistoryPage()
                 )
             )
 
-            // The baseline advances to this session's start once a relay has replayed the
-            // catch-up (see the eoseEvents collector above).
-            pendingControlEpoch = nowEpoch
             Log.d(TAG, "Control catch-up since epoch $catchUpSince (last sync: $lastControlEpoch)")
 
             // Message catch-up: the real-time subscription above only covers events created
@@ -614,12 +606,15 @@ class HeartbeatReceiver @Inject constructor(
             val lastMsgEpoch = prefs.getLastMessageSubEpoch()
             val msgSince = messageCatchUpSince(lastMsgEpoch, nowEpoch)
             lastPersistedMsgEpoch = lastMsgEpoch
+            messageCatchUpEpoch = nowEpoch
             relayClient.subscribe(
                 SUB_ID_MSG_CATCHUP,
                 NostrFilter(
                     kinds = MESSAGE_KINDS,
                     pTags = listOf(pubHex),
-                    since = msgSince
+                    since = msgSince,
+                    limit = LEGACY_CATCH_UP_LIMIT,
+                    historyPage = HistoryPage()
                 )
             )
             Log.d(TAG, "Message catch-up since epoch $msgSince (last sync: $lastMsgEpoch)")
@@ -629,23 +624,36 @@ class HeartbeatReceiver @Inject constructor(
             // heartbeats that arrive while the app is running are ever stored.
             val lastHbEpoch = prefs.getLastHeartbeatSubEpoch()
             val hbSince = maxOf(lastHbEpoch - 5, nowEpoch - MAX_HB_CATCHUP_SECONDS)
+            heartbeatCatchUpEpoch = nowEpoch
+            lastPersistedHbEpoch = maxOf(lastHbEpoch, hbSince)
             relayClient.subscribe(
                 SUB_ID_HB_CATCHUP,
                 NostrFilter(
                     kinds = listOf(NostrEventKind.HEARTBEAT, NostrEventKind.SOS_ALERT),
                     pTags = listOf(pubHex),
                     since = hbSince,
-                    limit = HB_CATCHUP_LIMIT
+                    limit = LEGACY_CATCH_UP_LIMIT,
+                    historyPage = HistoryPage()
                 )
             )
-            lastPersistedHbEpoch = maxOf(lastHbEpoch, hbSince)
             Log.d(TAG, "Heartbeat catch-up since epoch $hbSince (last sync: $lastHbEpoch)")
         }
 
-        relayClient.events
-            .onEach { event ->
+        relayClient.updates
+            .onSubscription { receivingUpdates.complete(Unit) }
+            .onEach { update ->
               // Immediate after the first load; see [circleStateLoaded].
               circleStateLoaded.await()
+              if (update is RelayUpdate.CatchUpComplete) {
+                  try {
+                      completeCatchUp(update.subscriptionId)
+                  } catch (e: Exception) {
+                      if (e is kotlinx.coroutines.CancellationException) throw e
+                      Log.w(TAG, "Unable to save catch-up checkpoint", e)
+                  }
+                  return@onEach
+              }
+              val event = (update as RelayUpdate.Event).event
               // A single malformed/hostile event must never cancel the collector and stop
               // all future event processing - isolate every dispatch.
               try {
@@ -657,20 +665,20 @@ class HeartbeatReceiver @Inject constructor(
                     NostrEventKind.READ_RECEIPT -> processReadReceiptInBackground(event)
                     NostrEventKind.DELIVERY_ACK -> processDeliveryAckInBackground(event)
                     NostrEventKind.MESSAGE_REACTION -> processReaction(event)
-                    NostrEventKind.SUPERVISED_UNLOCK_REQUEST -> scope.launch { processUnlockRequest(event) }
-                    NostrEventKind.SUPERVISED_UNLOCK_RESPONSE -> scope.launch { processUnlockResponse(event) }
-                    NostrEventKind.SUPERVISED_REGISTER -> scope.launch { processRegisterRequest(event) }
-                    NostrEventKind.SUPERVISED_REGISTER_ACCEPT -> scope.launch { processRegisterResponse(event, accepted = true) }
-                    NostrEventKind.SUPERVISED_REGISTER_DECLINE -> scope.launch { processRegisterResponse(event, accepted = false) }
-                    NostrEventKind.SUPERVISED_INVITE -> scope.launch { processSupervisedInvite(event) }
-                    NostrEventKind.SUPERVISED_INVITE_RESPONSE -> scope.launch { processSupervisedInviteResponse(event) }
-                    NostrEventKind.SUPERVISED_SUPERVISOR_END -> scope.launch { processSupervisedSupervisorEnd(event) }
-                    NostrEventKind.SUPERVISED_DISABLE_REQUEST -> scope.launch { processSupervisedDisableRequest(event) }
-                    NostrEventKind.SUPERVISED_DISABLE_RESPONSE -> scope.launch { processSupervisedDisableResponse(event) }
-                    NostrEventKind.SUPERVISED_WIPE_NOTICE -> scope.launch { processSupervisedWipeNotice(event) }
-                    NostrEventKind.CONTACT_ADD_REQUEST -> scope.launch { processContactAddRequest(event) }
-                    NostrEventKind.CONTACT_ADD_RESPONSE -> scope.launch { processContactAddResponse(event) }
-                    NostrEventKind.SETTINGS_CHANGE_SUMMARY -> scope.launch { processSettingsChangeSummary(event) }
+                    NostrEventKind.SUPERVISED_UNLOCK_REQUEST -> processUnlockRequest(event)
+                    NostrEventKind.SUPERVISED_UNLOCK_RESPONSE -> processUnlockResponse(event)
+                    NostrEventKind.SUPERVISED_REGISTER -> processRegisterRequest(event)
+                    NostrEventKind.SUPERVISED_REGISTER_ACCEPT -> processRegisterResponse(event, accepted = true)
+                    NostrEventKind.SUPERVISED_REGISTER_DECLINE -> processRegisterResponse(event, accepted = false)
+                    NostrEventKind.SUPERVISED_INVITE -> processSupervisedInvite(event)
+                    NostrEventKind.SUPERVISED_INVITE_RESPONSE -> processSupervisedInviteResponse(event)
+                    NostrEventKind.SUPERVISED_SUPERVISOR_END -> processSupervisedSupervisorEnd(event)
+                    NostrEventKind.SUPERVISED_DISABLE_REQUEST -> processSupervisedDisableRequest(event)
+                    NostrEventKind.SUPERVISED_DISABLE_RESPONSE -> processSupervisedDisableResponse(event)
+                    NostrEventKind.SUPERVISED_WIPE_NOTICE -> processSupervisedWipeNotice(event)
+                    NostrEventKind.CONTACT_ADD_REQUEST -> processContactAddRequest(event)
+                    NostrEventKind.CONTACT_ADD_RESPONSE -> processContactAddResponse(event)
+                    NostrEventKind.SETTINGS_CHANGE_SUMMARY -> processSettingsChangeSummary(event)
                     NostrEventKind.TRACK_REQUEST -> processTrackRequest(event)
                     // Handled in order (not launched) so an accept and a later removal or
                     // decline from the same contact can't apply out of order.
@@ -679,34 +687,58 @@ class HeartbeatReceiver @Inject constructor(
                     NostrEventKind.PEER_REMOVED -> processPeerRemoved(event)
                     NostrEventKind.DELETE_MY_MESSAGES -> processDeleteMyMessages(event)
                     NostrEventKind.DELETE_MY_LOCATION -> processDeleteMyLocation(event)
-                    NostrEventKind.TRACKING_ALERT -> scope.launch { processTrackingAlert(event) }
+                    NostrEventKind.TRACKING_ALERT -> processTrackingAlert(event)
                     NostrEventKind.CIRCLE_LEAVE -> processCircleLeave(event)
                     NostrEventKind.CIRCLE_DISBAND -> processCircleDisband(event)
                     NostrEventKind.LIVE_VIEW_REQUEST -> scope.launch { processLiveViewRequest(event) }
                     NostrEventKind.SHARING_PAUSED -> processSharingPaused(event)
                     NostrEventKind.EVENT_DELETION -> processDeletionEvent(event)
                 }
+                relayClient.rememberProcessed(event)
+                if (event.kind in MESSAGE_KINDS) advanceMessageBaseline(event.createdAt)
               } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.w(TAG, "Failed to handle event ${event.id} (kind ${event.kind})", e)
               }
-              advanceMessageBaseline()
             }
             .launchIn(scope)
     }
 
+    private suspend fun completeCatchUp(subscriptionId: String) {
+        // Completion arrives in the same ordered stream as the events. The older
+        // pages must be processed before a checkpoint can move past this replay.
+        when (subscriptionId) {
+            SUB_ID_CONTROL -> {
+                if (pendingControlEpoch > 0L) {
+                    prefs.setLastControlSubEpoch(pendingControlEpoch)
+                    pendingControlEpoch = 0L
+                }
+            }
+            SUB_ID_MSG_CATCHUP -> {
+                messagesInSync = true
+                advanceMessageBaseline(messageCatchUpEpoch)
+            }
+            SUB_ID_HB_CATCHUP -> {
+                flushBatch(fromTimer = false)
+                if (batchMutex.withLock { pendingHeartbeats.isEmpty() }) {
+                    heartbeatsInSync = true
+                    advanceHeartbeatBaseline(heartbeatCatchUpEpoch)
+                }
+            }
+        }
+    }
+
     /**
-     * Persist "now" as the message sync point (throttled). Only while [messagesInSync]: a
-     * connected relay has replayed the catch-up and is delivering live, so everything up to
-     * now has been received and the next start need not ask for it again - which would bring
-     * back messages the user has since deleted locally.
+     * Persist the message sync point (throttled) after the replay is complete.
+     * Use the session start or a processed message's time, since live messages
+     * can still be queued while the final catch-up frame is being applied.
      */
-    private suspend fun advanceMessageBaseline() {
+    private suspend fun advanceMessageBaseline(epoch: Long) {
         if (!messagesInSync) return
-        val nowEpoch = Instant.now().epochSecond
-        if (nowEpoch < lastPersistedMsgEpoch + MSG_EPOCH_SAVE_INTERVAL_S) return
-        lastPersistedMsgEpoch = nowEpoch
-        prefs.setLastMessageSubEpoch(nowEpoch)
+        val safeEpoch = epoch.coerceAtMost(Instant.now().epochSecond)
+        if (safeEpoch < lastPersistedMsgEpoch + MSG_EPOCH_SAVE_INTERVAL_S) return
+        prefs.setLastMessageSubEpoch(safeEpoch)
+        lastPersistedMsgEpoch = safeEpoch
     }
 
     private suspend fun processMsgPurgeRequest(event: NostrEvent) {
@@ -1003,11 +1035,11 @@ class HeartbeatReceiver @Inject constructor(
     /**
      * Persist the heartbeat sync baseline (throttled) so the next session's catch-up
      * starts near where this one left off instead of replaying the whole window.
-     * We advance the sync baseline whenever we see a newer event, even during
-     * catch-up: if the app is killed mid-replay (or a relay flaps), the next start
-     * picks up where we left off rather than re-requesting the same 7 days of history.
+     * Catch-up is newest first, so a newer event cannot advance the baseline while
+     * older pages are still outstanding.
      */
     private suspend fun advanceHeartbeatBaseline(eventEpoch: Long) {
+        if (!heartbeatsInSync) return
         val safeEpoch = eventEpoch.coerceAtMost(Instant.now().epochSecond)
         if (safeEpoch > lastPersistedHbEpoch + HB_EPOCH_SAVE_INTERVAL_S) {
             lastPersistedHbEpoch = safeEpoch

@@ -181,9 +181,21 @@ data class NostrEvent(
 }
 
 @Serializable
+data class HistoryCursor(@SerialName("created_at") val createdAt: Long, val id: String) {
+    fun hasValidId(): Boolean = id.length == 64 && id.all { it in '0'..'9' || it in 'a'..'f' }
+
+    fun isBefore(other: HistoryCursor): Boolean =
+        createdAt < other.createdAt || (createdAt == other.createdAt && id < other.id)
+}
+
+@Serializable
+data class HistoryPage(val before: HistoryCursor? = null)
+
+@Serializable
 data class NostrFilter(
     val kinds: List<Int>? = null,
     val since: Long? = null,
     val limit: Int? = null,
-    @SerialName("#p") val pTags: List<String>? = null
+    @SerialName("#p") val pTags: List<String>? = null,
+    @SerialName("locapeer_page") val historyPage: HistoryPage? = null
 )

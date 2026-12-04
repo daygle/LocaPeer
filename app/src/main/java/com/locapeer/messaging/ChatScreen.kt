@@ -60,6 +60,8 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,7 +107,9 @@ fun ChatScreen(
     val isArchived = peer?.isArchived ?: false
     val mutedConversations by vm.mutedConversations.collectAsStateWithLifecycle()
     val isPeerMuted = com.locapeer.settings.AppPreferences.peerMuteKey(peerId) in mutedConversations
-    var inputText by remember { mutableStateOf("") }
+    var inputText by remember(peerId) { mutableStateOf("") }
+    var sendingText by remember(peerId) { mutableStateOf(false) }
+    var textError by remember(peerId) { mutableStateOf<TextSendResult?>(null) }
     val listState = rememberLazyListState()
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showDeleteConversationDialog by remember { mutableStateOf(false) }
@@ -125,7 +129,7 @@ fun ChatScreen(
         ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) vm.sendFile(peerId, uri) }
 
-    // Surface file-attachment errors (too large / unreadable / no viewer app) as a Toast. The
+    // Surface attachment errors as a Toast. The
     // message is already localized by the ViewModel, so no LocalContext resource read happens here.
     LaunchedEffect(Unit) {
         vm.mediaError.collect { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
@@ -364,14 +368,24 @@ fun ChatScreen(
                     value = inputText,
                     onValueChange = { newText ->
                         inputText = newText
+                        textError = null
                         if (newText.isNotBlank()) vm.onTyping(peerId)
                     },
                     onSend = {
-                        if (inputText.isNotBlank()) {
-                            vm.sendMessage(peerId, inputText.trim())
-                            inputText = ""
+                        if (!sendingText && inputText.isNotBlank()) {
+                            val draft = inputText
+                            sendingText = true
+                            vm.sendMessage(peerId, draft.trim()) { result ->
+                                if (inputText == draft) {
+                                    if (result == TextSendResult.Sent) inputText = ""
+                                    textError = result.takeUnless { it == TextSendResult.Sent }
+                                }
+                                sendingText = false
+                            }
                         }
                     },
+                    sendEnabled = !sendingText,
+                    textError = textError,
                     onLocationShare = { vm.sendLocation(peerId) },
                     onAttachImage = {
                         imagePicker.launch(
@@ -917,93 +931,110 @@ internal fun ChatInputBar(
     isRecording: Boolean,
     onStartRecording: () -> Unit,
     onStopSendRecording: () -> Unit,
-    onCancelRecording: () -> Unit
+    onCancelRecording: () -> Unit,
+    sendEnabled: Boolean = true,
+    textError: TextSendResult? = null
 ) {
     Surface(shadowElevation = 4.dp) {
-        if (isRecording) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onCancelRecording) {
-                    Icon(
-                        Icons.Default.Close,
-                        contentDescription = stringResource(R.string.chat_cd_cancel_recording),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
+        Column {
+            if (isRecording) {
                 Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.error)
-                    )
-                    Text(stringResource(R.string.chat_recording), style = MaterialTheme.typography.bodyMedium)
-                }
-                IconButton(onClick = onStopSendRecording) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Send,
-                        contentDescription = stringResource(R.string.chat_cd_stop_send_recording),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onLocationShare) {
-                    Icon(
-                        Icons.Default.MyLocation,
-                        contentDescription = stringResource(R.string.chat_cd_share_location),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                IconButton(onClick = onAttachImage) {
-                    Icon(
-                        Icons.Default.Image,
-                        contentDescription = stringResource(R.string.chat_cd_attach_image),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                IconButton(onClick = onAttachFile) {
-                    Icon(
-                        Icons.Default.AttachFile,
-                        contentDescription = stringResource(R.string.chat_cd_attach_file),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                OutlinedTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    placeholder = { Text(stringResource(R.string.chat_input_placeholder)) },
-                    modifier = Modifier.weight(1f),
-                    maxLines = 4
-                )
-                Spacer(Modifier.width(8.dp))
-                if (value.isBlank()) {
-                    IconButton(onClick = onStartRecording) {
+                    IconButton(onClick = onCancelRecording) {
                         Icon(
-                            Icons.Default.Mic,
-                            contentDescription = stringResource(R.string.chat_cd_record_voice),
+                            Icons.Default.Close,
+                            contentDescription = stringResource(R.string.chat_cd_cancel_recording),
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.error)
+                        )
+                        Text(stringResource(R.string.chat_recording), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    IconButton(onClick = onStopSendRecording) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Send,
+                            contentDescription = stringResource(R.string.chat_cd_stop_send_recording),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                } else {
-                    IconButton(onClick = onSend) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.chat_cd_send))
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onLocationShare) {
+                        Icon(
+                            Icons.Default.MyLocation,
+                            contentDescription = stringResource(R.string.chat_cd_share_location),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(onClick = onAttachImage) {
+                        Icon(
+                            Icons.Default.Image,
+                            contentDescription = stringResource(R.string.chat_cd_attach_image),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(onClick = onAttachFile) {
+                        Icon(
+                            Icons.Default.AttachFile,
+                            contentDescription = stringResource(R.string.chat_cd_attach_file),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    OutlinedTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        placeholder = { Text(stringResource(R.string.chat_input_placeholder)) },
+                        modifier = Modifier.weight(1f),
+                        maxLines = 4,
+                        isError = textError != null
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    if (value.isBlank()) {
+                        IconButton(onClick = onStartRecording) {
+                            Icon(
+                                Icons.Default.Mic,
+                                contentDescription = stringResource(R.string.chat_cd_record_voice),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    } else {
+                        IconButton(onClick = onSend, enabled = sendEnabled) {
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.chat_cd_send))
+                        }
                     }
                 }
+            }
+            if (!isRecording && textError != null) {
+                Text(
+                    text = stringResource(
+                        if (textError == TextSendResult.TooLarge) R.string.chat_message_too_large
+                        else R.string.chat_message_send_failed
+                    ),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
             }
         }
     }

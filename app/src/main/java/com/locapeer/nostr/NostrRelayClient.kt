@@ -18,11 +18,13 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -31,6 +33,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
@@ -69,6 +72,8 @@ private const val SOS_QUEUE_MAX_AGE_MS = 60 * 60_000L // 1h
 // How long a sent event waits for the relay's OK before it is assumed delivered (relays that
 // never answer must not keep events queued forever). See OutboxAckTracker.
 private const val OUTBOX_ACK_TIMEOUT_MS = 30_000L
+internal const val LEGACY_CATCH_UP_LIMIT = 1000
+private const val HISTORY_SUBSCRIPTION_PREFIX = "lp-history-"
 // Keep bursts of verified relay events bounded while the ordered downstream collector is busy.
 // The count must comfortably exceed a catch-up replay (the heartbeat catch-up asks for up to
 // 1,000 events), so ordinary restore never trips the overflow path; the byte budget is the real
@@ -88,6 +93,11 @@ internal fun incomingEventBytes(event: NostrEvent): Long {
     return 256L + 2L * stringChars + event.tags.sumOf { tag ->
         32L + tag.sumOf { value -> 24L + 2L * value.length }
     }
+}
+
+internal sealed interface RelayUpdate {
+    data class Event(val event: NostrEvent) : RelayUpdate
+    data class CatchUpComplete(val subscriptionId: String) : RelayUpdate
 }
 
 @Singleton
@@ -135,12 +145,18 @@ class NostrRelayClient @Inject constructor(
 
     private val relays by lazy { ConcurrentHashMap<String, RelayConnection>() }
 
-    private val _events by lazy { MutableSharedFlow<NostrEvent>(extraBufferCapacity = 256) }
-    val events: SharedFlow<NostrEvent> by lazy { _events }
+    private val _updates = MutableSharedFlow<RelayUpdate>(extraBufferCapacity = 256)
+    internal val updates = _updates.asSharedFlow()
+    val events = updates.mapNotNull { (it as? RelayUpdate.Event)?.event }
     // Verified events queue here and one coroutine emits them, so collectors see them in arrival
     // order. A bounded queue prevents a relay burst from consuming unbounded memory; on overflow,
     // the relay is reconnected so its active subscriptions can replay the unqueued event.
-    private val inboundEvents = Channel<NostrEvent>(INBOUND_EVENT_QUEUE_CAPACITY)
+    private sealed interface InboundFrame {
+        data class Event(val event: NostrEvent) : InboundFrame
+        data class EndOfPage(val process: suspend () -> Unit) : InboundFrame
+    }
+
+    private val inboundEvents = Channel<InboundFrame>(INBOUND_EVENT_QUEUE_CAPACITY)
     private val inboundQueuedBytes = java.util.concurrent.atomic.AtomicLong(0)
     private val inboundQueuedCount = java.util.concurrent.atomic.AtomicInteger(0)
     /** Set when the inbound queue overflows; every relay stops reading until the drainer catches
@@ -159,25 +175,33 @@ class NostrRelayClient @Inject constructor(
     /** Emits Nostr event IDs that any relay accepted (OK true). */
     val okEvents: SharedFlow<String> by lazy { _okEvents }
 
-    private val _eoseEvents by lazy {
-        MutableSharedFlow<String>(
-            extraBufferCapacity = 16,
-            onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
-        )
-    }
-    /** Emits a subscription id each time a relay reports end-of-stored-events (EOSE) for it,
-     *  i.e. that relay has finished replaying its history for the subscription. Fires again
-     *  after every reconnect, because subscriptions are re-sent then. */
-    val eoseEvents: SharedFlow<String> by lazy { _eoseEvents }
-
     private val subsLock by lazy { Any() }
-    private val activeSubscriptions by lazy { mutableMapOf<String, String>() }
+    private val activeSubscriptions = mutableMapOf<String, NostrFilter>()
+    private var nextHistoryRequest = 0L
+
+    private class HistoryRequest(val wireId: String, val filter: NostrFilter) {
+        var received = 0
+        var complete = false
+    }
 
     private val recentEventLock by lazy { Any() }
     // Per-sender dedup windows: one peer's flood can only evict its own entries, never
     // another peer's (see EventIdDedupCache). All access is serialized behind recentEventLock.
     private val dedupCache by lazy { EventIdDedupCache() }
-    private val eventsSinceLastSave = java.util.concurrent.atomic.AtomicInteger(0)
+    private val processedEvents = EventIdDedupCache()
+    private var processedSinceLastSave = 0
+
+    internal suspend fun rememberProcessed(event: NostrEvent) {
+        // Heartbeats are written in batches. Their persisted timestamp and DB
+        // deduplication govern replay, so never save an id ahead of that write.
+        if (event.kind == NostrEventKind.HEARTBEAT || event.kind == NostrEventKind.SOS_ALERT) return
+        val snapshot = synchronized(recentEventLock) {
+            if (!processedEvents.record(event.pubkey, event.id) || ++processedSinceLastSave < 100) return
+            processedSinceLastSave = 0
+            processedEvents.snapshot()
+        }
+        prefs.saveRecentEventIds(snapshot)
+    }
 
     /**
      * When connectivity returns, kick every relay to reconnect at once instead of waiting
@@ -231,7 +255,12 @@ class NostrRelayClient @Inject constructor(
 
     init {
         scope.launch {
-            for (event in inboundEvents) {
+            for (frame in inboundEvents) {
+                if (frame is InboundFrame.EndOfPage) {
+                    frame.process()
+                    continue
+                }
+                val event = (frame as InboundFrame.Event).event
                 // Release the reservation as the event leaves the queue.
                 inboundQueuedBytes.addAndGet(-incomingEventBytes(event))
                 inboundQueuedCount.decrementAndGet()
@@ -247,7 +276,7 @@ class NostrRelayClient @Inject constructor(
                 // Events the recovering connection delivered while reading was paused were
                 // skipped, so ask every connected relay for them again.
                 if (resume) resubscribeAll()
-                _events.emit(event)
+                _updates.emit(RelayUpdate.Event(event))
             }
         }
         try {
@@ -351,56 +380,57 @@ class NostrRelayClient @Inject constructor(
             add(JsonPrimitive("EVENT"))
             add(json.encodeToJsonElement(event))
         }.toString()
-        sendToAll(msg, isEvent = true, queueIfUndelivered = queueIfUndelivered, eventId = event.id)
+        sendEventToAll(event.id, msg, queueIfUndelivered)
     }
 
     fun subscribe(subscriptionId: String, filter: NostrFilter) {
-        val msg = buildJsonArray {
+        synchronized(subsLock) {
+            activeSubscriptions[subscriptionId] = filter
+            relays.values.forEach { relay ->
+                if (relay.isConnected) relay.sendSubscription(subscriptionId, filter)
+                else relay.ensureConnecting()
+            }
+        }
+    }
+
+    private fun requestFrame(subscriptionId: String, filter: NostrFilter): String =
+        buildJsonArray {
             add(JsonPrimitive("REQ"))
             add(JsonPrimitive(subscriptionId))
             add(json.encodeToJsonElement(filter))
         }.toString()
-        synchronized(subsLock) {
-            activeSubscriptions[subscriptionId] = msg
-        }
-        sendToAll(msg, isEvent = false)
-    }
+
+    private fun closeFrame(subscriptionId: String): String = buildJsonArray {
+        add(JsonPrimitive("CLOSE"))
+        add(JsonPrimitive(subscriptionId))
+    }.toString()
 
     /** Re-send every active subscription so connected relays replay from their stored history. */
     private fun resubscribeAll() {
-        val subs = synchronized(subsLock) { activeSubscriptions.values.toList() }
-        if (subs.isEmpty()) return
-        relays.values.forEach { relay ->
-            if (relay.isConnected) subs.forEach { relay.send(it) }
-        }
+        relays.values.forEach { relay -> if (relay.isConnected) relay.replaySubscriptions() }
     }
 
     fun unsubscribe(subscriptionId: String) {
         synchronized(subsLock) {
             activeSubscriptions.remove(subscriptionId)
+            relays.values.forEach { relay -> relay.closeSubscription(subscriptionId) }
         }
-        val msg = buildJsonArray {
-            add(JsonPrimitive("CLOSE"))
-            add(JsonPrimitive(subscriptionId))
-        }.toString()
-        sendToAll(msg, isEvent = false)
     }
 
-    private fun sendToAll(msg: String, isEvent: Boolean, queueIfUndelivered: Boolean = isEvent, eventId: String? = null) {
-        val queue = isEvent && queueIfUndelivered
+    private fun sendEventToAll(eventId: String, msg: String, queueIfUndelivered: Boolean) {
         val disconnectedRelays = mutableListOf<RelayConnection>()
 
         relays.values.forEach { relay ->
             if (relay.isConnected) {
                 // Queueable events stay tracked until the relay's OK, so a socket that dies
                 // after buffering the frame re-queues them instead of losing them.
-                val success = if (queue && eventId != null) relay.sendTracked(eventId, msg, null) else relay.send(msg)
-                if (!success && isEvent) {
-                    if (queue) scope.launch { queuePending(relay.url, msg) }
+                val success = if (queueIfUndelivered) relay.sendTracked(eventId, msg, null) else relay.send(msg)
+                if (!success) {
+                    if (queueIfUndelivered) scope.launch { queuePending(relay.url, msg) }
                     relay.scheduleReconnect()
                 }
             } else {
-                if (queue) {
+                if (queueIfUndelivered) {
                     disconnectedRelays.add(relay)
                 }
                 relay.ensureConnecting()
@@ -446,8 +476,7 @@ class NostrRelayClient @Inject constructor(
         scope.launch {
             relay.flushMutex.withLock {
                 // Re-subscribe before flushing the outbox so inbound delivery resumes first.
-                val subs = synchronized(subsLock) { activeSubscriptions.values.toList() }
-                subs.forEach { relay.send(it) }
+                relay.replaySubscriptions()
                 val pending = pendingMessageDao.getForRelay(relay.url)
                 for (entity in pending) {
                     // Already sent on this connection and awaiting the relay's OK.
@@ -471,6 +500,71 @@ class NostrRelayClient @Inject constructor(
     } catch (_: Exception) { null }
 
     private inner class RelayConnection(val url: String) {
+        // Protected by subsLock. A unique wire id keeps queued replies for an old
+        // page from completing or advancing a request sent after reconnect/replay.
+        private val historyRequests = mutableMapOf<String, HistoryRequest>()
+
+        fun sendSubscription(id: String, filter: NostrFilter) {
+            if (filter.historyPage == null) {
+                send(requestFrame(id, filter))
+                return
+            }
+            historyRequests[id]?.let { send(closeFrame(it.wireId)) }
+            val request = HistoryRequest("$HISTORY_SUBSCRIPTION_PREFIX${++nextHistoryRequest}", filter)
+            historyRequests[id] = request
+            send(requestFrame(request.wireId, filter))
+        }
+
+        fun replaySubscriptions() = synchronized(subsLock) {
+            activeSubscriptions.forEach { (id, filter) ->
+                sendSubscription(id, historyRequests[id]?.filter ?: filter)
+            }
+        }
+
+        fun closeSubscription(id: String) {
+            val wireId = historyRequests.remove(id)?.wireId ?: id
+            send(closeFrame(wireId))
+        }
+
+        private fun endOfPage(socket: WebSocket, wireId: String, page: HistoryPage?) {
+            val (id, request) = synchronized(subsLock) {
+                historyRequests.entries.firstOrNull { it.value.wireId == wireId }?.toPair()
+            } ?: return
+            val cursor = page?.before
+            val frame = InboundFrame.EndOfPage {
+                // Bound continuation traffic and let the ordered consumer catch up before
+                // requesting another page. Each continuation uses CLOSE plus REQ.
+                if (cursor != null) delay(50)
+                val done = synchronized(subsLock) {
+                    if (webSocket !== socket || historyRequests[id] !== request || inboundBackpressured) {
+                        return@synchronized false
+                    }
+                    if (cursor == null) {
+                        if (request.complete || (page == null && request.received >= LEGACY_CATCH_UP_LIMIT)) {
+                            return@synchronized false
+                        }
+                        request.complete = true
+                        return@synchronized relays.values.all { relay ->
+                            !relay.isConnected || relay.historyRequests[id]?.complete == true
+                        }
+                    }
+                    val previous = request.filter.historyPage?.before
+                    if (cursor.hasValidId() && cursor.createdAt >= (request.filter.since ?: 0L) &&
+                        (previous == null || cursor.isBefore(previous))) {
+                        sendSubscription(id, request.filter.copy(historyPage = HistoryPage(cursor)))
+                    }
+                    false
+                }
+                if (done) _updates.emit(RelayUpdate.CatchUpComplete(id))
+            }
+            synchronized(recentEventLock) {
+                if (inboundEvents.trySend(frame).isFailure) {
+                    inboundBackpressured = true
+                    socket.close(1013, "Inbound event queue full")
+                }
+            }
+        }
+
         val flushMutex = Mutex()
         val acks = OutboxAckTracker(OUTBOX_ACK_TIMEOUT_MS)
         @Volatile var webSocket: WebSocket? = null
@@ -649,13 +743,16 @@ class NostrRelayClient @Inject constructor(
 
         private inner class Listener : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
-                synchronized(connectLock) {
-                    if (this@RelayConnection.webSocket !== webSocket) {
-                        // Superseded or removed while the handshake was in flight.
-                        webSocket.close(1000, "Superseded")
-                        return
+                synchronized(subsLock) {
+                    synchronized(connectLock) {
+                        if (this@RelayConnection.webSocket !== webSocket) {
+                            // Superseded or removed while the handshake was in flight.
+                            webSocket.close(1000, "Superseded")
+                            return
+                        }
+                        historyRequests.clear()
+                        isConnected = true
                     }
-                    isConnected = true
                 }
                 Log.d(TAG, "Connected to $url")
                 synchronized(reconnectLock) { reconnectAttempts = 0 }
@@ -675,6 +772,12 @@ class NostrRelayClient @Inject constructor(
                     when (type) {
                         "EVENT" -> {
                             if (arr.size < 3) return
+                            val wireId = (arr[1] as? JsonPrimitive)?.content ?: return
+                            if (wireId.startsWith(HISTORY_SUBSCRIPTION_PREFIX)) synchronized(subsLock) {
+                                historyRequests.values.firstOrNull { it.wireId == wireId }?.let {
+                                    if (it.received < LEGACY_CATCH_UP_LIMIT) it.received++
+                                }
+                            }
                             val event = json.decodeFromJsonElement<NostrEvent>(arr[2])
                             // Fast path: skip re-verifying an id we've already accepted (a valid
                             // copy from another relay, or a relay retransmit), so steady-state
@@ -708,7 +811,7 @@ class NostrRelayClient @Inject constructor(
                                 when {
                                     dedupCache.isKnown(event.pubkey, event.id) -> 0
                                     inboundQueuedBytes.get() + queuedBytes <= INBOUND_EVENT_QUEUE_MAX_BYTES &&
-                                        inboundEvents.trySend(event).isSuccess -> {
+                                        inboundEvents.trySend(InboundFrame.Event(event)).isSuccess -> {
                                         inboundQueuedBytes.addAndGet(queuedBytes)
                                         inboundQueuedCount.incrementAndGet()
                                         dedupCache.record(event.pubkey, event.id)
@@ -722,13 +825,7 @@ class NostrRelayClient @Inject constructor(
                                     }
                                 }
                             }
-                            if (enqueueState == 1) {
-                                if (eventsSinceLastSave.incrementAndGet() >= 100) {
-                                    eventsSinceLastSave.set(0)
-                                    val snapshot = synchronized(recentEventLock) { dedupCache.snapshot() }
-                                    scope.launch { prefs.saveRecentEventIds(snapshot) }
-                                }
-                            } else if (enqueueState == 2) {
+                            if (enqueueState == 2) {
                                 // Stop reading everywhere, then drop this socket so its active
                                 // subscriptions replay the event once there is room again.
                                 Log.w(TAG, "Inbound event queue full for $url; reconnecting to replay events")
@@ -737,10 +834,10 @@ class NostrRelayClient @Inject constructor(
                         }
                         "EOSE" -> {
                             val subId = (arr.getOrNull(1) as? JsonPrimitive)?.content ?: return
-                            // Only our own subscriptions count: the id is relay-supplied.
-                            if (synchronized(subsLock) { subId !in activeSubscriptions }) return
-                            Log.d(TAG, "EOSE for sub $subId from $url")
-                            _eoseEvents.tryEmit(subId)
+                            val page = arr.getOrNull(2)?.takeUnless { it == JsonNull }?.let {
+                                json.decodeFromJsonElement<HistoryPage>(it)
+                            }
+                            endOfPage(webSocket, subId, page)
                         }
                         "NOTICE" -> if (arr.size >= 2) Log.d(TAG, "NOTICE from $url: ${(arr[1] as? JsonPrimitive)?.content ?: arr[1]}")
                         "OK" -> {
