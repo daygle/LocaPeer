@@ -253,7 +253,9 @@ class ContactAddApprovalManager @Inject constructor(
             onDecided(AddResult.FAILED)
             return
         }
-        supersededCallbacks.forEach { callback -> runCatching { callback(AddResult.DENIED) } }
+        supersededCallbacks.forEach { callback ->
+            val _ = runCatching { callback(AddResult.DENIED) }
+        }
         publish()
 
         try {
@@ -434,7 +436,9 @@ class ContactAddApprovalManager @Inject constructor(
         if (removed != null) {
             if (!fromTimeout) timeout?.cancel()
             callback?.let { onDecided ->
-                decided?.let { result -> runCatching { onDecided(result) } }
+                decided?.let { result ->
+                    val _ = runCatching { onDecided(result) }
+                }
             }
             publish()
         }
@@ -450,7 +454,9 @@ class ContactAddApprovalManager @Inject constructor(
             queue.removeAll(removed.toSet())
             persistLocked()
         }
-        removedCallbacks.forEach { callback -> runCatching { callback(AddResult.DENIED) } }
+        removedCallbacks.forEach { callback ->
+            val _ = runCatching { callback(AddResult.DENIED) }
+        }
         publish()
     }
 

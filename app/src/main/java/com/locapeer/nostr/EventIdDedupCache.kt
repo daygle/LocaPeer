@@ -61,7 +61,7 @@ internal class EventIdDedupCache(
         while (bucket.size > senderCap) {
             val it = bucket.iterator()
             if (it.hasNext()) {
-                it.next()
+                val _ = it.next()
                 it.remove()
                 total--
             }
@@ -97,7 +97,7 @@ internal class EventIdDedupCache(
             // Restored pre-restart ids are the oldest entries: trim them first.
             if (restored.isNotEmpty()) {
                 val it = restored.iterator()
-                it.next()
+                val _ = it.next()
                 it.remove()
                 total--
                 continue
@@ -108,7 +108,7 @@ internal class EventIdDedupCache(
             val bucket = largest.value
             if (bucket.isNotEmpty()) {
                 val it = bucket.iterator()
-                it.next()
+                val _ = it.next()
                 it.remove()
                 total--
                 if (bucket.isEmpty()) bySender.remove(largest.key)

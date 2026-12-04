@@ -270,11 +270,11 @@ object GeofenceExchange {
 
     private fun secureDocumentBuilderFactory(): DocumentBuilderFactory =
         DocumentBuilderFactory.newInstance().apply {
-            runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-            runCatching { setFeature("http://xml.org/sax/features/external-general-entities", false) }
-            runCatching { setFeature("http://xml.org/sax/features/external-parameter-entities", false) }
-            runCatching { setXIncludeAware(false) }
-            runCatching { isExpandEntityReferences = false }
+            val _ = runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
+            val _ = runCatching { setFeature("http://xml.org/sax/features/external-general-entities", false) }
+            val _ = runCatching { setFeature("http://xml.org/sax/features/external-parameter-entities", false) }
+            val _ = runCatching { setXIncludeAware(false) }
+            val _ = runCatching { isExpandEntityReferences = false }
         }
 
     private fun validPoint(lat: Double, lng: Double): Boolean = GeoMath.isValidCoordinate(lat, lng)
