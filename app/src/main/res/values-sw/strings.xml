@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">Ambatisha faili</string>
     <string name="chat_file_tap_to_open">Gusa ili kufungua</string>
     <string name="chat_file_too_large">Faili ni kubwa mno (upeo 100 KB)</string>
+    <string name="chat_message_too_large">Ujumbe huu ni mrefu sana kutumwa. Ufupishe au utume kwa sehemu.</string>
+    <string name="chat_message_send_failed">Imeshindikana kutuma ujumbe. Jaribu tena.</string>
     <string name="chat_file_unreadable">Imeshindwa kusoma faili hiyo</string>
     <string name="chat_file_no_app">Hakuna programu inayoweza kufungua faili hii</string>
     <string name="circles_view_members">Angalia Wanachama</string>

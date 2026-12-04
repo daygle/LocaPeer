@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">கோப்பை இணைக்கவும்</string>
     <string name="chat_file_tap_to_open">திறக்க தட்டவும்</string>
     <string name="chat_file_too_large">கோப்பு மிகப் பெரியது (அதிகபட்சம் 100 KB)</string>
+    <string name="chat_message_too_large">இந்தச் செய்தி அனுப்புவதற்கு மிகவும் நீளமாக உள்ளது. இதைச் சுருக்கவும் அல்லது பகுதிகளாக அனுப்பவும்.</string>
+    <string name="chat_message_send_failed">செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
     <string name="chat_file_unreadable">அந்தக் கோப்பைப் படிக்க முடியவில்லை</string>
     <string name="chat_file_no_app">இந்தக் கோப்பை எந்த ஆப்ஸாலும் திறக்க முடியாது</string>
     <string name="circles_view_members">உறுப்பினர்களைப் பார்</string>

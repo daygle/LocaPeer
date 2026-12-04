@@ -858,6 +858,8 @@
     <string name="chat_cd_attach_file">ဖိုင်တွဲရန်</string>
     <string name="chat_file_tap_to_open">ဖွင့်ရန် တို့ပါ</string>
     <string name="chat_file_too_large">ဖိုင်အရွယ်ကြီးလွန်းသည် (အများဆုံး 100 KB)</string>
+    <string name="chat_message_too_large">ဤမက်ဆေ့ချ်သည် ပို့ရန် ရှည်လွန်းသည်။ တိုအောင်လုပ်ပါ သို့မဟုတ် အပိုင်းခွဲ၍ ပို့ပါ။</string>
+    <string name="chat_message_send_failed">မက်ဆေ့ချ်ကို မပို့နိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။</string>
     <string name="chat_file_unreadable">ထိုဖိုင်ကို ဖတ်၍မရပါ</string>
     <string name="chat_file_no_app">ဤဖိုင်ကို ဖွင့်နိုင်သည့် အက်ပ်မရှိပါ</string>
     <string name="circles_view_members">အဖွဲ့ဝင်များ ကြည့်ရန်</string>

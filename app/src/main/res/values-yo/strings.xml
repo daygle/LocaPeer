@@ -858,6 +858,8 @@
     <string name="chat_cd_attach_file">So faili mọ́</string>
     <string name="chat_file_tap_to_open">Tẹ̀ láti ṣí i</string>
     <string name="chat_file_too_large">Faili tóbi jù (ó pọ̀ jù 100 KB)</string>
+    <string name="chat_message_too_large">Ìránṣẹ́ yìí gùn jù fún fífiránṣẹ́. Kúrú rẹ̀ tàbí rán an sí wẹ́wẹ́.</string>
+    <string name="chat_message_send_failed">A kò lè fi ìránṣẹ́ náà ránṣẹ́. Gbìyànjú lẹ́ẹ̀kan sí i.</string>
     <string name="chat_file_unreadable">Kò ṣeé ka faili yẹn</string>
     <string name="chat_file_no_app">Kò sí áàpù tí ó lè ṣí faili yìí</string>
     <string name="circles_view_members">Wo Àwọn Ọmọ Ẹgbẹ́</string>

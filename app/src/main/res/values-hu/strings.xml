@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">Fájl csatolása</string>
     <string name="chat_file_tap_to_open">Koppintson a megnyitáshoz</string>
     <string name="chat_file_too_large">A fájl túl nagy (max. 100 KB)</string>
+    <string name="chat_message_too_large">Az üzenet túl hosszú a küldéshez. Rövidítsd le, vagy küldd el több részletben.</string>
+    <string name="chat_message_send_failed">Az üzenetet nem sikerült elküldeni. Próbáld újra.</string>
     <string name="chat_file_unreadable">Nem sikerült beolvasni a fájlt</string>
     <string name="chat_file_no_app">Egyetlen alkalmazás sem tudja megnyitni ezt a fájlt</string>
     <string name="circles_view_members">Tagok megtekintése</string>

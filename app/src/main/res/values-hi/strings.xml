@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">फ़ाइल अटैच करें</string>
     <string name="chat_file_tap_to_open">खोलने के लिए टैप करें</string>
     <string name="chat_file_too_large">फ़ाइल बहुत बड़ी है (अधिकतम 100 KB)</string>
+    <string name="chat_message_too_large">यह संदेश भेजने के लिए बहुत लंबा है। इसे छोटा करें या हिस्सों में भेजें।</string>
+    <string name="chat_message_send_failed">संदेश नहीं भेजा जा सका। फिर से कोशिश करें।</string>
     <string name="chat_file_unreadable">वह फ़ाइल पढ़ी नहीं जा सकी</string>
     <string name="chat_file_no_app">कोई भी ऐप इस फ़ाइल को नहीं खोल सकता</string>
     <string name="circles_view_members">सदस्य देखें</string>

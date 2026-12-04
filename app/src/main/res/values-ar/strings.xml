@@ -933,6 +933,8 @@
     <string name="chat_cd_attach_file">إرفاق ملف</string>
     <string name="chat_file_tap_to_open">اضغط للفتح</string>
     <string name="chat_file_too_large">الملف كبير جدًا (بحد أقصى 100 كيلوبايت)</string>
+    <string name="chat_message_too_large">هذه الرسالة طويلة جدًا ولا يمكن إرسالها. اختصرها أو أرسلها على أجزاء.</string>
+    <string name="chat_message_send_failed">تعذّر إرسال الرسالة. حاول مرة أخرى.</string>
     <string name="chat_file_unreadable">تعذّر قراءة هذا الملف</string>
     <string name="chat_file_no_app">لا يوجد تطبيق يمكنه فتح هذا الملف</string>
     <string name="circles_view_members">عرض الأعضاء</string>

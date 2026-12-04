@@ -858,6 +858,8 @@
     <string name="chat_cd_attach_file">แนบไฟล์</string>
     <string name="chat_file_tap_to_open">แตะเพื่อเปิด</string>
     <string name="chat_file_too_large">ไฟล์ใหญ่เกินไป (สูงสุด 100 KB)</string>
+    <string name="chat_message_too_large">ข้อความนี้ยาวเกินกว่าจะส่งได้ โปรดย่อข้อความหรือแบ่งส่งเป็นส่วน ๆ</string>
+    <string name="chat_message_send_failed">ส่งข้อความไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="chat_file_unreadable">อ่านไฟล์นั้นไม่ได้</string>
     <string name="chat_file_no_app">ไม่มีแอปที่เปิดไฟล์นี้ได้</string>
     <string name="circles_view_members">ดูสมาชิก</string>
