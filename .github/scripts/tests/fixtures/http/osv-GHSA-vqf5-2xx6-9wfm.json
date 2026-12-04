@@ -1,0 +1,47 @@
+{
+  "id": "GHSA-vqf5-2xx6-9wfm",
+  "summary": "GitHub PAT written to debug artifacts",
+  "affected": [
+    {
+      "package": {
+        "name": "github/codeql-action",
+        "ecosystem": "GitHub Actions"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.26.11"
+            },
+            {
+              "fixed": "3.28.3"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "last_known_affected_version_range": "<= 3.28.2"
+      }
+    },
+    {
+      "package": {
+        "name": "github/codeql-action",
+        "ecosystem": "GitHub Actions"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "2.26.11"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "last_known_affected_version_range": "< 3.0.0"
+      }
+    }
+  ]
+}
