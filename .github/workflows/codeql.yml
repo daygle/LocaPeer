@@ -1,10 +1,15 @@
 name: "CodeQL"
 
-# Not run on pull requests: CodeQL needs a full uncached compile, which makes it by far
-# the slowest job. Every merge to main is still scanned, plus a weekly scheduled run.
+# Workflow files can be scanned on PRs without a build. The Android scan still
+# runs on main, on the weekly schedule, and on manual dispatch.
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
   workflow_dispatch:
   schedule:
     - cron: '20 18 * * 3'
@@ -19,6 +24,7 @@ concurrency:
 
 jobs:
   analyze:
+    if: github.event_name != 'pull_request'
     name: Analyze
     runs-on: ubuntu-latest
     # A clean uncached build plus analysis; well beyond that means a hang, so stop
@@ -83,8 +89,7 @@ jobs:
       uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         languages: ${{ matrix.language }}
-        # Track the latest CodeQL bundle so new Kotlin support arrives as soon as it ships
-        # (`linked` is the current name for this mode).
+        # Use the bundle shipped with the pinned CodeQL Action.
         tools: linked
         # manual build mode is required for Android
         build-mode: manual
@@ -102,3 +107,28 @@ jobs:
       uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         category: "/language:${{matrix.language}}"
+
+  analyze-actions:
+    name: Analyze (actions)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        languages: actions
+        tools: linked
+        build-mode: none
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        category: "/language:actions"
