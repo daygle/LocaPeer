@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">Fayl biriktirish</string>
     <string name="chat_file_tap_to_open">Ochish uchun bosing</string>
     <string name="chat_file_too_large">Fayl juda katta (koʻpi bilan 100 KB)</string>
+    <string name="chat_message_too_large">Bu xabar yuborish uchun juda uzun. Uni qisqartiring yoki qismlarga bo‘lib yuboring.</string>
+    <string name="chat_message_send_failed">Xabarni yuborib bo‘lmadi. Qayta urinib ko‘ring.</string>
     <string name="chat_file_unreadable">Bu faylni oʻqib boʻlmadi</string>
     <string name="chat_file_no_app">Hech qanday ilova bu faylni ocholmaydi</string>
     <string name="circles_view_members">Aʼzolarni koʻrish</string>

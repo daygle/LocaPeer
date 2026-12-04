@@ -858,6 +858,8 @@
     <string name="chat_cd_attach_file">Lampirkan file</string>
     <string name="chat_file_tap_to_open">Ketuk untuk membuka</string>
     <string name="chat_file_too_large">File terlalu besar (maks 100 KB)</string>
+    <string name="chat_message_too_large">Pesan ini terlalu panjang untuk dikirim. Persingkat atau kirim dalam beberapa bagian.</string>
+    <string name="chat_message_send_failed">Pesan tidak dapat dikirim. Coba lagi.</string>
     <string name="chat_file_unreadable">Tidak dapat membaca file itu</string>
     <string name="chat_file_no_app">Tidak ada aplikasi yang dapat membuka file ini</string>
     <string name="circles_view_members">Lihat Anggota</string>

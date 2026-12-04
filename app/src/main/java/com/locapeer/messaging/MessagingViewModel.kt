@@ -395,9 +395,14 @@ class MessagingViewModel @Inject constructor(
      * one local row in the circle thread. There is no shared group key: each member gets their own
      * ciphertext, and the envelope carries the member list so a recipient can materialise the circle.
      */
-    fun sendGroupMessage(circleId: String, content: String) {
+    internal fun sendGroupMessage(circleId: String, content: String, onResult: (TextSendResult) -> Unit = {}) {
         viewModelScope.launch {
+            var result = TextSendResult.Failed
             try {
+                if (!fitsInlineTextMessage(content)) {
+                    result = TextSendResult.TooLarge
+                    return@launch
+                }
                 val circle = circleDao.getCircle(circleId) ?: return@launch
                 val members = circleDao.getMemberPubkeys(circleId)
                 val (privHex, pubHex) = keyManager.ensureKeypair()
@@ -416,6 +421,10 @@ class MessagingViewModel @Inject constructor(
                         mid = messageId
                     ).withControl(circle, pubHex, privBytes)
                 )
+                if (!fitsInlineTextMessage(envelope)) {
+                    result = TextSendResult.TooLarge
+                    return@launch
+                }
                 // Capture each successfully built event id keyed by recipient pubkey while the
                 // fanout runs. Captured BEFORE publish so a partial network failure doesn't
                 // strand an unsent event id in the map - we only record what NostrEvent.build
@@ -456,10 +465,14 @@ class MessagingViewModel @Inject constructor(
                         nostrEventIdsByMember = idsByMember.joinToString(","),
                     )
                 )
+                result = TextSendResult.Sent
                 // Posting into an archived circle brings it back, as sending does for a 1:1 chat.
                 circleDao.unarchive(circleId)
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.e("MessagingViewModel", "sendGroupMessage failed", e)
+            } finally {
+                onResult(result)
             }
         }
     }
@@ -855,9 +868,14 @@ class MessagingViewModel @Inject constructor(
         }
     }
 
-    fun sendMessage(peerId: String, content: String) {
+    internal fun sendMessage(peerId: String, content: String, onResult: (TextSendResult) -> Unit = {}) {
         viewModelScope.launch {
+            var result = TextSendResult.Failed
             try {
+                if (!fitsInlineTextMessage(content)) {
+                    result = TextSendResult.TooLarge
+                    return@launch
+                }
                 val peer = peerDao.getPeer(peerId) ?: return@launch
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
@@ -892,8 +910,12 @@ class MessagingViewModel @Inject constructor(
                 // Auto-unarchive peer on send
                 peerDao.unarchive(peerId)
                 relayClient.publishEvent(event)
+                result = TextSendResult.Sent
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.e("MessagingViewModel", "sendMessage failed", e)
+            } finally {
+                onResult(result)
             }
         }
     }
@@ -908,7 +930,7 @@ class MessagingViewModel @Inject constructor(
     val playingMessageId: StateFlow<String?> = _playingMessageId
 
     /**
-     * One-shot user-facing errors from the file-attachment path, carried as an already-resolved
+     * One-shot user-facing errors from attachment handling, carried as an already-resolved
      * localized string so the screen can Toast it directly. Resolved here off the application
      * [context] rather than via the composable's LocalContext, which lint flags for resource reads.
      * A [SharedFlow] (not StateFlow) so the same error fires every time - re-picking an oversize file

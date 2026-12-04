@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">دوتنه ضمیمه کړئ</string>
     <string name="chat_file_tap_to_open">د پرانیستلو لپاره ټک ووهئ</string>
     <string name="chat_file_too_large">دوتنه ډېره لویه ده (تر ۱۰۰ KB)</string>
+    <string name="chat_message_too_large">دا پیغام د لېږلو لپاره ډېر اوږد دی. لنډ یې کړئ یا یې په برخو کې ولېږئ.</string>
+    <string name="chat_message_send_failed">پیغام ونه لېږل شو. بیا هڅه وکړئ.</string>
     <string name="chat_file_unreadable">دا دوتنه لوستل ونشول</string>
     <string name="chat_file_no_app">هیڅ اپلیکیشن دا دوتنه نشي پرانیستلی</string>
     <string name="circles_view_members">غړي وګورئ</string>

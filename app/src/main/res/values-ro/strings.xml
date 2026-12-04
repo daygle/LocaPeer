@@ -888,6 +888,8 @@
     <string name="chat_cd_attach_file">Atașează fișier</string>
     <string name="chat_file_tap_to_open">Atinge pentru a deschide</string>
     <string name="chat_file_too_large">Fișierul este prea mare (max. 100 KB)</string>
+    <string name="chat_message_too_large">Mesajul este prea lung pentru a fi trimis. Scurtează-l sau trimite-l în mai multe părți.</string>
+    <string name="chat_message_send_failed">Mesajul nu a putut fi trimis. Încearcă din nou.</string>
     <string name="chat_file_unreadable">Nu s-a putut citi acel fișier</string>
     <string name="chat_file_no_app">Nicio aplicație nu poate deschide acest fișier</string>
     <string name="circles_view_members">Vezi membrii</string>

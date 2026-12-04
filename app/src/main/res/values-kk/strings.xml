@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">Файл тіркеу</string>
     <string name="chat_file_tap_to_open">Ашу үшін түртіңіз</string>
     <string name="chat_file_too_large">Файл тым үлкен (ең көбі 100 КБ)</string>
+    <string name="chat_message_too_large">Бұл хабар жіберу үшін тым ұзын. Оны қысқартыңыз немесе бөліктерге бөліп жіберіңіз.</string>
+    <string name="chat_message_send_failed">Хабарды жіберу мүмкін болмады. Қайталап көріңіз.</string>
     <string name="chat_file_unreadable">Бұл файлды оқу мүмкін болмады</string>
     <string name="chat_file_no_app">Бұл файлды ешбір қолданба аша алмайды</string>
     <string name="circles_view_members">Мүшелерді көру</string>

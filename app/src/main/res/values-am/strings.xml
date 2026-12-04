@@ -874,6 +874,8 @@
     <string name="chat_cd_attach_file">ፋይል አያይዝ</string>
     <string name="chat_file_tap_to_open">ለመክፈት ይንኩ</string>
     <string name="chat_file_too_large">ፋይሉ በጣም ትልቅ ነው (ቢበዛ 100 KB)</string>
+    <string name="chat_message_too_large">መልዕክቱ ለመላክ በጣም ረጅም ነው። ያሳጥሩት ወይም ከፋፍለው ይላኩት።</string>
+    <string name="chat_message_send_failed">መልዕክቱን መላክ አልተቻለም። እንደገና ይሞክሩ።</string>
     <string name="chat_file_unreadable">ያን ፋይል ማንበብ አልተቻለም</string>
     <string name="chat_file_no_app">ይህን ፋይል ሊከፍት የሚችል መተግበሪያ የለም</string>
     <string name="circles_view_members">አባላትን ይመልከቱ</string>

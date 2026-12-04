@@ -903,6 +903,8 @@
     <string name="chat_cd_attach_file">Прикріпити файл</string>
     <string name="chat_file_tap_to_open">Торкніться, щоб відкрити</string>
     <string name="chat_file_too_large">Файл занадто великий (макс. 100 КБ)</string>
+    <string name="chat_message_too_large">Повідомлення задовге для надсилання. Скоротіть його або надішліть частинами.</string>
+    <string name="chat_message_send_failed">Не вдалося надіслати повідомлення. Спробуйте ще раз.</string>
     <string name="chat_file_unreadable">Не вдалося прочитати цей файл</string>
     <string name="chat_file_no_app">Немає застосунку для відкриття цього файлу</string>
     <string name="circles_view_members">Переглянути учасників</string>

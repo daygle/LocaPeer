@@ -51,6 +51,7 @@ import com.locapeer.R
 import com.locapeer.data.dao.MessageReactionWithName
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.MessageType
+import com.locapeer.messaging.TextSendResult
 import com.locapeer.messaging.ChatInputBar
 import com.locapeer.messaging.DeleteMessageDialog
 import com.locapeer.messaging.FileMessageContent
@@ -94,7 +95,9 @@ fun GroupChatScreen(
     // with a blank creator has nobody whose signature the members could verify.
     val isOwner = circle?.creatorPubkey?.let { it.isNotBlank() && it.equals(myPub, ignoreCase = true) } == true
 
-    var inputText by remember { mutableStateOf("") }
+    var inputText by remember(circleId) { mutableStateOf("") }
+    var sendingText by remember(circleId) { mutableStateOf(false) }
+    var textError by remember(circleId) { mutableStateOf<TextSendResult?>(null) }
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
@@ -410,13 +413,25 @@ fun GroupChatScreen(
             Surface(shadowElevation = 4.dp) {
                 ChatInputBar(
                     value = inputText,
-                    onValueChange = { inputText = it },
+                    onValueChange = {
+                        inputText = it
+                        textError = null
+                    },
                     onSend = {
-                        if (inputText.isNotBlank()) {
-                            vm.sendGroupMessage(circleId, inputText.trim())
-                            inputText = ""
+                        if (!sendingText && inputText.isNotBlank()) {
+                            val draft = inputText
+                            sendingText = true
+                            vm.sendGroupMessage(circleId, draft.trim()) { result ->
+                                if (inputText == draft) {
+                                    if (result == TextSendResult.Sent) inputText = ""
+                                    textError = result.takeUnless { it == TextSendResult.Sent }
+                                }
+                                sendingText = false
+                            }
                         }
                     },
+                    sendEnabled = !sendingText,
+                    textError = textError,
                     onLocationShare = { vm.sendGroupLocation(circleId) },
                     onAttachImage = {
                         imagePicker.launch(

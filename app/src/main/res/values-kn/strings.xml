@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">ಫೈಲ್ ಲಗತ್ತಿಸಿ</string>
     <string name="chat_file_tap_to_open">ತೆರೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="chat_file_too_large">ಫೈಲ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ (ಗರಿಷ್ಠ 100 KB)</string>
+    <string name="chat_message_too_large">ಈ ಸಂದೇಶ ಕಳುಹಿಸಲು ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. ಇದನ್ನು ಚಿಕ್ಕದಾಗಿಸಿ ಅಥವಾ ಭಾಗಗಳಾಗಿ ಕಳುಹಿಸಿ.</string>
+    <string name="chat_message_send_failed">ಸಂದೇಶವನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="chat_file_unreadable">ಆ ಫೈಲ್ ಅನ್ನು ಓದಲಾಗಲಿಲ್ಲ</string>
     <string name="chat_file_no_app">ಈ ಫೈಲ್ ಅನ್ನು ಯಾವುದೇ ಆ್ಯಪ್ ತೆರೆಯಲಾಗುವುದಿಲ್ಲ</string>
     <string name="circles_view_members">ಸದಸ್ಯರನ್ನು ನೋಡಿ</string>

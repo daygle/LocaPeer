@@ -873,6 +873,8 @@
     <string name="chat_cd_attach_file">ഫയൽ അറ്റാച്ചുചെയ്യുക</string>
     <string name="chat_file_tap_to_open">തുറക്കാൻ ടാപ്പുചെയ്യുക</string>
     <string name="chat_file_too_large">ഫയൽ വളരെ വലുതാണ് (പരമാവധി 100 KB)</string>
+    <string name="chat_message_too_large">ഈ സന്ദേശം അയയ്ക്കാൻ കഴിയാത്തത്ര ദൈർഘ്യമുള്ളതാണ്. ഇത് ചുരുക്കുകയോ ഭാഗങ്ങളായി അയയ്ക്കുകയോ ചെയ്യുക.</string>
+    <string name="chat_message_send_failed">സന്ദേശം അയയ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="chat_file_unreadable">ആ ഫയൽ വായിക്കാനായില്ല</string>
     <string name="chat_file_no_app">ഈ ഫയൽ തുറക്കാൻ ഒരു ആപ്പിനും കഴിയില്ല</string>
     <string name="circles_view_members">അംഗങ്ങളെ കാണുക</string>

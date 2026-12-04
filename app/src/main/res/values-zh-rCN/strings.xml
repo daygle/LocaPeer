@@ -857,6 +857,8 @@
     <string name="chat_cd_attach_file">添加文件</string>
     <string name="chat_file_tap_to_open">点按以打开</string>
     <string name="chat_file_too_large">文件太大（最大 100 KB）</string>
+    <string name="chat_message_too_large">这条消息太长，无法发送。请缩短后发送，或分成几条发送。</string>
+    <string name="chat_message_send_failed">无法发送消息。请重试。</string>
     <string name="chat_file_unreadable">无法读取该文件</string>
     <string name="chat_file_no_app">没有应用可以打开此文件</string>
     <string name="circles_view_members">查看成员</string>
