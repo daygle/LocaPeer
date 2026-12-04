@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -469,6 +470,70 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(affected(advisory(versions=["2.0.0"]), package))
         with self.assertRaises(ValueError):
             affected(advisory([{"introduced": "0"}, {"fixed": "abc"}]), package)
+
+    def test_codeql_advisory_respects_the_older_release_line(self):
+        advisory = "GHSA-vqf5-2xx6-9wfm"
+        payload = http_fixture(f"osv-{advisory}.json")
+        cases = {
+            "v2.26.10": False,
+            "v2.26.11": True,
+            "v2.99.0": True,
+            "v3.0.0": False,
+            "v3.26.11": True,
+            "v3.28.2": True,
+            "v3.28.3": False,
+            "v4.39.5": False,
+        }
+        packages = [
+            {
+                "package": "github/codeql-action",
+                "version": version,
+                "ecosystem": "GitHub Actions",
+            }
+            for version in cases
+        ]
+        batch = json.dumps({"results": [{"vulns": [{"id": advisory}]}] * len(cases)})
+        with mock.patch.object(checker, "fetch", side_effect=[batch, payload]):
+            findings, failures = checker.scan_vulnerabilities(packages)
+
+        self.assertEqual(failures, [])
+        self.assertEqual(
+            {finding["version"] for finding in findings},
+            {version for version, affected in cases.items() if affected},
+        )
+
+    def test_action_metadata_upper_bound_can_include_the_endpoint(self):
+        advisory = {
+            "affected": [{
+                "package": {"ecosystem": "GitHub Actions", "name": "o/a"},
+                "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "1.0.0"}]}],
+                "database_specific": {"last_known_affected_version_range": "<= 2.0.0"},
+            }]
+        }
+        package = {"package": "o/a", "version": "v2.0.0", "ecosystem": "GitHub Actions"}
+        self.assertTrue(checker.version_affected(advisory, package))
+        self.assertFalse(checker.version_affected(advisory, {**package, "version": "v2.0.1"}))
+
+    def test_invalid_action_upper_bound_marks_scan_incomplete(self):
+        advisory = "GHSA-vqf5-2xx6-9wfm"
+        payload = json.loads(http_fixture(f"osv-{advisory}.json"))
+        entry = next(
+            entry for entry in payload["affected"]
+            if len(entry["ranges"][0]["events"]) == 1
+        )
+        entry["database_specific"]["last_known_affected_version_range"] = "< unknown"
+        package = {
+            "package": "github/codeql-action",
+            "version": "v4.39.5",
+            "ecosystem": "GitHub Actions",
+        }
+        batch = json.dumps({"results": [{"vulns": [{"id": advisory}]}]})
+        with mock.patch.object(checker, "fetch", side_effect=[batch, json.dumps(payload)]):
+            findings, failures = checker.scan_vulnerabilities([package])
+
+        self.assertEqual(findings, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("unreadable affected range", failures[0])
 
     def test_severity_uses_cvss_vector_when_database_severity_is_absent(self):
         advisory = {

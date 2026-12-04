@@ -146,6 +146,24 @@ def severity_rating(score: float) -> str:
 VERSIONLESS_ECOSYSTEMS = {"GitHub Actions"}
 
 
+def within_action_upper_bound(affected: dict, current_key: tuple[int, ...]) -> bool:
+    # Some GitHub Actions ranges have only an introduction event; GitHub
+    # supplies the end of that release line on the affected entry instead.
+    metadata = affected.get("database_specific") or {}
+    field = "last_known_affected_version_range"
+    if field not in metadata:
+        return True
+    bound = metadata[field]
+    if not isinstance(bound, str):
+        raise ValueError(f"unrecognised GitHub Actions upper bound {bound!r}")
+    match = re.fullmatch(r"\s*(<=?)\s*(v?[0-9]+(?:\.[0-9]+)*)\s*", bound)
+    if not match:
+        raise ValueError(f"unrecognised GitHub Actions upper bound {bound!r}")
+    operator, version = match.groups()
+    upper = version_key(version)
+    return current_key <= upper if operator == "<=" else current_key < upper
+
+
 def version_affected(advisory: dict, package: dict) -> bool:
     """Whether the advisory's ranges or version list cover the pinned version.
 
@@ -168,21 +186,32 @@ def version_affected(advisory: dict, package: dict) -> bool:
             if range_entry.get("type") == "GIT":
                 continue
             inside = False
+            open_ended = False
             for event in range_entry.get("events") or []:
                 if "introduced" in event:
                     introduced = event["introduced"]
                     if introduced == "0" or version_key(introduced) <= current_key:
                         inside = True
+                        open_ended = True
                 elif "fixed" in event:
+                    open_ended = False
                     if inside and current_key >= version_key(event["fixed"]):
                         inside = False
                 elif "last_affected" in event:
+                    open_ended = False
                     if inside and current_key > version_key(event["last_affected"]):
                         inside = False
                 elif "limit" in event:
+                    open_ended = False
                     if inside and current_key >= version_key(event["limit"]):
                         inside = False
             if inside:
+                if (
+                    open_ended
+                    and package["ecosystem"] == "GitHub Actions"
+                    and not within_action_upper_bound(affected, current_key)
+                ):
+                    continue
                 return True
     return False
 
