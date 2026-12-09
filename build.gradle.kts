@@ -19,7 +19,7 @@ buildscript {
                 // the 4.1 line rather than move the build tools onto another minor release.
                 // When bumping, keep this on the latest 4.1.x patch release.
                 if (requested.group == "io.netty" && requested.version != null && requested.version!!.startsWith("4.1.")) {
-                    useVersion("4.1.141.Final")
+                    useVersion("4.1.142.Final")
                 }
                 if (requested.group == "org.jdom" && requested.name == "jdom2") {
                     useVersion("2.0.6.1")
