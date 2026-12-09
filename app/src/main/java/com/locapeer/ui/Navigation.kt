@@ -203,10 +203,7 @@ fun LocaPeerNavHost(
                 }
                 "share-request" -> {
                     val pubkey = Uri.encode(target.peerId ?: return@LaunchedEffect)
-                    val name = Uri.encode(target.peerName.ifBlank { "Unknown" })
-                    val relay = Uri.encode(target.extra ?: "")
-                    val requestedRole = Uri.encode(target.requestedRole ?: "")
-                    navController.navigate("share-request?pubkey=$pubkey&name=$name&relay=$relay&isRoleChange=${target.isRoleChange}&requestedRole=$requestedRole")
+                    navController.navigate("share-request?pubkey=$pubkey")
                 }
             }
         } catch (e: IllegalArgumentException) {
@@ -784,22 +781,17 @@ fun LocaPeerNavHost(
             ) {
                 PendingRequestsScreen(
                     onNavigateBack = { navController.popBackStack() },
-                    onOpenRequest = { pubkey, name, relay, isRoleChange, requestedRole ->
-                        val encodedName = android.net.Uri.encode(name)
-                        val encodedRelay = android.net.Uri.encode(relay)
-                        val encodedRole = android.net.Uri.encode(requestedRole ?: "")
-                        navController.navigate("share-request?pubkey=$pubkey&name=$encodedName&relay=$encodedRelay&isRoleChange=$isRoleChange&requestedRole=$encodedRole")
+                    onOpenRequest = { pubkey ->
+                        navController.navigate("share-request?pubkey=${Uri.encode(pubkey)}")
                     }
                 )
             }
             composable(
-                route = "share-request?pubkey={pubkey}&name={name}&relay={relay}&isRoleChange={isRoleChange}&requestedRole={requestedRole}",
+                // Only the key travels in the route: IncomingShareRequestScreen loads the stored
+                // request itself, so a deep link cannot supply a misleading name or role.
+                route = "share-request?pubkey={pubkey}",
                 arguments = listOf(
-                    navArgument("pubkey") { type = NavType.StringType },
-                    navArgument("name") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("relay") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("isRoleChange") { type = NavType.BoolType; defaultValue = false },
-                    navArgument("requestedRole") { type = NavType.StringType; defaultValue = "" }
+                    navArgument("pubkey") { type = NavType.StringType }
                 ),
                 enterTransition = { slideEnter },
                 exitTransition = { slideExit },

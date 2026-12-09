@@ -26,11 +26,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.crypto.KeyManager
-import com.locapeer.invite.EXTRA_IS_ROLE_CHANGE
-import com.locapeer.invite.EXTRA_REQUESTED_ROLE
-import com.locapeer.invite.EXTRA_SENDER_NAME
 import com.locapeer.invite.EXTRA_SENDER_PUBKEY
-import com.locapeer.invite.EXTRA_SENDER_RELAY
 import com.locapeer.messaging.MessagingViewModel
 import com.locapeer.onboarding.OnboardingScreen
 import com.locapeer.onboarding.OnboardingViewModel
@@ -278,19 +274,16 @@ class MainActivity : AppCompatActivity() {
 
         val navigateTo = intent?.getStringExtra("navigateTo") ?: return
         if (navigateTo == "share-request") {
+            // Only the sender's key is taken from the intent: the review screen loads the stored
+            // request (name, relay, requested role) by that key, so nothing else here is trusted.
             val pubkey = intent.getStringExtra(EXTRA_SENDER_PUBKEY) ?: return
-            val name = intent.getStringExtra(EXTRA_SENDER_NAME) ?: ""
-            val relay = intent.getStringExtra(EXTRA_SENDER_RELAY) ?: ""
-            val isRoleChange = intent.getBooleanExtra(EXTRA_IS_ROLE_CHANGE, false)
-            val requestedRole = intent.getStringExtra(EXTRA_REQUESTED_ROLE)
-            pendingNavTarget.value = NavTarget("share-request", pubkey, name, relay, isRoleChange, requestedRole)
+            pendingNavTarget.value = NavTarget("share-request", pubkey, "")
         } else if (navigateTo == "groupchat") {
             // Circle-message notification: peerId carries the circle id so Navigation deep-links
             // into the group chat (groupchat/{circleId}) rather than any 1:1 conversation.
             val circleId = intent.getStringExtra("openCircle") ?: ""
-            val circleName = intent.getStringExtra("circleName") ?: ""
             if (circleId.isNotEmpty()) {
-                pendingNavTarget.value = NavTarget("groupchat", circleId, circleName)
+                pendingNavTarget.value = NavTarget("groupchat", circleId, "")
             }
         } else {
             val peerId = intent.getStringExtra("openChat") ?: intent.getStringExtra("highlightPeer")
@@ -306,7 +299,4 @@ data class NavTarget(
     val route: String,
     val peerId: String?,
     val peerName: String,
-    val extra: String? = null,
-    val isRoleChange: Boolean = false,
-    val requestedRole: String? = null
 )
