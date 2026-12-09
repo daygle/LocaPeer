@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.media.MediaDataSource
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
@@ -31,6 +32,7 @@ import com.locapeer.nostr.NostrRelayClient
 import androidx.core.content.FileProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -39,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.nio.file.Files
 import java.util.Locale
 import javax.inject.Inject
 
@@ -950,14 +953,7 @@ class MessagingViewModel @Inject constructor(
     private var recordTarget: RecordTarget? = null
     private var recordTimeoutJob: Job? = null
     private var playbackJob: Job? = null
-    /**
-     * Active [MediaPlayer] instances keyed by voice-note message id. Per-id temp files plus
-     * per-id players mean a second message can be tapped mid-playback and replaces only the
-     * previous one cleanly (no shared `play.m4a` race). Cleared in [stopAudio] / [onCleared].
-     */
-    private val players: MutableMap<String, MediaPlayer> = mutableMapOf()
-    /** Decrypted voice-note temp files backing [players]; deleted as soon as playback stops. */
-    private val playbackFiles: MutableMap<String, File> = mutableMapOf()
+    private var player: MediaPlayer? = null
 
     /** Compresses and sends an image picked from the gallery as an inline IMAGE message. */
     fun sendImage(peerId: String, uri: Uri) {
@@ -1121,32 +1117,58 @@ class MessagingViewModel @Inject constructor(
         recorder = null
     }
 
-    /** Decodes an inline voice note to a per-message temp file and plays it. Tapping a different
-     *  voice note while one is playing releases-and-stops the old player cleanly (keyed
-     *  [players] map + keyed cache file - no shared `play.m4a` race). */
+    /** Plays the decoded voice note directly from memory. */
     fun toggleAudioPlayback(messageId: String, base64: String) {
-        if (_playingMessageId.value == messageId) {
-            stopAudio()
-            return
-        }
+        val wasSelected = _playingMessageId.value == messageId
         stopAudio()
+        if (wasSelected) return
+
+        _playingMessageId.value = messageId
         playbackJob = viewModelScope.launch {
             try {
-                val bytes = MediaUtils.decodeBase64(base64) ?: return@launch
-                val file = withContext(Dispatchers.IO) {
-                    // Per-message cache file: a simultaneous play of a different voice note
-                    // never overwrites the active file mid-stream.
-                    File(context.cacheDir, "play_${messageId}.m4a").apply { writeBytes(bytes) }
+                val bytes = withContext(Dispatchers.Default) { MediaUtils.decodeBase64(base64) }
+                if (bytes == null) {
+                    stopAudio()
+                    return@launch
                 }
-                playbackFiles[messageId] = file
+
                 val mp = MediaPlayer()
-                // Registered before prepare() so a failure below still gets released by stopAudio.
-                players[messageId] = mp
-                mp.setDataSource(file.absolutePath)
-                mp.setOnCompletionListener { stopAudio() }
-                mp.prepare()
-                mp.start()
-                _playingMessageId.value = messageId
+                player = mp
+                mp.setDataSource(object : MediaDataSource() {
+                    override fun getSize(): Long = bytes.size.toLong()
+
+                    override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
+                        if (size == 0) return 0
+                        if (position < 0 || position >= bytes.size) return -1
+                        val start = position.toInt()
+                        val count = minOf(size, bytes.size - start)
+                        bytes.copyInto(buffer, offset, start, start + count)
+                        return count
+                    }
+
+                    override fun close() = Unit
+                })
+                mp.setOnPreparedListener {
+                    if (player === it) {
+                        try {
+                            it.start()
+                        } catch (e: IllegalStateException) {
+                            Log.e("MessagingViewModel", "Could not start prepared voice note", e)
+                            stopAudio()
+                        }
+                    }
+                }
+                mp.setOnCompletionListener { if (player === it) stopAudio() }
+                mp.setOnErrorListener { failed, what, extra ->
+                    if (player === failed) {
+                        Log.w("MessagingViewModel", "Voice note playback error ($what, $extra)")
+                        stopAudio()
+                    }
+                    true
+                }
+                mp.prepareAsync()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "audio playback failed", e)
                 stopAudio()
@@ -1155,20 +1177,11 @@ class MessagingViewModel @Inject constructor(
     }
 
     fun stopAudio() {
-        playbackJob?.cancel(null)
+        playbackJob?.cancel()
         playbackJob = null
-        // Release every active player regardless of who started it - a single audio session in
-        // a decentralised messaging app might still happen to overlap briefly across screens if
-        // the user keeps tapping, so the safe default is "always tear them all down".
-        players.values.forEach { mp ->
-            try { mp.stop() } catch (_: Exception) {}
-            try { mp.release() } catch (_: Exception) {}
-        }
-        players.clear()
-        // The staged file is a plaintext copy of a private message; don't leave it
-        // in the cache once nothing is playing it.
-        playbackFiles.values.forEach { it.delete() }
-        playbackFiles.clear()
+        val previousPlayer = player
+        player = null
+        previousPlayer?.release()
         _playingMessageId.value = null
     }
 
@@ -1181,22 +1194,23 @@ class MessagingViewModel @Inject constructor(
      */
     fun openFile(msg: MessageEntity) {
         viewModelScope.launch {
-            // Chat rows are listed without their media bytes; fetch them for this file.
-            val base64 = msg.mediaBase64 ?: loadMedia(msg.id)
-            if (base64.isNullOrBlank()) {
-                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
-                return@launch
-            }
+            var stagingDirectory: File? = null
+            var opened = false
             try {
-                val bytes = MediaUtils.decodeBase64(base64)
+                val base64 = msg.mediaBase64 ?: loadMedia(msg.id)
+                val bytes = base64?.takeIf { it.isNotBlank() }?.let {
+                    withContext(Dispatchers.Default) { MediaUtils.decodeBase64(it) }
+                }
                 if (bytes == null) {
                     _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
                     return@launch
                 }
                 val safeName = sanitizeFilename(msg.mediaFilename)
                 val file = withContext(Dispatchers.IO) {
-                    val dir = File(context.cacheDir, "attachments").apply { mkdirs() }
-                    File(dir, safeName).apply { writeBytes(bytes) }
+                    val root = File(context.cacheDir, "attachments").apply { mkdirs() }
+                    val directory = Files.createTempDirectory(root.toPath(), "open-").toFile()
+                    stagingDirectory = directory
+                    File(directory, safeName).apply { writeBytes(bytes) }
                 }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                 val mime = msg.mediaMimeType?.takeIf { it.isNotBlank() } ?: "application/octet-stream"
@@ -1204,14 +1218,17 @@ class MessagingViewModel @Inject constructor(
                     setDataAndType(uri, mime)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                try {
-                    context.startActivity(intent)
-                } catch (e: ActivityNotFoundException) {
-                    _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_no_app))
-                }
+                context.startActivity(intent)
+                opened = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: ActivityNotFoundException) {
+                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_no_app))
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "openFile failed", e)
                 _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
+            } finally {
+                if (!opened) stagingDirectory?.deleteRecursively()
             }
         }
     }

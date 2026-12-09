@@ -263,7 +263,9 @@ class MainActivity : AppCompatActivity() {
         }
         val action = intent?.action
         val data = intent?.data
-        if (action == Intent.ACTION_VIEW && (data?.scheme == "locapeer")) {
+        if (action == Intent.ACTION_VIEW && data != null &&
+            data.isHierarchical && data.scheme == "locapeer" && data.host == "invite"
+        ) {
             data.getQueryParameter("data")?.let { inviteData ->
                 pendingNavTarget.value = NavTarget("scan", inviteData, "")
             }

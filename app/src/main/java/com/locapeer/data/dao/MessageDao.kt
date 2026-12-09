@@ -6,6 +6,10 @@ import kotlinx.coroutines.flow.Flow
 
 data class UnreadCountRow(val peerId: String, val cnt: Int)
 
+private const val MESSAGE_COLUMNS_WITHOUT_MEDIA = "id, peerId, senderPublicKeyHex, content, timestamp, isMine, deliveryState, isRead, " +
+    "nostrEventId, nostrEventIdsByMember, isBlocked, groupId, contentType, NULL AS mediaBase64, " +
+    "mediaDurationMs, mediaFilename, mediaMimeType, reaction, peerReaction, remoteMessageId"
+
 @Dao
 interface MessageDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -25,9 +29,7 @@ interface MessageDao {
      * load their own bytes through [getMediaBase64] when shown.
      */
     @Query(
-        "SELECT id, peerId, senderPublicKeyHex, content, timestamp, isMine, deliveryState, isRead, " +
-            "nostrEventId, nostrEventIdsByMember, isBlocked, groupId, contentType, NULL AS mediaBase64, " +
-            "mediaDurationMs, mediaFilename, mediaMimeType, reaction, peerReaction, remoteMessageId " +
+        "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " " +
             "FROM (SELECT * FROM messages WHERE peerId = :peerId AND isBlocked = 0 " +
             "ORDER BY timestamp DESC, id DESC LIMIT :limit) " +
             "ORDER BY timestamp ASC, id ASC"
@@ -46,8 +48,8 @@ interface MessageDao {
      * excluded; they have their own summary query.
      */
     @Query(
-        "SELECT * FROM messages WHERE id IN (" +
-            "SELECT (SELECT m2.id FROM messages m2 WHERE m2.peerId = p.peerId AND m2.isBlocked = 0 " +
+        "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages WHERE id IN (" +
+            "SELECT (SELECT m2.id FROM messages m2 WHERE m2.peerId = p.peerId AND m2.isBlocked = 0 AND m2.groupId IS NULL " +
             "ORDER BY m2.timestamp DESC, m2.id DESC LIMIT 1) " +
             "FROM (SELECT DISTINCT peerId FROM messages WHERE isBlocked = 0 AND groupId IS NULL) p" +
             ") ORDER BY timestamp DESC"
@@ -130,7 +132,7 @@ interface MessageDao {
     /** Latest message per circle, newest first. Used to build the group conversation list. The
      *  lookup runs once per circle, not once per message row (see [getConversationSummaries]). */
     @Query(
-        "SELECT * FROM messages WHERE id IN (" +
+        "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages WHERE id IN (" +
             "SELECT (SELECT m2.id FROM messages m2 WHERE m2.groupId = g.groupId " +
             "ORDER BY m2.timestamp DESC, m2.id DESC LIMIT 1) " +
             "FROM (SELECT DISTINCT groupId FROM messages WHERE groupId IS NOT NULL) g" +

@@ -458,7 +458,7 @@ class NostrRelayClient @Inject constructor(
 
     /**
      * Force a retry of every queued message right now: flushes pending events to
-     * connected relays (deleting them on success) and kicks disconnected relays to
+     * connected relays (deleting rows after acknowledgement) and kicks disconnected relays to
      * reconnect immediately, which flushes their queue when the socket opens.
      * Exposed for the Queued Messages settings screen's "Flush now" action.
      */
@@ -475,8 +475,6 @@ class NostrRelayClient @Inject constructor(
     private fun flushPendingTo(relay: RelayConnection) {
         scope.launch {
             relay.flushMutex.withLock {
-                // Re-subscribe before flushing the outbox so inbound delivery resumes first.
-                relay.replaySubscriptions()
                 val pending = pendingMessageDao.getForRelay(relay.url)
                 for (entity in pending) {
                     // Already sent on this connection and awaiting the relay's OK.
@@ -692,14 +690,15 @@ class NostrRelayClient @Inject constructor(
         }
 
         /** The relay answered OK for [eventId]: settle its outbox row, or keep it for retry. */
-        fun onRelayAnswer(eventId: String, accepted: Boolean, message: String) {
-            val entry = acks.acknowledged(eventId) ?: return
+        fun onRelayAnswer(eventId: String, accepted: Boolean, message: String): Boolean {
+            val entry = acks.acknowledged(eventId) ?: return false
             if (accepted || OutboxAckTracker.isFinalRejection(message)) {
                 entry.pendingRowId?.let { id -> scope.launch { pendingMessageDao.deleteById(id) } }
             } else if (entry.pendingRowId == null) {
                 // Transient rejection (e.g. rate-limited) of a live send: queue it for retry.
                 scope.launch { queuePending(url, entry.message) }
             }
+            return true
         }
 
         /** The socket closed: live sends still awaiting an OK go to the outbox; flushed rows
@@ -757,6 +756,7 @@ class NostrRelayClient @Inject constructor(
                 Log.d(TAG, "Connected to $url")
                 synchronized(reconnectLock) { reconnectAttempts = 0 }
                 _relayStatus.update { it + (url to true) }
+                replaySubscriptions()
                 flushPendingTo(this@RelayConnection)
             }
 
@@ -839,13 +839,18 @@ class NostrRelayClient @Inject constructor(
                             }
                             endOfPage(webSocket, subId, page)
                         }
-                        "NOTICE" -> if (arr.size >= 2) Log.d(TAG, "NOTICE from $url: ${(arr[1] as? JsonPrimitive)?.content ?: arr[1]}")
+                        "NOTICE" -> {
+                            val notice = (arr.getOrNull(1) as? JsonPrimitive)?.takeIf { it.isString }?.content
+                            if (notice != null) Log.d(TAG, "NOTICE from $url: ${notice.take(200)}")
+                        }
                         "OK" -> {
-                            if (arr.size < 3) return
-                            val eventId = (arr[1] as? JsonPrimitive)?.content ?: return
-                            val accepted = (arr[2] as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false
-                            val message = if (arr.size > 3) (arr[3] as? JsonPrimitive)?.content ?: "" else ""
-                            onRelayAnswer(eventId, accepted, message)
+                            val eventId = (arr.getOrNull(1) as? JsonPrimitive)
+                                ?.takeIf { it.isString }?.content ?: return
+                            val accepted = (arr.getOrNull(2) as? JsonPrimitive)
+                                ?.takeUnless { it.isString }?.content?.toBooleanStrictOrNull() ?: return
+                            val message = (arr.getOrNull(3) as? JsonPrimitive)
+                                ?.takeIf { it.isString }?.content.orEmpty()
+                            if (!onRelayAnswer(eventId, accepted, message)) return
                             if (accepted) {
                                 scope.launch { _okEvents.emit(eventId) }
                                 Log.i(TAG, "OK from $url: accepted ${eventId.take(64)}")
