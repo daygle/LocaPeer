@@ -4,7 +4,8 @@ buildscript {
         mavenCentral()
     }
     // Version catalog accessors aren't available in buildscript {}: keep these versions in sync
-    // with the "Security-hardened versions" block in gradle/libs.versions.toml.
+    // with the "Security-hardened versions" block in gradle/libs.versions.toml. Netty is the one
+    // deliberate exception (see below).
     configurations.all {
         resolutionStrategy {
             eachDependency {
@@ -13,6 +14,10 @@ buildscript {
                     val version = "1.87"
                     useTarget("org.bouncycastle:$artifact:$version")
                 }
+                // Intentionally NOT the catalog's `netty` version (4.2.x). This pins the build
+                // classpath (AGP and its tooling), which requests Netty 4.1.x: patch it within
+                // the 4.1 line rather than move the build tools onto another minor release.
+                // When bumping, keep this on the latest 4.1.x patch release.
                 if (requested.group == "io.netty" && requested.version != null && requested.version!!.startsWith("4.1.")) {
                     useVersion("4.1.141.Final")
                 }
