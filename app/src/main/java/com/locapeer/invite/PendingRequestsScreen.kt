@@ -29,7 +29,7 @@ import java.util.Date
 @Composable
 fun PendingRequestsScreen(
     onNavigateBack: () -> Unit,
-    onOpenRequest: (pubkey: String, name: String, relay: String, isRoleChange: Boolean, requestedRole: String?) -> Unit,
+    onOpenRequest: (pubkey: String) -> Unit,
     vm: PendingRequestsViewModel = hiltViewModel()
 ) {
     val requests by vm.requests.collectAsStateWithLifecycle()
@@ -79,15 +79,7 @@ fun PendingRequestsScreen(
                     PendingRequestRow(
                         request = request,
                         awaitingApproval = request.senderPubkey in awaitingApprovalKeys,
-                        onReview = {
-                            onOpenRequest(
-                                request.senderPubkey,
-                                request.senderName,
-                                request.senderRelayUrl,
-                                request.isRoleChange,
-                                request.requestedRole
-                            )
-                        },
+                        onReview = { onOpenRequest(request.senderPubkey) },
                         onDecline = { vm.decline(request) }
                     )
                     HorizontalDivider(

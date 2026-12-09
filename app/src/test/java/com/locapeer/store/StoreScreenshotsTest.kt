@@ -21,7 +21,6 @@ import com.locapeer.messaging.ConversationSummary
 import com.locapeer.messaging.GroupConversationSummary
 import com.locapeer.messaging.MessagingViewModel
 import com.locapeer.messaging.SortOrder
-import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import com.locapeer.settings.SettingsScreen
 import com.locapeer.settings.SettingsViewModel

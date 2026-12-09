@@ -1607,7 +1607,8 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun processUnlockResponse(event: NostrEvent) {
         if (event.createdAt < Instant.now().epochSecond - 300) return
         val settings = prefs.settings.first()
-        if (settings.supervisorPubkey.isEmpty() || event.pubkey != settings.supervisorPubkey) return
+        if (settings.supervisorPubkey.isEmpty() ||
+            !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
         val privHex = keyManager.getPrivateKeyHex() ?: return
         val plaintext = try {
             crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
@@ -1750,7 +1751,8 @@ class HeartbeatReceiver @Inject constructor(
             releaseStraySupervisionAccept(event)
             return
         }
-        if (settings.supervisorPubkey.isEmpty() || event.pubkey != settings.supervisorPubkey) return
+        if (settings.supervisorPubkey.isEmpty() ||
+            !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
         if (!isCurrentSupervisionRegistrationResponse(
                 settings.supervisionPending, settings.supervisionRequestedAt,
                 event.createdAt, Instant.now().epochSecond, accepted
@@ -2178,7 +2180,6 @@ class HeartbeatReceiver @Inject constructor(
             setPackage(context.packageName)
             putExtra("navigateTo", "groupchat")
             putExtra("openCircle", circleId)
-            putExtra("circleName", circleName)
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
             // Unique per circle: extras don't take part in PendingIntent matching, so a request
             // code collision alone would route one circle's tap into another.
@@ -2512,11 +2513,8 @@ class HeartbeatReceiver @Inject constructor(
             data = "locapeer-notif://track-request/${event.pubkey}".toUri()
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("navigateTo", "share-request")
+            // The review screen loads the stored request by this key; nothing else is needed.
             putExtra(EXTRA_SENDER_PUBKEY, payload.senderPublicKeyHex)
-            putExtra(EXTRA_SENDER_NAME, senderName)
-            putExtra(EXTRA_SENDER_RELAY, senderRelay)
-            putExtra(EXTRA_IS_ROLE_CHANGE, payload.isRoleChange)
-            if (payload.requestedRole != null) putExtra(EXTRA_REQUESTED_ROLE, payload.requestedRole)
             putExtra(com.locapeer.EXTRA_CANCEL_NOTIF_TAG, event.pubkey)
             putExtra(com.locapeer.EXTRA_CANCEL_NOTIF_ID, NOTIF_ID_TRACK_REQUEST)
             putExtra(com.locapeer.EXTRA_CANCEL_NOTIF_TOKEN, com.locapeer.util.NotificationCancelToken.get(context))

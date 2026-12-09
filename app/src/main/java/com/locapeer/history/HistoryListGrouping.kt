@@ -42,10 +42,12 @@ object HistoryListGrouping {
 
         fun flush() {
             val start = runStart ?: return
+            // runEnd is set together with runStart, so it is never null here.
+            val end = runEnd ?: start
             out += HistoryListEntry.Gap(
                 reason = start.parsedRejectReason,
                 firstMs = start.timestamp,
-                lastMs = runEnd!!.timestamp,
+                lastMs = end.timestamp,
                 count = runCount,
                 key = -start.id - 1,
             )
@@ -60,7 +62,7 @@ object HistoryListGrouping {
                 out += HistoryListEntry.Reading(ping)
                 continue
             }
-            if (runStart != null && runStart!!.parsedRejectReason != ping.parsedRejectReason) flush()
+            if (runStart?.let { it.parsedRejectReason != ping.parsedRejectReason } == true) flush()
             if (runStart == null) runStart = ping
             runEnd = ping
             runCount++

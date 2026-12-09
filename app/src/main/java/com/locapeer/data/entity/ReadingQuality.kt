@@ -10,12 +10,7 @@ package com.locapeer.data.entity
  */
 enum class ReadingStatus(val dbValue: String) {
     ACCEPTED("accepted"),
-    REJECTED("rejected");
-
-    companion object {
-        fun fromDbValue(value: String?): ReadingStatus =
-            if (value == REJECTED.dbValue) REJECTED else ACCEPTED
-    }
+    REJECTED("rejected")
 }
 
 /**
