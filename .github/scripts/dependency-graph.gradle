@@ -51,7 +51,15 @@ gradle.projectsEvaluated {
                             }
                         }
                     } catch (Exception error) {
-                        failures << "${project.path}:${configuration.name}: ${error.message}"
+                        def messages = new LinkedHashSet<String>()
+                        def cause = error
+                        while (cause != null) {
+                            if (cause.message) {
+                                messages << cause.message
+                            }
+                            cause = cause.cause
+                        }
+                        failures << "${project.path}:${configuration.name}: ${messages.join('\n    ')}"
                     }
                 }
                 if (!failures.isEmpty()) {
