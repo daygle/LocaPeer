@@ -206,6 +206,7 @@ class SettingsViewModel @Inject constructor(
     private val appDatabase: com.locapeer.data.AppDatabase,
     private val proximityStateStore: com.locapeer.proximity.ProximityStateStore,
     private val pauseNotifier: com.locapeer.sharing.SharingPauseNotifier,
+    private val relayClient: com.locapeer.nostr.NostrRelayClient,
 ) : ViewModel() {
 
     val unlockState = supervisedModeManager.unlockState
@@ -253,7 +254,7 @@ class SettingsViewModel @Inject constructor(
                 InviteData(
                     publicKeyHex = pubHex,
                     displayName = s.displayName,
-                    relayUrl = HARDCODED_RELAYS.first(),
+                    relayUrl = relayClient.advertisedRelay(),
                     deviceId = pubHex
                 )
             )
