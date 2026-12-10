@@ -1799,7 +1799,9 @@ class HeartbeatService : LifecycleService() {
                         // (their missed-update alert fires after twice the interval), so a schedule
                         // window closing isn't mistaken for this device going dark.
                         val quietUntil = if (isSos) 0L else SharingSchedule.quietUntilMs(
-                            globalRules = settings.globalScheduleRules,
+                            // The supervisor is exempt from both schedules, so nothing should
+                            // announce a planned pause to them.
+                            globalRules = if (toSupervisor) emptyList() else settings.globalScheduleRules,
                             peerRules = if (toSupervisor) emptyList() else cfg?.scheduleRules().orEmpty(),
                             tempEndsAtEpochSeconds = cfg?.temporaryShareEndsAtEpochSeconds,
                             nowMs = nowMs,

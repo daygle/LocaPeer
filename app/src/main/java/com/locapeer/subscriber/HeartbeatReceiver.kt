@@ -804,11 +804,14 @@ class HeartbeatReceiver @Inject constructor(
         // to this contact, matching the heartbeat sender.
         val nowSec = System.currentTimeMillis() / 1000
         val tempShareRunning = cfg?.temporaryShareEndsAtEpochSeconds?.let { it > nowSec } == true
-        if (!tempShareRunning && !com.locapeer.sharing.SharingSchedule.isActive(settings.globalScheduleRules)) return
-        // The supervisor is exempt from both, matching the heartbeat sender.
+        // The supervisor is exempt from the overall schedule and the per-contact controls below,
+        // matching the heartbeat sender.
         val toSupervisor = com.locapeer.sharing.isActiveSupervisor(
             settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex
         )
+        if (!toSupervisor && !tempShareRunning &&
+            !com.locapeer.sharing.SharingSchedule.isActive(settings.globalScheduleRules)
+        ) return
         if (!toSupervisor && cfg?.sharingEnabled == false) return
         if (!toSupervisor && cfg != null) {
             val (dayIndex, minute) = com.locapeer.sharing.SharingSchedule.nowDayMinute()
