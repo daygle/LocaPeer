@@ -1038,15 +1038,6 @@ class HeartbeatService : LifecycleService() {
         if (isStarted) return
         isStarted = true
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            updateLocationRequest()
-        } else {
-            Log.e(TAG, "Cannot start location updates: permission missing")
-        }
-
-        startActivityRecognition()
-
         lifecycleScope.launch {
             try {
                 currentSettings = prefs.settings.first()
@@ -1075,6 +1066,16 @@ class HeartbeatService : LifecycleService() {
                 stopSelf()
                 return@launch
             }
+            // Start GPS and activity recognition only now that the real settings are loaded:
+            // with the defaults (sharing on, no schedule) a sticky restart with sharing off
+            // would briefly switch GPS on before stopping.
+            if (ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                updateLocationRequest()
+            } else {
+                Log.e(TAG, "Cannot start location updates: permission missing")
+            }
+            startActivityRecognition()
             relayClient.connect()
             // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
             // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.

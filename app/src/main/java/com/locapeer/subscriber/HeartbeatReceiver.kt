@@ -143,8 +143,11 @@ private const val CONTROL_CLOCK_SKEW_MS = 24 * 60 * 60_000L
 // user clears the backlog. Existing-contact role changes and known circles are exempt.
 private const val MAX_PENDING_TRACK_REQUESTS = 30
 private const val MAX_REMOTE_CIRCLES = 100
-// A peer-supplied heartbeat timestamp this far in the future is clock skew at best and
-// a poisoned "latest pin" at worst; clamp it to arrival time (see processEvent).
+// How far ahead of arrival a peer-supplied heartbeat timestamp may be stored. Anything later
+// is clock skew at best and a poisoned "latest pin" at worst, so it is capped at arrival time
+// plus this (see processEvent). The cap keeps the stored value stable across redeliveries,
+// which duplicate detection relies on; the cost is that a far-ahead clock can show as the
+// newest pin for up to this long.
 private const val HEARTBEAT_FUTURE_SKEW_MS = 60 * 60_000L
 // Ceiling for the sender-reported heartbeat interval (24h). Above this the value is
 // meaningless for missed-alert timing and only useful for suppression, so it is capped.
