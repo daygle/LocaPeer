@@ -1,7 +1,6 @@
 package com.locapeer.data.entity
 
 import androidx.room.Entity
-import androidx.room.Index
 
 /**
  * One emoji reaction from one participant on one circle message.
@@ -12,8 +11,8 @@ import androidx.room.Index
  */
 @Entity(
     tableName = "message_reactions",
+    // The primary key (messageId, reactorPubkey) already serves lookups by messageId.
     primaryKeys = ["messageId", "reactorPubkey"],
-    indices = [Index("messageId")]
 )
 data class MessageReactionEntity(
     val messageId: String,

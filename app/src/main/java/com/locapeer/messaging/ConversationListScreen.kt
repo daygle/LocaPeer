@@ -106,6 +106,7 @@ fun ConversationListScreen(
     // Capture delegated properties to local vals to allow smart casting and ensure
     // consistency within this recomposition frame.
     val currentGroups = groupConversations
+    val currentArchivedGroups = archivedGroupConversations
 
     // Switching tabs is treated as a "fresh context": drop any in-progress search and
     // selection mode, otherwise users would see a stale search bar / selection state
@@ -133,8 +134,8 @@ fun ConversationListScreen(
             else -> LoadState.CONTENT
         }
         MessagesTab.ARCHIVED -> when {
-            displayList == null -> LoadState.LOADING
-            displayList.isEmpty() && archivedGroupConversations.isEmpty() -> LoadState.EMPTY
+            displayList == null || currentArchivedGroups == null -> LoadState.LOADING
+            displayList.isEmpty() && currentArchivedGroups.isEmpty() -> LoadState.EMPTY
             else -> LoadState.CONTENT
         }
         else -> when {
@@ -146,26 +147,27 @@ fun ConversationListScreen(
 
     val safeList = displayList ?: emptyList()
     val safeGroups = currentGroups ?: emptyList()
+    val safeArchivedGroups = currentArchivedGroups ?: emptyList()
 
     val isSelectionMode = selectedIds.isNotEmpty()
     // Selection can hold peer device ids (Chats / Archived rows) and circle ids (Circles tab and
     // the circle section of the Archived tab). Bulk actions dispatch per id kind through this set;
     // selection is cleared on tab switch so the two id spaces never mix on the single-type tabs.
-    val circleIdSet = (safeGroups.map { it.circle.id } + archivedGroupConversations.map { it.circle.id }).toSet()
+    val circleIdSet = (safeGroups.map { it.circle.id } + safeArchivedGroups.map { it.circle.id }).toSet()
     val selectedCircleIds = selectedIds.filter { it in circleIdSet }
     val selectedPeerIds = selectedIds.filterNot { it in circleIdSet }
     val allCurrentIds = when (currentTab) {
         MessagesTab.CHATS -> safeList.map { it.peer.deviceId }.toSet()
         MessagesTab.CIRCLES -> safeGroups.map { it.circle.id }.toSet()
         MessagesTab.ARCHIVED ->
-            safeList.map { it.peer.deviceId }.toSet() + archivedGroupConversations.map { it.circle.id }
+            safeList.map { it.peer.deviceId }.toSet() + safeArchivedGroups.map { it.circle.id }
     }
     val allSelected = allCurrentIds.isNotEmpty() && selectedIds.containsAll(allCurrentIds)
     val archivingToArchive = currentTab != MessagesTab.ARCHIVED
     // When every selected conversation is already read, the bulk mark-read action would be a no-op,
     // so the button flips to "Mark unread" (re-flag) instead. A mixed selection keeps "Mark read".
     // Circle unread counts live on the group summaries rather than the per-peer map.
-    val groupUnreadById = (safeGroups + archivedGroupConversations).associate { it.circle.id to it.unread }
+    val groupUnreadById = (safeGroups + safeArchivedGroups).associate { it.circle.id to it.unread }
     val selectedAllRead = selectedIds.isNotEmpty() &&
         selectedIds.all { (unreadCounts[it] ?: groupUnreadById[it] ?: 0) == 0 }
 
@@ -435,7 +437,15 @@ fun ConversationListScreen(
                 .fillMaxSize()
                 .padding(padding),
             label = "conversations_state"
-        ) { (_, state) ->
+        ) { (tab, state) ->
+            // Read the tab from the animation's own state, not the screen's current tab: the
+            // outgoing content is still composed while it fades out and must keep drawing the
+            // tab it belonged to.
+            val tabList = when (tab) {
+                MessagesTab.CHATS -> conversations.orEmpty()
+                MessagesTab.ARCHIVED -> archivedConversations.orEmpty()
+                MessagesTab.CIRCLES -> emptyList()
+            }
             when (state) {
                 LoadState.LOADING -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -443,7 +453,7 @@ fun ConversationListScreen(
                     }
                 }
                 LoadState.EMPTY -> {
-                    when (currentTab) {
+                    when (tab) {
                         MessagesTab.CIRCLES -> {
                             EmptyState(
                                 icon = Icons.Default.Group,
@@ -454,16 +464,16 @@ fun ConversationListScreen(
                         else -> {
                             val emptyTitle = when {
                                 searchQuery.isNotBlank() -> stringResource(R.string.conv_empty_no_results, searchQuery)
-                                currentTab == MessagesTab.ARCHIVED -> stringResource(R.string.conv_empty_archived_title)
+                                tab == MessagesTab.ARCHIVED -> stringResource(R.string.conv_empty_archived_title)
                                 else -> stringResource(R.string.conv_empty_title)
                             }
                             val emptySubtitle = when {
                                 searchQuery.isNotBlank() -> stringResource(R.string.conv_empty_no_results_sub)
-                                currentTab == MessagesTab.ARCHIVED -> stringResource(R.string.conv_empty_archived_sub)
+                                tab == MessagesTab.ARCHIVED -> stringResource(R.string.conv_empty_archived_sub)
                                 else -> stringResource(R.string.conv_empty_sub)
                             }
                             EmptyState(
-                                icon = if (currentTab == MessagesTab.CHATS) Icons.Default.ChatBubbleOutline else Icons.Default.Archive,
+                                icon = if (tab == MessagesTab.CHATS) Icons.Default.ChatBubbleOutline else Icons.Default.Archive,
                                 title = emptyTitle,
                                 subtitle = emptySubtitle
                             )
@@ -471,7 +481,7 @@ fun ConversationListScreen(
                     }
                 }
                 LoadState.CONTENT -> {
-                    if (currentTab == MessagesTab.CIRCLES) {
+                    if (tab == MessagesTab.CIRCLES) {
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(safeGroups, key = { it.circle.id }) { group ->
                                 val isSelected = group.circle.id in selectedIds
@@ -501,10 +511,10 @@ fun ConversationListScreen(
                         // Chats: 1:1 rows. Archived: archived chats and circles as one list in the
                         // tab's sort order - they used to be two blocks, every chat above every
                         // circle, whatever the sort said.
-                        val rows = if (currentTab == MessagesTab.ARCHIVED) {
-                            mergeConversationRows(safeList, archivedGroupConversations, sortOrder, unreadCounts)
+                        val rows = if (tab == MessagesTab.ARCHIVED) {
+                            mergeConversationRows(tabList, safeArchivedGroups, sortOrder, unreadCounts)
                         } else {
-                            safeList.map { ConversationRowItem.Chat(it) }
+                            tabList.map { ConversationRowItem.Chat(it) }
                         }
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(rows, key = { it.key }) { row ->

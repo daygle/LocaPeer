@@ -11,7 +11,8 @@ import androidx.room.Index
 @Entity(
     tableName = "circle_members",
     primaryKeys = ["circleId", "memberPubkey"],
-    indices = [Index("circleId"), Index("memberPubkey")]
+    // The primary key (circleId, memberPubkey) already serves lookups by circleId.
+    indices = [Index("memberPubkey")]
 )
 data class CircleMemberEntity(
     val circleId: String,

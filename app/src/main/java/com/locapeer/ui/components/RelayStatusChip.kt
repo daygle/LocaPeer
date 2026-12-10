@@ -13,7 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.locapeer.R
 
 @Composable
 fun RelayStatusChip(
@@ -26,10 +28,9 @@ fun RelayStatusChip(
         anyConnected -> Color(0xFF4CAF50)
         else -> MaterialTheme.colorScheme.error
     }
-    val dotLabel = when {
-        anyConnected -> "Connected"
-        else -> "Disconnected"
-    }
+    val dotLabel = stringResource(
+        if (anyConnected) R.string.relays_status_connected else R.string.relays_status_disconnected
+    )
 
     Surface(
         modifier = modifier.shadow(2.dp, RoundedCornerShape(16.dp)),

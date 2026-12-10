@@ -32,7 +32,8 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val settings = prefs.settings.first()
-                if (settings.heartbeatEnabled) {
+                // An SOS active before the reboot must resume even with sharing switched off.
+                if (settings.heartbeatEnabled || settings.sosActive) {
                     val hasLocation = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                                      ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
                     // Starting a location-type FGS from the background (which a boot

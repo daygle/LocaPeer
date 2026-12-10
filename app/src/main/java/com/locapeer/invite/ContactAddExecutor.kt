@@ -14,7 +14,6 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
-import com.locapeer.settings.HARDCODED_RELAYS
 import com.locapeer.subscriber.NOTIF_ID_TRACK_REQUEST
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -195,7 +194,7 @@ class ContactAddExecutor @Inject constructor(
         try {
             val (privHex, pubHex) = keyManager.ensureKeypair()
             val settings = prefs.settings.first()
-            val myRelay = HARDCODED_RELAYS.first()
+            val myRelay = relayClient.advertisedRelay()
             val myDisplayName = settings.displayName.ifBlank { "Someone" }
 
             val payload = TrackRequestPayload(

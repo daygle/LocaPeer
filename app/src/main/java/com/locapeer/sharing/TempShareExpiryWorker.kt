@@ -35,7 +35,9 @@ class TempShareExpiryWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val peerDeviceId = inputData.getString(INPUT_PEER_DEVICE_ID) ?: return Result.failure()
         Log.i(TAG, "Clearing temporary share for $peerDeviceId")
-        configDao.setTemporaryShareEndsAt(peerDeviceId, null)
+        // WorkManager can run this a little early; one still in the future is left alone (the
+        // re-scheduled worker for that deadline clears it).
+        configDao.clearTemporaryShareIfEnded(peerDeviceId, System.currentTimeMillis() / 1000L + EARLY_RUN_TOLERANCE_S)
         return Result.success()
     }
 
@@ -44,3 +46,6 @@ class TempShareExpiryWorker @AssistedInject constructor(
         fun workNameFor(peerDeviceId: String): String = WORK_NAME_PREFIX + peerDeviceId
     }
 }
+
+// WorkManager may start a delayed worker slightly before its deadline.
+private const val EARLY_RUN_TOLERANCE_S = 60L

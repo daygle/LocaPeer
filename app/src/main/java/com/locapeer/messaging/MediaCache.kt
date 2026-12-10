@@ -26,6 +26,27 @@ object MediaCache {
     }
 
     /**
+     * Cleanup after messages are deleted. Unlike [clearDecryptedMedia], it leaves alone a file
+     * that was just handed to an external viewer for some other message: only staged copies
+     * older than the opened-attachment window are removed. With [thumbnailData] (one deleted
+     * image) only that thumbnail is dropped; without it, every in-memory thumbnail is, since a
+     * thread delete can't cheaply name its images.
+     */
+    suspend fun forgetDeletedMedia(context: Context, thumbnailData: String? = null) {
+        if (thumbnailData != null) MediaUtils.removeThumbnail(thumbnailData) else MediaUtils.clearThumbnailCache()
+        sweepOpenedAttachments(context)
+        withContext(Dispatchers.IO) {
+            try {
+                // Plaintext voice-note files left by older builds.
+                context.cacheDir.listFiles { _, name -> name.startsWith("play_") && name.endsWith(".m4a") }
+                    ?.forEach { it.delete() }
+            } catch (e: Exception) {
+                Log.w("MediaCache", "Failed to clear old voice-note files", e)
+            }
+        }
+    }
+
+    /**
      * Deletes decrypted attachments staged for an external viewer ("open-*" folders) more than
      * [maxAgeMs] old. A viewer reads the file after the hand-off, so the newest ones are kept;
      * older ones would otherwise sit decrypted on disk until the next retention run.
@@ -42,5 +63,23 @@ object MediaCache {
             }
         }
 
+    /**
+     * Deletes voice-note recordings ("voice_*.m4a") left in the cache when the process died
+     * mid-recording or before the send read the file. Recordings are capped at
+     * [MediaUtils.MAX_AUDIO_MS], so anything older than [STALE_RECORDING_AGE_MS] can't belong to
+     * one still in progress.
+     */
+    suspend fun sweepStaleRecordings(context: Context) = withContext(Dispatchers.IO) {
+        val cutoff = System.currentTimeMillis() - STALE_RECORDING_AGE_MS
+        try {
+            context.cacheDir
+                .listFiles { f -> f.isFile && f.name.startsWith("voice_") && f.name.endsWith(".m4a") && f.lastModified() < cutoff }
+                ?.forEach { it.delete() }
+        } catch (e: Exception) {
+            Log.w("MediaCache", "Failed to sweep stale voice recordings", e)
+        }
+    }
+
+    private const val STALE_RECORDING_AGE_MS = 5 * 60_000L
     private const val OPENED_ATTACHMENT_MAX_AGE_MS = 10 * 60_000L
 }

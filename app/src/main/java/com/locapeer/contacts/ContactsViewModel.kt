@@ -127,7 +127,8 @@ class ContactsViewModel @Inject constructor(
 
     fun renamePeer(peer: PeerEntity, newName: String) {
         viewModelScope.launch {
-            peerDao.rename(peer.deviceId, newName.trim())
+            val name = newName.trim().take(com.locapeer.onboarding.MAX_OWN_DISPLAY_NAME_CHARS)
+            if (name.isNotEmpty()) peerDao.rename(peer.deviceId, name)
         }
     }
 

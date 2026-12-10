@@ -1,5 +1,6 @@
 package com.locapeer
 
+import android.util.Log
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -27,7 +28,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.crypto.KeyManager
 import com.locapeer.invite.EXTRA_SENDER_PUBKEY
-import com.locapeer.messaging.MessagingViewModel
 import com.locapeer.onboarding.OnboardingScreen
 import com.locapeer.onboarding.OnboardingViewModel
 import com.locapeer.settings.AppLockManager
@@ -39,11 +39,9 @@ import com.locapeer.ui.components.AppLockScreen
 import com.locapeer.ui.theme.LocaPeerTheme
 import com.locapeer.util.AppLocale
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 import javax.inject.Inject
 
@@ -223,19 +221,13 @@ class MainActivity : AppCompatActivity() {
                             onComplete = {}
                         )
                         true -> {
-                            val messagingVm: MessagingViewModel = hiltViewModel()
-                            LaunchedEffect(Unit) {
-                                delay(500.milliseconds) // Yield to allow initial composition to finish
-                                val pubHex = withContext(Dispatchers.Default) {
-                                    keyManager.getPublicKeyHex()
-                                } ?: return@LaunchedEffect
-                                messagingVm.startListening(pubHex)
-                            }
                             // Auto-start HeartbeatService on app open if enabled and permitted.
                             LaunchedEffect(Unit) {
                                 delay(1000.milliseconds) // Stagger service start to reduce CPU spike
                                 val current = prefs.settings
-                                if (!current.first().heartbeatEnabled) return@LaunchedEffect
+                                // An active SOS needs the service even with sharing switched off.
+                                val startup = current.first()
+                                if (!startup.heartbeatEnabled && !startup.sosActive) return@LaunchedEffect
                                 val hasLocation = (
                                     ContextCompat.checkSelfPermission(
                                         this@MainActivity, Manifest.permission.ACCESS_FINE_LOCATION
@@ -246,7 +238,13 @@ class MainActivity : AppCompatActivity() {
                                 )
                                 if (!hasLocation) return@LaunchedEffect
                                 val intent = Intent(this@MainActivity, HeartbeatService::class.java)
-                                startForegroundService(intent)
+                                // Android 12+ refuses a foreground-service start once the app has
+                                // gone to the background (possible within this one-second delay).
+                                try {
+                                    startForegroundService(intent)
+                                } catch (e: IllegalStateException) {
+                                    Log.w("MainActivity", "Could not start the heartbeat service", e)
+                                }
                             }
                             LocaPeerNavHost(
                                 initialNavTarget = navTarget,

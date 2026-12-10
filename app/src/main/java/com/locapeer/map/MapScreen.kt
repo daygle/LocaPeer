@@ -629,16 +629,20 @@ private fun MainMapView(
     // MapGeometry converts them at this boundary.
     val lifecycleOwner = LocalLifecycleOwner.current
     var map by remember { mutableStateOf<LocaMapController?>(null) }
-    // Keyed on `lastMapCenter != null` (not the value itself): the saved-position read lands
-    // asynchronously after the first composition, and keying on the value would RE-CREATE this
-    // state when it arrives, resetting a flag that was already consumed - then the next own
-    // heartbeat would re-center the user's already-panned map onto their own pin.
-    var initialCenterDone by remember(mapStartingPoint, mapFixedLat, mapFixedLng, lastMapCenter != null) {
-        mutableStateOf(
-            (mapStartingPoint == "FIXED_LOCATION" && mapFixedLat != 0.0 && mapFixedLng != 0.0) ||
+    // Whether the starting-point setting already places the camera, so the own pin must not.
+    // The saved-position read lands asynchronously after the first composition, so this is
+    // derived on each composition rather than baked into remembered state: re-creating the
+    // state when it arrived used to reset a flag that was already consumed, and the next own
+    // heartbeat then pulled an already-panned map back onto the user's pin.
+    val startingPointPlacesCamera =
+        (mapStartingPoint == "FIXED_LOCATION" && mapFixedLat != 0.0 && mapFixedLng != 0.0) ||
             (mapStartingPoint != "OWN_PIN" && mapStartingPoint != "FIT_ALL" && lastMapCenter != null)
-        )
-    }
+    // Set once the camera has been placed (or moved by an explicit target); never reset by the
+    // saved position arriving.
+    var initialCenterConsumed by remember(mapStartingPoint, mapFixedLat, mapFixedLng) { mutableStateOf(false) }
+    // Read through updated state so the effects below see the current value, not the one
+    // captured when they were launched.
+    val placesCamera by rememberUpdatedState(startingPointPlacesCamera)
     var fitAllDone by remember { mutableStateOf(false) }
     var explicitCenterDone by remember { mutableStateOf(false) }
     val isFitAll = mapStartingPoint == "FIT_ALL"
@@ -668,9 +672,9 @@ private fun MainMapView(
 
     LaunchedEffect(userLocation, map) {
         val mv = map ?: return@LaunchedEffect
-        if (!hasExplicitTarget && userLocation != null && !initialCenterDone && !explicitCenterDone && centerOnPin == null) {
+        if (!hasExplicitTarget && userLocation != null && !initialCenterConsumed && !placesCamera && !explicitCenterDone && centerOnPin == null) {
             mv.moveTo(userLocation.latitude, userLocation.longitude)
-            initialCenterDone = true
+            initialCenterConsumed = true
         }
     }
 
@@ -678,7 +682,7 @@ private fun MainMapView(
         val mv = map ?: return@LaunchedEffect
         if (centerOnPin != null) {
             explicitCenterDone = true
-            initialCenterDone = true
+            initialCenterConsumed = true
             fitAllDone = true
             mv.animateTo(centerOnPin.latitude, centerOnPin.longitude)
             onCenteredOnPin()
@@ -691,7 +695,7 @@ private fun MainMapView(
         val mv = map ?: return@LaunchedEffect
         if (followPin == null || centerOnPin != null) return@LaunchedEffect
         explicitCenterDone = true
-        initialCenterDone = true
+        initialCenterConsumed = true
         fitAllDone = true
         mv.animateTo(followPin.latitude, followPin.longitude)
     }
@@ -702,7 +706,7 @@ private fun MainMapView(
         val points = pins.mapNotNull { it.heartbeat?.let { hb -> LatLng(hb.lat, hb.lng) } }
         if (points.isEmpty()) return@LaunchedEffect
         fitAllDone = true
-        initialCenterDone = true
+        initialCenterConsumed = true
         mv.fit(points, paddingPx = 150, animate = true, singlePointZoom = mv.zoom)
     }
 

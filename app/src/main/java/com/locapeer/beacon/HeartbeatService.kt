@@ -324,6 +324,8 @@ class HeartbeatService : LifecycleService() {
     @Volatile private var awaitingFreshFix = false
 
     private var isStarted = false
+    /** Set once startup has loaded settings and restored any persisted SOS. */
+    @Volatile private var startupComplete = false
 
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -869,7 +871,10 @@ class HeartbeatService : LifecycleService() {
             prefs.settings.collect { settings ->
                 val previous = currentSettings
                 currentSettings = settings
-                if (!isStarted) return@collect
+                // Until startup has loaded settings and restored a persisted SOS, a change seen
+                // here can't be judged: "sharing is off" would otherwise stop an SOS that is
+                // about to be restored. Startup applies the settings it loads itself.
+                if (!isStarted || !startupComplete) return@collect
 
                 var needsRequestUpdate = false
                 var needsReschedule = false
@@ -927,9 +932,12 @@ class HeartbeatService : LifecycleService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Ensure service is in foreground immediately to prevent "Unable to start service" crashes on Android 8.0+
         // We call this BEFORE super.onStartCommand to be as fast as possible.
-        startForegroundAndBroadcast()
+        val foreground = startForegroundAndBroadcast()
 
         super.onStartCommand(intent, flags, startId)
+        // Could not go foreground: the service has already stopped itself, so don't act on
+        // the command (an SOS or live-view request would otherwise run without a service).
+        if (!foreground) return START_NOT_STICKY
         
         when (intent?.action) {
             ACTION_SOS_ON -> {
@@ -993,7 +1001,8 @@ class HeartbeatService : LifecycleService() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun startForegroundAndBroadcast() {
+    /** Returns false when the service could not go foreground and has stopped itself. */
+    private fun startForegroundAndBroadcast(): Boolean {
         try {
             val notification = buildNotification()
             val hasFineLocation = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -1010,12 +1019,12 @@ class HeartbeatService : LifecycleService() {
                         } else {
                             Log.e(TAG, "Missing FOREGROUND_SERVICE_LOCATION permission in manifest")
                             stopSelf()
-                            return
+                            return false
                         }
                     } else {
                         Log.e(TAG, "Cannot start location FGS: runtime location permission missing")
                         stopSelf()
-                        return
+                        return false
                     }
                 }
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
@@ -1028,14 +1037,14 @@ class HeartbeatService : LifecycleService() {
         } catch (e: SecurityException) {
             Log.e(TAG, "SecurityException: failed to start foreground service: ${e.message}")
             stopSelf()
-            return
+            return false
         } catch (e: Exception) {
             Log.e(TAG, "Failed to start foreground service", e)
             stopSelf()
-            return
+            return false
         }
 
-        if (isStarted) return
+        if (isStarted) return true
         isStarted = true
 
         lifecycleScope.launch {
@@ -1081,7 +1090,9 @@ class HeartbeatService : LifecycleService() {
             // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.
             seedLocationFromLastKnown()
             reschedulePulse()
+            startupComplete = true
         }
+        return true
     }
 
     private fun buildLocationRequest(): LocationRequest {
@@ -1834,31 +1845,39 @@ class HeartbeatService : LifecycleService() {
                             live = !cadencePulse,
                             quietUntilMs = quietUntil
                         )
-                        val payloadJson = Json.encodeToString(payload)
+                        // One recipient's failure (a malformed key, an encryption error) must not
+                        // stop the heartbeat reaching everyone after it in the list.
+                        try {
+                            val payloadJson = Json.encodeToString(payload)
 
-                        val encrypted = crypto.nip44Encrypt(
-                            senderPrivKey = privKeyBytes,
-                            recipientXOnlyHex = recipient.publicKeyHex,
-                            plaintext = payloadJson
-                        )
-                        val kind = if (isSos) NostrEventKind.SOS_ALERT else NostrEventKind.HEARTBEAT
-                        val event = NostrEvent.build(
-                            privKeyHex = privHex,
-                            pubKeyHex = pubHex,
-                            kind = kind,
-                            content = encrypted,
-                            tags = buildList {
-                                add(listOf("p", recipient.publicKeyHex))
-                                add(listOf("t", "locapeer-heartbeat"))
-                                // A live-only pulse matters for seconds; let relays that
-                                // honour NIP-40 drop it rather than keep a dense live trail
-                                // (and replay it in catch-ups). Cadence pulses are kept.
-                                if (!cadencePulse) add(listOf("expiration", (nowSec + LIVE_EVENT_RELAY_TTL_S).toString()))
-                            },
-                            crypto = crypto
-                        )
-                        relayClient.publishEvent(event)
-                        sentCount++
+                            val encrypted = crypto.nip44Encrypt(
+                                senderPrivKey = privKeyBytes,
+                                recipientXOnlyHex = recipient.publicKeyHex,
+                                plaintext = payloadJson
+                            )
+                            val kind = if (isSos) NostrEventKind.SOS_ALERT else NostrEventKind.HEARTBEAT
+                            val event = NostrEvent.build(
+                                privKeyHex = privHex,
+                                pubKeyHex = pubHex,
+                                kind = kind,
+                                content = encrypted,
+                                tags = buildList {
+                                    add(listOf("p", recipient.publicKeyHex))
+                                    add(listOf("t", "locapeer-heartbeat"))
+                                    // A live-only pulse matters for seconds; let relays that
+                                    // honour NIP-40 drop it rather than keep a dense live trail
+                                    // (and replay it in catch-ups). Cadence pulses are kept.
+                                    if (!cadencePulse) add(listOf("expiration", (nowSec + LIVE_EVENT_RELAY_TTL_S).toString()))
+                                },
+                                crypto = crypto
+                            )
+                            relayClient.publishEvent(event)
+                            sentCount++
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Failed to send heartbeat to ${recipient.publicKeyHex.take(8)}", e)
+                        }
                     }
                 }
                 Log.d(TAG, "Heartbeat sent to $sentCount/${targetRecipients.size} recipients (isSos=$isSos)")

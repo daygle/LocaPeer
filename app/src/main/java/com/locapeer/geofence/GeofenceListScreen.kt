@@ -169,8 +169,18 @@ private fun GlobalGeofencesScreen(
     var exchangeMessage by remember { mutableStateOf<ExchangeMessage?>(null) }
     var exportMenuOpen by remember { mutableStateOf(false) }
 
+    // Bounded read: an oversized file is refused rather than loaded whole into memory.
     fun readText(uri: Uri): String? = runCatching {
-        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+            val buffer = CharArray(MAX_IMPORT_FILE_CHARS + 1)
+            var total = 0
+            while (total < buffer.size) {
+                val n = reader.read(buffer, total, buffer.size - total)
+                if (n < 0) break
+                total += n
+            }
+            if (total > MAX_IMPORT_FILE_CHARS) null else String(buffer, 0, total)
+        }
     }.getOrNull()
 
     fun writeText(uri: Uri, payload: String) {

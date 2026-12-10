@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locapeer.crypto.KeyManager
+import com.locapeer.messaging.GroupWire
 import com.locapeer.messaging.MediaCache
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.locapeer.data.dao.CircleDao
@@ -54,8 +55,16 @@ class CirclesViewModel @Inject constructor(
      * carry a blank creator and stay editable by anyone (there is no recorded owner to enforce).
      */
     fun canEditCircle(circle: CircleEntity?, myPubkey: String): Boolean {
-        val creator = circle?.creatorPubkey ?: return true
-        return creator.isBlank() || creator == myPubkey
+        // A circle that hasn't loaded (or no longer exists) is not editable, so owner-only
+        // controls never flash up for a member while the row loads.
+        val creator = circle?.creatorPubkey ?: return false
+        return creator.isBlank() || creator.equals(myPubkey, ignoreCase = true)
+    }
+
+    /** The same rule as [canEditCircle], read from the database for the write paths below. */
+    private suspend fun mayEdit(circleId: String): Boolean {
+        val (_, myPub) = keyManager.ensureKeypair()
+        return canEditCircle(circleDao.getCircle(circleId), myPub)
     }
 
     fun observeCircle(circleId: String): Flow<CircleEntity?> = circleDao.observeCircle(circleId)
@@ -68,13 +77,16 @@ class CirclesViewModel @Inject constructor(
             val (_, myPubHex) = keyManager.ensureKeypair()
             circleDao.createCircle(
                 CircleEntity(id = id, name = name.trim().ifBlank { "Circle" }, creatorPubkey = myPubHex),
-                memberPubkeys
+                capMembers(memberPubkeys, myPubHex)
             )
         }
     }
 
     fun renameCircle(circleId: String, name: String) {
-        viewModelScope.launch { circleDao.renameCircle(circleId, name.trim().ifBlank { "Circle" }) }
+        viewModelScope.launch {
+            if (!mayEdit(circleId)) return@launch
+            circleDao.renameCircle(circleId, name.trim().ifBlank { "Circle" })
+        }
     }
 
     /**
@@ -86,11 +98,13 @@ class CirclesViewModel @Inject constructor(
      */
     fun setMembers(circleId: String, memberPubkeys: List<String>) {
         viewModelScope.launch {
-            val removed = circleDao.getMemberPubkeys(circleId) - memberPubkeys.toSet()
-            circleDao.replaceMembers(circleId, memberPubkeys)
+            if (!mayEdit(circleId)) return@launch
+            val (_, myPub) = keyManager.ensureKeypair()
+            val members = capMembers(memberPubkeys, myPub)
+            val removed = circleDao.getMemberPubkeys(circleId) - members.toSet()
+            circleDao.replaceMembers(circleId, members)
             if (removed.isEmpty()) return@launch
             val creator = circleDao.getCircle(circleId)?.creatorPubkey.orEmpty()
-            val (_, myPub) = keyManager.ensureKeypair()
             // Only the recorded owner's notice is honoured; a legacy circle with no owner has
             // nobody whose notice a member could verify.
             if (creator.isBlank() || !creator.equals(myPub, ignoreCase = true)) return@launch
@@ -103,6 +117,18 @@ class CirclesViewModel @Inject constructor(
     }
 
     /**
+     * Every message lists the members plus the sender, and receivers drop a list longer than
+     * [GroupWire.MAX_MEMBERS], so a larger circle would stop delivering. The editor stops
+     * selection at the cap; this is the backstop.
+     */
+    private fun capMembers(memberPubkeys: List<String>, myPub: String): List<String> {
+        val distinct = memberPubkeys.distinct()
+        val others = distinct.filterNot { it.equals(myPub, ignoreCase = true) }
+        if (others.size <= GroupWire.MAX_OTHER_MEMBERS) return distinct
+        return distinct.filter { it.equals(myPub, ignoreCase = true) } + others.take(GroupWire.MAX_OTHER_MEMBERS)
+    }
+
+    /**
      * The single local "delete circle" path: removes the circle, its membership and its message
      * thread on this device only. Used by the circle chat's "Delete Locally" option (and by the
      * owner as the fallback for a circle with no recorded creator). Owners who want it gone for
@@ -111,6 +137,9 @@ class CirclesViewModel @Inject constructor(
      */
     fun deleteCircle(circleId: String) {
         viewModelScope.launch {
+            // Members leave through MessagingViewModel.leaveCircle, which tells the owner; this
+            // silent local path is only for the owner (or a circle with no recorded owner).
+            if (!mayEdit(circleId)) return@launch
             // Record the removal before dropping the row. Circles with no recorded owner (created
             // before ownership existed) are deleted through this path too, and without the record a
             // member's straggler would re-create a circle the user deliberately removed.
@@ -124,7 +153,7 @@ class CirclesViewModel @Inject constructor(
             // Reactions on the circle's rows would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
             // Drop any decrypted attachments/voice notes staged in the cache.
-            MediaCache.clearDecryptedMedia(context)
+            MediaCache.forgetDeletedMedia(context)
         }
     }
 }

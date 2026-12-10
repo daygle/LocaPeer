@@ -36,7 +36,12 @@ class PendingRequestActions @Inject constructor(
      * 1067/1068): the queued intent is durable, and the actual accept is executed by
      * [ContactAddExecutor] once the supervisor answers (or straight away when unsupervised).
      */
-    suspend fun accept(request: PendingRequestEntity, locationRole: String, messagingEnabled: Boolean) {
+    suspend fun accept(
+        request: PendingRequestEntity,
+        locationRole: String,
+        messagingEnabled: Boolean,
+        onSupervisorDecision: (ContactAddApprovalManager.AddResult) -> Unit = {},
+    ) {
         if (prefs.settings.first().supervisionActive) {
             contactAddApprovalManager.requestAdd(
                 contactPubkeyHex = request.senderPubkey,
@@ -46,7 +51,8 @@ class PendingRequestActions @Inject constructor(
                     locationRole = locationRole,
                     messagingEnabled = messagingEnabled
                 ),
-            ) { /* UI feedback comes from the queue badge + Room flows; no screen callback */ }
+                onDecided = onSupervisorDecision,
+            )
             return
         }
         executor.completeInboundAccept(request, locationRole, messagingEnabled)

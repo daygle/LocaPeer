@@ -263,7 +263,9 @@ class SettingsViewModel @Inject constructor(
 
     fun updateDisplayName(name: String) {
         viewModelScope.launch {
-            prefs.updateDisplayName(name)
+            val cleaned = name.trim().take(com.locapeer.onboarding.MAX_OWN_DISPLAY_NAME_CHARS)
+            if (cleaned.isEmpty()) return@launch
+            prefs.updateDisplayName(cleaned)
             refreshProfile()
         }
     }
@@ -771,9 +773,16 @@ class SettingsViewModel @Inject constructor(
                         s.appLockEnabled?.let { prefs.setAppLockEnabled(it) }
                         s.appLockTimeoutSeconds?.let { prefs.setAppLockTimeoutSeconds(it) }
                         s.mapStartingPoint?.let { prefs.setMapStartingPoint(it) }
-                        s.mapStartZoom?.let { prefs.setMapStartZoom(it) }
+                        // Numbers from the backup file are untrusted: an out-of-range zoom or point
+                        // can make the map throw when it opens.
+                        s.mapStartZoom?.takeIf { it.isFinite() }
+                            ?.let { prefs.setMapStartZoom(it.coerceIn(MIN_RESTORED_ZOOM, MAX_RESTORED_ZOOM)) }
                         if (s.mapFixedLat != null || s.mapFixedLng != null) {
-                            prefs.setMapFixedLocation(s.mapFixedLat ?: 0.0, s.mapFixedLng ?: 0.0)
+                            val lat = s.mapFixedLat ?: 0.0
+                            val lng = s.mapFixedLng ?: 0.0
+                            if (lat.isFinite() && lng.isFinite() && lat in -90.0..90.0 && lng in -180.0..180.0) {
+                                prefs.setMapFixedLocation(lat, lng)
+                            }
                         }
                         s.showGeofencesOnMap?.let { prefs.setShowGeofencesOnMap(it) }
                         s.allowLiveBoost?.let { prefs.setAllowLiveBoost(it) }
@@ -1047,8 +1056,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setQuietHoursWindow(startMinute: Int, endMinute: Int) {
         viewModelScope.launch {
-            prefs.setQuietStartMinute(startMinute)
-            prefs.setQuietEndMinute(endMinute)
+            prefs.setQuietWindow(startMinute, endMinute)
         }
     }
 
@@ -1106,3 +1114,7 @@ class SettingsViewModel @Inject constructor(
     }
 
 }
+
+// Bounds for a map start zoom read from a backup (the map's own range).
+private const val MIN_RESTORED_ZOOM = 1.0
+private const val MAX_RESTORED_ZOOM = 19.0

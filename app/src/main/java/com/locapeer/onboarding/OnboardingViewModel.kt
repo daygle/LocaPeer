@@ -59,7 +59,8 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun setDisplayName(name: String) {
-        val cleaned = name.trim()
+        // Same bound other devices apply to the name we send them.
+        val cleaned = name.trim().take(MAX_OWN_DISPLAY_NAME_CHARS)
         savedStateHandle[KEY_NAME] = cleaned
         _state.update { it.copy(displayName = cleaned, showPermissionDeniedError = false) }
     }
@@ -134,7 +135,12 @@ class OnboardingViewModel @Inject constructor(
 
     fun complete(onDone: () -> Unit) {
         val name = _state.value.displayName.trim()
-        if (name.isBlank()) return
+        if (name.isBlank()) {
+            // Never a silent no-op on "Finish": return to the step where the name is entered.
+            savedStateHandle[KEY_STEP] = OnboardingStep.IDENTITY
+            _state.update { it.copy(step = OnboardingStep.IDENTITY) }
+            return
+        }
         viewModelScope.launch {
             prefs.updateDisplayName(name)
             prefs.setOnboardingComplete(true)
@@ -142,3 +148,6 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 }
+
+/** Longest display name kept; receivers cap names at the same length. */
+internal const val MAX_OWN_DISPLAY_NAME_CHARS = 64

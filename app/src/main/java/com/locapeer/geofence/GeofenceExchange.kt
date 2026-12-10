@@ -147,11 +147,14 @@ object GeofenceExchange {
         val trimmed = text.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
         if (trimmed.isEmpty()) return emptyList()
         val fallbackBase = fileName?.substringBeforeLast('.')?.trim().orEmpty()
-        return if (trimmed.startsWith("<")) {
+        val areas = if (trimmed.startsWith("<")) {
             parseKml(trimmed, fallbackBase)
         } else {
             parseGeoJson(trimmed, fallbackBase)
         }
+        // The file is untrusted: bound how many areas it can add and how long a name can be
+        // (a multi-kilobyte name would be drawn as one enormous map-label bitmap).
+        return areas.take(MAX_IMPORTED_AREAS).map { it.copy(name = capAreaName(it.name)) }
     }
 
     private fun parseGeoJson(text: String, fallbackBase: String): List<ImportedArea> {
@@ -320,3 +323,12 @@ object GeofenceExchange {
 
 /** Empty JSON array when the node is absent or not an array, so callers can iterate freely. */
 private fun JsonElement?.jsonArray(): JsonArray? = (this as? JsonArray)
+
+/** Longest area name kept, matching the backup-restore cap. */
+internal const val MAX_AREA_NAME_CHARS = 100
+/** Most areas one import file may add. */
+internal const val MAX_IMPORTED_AREAS = 200
+/** Largest import file read, in characters. */
+internal const val MAX_IMPORT_FILE_CHARS = 2_000_000
+
+internal fun capAreaName(name: String): String = name.trim().take(MAX_AREA_NAME_CHARS)

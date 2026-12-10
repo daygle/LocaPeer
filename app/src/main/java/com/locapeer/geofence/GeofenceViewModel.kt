@@ -75,7 +75,7 @@ class GeofenceViewModel @Inject constructor(
             geofenceDao.upsert(
                 GeofenceEntity(
                     id = UUID.randomUUID().toString(),
-                    name = name,
+                    name = capAreaName(name),
                     lat = lat,
                     lng = lng,
                     radiusMetres = radiusMetres,
@@ -86,7 +86,7 @@ class GeofenceViewModel @Inject constructor(
     }
 
     fun updateArea(area: GeofenceEntity) {
-        viewModelScope.launch { geofenceDao.upsert(area) }
+        viewModelScope.launch { geofenceDao.upsert(area.copy(name = capAreaName(area.name))) }
     }
 
     fun deleteArea(area: GeofenceEntity) {

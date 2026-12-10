@@ -8,6 +8,9 @@ internal const val OWN_FIX_STALE_MS = 60_000L
 // Reuse a freshly fetched own position for this long before fetching again (cost
 // guard when several peers' heartbeats land in the same moment).
 internal const val OWN_FIX_CACHE_MS = 30_000L
+
+/** After a fetch finds no usable fix, callers within this window skip their own fetch. */
+internal const val OWN_FIX_FAILURE_BACKOFF_MS = 30_000L
 // The oldest own fix still usable for a proximity judgement: the passive window plus
 // one cache reuse. Anything older measures where we *used to be* - a drive to the
 // meeting could read as "outside", re-arm the alert, and then ring the same visit a

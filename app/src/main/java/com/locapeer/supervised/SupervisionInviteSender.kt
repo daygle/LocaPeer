@@ -7,7 +7,6 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
-import com.locapeer.settings.HARDCODED_RELAYS
 import com.locapeer.util.backgroundScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
@@ -127,8 +126,7 @@ class SupervisionInviteSender @Inject constructor(
     private suspend fun publish(invite: PendingInvite) {
         val (privHex, pubHex) = keyManager.ensureKeypair()
         val settings = prefs.settings.first()
-        val myRelay = relayClient.relayStatus.value.filter { it.value }.keys.firstOrNull()
-            ?: HARDCODED_RELAYS.first()
+        val myRelay = relayClient.advertisedRelay()
         val payload = json.encodeToString(
             SupervisedInvitePayload(
                 supervisorName = settings.displayName.ifBlank { pubHex.take(8) },

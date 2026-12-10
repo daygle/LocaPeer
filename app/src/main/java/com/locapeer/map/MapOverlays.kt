@@ -9,15 +9,18 @@ import android.view.Surface
 import android.view.WindowManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,8 +35,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.locapeer.R
 import com.locapeer.util.DisplayFormat
 
 /** Longest the scale bar may grow, in dp. */
@@ -67,6 +73,35 @@ internal fun BoxScope.MapScaleBar(lat: Double, zoom: Double, isDark: Boolean) {
         }
     }
 }
+
+/**
+ * The OpenStreetMap credit the tile licence requires, small in the bottom-left corner (below
+ * where screens put their own bottom-left controls). Tapping it opens the copyright page.
+ */
+@Composable
+internal fun BoxScope.MapAttribution(isDark: Boolean) {
+    val uriHandler = LocalUriHandler.current
+    Text(
+        stringResource(R.string.map_osm_attribution),
+        color = if (isDark) Color.White else Color.Black,
+        fontSize = 9.sp,
+        modifier = Modifier
+            .align(Alignment.BottomStart)
+            .navigationBarsPadding()
+            .padding(start = 4.dp, bottom = 2.dp)
+            .background(
+                (if (isDark) Color.Black else Color.White).copy(alpha = 0.6f),
+                RoundedCornerShape(3.dp)
+            )
+            .clickable {
+                // No browser installed: the credit is still shown, there is just nowhere to go.
+                try { uriHandler.openUri(OSM_COPYRIGHT_URL) } catch (_: Exception) {}
+            }
+            .padding(horizontal = 3.dp)
+    )
+}
+
+private const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
 
 /**
  * Device-heading compass in the top-right corner: the red needle points to magnetic north as the

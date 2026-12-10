@@ -71,6 +71,8 @@ class GeofenceEngine @Inject constructor(
     // process restart it re-seeds from the previous stored heartbeat, missing at most
     // one transition rather than inventing one.
     private val insideState = ConcurrentHashMap<String, Boolean>()
+    /** Each area's geometry as last seen, to notice when an edit moves or reshapes it. */
+    private val geometryById = ConcurrentHashMap<String, String>()
 
     // Cache of active geofences per tracked device ID.
     private val fencesCache = ConcurrentHashMap<String, List<ActiveGeofence>>()
@@ -111,6 +113,17 @@ class GeofenceEngine @Inject constructor(
                 fencesCache.clear()
                 ringCache.clear()
                 val ids = fences.mapTo(HashSet()) { it.id }
+                // A moved or reshaped area: the old inside/outside state describes a different
+                // place, and comparing against it would report a "left" (or "entered") that
+                // never happened. Forget it so the next fix seeds the state afresh.
+                fences.forEach { fence ->
+                    val geometry = "${fence.lat},${fence.lng},${fence.radiusMetres},${fence.polygon.orEmpty()}"
+                    val before = geometryById.put(fence.id, geometry)
+                    if (before != null && before != geometry) {
+                        insideState.keys.removeIf { it.substringBefore(':') == fence.id }
+                    }
+                }
+                geometryById.keys.retainAll(ids)
                 insideState.keys.removeIf { it.substringBefore(':') !in ids }
                 lastNotifiedAt.keys.removeIf { it.substringBefore(':') !in ids }
                 announceOnNextEvaluation.removeIf { it.substringBefore(':') !in ids }

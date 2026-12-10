@@ -159,6 +159,8 @@ fun CircleEditScreen(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(contacts, key = { it.deviceId }) { contact ->
                     val checked = selected.contains(contact.deviceId)
+                    // Unchecking is always allowed; checking stops at the circle size limit.
+                    val canToggle = checked || selected.size < com.locapeer.messaging.GroupWire.MAX_OTHER_MEMBERS
                     ListItem(
                         // Tag the owner's row so it's clear who controls the circle (the owner is
                         // also a member). Only appears when the creator is one of your contacts.
@@ -174,7 +176,7 @@ fun CircleEditScreen(
                         leadingContent = {
                             Checkbox(
                                 checked = checked,
-                                enabled = canEdit,
+                                enabled = canEdit && canToggle,
                                 onCheckedChange = { on ->
                                     selected = if (on) selected + contact.deviceId else selected - contact.deviceId
                                 }
@@ -182,7 +184,7 @@ fun CircleEditScreen(
                         },
                         // Row tap toggles membership only when the user may edit; a non-owner's
                         // view is read-only.
-                        modifier = if (canEdit) Modifier.clickable {
+                        modifier = if (canEdit && canToggle) Modifier.clickable {
                             selected = if (checked) selected - contact.deviceId else selected + contact.deviceId
                         } else Modifier
                     ) {

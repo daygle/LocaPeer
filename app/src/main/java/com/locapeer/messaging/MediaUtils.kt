@@ -207,6 +207,11 @@ object MediaUtils {
     /** Evict plaintext image data after deletion; visible bitmaps must not be recycled here. */
     fun clearThumbnailCache() = thumbnailCache.evictAll()
 
+    /** Drops the decoded thumbnail of one image, keyed like [decodeThumbnail]. */
+    fun removeThumbnail(data: String) {
+        thumbnailCache.remove(data)
+    }
+
     fun cachedThumbnail(data: String): Bitmap? = thumbnailCache.get(data)
 
     /** Decodes a chat thumbnail (off the main thread) and caches it. */

@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locapeer.crypto.KeyManager
 import com.locapeer.settings.AppPreferences
-import com.locapeer.settings.HARDCODED_RELAYS
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +28,8 @@ data class InviteUiState(
 class InviteViewModel @Inject constructor(
     private val keyManager: KeyManager,
     private val prefs: AppPreferences,
-    private val qrGenerator: QrCodeGenerator
+    private val qrGenerator: QrCodeGenerator,
+    private val relayClient: com.locapeer.nostr.NostrRelayClient,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(InviteUiState())
@@ -43,7 +43,7 @@ class InviteViewModel @Inject constructor(
                 val inviteData = InviteData(
                     publicKeyHex = pubHex,
                     displayName = settings.displayName,
-                    relayUrl = HARDCODED_RELAYS.first(),
+                    relayUrl = relayClient.advertisedRelay(),
                     deviceId = pubHex
                 )
                 val json = Json.encodeToString(inviteData)

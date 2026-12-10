@@ -122,7 +122,9 @@ fun CustomizeNavScreen(
                                             persist(items, prefs, scope)
                                         }
                                     },
-                                    enabled = canToggle || isMap
+                                    // The Map tab is always shown: its switch reads "on" but is shown
+                                    // disabled, since a tap could never turn it off.
+                                    enabled = canToggle
                                 )
                             }
                         }

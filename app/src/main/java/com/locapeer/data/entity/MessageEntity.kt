@@ -10,9 +10,10 @@ enum class DeliveryState { SENDING, SENT, DELIVERED, READ }
 @Entity(
     tableName = "messages",
     // nostrEventId is looked up for every delivery ack, read receipt, relay OK and deletion;
-    // senderPublicKeyHex by purge requests and contact removal.
+    // senderPublicKeyHex by purge requests and contact removal. (peerId, timestamp) serves a
+    // conversation's newest-first queries without a sort, and lookups by peerId alone.
     indices = [
-        Index("peerId"), Index("timestamp"), Index("groupId"), Index("nostrEventId"),
+        Index("peerId", "timestamp"), Index("timestamp"), Index("groupId"), Index("nostrEventId"),
         Index("senderPublicKeyHex"),
     ]
 )

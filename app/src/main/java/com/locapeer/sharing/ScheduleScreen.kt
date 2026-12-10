@@ -48,6 +48,7 @@ fun ScheduleScreen(
     }
 
     val rules by vm.rules.collectAsStateWithLifecycle()
+    val loaded by vm.loaded.collectAsStateWithLifecycle()
     val title = if (vm.scope == "global") stringResource(R.string.settings_sharing_schedule)
                 else stringResource(R.string.schedule_for_peer, vm.peerName)
 
@@ -67,15 +68,21 @@ fun ScheduleScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                editingRule = newScheduleRule()
-                isNewRule = true
-            }) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.schedule_cd_add_rule))
+            // Hidden until the stored rules are loaded: a rule added before then would be saved
+            // on top of the empty placeholder list and replace the real schedule.
+            if (loaded) {
+                FloatingActionButton(onClick = {
+                    editingRule = newScheduleRule()
+                    isNewRule = true
+                }) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.schedule_cd_add_rule))
+                }
             }
         }
     ) { padding ->
-        if (rules.isEmpty()) {
+        if (!loaded) {
+            Box(Modifier.fillMaxSize().padding(padding))
+        } else if (rules.isEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()

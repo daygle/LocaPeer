@@ -9,7 +9,6 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
-import com.locapeer.settings.HARDCODED_RELAYS
 import com.locapeer.util.backgroundScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -157,7 +156,7 @@ class TrackResponseSender @Inject constructor(
                 acceptorPublicKeyHex = pubHex,
                 acceptorDisplayName = displayNameOrFallback(),
                 acceptorDeviceId = pubHex,
-                acceptorRelayUrl = HARDCODED_RELAYS.first(),
+                acceptorRelayUrl = relayClient.advertisedRelay(),
                 acceptedRole = acceptedRole
             )
             publish(
