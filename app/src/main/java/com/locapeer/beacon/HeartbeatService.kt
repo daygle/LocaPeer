@@ -1048,49 +1048,54 @@ class HeartbeatService : LifecycleService() {
         isStarted = true
 
         lifecycleScope.launch {
+            // Released on every exit (normal finish, the early stop, a throw, cancellation), so
+            // the settings collector's startup gate can never stay closed for the service's life.
             try {
-                currentSettings = prefs.settings.first()
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to load settings; using defaults", e)
-            }
-            // The service is sticky and restarts with a null intent after process
-            // death, so an active SOS must be restored from the persisted flag.
-            if (currentSettings.sosActive && !isSos && !sosCommandReceived) {
-                // A stale flag (process died mid-SOS, then every isSosContact recipient was
-                // removed) would re-arm SOS cadence for a broadcast that can never reach
-                // anyone. SosManager sanitizes the same flag on its side, so guard here too
-                // and clear it when no recipient remains.
-                if (sharingConfigDao.getAll().any { it.isSosContact }) {
-                    isSos = true
-                    intervalManager.setSosMode(enabled = true)
+                try {
+                    currentSettings = prefs.settings.first()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to load settings; using defaults", e)
+                }
+                // The service is sticky and restarts with a null intent after process
+                // death, so an active SOS must be restored from the persisted flag.
+                if (currentSettings.sosActive && !isSos && !sosCommandReceived) {
+                    // A stale flag (process died mid-SOS, then every isSosContact recipient was
+                    // removed) would re-arm SOS cadence for a broadcast that can never reach
+                    // anyone. SosManager sanitizes the same flag on its side, so guard here too
+                    // and clear it when no recipient remains.
+                    if (sharingConfigDao.getAll().any { it.isSosContact }) {
+                        isSos = true
+                        intervalManager.setSosMode(enabled = true)
+                        updateLocationRequest()
+                    } else {
+                        Log.w(TAG, "Persisted SOS state disabled: no SOS contacts configured")
+                        prefs.setSosActive(false)
+                    }
+                }
+                // A sticky restart (or a stale start) with sharing off and no SOS has nothing to do.
+                if (!currentSettings.heartbeatEnabled && !isSos) {
+                    Log.i(TAG, "Location sharing is off and SOS is not active: stopping")
+                    stopSelf()
+                    return@launch
+                }
+                // Start GPS and activity recognition only now that the real settings are loaded:
+                // with the defaults (sharing on, no schedule) a sticky restart with sharing off
+                // would briefly switch GPS on before stopping.
+                if (ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                     updateLocationRequest()
                 } else {
-                    Log.w(TAG, "Persisted SOS state disabled: no SOS contacts configured")
-                    prefs.setSosActive(false)
+                    Log.e(TAG, "Cannot start location updates: permission missing")
                 }
+                startActivityRecognition()
+                relayClient.connect()
+                // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
+                // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.
+                seedLocationFromLastKnown()
+                reschedulePulse()
+            } finally {
+                startupComplete = true
             }
-            // A sticky restart (or a stale start) with sharing off and no SOS has nothing to do.
-            if (!currentSettings.heartbeatEnabled && !isSos) {
-                Log.i(TAG, "Location sharing is off and SOS is not active: stopping")
-                stopSelf()
-                return@launch
-            }
-            // Start GPS and activity recognition only now that the real settings are loaded:
-            // with the defaults (sharing on, no schedule) a sticky restart with sharing off
-            // would briefly switch GPS on before stopping.
-            if (ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                updateLocationRequest()
-            } else {
-                Log.e(TAG, "Cannot start location updates: permission missing")
-            }
-            startActivityRecognition()
-            relayClient.connect()
-            // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
-            // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.
-            seedLocationFromLastKnown()
-            reschedulePulse()
-            startupComplete = true
         }
         return true
     }

@@ -7,7 +7,6 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
-import com.locapeer.settings.HARDCODED_RELAYS
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -324,9 +323,9 @@ class SupervisedModeManager @Inject constructor(
         try {
             val settings = prefs.settings.first()
             val (privHex, pubHex) = keyManager.ensureKeypair()
-            // Prefer the first connected relay, fall back to the first hardcoded one.
-            val myRelay = relayClient.relayStatus.value.filter { it.value }.keys.firstOrNull()
-                ?: HARDCODED_RELAYS.first()
+            // One of our own enabled relays (a connected one if any): a peer's relay we happen
+            // to be connected to is not somewhere the supervisor can reach us later.
+            val myRelay = relayClient.advertisedRelay()
             val payload = json.encodeToString(
                 SupervisedRegisterPayload(
                     devicePubkeyHex = pubHex,

@@ -206,6 +206,7 @@ class SettingsViewModel @Inject constructor(
     private val appDatabase: com.locapeer.data.AppDatabase,
     private val proximityStateStore: com.locapeer.proximity.ProximityStateStore,
     private val pauseNotifier: com.locapeer.sharing.SharingPauseNotifier,
+    private val relayClient: com.locapeer.nostr.NostrRelayClient,
 ) : ViewModel() {
 
     val unlockState = supervisedModeManager.unlockState
@@ -238,14 +239,24 @@ class SettingsViewModel @Inject constructor(
     private val _profileQr = MutableStateFlow<Bitmap?>(null)
     val profileQr: StateFlow<Bitmap?> = _profileQr
 
+    /** The latest profile rebuild; a newer one replaces it so an older result can't land last. */
+    private var profileJob: kotlinx.coroutines.Job? = null
+
     init {
-        refreshProfile()
+        // The QR advertises one of our enabled relays, so rebuild it whenever the relay list or
+        // its enabled set changes (the first emission is the initial build).
+        viewModelScope.launch {
+            prefs.settings.map { it.customRelays to it.disabledRelayUrls }
+                .distinctUntilChanged()
+                .collect { refreshProfile() }
+        }
     }
 
     /** Recompute the displayed public key and profile QR from the current identity and settings.
      *  Must be called after anything that changes the keypair or display name (e.g. a restore). */
     private fun refreshProfile() {
-        viewModelScope.launch {
+        profileJob?.cancel()
+        profileJob = viewModelScope.launch {
             val (_, pubHex) = keyManager.ensureKeypair()
             _publicKeyHex.value = pubHex
             val s = prefs.settings.first()
@@ -253,7 +264,7 @@ class SettingsViewModel @Inject constructor(
                 InviteData(
                     publicKeyHex = pubHex,
                     displayName = s.displayName,
-                    relayUrl = HARDCODED_RELAYS.first(),
+                    relayUrl = relayClient.advertisedRelay(),
                     deviceId = pubHex
                 )
             )

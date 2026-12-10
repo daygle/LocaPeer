@@ -60,6 +60,8 @@ class SupervisedModeManagerTest {
     ): NostrRelayClient = mock(NostrRelayClient::class.java, Answer { invocation ->
         when (invocation.method.name) {
             "relayStatus", "getRelayStatus" -> status
+            // The relay the register request advertises (a suspend fun: answered directly).
+            "advertisedRelay" -> "wss://relay.example"
             "publishEvent" -> {
                 onPublish(invocation.arguments[0] as NostrEvent)
                 publishError?.let { throw it }

@@ -22,7 +22,6 @@ import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.peer.PeerManager
 import com.locapeer.settings.AppPreferences
-import com.locapeer.settings.HARDCODED_RELAYS
 import com.locapeer.supervised.SupervisionChangeReporter
 import com.locapeer.supervised.SupervisionEndedSender
 import com.locapeer.supervised.SupervisionInviteSender
@@ -364,7 +363,7 @@ class PeerSharingViewModel @Inject constructor(
             val peer = peerDao.getPeer(currentPeerId) ?: return@launch
             val (privHex, pubHex) = keyManager.ensureKeypair()
             val settings = prefs.settings.first()
-            val myRelay = HARDCODED_RELAYS.first()
+            val myRelay = relayClient.advertisedRelay()
             val payload = TrackRequestPayload(
                 senderPublicKeyHex = pubHex,
                 senderDisplayName = settings.displayName.ifBlank { "Someone" },
