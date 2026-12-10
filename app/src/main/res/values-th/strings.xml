@@ -1041,4 +1041,6 @@
     <string name="perm_exact_alarm_granted">การอัปเดตยังคงตรงเวลาแม้โทรศัพท์ไม่ได้ใช้งาน</string>
     <string name="perm_exact_alarm_denied">แตะเพื่ออนุญาต เพื่อให้การอัปเดตตรงเวลาแม้โทรศัพท์ไม่ได้ใช้งาน</string>
     <string name="peer_supervise_awaiting">ส่งคำเชิญแล้ว กำลังรอให้ %1$s ยอมรับบนอุปกรณ์ของตน</string>
+    <string name="db_unencrypted_title">ฐานข้อมูลไม่ได้เข้ารหัส</string>
+    <string name="db_unencrypted_message">LocaPeer ไม่สามารถเข้ารหัสฐานข้อมูลได้ รายชื่อติดต่อ ข้อความ และประวัติตำแหน่งของคุณจึงถูกจัดเก็บไว้ในอุปกรณ์นี้โดยไม่ได้เข้ารหัสในขณะนี้ แอปจะลองอีกครั้งเมื่อเปิดครั้งถัดไป การเพิ่มพื้นที่เก็บข้อมูลว่างอาจช่วยได้</string>
 </resources>

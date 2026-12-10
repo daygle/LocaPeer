@@ -1084,4 +1084,6 @@
     <string name="perm_exact_alarm_granted">Updates stay on time while your phone is idle</string>
     <string name="perm_exact_alarm_denied">Tap to allow, so updates stay on time while your phone is idle</string>
     <string name="peer_supervise_awaiting">Invitation sent. Waiting for %1$s to accept on their device</string>
+    <string name="db_unencrypted_title">Database not encrypted</string>
+    <string name="db_unencrypted_message">LocaPeer couldn\'t encrypt its database, so your contacts, messages and location history are stored unencrypted on this device for now. It will try again the next time the app starts. Freeing up storage space may help.</string>
 </resources>

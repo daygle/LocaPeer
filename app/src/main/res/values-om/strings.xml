@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">Haaromsi yeroo bilbilli hojii malee jirus yeroodhaan ni dhufa</string>
     <string name="perm_exact_alarm_denied">Hayyamuuf tuqi, akka haaromsi yeroo bilbilli hojii malee jirus yeroodhaan dhufuuf</string>
     <string name="peer_supervise_awaiting">Afeerraan ergameera. %1$s meeshaa isaa irratti akka fudhatu eegaa jira</string>
+    <string name="db_unencrypted_title">Kuusaan deetaa hin iccitaa\'ofne</string>
+    <string name="db_unencrypted_message">LocaPeer kuusaa deetaa isaa iccitaa\'uu hin dandeenye, kanaaf qunnamtiiwwan, ergaawwan fi seenaan bakka keessanii yeroof meeshaa kana irratti osoo hin iccitaa\'in kuufamaniiru. Yeroo appichi itti aanee jalqabu irra deebi\'ee yaala. Bakka kuusaa bilisa gochuun gargaaruu danda\'a.</string>
 </resources>

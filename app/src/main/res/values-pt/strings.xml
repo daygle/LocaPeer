@@ -1050,4 +1050,6 @@
     <string name="perm_exact_alarm_granted">As atualizações chegam a horas mesmo com o telemóvel inativo</string>
     <string name="perm_exact_alarm_denied">Toque para permitir, para que as atualizações cheguem a horas mesmo com o telemóvel inativo</string>
     <string name="peer_supervise_awaiting">Convite enviado. A aguardar que %1$s aceite no respetivo dispositivo</string>
+    <string name="db_unencrypted_title">Base de dados não encriptada</string>
+    <string name="db_unencrypted_message">O LocaPeer não conseguiu encriptar a sua base de dados, por isso os seus contactos, mensagens e histórico de localização estão, por agora, guardados sem encriptação neste dispositivo. Tentará novamente no próximo arranque da aplicação. Libertar espaço de armazenamento pode ajudar.</string>
 </resources>

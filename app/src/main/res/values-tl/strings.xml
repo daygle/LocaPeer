@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">Nananatiling nasa oras ang mga update kahit naka-idle ang telepono</string>
     <string name="perm_exact_alarm_denied">I-tap para payagan, para manatiling nasa oras ang mga update kahit naka-idle ang telepono</string>
     <string name="peer_supervise_awaiting">Naipadala ang imbitasyon. Hinihintay na tanggapin ito ni %1$s sa kanyang device</string>
+    <string name="db_unencrypted_title">Hindi naka-encrypt ang database</string>
+    <string name="db_unencrypted_message">Hindi ma-encrypt ng LocaPeer ang database nito, kaya ang iyong mga contact, mensahe at history ng lokasyon ay nakaimbak nang hindi naka-encrypt sa device na ito sa ngayon. Susubukan itong muli sa susunod na pagbukas ng app. Maaaring makatulong ang pagbakante ng storage.</string>
 </resources>

@@ -1050,5 +1050,7 @@
     <string name="perm_exact_alarm_granted">As atualizações chegam no horário mesmo com o telefone ocioso</string>
     <string name="perm_exact_alarm_denied">Toque para permitir, para que as atualizações cheguem no horário mesmo com o telefone ocioso</string>
     <string name="peer_supervise_awaiting">Convite enviado. Aguardando %1$s aceitar no dispositivo</string>
+    <string name="db_unencrypted_title">Banco de dados não criptografado</string>
+    <string name="db_unencrypted_message">O LocaPeer não conseguiu criptografar o banco de dados, então seus contatos, mensagens e histórico de localização estão, por enquanto, armazenados sem criptografia neste dispositivo. Ele tentará de novo na próxima vez que o app for aberto. Liberar espaço de armazenamento pode ajudar.</string>
 </resources>
 

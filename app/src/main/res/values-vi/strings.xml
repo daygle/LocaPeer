@@ -1041,4 +1041,6 @@
     <string name="perm_exact_alarm_granted">Cập nhật vẫn đúng giờ khi điện thoại ở chế độ chờ</string>
     <string name="perm_exact_alarm_denied">Nhấn để cho phép, để cập nhật vẫn đúng giờ khi điện thoại ở chế độ chờ</string>
     <string name="peer_supervise_awaiting">Đã gửi lời mời. Đang chờ %1$s chấp nhận trên thiết bị của họ</string>
+    <string name="db_unencrypted_title">Cơ sở dữ liệu chưa được mã hóa</string>
+    <string name="db_unencrypted_message">LocaPeer không thể mã hóa cơ sở dữ liệu, vì vậy danh bạ, tin nhắn và lịch sử vị trí của bạn hiện đang được lưu trên thiết bị này mà không mã hóa. Ứng dụng sẽ thử lại vào lần khởi động tiếp theo. Giải phóng dung lượng bộ nhớ có thể giúp ích.</string>
 </resources>

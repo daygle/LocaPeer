@@ -1037,4 +1037,6 @@
     <string name="perm_exact_alarm_granted">即使手機處於閒置狀態，更新也能準時傳送</string>
     <string name="perm_exact_alarm_denied">輕觸即可允許，讓手機閒置時更新也能準時傳送</string>
     <string name="peer_supervise_awaiting">邀請已傳送。正在等待 %1$s 在其裝置上接受</string>
+    <string name="db_unencrypted_title">資料庫未加密</string>
+    <string name="db_unencrypted_message">LocaPeer 無法加密資料庫，因此你的聯絡人、訊息和位置記錄目前以未加密的形式儲存在這部裝置上。下次啟動應用程式時會再試一次。釋出儲存空間可能有所幫助。</string>
 </resources>

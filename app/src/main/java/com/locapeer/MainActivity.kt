@@ -189,6 +189,23 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
 
+                // The one-time database encryption failed and the database is open unencrypted
+                // for this launch (it is retried on the next one). Say so once per launch.
+                val dbUnencrypted by com.locapeer.data.DatabaseEncryption.unencryptedFallback.collectAsState()
+                var dbWarningDismissed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+                if (dbUnencrypted && !dbWarningDismissed) {
+                    AlertDialog(
+                        onDismissRequest = { dbWarningDismissed = true },
+                        title = { Text(stringResource(R.string.db_unencrypted_title)) },
+                        text = { Text(stringResource(R.string.db_unencrypted_message)) },
+                        confirmButton = {
+                            Button(onClick = { dbWarningDismissed = true }) {
+                                Text(stringResource(R.string.common_done))
+                            }
+                        },
+                    )
+                }
+
                 Crossfade(
                     targetState = onboardingComplete,
                     animationSpec = tween(durationMillis = 400),

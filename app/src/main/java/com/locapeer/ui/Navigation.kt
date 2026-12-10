@@ -260,7 +260,7 @@ fun LocaPeerNavHost(
             ) {
                 MapScreen(
                     onNavigateToChat = { peerId, peerName ->
-                        navController.navigate("chat/$peerId/${Uri.encode(peerName.ifBlank { "Chat" })}")
+                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { "Chat" })}")
                     },
                     onNavigateToHistory = { peerId ->
                         navController.navigate("history-report?peerId=$peerId")
@@ -273,16 +273,16 @@ fun LocaPeerNavHost(
             composable(Screen.Messages.route) {
                 ConversationListScreen(
                     onOpenChat = { peerId, peerName ->
-                        navController.navigate("chat/$peerId/${Uri.encode(peerName.ifBlank { "Chat" })}")
+                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { "Chat" })}")
                     },
-                    onOpenGroup = { circleId -> navController.navigate("groupchat/$circleId") },
+                    onOpenGroup = { circleId -> navController.navigate("groupchat/${Uri.encode(circleId)}") },
                     onCreateCircle = { navController.navigate("circle-edit") }
                 )
             }
             composable(Screen.Contacts.route) {
                 ContactsScreen(
                     onNavigateToChat = { peerId, peerName ->
-                        navController.navigate("chat/$peerId/${Uri.encode(peerName.ifBlank { "Chat" })}")
+                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { "Chat" })}")
                     },
                     onNavigateToMap = { peerId ->
                         // Switch to the map as a new entry, dropping the previous one so the back

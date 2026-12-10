@@ -1040,4 +1040,6 @@
     <string name="perm_exact_alarm_granted">スマートフォンがアイドル状態でも更新が時間どおりに届きます</string>
     <string name="perm_exact_alarm_denied">タップして許可すると、スマートフォンがアイドル状態でも更新が時間どおりに届きます</string>
     <string name="peer_supervise_awaiting">招待を送信しました。%1$sが自分の端末で承認するのを待っています</string>
+    <string name="db_unencrypted_title">データベースが暗号化されていません</string>
+    <string name="db_unencrypted_message">LocaPeer はデータベースを暗号化できなかったため、連絡先、メッセージ、位置情報の履歴は現在このデバイスに暗号化されずに保存されています。次回アプリを起動したときに再試行します。ストレージの空き容量を増やすと解決する場合があります。</string>
 </resources>

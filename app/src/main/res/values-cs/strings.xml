@@ -1084,4 +1084,6 @@
     <string name="perm_exact_alarm_granted">Aktualizace přicházejí včas i v režimu nečinnosti</string>
     <string name="perm_exact_alarm_denied">Klepnutím povolte, aby aktualizace přicházely včas i v režimu nečinnosti</string>
     <string name="peer_supervise_awaiting">Pozvánka odeslána. Čeká se, až ji %1$s přijme na svém zařízení</string>
+    <string name="db_unencrypted_title">Databáze není šifrovaná</string>
+    <string name="db_unencrypted_message">LocaPeer nedokázal zašifrovat svou databázi, takže vaše kontakty, zprávy a historie polohy jsou zatím v tomto zařízení uloženy nešifrovaně. Při příštím spuštění aplikace to zkusí znovu. Pomoci může uvolnění místa v úložišti.</string>
 </resources>

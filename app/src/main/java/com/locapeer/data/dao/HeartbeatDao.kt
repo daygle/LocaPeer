@@ -85,6 +85,10 @@ interface HeartbeatDao {
     @Query("DELETE FROM heartbeats WHERE timestamp < :before")
     suspend fun deleteOlderThan(before: Long)
 
+    /** Every heartbeat, whatever its timestamp ("Clear all"; a peer's clock can run ahead). */
+    @Query("DELETE FROM heartbeats")
+    suspend fun deleteAll()
+
     @Query("DELETE FROM heartbeats WHERE deviceId = :deviceId AND timestamp = :timestamp")
     suspend fun deleteByDeviceAndTimestamp(deviceId: String, timestamp: Long)
 

@@ -1041,4 +1041,6 @@
     <string name="perm_exact_alarm_granted">Kemas kini kekal tepat pada masanya semasa telefon melahu</string>
     <string name="perm_exact_alarm_denied">Ketik untuk membenarkan, supaya kemas kini kekal tepat pada masanya semasa telefon melahu</string>
     <string name="peer_supervise_awaiting">Jemputan dihantar. Menunggu %1$s menerimanya pada perantinya</string>
+    <string name="db_unencrypted_title">Pangkalan data tidak disulitkan</string>
+    <string name="db_unencrypted_message">LocaPeer tidak dapat menyulitkan pangkalan datanya, jadi kenalan, mesej dan sejarah lokasi anda disimpan tanpa penyulitan pada peranti ini buat masa ini. Ia akan mencuba lagi apabila apl dimulakan seterusnya. Mengosongkan ruang storan mungkin membantu.</string>
 </resources>

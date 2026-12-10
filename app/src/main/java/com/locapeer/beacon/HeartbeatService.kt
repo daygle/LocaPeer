@@ -224,10 +224,19 @@ class HeartbeatService : LifecycleService() {
 
     private fun tempShareRunning(): Boolean = tempShareEndsAtSec > System.currentTimeMillis() / 1000L
 
-    /** Whether location should be collected at all right now: SOS, the overall schedule, or a
-     *  running temporary share. */
+    /** Whether location should be collected at all right now: SOS, or - with location sharing
+     *  switched on - the overall schedule, a running temporary share, or active supervision. */
     private fun sharingWindowOpen(): Boolean =
-        isSos || SharingSchedule.isActive(currentSettings.globalScheduleRules) || tempShareRunning()
+        isSos || (currentSettings.heartbeatEnabled && (
+            SharingSchedule.isActive(currentSettings.globalScheduleRules) || tempShareRunning() ||
+                supervisionOverridesSchedule(currentSettings)
+            ))
+
+    /** While supervised, the overall schedule can't cut location off from the supervisor: a
+     *  schedule set before supervision began (or during an approved unlock) must not silently
+     *  defeat it, the same as the per-contact pause and schedule. */
+    private fun supervisionOverridesSchedule(settings: AppSettings): Boolean =
+        settings.supervisionActive && settings.supervisorPubkey.isNotEmpty()
     @Volatile private var isSos = false
     /** True once an explicit SOS on/off command arrived; blocks the persisted-state
      *  restore, which could otherwise read a stale flag mid-write and undo the command. */
@@ -865,7 +874,14 @@ class HeartbeatService : LifecycleService() {
                 var needsRequestUpdate = false
                 var needsReschedule = false
 
-                if (settings.globalScheduleRules != previous.globalScheduleRules) {
+                if (!settings.heartbeatEnabled && previous.heartbeatEnabled && !isSos) {
+                    stopSelf()
+                    return@collect
+                }
+                if (settings.globalScheduleRules != previous.globalScheduleRules ||
+                    settings.heartbeatEnabled != previous.heartbeatEnabled ||
+                    supervisionOverridesSchedule(settings) != supervisionOverridesSchedule(previous)
+                ) {
                     needsRequestUpdate = true
                     needsReschedule = true
                 }
@@ -935,9 +951,21 @@ class HeartbeatService : LifecycleService() {
                 sosCommandReceived = true
                 isSos = false
                 intervalManager.setSosMode(enabled = false)
-                updateLocationRequest()
-                updateServiceNotification()
-                reschedulePulse()
+                // SOS starts the service even with location sharing switched off; once it
+                // ends, the service must not keep sharing on its own.
+                lifecycleScope.launch {
+                    val sharingOn = try { prefs.settings.first().heartbeatEnabled } catch (e: Exception) {
+                        Log.e(TAG, "Failed to read settings after SOS", e); currentSettings.heartbeatEnabled
+                    }
+                    if (!sharingOn && !isSos) {
+                        Log.i(TAG, "Location sharing is off: stopping after SOS")
+                        stopSelf()
+                        return@launch
+                    }
+                    updateLocationRequest()
+                    updateServiceNotification()
+                    reschedulePulse()
+                }
             }
             ACTION_STOP -> {
                 stopSelf()
@@ -1040,6 +1068,12 @@ class HeartbeatService : LifecycleService() {
                     Log.w(TAG, "Persisted SOS state disabled: no SOS contacts configured")
                     prefs.setSosActive(false)
                 }
+            }
+            // A sticky restart (or a stale start) with sharing off and no SOS has nothing to do.
+            if (!currentSettings.heartbeatEnabled && !isSos) {
+                Log.i(TAG, "Location sharing is off and SOS is not active: stopping")
+                stopSelf()
+                return@launch
             }
             relayClient.connect()
             // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
@@ -1623,6 +1657,8 @@ class HeartbeatService : LifecycleService() {
         lifecycleScope.launch {
             try {
                 val (privHex, pubHex) = keyManager.ensureKeypair()
+                // Decoded once per pulse rather than once per recipient.
+                val privKeyBytes = crypto.hexToBytes(privHex)
                 val settings = prefs.settings.first()
 
                 val nowMs = attemptTimeMs
@@ -1688,8 +1724,14 @@ class HeartbeatService : LifecycleService() {
 
                 // Outside the overall schedule only contacts with a running temporary share get
                 // this heartbeat (a temporary share overrides the schedule; see tempShareEndsAtSec).
+                if (!isSos && !settings.heartbeatEnabled) {
+                    Log.d(TAG, "Heartbeat suppressed: location sharing is off")
+                    return@launch
+                }
                 val globalOpen = isSos || SharingSchedule.isActive(settings.globalScheduleRules, dayIndex, currentMinute)
-                if (!globalOpen && !tempShareRunning()) {
+                // The supervisor is exempt from the overall schedule (checked per recipient below).
+                val supervised = supervisionOverridesSchedule(settings)
+                if (!globalOpen && !tempShareRunning() && !supervised) {
                     Log.d(TAG, "Heartbeat suppressed: outside global schedule")
                     return@launch
                 }
@@ -1735,10 +1777,12 @@ class HeartbeatService : LifecycleService() {
                     targetRecipients.forEach { recipient ->
                         val cfg = configMap[recipient.deviceId]
                         val recipientTempShare = cfg?.temporaryShareEndsAtEpochSeconds?.let { it > nowSec } == true
-                        if (!globalOpen && !recipientTempShare) return@forEach
+                        val toSupervisor = isActiveSupervisor(
+                            settings.supervisionActive, settings.supervisorPubkey, recipient.publicKeyHex
+                        )
+                        if (!globalOpen && !recipientTempShare && !toSupervisor) return@forEach
 
-                        if (!isSos && cfg != null &&
-                            !isActiveSupervisor(settings.supervisionActive, settings.supervisorPubkey, recipient.publicKeyHex) &&
+                        if (!isSos && cfg != null && !toSupervisor &&
                             !SharingSchedule.isPeerSharingActive(
                                 cfg.scheduleRules(), dayIndex, currentMinute,
                                 cfg.temporaryShareEndsAtEpochSeconds, nowSec
@@ -1749,9 +1793,6 @@ class HeartbeatService : LifecycleService() {
                         // position AND drop the fine-grained fields that would otherwise undo it:
                         // exact altitude is a strong location discriminator, and exact speed/bearing
                         // let a recipient dead-reckon a finer track than the ~1 km grid implies.
-                        val toSupervisor = isActiveSupervisor(
-                            settings.supervisionActive, settings.supervisorPubkey, recipient.publicKeyHex
-                        )
                         // The supervisor always gets the exact position while supervised.
                         val suburb = cfg?.precisionMode == PrecisionMode.SUBURB.name && !isSos && !toSupervisor
                         // Tell the recipient if updates stop on purpose before the next one is due
@@ -1793,7 +1834,7 @@ class HeartbeatService : LifecycleService() {
                         val payloadJson = Json.encodeToString(payload)
 
                         val encrypted = crypto.nip44Encrypt(
-                            senderPrivKey = crypto.hexToBytes(privHex),
+                            senderPrivKey = privKeyBytes,
                             recipientXOnlyHex = recipient.publicKeyHex,
                             plaintext = payloadJson
                         )
@@ -1841,7 +1882,13 @@ class HeartbeatService : LifecycleService() {
                         val loc = if (task.isSuccessful) task.result else null
                         // An old cached position would be broadcast stamped with the
                         // current time; better to wait for the first real fix instead.
-                        if (loc != null && System.currentTimeMillis() - loc.time <= MAX_SEED_AGE_MS) {
+                        // Age from the monotonic clock: a wall-clock change can't make a stale
+                        // cached fix look fresh, or a fresh one look stale.
+                        val ageMs = loc?.let {
+                            if (it.elapsedRealtimeNanos > 0L) (SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos) / 1_000_000L
+                            else System.currentTimeMillis() - it.time
+                        }
+                        if (loc != null && ageMs != null && ageMs in 0..MAX_SEED_AGE_MS) {
                             lastLat = loc.latitude
                             lastLng = loc.longitude
                             lastAccuracy = loc.accuracy

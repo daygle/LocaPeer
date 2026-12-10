@@ -65,7 +65,7 @@ if (providedVersionName != null && providedVersionCode != null) {
 
 android {
     namespace = "com.locapeer"
-    // API 37.1: Compose 1.13 (BOM 2026.11) needs 37.1+ to compile against. compileSdk only
+    // API 37.1: Compose 1.13 (BOM 2026.12) needs 37.1+ to compile against. compileSdk only
     // changes which APIs are visible at build time; targetSdk stays 37.
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
@@ -95,8 +95,11 @@ android {
         // Timber's lint jar arrives transitively, but the app logs with android.util.Log
         // and doesn't depend on Timber.
         disable += "LogNotTimber"
-        disable += "GradleDependency"
-        disable += "AndroidGradlePluginVersion"
+        // Outdated-dependency checks are reported but can't fail the build: with
+        // warningsAsErrors every new upstream release would otherwise break CI overnight.
+        informational += "GradleDependency"
+        informational += "AndroidGradlePluginVersion"
+        informational += "NewerVersionAvailable"
 
         // Fail the build on any remaining lint warning, not just errors. CI runs lint
         // before building, so a release can never ship with an open warning.
@@ -288,11 +291,11 @@ dependencies {
         implementation(libs.netty.codec.http2) { because("CVE-2023-44487") }
         implementation(libs.jdom2) { because("CVE-2021-33813") }
         implementation(libs.httpclient) { because("CVE-2020-13956") }
-        implementation(libs.jose4j) { because("CVE-2023-31582") }
-        implementation(libs.commons.lang3) { because("CVE-2022-42889") }
+        implementation(libs.jose4j) { because("CVE-2023-31582, CVE-2024-29371") }
+        implementation(libs.commons.lang3) { because("CVE-2025-48924") }
         implementation(libs.bcpkix) { because("Security fixes in latest Bouncy Castle") }
+        // bcprov itself is a direct dependency above, so it needs no constraint here.
         implementation(libs.bcutil)
-        implementation(libs.bcprov)
     }
 
     // Testing

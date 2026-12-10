@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">A frissítések pontosak maradnak, amikor a telefon tétlen</string>
     <string name="perm_exact_alarm_denied">Koppintson az engedélyezéshez, hogy a frissítések tétlen telefonon is pontosak maradjanak</string>
     <string name="peer_supervise_awaiting">Meghívó elküldve. Várakozás, hogy %1$s elfogadja a saját eszközén</string>
+    <string name="db_unencrypted_title">Az adatbázis nincs titkosítva</string>
+    <string name="db_unencrypted_message">A LocaPeer nem tudta titkosítani az adatbázisát, ezért a névjegyeid, üzeneteid és helyelőzményeid egyelőre titkosítatlanul vannak tárolva ezen az eszközön. Az alkalmazás következő indításakor újra megpróbálja. Segíthet, ha tárhelyet szabadítasz fel.</string>
 </resources>

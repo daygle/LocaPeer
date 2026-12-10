@@ -1041,4 +1041,6 @@
     <string name="perm_exact_alarm_granted">Pembaruan tetap tepat waktu saat ponsel tidak aktif</string>
     <string name="perm_exact_alarm_denied">Ketuk untuk mengizinkan, agar pembaruan tetap tepat waktu saat ponsel tidak aktif</string>
     <string name="peer_supervise_awaiting">Undangan terkirim. Menunggu %1$s menerimanya di perangkatnya</string>
+    <string name="db_unencrypted_title">Database tidak terenkripsi</string>
+    <string name="db_unencrypted_message">LocaPeer tidak dapat mengenkripsi database-nya, jadi kontak, pesan, dan riwayat lokasi Anda untuk sementara disimpan tanpa enkripsi di perangkat ini. Aplikasi akan mencoba lagi saat dibuka berikutnya. Mengosongkan ruang penyimpanan mungkin membantu.</string>
 </resources>

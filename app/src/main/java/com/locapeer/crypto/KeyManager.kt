@@ -61,6 +61,13 @@ class KeyManager @Inject constructor(
     private val _publicKeyFlow = MutableStateFlow<String?>(null)
     val publicKeyHexFlow: StateFlow<String?> = _publicKeyFlow.asStateFlow()
 
+    /**
+     * The unwrapped private key, kept after the first read. Inbound events each need it, and
+     * a DataStore read plus a hardware Keystore unwrap per event made catch-up bursts slow.
+     * Updated by [saveKeypair] and cleared by [eraseAll].
+     */
+    @Volatile private var cachedPrivHex: String? = null
+
     init {
         scope.launch {
             try {
@@ -114,6 +121,7 @@ class KeyManager @Inject constructor(
             if (encryptedPriv != null && pubHex != null) {
                 val privHex = decryptStoredKey(encryptedPriv)
                 if (privHex != null && privHex.length == 64 && pubHex.length == 64) {
+                    cachedPrivHex = privHex
                     return@withContext privHex to pubHex
                 }
             }
@@ -161,6 +169,7 @@ class KeyManager @Inject constructor(
             prefs[KEY_PRIVATE_ENCRYPTED] = encrypt(privHex)
             prefs[KEY_PUBLIC_METADATA] = pubHex
         }
+        cachedPrivHex = privHex
         _publicKeyFlow.value = pubHex
     }
 
@@ -177,10 +186,10 @@ class KeyManager @Inject constructor(
         catch (e: Exception) { Log.e(TAG, "Failed to get public key", e); null }
     }
 
-    suspend fun getPrivateKeyHex(): String? = withContext(Dispatchers.IO) {
+    suspend fun getPrivateKeyHex(): String? = cachedPrivHex ?: withContext(Dispatchers.IO) {
         try {
             val enc = context.keyStore.data.first()[KEY_PRIVATE_ENCRYPTED] ?: return@withContext null
-            decryptStoredKey(enc)
+            decryptStoredKey(enc)?.also { if (it.length == 64) cachedPrivHex = it }
         } catch (e: Exception) { Log.e(TAG, "Failed to read private key", e); null }
     }
 
@@ -279,6 +288,7 @@ class KeyManager @Inject constructor(
      * mid-life state (services, ViewModels) still references the now-deleted key.
      */
     suspend fun eraseAll() = mutex.withLock {
+        cachedPrivHex = null
         withContext(Dispatchers.IO) {
             try {
                 context.keyStore.edit { it.clear() }

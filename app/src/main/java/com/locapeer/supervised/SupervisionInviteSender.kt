@@ -84,10 +84,6 @@ class SupervisionInviteSender @Inject constructor(
         mutex.withLock { save(load().filterNot { it.peerPubkey == peerPubkey }) }
     }
 
-    fun retryPending() {
-        scope.launch { retryPendingNow() }
-    }
-
     private suspend fun retryPendingNow() {
         retryMutex.withLock {
             mutex.withLock { load() }.forEach { invite -> deliver(invite) }

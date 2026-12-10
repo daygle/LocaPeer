@@ -98,10 +98,10 @@ object DisplayFormat {
         return if (useImperialDistance) {
             val squareFeet = safe * 10.7639
             if (squareFeet < 43_560) "${Math.round(squareFeet)} ft²"
-            else "${"%.1f".format(squareFeet / 27_878_400.0)} mi²"
+            else "${"%.1f".format(locale(), squareFeet / 27_878_400.0)} mi²"
         } else {
             if (safe < 1_000_000) "${Math.round(safe)} m²"
-            else "${"%.1f".format(safe / 1_000_000.0)} km²"
+            else "${"%.1f".format(locale(), safe / 1_000_000.0)} km²"
         }
     }
 
@@ -114,10 +114,10 @@ object DisplayFormat {
         if (useImperialDistance) {
             val feet = meters * 3.28084
             return if (feet < 5280) "${Math.round(feet)} ft"
-                   else "${"%.1f".format(feet / 5280.0)} mi"
+                   else "${"%.1f".format(locale(), feet / 5280.0)} mi"
         }
         return if (meters < 1000) "${Math.round(meters)} m"
-               else "${"%.1f".format(meters / 1000.0)} km"
+               else "${"%.1f".format(locale(), meters / 1000.0)} km"
     }
 
     /**

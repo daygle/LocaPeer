@@ -1052,4 +1052,6 @@
     <string name="perm_exact_alarm_granted">Updates blijven op tijd, ook als je telefoon inactief is</string>
     <string name="perm_exact_alarm_denied">Tik om toe te staan, zodat updates op tijd blijven als je telefoon inactief is</string>
     <string name="peer_supervise_awaiting">Uitnodiging verstuurd. Wachten tot %1$s deze op het eigen apparaat accepteert</string>
+    <string name="db_unencrypted_title">Database niet versleuteld</string>
+    <string name="db_unencrypted_message">LocaPeer kon zijn database niet versleutelen, dus je contacten, berichten en locatiegeschiedenis worden voorlopig onversleuteld op dit apparaat opgeslagen. Bij de volgende start van de app wordt het opnieuw geprobeerd. Opslagruimte vrijmaken kan helpen.</string>
 </resources>
