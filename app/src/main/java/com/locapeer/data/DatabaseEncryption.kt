@@ -30,7 +30,9 @@ private const val DB_KEY_BYTES = 32
 private const val UNWRAP_ATTEMPTS = 3
 private const val UNWRAP_RETRY_MS = 250L
 private const val CONVERSION_ATTEMPTS = 3
-private const val CONVERSION_RETRY_MS = 500L
+// The database is first opened on the main thread (Application injection), so keep the pause
+// between attempts short.
+private const val CONVERSION_RETRY_MS = 100L
 /** An empty SQLCipher key: no keying is applied, so a plaintext database opens as-is. */
 private val PLAINTEXT_KEY = ByteArray(0)
 
