@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -59,6 +60,8 @@ private const val TAG = "NostrRelayClient"
 private const val PING_INTERVAL_S = 120L
 // A connection must stay open this long before a close resets the reconnect backoff.
 private const val STABLE_CONNECTION_NANOS = 60_000_000_000L
+// A relay silent this long during catch-up no longer holds back the catch-up checkpoint.
+private const val SILENT_RELAY_TIMEOUT_MS = 60_000L
 
 // Offline-queue bounds for HEARTBEAT events (see PendingMessageDao). Location beats are
 // self-superseding, so unlike queued messages they must not accumulate without limit
@@ -173,6 +176,19 @@ class NostrRelayClient @Inject constructor(
     /** Maps relay URL → connected. Updated on every connect/disconnect event. */
     val relayStatus: StateFlow<Map<String, Boolean>> by lazy { _relayStatus.asStateFlow() }
 
+    /**
+     * The relay to tell a new contact to reach us on: one of our own enabled relays, preferring
+     * one connected right now. The first hardcoded relay was advertised before, even when the
+     * user had switched it off, so the contact then wrote to a relay we never read.
+     */
+    suspend fun advertisedRelay(): String {
+        val settings = prefs.settings.first()
+        val own = (HARDCODED_RELAYS + settings.customRelays)
+            .filter { it !in settings.disabledRelayUrls && isValidRelayUrl(it) }
+        val connected = relayStatus.value.filterValues { it }.keys
+        return own.firstOrNull { it in connected } ?: own.firstOrNull() ?: HARDCODED_RELAYS.first()
+    }
+
     private val _okEvents by lazy { MutableSharedFlow<String>(extraBufferCapacity = 64) }
     /** Emits Nostr event IDs that any relay accepted (OK true). */
     val okEvents: SharedFlow<String> by lazy { _okEvents }
@@ -184,6 +200,23 @@ class NostrRelayClient @Inject constructor(
     private class HistoryRequest(val wireId: String, val filter: NostrFilter) {
         var received = 0
         var complete = false
+        /** Last time this relay sent anything for the request (monotonic ms). */
+        var lastActivityMs = android.os.SystemClock.elapsedRealtime()
+    }
+
+    /**
+     * Whether catch-up [id] is finished on every connected relay. A relay that has sent
+     * nothing for [SILENT_RELAY_TIMEOUT_MS] counts as finished: one relay that never answers
+     * with EOSE would otherwise keep the checkpoint from ever advancing, so every start
+     * replayed the whole catch-up window. Caller holds subsLock.
+     */
+    private fun catchUpFinishedEverywhere(id: String): Boolean {
+        val now = android.os.SystemClock.elapsedRealtime()
+        return relays.values.all { relay ->
+            val request = relay.historyRequestFor(id)
+            !relay.isConnected || request?.complete == true ||
+                (request != null && now - request.lastActivityMs >= SILENT_RELAY_TIMEOUT_MS)
+        }
     }
 
     private val recentEventLock by lazy { Any() }
@@ -526,6 +559,9 @@ class NostrRelayClient @Inject constructor(
             send(closeFrame(wireId))
         }
 
+        /** This relay's history request for subscription [id]; caller holds subsLock. */
+        fun historyRequestFor(id: String): HistoryRequest? = historyRequests[id]
+
         private fun endOfPage(socket: WebSocket, wireId: String, page: HistoryPage?) {
             val (id, request) = synchronized(subsLock) {
                 historyRequests.entries.firstOrNull { it.value.wireId == wireId }?.toPair()
@@ -544,9 +580,19 @@ class NostrRelayClient @Inject constructor(
                             return@synchronized false
                         }
                         request.complete = true
-                        return@synchronized relays.values.all { relay ->
-                            !relay.isConnected || relay.historyRequests[id]?.complete == true
+                        val finished = catchUpFinishedEverywhere(id)
+                        if (!finished) {
+                            // Re-check once the other relays have had time to answer, so a
+                            // relay that stays silent can't hold the checkpoint back forever.
+                            scope.launch {
+                                delay(SILENT_RELAY_TIMEOUT_MS + 1_000L)
+                                val nowFinished = synchronized(subsLock) {
+                                    historyRequests[id] === request && catchUpFinishedEverywhere(id)
+                                }
+                                if (nowFinished) _updates.emit(RelayUpdate.CatchUpComplete(id))
+                            }
                         }
+                        return@synchronized finished
                     }
                     val previous = request.filter.historyPage?.before
                     if (cursor.hasValidId() && cursor.createdAt >= (request.filter.since ?: 0L) &&
@@ -787,6 +833,7 @@ class NostrRelayClient @Inject constructor(
                             if (wireId.startsWith(HISTORY_SUBSCRIPTION_PREFIX)) synchronized(subsLock) {
                                 historyRequests.values.firstOrNull { it.wireId == wireId }?.let {
                                     if (it.received < LEGACY_CATCH_UP_LIMIT) it.received++
+                                    it.lastActivityMs = android.os.SystemClock.elapsedRealtime()
                                 }
                             }
                             val event = json.decodeFromJsonElement<NostrEvent>(arr[2])

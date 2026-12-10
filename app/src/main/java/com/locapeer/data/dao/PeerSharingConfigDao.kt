@@ -49,6 +49,14 @@ interface PeerSharingConfigDao {
     @Query("UPDATE peer_sharing_config SET temporaryShareEndsAtEpochSeconds = :endsAtEpochSeconds WHERE peerDeviceId = :peerDeviceId")
     suspend fun setTemporaryShareEndsAt(peerDeviceId: String, endsAtEpochSeconds: Long?)
 
+    /** Clears the temporary share only if it has actually ended by [nowEpochSeconds]: an
+     *  expiry worker already running must not clear a deadline that was just extended. */
+    @Query(
+        "UPDATE peer_sharing_config SET temporaryShareEndsAtEpochSeconds = NULL " +
+            "WHERE peerDeviceId = :peerDeviceId AND temporaryShareEndsAtEpochSeconds <= :nowEpochSeconds"
+    )
+    suspend fun clearTemporaryShareIfEnded(peerDeviceId: String, nowEpochSeconds: Long)
+
     @Query("SELECT * FROM peer_sharing_config")
     suspend fun getAll(): List<PeerSharingConfig>
 

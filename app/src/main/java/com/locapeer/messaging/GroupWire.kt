@@ -55,8 +55,14 @@ object GroupWire {
     /** Whether [id] has the shape of a circle id (a UUID), as every stored circle has. */
     fun isCircleId(id: String): Boolean = circleIdPattern.matches(id)
 
+    /** Most pubkeys a circle message may list, the sender included. */
+    const val MAX_MEMBERS = 256
+
+    /** Most other members a circle can hold: the sender is always added to the wire list. */
+    const val MAX_OTHER_MEMBERS = MAX_MEMBERS - 1
+
     internal fun isValid(message: GroupMessage): Boolean =
-        circleIdPattern.matches(message.gid) && message.members.size in 1..256 &&
+        circleIdPattern.matches(message.gid) && message.members.size in 1..MAX_MEMBERS &&
             message.members.all { pubkeyPattern.matches(it) } &&
             (message.creator.isEmpty() || pubkeyPattern.matches(message.creator)) &&
             message.cver >= 0 && (message.csig.isEmpty() || sigPattern.matches(message.csig)) &&

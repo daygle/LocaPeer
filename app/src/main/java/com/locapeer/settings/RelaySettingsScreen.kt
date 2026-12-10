@@ -117,7 +117,7 @@ fun RelaySettingsScreen(
                             connected = status[url] == true,
                             isEnabled = isEnabled,
                             onToggle = { vm.setRelayEnabled(url, it) },
-                            onRemove = { vm.removeCustomRelay(url, customRelays) }
+                            onRemove = { vm.removeCustomRelay(url) }
                         )
                         if (index < customRelays.size - 1) {
                             CardDivider()

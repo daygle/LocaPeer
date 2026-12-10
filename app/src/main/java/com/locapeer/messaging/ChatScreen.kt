@@ -155,6 +155,9 @@ fun ChatScreen(
     }
 
     VisibleConversation(peerId)
+    // Typing events are collected by this screen's own ViewModel instance (each navigation
+    // entry gets its own), so it has to subscribe itself.
+    LaunchedEffect(Unit) { vm.startTypingListener() }
     LaunchedEffect(peerId) { vm.markRead(peerId) }
     // Keyed on the newest message, not the list size: loading an older page grows the list at
     // the top, and following that as an "arrival" would yank the reader to the bottom.

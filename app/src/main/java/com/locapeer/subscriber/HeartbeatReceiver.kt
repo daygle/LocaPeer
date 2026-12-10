@@ -143,11 +143,12 @@ private const val CONTROL_CLOCK_SKEW_MS = 24 * 60 * 60_000L
 // user clears the backlog. Existing-contact role changes and known circles are exempt.
 private const val MAX_PENDING_TRACK_REQUESTS = 30
 private const val MAX_REMOTE_CIRCLES = 100
-// How far ahead of arrival a peer-supplied heartbeat timestamp may be stored. Anything later
-// is clock skew at best and a poisoned "latest pin" at worst, so it is capped at arrival time
-// plus this (see processEvent). The cap keeps the stored value stable across redeliveries,
-// which duplicate detection relies on; the cost is that a far-ahead clock can show as the
-// newest pin for up to this long.
+// How far ahead of arrival a peer-supplied heartbeat timestamp may be. A normal heartbeat
+// stamped later than this is dropped: it is clock skew at best and a poisoned "latest pin" at
+// worst, and capping it would store "arrival + this", which differs on every redelivery and
+// defeats duplicate detection. An SOS alert is capped instead (an emergency is never
+// dropped for a bad clock), accepting a possible duplicate row. Within the limit the value is
+// stored as sent, so a fast clock can show as the newest pin for up to this long.
 private const val HEARTBEAT_FUTURE_SKEW_MS = 60 * 60_000L
 // Ceiling for the sender-reported heartbeat interval (24h). Above this the value is
 // meaningless for missed-alert timing and only useful for suppression, so it is capped.
@@ -763,7 +764,7 @@ class HeartbeatReceiver @Inject constructor(
         messageDao.deleteOlderThanFromSender(payload.deviceId, payload.deleteOlderThanMs)
         // Reactions on the rows the peer asked us to purge would otherwise linger as orphans.
         messageReactionDao.deleteOrphans()
-        com.locapeer.messaging.MediaCache.clearDecryptedMedia(context)
+        com.locapeer.messaging.MediaCache.forgetDeletedMedia(context)
         Log.d(TAG, "Purged messages from ${payload.deviceId} before ${payload.deleteOlderThanMs}ms")
     }
 
@@ -949,13 +950,17 @@ class HeartbeatReceiver @Inject constructor(
             // Use event.pubkey (canonical 64-char Nostr pubkey) so the heartbeat always
             // matches the peer row regardless of what the payload.deviceId contains.
             val canonicalDeviceId = event.pubkey
-            // Clamp a future-dated timestamp to arrival time. Queries order by the
+            // Bound a future-dated timestamp (see HEARTBEAT_FUTURE_SKEW_MS). Queries order by the
             // sender-controlled timestamp, so a far-future value would pin as the
             // permanent "latest" position and re-pass the isFresh gate on every relay
             // redelivery, re-firing SOS/geofence alerts. Past timestamps are fine -
             // they are exactly how catch-up backfill lands as history.
             val now = System.currentTimeMillis()
             val rawTimestampMs = Instant.parse(payload.timestamp).toEpochMilli()
+            if (!isSos && rawTimestampMs > now + HEARTBEAT_FUTURE_SKEW_MS) {
+                Log.w(TAG, "Dropping heartbeat stamped more than an hour ahead from ${canonicalDeviceId.take(8)}")
+                return
+            }
             val timestampMs = rawTimestampMs.coerceAtMost(now + HEARTBEAT_FUTURE_SKEW_MS)
             // Catch-up subscriptions can replay events already stored (relay overlap,
             // dedupe-cache eviction across restarts) - never insert the same ping twice.
@@ -1500,7 +1505,7 @@ class HeartbeatReceiver @Inject constructor(
         }
         // Circle rows carry per-member reactions that would otherwise linger as orphans.
         if (deletedCircleRow) messageReactionDao.deleteOrphans()
-        if (deleted) com.locapeer.messaging.MediaCache.clearDecryptedMedia(context)
+        if (deleted) com.locapeer.messaging.MediaCache.forgetDeletedMedia(context)
     }
 
     private fun earlyDeletionKey(senderPubkey: String, eventId: String) = "$senderPubkey:$eventId"
@@ -2124,7 +2129,8 @@ class HeartbeatReceiver @Inject constructor(
         } catch (e: Exception) { return }
         if (payload.entries.isEmpty()) return
         val lines = payload.entries.take(8).joinToString("\n") { entry ->
-            val peer = entry.peerName
+            // Peer-supplied text rendered in a notification: bound it like other peer names.
+            val peer = entry.peerName?.take(MAX_PEER_DISPLAY_NAME_CHARS)
             val resId = when (entry.area) {
                 SupervisionChangeReporter.Areas.PAUSE -> R.string.change_pause
                 SupervisionChangeReporter.Areas.RESUME -> R.string.change_resume
@@ -2369,7 +2375,7 @@ class HeartbeatReceiver @Inject constructor(
         messageReactionDao.deleteOrphans()
         circleDao.clearMembers(payload.gid)
         circleDao.deleteCircle(payload.gid)
-        com.locapeer.messaging.MediaCache.clearDecryptedMedia(context)
+        com.locapeer.messaging.MediaCache.forgetDeletedMedia(context)
         Log.d(TAG, "Removed circle ${payload.gid} after its creator disbanded it")
     }
 
@@ -2620,6 +2626,10 @@ class HeartbeatReceiver @Inject constructor(
             Log.w(TAG, "Ignoring unsolicited track accept from ${event.pubkey}")
             return
         }
+        // Same replay guard as TRACK_DECLINE: an accept older than this contact row answers an
+        // earlier request (before a remove and re-add), so it must not change the role or
+        // raise the "accepted" notification again.
+        if (isStalePeerCommand(event, existingPeer)) return
 
         Log.i(TAG, "Received track acceptance from ${payload.acceptorDisplayName} (${event.pubkey})")
         // e.g. if they accepted RECEIVE (they receive from us), we become SEND (we send to them) -

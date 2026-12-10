@@ -112,8 +112,8 @@ class MessagingViewModel @Inject constructor(
 
     /** Same search/sort pipeline as [conversations], restricted to archived peers, so the
      *  Archived tab offers the same search-and-sort affordances as Chats. */
-    val archivedConversations: StateFlow<List<ConversationSummary>> =
-        conversationList(archived = true).stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val archivedConversations: StateFlow<List<ConversationSummary>?> =
+        conversationList(archived = true).stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     private fun conversationList(archived: Boolean): Flow<List<ConversationSummary>> =
         combine(conversationSummaries, allPeers, _searchQuery, _sortOrder, unreadByPeer) { msgs, peers, query, sort, unreadCounts ->
@@ -224,8 +224,8 @@ class MessagingViewModel @Inject constructor(
 
     /** Archived circles, shown on the Archived tab alongside archived 1:1 conversations, with the
      *  same search/sort pipeline as [groupConversations]. */
-    val archivedGroupConversations: StateFlow<List<GroupConversationSummary>> =
-        groupConversationList(archived = true).stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val archivedGroupConversations: StateFlow<List<GroupConversationSummary>?> =
+        groupConversationList(archived = true).stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     /** Total unread across all non-archived circles, driving the badge on the Circles sub-tab. */
     val circlesUnreadTotal: StateFlow<Int> =
@@ -293,7 +293,7 @@ class MessagingViewModel @Inject constructor(
                 messageReactionDao.deleteOrphans()
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
-                MediaCache.clearDecryptedMedia(context)
+                MediaCache.forgetDeletedMedia(context)
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "disbandCircle local delete failed", e)
             }
@@ -345,7 +345,7 @@ class MessagingViewModel @Inject constructor(
                     messageReactionDao.deleteOrphans()
                     circleDao.clearMembers(circleId)
                     circleDao.deleteCircle(circleId)
-                    MediaCache.clearDecryptedMedia(context)
+                    MediaCache.forgetDeletedMedia(context)
                     return@launch
                 }
                 // Tell the owner we left so they remove us from the circle's membership.
@@ -376,7 +376,7 @@ class MessagingViewModel @Inject constructor(
                 messageReactionDao.deleteOrphans()
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
-                MediaCache.clearDecryptedMedia(context)
+                MediaCache.forgetDeletedMedia(context)
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "leaveCircle failed", e)
             }
@@ -527,6 +527,7 @@ class MessagingViewModel @Inject constructor(
             val base64 = withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
             if (base64 == null) {
                 Log.w("MessagingViewModel", "sendGroupImage: could not read/compress image")
+                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
                 return@launch
             }
             sendGroupMedia(
@@ -731,13 +732,16 @@ class MessagingViewModel @Inject constructor(
     }
 
     fun deleteMessage(msg: MessageEntity) {
+        val imageData = (msg.mediaBase64 ?: mediaCache.get(msg.id))
+            ?.takeIf { msg.contentType == MessageType.IMAGE }
         mediaCache.remove(msg.id)
         viewModelScope.launch {
             messageDao.delete(msg)
             // Reactions on the deleted row would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
-            // Drop any decrypted copy of this message's media staged in the cache.
-            MediaCache.clearDecryptedMedia(context)
+            // Drop this message's decoded thumbnail and stale staged copies; a file open in
+            // a viewer for another message is left alone.
+            MediaCache.forgetDeletedMedia(context, imageData)
         }
     }
 
@@ -806,7 +810,7 @@ class MessagingViewModel @Inject constructor(
             // No reaction sweep here: `message_reactions` only ever holds circle rows, and a 1:1
             // thread's rows are not referenced by any of them.
             // Purge any decrypted attachments/voice notes staged in the cache.
-            MediaCache.clearDecryptedMedia(context)
+            MediaCache.forgetDeletedMedia(context)
         }
     }
 
@@ -967,6 +971,7 @@ class MessagingViewModel @Inject constructor(
             val base64 = withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
             if (base64 == null) {
                 Log.w("MessagingViewModel", "sendImage: could not read/compress image")
+                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
                 return@launch
             }
             sendMediaMessage(
@@ -1292,6 +1297,17 @@ class MessagingViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "sendMediaMessage failed", e)
             }
+        }
+    }
+
+    /** Starts [startListening] once the identity key is available (it waits, never gives up). */
+    fun startTypingListener() {
+        viewModelScope.launch {
+            val pubHex = try { keyManager.ensureKeypair().second } catch (e: Exception) {
+                Log.w("MessagingViewModel", "No identity key; typing indicator unavailable", e)
+                return@launch
+            }
+            startListening(pubHex)
         }
     }
 

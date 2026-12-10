@@ -50,7 +50,8 @@ class MissedHeartbeatWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val settings = prefs.settings.first()
-        ensureHeartbeatServiceRunning(settings.heartbeatEnabled)
+        // An active SOS needs the service even with location sharing switched off.
+        ensureHeartbeatServiceRunning(settings.heartbeatEnabled || settings.sosActive)
         val receiveContacts = peerDao.getReceiveContacts().first()
         val now = System.currentTimeMillis()
 
@@ -92,8 +93,11 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             ) continue
             // Already alerted for this exact last-known ping: the contact is still silent, so
             // don't re-alert. A newer ping (they came back, then went quiet again) differs.
-            if (elapsed > expected * 2 && alertState.getLong(peer.deviceId, -1L) != latest.id) {
-                alertState.edit { putLong(peer.deviceId, latest.id) }
+            // Keyed on the ping's arrival time, not its row id: SQLite reuses row ids, so after
+            // a contact is removed and re-added a new ping could match the old alert's id.
+            val alertKey = "at:${peer.deviceId}"
+            if (elapsed > expected * 2 && alertState.getLong(alertKey, -1L) != latest.receivedAt) {
+                alertState.edit { putLong(alertKey, latest.receivedAt); remove(peer.deviceId) }
                 val minutesAgo = elapsed / 60_000
                 // Unique data URI: extras don't participate in PendingIntent matching
                 // (Intent.filterEquals), so without it a requestCode hash collision
@@ -146,8 +150,8 @@ class MissedHeartbeatWorker @AssistedInject constructor(
      * restart is silently dropped, so fall back to it only when the exact-alarm
      * permission is missing (still correct pre-12, and harmless otherwise).
      */
-    private fun ensureHeartbeatServiceRunning(heartbeatEnabled: Boolean) {
-        if (!heartbeatEnabled || HeartbeatService.isRunning) return
+    private fun ensureHeartbeatServiceRunning(serviceWanted: Boolean) {
+        if (!serviceWanted || HeartbeatService.isRunning) return
         val ctx = applicationContext
         val hasLocation =
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||

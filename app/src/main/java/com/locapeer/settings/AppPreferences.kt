@@ -487,7 +487,20 @@ class AppPreferences @Inject constructor(
 
     /** Persist the user's custom relay list (already validated/deduped by the caller). */
     suspend fun setCustomRelays(urls: List<String>) {
-        context.settingsStore.edit { it[KEY_CUSTOM_RELAYS] = urls.joinToString(",") }
+        // Stored comma-separated: a URL containing a comma or whitespace (possible in a
+        // restored backup) would split into bogus entries, so it is dropped here.
+        val clean = urls.map { it.trim() }.filter { it.isNotEmpty() && ',' !in it && it.none(Char::isWhitespace) }
+        context.settingsStore.edit { it[KEY_CUSTOM_RELAYS] = clean.distinct().joinToString(",") }
+    }
+
+    /** Adds or removes one custom relay in a single edit, so two quick changes can't
+     *  overwrite each other the way writing back a list read earlier could. */
+    suspend fun updateCustomRelay(url: String, add: Boolean) {
+        context.settingsStore.edit { prefs ->
+            val current = prefs[KEY_CUSTOM_RELAYS]?.split(",")?.filter { it.isNotBlank() }.orEmpty()
+            val updated = if (add) (current + url).distinct() else current - url
+            prefs[KEY_CUSTOM_RELAYS] = updated.joinToString(",")
+        }
     }
 
     /**
@@ -639,6 +652,15 @@ class AppPreferences @Inject constructor(
             prefs[KEY_QUIET_HOURS_ENABLED] = enabled
             if (startMinute >= 0) prefs[KEY_QUIET_HOURS_START_MINUTE] = startMinute
             if (endMinute >= 0) prefs[KEY_QUIET_HOURS_END_MINUTE] = endMinute
+        }
+    }
+
+    /** Sets both ends of the quiet-hours window in one edit, so readers never see a
+     *  half-updated window (new start with the old end). */
+    suspend fun setQuietWindow(startMinute: Int, endMinute: Int) {
+        context.settingsStore.edit {
+            it[KEY_QUIET_HOURS_START_MINUTE] = startMinute.coerceIn(0, 1439)
+            it[KEY_QUIET_HOURS_END_MINUTE] = endMinute.coerceIn(0, 1439)
         }
     }
 

@@ -168,6 +168,19 @@ fun IncomingShareRequestScreen(
 
             Spacer(Modifier.weight(1f))
 
+            if (state is IncomingRequestState.SupervisorDenied) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        stringResource(R.string.scan_add_denied),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+
             if (state is IncomingRequestState.WaitingApproval) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),

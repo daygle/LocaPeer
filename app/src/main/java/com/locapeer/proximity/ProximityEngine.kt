@@ -69,6 +69,8 @@ class ProximityEngine @Inject constructor(
     // Cache our own location to avoid redundant FusedLocation calls when multiple peers pulse at once.
     @Volatile private var cachedOwnLocation: android.location.Location? = null
     @Volatile private var lastOwnLocationFetchAt = 0L
+    /** When the last attempt found no usable fix (elapsedRealtime); 0 = none pending. */
+    @Volatile private var lastOwnLocationFailureAt = 0L
     private val ownLocationMutex = Mutex()
     // Serializes the nearby-state flip and the notification decision. Evaluations are
     // launched per heartbeat, and a live pulse can land while an earlier one is still
@@ -313,6 +315,12 @@ class ProximityEngine @Inject constructor(
         ) {
             return@withLock cached
         }
+        // A burst of peer pings queues here behind one bounded active fetch. When that fetch
+        // just found nothing, the callers waiting behind it get the same answer instead of
+        // each paying for another fetch in turn.
+        if (lastOwnLocationFailureAt != 0L && now - lastOwnLocationFailureAt < OWN_FIX_FAILURE_BACKOFF_MS) {
+            return@withLock null
+        }
 
         // Passive fused cache first (free). A fix too old to say where we are now is
         // not a position at all: pay for one bounded active fetch, and if that fails
@@ -325,7 +333,12 @@ class ProximityEngine @Inject constructor(
             isOwnFixFresh(System.currentTimeMillis() - it.time)
         }
         cachedOwnLocation = location
-        if (location != null) lastOwnLocationFetchAt = now
+        if (location != null) {
+            lastOwnLocationFetchAt = now
+            lastOwnLocationFailureAt = 0L
+        } else {
+            lastOwnLocationFailureAt = SystemClock.elapsedRealtime()
+        }
         location
     }
 

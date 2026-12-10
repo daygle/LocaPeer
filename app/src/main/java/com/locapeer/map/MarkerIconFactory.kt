@@ -243,7 +243,10 @@ object MarkerIconFactory {
      * A small rounded label drawn at a geofence centre showing its name and the contact it
      * tracks, so it's clear on the map which user each geofence relates to.
      */
-    fun createGeofenceLabel(context: Context, title: String, subtitle: String, color: Int): BitmapDrawable {
+    fun createGeofenceLabel(context: Context, rawTitle: String, subtitle: String, color: Int): BitmapDrawable {
+        // The bitmap is as wide as the text, so a long name (an older row, or one from another
+        // device) could exceed the maximum bitmap size; a map label only needs the start.
+        val title = if (rawTitle.length > MAX_LABEL_CHARS) rawTitle.take(MAX_LABEL_CHARS - 1) + "…" else rawTitle
         val key = "gflabel-$title-$subtitle-$color"
         cache.get(key)?.let { return it.toDrawable(context.resources) }
 
@@ -257,7 +260,8 @@ object MarkerIconFactory {
             textSize = dp * 12
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val subtitleText = "👤 $subtitle"
+        val shortSubtitle = if (subtitle.length > MAX_LABEL_CHARS) subtitle.take(MAX_LABEL_CHARS - 1) + "…" else subtitle
+        val subtitleText = "👤 $shortSubtitle"
         val subtitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = 0xFF43474E.toInt()
             textSize = dp * 10
@@ -338,3 +342,5 @@ object MarkerIconFactory {
         return bitmap.toDrawable(context.resources)
     }
 }
+
+private const val MAX_LABEL_CHARS = 40

@@ -20,6 +20,10 @@ object PeerQuietPeriods {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val previous = parse(sp.getString(deviceId, null))
         if (previous != null && previous.second > announcedAtMs) return
+        // Most heartbeats repeat what is already stored (no gap, or the same gap): skip the
+        // write, which would otherwise rewrite the prefs file on every ping.
+        if (quietUntilMs == 0L && previous == null) return
+        if (previous != null && previous.first == quietUntilMs) return
         sp.edit {
             if (quietUntilMs == 0L) remove(deviceId) else putString(deviceId, "$quietUntilMs,$announcedAtMs")
         }

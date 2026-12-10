@@ -104,7 +104,7 @@ class PeerManager @Inject constructor(
         // contact that no longer exists.
         com.locapeer.util.AppNotifications.cancelForContact(context, deviceId)
         // Drop any decrypted media we cached to view/play from this contact.
-        MediaCache.clearDecryptedMedia(context)
+        MediaCache.forgetDeletedMedia(context)
         // Purge the engines' in-memory mirrors (inside/outside, nearby state,
         // notification cooldowns) so a contact re-added with the same pubkey
         // starts from a clean seed instead of inheriting pre-removal state.
@@ -170,7 +170,7 @@ class PeerManager @Inject constructor(
         // Unlike a 1:1 thread delete, this also removes the sender's circle messages, whose
         // per-member reactions would otherwise linger as orphans.
         messageReactionDao.deleteOrphans()
-        MediaCache.clearDecryptedMedia(context)
+        MediaCache.forgetDeletedMedia(context)
         Log.i(TAG, "Deleted all messages from $senderPubKeyHex at their request")
     }
 

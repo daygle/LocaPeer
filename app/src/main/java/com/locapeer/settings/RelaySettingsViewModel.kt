@@ -39,12 +39,12 @@ class RelaySettingsViewModel @Inject constructor(
         val normalized = url.trimEnd('/')
         val existing = (current + PRIMARY_RELAY + PUBLIC_RELAYS).map { it.trimEnd('/').lowercase() }
         if (normalized.lowercase() in existing) return RelayAddResult.DUPLICATE
-        viewModelScope.launch { prefs.setCustomRelays(current + normalized) }
+        viewModelScope.launch { prefs.updateCustomRelay(normalized, add = true) }
         return RelayAddResult.OK
     }
 
-    fun removeCustomRelay(url: String, current: List<String>) {
-        viewModelScope.launch { prefs.setCustomRelays(current - url) }
+    fun removeCustomRelay(url: String) {
+        viewModelScope.launch { prefs.updateCustomRelay(url, add = false) }
     }
 
     fun setRelayEnabled(url: String, enabled: Boolean) {

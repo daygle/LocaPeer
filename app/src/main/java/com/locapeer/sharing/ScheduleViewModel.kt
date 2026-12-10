@@ -31,6 +31,11 @@ class ScheduleViewModel @Inject constructor(
     private val _rules = MutableStateFlow<List<ScheduleRule>>(emptyList())
     val rules: StateFlow<List<ScheduleRule>> = _rules
 
+    /** False until the stored rules have been read. Until then the empty list above is a
+     *  placeholder, and saving "rules + new rule" from it would erase the stored schedule. */
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded
+
     init {
         viewModelScope.launch {
             _rules.value = if (scope == "global") {
@@ -38,10 +43,12 @@ class ScheduleViewModel @Inject constructor(
             } else {
                 configDao.getForPeer(peerId)?.scheduleRules() ?: emptyList()
             }
+            _loaded.value = true
         }
     }
 
     fun saveRules(rules: List<ScheduleRule>) {
+        if (!_loaded.value) return
         viewModelScope.launch {
             // While supervised, the supervisor's schedule is locked like their pause switch: a
             // schedule with no active hours would cut their location off just the same.

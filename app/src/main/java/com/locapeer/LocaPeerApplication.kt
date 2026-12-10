@@ -131,6 +131,11 @@ class LocaPeerApplication : Application(), Configuration.Provider {
         // Offload the remaining heavy initialization (networking setup and WorkManager) to
         // background so it cannot delay the first UI frame.
         appScope.launch(Dispatchers.IO) {
+            // Load (or create) the notification cancel token here, so the file read never
+            // runs on the main thread when a notification tap reaches MainActivity.
+            com.locapeer.util.NotificationCancelToken.get(this@LocaPeerApplication)
+            // Voice recordings orphaned by a process death mid-recording.
+            com.locapeer.messaging.MediaCache.sweepStaleRecordings(this@LocaPeerApplication)
             // One-time cleanup after the move from osmdroid to MapLibre: its tile cache and
             // settings are no longer read. MapLibre keeps its own cache.
             try {

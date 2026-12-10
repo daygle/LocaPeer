@@ -20,6 +20,9 @@ sealed class IncomingRequestState {
      *  stays up showing a waiting indicator until the supervisor's decision completes
      *  the accept, or the user cancels it ([IncomingShareRequestViewModel.cancelWaiting]). */
     object WaitingApproval : IncomingRequestState()
+    /** Supervised: the supervisor declined the accept, or didn't answer in time. The stored
+     *  request stays, so it can be accepted again or declined. */
+    object SupervisorDenied : IncomingRequestState()
 }
 
 @HiltViewModel
@@ -49,7 +52,17 @@ class IncomingShareRequestViewModel @Inject constructor(
                 // real accept runs when the supervisor answers.
                 _state.value = IncomingRequestState.WaitingApproval
                 try {
-                    actions.accept(request, locationRole, messagingEnabled)
+                    actions.accept(request, locationRole, messagingEnabled) { result ->
+                        // Only a screen still waiting on this answer reacts to it (Cancel may
+                        // already have returned it to the choices).
+                        if (_state.value == IncomingRequestState.WaitingApproval) {
+                            _state.value = when (result) {
+                                com.locapeer.supervised.ContactAddApprovalManager.AddResult.COMPLETED ->
+                                    IncomingRequestState.Done
+                                else -> IncomingRequestState.SupervisorDenied
+                            }
+                        }
+                    }
                 } catch (e: Exception) {
                     Log.e("IncomingShareRequestVM", "Contact-add request failed", e)
                     _state.value = IncomingRequestState.Done

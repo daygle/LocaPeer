@@ -240,6 +240,7 @@ fun LocaMap(
                 isTiltGesturesEnabled = false
                 isCompassEnabled = false
                 isLogoEnabled = false
+                // The built-in "i" button is replaced by the always-visible MapAttribution text.
                 isAttributionEnabled = false
             }
             map.setMaxZoomPreference(MAP_MAX_ZOOM)
@@ -286,7 +287,7 @@ fun LocaMap(
     LaunchedEffect(loaded, markers) {
         val style = loaded?.second ?: return@LaunchedEffect
         val used = HashSet<String>()
-        val features = markers.map { m ->
+        val features = markers.mapIndexed { index, m ->
             val key = "icon-" + System.identityHashCode(m.icon)
             if (used.add(key) && !registeredImages.contains(key)) {
                 // MapLibre sizes images by bitmap density; an unset density would draw them at 0 px.
@@ -300,6 +301,8 @@ fun LocaMap(
                 addStringProperty("anchor", m.anchor.value)
                 addStringProperty("click", if (m.clickable) "1" else "0")
                 addNumberProperty("z", m.zIndex)
+                // Source order: among equal sort keys, a later feature draws on top.
+                addNumberProperty("order", index)
             }
         }
         style.getSourceAs<GeoJsonSource>(MARKER_SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(features))
@@ -347,15 +350,26 @@ fun LocaMap(
         val cam = camera
         if (showScaleBar && cam != null) MapScaleBar(lat = cam.first, zoom = cam.second, isDark = isDark)
         if (showCompass) DeviceCompass()
+        MapAttribution(isDark = isDark)
         overlay()
     }
 }
 
-/** The clickable marker under [point], if any. */
+/**
+ * The clickable marker drawn on top under [point], if any. queryRenderedFeatures does not
+ * return features in draw order, so where pins overlap, pick the one the user can see: the
+ * highest sort key ("z"), then the latest in source order.
+ */
 private fun markerAt(map: MapLibreMap, point: LatLng): String? {
     val screen = map.projection.toScreenLocation(point)
     return map.queryRenderedFeatures(screen, MARKER_LAYER)
-        .firstOrNull { it.getStringProperty("click") == "1" }
+        .filter { it.getStringProperty("click") == "1" }
+        .maxWithOrNull(
+            compareBy<Feature>(
+                { it.getNumberProperty("z")?.toDouble() ?: 0.0 },
+                { it.getNumberProperty("order")?.toInt() ?: 0 }
+            )
+        )
         ?.getStringProperty("id")
 }
 
