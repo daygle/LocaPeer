@@ -68,6 +68,8 @@ class SupervisionInviteSenderTest {
     ): NostrRelayClient = mock(NostrRelayClient::class.java, Answer { invocation ->
         when (invocation.method.name) {
             "relayStatus", "getRelayStatus" -> status
+            // The relay a response advertises for replies (a suspend fun: answered directly).
+            "advertisedRelay" -> relayUrl
             // Answer for a void method: returning Unit makes Mockito reject the call.
             "publishEvent" -> {
                 onPublish(invocation.arguments[0] as NostrEvent)
