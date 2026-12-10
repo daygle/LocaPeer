@@ -115,10 +115,6 @@ class TrackResponseSender @Inject constructor(
         )
     }
 
-    fun retryPending() {
-        scope.launch { retryPendingNow() }
-    }
-
     private suspend fun retryPendingNow() {
         retryMutex.withLock {
             mutex.withLock { loadLocked() }.forEach { deliver(it) }

@@ -6,6 +6,9 @@ import android.security.keystore.KeyProperties
 import android.system.Os
 import android.system.OsConstants
 import android.util.Log
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import java.io.File
 import java.io.FileOutputStream
@@ -26,6 +29,8 @@ private const val GCM_TAG_BITS = 128
 private const val DB_KEY_BYTES = 32
 private const val UNWRAP_ATTEMPTS = 3
 private const val UNWRAP_RETRY_MS = 250L
+private const val CONVERSION_ATTEMPTS = 3
+private const val CONVERSION_RETRY_MS = 500L
 /** An empty SQLCipher key: no keying is applied, so a plaintext database opens as-is. */
 private val PLAINTEXT_KEY = ByteArray(0)
 
@@ -86,15 +91,31 @@ object DatabaseEncryption {
      * empty key could not open it; that is rethrown rather than hidden.
      */
     internal fun keyAfterConversion(dbFile: File, rawKey: ByteArray, convert: () -> Unit): ByteArray {
-        try {
-            convert()
-        } catch (e: Exception) {
-            if (!isPlaintextSqlite(dbFile)) throw e
-            Log.e(TAG, "Could not encrypt the database; opening it unencrypted and retrying next launch", e)
-            return PLAINTEXT_KEY
+        // Try more than once per launch: some failures (a WAL another connection was still
+        // checkpointing, a brief I/O error) clear up within moments.
+        repeat(CONVERSION_ATTEMPTS) { attempt ->
+            try {
+                convert()
+                _unencryptedFallback.value = false
+                return rawKey
+            } catch (e: Exception) {
+                if (!isPlaintextSqlite(dbFile)) throw e
+                Log.w(TAG, "Could not encrypt the database (attempt ${attempt + 1} of $CONVERSION_ATTEMPTS)", e)
+                if (attempt < CONVERSION_ATTEMPTS - 1) Thread.sleep(CONVERSION_RETRY_MS)
+            }
         }
-        return rawKey
+        Log.e(TAG, "Could not encrypt the database; opening it unencrypted and retrying next launch")
+        _unencryptedFallback.value = true
+        return PLAINTEXT_KEY
     }
+
+    /**
+     * True when this launch opened the database unencrypted because the one-time conversion
+     * failed. The app tells the user (see MainActivity) instead of leaving their contacts,
+     * messages and location history unencrypted at rest without a word.
+     */
+    private val _unencryptedFallback = MutableStateFlow(false)
+    val unencryptedFallback: StateFlow<Boolean> = _unencryptedFallback.asStateFlow()
 
     /**
      * One-time conversion of the unencrypted database: copy everything into a new encrypted file,

@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">Masasisho yanabaki kwa wakati hata simu ikiwa haitumiki</string>
     <string name="perm_exact_alarm_denied">Gusa ili kuruhusu, ili masasisho yabaki kwa wakati hata simu ikiwa haitumiki</string>
     <string name="peer_supervise_awaiting">Mwaliko umetumwa. Inasubiri %1$s akubali kwenye kifaa chake</string>
+    <string name="db_unencrypted_title">Hifadhidata haijasimbwa</string>
+    <string name="db_unencrypted_message">LocaPeer haikuweza kusimba hifadhidata yake, kwa hivyo anwani, ujumbe na historia ya mahali ulipo zimehifadhiwa bila usimbaji kwenye kifaa hiki kwa sasa. Itajaribu tena programu itakapoanzishwa wakati ujao. Kuongeza nafasi ya hifadhi kunaweza kusaidia.</string>
 </resources>

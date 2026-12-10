@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">تازه معلومات حتی کله چې تلیفون بې کاره وي هم پر وخت رسېږي</string>
     <string name="perm_exact_alarm_denied">د اجازې لپاره ټک کړئ، څو تازه معلومات حتی کله چې تلیفون بې کاره وي هم پر وخت ورسېږي</string>
     <string name="peer_supervise_awaiting">بلنه ولېږل شوه. د %1$s لخوا په خپل وسیله کې د منلو په تمه</string>
+    <string name="db_unencrypted_title">ډیټابیس کوډ شوی نه دی</string>
+    <string name="db_unencrypted_message">LocaPeer ونه شو کولی خپل ډیټابیس کوډ کړي، نو ستاسو اړیکې، پیغامونه او د موقعیت تاریخچه اوس مهال پرته له کوډ کولو پر دې وسیله ساتل شوي دي. کله چې اپ بیا پیل شي، بیا به هڅه وکړي. د ذخیرې ځای خالي کول ممکن مرسته وکړي.</string>
 </resources>

@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">ফোন নিষ্ক্রিয় থাকলেও আপডেট সময়মতো হয়</string>
     <string name="perm_exact_alarm_denied">অনুমতি দিতে ট্যাপ করুন, যাতে ফোন নিষ্ক্রিয় থাকলেও আপডেট সময়মতো হয়</string>
     <string name="peer_supervise_awaiting">আমন্ত্রণ পাঠানো হয়েছে। %1$s তাদের ডিভাইসে গ্রহণ করার অপেক্ষায়</string>
+    <string name="db_unencrypted_title">ডেটাবেস এনক্রিপ্ট করা নেই</string>
+    <string name="db_unencrypted_message">LocaPeer তার ডেটাবেস এনক্রিপ্ট করতে পারেনি, তাই আপনার পরিচিতি, বার্তা এবং অবস্থানের ইতিহাস আপাতত এই ডিভাইসে এনক্রিপ্ট ছাড়াই সংরক্ষিত আছে। পরের বার অ্যাপ চালু হলে এটি আবার চেষ্টা করবে। স্টোরেজ খালি করলে সাহায্য হতে পারে।</string>
 </resources>

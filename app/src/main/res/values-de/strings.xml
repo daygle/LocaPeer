@@ -1051,4 +1051,6 @@
     <string name="perm_exact_alarm_granted">Updates bleiben pünktlich, auch wenn das Telefon inaktiv ist</string>
     <string name="perm_exact_alarm_denied">Tippen Sie zum Erlauben, damit Updates auch im Ruhezustand pünktlich bleiben</string>
     <string name="peer_supervise_awaiting">Einladung gesendet. Warten, bis %1$s sie auf dem eigenen Gerät annimmt</string>
+    <string name="db_unencrypted_title">Datenbank nicht verschlüsselt</string>
+    <string name="db_unencrypted_message">LocaPeer konnte seine Datenbank nicht verschlüsseln. Deine Kontakte, Nachrichten und dein Standortverlauf sind daher vorerst unverschlüsselt auf diesem Gerät gespeichert. Beim nächsten App-Start wird es erneut versucht. Freier Speicherplatz kann helfen.</string>
 </resources>

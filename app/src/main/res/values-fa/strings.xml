@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">به‌روزرسانی‌ها حتی هنگام بیکاری تلفن به‌موقع می‌مانند</string>
     <string name="perm_exact_alarm_denied">برای اجازه دادن ضربه بزنید تا به‌روزرسانی‌ها هنگام بیکاری تلفن به‌موقع بمانند</string>
     <string name="peer_supervise_awaiting">دعوت ارسال شد. در انتظار پذیرش %1$s در دستگاهش</string>
+    <string name="db_unencrypted_title">پایگاه داده رمزگذاری نشده است</string>
+    <string name="db_unencrypted_message">LocaPeer نتوانست پایگاه داده‌اش را رمزگذاری کند، بنابراین مخاطبان، پیام‌ها و سابقه مکان شما فعلاً بدون رمزگذاری روی این دستگاه ذخیره شده‌اند. دفعه بعد که برنامه اجرا شود دوباره تلاش می‌کند. آزاد کردن فضای ذخیره‌سازی ممکن است کمک کند.</string>
 </resources>

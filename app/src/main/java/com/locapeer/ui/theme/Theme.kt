@@ -1,6 +1,8 @@
 package com.locapeer.ui.theme
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -84,7 +86,8 @@ fun LocaPeerTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as Activity).window
+            // The context can be a ContextThemeWrapper (dialogs, previews); find the Activity.
+            val window = view.context.findActivity()?.window ?: return@SideEffect
             val controller = WindowCompat.getInsetsController(window, view)
             controller.isAppearanceLightStatusBars = !darkTheme
             controller.isAppearanceLightNavigationBars = !darkTheme
@@ -96,4 +99,11 @@ fun LocaPeerTheme(
         typography = Typography,
         content = content
     )
+}
+
+/** The Activity behind this context, unwrapping any ContextWrapper layers; null if none. */
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

@@ -9,8 +9,12 @@ enum class DeliveryState { SENDING, SENT, DELIVERED, READ }
 
 @Entity(
     tableName = "messages",
-    // nostrEventId is looked up for every delivery ack, read receipt, relay OK and deletion.
-    indices = [Index("peerId"), Index("timestamp"), Index("groupId"), Index("nostrEventId")]
+    // nostrEventId is looked up for every delivery ack, read receipt, relay OK and deletion;
+    // senderPublicKeyHex by purge requests and contact removal.
+    indices = [
+        Index("peerId"), Index("timestamp"), Index("groupId"), Index("nostrEventId"),
+        Index("senderPublicKeyHex"),
+    ]
 )
 data class MessageEntity(
     @PrimaryKey val id: String,

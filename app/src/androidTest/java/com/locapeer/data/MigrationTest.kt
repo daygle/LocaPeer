@@ -65,13 +65,13 @@ class MigrationTest {
     @Throws(IOException::class)
     fun migrateAll() {
         // Earliest committed schema is v2; run every migration forward to the current
-        // latest (v19), validating the schema after the last one. This is the chain an
+        // latest (v20), validating the schema after the last one. This is the chain an
         // installed device actually walks, so it also proves no intermediate step leaves
         // a table or index missing.
         helper.createDatabase(TEST_DB, 2).apply {
             close()
         }
-        helper.runMigrationsAndValidate(TEST_DB, 19, true, *DatabaseModule.ALL_MIGRATIONS)
+        helper.runMigrationsAndValidate(TEST_DB, 20, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
     @Test
@@ -164,6 +164,16 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(TEST_DB, 19, true, *DatabaseModule.ALL_MIGRATIONS)
+    }
+
+    /** v19 -> v20: adds the `messages.senderPublicKeyHex` index, validated against schemas/.../20.json. */
+    @Test
+    @Throws(IOException::class)
+    fun migrate19To20() {
+        helper.createDatabase(TEST_DB, 19).apply {
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 20, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
     /** v13 -> v14: index changes only, validated against schemas/.../14.json. */

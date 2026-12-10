@@ -213,6 +213,14 @@ private const val NOTIF_ID_SUPERVISED_CHANGE = 85000
 // must be answered first; 60 s keeps the interruption meaningful without dropping the flow.
 private const val SUPERVISION_DIALOG_COOLDOWN_MS = 60_000L
 private const val SUPERVISION_EVENT_MAX_AGE_S = 86400L
+// How far ahead of our clock a time-windowed control event may be stamped. The age windows
+// above are only half a replay defence: an event stamped far in the future would otherwise
+// stay "fresh" until long after it was issued.
+private const val MAX_FUTURE_SKEW_S = 300L
+
+/** True when [createdAt] is older than [maxAgeS] seconds or more than [MAX_FUTURE_SKEW_S] ahead. */
+internal fun outsideFreshnessWindow(createdAt: Long, maxAgeS: Long, nowSec: Long = Instant.now().epochSecond): Boolean =
+    createdAt < nowSec - maxAgeS || createdAt > nowSec + MAX_FUTURE_SKEW_S
 // Freshness window for supervision state-change kinds (invite, invite decline, supervisor
 // end, wipe notice): older than a day is relay catch-up replay, not a fresh decision -
 // the same window the register-decline handler uses.
@@ -796,11 +804,14 @@ class HeartbeatReceiver @Inject constructor(
         // to this contact, matching the heartbeat sender.
         val nowSec = System.currentTimeMillis() / 1000
         val tempShareRunning = cfg?.temporaryShareEndsAtEpochSeconds?.let { it > nowSec } == true
-        if (!tempShareRunning && !com.locapeer.sharing.SharingSchedule.isActive(settings.globalScheduleRules)) return
-        // The supervisor is exempt from both, matching the heartbeat sender.
+        // The supervisor is exempt from the overall schedule and the per-contact controls below,
+        // matching the heartbeat sender.
         val toSupervisor = com.locapeer.sharing.isActiveSupervisor(
             settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex
         )
+        if (!toSupervisor && !tempShareRunning &&
+            !com.locapeer.sharing.SharingSchedule.isActive(settings.globalScheduleRules)
+        ) return
         if (!toSupervisor && cfg?.sharingEnabled == false) return
         if (!toSupervisor && cfg != null) {
             val (dayIndex, minute) = com.locapeer.sharing.SharingSchedule.nowDayMinute()
@@ -1577,7 +1588,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processUnlockRequest(event: NostrEvent) {
         // Ignore requests older than 5 minutes to avoid annoying the supervisor with stale popups
-        if (event.createdAt < Instant.now().epochSecond - 300) return
+        if (outsideFreshnessWindow(event.createdAt, 300)) return
 
         peerDao.getPeer(event.pubkey) ?: return
         // Only show the approval dialog if this contact is explicitly marked as a supervised device;
@@ -1605,7 +1616,7 @@ class HeartbeatReceiver @Inject constructor(
     }
 
     private suspend fun processUnlockResponse(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - 300) return
+        if (outsideFreshnessWindow(event.createdAt, 300)) return
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
@@ -1619,7 +1630,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processRegisterRequest(event: NostrEvent) {
         // Ignore requests older than 24 hours - supervisor must be reachable within a day
-        if (event.createdAt < Instant.now().epochSecond - 86400) return
+        if (outsideFreshnessWindow(event.createdAt, 86400)) return
         val peer = peerDao.getPeer(event.pubkey)
         if (peer == null) {
             notifyUnknownRegisterRequest(event)
@@ -1660,6 +1671,9 @@ class HeartbeatReceiver @Inject constructor(
         val acceptIntent = Intent(context, SupervisedRegisterReceiver::class.java).apply {
             setPackage(context.packageName)
             action = ACTION_SUPERVISED_REGISTER_ACCEPT
+            // Unique data URI: extras don't take part in PendingIntent matching, so two peers
+            // whose request codes collide must not overwrite each other's extras.
+            data = "locapeer-notif://supervised-register-accept/${event.pubkey}".toUri()
             putExtra(EXTRA_REQUESTER_PUBKEY, event.pubkey)
             putExtra(EXTRA_REQUESTER_NAME, payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS))
             putExtra(EXTRA_REQUESTER_RELAY, payload.deviceRelayUrl)
@@ -1668,6 +1682,7 @@ class HeartbeatReceiver @Inject constructor(
         val declineIntent = Intent(context, SupervisedRegisterReceiver::class.java).apply {
             setPackage(context.packageName)
             action = ACTION_SUPERVISED_REGISTER_DECLINE
+            data = "locapeer-notif://supervised-register-decline/${event.pubkey}".toUri()
             putExtra(EXTRA_REQUESTER_PUBKEY, event.pubkey)
             putExtra(EXTRA_REQUESTER_NAME, payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS))
             putExtra(EXTRA_REQUESTER_RELAY, payload.deviceRelayUrl)
@@ -1684,6 +1699,7 @@ class HeartbeatReceiver @Inject constructor(
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             setPackage(context.packageName)
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            data = "locapeer-notif://supervised-register/${event.pubkey}".toUri()
             putExtra("navigateTo", "contacts")
             putExtra(com.locapeer.EXTRA_CANCEL_NOTIF_TAG, event.pubkey)
             putExtra(com.locapeer.EXTRA_CANCEL_NOTIF_ID, NOTIF_ID_SUPERVISED_REGISTER)
@@ -1816,7 +1832,7 @@ class HeartbeatReceiver @Inject constructor(
      * claim on their side. Only a fresh accept naming this device, from a known contact, counts.
      */
     private suspend fun releaseStraySupervisionAccept(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - SUPERVISION_EVENT_MAX_AGE_S) return
+        if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
         peerDao.getPeer(event.pubkey) ?: return
         val privHex = keyManager.getPrivateKeyHex() ?: return
         val payload = try {
@@ -1847,7 +1863,7 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Device side (kind 1061): a supervisor has asked to supervise this device. */
     private suspend fun processSupervisedInvite(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - SUPERVISION_EVENT_MAX_AGE_S) return
+        if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
         // Only a peer this device already knows can ask; invites from strangers are
         // dropped (registration as a stranger was never surfaced either).
         peerDao.getPeer(event.pubkey) ?: return
@@ -1867,12 +1883,16 @@ class HeartbeatReceiver @Inject constructor(
         val acceptIntent = Intent(context, SupervisedInviteReceiver::class.java).apply {
             setPackage(context.packageName)
             action = ACTION_SUPERVISED_INVITE_ACCEPT
+            // Unique data URI: extras don't take part in PendingIntent matching, so two peers
+            // whose request codes collide must not overwrite each other's extras.
+            data = "locapeer-notif://supervised-invite-accept/${event.pubkey}".toUri()
             putExtra(EXTRA_REQUESTER_PUBKEY, event.pubkey)
             putExtra(EXTRA_REQUESTER_NAME, supervisorName)
         }
         val declineIntent = Intent(context, SupervisedInviteReceiver::class.java).apply {
             setPackage(context.packageName)
             action = ACTION_SUPERVISED_INVITE_DECLINE
+            data = "locapeer-notif://supervised-invite-decline/${event.pubkey}".toUri()
             putExtra(EXTRA_REQUESTER_PUBKEY, event.pubkey)
             putExtra(EXTRA_REQUESTER_NAME, supervisorName)
         }
@@ -1902,7 +1922,7 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Supervisor side (kind 1062): answer to an invite we sent. */
     private suspend fun processSupervisedInviteResponse(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - SUPERVISION_EVENT_MAX_AGE_S) return
+        if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
         // Invite answers only exist in our supervisor role (device-side 1057 decline is
         // handled by processRegisterResponse, which requires OUR supervisor pubkey).
         if (prefs.settings.first().supervisorPubkey.isNotEmpty()) return
@@ -1929,7 +1949,7 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Device side (kind 1063): the supervisor released supervision without deleting us. */
     private suspend fun processSupervisedSupervisorEnd(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - SUPERVISION_EVENT_MAX_AGE_S) return
+        if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty()) return
         if (!settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
@@ -1972,7 +1992,7 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun processSupervisedDisableRequest(event: NostrEvent) {
         // Same gating as unlock requests: fresh, known contact, explicitly supervised;
         // any other peer can send the kind but it never reaches the dialog.
-        if (event.createdAt < Instant.now().epochSecond - 300) return
+        if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
         val privHex = keyManager.getPrivateKeyHex() ?: return
@@ -1995,7 +2015,7 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Device side (kind 1065): the supervisor answered our disable request. */
     private suspend fun processSupervisedDisableResponse(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - 300) return
+        if (outsideFreshnessWindow(event.createdAt, 300)) return
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
@@ -2011,7 +2031,7 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Supervisor side (kind 1066): this supervised device erased its own identity. */
     private suspend fun processSupervisedWipeNotice(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - SUPERVISION_EVENT_MAX_AGE_S) return
+        if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
         val privHex = keyManager.getPrivateKeyHex() ?: return
@@ -2048,7 +2068,7 @@ class HeartbeatReceiver @Inject constructor(
      *  destination. Same gating as unlock/disable requests - the requester must be an
      *  explicitly supervised contact; the dialog shows the PROPOSED CONTACT's name. */
     private suspend fun processContactAddRequest(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - 300) return
+        if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
         val privHex = keyManager.getPrivateKeyHex() ?: return
@@ -2072,7 +2092,7 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Child side (kind 1068): the supervisor answered our contact-add request. */
     private suspend fun processContactAddResponse(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - 300) return
+        if (outsideFreshnessWindow(event.createdAt, 300)) return
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
@@ -2089,7 +2109,7 @@ class HeartbeatReceiver @Inject constructor(
     /** Supervisor side (kind 1069): batched summary of settings changes the supervised
      *  device made while under an approved unlock, rendered as one notification. */
     private suspend fun processSettingsChangeSummary(event: NostrEvent) {
-        if (event.createdAt < Instant.now().epochSecond - 300) return
+        if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
         val privHex = keyManager.getPrivateKeyHex() ?: return

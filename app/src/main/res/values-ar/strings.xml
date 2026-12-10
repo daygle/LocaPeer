@@ -1117,4 +1117,6 @@
     <string name="perm_exact_alarm_granted">تبقى التحديثات في موعدها أثناء خمول الهاتف</string>
     <string name="perm_exact_alarm_denied">انقر للسماح، كي تبقى التحديثات في موعدها أثناء خمول الهاتف</string>
     <string name="peer_supervise_awaiting">تم إرسال الدعوة. في انتظار قبول %1$s على جهازه</string>
+    <string name="db_unencrypted_title">قاعدة البيانات غير مشفّرة</string>
+    <string name="db_unencrypted_message">تعذّر على LocaPeer تشفير قاعدة بياناته، لذا تُخزَّن جهات اتصالك ورسائلك وسجل مواقعك دون تشفير على هذا الجهاز حاليًا. ستتم إعادة المحاولة عند تشغيل التطبيق في المرة القادمة. قد يساعد تحرير مساحة التخزين.</string>
 </resources>

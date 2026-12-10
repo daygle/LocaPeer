@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">فون غیر فعال ہونے پر بھی اپ ڈیٹس وقت پر رہتی ہیں</string>
     <string name="perm_exact_alarm_denied">اجازت دینے کے لیے تھپتھپائیں، تاکہ فون غیر فعال ہونے پر بھی اپ ڈیٹس وقت پر رہیں</string>
     <string name="peer_supervise_awaiting">دعوت بھیج دی گئی۔ %1$s کے اپنے آلے پر قبول کرنے کا انتظار ہے</string>
+    <string name="db_unencrypted_title">ڈیٹا بیس انکرپٹ نہیں ہے</string>
+    <string name="db_unencrypted_message">LocaPeer اپنا ڈیٹا بیس انکرپٹ نہیں کر سکا، اس لیے آپ کے رابطے، پیغامات اور مقام کی سرگزشت فی الحال اس آلے پر بغیر انکرپشن کے محفوظ ہیں۔ اگلی بار ایپ شروع ہونے پر یہ دوبارہ کوشش کرے گا۔ اسٹوریج خالی کرنے سے مدد مل سکتی ہے۔</string>
 </resources>

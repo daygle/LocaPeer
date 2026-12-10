@@ -325,14 +325,16 @@ class SettingsViewModel @Inject constructor(
 
     fun clearLocationHistory() {
         // Rejected readings live in the same table, so this clears them too.
-        viewModelScope.launch { heartbeatDao.deleteOlderThan(System.currentTimeMillis()) }
+        viewModelScope.launch { heartbeatDao.deleteAll() }
     }
 
     fun clearMessageHistory() {
         viewModelScope.launch {
-            messageDao.deleteOlderThan(System.currentTimeMillis())
+            messageDao.deleteAll()
             // Reactions on the wiped rows would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
+            // Decrypted attachments and voice notes staged for viewers go with the messages.
+            com.locapeer.messaging.MediaCache.clearDecryptedMedia(context)
         }
     }
 

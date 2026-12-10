@@ -1052,4 +1052,6 @@
     <string name="perm_exact_alarm_granted">Uppdateringar kommer i tid även när telefonen är inaktiv</string>
     <string name="perm_exact_alarm_denied">Tryck för att tillåta, så att uppdateringar kommer i tid även när telefonen är inaktiv</string>
     <string name="peer_supervise_awaiting">Inbjudan skickad. Väntar på att %1$s ska godkänna den på sin enhet</string>
+    <string name="db_unencrypted_title">Databasen är inte krypterad</string>
+    <string name="db_unencrypted_message">LocaPeer kunde inte kryptera sin databas, så dina kontakter, meddelanden och din platshistorik lagras tills vidare okrypterade på den här enheten. Det görs ett nytt försök nästa gång appen startar. Att frigöra lagringsutrymme kan hjälpa.</string>
 </resources>

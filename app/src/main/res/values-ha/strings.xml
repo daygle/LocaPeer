@@ -1058,4 +1058,6 @@
     <string name="perm_exact_alarm_granted">Sabuntawa suna kan lokaci ko da wayarku ba ta aiki</string>
     <string name="perm_exact_alarm_denied">Taɓa don ba da izini, don sabuntawa su kasance kan lokaci ko da wayarku ba ta aiki</string>
     <string name="peer_supervise_awaiting">An aika gayyata. Ana jiran %1$s ya karɓa a na\'urarsa</string>
+    <string name="db_unencrypted_title">Ba a ɓoye rumbun bayanai ba</string>
+    <string name="db_unencrypted_message">LocaPeer bai iya ɓoye rumbun bayanansa ba, don haka an adana lambobin sadarwarka, saƙonni da tarihin wuri ba tare da ɓoyewa ba a wannan na\'ura a yanzu. Zai sake gwadawa idan aka sake buɗe manhajar. Sakin wurin ajiya zai iya taimakawa.</string>
 </resources>

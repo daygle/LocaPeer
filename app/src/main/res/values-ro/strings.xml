@@ -1073,4 +1073,6 @@
     <string name="perm_exact_alarm_granted">Actualizările rămân la timp chiar și când telefonul este inactiv</string>
     <string name="perm_exact_alarm_denied">Atingeți pentru a permite, ca actualizările să rămână la timp când telefonul este inactiv</string>
     <string name="peer_supervise_awaiting">Invitație trimisă. Se așteaptă ca %1$s să o accepte pe dispozitivul său</string>
+    <string name="db_unencrypted_title">Baza de date nu este criptată</string>
+    <string name="db_unencrypted_message">LocaPeer nu a putut cripta baza de date, așa că persoanele de contact, mesajele și istoricul locațiilor sunt deocamdată stocate necriptat pe acest dispozitiv. Va încerca din nou la următoarea pornire a aplicației. Eliberarea spațiului de stocare poate ajuta.</string>
 </resources>

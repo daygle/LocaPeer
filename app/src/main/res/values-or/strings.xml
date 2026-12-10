@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">ଫୋନ ନିଷ୍କ୍ରିୟ ଥିଲେ ମଧ୍ୟ ଅପଡେଟ ସମୟରେ ରହେ</string>
     <string name="perm_exact_alarm_denied">ଅନୁମତି ଦେବାକୁ ଟାପ କରନ୍ତୁ, ଯାହାଦ୍ୱାରା ଫୋନ ନିଷ୍କ୍ରିୟ ଥିଲେ ମଧ୍ୟ ଅପଡେଟ ସମୟରେ ରହିବ</string>
     <string name="peer_supervise_awaiting">ନିମନ୍ତ୍ରଣ ପଠାଗଲା। %1$s ସେମାନଙ୍କ ଡିଭାଇସରେ ଗ୍ରହଣ କରିବା ପାଇଁ ଅପେକ୍ଷା କରାଯାଉଛି</string>
+    <string name="db_unencrypted_title">ଡାଟାବେସ୍ ଏନକ୍ରିପ୍ଟ ହୋଇନାହିଁ</string>
+    <string name="db_unencrypted_message">LocaPeer ଏହାର ଡାଟାବେସ୍ ଏନକ୍ରିପ୍ଟ କରିପାରିଲା ନାହିଁ, ତେଣୁ ଆପଣଙ୍କ ଯୋଗାଯୋଗ, ମେସେଜ ଏବଂ ଲୋକେସନ ଇତିହାସ ବର୍ତ୍ତମାନ ପାଇଁ ଏହି ଡିଭାଇସରେ ଏନକ୍ରିପସନ ବିନା ସଂରକ୍ଷିତ ଅଛି। ପରବର୍ତ୍ତୀ ଥର ଆପ୍ ଆରମ୍ଭ ହେଲେ ଏହା ପୁଣି ଚେଷ୍ଟା କରିବ। ଷ୍ଟୋରେଜ ଖାଲି କରିବା ସାହାଯ୍ୟ କରିପାରେ।</string>
 </resources>

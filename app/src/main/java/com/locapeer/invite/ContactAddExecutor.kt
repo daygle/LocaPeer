@@ -116,7 +116,8 @@ class ContactAddExecutor @Inject constructor(
         val peer = existing?.copy(
             publicKeyHex = invite.publicKeyHex,
             relayUrl = invite.relayUrl,
-            locationRole = PeerEntity.ROLE_SEND_RECEIVE,
+            // Re-scanning a known contact keeps the location role the user chose for them:
+            // resetting it would silently start sharing with a RECEIVE-only or NONE contact.
         ) ?: PeerEntity(
             deviceId = invite.deviceId,
             displayName = invite.displayName,

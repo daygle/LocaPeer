@@ -67,6 +67,8 @@ data class LeftCircle(val circleId: String, val creatorPubkey: String, val leftA
  * more than a person accumulates and still bounds the string to a few tens of kilobytes.
  */
 internal const val MAX_LEFT_CIRCLE_RECORDS = 200
+// Matches EventIdDedupCache's default global cap.
+internal const val MAX_PERSISTED_EVENT_IDS = 2000
 
 /**
  * Decode the stored leave records: comma-separated `id:creator:leftAt` entries. A bare id written
@@ -883,7 +885,10 @@ class AppPreferences @Inject constructor(
     }
 
     suspend fun saveRecentEventIds(ids: Set<String>) {
-        val trimmed = ids.toList().takeLast(1000)
+        // The snapshot is already bounded by the dedup cache's global cap (2,000). Persist all of
+        // it: the set is grouped by sender, not ordered by age, so keeping only "the last" half
+        // would drop an arbitrary half and weaken replay suppression after every restart.
+        val trimmed = ids.take(MAX_PERSISTED_EVENT_IDS)
         context.settingsStore.edit { it[KEY_RECENT_EVENT_IDS] = trimmed.joinToString(",") }
     }
 

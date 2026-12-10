@@ -91,6 +91,17 @@ class DatabaseEncryptionTest {
             error("uncheckpointed WAL")
         }
         assertEquals(0, key.size)
+        assertTrue(DatabaseEncryption.unencryptedFallback.value)
+    }
+
+    @Test fun `a conversion that fails once is retried in the same launch`() {
+        var calls = 0
+        val key = DatabaseEncryption.keyAfterConversion(dbFile(plaintextHeader), rawKey) {
+            if (++calls == 1) error("transient")
+        }
+        assertEquals(2, calls)
+        assertArrayEquals(rawKey, key)
+        assertFalse(DatabaseEncryption.unencryptedFallback.value)
     }
 
     @Test(expected = IllegalStateException::class)

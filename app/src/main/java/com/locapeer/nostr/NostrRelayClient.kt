@@ -57,6 +57,8 @@ private const val TAG = "NostrRelayClient"
 
 // WebSocket keep-alive ping interval; see the OkHttpClient builder for the trade-off.
 private const val PING_INTERVAL_S = 120L
+// A connection must stay open this long before a close resets the reconnect backoff.
+private const val STABLE_CONNECTION_NANOS = 60_000_000_000L
 
 // Offline-queue bounds for HEARTBEAT events (see PendingMessageDao). Location beats are
 // self-superseding, so unlike queued messages they must not accumulate without limit
@@ -580,6 +582,8 @@ class NostrRelayClient @Inject constructor(
         private val reconnectLock = Any()
         private var reconnectJob: Job? = null
         private var reconnectAttempts = 0
+        /** Monotonic time (System.nanoTime) the current socket opened, or null while closed. */
+        private var openedAtNanos: Long? = null
 
         fun connect() {
             synchronized(connectLock) {
@@ -713,6 +717,13 @@ class NostrRelayClient @Inject constructor(
             if (removed) return
             synchronized(reconnectLock) {
                 if (reconnectJob?.isActive == true) return
+                // Reset the backoff only after a connection that actually held. A relay that
+                // accepts the socket and drops it at once (auth required, overloaded) would
+                // otherwise be retried every ~5 s forever, each attempt a fresh TLS handshake.
+                openedAtNanos?.let { openedAt ->
+                    if (System.nanoTime() - openedAt >= STABLE_CONNECTION_NANOS) reconnectAttempts = 0
+                }
+                openedAtNanos = null
                 reconnectJob = scope.launch {
                     // Exponential backoff: 5s, 10s, 20s, 40s … capped at 5 minutes, +±20% jitter
                     val attempt = synchronized(reconnectLock) { reconnectAttempts }
@@ -754,7 +765,7 @@ class NostrRelayClient @Inject constructor(
                     }
                 }
                 Log.d(TAG, "Connected to $url")
-                synchronized(reconnectLock) { reconnectAttempts = 0 }
+                synchronized(reconnectLock) { openedAtNanos = System.nanoTime() }
                 _relayStatus.update { it + (url to true) }
                 replaySubscriptions()
                 flushPendingTo(this@RelayConnection)

@@ -39,6 +39,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
@@ -819,12 +820,17 @@ class MessagingViewModel @Inject constructor(
         viewModelScope.launch { peerDao.setArchived(peerId, archived, System.currentTimeMillis()) }
     }
 
+    private val markReadMutex = kotlinx.coroutines.sync.Mutex()
+
     fun markRead(peerId: String) {
         // Read on screen, so the system notification for it is done with too.
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
         viewModelScope.launch {
-            val unread = messageDao.getUnreadFromPeer(peerId)
-            messageDao.markAllReadForPeer(peerId)
+            // Serialized: the chat screen marks read on open and on each arrival, and two
+            // overlapping read-then-mark passes would send the same read receipts twice.
+            val unread = markReadMutex.withLock {
+                messageDao.getUnreadFromPeer(peerId).also { messageDao.markAllReadForPeer(peerId) }
+            }
             if (unread.isNotEmpty()) sendReadReceipt(peerId, unread.map { it.nostrEventId }.filter { it.isNotEmpty() })
         }
     }
@@ -1197,6 +1203,8 @@ class MessagingViewModel @Inject constructor(
             var stagingDirectory: File? = null
             var opened = false
             try {
+                // Earlier hand-offs leave their decrypted copy for the viewer; clear old ones.
+                MediaCache.sweepOpenedAttachments(context)
                 val base64 = msg.mediaBase64 ?: loadMedia(msg.id)
                 val bytes = base64?.takeIf { it.isNotBlank() }?.let {
                     withContext(Dispatchers.Default) { MediaUtils.decodeBase64(it) }
@@ -1213,7 +1221,9 @@ class MessagingViewModel @Inject constructor(
                     File(directory, safeName).apply { writeBytes(bytes) }
                 }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-                val mime = msg.mediaMimeType?.takeIf { it.isNotBlank() } ?: "application/octet-stream"
+                // The type comes from the sender: only hand viewer-safe types to ACTION_VIEW, so a
+                // file labelled as an APK (or anything else with a risky handler) can't open one.
+                val mime = viewerSafeMimeType(msg.mediaMimeType)
                 val intent = Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(uri, mime)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1430,4 +1440,30 @@ data class GroupConversationSummary(
 sealed class RecordTarget {
     data class Peer(val id: String) : RecordTarget()
     data class Circle(val id: String) : RecordTarget()
+}
+
+private const val FALLBACK_MIME = "application/octet-stream"
+private val VIEWER_SAFE_PREFIXES = listOf("image/", "video/", "audio/")
+private val VIEWER_SAFE_TYPES = setOf(
+    "text/plain", "text/csv", "application/pdf",
+    "application/msword", "application/vnd.ms-excel", "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/vnd.oasis.opendocument.text", "application/vnd.oasis.opendocument.spreadsheet",
+    "application/vnd.oasis.opendocument.presentation",
+)
+
+/**
+ * The MIME type to open a received file with. It is sender-supplied, so anything outside a
+ * viewer-safe allowlist (an installer, a vCard that imports contacts, ...) falls back to
+ * [FALLBACK_MIME] rather than reaching that type's handler.
+ */
+internal fun viewerSafeMimeType(senderType: String?): String {
+    val type = senderType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT)
+    if (type.isNullOrEmpty()) return FALLBACK_MIME
+    // image/svg+xml can carry script; viewers vary in how they treat it.
+    if (type == "image/svg+xml") return FALLBACK_MIME
+    val safe = type in VIEWER_SAFE_TYPES || VIEWER_SAFE_PREFIXES.any { type.startsWith(it) }
+    return if (safe) type else FALLBACK_MIME
 }

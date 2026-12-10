@@ -1057,4 +1057,6 @@
     <string name="perm_exact_alarm_granted">ફોન નિષ્ક્રિય હોય ત્યારે પણ અપડેટ સમયસર રહે છે</string>
     <string name="perm_exact_alarm_denied">મંજૂરી આપવા ટૅપ કરો, જેથી ફોન નિષ્ક્રિય હોય ત્યારે પણ અપડેટ સમયસર રહે</string>
     <string name="peer_supervise_awaiting">આમંત્રણ મોકલ્યું. %1$s તેમના ઉપકરણ પર સ્વીકારે તેની રાહ જોવાઈ રહી છે</string>
+    <string name="db_unencrypted_title">ડેટાબેઝ એન્ક્રિપ્ટ થયેલ નથી</string>
+    <string name="db_unencrypted_message">LocaPeer તેનો ડેટાબેઝ એન્ક્રિપ્ટ કરી શક્યું નહીં, તેથી તમારા સંપર્કો, સંદેશા અને સ્થાન ઇતિહાસ હાલ પૂરતા આ ડિવાઇસ પર એન્ક્રિપ્શન વિના સંગ્રહિત છે. આગલી વખતે ઍપ શરૂ થશે ત્યારે તે ફરી પ્રયાસ કરશે. સ્ટોરેજ ખાલી કરવાથી મદદ મળી શકે છે.</string>
 </resources>

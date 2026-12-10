@@ -1051,4 +1051,6 @@
     <string name="perm_exact_alarm_granted">Gli aggiornamenti restano puntuali anche con il telefono inattivo</string>
     <string name="perm_exact_alarm_denied">Tocca per consentire, così gli aggiornamenti restano puntuali anche con il telefono inattivo</string>
     <string name="peer_supervise_awaiting">Invito inviato. In attesa che %1$s lo accetti sul proprio dispositivo</string>
+    <string name="db_unencrypted_title">Database non crittografato</string>
+    <string name="db_unencrypted_message">LocaPeer non è riuscito a crittografare il suo database, quindi contatti, messaggi e cronologia delle posizioni sono per ora salvati senza crittografia su questo dispositivo. Riproverà al prossimo avvio dell\'app. Liberare spazio di archiviazione può aiutare.</string>
 </resources>

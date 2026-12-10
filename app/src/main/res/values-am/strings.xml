@@ -1058,4 +1058,6 @@
     <string name="perm_exact_alarm_granted">ስልክዎ ሥራ ፈት ሲሆን ዝማኔዎች በሰዓቱ ይቀጥላሉ</string>
     <string name="perm_exact_alarm_denied">ስልክዎ ሥራ ፈት ሲሆን ዝማኔዎች በሰዓቱ እንዲቀጥሉ ለመፍቀድ ይንኩ</string>
     <string name="peer_supervise_awaiting">ግብዣ ተልኳል። %1$s በመሣሪያቸው ላይ እስኪቀበሉ በመጠበቅ ላይ</string>
+    <string name="db_unencrypted_title">ዳታቤዙ አልተመሰጠረም</string>
+    <string name="db_unencrypted_message">LocaPeer ዳታቤዙን መመስጠር አልቻለም፤ ስለዚህ እውቂያዎችዎ፣ መልዕክቶችዎ እና የአካባቢ ታሪክዎ ለጊዜው በዚህ መሣሪያ ላይ ሳይመሰጠሩ ተቀምጠዋል። መተግበሪያው በሚቀጥለው ጊዜ ሲጀመር እንደገና ይሞክራል። የማከማቻ ቦታ ማስለቀቅ ሊረዳ ይችላል።</string>
 </resources>

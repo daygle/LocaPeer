@@ -1041,4 +1041,6 @@
     <string name="perm_exact_alarm_granted">Àwọn ìmúdójúìwọ̀n máa ń dé lásìkò kódà tí fóònù rẹ kò bá ṣiṣẹ́</string>
     <string name="perm_exact_alarm_denied">Tẹ̀ láti gbà, kí àwọn ìmúdójúìwọ̀n lè máa dé lásìkò kódà tí fóònù rẹ kò bá ṣiṣẹ́</string>
     <string name="peer_supervise_awaiting">A ti fi ìpè ránṣẹ́. À ń dúró kí %1$s gbà á lórí ẹ̀rọ rẹ̀</string>
+    <string name="db_unencrypted_title">A kò tíì pa àkójọ dátà mọ́</string>
+    <string name="db_unencrypted_message">LocaPeer kò lè pa àkójọ dátà rẹ̀ mọ́, nítorí náà a tọ́jú àwọn olùbásọ̀rọ̀, ìfiránṣẹ́ àti ìtàn ibi tí o wà láìsí ìpamọ́ lórí ẹ̀rọ yìí fún báyìí. Yóò tún gbìyànjú nígbà tí ohun èlò bá bẹ̀rẹ̀ lẹ́ẹ̀kan sí i. Ṣíṣe àyè sí ibi ìpamọ́ lè ṣèrànwọ́.</string>
 </resources>

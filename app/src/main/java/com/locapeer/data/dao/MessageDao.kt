@@ -115,6 +115,10 @@ interface MessageDao {
     @Query("DELETE FROM messages WHERE timestamp < :before")
     suspend fun deleteOlderThan(before: Long)
 
+    /** Every message, whatever its timestamp ("Clear all"). */
+    @Query("DELETE FROM messages")
+    suspend fun deleteAll()
+
     @Query("DELETE FROM messages WHERE peerId = :peerId")
     suspend fun deleteAllForPeer(peerId: String)
 
