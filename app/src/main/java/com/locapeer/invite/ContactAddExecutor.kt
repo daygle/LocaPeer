@@ -45,16 +45,18 @@ internal suspend fun applyInboundRequest(
     val peerDao = database.peerDao()
     if (pendingRequestDao.getByPubkey(request.senderPubkey) != request) return@withTransaction false
     val existing = peerDao.getPeer(request.senderPubkey)
+    // A request with no usable relay must not overwrite the relay this contact is reached on.
+    val relayUrl = resolvedPeerRelayUrl(request.senderRelayUrl, existing?.relayUrl)
     peerDao.upsertPeer(
         existing?.copy(
-            relayUrl = request.senderRelayUrl,
+            relayUrl = relayUrl,
             locationRole = locationRole,
             messagingEnabled = messagingEnabled,
         ) ?: PeerEntity(
             deviceId = request.senderPubkey,
             displayName = request.senderName,
             publicKeyHex = request.senderPubkey,
-            relayUrl = request.senderRelayUrl,
+            relayUrl = relayUrl,
             locationRole = locationRole,
             messagingEnabled = messagingEnabled,
         )
@@ -155,18 +157,24 @@ class ContactAddExecutor @Inject constructor(
         receiptId: String? = null
     ): Boolean {
         val receiptDao = database.contactAddReceiptDao()
+        // Answer on the relay the contact is reached on, which may be the one stored before this
+        // request when the request carried no usable URL.
+        val replyRelay = resolvedPeerRelayUrl(
+            request.senderRelayUrl,
+            peerDao.getPeer(request.senderPubkey)?.relayUrl,
+        )
         if (receiptId != null && receiptDao.get(receiptId) != null) {
             notificationManager.cancel(request.senderPubkey, NOTIF_ID_TRACK_REQUEST)
             // The receipt is the only proof the accept committed: keep it until the reply is
             // actually out, or a failed resend would drop the answer for good.
-            if (!sendAccept(request, locationRole)) return false
+            if (!sendAccept(request, locationRole, replyRelay)) return false
             receiptDao.delete(receiptId)
             return true
         }
         val applied = applyInboundRequest(database, request, locationRole, messagingEnabled, receiptId)
         if (!applied) return false
         notificationManager.cancel(request.senderPubkey, NOTIF_ID_TRACK_REQUEST)
-        if (!sendAccept(request, locationRole)) return false
+        if (!sendAccept(request, locationRole, replyRelay)) return false
         if (receiptId != null) receiptDao.delete(receiptId)
         return true
     }
@@ -176,9 +184,13 @@ class ContactAddExecutor @Inject constructor(
         database.contactAddReceiptDao().get(receiptId) != null
 
     /** Returns false when the reply could not be published; the caller then keeps the receipt. */
-    private suspend fun sendAccept(request: PendingRequestEntity, locationRole: String): Boolean =
+    private suspend fun sendAccept(
+        request: PendingRequestEntity,
+        locationRole: String,
+        relayUrl: String,
+    ): Boolean =
         try {
-            trackResponseSender.sendAccept(request.senderPubkey, request.senderRelayUrl, locationRole)
+            trackResponseSender.sendAccept(request.senderPubkey, relayUrl, locationRole)
             true
         } catch (e: CancellationException) {
             throw e
