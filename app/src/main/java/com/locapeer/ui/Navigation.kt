@@ -138,6 +138,9 @@ fun LocaPeerNavHost(
     prefs: AppPreferences
 ) {
     val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
+    // A peer with no name still needs a title, and every screen shows the same word for it.
+    // Read here because route building happens in plain lambdas, not composables.
+    val unnamedPeer = stringResource(R.string.fallback_unknown)
     val navController = rememberNavController()
     val backstackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backstackEntry?.destination?.route
@@ -183,7 +186,7 @@ fun LocaPeerNavHost(
             when (target.route) {
                 "chat" -> {
                     val peerId = target.peerId ?: return@LaunchedEffect
-                    navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(target.peerName.ifBlank { "Chat" })}")
+                    navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(target.peerName.ifBlank { unnamedPeer })}")
                 }
                 "groupchat" -> {
                     // peerId carries the circle id (see MainActivity.handleIntent). Opening the
@@ -268,7 +271,7 @@ fun LocaPeerNavHost(
             ) {
                 MapScreen(
                     onNavigateToChat = { peerId, peerName ->
-                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { "Chat" })}")
+                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
                     },
                     onNavigateToHistory = { peerId ->
                         navController.navigate("history-report?peerId=$peerId")
@@ -281,7 +284,7 @@ fun LocaPeerNavHost(
             composable(Screen.Messages.route) {
                 ConversationListScreen(
                     onOpenChat = { peerId, peerName ->
-                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { "Chat" })}")
+                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
                     },
                     onOpenGroup = { circleId -> navController.navigate("groupchat/${Uri.encode(circleId)}") },
                     onCreateCircle = { navController.navigate("circle-edit") }
@@ -290,7 +293,7 @@ fun LocaPeerNavHost(
             composable(Screen.Contacts.route) {
                 ContactsScreen(
                     onNavigateToChat = { peerId, peerName ->
-                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { "Chat" })}")
+                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
                     },
                     onNavigateToMap = { peerId ->
                         // Switch to the map as a new entry, dropping the previous one so the back
@@ -303,7 +306,7 @@ fun LocaPeerNavHost(
                         }
                     },
                     onNavigateToSharingSettings = { peerId, peerName ->
-                        navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { "Contact" })}")
+                        navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
                     },
                     onNavigateToPendingRequests = {
                         navController.navigate("pending-requests")
@@ -337,7 +340,7 @@ fun LocaPeerNavHost(
                 CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
                     SettingsScreen(
                         onNavigateToPeerSharing = { peerId, peerName ->
-                            navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { "Person" })}")
+                            navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
                         },
                         onNavigateToAbout = { navController.navigate("about") },
                         onNavigateToLocation = { navController.navigate("settings/location") },
