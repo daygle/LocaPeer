@@ -39,6 +39,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import okhttp3.ConnectionSpec
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -114,12 +115,19 @@ private const val MAX_RELAY_URL_CHARS = 2_048
  * at a cleartext ws:// relay or an arbitrary http(s) host (with the reconnect loop hammering it)
  * on the victim's network. Over-long URLs are refused for the same reason: they cannot be a real
  * endpoint, and handing one to OkHttp throws on every reconnect attempt.
+ *
+ * A URL is accepted only when OkHttp's own parser accepts it too, so nothing stored or selected
+ * here can fail later in [RelayConnection.connect]. java.net.URI alone is not enough: it accepts
+ * an out-of-range port such as `wss://relay.example:65536`, which OkHttp rejects.
  */
 internal fun isValidRelayUrl(url: String): Boolean {
     if (url.length > MAX_RELAY_URL_CHARS) return false
     val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
     // URI() accepts scheme-less strings (scheme == null), so the safe-call is load-bearing.
-    return (uri.scheme?.equals("wss", ignoreCase = true) == true) && !uri.host.isNullOrBlank()
+    if (uri.scheme?.equals("wss", ignoreCase = true) != true || uri.host.isNullOrBlank()) return false
+    // OkHttp maps wss: to https: before parsing (Request.Builder.url), and that parser is the one
+    // that decides whether the socket can open: it enforces the port range and legal characters.
+    return ("https" + url.substring(3)).toHttpUrlOrNull() != null
 }
 
 /**

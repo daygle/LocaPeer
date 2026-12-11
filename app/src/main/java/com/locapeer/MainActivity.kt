@@ -28,6 +28,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.crypto.KeyManager
 import com.locapeer.invite.EXTRA_SENDER_PUBKEY
+import com.locapeer.invite.MAX_INVITE_LINK_DATA_CHARS
 import com.locapeer.onboarding.OnboardingScreen
 import com.locapeer.onboarding.OnboardingViewModel
 import com.locapeer.settings.AppLockManager
@@ -282,7 +283,13 @@ class MainActivity : AppCompatActivity() {
             data.isHierarchical && data.scheme == "locapeer" && data.host == "invite"
         ) {
             data.getQueryParameter("data")?.let { inviteData ->
-                pendingNavTarget.value = NavTarget("scan", inviteData, "")
+                // Cap here, not only in the scan screen: the value becomes a navigation route
+                // (Navigation encodes it into the route string) before that screen runs, so an
+                // oversized link would already be copied. An empty value shows the same
+                // "invalid link" message without holding the payload.
+                val accepted = inviteData.length <= MAX_INVITE_LINK_DATA_CHARS
+                if (!accepted) Log.w("MainActivity", "Ignoring an oversized invite link")
+                pendingNavTarget.value = NavTarget("scan", if (accepted) inviteData else "", "")
             }
             // Clear the deep-link so it isn't replayed on process-death recreation
             setIntent(Intent(intent).apply { this.data = null; this.action = null })

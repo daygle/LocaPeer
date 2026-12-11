@@ -44,6 +44,8 @@ class InviteValidationTest {
             "http://relay.example",
             "ws://relay.example",
             "wss://",
+            "wss://relay.example:65536",
+            "wss://relay.example:0",
             "wss://relay.example/" + "a".repeat(3_000),
         )) {
             assertNull("expected a refusal for '$bad'", inviteRelayUrlOrNull(bad))
