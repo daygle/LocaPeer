@@ -198,6 +198,7 @@ class MapViewModel @Inject constructor(
     val navPeerId: StateFlow<String?> = savedStateHandle.getStateFlow("peerId", null)
 
     val isSosActive: StateFlow<Boolean> = sosManager.isSosActive
+    val isSosStarting: StateFlow<Boolean> = sosManager.isSosStarting
 
     val hasSosContacts: StateFlow<Boolean> = sharingConfigDao.observeAll()
         .map { configs -> configs.any { it.isSosContact } }
@@ -273,9 +274,9 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun toggleSos() {
-        if (sosManager.isSosActive.value) sosManager.deactivateSos() else sosManager.activateSos()
-    }
+    fun activateSos(): Boolean = sosManager.activateSos()
+
+    fun deactivateSos() = sosManager.deactivateSos()
 
     /**
      * Emits [Unit] once per minute so [uiState] re-evaluates overdue flags even when

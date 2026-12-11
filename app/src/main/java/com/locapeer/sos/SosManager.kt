@@ -1,19 +1,22 @@
 package com.locapeer.sos
 
 import android.content.Context
-import android.util.Log
-import com.locapeer.util.backgroundScope
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.annotation.MainThread
 import com.locapeer.beacon.ACTION_SOS_OFF
 import com.locapeer.beacon.ACTION_SOS_ON
 import com.locapeer.beacon.HeartbeatService
-import com.locapeer.data.dao.PeerSharingConfigDao
+import com.locapeer.onboarding.PermissionManager
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.backgroundScope
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -21,62 +24,83 @@ import javax.inject.Singleton
 @Singleton
 class SosManager @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val prefs: AppPreferences,
-    private val sharingConfigDao: PeerSharingConfigDao
+    prefs: AppPreferences
 ) {
-    private val scope = backgroundScope("SosManager")
+    private val handler = Handler(Looper.getMainLooper())
     private val _isSosActive = MutableStateFlow(false)
-    val isSosActive: StateFlow<Boolean> = _isSosActive.asStateFlow()
-    /** Set by an explicit activate/deactivate so the async restore below can't undo it. */
-    @Volatile private var commandIssued = false
+    val isSosActive = _isSosActive.asStateFlow()
+    private val _isSosStarting = MutableStateFlow(false)
+    val isSosStarting = _isSosStarting.asStateFlow()
+
+    // The service and map run in the same process. Runtime acknowledgments update the UI
+    // immediately; DataStore is only the restart record. A single writer preserves command order.
+    private val restartUpdates = Channel<Boolean>(Channel.CONFLATED)
+    private var latestRestartState: Boolean? = null
+    private val startTimeout = Runnable { _isSosStarting.value = false }
 
     init {
-        // Restore SOS state after process death (service is sticky, so it may restart mid-SOS).
-        scope.launch {
-            if (commandIssued) return@launch
-            val persisted = prefs.settings.first().sosActive
-            if (persisted && !hasSosRecipient()) {
-                // Stuck flag: the process died mid-SOS and every possible SosListener
-                // contact row (isSosContact) was subsequently removed (or the flag was left
-                // set by a mismatched data restore). Nobody would have received anything, and
-                // a plain restore would re-arm a "live" SOS whose broadcast never reaches
-                // anyone. Clear it instead of trusting the next manual deactivate.
-                Log.w(TAG, "Clearing persisted SOS state: no SOS contacts configured")
-                prefs.setSosActive(false)
-                return@launch
+        backgroundScope(TAG).launch {
+            for (active in restartUpdates) {
+                try {
+                    prefs.setSosActive(active)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to save SOS restart state", e)
+                }
             }
-            _isSosActive.value = persisted
         }
     }
 
-    /** True while at least one contact row is designated as an SOS (kind 1041) recipient. */
-    private suspend fun hasSosRecipient(): Boolean = sharingConfigDao.getAll().any { it.isSosContact }
+    /** Returns false when the OS refuses activation or location permission is unavailable. */
+    @MainThread
+    fun activateSos(): Boolean {
+        if (_isSosActive.value || _isSosStarting.value) return true
+        if (!PermissionManager.hasLocationPermission(context)) return false
+        if (!startService(ACTION_SOS_ON)) return false
+        _isSosStarting.value = true
+        handler.postDelayed(startTimeout, SOS_CONFIRM_WINDOW_MS)
+        return true
+    }
+
+    @MainThread
+    fun deactivateSos() {
+        startService(ACTION_SOS_OFF)
+    }
+
+    @MainThread
+    internal fun onServiceSosChanged(active: Boolean) {
+        _isSosActive.value = active
+        clearStarting()
+        latestRestartState = active
+        restartUpdates.trySend(active)
+    }
+
+    @MainThread
+    internal fun shouldResumeSos(persisted: Boolean): Boolean = latestRestartState ?: persisted
+
+    @MainThread
+    internal fun onServiceDestroyed() {
+        _isSosActive.value = false
+        clearStarting()
+    }
+
+    private fun clearStarting() {
+        handler.removeCallbacks(startTimeout)
+        _isSosStarting.value = false
+    }
+
+    private fun startService(action: String): Boolean = try {
+        context.startForegroundService(Intent(context, HeartbeatService::class.java).setAction(action))
+        true
+    } catch (e: Exception) {
+        Log.e(TAG, "Failed to start the heartbeat service for SOS", e)
+        false
+    }
 
     private companion object {
-        private const val TAG = "SosManager"
-    }
-
-    fun activateSos() {
-        val hasLocation = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
-                         context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (!hasLocation) {
-            // Can't start service without location permission
-            return
-        }
-        commandIssued = true
-        _isSosActive.value = true
-        scope.launch { prefs.setSosActive(true) }
-        startService(Intent(context, HeartbeatService::class.java).apply { action = ACTION_SOS_ON })
-    }
-
-    fun deactivateSos() {
-        commandIssued = true
-        _isSosActive.value = false
-        scope.launch { prefs.setSosActive(false) }
-        startService(Intent(context, HeartbeatService::class.java).apply { action = ACTION_SOS_OFF })
-    }
-
-    private fun startService(intent: Intent) {
-        context.startForegroundService(intent)
+        const val TAG = "SosManager"
+        // Only dismisses the pending indicator. A late service acknowledgment still lights SOS.
+        const val SOS_CONFIRM_WINDOW_MS = 5_000L
     }
 }
