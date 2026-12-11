@@ -29,11 +29,16 @@ object MediaCache {
      * Cleanup after messages are deleted. Unlike [clearDecryptedMedia], it leaves alone a file
      * that was just handed to an external viewer for some other message: only staged copies
      * older than the opened-attachment window are removed. With [thumbnailData] (one deleted
-     * image) only that thumbnail is dropped; without it, every in-memory thumbnail is, since a
-     * thread delete can't cheaply name its images.
+     * image) only that thumbnail is dropped. Thread deletion can clear all thumbnails when it
+     * cannot cheaply identify individual images.
      */
-    suspend fun forgetDeletedMedia(context: Context, thumbnailData: String? = null) {
-        if (thumbnailData != null) MediaUtils.removeThumbnail(thumbnailData) else MediaUtils.clearThumbnailCache()
+    suspend fun forgetDeletedMedia(
+        context: Context,
+        thumbnailData: String? = null,
+        clearAllThumbnails: Boolean = true
+    ) {
+        if (thumbnailData != null) MediaUtils.removeThumbnail(thumbnailData)
+        else if (clearAllThumbnails) MediaUtils.clearThumbnailCache()
         sweepOpenedAttachments(context)
         withContext(Dispatchers.IO) {
             try {
