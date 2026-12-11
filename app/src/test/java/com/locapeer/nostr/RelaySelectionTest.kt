@@ -35,6 +35,14 @@ class RelaySelectionTest {
     }
 
     @Test
+    fun `a direct connection request gets no slot once the cap is reached`() {
+        assertTrue(hasRelaySlot(0))
+        assertTrue(hasRelaySlot(MAX_LIVE_RELAYS - 1))
+        assertFalse(hasRelaySlot(MAX_LIVE_RELAYS))
+        assertFalse(hasRelaySlot(MAX_LIVE_RELAYS + 10))
+    }
+
+    @Test
     fun `invalid and duplicate relays are dropped`() {
         val picked = selectLiveRelayUrls(
             listOf("wss://relay.example/", "ws://cleartext.example"),

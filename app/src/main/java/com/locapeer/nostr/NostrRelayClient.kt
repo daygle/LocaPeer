@@ -136,6 +136,13 @@ internal fun selectLiveRelayUrls(own: List<String>, peerRelays: List<String>): L
         .take(MAX_LIVE_RELAYS)
         .toList()
 
+/**
+ * Whether a relay that is not live yet may open a socket, given [liveRelayCount] relays already
+ * tracked. Direct `connect(url)` requests (invite replies, role changes, supervision notices) do
+ * not come through [selectLiveRelayUrls], so the same cap is checked when the socket is added.
+ */
+internal fun hasRelaySlot(liveRelayCount: Int): Boolean = liveRelayCount < MAX_LIVE_RELAYS
+
 internal sealed interface RelayUpdate {
     data class Event(val event: NostrEvent) : RelayUpdate
     data class CatchUpComplete(val subscriptionId: String) : RelayUpdate
@@ -184,6 +191,10 @@ class NostrRelayClient @Inject constructor(
     }
 
     private val relays by lazy { ConcurrentHashMap<String, RelayConnection>() }
+
+    /** Guards the size check and the insert together, so two threads cannot both take the
+     *  last free slot and open one socket past [MAX_LIVE_RELAYS]. */
+    private val relaySetLock by lazy { Any() }
 
     private val _updates = MutableSharedFlow<RelayUpdate>(extraBufferCapacity = 256)
     internal val updates = _updates.asSharedFlow()
@@ -399,9 +410,7 @@ class NostrRelayClient @Inject constructor(
 
         // Add new relays
         (newUrls - currentUrls).forEach { url ->
-            val conn = RelayConnection(url)
-            relays[url] = conn
-            _relayStatus.update { it + (url to false) }
+            val conn = addRelay(url) ?: return@forEach
             // If we are currently in "connected" mode, connect this new relay immediately
             if (isStarted) {
                 conn.connect()
@@ -409,18 +418,39 @@ class NostrRelayClient @Inject constructor(
         }
     }
 
+    /**
+     * Adds [url] to the live set, or returns the connection already tracked for it. Returns null
+     * when there is no free slot: every entry costs a socket and a keep-alive ping, and relay
+     * URLs also arrive from invites and peers, so the cap must hold here too and not only in
+     * [selectLiveRelayUrls]. A refused relay is simply not connected; events are still published
+     * to every live relay, so a contact that shares one is still reached.
+     */
+    private fun addRelay(url: String): RelayConnection? = synchronized(relaySetLock) {
+        relays[url]?.let { return@synchronized it }
+        if (!hasRelaySlot(relays.size)) {
+            Log.w(TAG, "Relay cap of $MAX_LIVE_RELAYS reached; not connecting to $url")
+            return@synchronized null
+        }
+        val conn = RelayConnection(url)
+        relays[url] = conn
+        _relayStatus.update { it + (url to false) }
+        conn
+    }
+
     fun connect() {
         isStarted = true
         relays.values.forEach { it.connect() }
     }
 
+    /**
+     * Connect to [url] now, e.g. to reach a peer on its own relay. Bound by [MAX_LIVE_RELAYS]:
+     * a request past the cap is refused instead of opening one more socket, so repeated invite
+     * and role-change replies cannot grow the live set without limit.
+     */
     fun connect(url: String) {
         val normalized = url.trimEnd('/')
         if (!isValidRelayUrl(normalized)) return
-        val conn = relays.getOrPut(normalized) {
-            _relayStatus.update { it + (normalized to false) }
-            RelayConnection(normalized)
-        }
+        val conn = addRelay(normalized) ?: return
         if (isStarted) {
             conn.connect()
         }
