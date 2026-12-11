@@ -374,7 +374,10 @@ class PeerSharingViewModel @Inject constructor(
             val myRelay = relayClient.advertisedRelay()
             val payload = TrackRequestPayload(
                 senderPublicKeyHex = pubHex,
-                senderDisplayName = settings.displayName.ifBlank { "Someone" },
+                // Sent as it is, blank included: the receiving app names a sender with no name
+                // in its own language (notif_someone, fallback_unknown), which a word chosen
+                // here could not do.
+                senderDisplayName = settings.displayName,
                 senderDeviceId = pubHex,
                 senderRelayUrl = myRelay,
                 isRoleChange = true,

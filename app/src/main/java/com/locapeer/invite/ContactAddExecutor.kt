@@ -207,11 +207,12 @@ class ContactAddExecutor @Inject constructor(
             val (privHex, pubHex) = keyManager.ensureKeypair()
             val settings = prefs.settings.first()
             val myRelay = relayClient.advertisedRelay()
-            val myDisplayName = settings.displayName.ifBlank { "Someone" }
 
             val payload = TrackRequestPayload(
                 senderPublicKeyHex = pubHex,
-                senderDisplayName = myDisplayName,
+                // Blank included: the receiving app names a sender with no name in its own
+                // language, which a word chosen here could not do.
+                senderDisplayName = settings.displayName,
                 senderDeviceId = pubHex,
                 senderRelayUrl = myRelay,
             )
