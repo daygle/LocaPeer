@@ -279,7 +279,7 @@ class MessagingViewModel @Inject constructor(
                 try {
                     val (_, pubHex) = keyManager.ensureKeypair()
                     if (creator.equals(pubHex, ignoreCase = true)) {
-                        circleDisbandSender.send(circleId, circleDao.getMemberPubkeys(circleId))
+                        circleDisbandSender.send(circleId, circleDao.getMemberPubkeys(circleId), circle.controlVersion)
                     }
                 } catch (e: Exception) {
                     Log.e("MessagingViewModel", "circle disband notify failed", e)
@@ -351,7 +351,9 @@ class MessagingViewModel @Inject constructor(
                 // Tell the owner we left so they remove us from the circle's membership.
                 try {
                     val privBytes = crypto.hexToBytes(privHex)
-                    val payload = json.encodeToString(com.locapeer.circles.CircleLeavePayload(circleId))
+                    val payload = json.encodeToString(
+                        com.locapeer.circles.CircleLeavePayload(circleId, circle.controlVersion.takeIf { it > 0 })
+                    )
                     val encrypted = crypto.nip44Encrypt(privBytes, owner, payload)
                     val event = NostrEvent.build(
                         privKeyHex = privHex,
@@ -506,7 +508,9 @@ class MessagingViewModel @Inject constructor(
         // Milliseconds keep versions increasing across reinstalls; +1 covers a clock set back.
         val version = maxOf(circle.controlVersion + 1, System.currentTimeMillis())
         val sig = GroupControl.sign(crypto, myPriv, gid, myPubHex, version, members, gname)
-        circleDao.setControl(gid, version, sig)
+        check(circleDao.setLocalControl(gid, circle.controlVersion, version, sig) == 1) {
+            "Circle membership changed while preparing the message"
+        }
         return copy(cver = version, csig = sig)
     }
 

@@ -1,5 +1,6 @@
 package com.locapeer.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 
@@ -16,5 +17,7 @@ import androidx.room.Index
 )
 data class CircleMemberEntity(
     val circleId: String,
-    val memberPubkey: String
+    val memberPubkey: String,
+    /** The owning device's revision when this admission began, or zero for older rows. */
+    @ColumnInfo(defaultValue = "0") val admittedAtRevision: Long = 0
 )

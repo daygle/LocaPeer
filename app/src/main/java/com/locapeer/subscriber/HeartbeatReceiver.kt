@@ -183,6 +183,11 @@ private const val MAX_PEER_DISPLAY_NAME_CHARS = 64
 // Cap on a supervision request id. Real ids are UUIDs; this device echoes the id into every
 // stored answer it keeps, so an over-long peer-chosen value must not reach that store.
 private const val MAX_REQUEST_ID_CHARS = 64
+// Cap on the sender-suggested role carried by a track request. Real values are a few characters,
+// but the value is persisted in the pending-request row and read back by the review list and the
+// decline intent, so an over-long peer-chosen string must be bounded like the name and relay URL
+// next to it (see processTrackRequest).
+private const val MAX_REQUESTED_ROLE_CHARS = 32
 
 /** [value] when it is finite and within [minimum]..[maximum], else [fallback]. Sensor fields in
  *  a heartbeat are peer-controlled, so implausible or non-finite readings are replaced instead of
@@ -283,9 +288,8 @@ internal fun isCircleReinvite(
         if (signedVersion <= 0) return false
         return left.leftAt <= 0 || eventCreatedAt > left.leftAt
     }
-    return senderPubkey.equals(left.creatorPubkey, ignoreCase = true) &&
-        claimedCreator.equals(left.creatorPubkey, ignoreCase = true) &&
-        eventCreatedAt > left.leftAt
+    if (!senderPubkey.equals(left.creatorPubkey, ignoreCase = true)) return false
+    return left.controlVersion?.let { signedVersion > it } ?: (eventCreatedAt > left.leftAt)
 }
 
 /** What a disband notice that arrived before its circle means for a message creating that circle. */
@@ -314,8 +318,9 @@ internal fun pendingDisbandOutcome(
     if (!claimedCreator.equals(pending.creatorPubkey, ignoreCase = true)) return PendingDisbandOutcome.NOT_APPLICABLE
     val fromCreator = senderPubkey.equals(claimedCreator, ignoreCase = true)
     if (signedVersion <= 0 && !fromCreator) return PendingDisbandOutcome.NOT_APPLICABLE
-    return if (fromCreator && eventCreatedAt > pending.leftAt) PendingDisbandOutcome.SUPERSEDED
-    else PendingDisbandOutcome.APPLY
+    val newer = pending.controlVersion?.let { signedVersion > it }
+        ?: (fromCreator && eventCreatedAt > pending.leftAt)
+    return if (newer) PendingDisbandOutcome.SUPERSEDED else PendingDisbandOutcome.APPLY
 }
 
 /** Never turn receive-only access into outbound location sharing without consent. */
@@ -782,11 +787,16 @@ class HeartbeatReceiver @Inject constructor(
         } catch (e: Exception) { return }
         val payload = try { json.decodeFromString<PurgeRequestPayload>(plaintext) } catch (e: Exception) { return }
         if (payload.deviceId != event.pubkey) return
-        messageDao.deleteOlderThanFromSender(payload.deviceId, payload.deleteOlderThanMs)
-        // Reactions on the rows the peer asked us to purge would otherwise linger as orphans.
-        messageReactionDao.deleteOrphans()
-        com.locapeer.messaging.MediaCache.forgetDeletedMedia(context)
-        Log.d(TAG, "Purged messages from ${payload.deviceId} before ${payload.deleteOlderThanMs}ms")
+        val deleted = messageDao.deleteOlderThanFromSender(payload.deviceId, payload.deleteOlderThanMs)
+        // Only touch the caches when rows actually went. A repeated purge of rows that are
+        // already gone would otherwise clear every decoded thumbnail - making every image bubble
+        // in every chat decode again - whenever the sender chooses to resend this request.
+        if (deleted > 0) {
+            // Reactions on the rows the peer asked us to purge would otherwise linger as orphans.
+            messageReactionDao.deleteOrphans()
+            com.locapeer.messaging.MediaCache.forgetDeletedMedia(context)
+        }
+        Log.d(TAG, "Purged $deleted messages from ${payload.deviceId} before ${payload.deleteOlderThanMs}ms")
     }
 
     private suspend fun processPurgeRequest(event: NostrEvent) {
@@ -1348,9 +1358,12 @@ class HeartbeatReceiver @Inject constructor(
                 Log.w(TAG, "Dropping circle message for ${group.gid}: ${group.members.size} members")
                 return
             }
+            // Bound the sender-chosen name once: the stored circle and its message notification
+            // must show the same name, and neither may render an unbounded peer string.
+            val circleName = group.gname.take(MAX_CIRCLE_NAME_CHARS)
             circleDao.materialiseFromRemote(
                 circleId = group.gid,
-                name = group.gname.take(MAX_CIRCLE_NAME_CHARS),
+                name = circleName,
                 creatorPubkey = group.creator,
                 senderPubkey = event.pubkey,
                 // Never store our own pubkey as a member row: locally created circles keep only
@@ -1404,7 +1417,7 @@ class HeartbeatReceiver @Inject constructor(
                         remoteMessageId = logicalId,
                     )
                 )
-                sendGroupMessageNotification(group.gname, sender.displayName, preview, group.gid)
+                sendGroupMessageNotification(circleName, sender.displayName, preview, group.gid)
                 return
             }
             // Safety net: never persist raw magic-prefixed bytes (corrupted or unsupported media
@@ -1428,7 +1441,7 @@ class HeartbeatReceiver @Inject constructor(
                     remoteMessageId = logicalId
                 )
             )
-            sendGroupMessageNotification(group.gname, sender.displayName, content, group.gid)
+            sendGroupMessageNotification(circleName, sender.displayName, content, group.gid)
             return
         }
 
@@ -1698,6 +1711,9 @@ class HeartbeatReceiver @Inject constructor(
             json.decodeFromString<SupervisedRegisterPayload>(plaintext)
         } catch (e: Exception) { return }
 
+        // Bound the sender-chosen relay before it goes into the action intents and, from there,
+        // into the stored answer (SupervisionResponseSender): the same cap track requests use.
+        val requesterRelay = payload.deviceRelayUrl.take(MAX_RELAY_URL_CHARS)
         val notifId = event.pubkey.hashCode() + 70000
         val acceptIntent = Intent(context, SupervisedRegisterReceiver::class.java).apply {
             setPackage(context.packageName)
@@ -1707,7 +1723,7 @@ class HeartbeatReceiver @Inject constructor(
             data = "locapeer-notif://supervised-register-accept/${event.pubkey}".toUri()
             putExtra(EXTRA_REQUESTER_PUBKEY, event.pubkey)
             putExtra(EXTRA_REQUESTER_NAME, payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS))
-            putExtra(EXTRA_REQUESTER_RELAY, payload.deviceRelayUrl)
+            putExtra(EXTRA_REQUESTER_RELAY, requesterRelay)
             putExtra(EXTRA_REGISTER_REQUESTED_AT, payload.requestedAt ?: 0L)
         }
         val declineIntent = Intent(context, SupervisedRegisterReceiver::class.java).apply {
@@ -1716,7 +1732,7 @@ class HeartbeatReceiver @Inject constructor(
             data = "locapeer-notif://supervised-register-decline/${event.pubkey}".toUri()
             putExtra(EXTRA_REQUESTER_PUBKEY, event.pubkey)
             putExtra(EXTRA_REQUESTER_NAME, payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS))
-            putExtra(EXTRA_REQUESTER_RELAY, payload.deviceRelayUrl)
+            putExtra(EXTRA_REQUESTER_RELAY, requesterRelay)
             putExtra(EXTRA_REGISTER_REQUESTED_AT, payload.requestedAt ?: 0L)
         }
         val acceptPi = PendingIntent.getBroadcast(
@@ -2377,10 +2393,8 @@ class HeartbeatReceiver @Inject constructor(
         val payload = try {
             json.decodeFromString<com.locapeer.circles.CircleLeavePayload>(plaintext)
         } catch (e: Exception) { return }
-        val circle = circleDao.getCircle(payload.gid) ?: return
         val (_, myPub) = keyManager.ensureKeypair()
-        if (!circle.creatorPubkey.equals(myPub, ignoreCase = true)) return
-        circleDao.removeMember(payload.gid, event.pubkey)
+        if (!circleDao.removeMemberForLeave(payload.gid, event.pubkey, myPub, payload.controlVersion)) return
         Log.d(TAG, "Removed ${event.pubkey} from circle ${payload.gid} after they left")
     }
 
@@ -2400,21 +2414,26 @@ class HeartbeatReceiver @Inject constructor(
             json.decodeFromString<com.locapeer.circles.CircleDisbandPayload>(plaintext)
         } catch (e: Exception) { return }
         if (!com.locapeer.messaging.GroupWire.isCircleId(payload.gid)) return
+        val version = payload.controlVersion
+        if (version != null && version <= 0L) return
         val circle = circleDao.getCircle(payload.gid)
         if (circle == null) {
             // Not here yet: the control catch-up can replay the notice before the message
             // catch-up delivers the circle. Keep it, bound to its signed sender, so the circle is
             // dropped on arrival if it turns out to be theirs (see [applyPendingDisband]).
             val createdAt = minOf(event.createdAt, Instant.now().epochSecond)
-            prefs.addPendingCircleDisband(payload.gid, event.pubkey, createdAt)
+            prefs.addPendingCircleDisband(payload.gid, event.pubkey, createdAt, version)
             pendingDisbands = pendingDisbands +
-                (payload.gid to LeftCircle(payload.gid, event.pubkey.lowercase(), createdAt))
+                (payload.gid to LeftCircle(payload.gid, event.pubkey.lowercase(), createdAt, version))
             return
         }
         if (circle.creatorPubkey.isBlank() ||
             !circle.creatorPubkey.equals(event.pubkey, ignoreCase = true)
         ) return
-        recordCircleRemoved(payload.gid, circle.creatorPubkey)
+        if (version != null) {
+            if (version < circle.controlVersion) return
+        } else if (event.createdAt < circle.membershipUpdatedAt) return
+        recordCircleRemoved(payload.gid, circle.creatorPubkey, version)
         messageDao.deleteAllForGroup(payload.gid)
         messageReactionDao.deleteOrphans()
         circleDao.clearMembers(payload.gid)
@@ -2428,12 +2447,13 @@ class HeartbeatReceiver @Inject constructor(
      * DataStore collector refreshes [leftCircles] asynchronously; the mirror is updated now so a
      * straggler the ordered pipeline handles next (common during catch-up) is dropped.
      */
-    private suspend fun recordCircleRemoved(circleId: String, creatorPubkey: String) {
-        prefs.addLeftCircle(circleId, creatorPubkey)
+    private suspend fun recordCircleRemoved(circleId: String, creatorPubkey: String, controlVersion: Long? = null) {
+        prefs.addLeftCircle(circleId, creatorPubkey, controlVersion)
         leftCircles = leftCircles + (circleId to LeftCircle(
             circleId = circleId,
             creatorPubkey = creatorPubkey.lowercase(),
-            leftAt = Instant.now().epochSecond
+            leftAt = Instant.now().epochSecond,
+            controlVersion = controlVersion
         ))
     }
 
@@ -2458,7 +2478,7 @@ class HeartbeatReceiver @Inject constructor(
         pendingDisbands = pendingDisbands - group.gid
         prefs.removePendingCircleDisband(group.gid)
         if (outcome == PendingDisbandOutcome.SUPERSEDED) return false
-        recordCircleRemoved(group.gid, group.creator)
+        recordCircleRemoved(group.gid, group.creator, pending.controlVersion)
         Log.d(TAG, "Dropped circle ${group.gid}: its creator had already disbanded it")
         return true
     }
@@ -2574,7 +2594,7 @@ class HeartbeatReceiver @Inject constructor(
             senderName = senderName,
             senderRelayUrl = senderRelay,
             isRoleChange = payload.isRoleChange,
-            requestedRole = payload.requestedRole
+            requestedRole = payload.requestedRole?.take(MAX_REQUESTED_ROLE_CHARS)
         )
         pendingRequestDao.upsert(pendingRequest)
         val reviewIntent = Intent(context, com.locapeer.MainActivity::class.java).apply {

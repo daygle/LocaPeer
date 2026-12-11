@@ -47,4 +47,22 @@ class PendingCircleDisbandTest {
             pendingDisbandOutcome(fromMember, creator, creator, eventCreatedAt = 900, signedVersion = 3)
         )
     }
+
+    @Test fun `a newer signed revision supersedes a versioned disband across clocks`() {
+        val versioned = pending.copy(controlVersion = 8)
+        assertEquals(
+            PendingDisbandOutcome.SUPERSEDED,
+            pendingDisbandOutcome(versioned, creator, member, eventCreatedAt = 900, signedVersion = 9)
+        )
+        assertEquals(
+            PendingDisbandOutcome.APPLY,
+            pendingDisbandOutcome(versioned, creator, creator, eventCreatedAt = 5_000, signedVersion = 8)
+        )
+    }
+
+    @Test fun `a versioned removal is reopened only by a newer creator revision`() {
+        val versioned = pending.copy(controlVersion = 8)
+        org.junit.Assert.assertFalse(isCircleReinvite(versioned, creator, creator, 5_000, 8))
+        org.junit.Assert.assertTrue(isCircleReinvite(versioned, creator, creator, 900, 9))
+    }
 }
