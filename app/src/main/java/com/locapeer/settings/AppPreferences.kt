@@ -79,10 +79,16 @@ internal const val WITHDRAWN_REQUEST_MAX_AGE_MS = 24 * 60 * 60_000L
 /** Bound on stored withdrawn registrations; far more than one device can withdraw in a day. */
 internal const val MAX_WITHDRAWN_REQUESTS = 8
 
-/** True when [supervisorPubkey]'s accept answers a registration this device withdrew. */
-internal fun List<WithdrawnSupervisionRequest>.matchesWithdrawnRequest(
+/**
+ * The registration [supervisorPubkey]'s accept answers, or null when it answers none this device
+ * withdrew. The newest match wins, so a legacy accept that carries no request time is charged to
+ * the most recent withdrawal; with [requestedAt] set, only that exact registration matches. The
+ * entry is returned (not just a flag) so the caller can deduplicate by the registration's own
+ * supervisor key and request time, which a missing payload timestamp cannot supply.
+ */
+internal fun List<WithdrawnSupervisionRequest>.matchingWithdrawnRequest(
     supervisorPubkey: String, requestedAt: Long?, nowMs: Long
-): Boolean = any { entry ->
+): WithdrawnSupervisionRequest? = lastOrNull { entry ->
     nowMs - entry.withdrawnAtMs <= WITHDRAWN_REQUEST_MAX_AGE_MS &&
         entry.supervisorPubkey.equals(supervisorPubkey, ignoreCase = true) &&
         (requestedAt == null || entry.requestedAt == requestedAt)
@@ -921,11 +927,23 @@ class AppPreferences @Inject constructor(
             runCatching { Json.decodeFromString<List<WithdrawnSupervisionRequest>>(it) }.getOrNull()
         }.orEmpty()
 
-    /** True when [supervisorPubkey]'s accept answers a registration this device withdrew. */
-    suspend fun hasWithdrawnSupervisionRequest(supervisorPubkey: String, requestedAt: Long?): Boolean {
-        val raw = context.settingsStore.data.first()[KEY_WITHDRAWN_SUPERVISION_REQUESTS] ?: return false
+    /** The registration [supervisorPubkey]'s accept answers, or null when it answers none. */
+    suspend fun matchingWithdrawnSupervisionRequest(
+        supervisorPubkey: String, requestedAt: Long?
+    ): WithdrawnSupervisionRequest? {
+        val raw = context.settingsStore.data.first()[KEY_WITHDRAWN_SUPERVISION_REQUESTS] ?: return null
         return decodeWithdrawnRequests(raw)
-            .matchesWithdrawnRequest(supervisorPubkey, requestedAt, System.currentTimeMillis())
+            .matchingWithdrawnRequest(supervisorPubkey, requestedAt, System.currentTimeMillis())
+    }
+
+    /** Drop a registration once its accept has been answered, so the next one can match. */
+    suspend fun removeWithdrawnSupervisionRequest(supervisorPubkey: String, requestedAt: Long) {
+        context.settingsStore.edit { prefs ->
+            val remaining = decodeWithdrawnRequests(prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS])
+                .filterNot { it.supervisorPubkey.equals(supervisorPubkey, true) && it.requestedAt == requestedAt }
+            if (remaining.isEmpty()) prefs.remove(KEY_WITHDRAWN_SUPERVISION_REQUESTS)
+            else prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS] = Json.encodeToString(remaining)
+        }
     }
 
     /**

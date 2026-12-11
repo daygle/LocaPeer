@@ -1875,12 +1875,17 @@ class HeartbeatReceiver @Inject constructor(
         if (payload.devicePubkeyHex != keyManager.ensureKeypair().second) return
         // The accept must answer a registration this device withdrew. A contact cannot invent
         // one, so the reply is tied to a request this device really made.
-        if (!prefs.hasWithdrawnSupervisionRequest(event.pubkey, payload.requestCreatedAt)) return
-        // One decline per withdrawn registration: a relay replay of the same accept is dropped,
-        // while a second withdrawn registration is still released.
-        if (!tryMarkStrayRequestAnswered("${event.pubkey}:${payload.requestCreatedAt ?: 0L}")) return
+        val withdrawn = prefs.matchingWithdrawnSupervisionRequest(event.pubkey, payload.requestCreatedAt)
+            ?: return
+        // One decline per withdrawn registration, keyed by the registration's own supervisor and
+        // request time: a relay replay of the same accept is dropped, while a second withdrawn
+        // registration - even from a legacy build that sends no request time - is still released.
+        val key = "${withdrawn.supervisorPubkey}:${withdrawn.requestedAt}"
+        if (!tryMarkStrayRequestAnswered(key)) return
         Log.i(TAG, "Declining a supervision accept from ${event.pubkey}: no matching request")
         supervisionInviteResponder.respond(event.pubkey, accepted = false)
+        // Consumed: the next accept from this supervisor matches the next withdrawal, not this one.
+        prefs.removeWithdrawnSupervisionRequest(withdrawn.supervisorPubkey, withdrawn.requestedAt)
     }
 
     // ── Supervised-mode state changes (kinds 1061-1066) ─────────────────────────────
