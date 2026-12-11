@@ -100,7 +100,12 @@ internal fun List<WithdrawnSupervisionRequest>.matchingWithdrawnRequest(
 }
 
 /** A circle the user explicitly left: its owner at that moment, and when we left (epoch seconds). */
-data class LeftCircle(val circleId: String, val creatorPubkey: String, val leftAt: Long)
+data class LeftCircle(
+    val circleId: String,
+    val creatorPubkey: String,
+    val leftAt: Long,
+    val controlVersion: Long? = null
+)
 
 /**
  * Upper bound on stored leave records. The record's only job is to stop a straggling
@@ -124,8 +129,8 @@ internal fun decodeLeftCircles(raw: String?): Map<String, LeftCircle> {
         if (entry.isBlank()) continue
         val parts = entry.split(':')
         val leftAt = parts.getOrNull(2)?.toLongOrNull()
-        if (parts.size == 3 && leftAt != null && parts[0].isNotBlank()) {
-            result[parts[0]] = LeftCircle(parts[0], parts[1], leftAt)
+        if (parts.size in 3..4 && leftAt != null && parts[0].isNotBlank()) {
+            result[parts[0]] = LeftCircle(parts[0], parts[1], leftAt, parts.getOrNull(3)?.toLongOrNull())
         } else if (entry.isNotBlank()) {
             result[entry] = LeftCircle(entry, "", 0L)
         }
@@ -139,7 +144,10 @@ internal fun encodeLeftCircles(circles: Collection<LeftCircle>): String =
         .sortedByDescending { it.leftAt }
         .distinctBy { it.circleId }
         .take(MAX_LEFT_CIRCLE_RECORDS)
-        .joinToString(",") { "${it.circleId}:${it.creatorPubkey}:${it.leftAt}" }
+        .joinToString(",") {
+            val record = "${it.circleId}:${it.creatorPubkey}:${it.leftAt}"
+            if (it.controlVersion == null) record else "$record:${it.controlVersion}"
+        }
 
 val HARDCODED_RELAYS = listOf(
     "wss://relay.daygle.net",
@@ -1030,7 +1038,7 @@ class AppPreferences @Inject constructor(
         .map { prefs -> decodeLeftCircles(prefs[KEY_LEFT_CIRCLE_IDS]) }
         .distinctUntilChanged()
 
-    suspend fun addLeftCircle(circleId: String, creatorPubkey: String) {
+    suspend fun addLeftCircle(circleId: String, creatorPubkey: String, controlVersion: Long? = null) {
         // Every way a circle leaves this device (delete, leave, disband, a received disband)
         // records it here, so its message notification is cleared here too: tapping it would
         // open a circle that no longer exists.
@@ -1040,7 +1048,8 @@ class AppPreferences @Inject constructor(
             current[circleId] = LeftCircle(
                 circleId = circleId,
                 creatorPubkey = creatorPubkey.lowercase(),
-                leftAt = System.currentTimeMillis() / 1000
+                leftAt = System.currentTimeMillis() / 1000,
+                controlVersion = controlVersion
             )
             it[KEY_LEFT_CIRCLE_IDS] = encodeLeftCircles(current.values)
         }
@@ -1067,10 +1076,10 @@ class AppPreferences @Inject constructor(
         .map { prefs -> decodeLeftCircles(prefs[KEY_PENDING_CIRCLE_DISBANDS]) }
         .distinctUntilChanged()
 
-    suspend fun addPendingCircleDisband(circleId: String, senderPubkey: String, createdAt: Long) {
+    suspend fun addPendingCircleDisband(circleId: String, senderPubkey: String, createdAt: Long, controlVersion: Long? = null) {
         context.settingsStore.edit {
             val current = decodeLeftCircles(it[KEY_PENDING_CIRCLE_DISBANDS]).toMutableMap()
-            current[circleId] = LeftCircle(circleId, senderPubkey.lowercase(), createdAt)
+            current[circleId] = LeftCircle(circleId, senderPubkey.lowercase(), createdAt, controlVersion)
             it[KEY_PENDING_CIRCLE_DISBANDS] = encodeLeftCircles(current.values)
         }
     }

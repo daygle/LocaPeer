@@ -288,9 +288,8 @@ internal fun isCircleReinvite(
         if (signedVersion <= 0) return false
         return left.leftAt <= 0 || eventCreatedAt > left.leftAt
     }
-    return senderPubkey.equals(left.creatorPubkey, ignoreCase = true) &&
-        claimedCreator.equals(left.creatorPubkey, ignoreCase = true) &&
-        eventCreatedAt > left.leftAt
+    if (!senderPubkey.equals(left.creatorPubkey, ignoreCase = true)) return false
+    return left.controlVersion?.let { signedVersion > it } ?: (eventCreatedAt > left.leftAt)
 }
 
 /** What a disband notice that arrived before its circle means for a message creating that circle. */
@@ -319,8 +318,9 @@ internal fun pendingDisbandOutcome(
     if (!claimedCreator.equals(pending.creatorPubkey, ignoreCase = true)) return PendingDisbandOutcome.NOT_APPLICABLE
     val fromCreator = senderPubkey.equals(claimedCreator, ignoreCase = true)
     if (signedVersion <= 0 && !fromCreator) return PendingDisbandOutcome.NOT_APPLICABLE
-    return if (fromCreator && eventCreatedAt > pending.leftAt) PendingDisbandOutcome.SUPERSEDED
-    else PendingDisbandOutcome.APPLY
+    val newer = pending.controlVersion?.let { signedVersion > it }
+        ?: (fromCreator && eventCreatedAt > pending.leftAt)
+    return if (newer) PendingDisbandOutcome.SUPERSEDED else PendingDisbandOutcome.APPLY
 }
 
 /** Never turn receive-only access into outbound location sharing without consent. */
@@ -2393,10 +2393,8 @@ class HeartbeatReceiver @Inject constructor(
         val payload = try {
             json.decodeFromString<com.locapeer.circles.CircleLeavePayload>(plaintext)
         } catch (e: Exception) { return }
-        val circle = circleDao.getCircle(payload.gid) ?: return
         val (_, myPub) = keyManager.ensureKeypair()
-        if (!circle.creatorPubkey.equals(myPub, ignoreCase = true)) return
-        circleDao.removeMember(payload.gid, event.pubkey)
+        if (!circleDao.removeMemberForLeave(payload.gid, event.pubkey, myPub, payload.controlVersion)) return
         Log.d(TAG, "Removed ${event.pubkey} from circle ${payload.gid} after they left")
     }
 
@@ -2416,21 +2414,26 @@ class HeartbeatReceiver @Inject constructor(
             json.decodeFromString<com.locapeer.circles.CircleDisbandPayload>(plaintext)
         } catch (e: Exception) { return }
         if (!com.locapeer.messaging.GroupWire.isCircleId(payload.gid)) return
+        val version = payload.controlVersion
+        if (version != null && version <= 0L) return
         val circle = circleDao.getCircle(payload.gid)
         if (circle == null) {
             // Not here yet: the control catch-up can replay the notice before the message
             // catch-up delivers the circle. Keep it, bound to its signed sender, so the circle is
             // dropped on arrival if it turns out to be theirs (see [applyPendingDisband]).
             val createdAt = minOf(event.createdAt, Instant.now().epochSecond)
-            prefs.addPendingCircleDisband(payload.gid, event.pubkey, createdAt)
+            prefs.addPendingCircleDisband(payload.gid, event.pubkey, createdAt, version)
             pendingDisbands = pendingDisbands +
-                (payload.gid to LeftCircle(payload.gid, event.pubkey.lowercase(), createdAt))
+                (payload.gid to LeftCircle(payload.gid, event.pubkey.lowercase(), createdAt, version))
             return
         }
         if (circle.creatorPubkey.isBlank() ||
             !circle.creatorPubkey.equals(event.pubkey, ignoreCase = true)
         ) return
-        recordCircleRemoved(payload.gid, circle.creatorPubkey)
+        if (version != null) {
+            if (version < circle.controlVersion) return
+        } else if (event.createdAt < circle.membershipUpdatedAt) return
+        recordCircleRemoved(payload.gid, circle.creatorPubkey, version)
         messageDao.deleteAllForGroup(payload.gid)
         messageReactionDao.deleteOrphans()
         circleDao.clearMembers(payload.gid)
@@ -2444,12 +2447,13 @@ class HeartbeatReceiver @Inject constructor(
      * DataStore collector refreshes [leftCircles] asynchronously; the mirror is updated now so a
      * straggler the ordered pipeline handles next (common during catch-up) is dropped.
      */
-    private suspend fun recordCircleRemoved(circleId: String, creatorPubkey: String) {
-        prefs.addLeftCircle(circleId, creatorPubkey)
+    private suspend fun recordCircleRemoved(circleId: String, creatorPubkey: String, controlVersion: Long? = null) {
+        prefs.addLeftCircle(circleId, creatorPubkey, controlVersion)
         leftCircles = leftCircles + (circleId to LeftCircle(
             circleId = circleId,
             creatorPubkey = creatorPubkey.lowercase(),
-            leftAt = Instant.now().epochSecond
+            leftAt = Instant.now().epochSecond,
+            controlVersion = controlVersion
         ))
     }
 
@@ -2474,7 +2478,7 @@ class HeartbeatReceiver @Inject constructor(
         pendingDisbands = pendingDisbands - group.gid
         prefs.removePendingCircleDisband(group.gid)
         if (outcome == PendingDisbandOutcome.SUPERSEDED) return false
-        recordCircleRemoved(group.gid, group.creator)
+        recordCircleRemoved(group.gid, group.creator, pending.controlVersion)
         Log.d(TAG, "Dropped circle ${group.gid}: its creator had already disbanded it")
         return true
     }

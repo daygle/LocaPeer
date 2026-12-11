@@ -101,15 +101,10 @@ class CirclesViewModel @Inject constructor(
             if (!mayEdit(circleId)) return@launch
             val (_, myPub) = keyManager.ensureKeypair()
             val members = capMembers(memberPubkeys, myPub)
-            val removed = circleDao.getMemberPubkeys(circleId) - members.toSet()
-            circleDao.replaceMembers(circleId, members)
-            if (removed.isEmpty()) return@launch
-            val creator = circleDao.getCircle(circleId)?.creatorPubkey.orEmpty()
-            // Only the recorded owner's notice is honoured; a legacy circle with no owner has
-            // nobody whose notice a member could verify.
-            if (creator.isBlank() || !creator.equals(myPub, ignoreCase = true)) return@launch
+            val edit = circleDao.replaceOwnedMembers(circleId, members, myPub) ?: return@launch
+            if (edit.removed.isEmpty()) return@launch
             try {
-                circleDisbandSender.send(circleId, removed)
+                circleDisbandSender.send(circleId, edit.removed, edit.previousVersion)
             } catch (e: Exception) {
                 android.util.Log.e("CirclesViewModel", "removed-member notice failed", e)
             }

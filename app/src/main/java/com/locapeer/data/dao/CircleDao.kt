@@ -76,6 +76,35 @@ interface CircleDao {
         memberPubkeys.forEach { addMember(CircleMemberEntity(circleId, it)) }
     }
 
+    data class OwnedMembershipEdit(val removed: Set<String>, val previousVersion: Long)
+
+    /** Invalidate the old signed revision as soon as the owner edits membership. */
+    @Transaction
+    suspend fun replaceOwnedMembers(
+        circleId: String, memberPubkeys: List<String>, ownerPubkey: String
+    ): OwnedMembershipEdit? {
+        val circle = getCircle(circleId) ?: return null
+        if (circle.creatorPubkey.isNotBlank() && !circle.creatorPubkey.equals(ownerPubkey, ignoreCase = true)) return null
+        val previous = getMemberPubkeys(circleId).toSet()
+        val updated = memberPubkeys.toSet()
+        if (previous == updated) return null
+        replaceMembers(circleId, memberPubkeys)
+        if (circle.creatorPubkey.isBlank()) return null
+        val revision = maxOf(circle.controlVersion + 1, System.currentTimeMillis())
+        setControl(circleId, revision, "")
+        return OwnedMembershipEdit(previous - updated, circle.controlVersion)
+    }
+
+    /** Apply the leave only if it still refers to the current membership. Legacy notices lack a revision. */
+    @Transaction
+    suspend fun removeMemberForLeave(circleId: String, memberPubkey: String, ownerPubkey: String, version: Long?): Boolean {
+        val circle = getCircle(circleId) ?: return false
+        if (!circle.creatorPubkey.equals(ownerPubkey, ignoreCase = true)) return false
+        if (version != null && (version <= 0L || version != circle.controlVersion)) return false
+        removeMember(circleId, memberPubkey)
+        return true
+    }
+
     /** Creates a circle and its membership in one transaction. */
     @Transaction
     suspend fun createCircle(circle: CircleEntity, memberPubkeys: List<String>) {
@@ -85,6 +114,9 @@ interface CircleDao {
 
     @Query("UPDATE circles SET controlVersion = :version, controlSig = :sig WHERE id = :circleId")
     suspend fun setControl(circleId: String, version: Long, sig: String)
+
+    @Query("UPDATE circles SET controlVersion = :version, controlSig = :sig WHERE id = :circleId AND controlVersion = :expectedVersion")
+    suspend fun setLocalControl(circleId: String, expectedVersion: Long, version: Long, sig: String): Int
 
     @Query("UPDATE circles SET creatorPubkey = :creatorPubkey WHERE id = :circleId")
     suspend fun setCreator(circleId: String, creatorPubkey: String)
@@ -147,6 +179,9 @@ interface CircleDao {
                 if (existing.name != name && name.isNotBlank()) renameCircle(circleId, name)
                 replaceMembers(circleId, memberPubkeys)
                 setControl(circleId, signedVersion, signedSig)
+                if (senderPubkey.equals(creatorPubkey, ignoreCase = true)) {
+                    setMembershipUpdatedAt(circleId, maxOf(existing.membershipUpdatedAt, eventCreatedAt))
+                }
             }
             GroupControl.Update.APPLY_UNSIGNED -> {
                 if (existing.name != name && name.isNotBlank()) renameCircle(circleId, name)
