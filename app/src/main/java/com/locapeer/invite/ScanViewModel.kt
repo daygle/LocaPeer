@@ -58,6 +58,14 @@ class ScanViewModel @Inject constructor(
     fun processQrCode(raw: String) {
         if (processed) return
         processed = true
+        // A deep link can carry any amount of text. Refuse an oversized one before the parser
+        // allocates a tree for it: a real invite is a few hundred bytes.
+        if (!isAcceptableInviteLength(raw)) {
+            Log.w("ScanViewModel", "Refusing an invite of ${raw.length} characters")
+            _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_invalid_link))
+            processed = false
+            return
+        }
         try {
             val invite = json.decodeFromString<InviteData>(raw)
             if (!isValidPubKeyHex(invite.publicKeyHex) || !isValidPubKeyHex(invite.deviceId)) {
@@ -74,6 +82,16 @@ class ScanViewModel @Inject constructor(
                 processed = false
                 return
             }
+            // The relay URL decides where the new contact is reachable and it is
+            // peer-controlled. A refused URL would still be stored in the peer row, leaving a
+            // contact that can never connect, so refuse the invite and say the link is unusable.
+            val relayUrl = inviteRelayUrlOrNull(invite.relayUrl)
+            if (relayUrl == null) {
+                Log.w("ScanViewModel", "Refusing an invite with an unusable relay URL")
+                _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_invalid_link))
+                processed = false
+                return
+            }
             // Nostr serializes pubkeys as lowercase hex; normalize so the stored peer row
             // matches later events (and dedupes against an existing lowercase row).
             val canonicalKey = invite.publicKeyHex.lowercase()
@@ -82,6 +100,7 @@ class ScanViewModel @Inject constructor(
             pendingInvite = invite.copy(
                 publicKeyHex = canonicalKey,
                 deviceId = canonicalKey,
+                relayUrl = relayUrl,
                 displayName = invite.displayName.trim().take(MAX_INVITE_NAME_LENGTH),
             )
             _scanState.value = ScanState(
@@ -179,6 +198,13 @@ class ScanViewModel @Inject constructor(
                 input
             }
             // URL_SAFE + NO_WRAP covers the Base64.getUrlEncoder().withoutPadding() output.
+            // Refuse an oversized parameter before the decoder allocates: Base64 decoding a
+            // link from any app or web page must stay cheap.
+            if (data.length > MAX_INVITE_LINK_DATA_CHARS) {
+                Log.w("ScanViewModel", "Refusing invite data of ${data.length} characters")
+                _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_invalid_link))
+                return
+            }
             val decodedBytes = android.util.Base64.decode(data, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)
             val raw = String(decodedBytes, Charsets.UTF_8)
             processQrCode(raw)

@@ -26,6 +26,17 @@ class RelaySelectionTest {
     }
 
     @Test
+    fun `a relay port OkHttp cannot open is refused`() {
+        // java.net.URI accepts these ports, so the check must go through OkHttp's parser: a URL
+        // that passes here and fails in connect() would be reconnected to forever.
+        assertTrue(isValidRelayUrl("wss://relay.example:443"))
+        assertTrue(isValidRelayUrl("wss://relay.example:8443/path"))
+        assertFalse(isValidRelayUrl("wss://relay.example:65536"))
+        assertFalse(isValidRelayUrl("wss://relay.example:0"))
+        assertFalse(isValidRelayUrl("wss://relay.example:99999/path"))
+    }
+
+    @Test
     fun `own relays win the slots and the set is capped`() {
         val own = listOf("wss://own-a.example", "wss://own-b.example")
         val peers = List(100) { "wss://peer-$it.example" }
