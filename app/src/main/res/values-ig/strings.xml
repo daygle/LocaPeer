@@ -1043,4 +1043,6 @@
     <string name="peer_supervise_awaiting">Ezitere òkù. Na-eche ka %1$s nabata ya na ngwaọrụ ya</string>
     <string name="db_unencrypted_title">Ejighị nchekwa data ezoro ezo</string>
     <string name="db_unencrypted_message">LocaPeer enweghị ike izo nchekwa data ya, ya mere a na-echekwa kọntaktị gị, ozi gị na akụkọ ebe ị nọ n\'enweghị nzuzo na ngwaọrụ a ugbu a. Ọ ga-anwale ọzọ mgbe ngwa ahụ malitere ọzọ. Ịtọhapụ ebe nchekwa nwere ike inye aka.</string>
+    <string name="peer_respect_pauses">Kwanyere oge nkwụsị a haziri ahazi ùgwù</string>
+    <string name="peer_respect_pauses_sub">Enweghị ọkwa mgbe %1$s kwụsịrị ike ịkekọrịta. Ọ bụrụ na agbanyụọ, nkwụsị karịa ụbọchị 7 na-enye ọkwa.</string>
 </resources>

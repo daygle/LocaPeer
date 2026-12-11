@@ -385,7 +385,8 @@ fun PeerSafetyAlertsScreen(
     val isSosContact = cfg?.isSosContact ?: false
     val isMySupervised = cfg?.isMySupervised ?: false
     val notifyOnMissedHeartbeat = cfg?.notifyOnMissedHeartbeat ?: false
-    val respectPlannedPauses = cfg?.respectPlannedPauses ?: true
+    val respectPausesFlow = remember(peerId) { vm.observeRespectPlannedPauses(peerId) }
+    val respectPlannedPauses by respectPausesFlow.collectAsStateWithLifecycle(initialValue = true)
     val role = state.peer?.locationRole
     val receivesLocation = role == PeerEntity.ROLE_RECEIVE || role == PeerEntity.ROLE_SEND_RECEIVE
     val proximityAlert = state.proximityAlert

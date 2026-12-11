@@ -1054,4 +1054,6 @@
     <string name="peer_supervise_awaiting">Inbjudan skickad. Väntar på att %1$s ska godkänna den på sin enhet</string>
     <string name="db_unencrypted_title">Databasen är inte krypterad</string>
     <string name="db_unencrypted_message">LocaPeer kunde inte kryptera sin databas, så dina kontakter, meddelanden och din platshistorik lagras tills vidare okrypterade på den här enheten. Det görs ett nytt försök nästa gång appen startar. Att frigöra lagringsutrymme kan hjälpa.</string>
+    <string name="peer_respect_pauses">Respektera planerade pauser</string>
+    <string name="peer_respect_pauses_sub">Ingen varning medan %1$s avsiktligt pausar delningen. Av: en paus över 7 dagar varnar ändå.</string>
 </resources>

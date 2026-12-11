@@ -92,7 +92,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             // A contact's announced pause is respected as announced while this contact's
             // "Respect planned pauses" is on (the default). Switched off, the pause is capped at
             // seven days, so an announced indefinite pause cannot silence the alert forever.
-            val announcedQuiet = if (config.respectPlannedPauses) {
+            val announcedQuiet = if (prefs.respectsPlannedPauses(peer.deviceId)) {
                 PeerQuietPeriods.quietUntil(applicationContext, peer.deviceId)
             } else {
                 PeerQuietPeriods.alertQuietUntil(applicationContext, peer.deviceId)

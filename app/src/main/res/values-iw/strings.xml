@@ -1074,4 +1074,6 @@
     <string name="peer_supervise_awaiting">ההזמנה נשלחה. ממתין לאישור של %1$s במכשיר שלו</string>
     <string name="db_unencrypted_title">מסד הנתונים אינו מוצפן</string>
     <string name="db_unencrypted_message">LocaPeer לא הצליחה להצפין את מסד הנתונים שלה, ולכן אנשי הקשר, ההודעות והיסטוריית המיקום שלך שמורים כרגע במכשיר הזה ללא הצפנה. ייעשה ניסיון נוסף בהפעלה הבאה של האפליקציה. פינוי שטח אחסון עשוי לעזור.</string>
+    <string name="peer_respect_pauses">לכבד הפסקות מתוכננות</string>
+    <string name="peer_respect_pauses_sub">ללא התראה כשהמשתמש %1$s מפסיק שיתוף בכוונה. כשכבוי, הפסקה של יותר מ-7 ימים מתריעה.</string>
 </resources>

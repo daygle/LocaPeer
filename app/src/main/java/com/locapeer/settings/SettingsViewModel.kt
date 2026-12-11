@@ -87,8 +87,6 @@ data class SharingConfigBackup(
     val retentionDaysMessages: Int,
     val isMySupervised: Boolean = false,
     val notifyOnMissedHeartbeat: Boolean = false,
-    /** Absent in older backups; those restore with the default, which is on. */
-    val respectPlannedPauses: Boolean = true,
     /**
      * Optional so that backups created before the temp-share feature round-trip
      * without losing it silently: restore with the field absent is treated as
@@ -402,7 +400,6 @@ class SettingsViewModel @Inject constructor(
                                         retentionDaysMessages = it.retentionDaysMessages,
                                         isMySupervised = it.isMySupervised,
                                         notifyOnMissedHeartbeat = it.notifyOnMissedHeartbeat,
-                                        respectPlannedPauses = it.respectPlannedPauses,
                                         temporaryShareEndsAtEpochSeconds = it.temporaryShareEndsAtEpochSeconds
                                     )
                                 }
@@ -693,7 +690,6 @@ class SettingsViewModel @Inject constructor(
                                     isSosContact = sc.isSosContact,
                                     isMySupervised = sc.isMySupervised,
                                     notifyOnMissedHeartbeat = sc.notifyOnMissedHeartbeat,
-                                    respectPlannedPauses = sc.respectPlannedPauses,
                                     retentionDaysLocation = sc.retentionDaysLocation,
                                     retentionDaysMessages = sc.retentionDaysMessages,
                                     temporaryShareEndsAtEpochSeconds = sc.temporaryShareEndsAtEpochSeconds

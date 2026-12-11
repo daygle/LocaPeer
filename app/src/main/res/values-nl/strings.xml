@@ -1054,4 +1054,6 @@
     <string name="peer_supervise_awaiting">Uitnodiging verstuurd. Wachten tot %1$s deze op het eigen apparaat accepteert</string>
     <string name="db_unencrypted_title">Database niet versleuteld</string>
     <string name="db_unencrypted_message">LocaPeer kon zijn database niet versleutelen, dus je contacten, berichten en locatiegeschiedenis worden voorlopig onversleuteld op dit apparaat opgeslagen. Bij de volgende start van de app wordt het opnieuw geprobeerd. Opslagruimte vrijmaken kan helpen.</string>
+    <string name="peer_respect_pauses">Geplande pauzes respecteren</string>
+    <string name="peer_respect_pauses_sub">Geen melding terwijl %1$s opzettelijk pauzeert. Uit: een pauze van meer dan 7 dagen meldt zich.</string>
 </resources>

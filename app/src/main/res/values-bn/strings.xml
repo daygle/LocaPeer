@@ -1059,4 +1059,6 @@
     <string name="peer_supervise_awaiting">আমন্ত্রণ পাঠানো হয়েছে। %1$s তাদের ডিভাইসে গ্রহণ করার অপেক্ষায়</string>
     <string name="db_unencrypted_title">ডেটাবেস এনক্রিপ্ট করা নেই</string>
     <string name="db_unencrypted_message">LocaPeer তার ডেটাবেস এনক্রিপ্ট করতে পারেনি, তাই আপনার পরিচিতি, বার্তা এবং অবস্থানের ইতিহাস আপাতত এই ডিভাইসে এনক্রিপ্ট ছাড়াই সংরক্ষিত আছে। পরের বার অ্যাপ চালু হলে এটি আবার চেষ্টা করবে। স্টোরেজ খালি করলে সাহায্য হতে পারে।</string>
+    <string name="peer_respect_pauses">পরিকল্পিত বিরতি মানুন</string>
+    <string name="peer_respect_pauses_sub">%1$s ইচ্ছাকৃতভাবে শেয়ারিং থামালে কোনো সতর্কতা নয়। বন্ধ থাকলে ৭ দিনের বেশি বিরতিতেও সতর্কতা আসে।</string>
 </resources>

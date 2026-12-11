@@ -42,6 +42,7 @@ private val KEY_SUPERVISION_RELEASE_APPROVED = booleanPreferencesKey("supervisio
 private val KEY_SUPERVISION_REQUEST_SENT = booleanPreferencesKey("supervision_request_sent")
 private val KEY_WITHDRAWN_SUPERVISION_REQUESTS =
     stringPreferencesKey("withdrawn_supervision_requests")
+private val KEY_PAUSES_NOT_RESPECTED = stringPreferencesKey("planned_pauses_not_respected")
 
 /** Must be called inside a DataStore edit so competing answers cannot both succeed. */
 internal fun applySupervisionRegistrationResponse(
@@ -1043,6 +1044,33 @@ class AppPreferences @Inject constructor(
             }
         }
     }
+
+    /**
+     * Contacts whose announced pause is capped at seven days instead of being respected as
+     * announced. Stored as the set that turned the option off, so the default (on) needs no
+     * entry and a new contact is respected from the start. Lives here rather than in the
+     * database because it is one small per-contact flag, like the quiet-period hints.
+     */
+    val plannedPausesNotRespected: Flow<Set<String>> = context.settingsStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { prefs ->
+            prefs[KEY_PAUSES_NOT_RESPECTED]?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
+        }
+
+    /** Store or clear this contact's opt-out from respecting an announced pause. */
+    suspend fun setRespectPlannedPauses(peerDeviceId: String, respect: Boolean) {
+        context.settingsStore.edit { prefs ->
+            val current = prefs[KEY_PAUSES_NOT_RESPECTED]
+                ?.split(",")?.filter { it.isNotBlank() }?.toMutableSet() ?: mutableSetOf()
+            if (respect) current.remove(peerDeviceId) else current.add(peerDeviceId)
+            if (current.isEmpty()) prefs.remove(KEY_PAUSES_NOT_RESPECTED)
+            else prefs[KEY_PAUSES_NOT_RESPECTED] = current.joinToString(",")
+        }
+    }
+
+    /** True unless this contact's announced pause is capped (see [plannedPausesNotRespected]). */
+    suspend fun respectsPlannedPauses(peerDeviceId: String): Boolean =
+        peerDeviceId !in plannedPausesNotRespected.first()
 
     /** Conversation mute keys: contact ids and circle ids could conceptually collide, so each
      *  gets its own prefix before the id. Both are opaque unique strings from other tables. */

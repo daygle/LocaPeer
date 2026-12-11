@@ -1059,4 +1059,6 @@
     <string name="peer_supervise_awaiting">आमंत्रण भेजा गया। %1$s के अपने डिवाइस पर स्वीकार करने की प्रतीक्षा है</string>
     <string name="db_unencrypted_title">डेटाबेस एन्क्रिप्ट नहीं है</string>
     <string name="db_unencrypted_message">LocaPeer अपना डेटाबेस एन्क्रिप्ट नहीं कर सका, इसलिए आपके संपर्क, संदेश और स्थान इतिहास फ़िलहाल इस डिवाइस पर बिना एन्क्रिप्शन के संग्रहीत हैं। अगली बार ऐप शुरू होने पर यह फिर से कोशिश करेगा। स्टोरेज खाली करने से मदद मिल सकती है।</string>
+    <string name="peer_respect_pauses">नियोजित विराम का सम्मान करें</string>
+    <string name="peer_respect_pauses_sub">जब %1$s जानबूझकर साझा करना रोके तो कोई चेतावनी नहीं। बंद होने पर 7 दिन से अधिक का विराम भी चेतावनी देता है।</string>
 </resources>

@@ -19,12 +19,6 @@ data class PeerSharingConfig(
     val isMySupervised: Boolean = false,
     /** Notify the local user when this peer stops reporting their location. Off by default. */
     val notifyOnMissedHeartbeat: Boolean = false,
-    /**
-     * Hold back the missed-update alert for as long as this contact announces a pause, with no
-     * cap. On by default. When off, an announced pause is capped at seven days, so a contact
-     * who pauses with no planned end cannot silence the alert forever.
-     */
-    val respectPlannedPauses: Boolean = true,
     /** How long this contact keeps my location data on their device. 0 = forever. */
     val retentionDaysLocation: Int = 30,
     /** How long this contact keeps my messages on their device. 0 = forever. */

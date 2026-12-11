@@ -1053,4 +1053,6 @@
     <string name="peer_supervise_awaiting">Einladung gesendet. Warten, bis %1$s sie auf dem eigenen Gerät annimmt</string>
     <string name="db_unencrypted_title">Datenbank nicht verschlüsselt</string>
     <string name="db_unencrypted_message">LocaPeer konnte seine Datenbank nicht verschlüsseln. Deine Kontakte, Nachrichten und dein Standortverlauf sind daher vorerst unverschlüsselt auf diesem Gerät gespeichert. Beim nächsten App-Start wird es erneut versucht. Freier Speicherplatz kann helfen.</string>
+    <string name="peer_respect_pauses">Geplante Pausen respektieren</string>
+    <string name="peer_respect_pauses_sub">Keine Warnung, während %1$s die Freigabe absichtlich pausiert. Aus: Auch eine Pause über 7 Tage meldet sich.</string>
 </resources>

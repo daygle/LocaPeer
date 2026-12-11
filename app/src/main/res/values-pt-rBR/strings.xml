@@ -1052,5 +1052,7 @@
     <string name="peer_supervise_awaiting">Convite enviado. Aguardando %1$s aceitar no dispositivo</string>
     <string name="db_unencrypted_title">Banco de dados não criptografado</string>
     <string name="db_unencrypted_message">O LocaPeer não conseguiu criptografar o banco de dados, então seus contatos, mensagens e histórico de localização estão, por enquanto, armazenados sem criptografia neste dispositivo. Ele tentará de novo na próxima vez que o app for aberto. Liberar espaço de armazenamento pode ajudar.</string>
+    <string name="peer_respect_pauses">Respeitar pausas planejadas</string>
+    <string name="peer_respect_pauses_sub">Sem aviso enquanto %1$s pausa o compartilhamento de propósito. Desativado: uma pausa acima de 7 dias avisa.</string>
 </resources>
 

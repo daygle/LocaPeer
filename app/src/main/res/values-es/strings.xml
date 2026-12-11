@@ -1059,4 +1059,6 @@
     <string name="peer_supervise_awaiting">Invitación enviada. Esperando a que %1$s la acepte en su dispositivo</string>
     <string name="db_unencrypted_title">Base de datos sin cifrar</string>
     <string name="db_unencrypted_message">LocaPeer no ha podido cifrar su base de datos, así que tus contactos, mensajes e historial de ubicaciones se guardan sin cifrar en este dispositivo por ahora. Lo volverá a intentar la próxima vez que se inicie la aplicación. Liberar espacio de almacenamiento puede ayudar.</string>
+    <string name="peer_respect_pauses">Respetar pausas planificadas</string>
+    <string name="peer_respect_pauses_sub">Sin aviso mientras %1$s pausa el uso compartido a propósito. Desactivado: una pausa de más de 7 días sí avisa.</string>
 </resources>
