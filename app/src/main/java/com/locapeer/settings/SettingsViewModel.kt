@@ -689,13 +689,14 @@ class SettingsViewModel @Inject constructor(
                             // Roles, precision and schedules are also normalised here: a
                             // corrupted value must not grant EXACT sharing or an unknown
                             // role that the beacon would treat as "share everything".
-                            .mapNotNull { c ->
-                                // A relay URL the client cannot open would leave this contact
-                                // unreachable forever, so drop the entry and report it as skipped.
+                            .map { c ->
+                                // A relay URL the client cannot open becomes no direct relay, not a
+                                // dead one. The contact is still reached through the shared relays,
+                                // the same state an accepted request without a usable URL keeps
+                                // (see ContactAddExecutor.resolvedPeerRelayUrl).
                                 val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl)
-                                if (relayUrl == null) {
-                                    Log.w(TAG, "Skipping a restored contact with an unusable relay URL")
-                                    return@mapNotNull null
+                                if (relayUrl == null && c.relayUrl.isNotBlank()) {
+                                    Log.w(TAG, "Restored contact has an unusable relay URL; keeping it with no direct relay")
                                 }
                                 val deviceId = c.deviceId.lowercase(Locale.ROOT)
                                 val isLocallySupervised = deviceId in locallySupervised
@@ -703,7 +704,7 @@ class SettingsViewModel @Inject constructor(
                                     deviceId = deviceId,
                                     displayName = BackupValidation.contactName(c.displayName),
                                     publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
-                                    relayUrl = relayUrl,
+                                    relayUrl = relayUrl.orEmpty(),
                                     locationRole = BackupValidation.locationRole(c.locationRole, isLocallySupervised),
                                     sharingConfig = c.sharingConfig?.let { sc ->
                                         BackupValidation.sharingConfig(
