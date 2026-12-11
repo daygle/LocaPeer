@@ -9,6 +9,10 @@ import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,19 +25,24 @@ import com.locapeer.R
 @Composable
 fun SupervisionGate(
     unlockState: SupervisedModeManager.UnlockState,
-    onRequestAccess: () -> Unit,
+    onRequestAccess: () -> String,
     onReset: () -> Unit,
     onNavigateBack: (() -> Unit)? = null,
     onUnlocked: () -> Unit
 ) {
+    // The unlock state is shared by every gate, so this gate opens only for the answer to its
+    // own request. Without the id check, one approval would open whichever gate is shown next.
+    var askedRequestId by remember { mutableStateOf<String?>(null) }
+    val state = if (unlockState.belongsTo(askedRequestId)) unlockState else SupervisedModeManager.UnlockState.Idle
+
     // Reset singleton unlock state when this screen leaves composition so a subsequent
     // supervised screen cannot inherit the Approved state and bypass the gate.
     DisposableEffect(Unit) {
         onDispose { onReset() }
     }
 
-    LaunchedEffect(unlockState) {
-        if (unlockState is SupervisedModeManager.UnlockState.Approved) onUnlocked()
+    LaunchedEffect(state) {
+        if (state is SupervisedModeManager.UnlockState.Approved) onUnlocked()
     }
 
     Scaffold(
@@ -80,10 +89,10 @@ fun SupervisionGate(
             )
             Spacer(Modifier.height(32.dp))
 
-            when (unlockState) {
+            when (state) {
                 is SupervisedModeManager.UnlockState.Idle -> {
                     Button(
-                        onClick = onRequestAccess,
+                        onClick = { askedRequestId = onRequestAccess() },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.gate_request_access)) }
                 }
@@ -122,4 +131,13 @@ fun SupervisionGate(
             }
         }
     }
+}
+
+/** True when [this] state is the answer to the request [requestId] this gate made. */
+private fun SupervisedModeManager.UnlockState.belongsTo(requestId: String?): Boolean = when (this) {
+    is SupervisedModeManager.UnlockState.Idle -> true
+    is SupervisedModeManager.UnlockState.Requesting -> requestId != null && this.requestId == requestId
+    is SupervisedModeManager.UnlockState.Approved -> requestId != null && this.requestId == requestId
+    is SupervisedModeManager.UnlockState.Denied -> requestId != null && this.requestId == requestId
+    is SupervisedModeManager.UnlockState.TimedOut -> requestId != null && this.requestId == requestId
 }

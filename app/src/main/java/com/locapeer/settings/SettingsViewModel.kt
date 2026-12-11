@@ -1007,7 +1007,8 @@ class SettingsViewModel @Inject constructor(
 
     fun cancelDisableRequest() = supervisedModeManager.cancelDisableRequest()
 
-    fun requestSettingsUnlock() = supervisedModeManager.requestAccess()
+    /** Returns the id of the request the gate that asked must wait for. */
+    fun requestSettingsUnlock(): String = supervisedModeManager.requestAccess()
 
     fun resetUnlockState() = supervisedModeManager.resetUnlock()
 
