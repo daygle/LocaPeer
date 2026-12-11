@@ -6,6 +6,7 @@ import com.locapeer.sharing.ScheduleRule
 import com.locapeer.util.GeofencePolygon
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -121,5 +122,66 @@ class BackupValidationTest {
         assertEquals(PeerEntity.ROLE_SEND_RECEIVE, BackupValidation.locationRole("send_receive"))
         assertEquals(PeerEntity.ROLE_NONE, BackupValidation.locationRole("ADMIN"))
         assertEquals(PeerEntity.ROLE_NONE, BackupValidation.locationRole(""))
+    }
+
+    private fun sharingConfig(
+        isMySupervised: Boolean = true,
+        retentionLocation: Int = 30,
+        retentionMessages: Int = 0,
+        tempEnd: Long? = null
+    ) = SharingConfigBackup(
+        sharingEnabled = true,
+        precisionMode = "EXACT",
+        scheduleRulesJson = "[]",
+        isSosContact = false,
+        retentionDaysLocation = retentionLocation,
+        retentionDaysMessages = retentionMessages,
+        isMySupervised = isMySupervised,
+        notifyOnMissedHeartbeat = true,
+        temporaryShareEndsAtEpochSeconds = tempEnd
+    )
+
+    @Test
+    fun `restore never applies the supervised claim from a file`() {
+        val out = BackupValidation.sharingConfig(
+            sharingConfig(isMySupervised = true), 1_700_000_000_000L
+        )
+        assertFalse(out.isMySupervised)
+        // The rest of the contact's own choices still come back.
+        assertTrue(out.notifyOnMissedHeartbeat)
+    }
+
+    @Test
+    fun `retention days are clamped to a real choice`() {
+        assertEquals(0, BackupValidation.retentionDays(-30))
+        assertEquals(30, BackupValidation.retentionDays(30))
+        assertEquals(BackupValidation.MAX_RETENTION_DAYS, BackupValidation.retentionDays(Int.MAX_VALUE))
+    }
+
+    @Test
+    fun `temporary share end is kept only inside the window`() {
+        val nowMs = 1_700_000_000_000L
+        val nowSec = nowMs / 1000L
+        assertNull(BackupValidation.temporaryShareEnd(null, nowMs))
+        assertNull(BackupValidation.temporaryShareEnd(nowSec - 1, nowMs))
+        assertEquals(
+            nowSec + 3600L,
+            BackupValidation.temporaryShareEnd(nowSec + 3600L, nowMs)!!
+        )
+        assertNull(
+            BackupValidation.temporaryShareEnd(nowSec + BackupValidation.MAX_TEMP_SHARE_SECONDS + 1, nowMs)
+        )
+        assertNull(BackupValidation.temporaryShareEnd(Long.MAX_VALUE, nowMs))
+    }
+
+    @Test
+    fun `restored contact keeps only settings the picker can produce`() {
+        val out = BackupValidation.sharingConfig(
+            sharingConfig(retentionLocation = 100_000, retentionMessages = -5, tempEnd = 1L),
+            1_700_000_000_000L
+        )
+        assertEquals(BackupValidation.MAX_RETENTION_DAYS, out.retentionDaysLocation)
+        assertEquals(0, out.retentionDaysMessages)
+        assertNull(out.temporaryShareEndsAtEpochSeconds)
     }
 }

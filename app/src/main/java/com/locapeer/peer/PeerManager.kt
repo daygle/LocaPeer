@@ -29,6 +29,21 @@ import javax.inject.Singleton
 
 private const val TAG = "PeerManager"
 
+/**
+ * True when removing [removedDeviceId] also has to end supervised mode here.
+ *
+ * The removal callers refuse an ACTIVE supervisor, so in practice this covers a pending
+ * registration: clearing the flags (clearSupervisedMode records the withdrawal first) lets a
+ * late accept be declined instead of silently dropped, and lets the device accept a new
+ * supervisor. Leaving the flags set would keep the device "supervised" by a contact it no
+ * longer has.
+ */
+internal fun endsSupervisionWhenRemoved(
+    supervisedModeEnabled: Boolean,
+    supervisorPubkey: String,
+    removedDeviceId: String
+): Boolean = supervisedModeEnabled && supervisorPubkey.equals(removedDeviceId, ignoreCase = true)
+
 @Serializable
 data class PeerRemovedPayload(val removedByDeviceId: String)
 
@@ -74,8 +89,9 @@ class PeerManager @Inject constructor(
     /** True when [deviceId] is the supervisor this device has requested or is under. */
     private suspend fun isSupervisor(deviceId: String): Boolean {
         val settings = prefs.settings.first()
-        return settings.supervisedModeEnabled &&
-            settings.supervisorPubkey.equals(deviceId, ignoreCase = true)
+        return endsSupervisionWhenRemoved(
+            settings.supervisedModeEnabled, settings.supervisorPubkey, deviceId
+        )
     }
 
     /**
@@ -86,6 +102,14 @@ class PeerManager @Inject constructor(
      * if the contact was ever re-added.
      */
     private suspend fun wipeAllPeerData(deviceId: String) {
+        // Removing the supervisor ends supervision. clearSupervisedMode records the withdrawn
+        // request first, so a late accept from them is still declined, and a new supervisor
+        // can be accepted instead of the device staying supervised by a removed contact.
+        val endedSupervision = isSupervisor(deviceId)
+        if (endedSupervision) {
+            prefs.clearSupervisedMode()
+            Log.i(TAG, "Supervised mode ended: supervisor $deviceId was removed")
+        }
         peerDao.deletePeerById(deviceId)
         heartbeatDao.deleteAllForDevice(deviceId)
         messageDao.deleteAllForPeer(deviceId)
@@ -100,6 +124,11 @@ class PeerManager @Inject constructor(
         pendingRequestDao.deleteByPubkey(deviceId)
         com.locapeer.subscriber.PeerQuietPeriods.clear(context, deviceId)
         prefs.setSupervisionInviteAwaiting(deviceId, false)
+        // Per-contact records outside the tables above: the missed-alert marker, and the
+        // withdrawn registrations of a contact that is not the supervisor just withdrawn
+        // above (those must stay, so their late accept can still be declined).
+        if (!endedSupervision) prefs.forgetWithdrawnSupervisionRequestsFor(deviceId)
+        com.locapeer.subscriber.clearMissedHeartbeatAlertState(context, deviceId)
         // A re-added contact starts with the default (respect the announced pause).
         prefs.setRespectPlannedPauses(deviceId, true)
         // Their messages, alerts and requests would otherwise stay in the tray, opening a
@@ -157,11 +186,7 @@ class PeerManager @Inject constructor(
     suspend fun handleRemovalByPeer(senderDeviceId: String) {
         // The supervisor ending the relationship ends supervision: they have dropped this
         // device too and ignore its unlock requests, so staying supervised would lock the
-        // gated settings for good.
-        if (isSupervisor(senderDeviceId)) {
-            prefs.clearSupervisedMode()
-            Log.i(TAG, "Supervised mode ended: supervisor $senderDeviceId removed this device")
-        }
+        // gated settings for good. wipeAllPeerData applies that shared rule.
         wipeAllPeerData(senderDeviceId)
         Log.i(TAG, "Removed peer $senderDeviceId after they removed us")
     }
@@ -206,6 +231,11 @@ class PeerManager @Inject constructor(
         }
     }
 
+    /**
+     * Tell the peer that we removed them. A failed publish is not fatal: the relay client
+     * keeps undeliverable events in its persistent outbox and sends them when a relay comes
+     * back. Only a gone peer row or a crypto failure loses the notice, and that is logged.
+     */
     private suspend fun notifyPeerRemoved(deviceId: String) {
         try {
             val peer = peerDao.getPeer(deviceId) ?: return

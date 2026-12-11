@@ -6,6 +6,7 @@ import com.locapeer.sharing.ScheduleRule
 import com.locapeer.util.GeoMath
 import com.locapeer.util.GeofencePolygon
 import kotlinx.serialization.json.Json
+import java.util.Locale
 
 /**
  * Validation and normalisation for values read out of a backup file.
@@ -26,6 +27,17 @@ internal object BackupValidation {
     private const val MAX_NAME_CHARS = 100
     /** Schedule rules are a handful of entries; anything larger is not a real schedule. */
     private const val MAX_SCHEDULE_JSON_CHARS = 8_192
+
+    /**
+     * Longest retention a restored contact may keep. The picker offers far less (the longest
+     * choice is 90 days), so this only bounds absurd values from a hand-edited file.
+     */
+    const val MAX_RETENTION_DAYS = 3650
+    /**
+     * Longest temporary share a restore may start, from now. The picker's longest chip is
+     * "until tomorrow 8am" (at most ~32 hours away), so 48 hours covers any clock offset.
+     */
+    const val MAX_TEMP_SHARE_SECONDS = 48L * 60 * 60
 
     private const val TRIGGER_ENTER = "ENTER"
     private const val TRIGGER_EXIT = "EXIT"
@@ -82,11 +94,11 @@ internal object BackupValidation {
     ): GeofenceAssignmentBackup? {
         val id = backup.id.trim()
         val geofenceId = backup.geofenceId.trim()
-        val trackedDeviceId = backup.trackedDeviceId.trim().lowercase()
+        val trackedDeviceId = backup.trackedDeviceId.trim().lowercase(Locale.ROOT)
         if (id.isEmpty() || id.length > MAX_ID_CHARS) return null
         if (geofenceId !in knownGeofenceIds) return null
         if (!PUBKEY_REGEX.matches(trackedDeviceId)) return null
-        val triggerOn = backup.triggerOn.trim().uppercase()
+        val triggerOn = backup.triggerOn.trim().uppercase(Locale.ROOT)
         if (triggerOn !in TRIGGERS) return null
         return backup.copy(
             id = id,
@@ -102,7 +114,7 @@ internal object BackupValidation {
      * (the coarser mode) rather than EXACT: a corrupted or forward-versioned backup must not
      * upgrade a contact from suburb-level to exact coordinates.
      */
-    fun precisionMode(raw: String): String = when (raw.trim().uppercase()) {
+    fun precisionMode(raw: String): String = when (raw.trim().uppercase(Locale.ROOT)) {
         PrecisionMode.EXACT.name -> PrecisionMode.EXACT.name
         else -> PrecisionMode.SUBURB.name
     }
@@ -111,13 +123,49 @@ internal object BackupValidation {
      * Location role for a restored contact. An unrecognised value becomes NONE (messaging
      * only), so a corrupt role can never grant location sharing the user did not configure.
      */
-    fun locationRole(raw: String): String = when (val role = raw.trim().uppercase()) {
+    fun locationRole(raw: String): String = when (val role = raw.trim().uppercase(Locale.ROOT)) {
         PeerEntity.ROLE_NONE,
         PeerEntity.ROLE_RECEIVE,
         PeerEntity.ROLE_SEND,
         PeerEntity.ROLE_SEND_RECEIVE -> role
         else -> PeerEntity.ROLE_NONE
     }
+
+    /**
+     * Retention days for a restored contact: 0 (keep forever) up to [MAX_RETENTION_DAYS]. A
+     * negative value would read as "off", and an absurd one would keep this device's history
+     * far longer than any choice the picker offers.
+     */
+    fun retentionDays(raw: Int): Int = raw.coerceIn(0, MAX_RETENTION_DAYS)
+
+    /**
+     * End of a restored temporary share, in epoch seconds: null when the field is absent, the
+     * share is already over, or the end is further away than [MAX_TEMP_SHARE_SECONDS]. A file
+     * must not be able to start a share that never ends.
+     */
+    fun temporaryShareEnd(raw: Long?, nowMs: Long): Long? {
+        if (raw == null) return null
+        val nowSec = nowMs / 1000L
+        return raw.takeIf { it > nowSec && it <= nowSec + MAX_TEMP_SHARE_SECONDS }
+    }
+
+    /**
+     * Sharing configuration for a restored contact, normalised field by field. In particular
+     * [SharingConfigBackup.isMySupervised] is never restored: that flag comes from a two-sided
+     * approval handshake, and a file must not be able to claim this device supervises a
+     * contact (a claim that skips the approval dialogs on that path).
+     */
+    fun sharingConfig(backup: SharingConfigBackup, nowMs: Long): SharingConfigBackup = backup.copy(
+        precisionMode = precisionMode(backup.precisionMode),
+        scheduleRulesJson = scheduleRules(backup.scheduleRulesJson),
+        isMySupervised = false,
+        retentionDaysLocation = retentionDays(backup.retentionDaysLocation),
+        retentionDaysMessages = retentionDays(backup.retentionDaysMessages),
+        temporaryShareEndsAtEpochSeconds = temporaryShareEnd(
+            backup.temporaryShareEndsAtEpochSeconds,
+            nowMs
+        )
+    )
 
     /**
      * Schedule rules re-encoded from [raw], or "[]" (always active) when the field is not a
