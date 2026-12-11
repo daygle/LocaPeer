@@ -20,9 +20,11 @@ object PeerQuietPeriods {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val previous = parse(sp.getString(deviceId, null))
         if (previous != null && previous.second > announcedAtMs) return
-        // Most heartbeats announce no gap while none is stored: skip that write, which would
-        // otherwise rewrite the prefs file on every ping. A repeated gap is still written, so
-        // the stored announcement time advances and an older notice can't replace it.
+        // Skip writes that change nothing: most heartbeats announce no gap, and one inside an
+        // announced gap repeats the same until/at pair. Without this every ping (5 s in live
+        // mode) rewrote the prefs file. A newer announcement of the same gap still differs, so
+        // it is written and an older notice can't replace it.
+        if (previous == (quietUntilMs to announcedAtMs)) return
         if (quietUntilMs == 0L && previous == null) return
         sp.edit {
             if (quietUntilMs == 0L) remove(deviceId) else putString(deviceId, "$quietUntilMs,$announcedAtMs")

@@ -7,8 +7,6 @@ enum class MotionState(val displayName: String) {
     DRIVING("Driving"),
     CYCLING("Cycling"),
     UNKNOWN("Unknown"),
-;
-
 }
 
 /** True when the state means the device is travelling, rather than resting or not yet

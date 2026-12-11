@@ -666,6 +666,9 @@ class NostrRelayClient @Inject constructor(
                 }
             }
             socket?.close(1000, "Disconnecting")
+            // The handshake listener holds the peer certificate chain for this host; a removed
+            // relay must not keep it alive for the life of the process.
+            NostrConnectionListener.forget(url)
         }
 
         /** Clears connection state if [socket] is still the current one. Callbacks from a
@@ -1018,8 +1021,17 @@ private class NostrConnectionListener(private val url: String) : EventListener()
     companion object {
         private val listeners = ConcurrentHashMap<String, NostrConnectionListener>()
         fun getFor(relayUrl: String): NostrConnectionListener? {
-            val host = try { java.net.URI(relayUrl).host } catch (_: Exception) { null } ?: return null
+            val host = hostOf(relayUrl) ?: return null
             return listeners[host]
         }
+
+        /** Drops the diagnostics entry for a relay that is being removed. */
+        fun forget(relayUrl: String) {
+            val host = hostOf(relayUrl) ?: return
+            listeners.remove(host)
+        }
+
+        private fun hostOf(relayUrl: String): String? =
+            try { java.net.URI(relayUrl).host } catch (_: Exception) { null }
     }
 }

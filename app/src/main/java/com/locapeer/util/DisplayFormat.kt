@@ -97,7 +97,10 @@ object DisplayFormat {
         val safe = squareMetres.coerceAtLeast(0.0)
         return if (useImperialDistance) {
             val squareFeet = safe * 10.7639
-            if (squareFeet < 43_560) "${Math.round(squareFeet)} ft²"
+            // Switch to square miles at one square mile, matching the metric branch's one
+            // square kilometre. The old 43,560 ft² bound is one acre, so a normal fence
+            // (a 50 m radius is ~84,500 ft²) was shown as "0.0 mi²".
+            if (squareFeet < 27_878_400.0) "${Math.round(squareFeet)} ft²"
             else "${"%.1f".format(locale(), squareFeet / 27_878_400.0)} mi²"
         } else {
             if (safe < 1_000_000) "${Math.round(safe)} m²"

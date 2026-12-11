@@ -56,7 +56,11 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
          */
         fun isFinalRejection(message: String): Boolean {
             val prefix = message.substringBefore(':', missingDelimiterValue = "").trim().lowercase()
-            return prefix in setOf("duplicate", "invalid", "blocked", "pow", "restricted")
+            return prefix in FINAL_REJECTION_PREFIXES
         }
+
+        /** NIP-01 `OK false` prefixes that mean the relay will never accept this event. */
+        private val FINAL_REJECTION_PREFIXES =
+            setOf("duplicate", "invalid", "blocked", "pow", "restricted")
     }
 }

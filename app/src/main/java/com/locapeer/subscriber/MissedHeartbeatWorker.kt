@@ -97,7 +97,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             // a contact is removed and re-added a new ping could match the old alert's id.
             val alertKey = "at:${peer.deviceId}"
             if (elapsed > expected * 2 && alertState.getLong(alertKey, -1L) != latest.receivedAt) {
-                alertState.edit { putLong(alertKey, latest.receivedAt); remove(peer.deviceId) }
+                alertState.edit { putLong(alertKey, latest.receivedAt) }
                 val minutesAgo = elapsed / 60_000
                 // Unique data URI: extras don't participate in PendingIntent matching
                 // (Intent.filterEquals), so without it a requestCode hash collision

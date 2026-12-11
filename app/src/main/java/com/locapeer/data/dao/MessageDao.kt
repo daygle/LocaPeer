@@ -126,7 +126,7 @@ interface MessageDao {
     suspend fun getByNostrEventId(eventId: String): MessageEntity?
 
     /** Primary-key existence check. Received rows use the Nostr event id as their [MessageEntity.id],
-     *  so this is the indexed way to dedupe an incoming event (nostrEventId has no index). */
+     *  so this is the cheapest way to dedupe an incoming event. */
     @Query("SELECT EXISTS(SELECT 1 FROM messages WHERE id = :id)")
     suspend fun existsById(id: String): Boolean
 

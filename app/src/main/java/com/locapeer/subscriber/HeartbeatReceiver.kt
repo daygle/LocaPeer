@@ -1307,7 +1307,8 @@ class HeartbeatReceiver @Inject constructor(
             // state can replace it (see GroupControl.decide).
             val provenCreatorOverridingClaim = knownCircle != null && signedVersion > 0 &&
                 event.pubkey == group.creator && knownCircle.controlVersion == 0L &&
-                knownCircle.membershipUpdatedAt == 0L && knownCircle.creatorPubkey != myPubHex
+                knownCircle.membershipUpdatedAt == 0L &&
+                !knownCircle.creatorPubkey.equals(myPubHex, ignoreCase = true)
             if (knownCircle != null && knownCircle.creatorPubkey.isNotBlank() &&
                 event.pubkey != knownCircle.creatorPubkey && !provenCreatorOverridingClaim &&
                 !circleDao.getMemberPubkeys(group.gid).contains(event.pubkey)
@@ -2335,7 +2336,7 @@ class HeartbeatReceiver @Inject constructor(
         } catch (e: Exception) { return }
         val circle = circleDao.getCircle(payload.gid) ?: return
         val (_, myPub) = keyManager.ensureKeypair()
-        if (circle.creatorPubkey != myPub) return
+        if (!circle.creatorPubkey.equals(myPub, ignoreCase = true)) return
         circleDao.removeMember(payload.gid, event.pubkey)
         Log.d(TAG, "Removed ${event.pubkey} from circle ${payload.gid} after they left")
     }

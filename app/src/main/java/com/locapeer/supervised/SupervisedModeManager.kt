@@ -11,6 +11,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -39,7 +40,7 @@ class SupervisedModeManager @Inject constructor(
     }
 
     private val _unlockState = MutableStateFlow<UnlockState>(UnlockState.Idle)
-    val unlockState: StateFlow<UnlockState> = _unlockState
+    val unlockState: StateFlow<UnlockState> = _unlockState.asStateFlow()
 
     /** Disable flow: supervised mode is released only after the supervisor answers a
      *  {@link NostrEventKind#SUPERVISED_DISABLE_REQUEST kind-1064} request. Until that
@@ -53,7 +54,7 @@ class SupervisedModeManager @Inject constructor(
     }
 
     private val _disableState = MutableStateFlow<DisableState>(DisableState.Idle)
-    val disableState: StateFlow<DisableState> = _disableState
+    val disableState: StateFlow<DisableState> = _disableState.asStateFlow()
 
     private val scope = backgroundScope("SupervisedModeManager")
     private val json = Json { ignoreUnknownKeys = true }

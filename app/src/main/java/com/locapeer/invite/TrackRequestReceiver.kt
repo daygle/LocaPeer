@@ -15,7 +15,10 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 const val ACTION_TRACK_DECLINE = "com.locapeer.TRACK_DECLINE"
 const val EXTRA_SENDER_PUBKEY = "sender_pubkey"
@@ -58,7 +61,9 @@ class TrackRequestReceiver : BroadcastReceiver() {
             .fromApplication(context.applicationContext, TrackRequestReceiverEntryPoint::class.java)
 
         val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        // Cancelled in the finally block: a receiver's scope must not outlive the broadcast.
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        scope.launch {
             try {
                 when (intent.action) {
                     ACTION_TRACK_DECLINE -> {
@@ -75,7 +80,9 @@ class TrackRequestReceiver : BroadcastReceiver() {
                         } catch (e: Exception) {
                             Log.w("TrackRequestReceiver", "Failed to send track decline", e)
                         }
-                        launch(Dispatchers.Main) {
+                        // Awaited, not launched: pendingResult.finish() below tears the receiver
+                        // down, and a detached toast was often never shown after a decline.
+                        withContext(Dispatchers.Main) {
                             Toast.makeText(localized, localized.getString(R.string.toast_declined_contact, senderName), Toast.LENGTH_SHORT).show()
                         }
                     }
@@ -84,6 +91,7 @@ class TrackRequestReceiver : BroadcastReceiver() {
                 Log.e("TrackRequestReceiver", "Error handling track action", e)
             } finally {
                 pendingResult.finish()
+                scope.cancel()
             }
         }
     }
