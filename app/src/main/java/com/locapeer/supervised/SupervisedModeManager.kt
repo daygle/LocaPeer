@@ -133,8 +133,10 @@ class SupervisedModeManager @Inject constructor(
             timeoutJob?.cancel()
             timeoutJob = scope.launch {
                 delay(ANSWER_TIMEOUT_MS)
-                if (unlockRequestId() == requestId) {
-                    _unlockState.value = UnlockState.TimedOut(requestId)
+                synchronized(requestLock) {
+                    if (unlockRequestId() == requestId) {
+                        _unlockState.value = UnlockState.TimedOut(requestId)
+                    }
                 }
             }
             return requestId
@@ -186,8 +188,8 @@ class SupervisedModeManager @Inject constructor(
     }
 
     fun handleResponse(requestId: String, approved: Boolean) {
-        val current = _unlockState.value
-        if (current is UnlockState.Requesting && current.requestId == requestId) {
+        synchronized(requestLock) {
+            if (unlockRequestId() != requestId) return
             timeoutJob?.cancel()
             _unlockState.value = if (approved) UnlockState.Approved(requestId) else UnlockState.Denied(requestId)
         }

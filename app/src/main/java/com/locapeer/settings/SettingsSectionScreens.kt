@@ -26,7 +26,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
 import com.locapeer.data.entity.PeerEntity
-import com.locapeer.supervised.SupervisionGate
 import com.locapeer.ui.components.CardDivider
 import com.locapeer.ui.components.ChoiceOption
 import com.locapeer.ui.components.MapLocationPicker
@@ -54,21 +53,7 @@ private fun SettingsSubScreen(
     vm: SettingsViewModel = hiltViewModel(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // The gate sits on this shared wrapper, not on each screen: these routes are opened
-    // directly by the navigator, so a back stack restored after a process death would
-    // otherwise reopen a section (app lock, backup, erase, disable supervision) ungated.
-    val settings by vm.settings.collectAsStateWithLifecycle()
-    val unlockState by vm.unlockState.collectAsStateWithLifecycle()
-    var sessionUnlocked by remember { mutableStateOf(false) }
-    if (settings.supervisionActive && !sessionUnlocked) {
-        SupervisionGate(
-            unlockState = unlockState,
-            onRequestAccess = vm::requestSettingsUnlock,
-            onReset = vm::resetUnlockState,
-            onNavigateBack = onNavigateBack,
-        ) { sessionUnlocked = true }
-        return
-    }
+    if (!settingsAccessGranted(vm, onNavigateBack)) return
 
     Scaffold(
         topBar = {
