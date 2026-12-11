@@ -43,6 +43,51 @@ class RelaySelectionTest {
     }
 
     @Test
+    fun `a relay dropped only by the cap keeps its queued messages`() {
+        val own = listOf("wss://own.example")
+        val peers = List(MAX_LIVE_RELAYS + 3) { "wss://peer-$it.example" }
+        val live = selectLiveRelayUrls(own, peers)
+        val wanted = wantedRelayUrls(own, peers)
+
+        val dropped = wanted.toSet() - live.toSet()
+        assertEquals(wanted.size - MAX_LIVE_RELAYS, dropped.size)
+        assertTrue(dropped.isNotEmpty())
+        // Still wanted, only short of a slot: its outbox rows must survive to drain later.
+        dropped.forEach { assertFalse(shouldDropQueuedMessages(it, wanted)) }
+        // A relay that left the config and no contact uses any more loses undeliverable rows.
+        assertTrue(shouldDropQueuedMessages("wss://gone.example", wanted))
+    }
+
+    @Test
+    fun `the live set is the head of the wanted set`() {
+        val own = listOf("wss://own.example", "ws://cleartext.example")
+        val peers = List(MAX_LIVE_RELAYS + 3) { "wss://peer-$it.example" }
+        assertEquals(wantedRelayUrls(own, peers).take(MAX_LIVE_RELAYS), selectLiveRelayUrls(own, peers))
+    }
+
+    @Test
+    fun `a full set swaps in the missing configured relay in one step`() {
+        // A direct connect took the last slot after relay-1 left, so the set is full and the
+        // configured replacement is missing. The plan must free a slot and add it together.
+        val current = (1..MAX_LIVE_RELAYS).map { "wss://relay-$it.example" }.toSet()
+        val live = (2..MAX_LIVE_RELAYS).map { "wss://relay-$it.example" } + "wss://new.example"
+
+        val plan = planRelayReconcile(current, live)
+
+        assertEquals(listOf("wss://relay-1.example"), plan.remove)
+        assertEquals(listOf("wss://new.example"), plan.add)
+        assertEquals(MAX_LIVE_RELAYS, (current - plan.remove.toSet() + plan.add.toSet()).size)
+    }
+
+    @Test
+    fun `a reconcile that changes nothing plans no work`() {
+        val live = selectLiveRelayUrls(listOf("wss://own.example"), listOf("wss://peer.example"))
+        val plan = planRelayReconcile(live, live)
+        assertTrue(plan.remove.isEmpty())
+        assertTrue(plan.add.isEmpty())
+    }
+
+    @Test
     fun `invalid and duplicate relays are dropped`() {
         val picked = selectLiveRelayUrls(
             listOf("wss://relay.example/", "ws://cleartext.example"),

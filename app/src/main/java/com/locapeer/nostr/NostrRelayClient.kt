@@ -123,18 +123,24 @@ internal fun isValidRelayUrl(url: String): Boolean {
 }
 
 /**
- * The live relay set: our own enabled relays first, then the relays of our contacts, capped at
- * [MAX_LIVE_RELAYS]. The user's own relays always win a slot. Past the cap a contact that is
- * alone on its relay is not connected until a slot frees up. No message is lost by that: every
- * event is published to every relay, so a queued copy still reaches a shared relay.
+ * Every relay this device wants a socket to: our own enabled relays first, then the relays of our
+ * contacts, with unusable URLs and duplicates removed. [selectLiveRelayUrls] is this list cut to
+ * [MAX_LIVE_RELAYS], so a relay can be wanted and still have no slot.
  */
-internal fun selectLiveRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
+internal fun wantedRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
     (own.asSequence() + peerRelays.asSequence())
         .filter { isValidRelayUrl(it) }
         .map { it.trimEnd('/') }
         .distinct()
-        .take(MAX_LIVE_RELAYS)
         .toList()
+
+/**
+ * The live relay set: [wantedRelayUrls] capped at [MAX_LIVE_RELAYS]. The user's own relays always
+ * win a slot. Past the cap a relay is not connected until a slot frees up. Its queued events are
+ * kept, not deleted, so they drain when it comes back.
+ */
+internal fun selectLiveRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
+    wantedRelayUrls(own, peerRelays).take(MAX_LIVE_RELAYS)
 
 /**
  * Whether a relay that is not live yet may open a socket, given [liveRelayCount] relays already
@@ -142,6 +148,25 @@ internal fun selectLiveRelayUrls(own: List<String>, peerRelays: List<String>): L
  * not come through [selectLiveRelayUrls], so the same cap is checked when the socket is added.
  */
 internal fun hasRelaySlot(liveRelayCount: Int): Boolean = liveRelayCount < MAX_LIVE_RELAYS
+
+/** The changes that make the live set equal [live]; [remove] is applied first, so the slots it
+ *  frees are free for [add] in the same step. */
+internal data class RelayReconcile(val remove: List<String>, val add: List<String>)
+
+internal fun planRelayReconcile(current: Collection<String>, live: Collection<String>): RelayReconcile {
+    val wanted = live.toSet()
+    return RelayReconcile(
+        remove = current.filterNot { it in wanted },
+        add = live.filterNot { it in current },
+    )
+}
+
+/**
+ * Whether the outbox rows for [url] can never drain and must be deleted when it leaves the live
+ * set. Only when the relay is no longer wanted at all: a relay that is short of a slot keeps its
+ * rows, so trimming the selection cannot silently discard queued messages.
+ */
+internal fun shouldDropQueuedMessages(url: String, wanted: Collection<String>): Boolean = url !in wanted
 
 internal sealed interface RelayUpdate {
     data class Event(val event: NostrEvent) : RelayUpdate
@@ -388,33 +413,43 @@ class NostrRelayClient @Inject constructor(
                 .distinctUntilChanged()
             combine(peerRelaysFlow, relayPrefsFlow) { peerRelays, (disabled, custom) ->
                 val enabled = (HARDCODED_RELAYS + custom).filter { it !in disabled }
-                selectLiveRelayUrls(enabled, peerRelays)
-            }.distinctUntilChanged().collect { allUrls ->
-                updateRelays(allUrls)
+                val wanted = wantedRelayUrls(enabled, peerRelays)
+                // Both lists travel together: the live set is capped, the wanted set is not, so
+                // a removal can tell a relay dropped by the cap from one that is truly gone.
+                wanted.take(MAX_LIVE_RELAYS) to wanted.toSet()
+            }.distinctUntilChanged().collect { (live, wanted) ->
+                updateRelays(live, wanted)
             }
         }
     }
 
-    private fun updateRelays(urls: List<String>) {
-        val newUrls = urls.asSequence().map { it.trimEnd('/') }.toSet()
-        val currentUrls = relays.keys
-
-        // Remove relays no longer in the list
-        (currentUrls - newUrls).forEach { url ->
-            relays.remove(url)?.disconnect()
-            _relayStatus.update { it - url }
+    /**
+     * Makes the live set equal [live]. Removals and additions happen in one locked step, so a
+     * direct [connect] waiting on the same lock cannot take the slot a configured relay just
+     * freed: by the time it runs, the whole selected set is already in place.
+     */
+    private fun updateRelays(live: List<String>, wanted: Set<String>) {
+        val added = mutableListOf<RelayConnection>()
+        val removed = mutableListOf<String>()
+        synchronized(relaySetLock) {
+            val plan = planRelayReconcile(relays.keys.toList(), live)
+            plan.remove.forEach { url ->
+                relays.remove(url)?.disconnect()
+                _relayStatus.update { it - url }
+                removed.add(url)
+            }
+            plan.add.forEach { url -> addRelayLocked(url)?.let { added.add(it) } }
+        }
+        // Only a relay that is no longer configured and no longer used by a contact loses its
+        // outbox rows. A relay dropped by the cap keeps them and drains them when it is back.
+        removed.filter { shouldDropQueuedMessages(it, wanted) }.forEach { url ->
             scope.launch {
                 pendingMessageDao.deleteForRelay(url)
             }
         }
-
-        // Add new relays
-        (newUrls - currentUrls).forEach { url ->
-            val conn = addRelay(url) ?: return@forEach
-            // If we are currently in "connected" mode, connect this new relay immediately
-            if (isStarted) {
-                conn.connect()
-            }
+        // If we are currently in "connected" mode, connect the new relays immediately
+        if (isStarted) {
+            added.forEach { it.connect() }
         }
     }
 
@@ -426,15 +461,20 @@ class NostrRelayClient @Inject constructor(
      * to every live relay, so a contact that shares one is still reached.
      */
     private fun addRelay(url: String): RelayConnection? = synchronized(relaySetLock) {
-        relays[url]?.let { return@synchronized it }
+        addRelayLocked(url)
+    }
+
+    /** [addRelay] without taking the lock; the caller holds [relaySetLock]. */
+    private fun addRelayLocked(url: String): RelayConnection? {
+        relays[url]?.let { return it }
         if (!hasRelaySlot(relays.size)) {
             Log.w(TAG, "Relay cap of $MAX_LIVE_RELAYS reached; not connecting to $url")
-            return@synchronized null
+            return null
         }
         val conn = RelayConnection(url)
         relays[url] = conn
         _relayStatus.update { it + (url to false) }
-        conn
+        return conn
     }
 
     fun connect() {
