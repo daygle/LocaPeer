@@ -164,35 +164,51 @@ object GeofenceExchange {
             "Feature" -> listOf(root)
             else -> emptyList()
         }
-        return features.mapIndexedNotNull { index, feature ->
-            val obj = feature.objectOrNull() ?: return@mapIndexedNotNull null
-            val geometry = obj["geometry"]?.objectOrNull() ?: return@mapIndexedNotNull null
-            val properties = obj["properties"]?.objectOrNull()
-            val name = properties?.string("name")?.takeIf { it.isNotBlank() }
-                ?: fallbackBase.takeIf { it.isNotBlank() }
-                ?: "Area ${index + 1}"
-            val radius = properties?.number("radiusMetres")
-                ?: properties?.number("radius")
-                ?: DEFAULT_RADIUS_M.toDouble()
-            when (geometry.string("type")) {
-                "Point" -> {
-                    val coords = geometry["coordinates"]?.jsonArray ?: return@mapIndexedNotNull null
-                    val lng = coords.getOrNull(0)?.numberOrNull() ?: return@mapIndexedNotNull null
-                    val lat = coords.getOrNull(1)?.numberOrNull() ?: return@mapIndexedNotNull null
-                    if (!validPoint(lat, lng)) return@mapIndexedNotNull null
-                    ImportedArea(name, lat, lng, clampRadius(radius), null)
-                }
-                "Polygon" -> {
-                    val rings = geometry["coordinates"]?.jsonArray ?: return@mapIndexedNotNull null
-                    areaForRing(name, ringFromJson(rings.firstOrNull()?.jsonArray))
-                }
-                "MultiPolygon" -> {
-                    val first = geometry["coordinates"]?.jsonArray?.firstOrNull()?.jsonArray
-                        ?.firstOrNull()?.jsonArray
-                    areaForRing(name, ringFromJson(first))
-                }
-                else -> null
+        // Stop as soon as the import cap is reached instead of mapping the whole file first:
+        // every candidate runs its ring through the O(n^2) simplicity check, so a large file
+        // of areas must not be able to make the parser validate thousands of them only for a
+        // later take() to throw the result away. The output is unchanged - the first N usable
+        // areas, in file order.
+        val imported = ArrayList<ImportedArea>(minOf(features.size, MAX_IMPORTED_AREAS))
+        for ((index, feature) in features.withIndex()) {
+            if (imported.size >= MAX_IMPORTED_AREAS) break
+            areaFromGeoJsonFeature(feature, index, fallbackBase)?.let { imported += it }
+        }
+        return imported
+    }
+
+    private fun areaFromGeoJsonFeature(
+        feature: JsonElement,
+        index: Int,
+        fallbackBase: String,
+    ): ImportedArea? {
+        val obj = feature.objectOrNull() ?: return null
+        val geometry = obj["geometry"]?.objectOrNull() ?: return null
+        val properties = obj["properties"]?.objectOrNull()
+        val name = properties?.string("name")?.takeIf { it.isNotBlank() }
+            ?: fallbackBase.takeIf { it.isNotBlank() }
+            ?: "Area ${index + 1}"
+        val radius = properties?.number("radiusMetres")
+            ?: properties?.number("radius")
+            ?: DEFAULT_RADIUS_M.toDouble()
+        return when (geometry.string("type")) {
+            "Point" -> {
+                val coords = geometry["coordinates"]?.jsonArray ?: return null
+                val lng = coords.getOrNull(0)?.numberOrNull() ?: return null
+                val lat = coords.getOrNull(1)?.numberOrNull() ?: return null
+                if (!validPoint(lat, lng)) return null
+                ImportedArea(name, lat, lng, clampRadius(radius), null)
             }
+            "Polygon" -> {
+                val rings = geometry["coordinates"]?.jsonArray ?: return null
+                areaForRing(name, ringFromJson(rings.firstOrNull()?.jsonArray))
+            }
+            "MultiPolygon" -> {
+                val first = geometry["coordinates"]?.jsonArray?.firstOrNull()?.jsonArray
+                    ?.firstOrNull()?.jsonArray
+                areaForRing(name, ringFromJson(first))
+            }
+            else -> null
         }
     }
 
@@ -203,32 +219,43 @@ object GeofenceExchange {
             (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
                 .filter { it.localNameOrTag() == "Placemark" }
         }
-        return placemarks.mapIndexedNotNull { index, placemark ->
-            val name = placemark.child("name")?.textContent?.trim()
-                ?.takeIf { it.isNotBlank() }
-                ?: fallbackBase.takeIf { it.isNotBlank() }
-                ?: "Area ${index + 1}"
-            val polygon = placemark.descendant("Polygon")
-            val point = placemark.descendant("Point")
-            when {
-                polygon != null -> {
-                    val coordinates = polygon.descendant("outerBoundaryIs")
-                        ?.descendant("coordinates")?.textContent
-                    areaForRing(name, parseCoordinates(coordinates))
-                }
-                point != null -> {
-                    val coordinates = point.descendant("coordinates")?.textContent
-                    val pair = parseCoordinates(coordinates)?.firstOrNull()
-                        ?: return@mapIndexedNotNull null
-                    val radius = placemark.descendants("Data")
-                        .firstOrNull { it.getAttribute("name") in setOf("radiusMetres", "radius") }
-                        ?.child("value")?.textContent?.toDoubleOrNull()
-                        ?: DEFAULT_RADIUS_M.toDouble()
-                    if (!validPoint(pair.first, pair.second)) return@mapIndexedNotNull null
-                    ImportedArea(name, pair.first, pair.second, clampRadius(radius), null)
-                }
-                else -> null
+        // Same bounded loop as the GeoJSON path: see parseGeoJson.
+        val imported = ArrayList<ImportedArea>(minOf(placemarks.size, MAX_IMPORTED_AREAS))
+        for ((index, placemark) in placemarks.withIndex()) {
+            if (imported.size >= MAX_IMPORTED_AREAS) break
+            areaFromPlacemark(placemark, index, fallbackBase)?.let { imported += it }
+        }
+        return imported
+    }
+
+    private fun areaFromPlacemark(
+        placemark: Element,
+        index: Int,
+        fallbackBase: String,
+    ): ImportedArea? {
+        val name = placemark.child("name")?.textContent?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?: fallbackBase.takeIf { it.isNotBlank() }
+            ?: "Area ${index + 1}"
+        val polygon = placemark.descendant("Polygon")
+        val point = placemark.descendant("Point")
+        return when {
+            polygon != null -> {
+                val coordinates = polygon.descendant("outerBoundaryIs")
+                    ?.descendant("coordinates")?.textContent
+                areaForRing(name, parseCoordinates(coordinates))
             }
+            point != null -> {
+                val coordinates = point.descendant("coordinates")?.textContent
+                val pair = parseCoordinates(coordinates)?.firstOrNull() ?: return null
+                val radius = placemark.descendants("Data")
+                    .firstOrNull { it.getAttribute("name") in setOf("radiusMetres", "radius") }
+                    ?.child("value")?.textContent?.toDoubleOrNull()
+                    ?: DEFAULT_RADIUS_M.toDouble()
+                if (!validPoint(pair.first, pair.second)) return null
+                ImportedArea(name, pair.first, pair.second, clampRadius(radius), null)
+            }
+            else -> null
         }
     }
 
@@ -286,7 +313,15 @@ object GeofenceExchange {
 
     private fun validPoint(lat: Double, lng: Double): Boolean = GeoMath.isValidCoordinate(lat, lng)
 
-    private fun clampRadius(metres: Double): Int = metres.roundToInt().coerceIn(50, 50000)
+    /**
+     * Radius in metres, clamped to the editor's 50 m - 50 km range. A non-finite value from an
+     * untrusted file takes the default: `Double.roundToInt()` throws for NaN, which failed the
+     * whole import over one unusable property, and an overflowing number (Infinity) would
+     * otherwise become a 50 km area.
+     */
+    private fun clampRadius(metres: Double): Int =
+        if (!metres.isFinite()) DEFAULT_RADIUS_M
+        else metres.roundToInt().coerceIn(50, 50000)
 
     // --- Small JSON/DOM helpers ---
 

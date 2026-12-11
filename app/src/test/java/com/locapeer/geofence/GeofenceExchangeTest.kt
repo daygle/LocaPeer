@@ -156,4 +156,40 @@ class GeofenceExchangeTest {
             GeofenceExchange.parse("""{"type":"FeatureCollection","features":[]}""").isEmpty()
         )
     }
+
+    @Test
+    fun `a NaN radius falls back to the default instead of failing the file`() {
+        val json = """
+            {"type":"Feature","properties":{"name":"Odd","radiusMetres":"NaN"},
+             "geometry":{"type":"Point","coordinates":[0.01,0.01]}}
+        """.trimIndent()
+
+        // roundToInt() throws for NaN, which used to reject the whole file over one property.
+        val parsed = GeofenceExchange.parse(json)
+        assertEquals(1, parsed.size)
+        assertEquals(500, parsed[0].radiusMetres)
+    }
+
+    @Test
+    fun `an overflowing radius falls back to the default instead of a huge area`() {
+        val json = """
+            {"type":"Feature","properties":{"name":"Huge","radiusMetres":1e400},
+             "geometry":{"type":"Point","coordinates":[0.01,0.01]}}
+        """.trimIndent()
+
+        assertEquals(500, GeofenceExchange.parse(json)[0].radiusMetres)
+    }
+
+    @Test
+    fun `import stops at the area cap and keeps file order`() {
+        val features = (1..MAX_IMPORTED_AREAS + 25).joinToString(",") { index ->
+            """{"type":"Feature","properties":{"name":"A$index"},"geometry":{"type":"Point","coordinates":[0.001,0.001]}}"""
+        }
+        val json = """{"type":"FeatureCollection","features":[$features]}"""
+
+        val parsed = GeofenceExchange.parse(json)
+        assertEquals(MAX_IMPORTED_AREAS, parsed.size)
+        assertEquals("A1", parsed.first().name)
+        assertEquals("A$MAX_IMPORTED_AREAS", parsed.last().name)
+    }
 }
