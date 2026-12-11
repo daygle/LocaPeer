@@ -385,6 +385,7 @@ fun PeerSafetyAlertsScreen(
     val isSosContact = cfg?.isSosContact ?: false
     val isMySupervised = cfg?.isMySupervised ?: false
     val notifyOnMissedHeartbeat = cfg?.notifyOnMissedHeartbeat ?: false
+    val respectPlannedPauses = cfg?.respectPlannedPauses ?: true
     val role = state.peer?.locationRole
     val receivesLocation = role == PeerEntity.ROLE_RECEIVE || role == PeerEntity.ROLE_SEND_RECEIVE
     val proximityAlert = state.proximityAlert
@@ -415,7 +416,7 @@ fun PeerSafetyAlertsScreen(
                 SwitchRow(
                     title = stringResource(R.string.peer_respect_pauses),
                     subtitle = stringResource(R.string.peer_respect_pauses_sub, peerName),
-                    checked = cfg?.respectPlannedPauses ?: true,
+                    checked = respectPlannedPauses,
                     onCheckedChange = { vm.setRespectPlannedPauses(it) },
                     enabled = receivesLocation
                 )
