@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.IOException
 import javax.inject.Inject
@@ -39,6 +40,8 @@ private val KEY_SUPERVISION_PENDING = booleanPreferencesKey("supervision_pending
 private val KEY_SUPERVISION_REQUESTED_AT = longPreferencesKey("supervision_requested_at")
 private val KEY_SUPERVISION_RELEASE_APPROVED = booleanPreferencesKey("supervision_release_approved")
 private val KEY_SUPERVISION_REQUEST_SENT = booleanPreferencesKey("supervision_request_sent")
+private val KEY_WITHDRAWN_SUPERVISION_REQUESTS =
+    stringPreferencesKey("withdrawn_supervision_requests")
 
 /** Must be called inside a DataStore edit so competing answers cannot both succeed. */
 internal fun applySupervisionRegistrationResponse(
@@ -55,6 +58,33 @@ internal fun applySupervisionRegistrationResponse(
         prefs[KEY_SUPERVISOR_PUBKEY] = ""
     }
     return true
+}
+
+/**
+ * A supervision registration this device withdrew before the supervisor answered it. A late
+ * accept is declined only when it matches one of these, so a contact cannot make this device
+ * publish a decline by sending an accept nobody asked for.
+ */
+@Serializable
+data class WithdrawnSupervisionRequest(
+    val supervisorPubkey: String,
+    val requestedAt: Long,
+    val withdrawnAtMs: Long
+)
+
+/** How long a withdrawn registration can still be matched by a late accept. */
+internal const val WITHDRAWN_REQUEST_MAX_AGE_MS = 24 * 60 * 60_000L
+
+/** Bound on stored withdrawn registrations; far more than one device can withdraw in a day. */
+internal const val MAX_WITHDRAWN_REQUESTS = 8
+
+/** True when [supervisorPubkey]'s accept answers a registration this device withdrew. */
+internal fun List<WithdrawnSupervisionRequest>.matchesWithdrawnRequest(
+    supervisorPubkey: String, requestedAt: Long?, nowMs: Long
+): Boolean = any { entry ->
+    nowMs - entry.withdrawnAtMs <= WITHDRAWN_REQUEST_MAX_AGE_MS &&
+        entry.supervisorPubkey.equals(supervisorPubkey, ignoreCase = true) &&
+        (requestedAt == null || entry.requestedAt == requestedAt)
 }
 
 /** A circle the user explicitly left: its owner at that moment, and when we left (epoch seconds). */
@@ -445,6 +475,9 @@ class AppPreferences @Inject constructor(
 
     suspend fun setSupervisedMode(enabled: Boolean, supervisorPubkey: String) {
         context.settingsStore.edit {
+            // Record the registration being dropped before its fields are overwritten, so a
+            // late accept from that supervisor can still be matched and declined.
+            if (!enabled) recordWithdrawnRequest(it)
             it[KEY_SUPERVISED_MODE] = enabled
             it[KEY_SUPERVISOR_PUBKEY] = supervisorPubkey
             // A new request waits for the supervisor's acceptance before it gates anything.
@@ -848,6 +881,7 @@ class AppPreferences @Inject constructor(
 
     suspend fun clearSupervisedMode() {
         context.settingsStore.edit {
+            recordWithdrawnRequest(it)
             it[KEY_SUPERVISED_MODE] = false
             it[KEY_SUPERVISOR_PUBKEY] = ""
             it[KEY_SUPERVISION_PENDING] = false
@@ -862,6 +896,35 @@ class AppPreferences @Inject constructor(
             // and SupervisionInviteResponder holds them in memory too, so wiping the stored
             // copy here would not stop them and could only lose one across a restart.
         }
+    }
+
+    /**
+     * Remember the registration being withdrawn, so a late accept that answers it can still be
+     * declined. Called inside an edit, before the supervision fields are cleared.
+     */
+    private fun recordWithdrawnRequest(prefs: MutablePreferences) {
+        val pubkey = prefs[KEY_SUPERVISOR_PUBKEY].orEmpty()
+        val requestedAt = prefs[KEY_SUPERVISION_REQUESTED_AT] ?: 0L
+        if (pubkey.isBlank() || requestedAt <= 0L) return
+        val now = System.currentTimeMillis()
+        val kept = decodeWithdrawnRequests(prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS])
+            .filter { now - it.withdrawnAtMs <= WITHDRAWN_REQUEST_MAX_AGE_MS }
+            .filterNot { it.supervisorPubkey.equals(pubkey, true) && it.requestedAt == requestedAt }
+            .takeLast(MAX_WITHDRAWN_REQUESTS - 1)
+        prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS] =
+            Json.encodeToString(kept + WithdrawnSupervisionRequest(pubkey, requestedAt, now))
+    }
+
+    private fun decodeWithdrawnRequests(raw: String?): List<WithdrawnSupervisionRequest> =
+        raw?.let {
+            runCatching { Json.decodeFromString<List<WithdrawnSupervisionRequest>>(it) }.getOrNull()
+        }.orEmpty()
+
+    /** True when [supervisorPubkey]'s accept answers a registration this device withdrew. */
+    suspend fun hasWithdrawnSupervisionRequest(supervisorPubkey: String, requestedAt: Long?): Boolean {
+        val raw = context.settingsStore.data.first()[KEY_WITHDRAWN_SUPERVISION_REQUESTS] ?: return false
+        return decodeWithdrawnRequests(raw)
+            .matchesWithdrawnRequest(supervisorPubkey, requestedAt, System.currentTimeMillis())
     }
 
     /**

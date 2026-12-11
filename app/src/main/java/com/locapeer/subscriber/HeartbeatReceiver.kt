@@ -173,8 +173,8 @@ private const val MAX_MOTION_STATE_CHARS = 32
 // Bounds on the sender-controlled parts of a circle envelope that get persisted.
 private const val MAX_CIRCLE_MEMBERS = 256
 private const val MAX_CIRCLE_NAME_CHARS = 100
-// Cap on stray supervision accepts remembered as already answered. Each remembered accept is
-// one decline this device has published, so a relay replay cannot publish it a second time.
+// Cap on withdrawn supervision registrations remembered as already declined. Each one is a
+// decline this device has published, so a relay replay cannot publish it a second time.
 private const val MAX_ANSWERED_STRAY_ACCEPTS = 256
 // Cap on the self-reported device name a supervised-register request may carry (the same
 // bound the invite scanner applies to display names).
@@ -488,17 +488,16 @@ class HeartbeatReceiver @Inject constructor(
         return marked
     }
 
-    /** Event ids of stray supervision accepts already answered, oldest first. Keyed by the accept
-     *  event itself: a replay of the same one is dropped, while a second, different withdrawn
-     *  request from the same sender is still released. Guarded by its own monitor. */
-    private val answeredStrayAccepts = java.util.LinkedHashSet<String>()
+    /** Withdrawn registrations already declined, as "pubkey:requestedAt", oldest first. A relay
+     *  replay of the same accept must not publish a second decline. Guarded by its own monitor. */
+    private val answeredStrayRequests = java.util.LinkedHashSet<String>()
 
-    /** Records [eventId] as answered. False when a decline for it has already gone out. */
-    private fun tryMarkStrayAcceptAnswered(eventId: String): Boolean =
-        synchronized(answeredStrayAccepts) {
-            if (!answeredStrayAccepts.add(eventId)) return@synchronized false
-            while (answeredStrayAccepts.size > MAX_ANSWERED_STRAY_ACCEPTS) {
-                answeredStrayAccepts.remove(answeredStrayAccepts.first())
+    /** Records [key] as declined. False when a decline for it has already gone out. */
+    private fun tryMarkStrayRequestAnswered(key: String): Boolean =
+        synchronized(answeredStrayRequests) {
+            if (!answeredStrayRequests.add(key)) return@synchronized false
+            while (answeredStrayRequests.size > MAX_ANSWERED_STRAY_ACCEPTS) {
+                answeredStrayRequests.remove(answeredStrayRequests.first())
             }
             true
         }
@@ -1860,7 +1859,9 @@ class HeartbeatReceiver @Inject constructor(
      * before they answered, or this device has since moved to another supervisor. Their app
      * now treats the device as supervised (forced missed-update alerts, approval dialogs) while
      * this side is not. Decline it in-band (kind 1062, accepted=false), which releases that
-     * claim on their side. Only a fresh accept naming this device, from a known contact, counts.
+     * claim on their side. Only a fresh accept naming this device, from a known contact, and
+     * answering a registration this device actually withdrew, counts: without that last check
+     * any contact could make this device publish a decline to them on demand.
      */
     private suspend fun releaseStraySupervisionAccept(event: NostrEvent) {
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
@@ -1872,9 +1873,12 @@ class HeartbeatReceiver @Inject constructor(
             )
         } catch (e: Exception) { return }
         if (payload.devicePubkeyHex != keyManager.ensureKeypair().second) return
-        // One decline per accept event. A relay replay of the same accept must not publish a
-        // second answer; a new withdrawn request carries a new event id and is still released.
-        if (!tryMarkStrayAcceptAnswered(event.id)) return
+        // The accept must answer a registration this device withdrew. A contact cannot invent
+        // one, so the reply is tied to a request this device really made.
+        if (!prefs.hasWithdrawnSupervisionRequest(event.pubkey, payload.requestCreatedAt)) return
+        // One decline per withdrawn registration: a relay replay of the same accept is dropped,
+        // while a second withdrawn registration is still released.
+        if (!tryMarkStrayRequestAnswered("${event.pubkey}:${payload.requestCreatedAt ?: 0L}")) return
         Log.i(TAG, "Declining a supervision accept from ${event.pubkey}: no matching request")
         supervisionInviteResponder.respond(event.pubkey, accepted = false)
     }
