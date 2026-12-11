@@ -29,11 +29,6 @@ internal object BackupValidation {
     private const val MAX_SCHEDULE_JSON_CHARS = 8_192
 
     /**
-     * Longest retention a restored contact may keep. The picker offers far less (the longest
-     * choice is 90 days), so this only bounds absurd values from a hand-edited file.
-     */
-    const val MAX_RETENTION_DAYS = 3650
-    /**
      * Longest temporary share a restore may start, from now. The picker's longest chip is
      * "until tomorrow 8am" (at most ~32 hours away), so 48 hours covers any clock offset.
      */
@@ -136,11 +131,11 @@ internal object BackupValidation {
     }
 
     /**
-     * Retention days for a restored contact: 0 (keep forever) up to [MAX_RETENTION_DAYS]. A
-     * negative value would read as "off", and an absurd one would keep this device's history
-     * far longer than any choice the picker offers.
+     * Retention days for a restored contact, kept exactly as written, like the local retention
+     * (see [settings]). 0, and any negative value, means "keep forever". A shorter value would
+     * let the cleanup delete that contact's history earlier than the backup asked.
      */
-    fun retentionDays(raw: Int): Int = raw.coerceIn(0, MAX_RETENTION_DAYS)
+    fun retentionDays(raw: Int): Int = raw.coerceAtLeast(0)
 
     /**
      * End of a restored temporary share, in epoch seconds: null when the field is absent, the
