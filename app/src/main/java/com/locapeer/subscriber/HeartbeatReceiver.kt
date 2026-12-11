@@ -21,7 +21,6 @@ import com.locapeer.data.dao.MessageDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
 import com.locapeer.data.dao.PendingRequestDao
-import com.locapeer.data.entity.CircleEntity
 import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.MessageEntity
@@ -2332,25 +2331,6 @@ class HeartbeatReceiver @Inject constructor(
         return false
     }
 
-    /**
-     * Freshness gate for the local, hard-to-undo circle commands (a member's leave, a creator's
-     * disband), mirroring [isStalePeerCommand]. Both sides of the comparison are sender-clock
-     * times - the notice's own `created_at` and [CircleEntity.membershipUpdatedAt], the
-     * `created_at` of the creator message whose name/membership was applied last - so no skew
-     * allowance is needed. Without it, a relay that redelivers an old notice once it falls out of
-     * the dedupe cache (after a reinstall, or a restored backup) would delete a circle the creator
-     * has since re-created, or drop a member a later creator message re-added.
-     */
-    private fun isStaleCircleCommand(event: NostrEvent, circle: CircleEntity): Boolean {
-        if (circle.membershipUpdatedAt <= 0L) return false
-        if (event.createdAt < circle.membershipUpdatedAt) {
-            Log.w(TAG, "Ignoring stale circle command kind=${event.kind} from ${event.pubkey}: " +
-                "event=${event.createdAt} updatedAt=${circle.membershipUpdatedAt}")
-            return true
-        }
-        return false
-    }
-
     private suspend fun processPeerRemoved(event: NostrEvent) {
         // Only act if we know this peer - ignore unknown senders
         val peer = peerDao.getPeer(event.pubkey) ?: return
@@ -2414,7 +2394,6 @@ class HeartbeatReceiver @Inject constructor(
             json.decodeFromString<com.locapeer.circles.CircleLeavePayload>(plaintext)
         } catch (e: Exception) { return }
         val circle = circleDao.getCircle(payload.gid) ?: return
-        if (isStaleCircleCommand(event, circle)) return
         val (_, myPub) = keyManager.ensureKeypair()
         if (!circle.creatorPubkey.equals(myPub, ignoreCase = true)) return
         circleDao.removeMember(payload.gid, event.pubkey)
@@ -2451,7 +2430,6 @@ class HeartbeatReceiver @Inject constructor(
         if (circle.creatorPubkey.isBlank() ||
             !circle.creatorPubkey.equals(event.pubkey, ignoreCase = true)
         ) return
-        if (isStaleCircleCommand(event, circle)) return
         recordCircleRemoved(payload.gid, circle.creatorPubkey)
         messageDao.deleteAllForGroup(payload.gid)
         messageReactionDao.deleteOrphans()
