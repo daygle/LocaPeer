@@ -89,7 +89,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             // its alert is forced on because it's the signal that the device went dark, and the
             // device itself must not be able to switch that off by announcing a pause.
             if (alertConfigs[peer.deviceId]?.isMySupervised != true &&
-                isInPlannedGap(PeerQuietPeriods.quietUntil(applicationContext, peer.deviceId), now, expected * 2)
+                isInPlannedGap(PeerQuietPeriods.alertQuietUntil(applicationContext, peer.deviceId), now, expected * 2)
             ) continue
             // Already alerted for this exact last-known ping: the contact is still silent, so
             // don't re-alert. A newer ping (they came back, then went quiet again) differs.

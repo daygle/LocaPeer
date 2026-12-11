@@ -173,6 +173,9 @@ private const val MAX_MOTION_STATE_CHARS = 32
 // Bounds on the sender-controlled parts of a circle envelope that get persisted.
 private const val MAX_CIRCLE_MEMBERS = 256
 private const val MAX_CIRCLE_NAME_CHARS = 100
+// Cap on stray supervision accepts remembered as already answered. Each remembered accept is
+// one decline this device has published, so a relay replay cannot publish it a second time.
+private const val MAX_ANSWERED_STRAY_ACCEPTS = 256
 // Cap on the self-reported device name a supervised-register request may carry (the same
 // bound the invite scanner applies to display names).
 private const val MAX_PEER_DISPLAY_NAME_CHARS = 64
@@ -484,6 +487,21 @@ class HeartbeatReceiver @Inject constructor(
         }
         return marked
     }
+
+    /** Event ids of stray supervision accepts already answered, oldest first. Keyed by the accept
+     *  event itself: a replay of the same one is dropped, while a second, different withdrawn
+     *  request from the same sender is still released. Guarded by its own monitor. */
+    private val answeredStrayAccepts = java.util.LinkedHashSet<String>()
+
+    /** Records [eventId] as answered. False when a decline for it has already gone out. */
+    private fun tryMarkStrayAcceptAnswered(eventId: String): Boolean =
+        synchronized(answeredStrayAccepts) {
+            if (!answeredStrayAccepts.add(eventId)) return@synchronized false
+            while (answeredStrayAccepts.size > MAX_ANSWERED_STRAY_ACCEPTS) {
+                answeredStrayAccepts.remove(answeredStrayAccepts.first())
+            }
+            true
+        }
 
     /** Last time the "unknown device requested supervision" notification was shown (epoch
      *  seconds). One global value rather than one per sender: strangers can cycle keys
@@ -1854,6 +1872,9 @@ class HeartbeatReceiver @Inject constructor(
             )
         } catch (e: Exception) { return }
         if (payload.devicePubkeyHex != keyManager.ensureKeypair().second) return
+        // One decline per accept event. A relay replay of the same accept must not publish a
+        // second answer; a new withdrawn request carries a new event id and is still released.
+        if (!tryMarkStrayAcceptAnswered(event.id)) return
         Log.i(TAG, "Declining a supervision accept from ${event.pubkey}: no matching request")
         supervisionInviteResponder.respond(event.pubkey, accepted = false)
     }
