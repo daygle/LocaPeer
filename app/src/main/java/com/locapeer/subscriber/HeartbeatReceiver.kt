@@ -176,6 +176,9 @@ private const val MAX_CIRCLE_NAME_CHARS = 100
 // Cap on the self-reported device name a supervised-register request may carry (the same
 // bound the invite scanner applies to display names).
 private const val MAX_PEER_DISPLAY_NAME_CHARS = 64
+// Cap on a supervision request id. Real ids are UUIDs; this device echoes the id into every
+// stored answer it keeps, so an over-long peer-chosen value must not reach that store.
+private const val MAX_REQUEST_ID_CHARS = 64
 
 /** [value] when it is finite and within [minimum]..[maximum], else [fallback]. Sensor fields in
  *  a heartbeat are peer-controlled, so implausible or non-finite readings are replaced instead of
@@ -216,6 +219,10 @@ private const val NOTIF_ID_SUPERVISED_CHANGE = 85000
 // supervised device can re-request every few seconds, and each request pops a dialog that
 // must be answered first; 60 s keeps the interruption meaningful without dropping the flow.
 private const val SUPERVISION_DIALOG_COOLDOWN_MS = 60_000L
+// Cooldown before this device answers a second stray supervision accept from the same sender.
+// The reply is a published event, and any known contact can trigger that shape, so one answer
+// per sender per hour is enough to release a real stray claim.
+private const val STRAY_ACCEPT_COOLDOWN_MS = 3_600_000L
 private const val SUPERVISION_EVENT_MAX_AGE_S = 86400L
 // How far ahead of our clock a time-windowed control event may be stamped. The age windows
 // above are only half a replay defence: an event stamped far in the future would otherwise
@@ -470,11 +477,15 @@ class HeartbeatReceiver @Inject constructor(
      * last time the dialog was shown. Returns false while the cooldown is still running. A
      * separate check and mark would let two concurrent requests both pass and both show a dialog.
      */
-    private fun tryMarkApprovalDialogShown(key: String): Boolean {
+    private fun tryMarkApprovalDialogShown(key: String): Boolean =
+        tryMarkCooldown(key, SUPERVISION_DIALOG_COOLDOWN_MS)
+
+    /** The same atomic check-and-mark for any other per-sender [windowMs]. */
+    private fun tryMarkCooldown(key: String, windowMs: Long): Boolean {
         val now = System.currentTimeMillis()
         var marked = false
         dialogCooldowns.compute(key) { _, last ->
-            if (last == null || now - last >= SUPERVISION_DIALOG_COOLDOWN_MS) {
+            if (last == null || now - last >= windowMs) {
                 marked = true
                 now
             } else last
@@ -1609,6 +1620,7 @@ class HeartbeatReceiver @Inject constructor(
             crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
         } catch (e: Exception) { return }
         val payload = try { json.decodeFromString<UnlockRequestPayload>(plaintext) } catch (e: Exception) { return }
+        if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         // A supervised user can re-request as fast as they can tap; without a cooldown each
         // request would machine-gun the approval dialog while the previous one is pending.
         if (!tryMarkApprovalDialogShown("unlock:${event.pubkey}")) return
@@ -1850,6 +1862,10 @@ class HeartbeatReceiver @Inject constructor(
             )
         } catch (e: Exception) { return }
         if (payload.devicePubkeyHex != keyManager.ensureKeypair().second) return
+        // Each such accept costs this device one published event, and the fresh-accept shape is
+        // open to every known contact while no supervisor is recorded. Rate-limit the answer so
+        // a contact cannot turn our own relay publish into their delivery channel.
+        if (!tryMarkCooldown("stray-accept:${event.pubkey}", STRAY_ACCEPT_COOLDOWN_MS)) return
         Log.i(TAG, "Declining a supervision accept from ${event.pubkey}: no matching request")
         supervisionInviteResponder.respond(event.pubkey, accepted = false)
     }
@@ -2011,6 +2027,7 @@ class HeartbeatReceiver @Inject constructor(
         val payload = try {
             json.decodeFromString<SupervisedDisableRequestPayload>(plaintext)
         } catch (e: Exception) { return }
+        if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         if (!tryMarkApprovalDialogShown("disable:${event.pubkey}")) return
         supervisionApprovalManager.setPending(
             SupervisionApprovalManager.PendingRequest(
@@ -2087,6 +2104,7 @@ class HeartbeatReceiver @Inject constructor(
         val payload = try {
             json.decodeFromString<ContactAddRequestPayload>(plaintext)
         } catch (e: Exception) { return }
+        if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         if (!tryMarkApprovalDialogShown("contact:${event.pubkey}")) return
         supervisionApprovalManager.setPending(
             SupervisionApprovalManager.PendingRequest(

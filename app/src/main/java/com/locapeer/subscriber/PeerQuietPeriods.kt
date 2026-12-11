@@ -17,6 +17,9 @@ object PeerQuietPeriods {
     private const val PREFS = "peer_quiet_periods"
 
     fun record(context: Context, deviceId: String, quietUntilMs: Long, announcedAtMs: Long) {
+        // Bound the announced gap before storing it: a contact controls this value, and an
+        // unbounded one would hold back the missed-update alert for as long as they like.
+        val quietUntil = clampAnnouncedGap(quietUntilMs, announcedAtMs)
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val previous = parse(sp.getString(deviceId, null))
         if (previous != null && previous.second > announcedAtMs) return
@@ -24,10 +27,10 @@ object PeerQuietPeriods {
         // announced gap repeats the same until/at pair. Without this every ping (5 s in live
         // mode) rewrote the prefs file. A newer announcement of the same gap still differs, so
         // it is written and an older notice can't replace it.
-        if (previous == (quietUntilMs to announcedAtMs)) return
-        if (quietUntilMs == 0L && previous == null) return
+        if (previous == (quietUntil to announcedAtMs)) return
+        if (quietUntil == 0L && previous == null) return
         sp.edit {
-            if (quietUntilMs == 0L) remove(deviceId) else putString(deviceId, "$quietUntilMs,$announcedAtMs")
+            if (quietUntil == 0L) remove(deviceId) else putString(deviceId, "$quietUntil,$announcedAtMs")
         }
     }
 
@@ -46,6 +49,25 @@ object PeerQuietPeriods {
         val at = parts[1].toLongOrNull() ?: return null
         return until to at
     }
+}
+
+/**
+ * Longest planned gap a contact may announce (7 days). Past this the missed-update alert is
+ * due again even if the contact announced a pause with no planned end: the announcement is
+ * peer-controlled, so it must not be able to silence our alert forever. The stored cap is also
+ * what the contact list reads, so "stopped sharing" ends at the same point as the alert hold.
+ */
+internal const val MAX_ANNOUNCED_GAP_MS = 7L * 24 * 60 * 60 * 1000
+
+/**
+ * [quietUntilMs] with the gap capped at [MAX_ANNOUNCED_GAP_MS] after [announcedAtMs]. 0 (no
+ * gap) and a time already in the past stay as sent. Written so a peer-supplied
+ * [com.locapeer.sharing.SharingSchedule.QUIET_INDEFINITELY] cannot overflow the sum.
+ */
+internal fun clampAnnouncedGap(quietUntilMs: Long, announcedAtMs: Long): Long = when {
+    quietUntilMs <= 0L -> 0L
+    quietUntilMs <= announcedAtMs -> quietUntilMs
+    else -> minOf(quietUntilMs, announcedAtMs + MAX_ANNOUNCED_GAP_MS)
 }
 
 /**
