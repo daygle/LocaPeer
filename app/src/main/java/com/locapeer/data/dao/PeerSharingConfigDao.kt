@@ -41,6 +41,9 @@ interface PeerSharingConfigDao {
     @Query("UPDATE peer_sharing_config SET notifyOnMissedHeartbeat = :enabled WHERE peerDeviceId = :peerDeviceId")
     suspend fun setNotifyOnMissedHeartbeat(peerDeviceId: String, enabled: Boolean)
 
+    @Query("UPDATE peer_sharing_config SET respectPlannedPauses = :respect WHERE peerDeviceId = :peerDeviceId")
+    suspend fun setRespectPlannedPauses(peerDeviceId: String, respect: Boolean)
+
     /**
      * Set or clear the per-peer one-off temporary share expiry. Pass null to clear. The
      * caller is responsible for also scheduling/cancelling [com.locapeer.sharing.TempShareExpiryWorker]

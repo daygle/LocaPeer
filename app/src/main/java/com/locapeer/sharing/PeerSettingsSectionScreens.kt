@@ -408,6 +408,18 @@ fun PeerSafetyAlertsScreen(
                 onCheckedChange = { vm.setNotifyOnMissedHeartbeat(it) },
                 enabled = receivesLocation && !isMySupervised
             )
+            // Only meaningful while that alert is on: it decides whether a pause the contact
+            // announced holds the alert back with no cap.
+            if (notifyOnMissedHeartbeat && !isMySupervised) {
+                CardDivider()
+                SwitchRow(
+                    title = stringResource(R.string.peer_respect_pauses),
+                    subtitle = stringResource(R.string.peer_respect_pauses_sub, peerName),
+                    checked = cfg?.respectPlannedPauses ?: true,
+                    onCheckedChange = { vm.setRespectPlannedPauses(it) },
+                    enabled = receivesLocation
+                )
+            }
         }
 
         SettingsCard(

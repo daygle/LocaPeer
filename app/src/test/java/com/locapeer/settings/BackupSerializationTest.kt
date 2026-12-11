@@ -210,6 +210,8 @@ class BackupSerializationTest {
         val cfg = contact.sharingConfig!!
         assertEquals(false, cfg.isMySupervised)
         assertEquals(false, cfg.notifyOnMissedHeartbeat)
+        // Restores on, matching how every contact behaved before the switch existed.
+        assertEquals(true, cfg.respectPlannedPauses)
     }
 
     @Test

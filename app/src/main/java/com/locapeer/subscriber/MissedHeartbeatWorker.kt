@@ -73,7 +73,8 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             if (isStopped) return Result.retry()
             // Missed-heartbeat alerts are per-contact opt-in ("Missed Location Alert"
             // in Contact Settings); most contacts going quiet is not noteworthy.
-            if (alertConfigs[peer.deviceId]?.notifyOnMissedHeartbeat != true) continue
+            val config = alertConfigs[peer.deviceId]
+            if (config?.notifyOnMissedHeartbeat != true) continue
             if (!alertsAllowed) continue
             val latest = heartbeatDao.getLatestReceivedHeartbeat(peer.deviceId) ?: continue
             // The sender reports its own interval in every ping. The 60s floor keeps
@@ -88,8 +89,16 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             // gap ends and nothing arrives within the usual window. Not for a device we supervise:
             // its alert is forced on because it's the signal that the device went dark, and the
             // device itself must not be able to switch that off by announcing a pause.
-            if (alertConfigs[peer.deviceId]?.isMySupervised != true &&
-                isInPlannedGap(PeerQuietPeriods.alertQuietUntil(applicationContext, peer.deviceId), now, expected * 2)
+            // A contact's announced pause is respected as announced while this contact's
+            // "Respect planned pauses" is on (the default). Switched off, the pause is capped at
+            // seven days, so an announced indefinite pause cannot silence the alert forever.
+            val announcedQuiet = if (config.respectPlannedPauses) {
+                PeerQuietPeriods.quietUntil(applicationContext, peer.deviceId)
+            } else {
+                PeerQuietPeriods.alertQuietUntil(applicationContext, peer.deviceId)
+            }
+            if (config.isMySupervised != true &&
+                isInPlannedGap(announcedQuiet, now, expected * 2)
             ) continue
             // Already alerted for this exact last-known ping: the contact is still silent, so
             // don't re-alert. A newer ping (they came back, then went quiet again) differs.

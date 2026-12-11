@@ -271,6 +271,15 @@ class PeerSharingViewModel @Inject constructor(
         }
     }
 
+    /** Respect this contact's announced pause with no cap (the default), or cap it at 7 days. */
+    fun setRespectPlannedPauses(enabled: Boolean) {
+        viewModelScope.launch {
+            val existing = configDao.getForPeer(currentPeerId)
+            if (existing != null) configDao.setRespectPlannedPauses(currentPeerId, enabled)
+            else configDao.upsert(defaultConfig().copy(respectPlannedPauses = enabled))
+        }
+    }
+
     fun setProximityAlertEnabled(enabled: Boolean) {
         viewModelScope.launch {
             val existing = proximityAlertDao.getForPeer(currentPeerId)
