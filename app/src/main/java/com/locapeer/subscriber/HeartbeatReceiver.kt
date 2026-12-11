@@ -1877,14 +1877,11 @@ class HeartbeatReceiver @Inject constructor(
         // one, so the reply is tied to a request this device really made.
         val withdrawn = prefs.matchingWithdrawnSupervisionRequest(event.pubkey, payload.requestCreatedAt)
             ?: return
-        // One decline per withdrawn registration, keyed by the registration's own supervisor and
-        // request time: a relay replay of the same accept is dropped, while a second withdrawn
-        // registration - even from a legacy build that sends no request time - is still released.
+        // Key the decline to the matched registration so a replay cannot answer it twice.
         val key = "${withdrawn.supervisorPubkey}:${withdrawn.requestedAt}"
         if (!tryMarkStrayRequestAnswered(key)) return
-        Log.i(TAG, "Declining a supervision accept from ${event.pubkey}: no matching request")
+        Log.i(TAG, "Declining a supervision accept from ${event.pubkey} for a withdrawn request")
         supervisionInviteResponder.respond(event.pubkey, accepted = false)
-        // Consumed: the next accept from this supervisor matches the next withdrawal, not this one.
         prefs.removeWithdrawnSupervisionRequest(withdrawn.supervisorPubkey, withdrawn.requestedAt)
     }
 

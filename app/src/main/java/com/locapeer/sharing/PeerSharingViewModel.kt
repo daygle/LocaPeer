@@ -271,7 +271,7 @@ class PeerSharingViewModel @Inject constructor(
         }
     }
 
-    /** Respect this contact's announced pause with no cap (the default), or cap it at 7 days. */
+    /** Whether to respect this contact's announced pauses for missed-location alerts. */
     fun observeRespectPlannedPauses(peerId: String): Flow<Boolean> =
         prefs.plannedPausesNotRespected.map { peerId !in it }
 

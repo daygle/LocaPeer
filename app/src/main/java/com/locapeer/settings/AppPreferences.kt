@@ -81,17 +81,15 @@ internal const val MAX_WITHDRAWN_REQUESTS = 8
 
 /**
  * The registration [supervisorPubkey]'s accept answers, or null when it answers none this device
- * withdrew. The newest match wins, so a legacy accept that carries no request time is charged to
- * the most recent withdrawal; with [requestedAt] set, only that exact registration matches. The
- * entry is returned (not just a flag) so the caller can deduplicate by the registration's own
- * supervisor key and request time, which a missing payload timestamp cannot supply.
+ * withdrew. Both the supervisor and the request time must match. A legacy accept without the
+ * request time cannot identify which withdrawal it answers.
  */
 internal fun List<WithdrawnSupervisionRequest>.matchingWithdrawnRequest(
     supervisorPubkey: String, requestedAt: Long?, nowMs: Long
 ): WithdrawnSupervisionRequest? = lastOrNull { entry ->
     nowMs - entry.withdrawnAtMs <= WITHDRAWN_REQUEST_MAX_AGE_MS &&
         entry.supervisorPubkey.equals(supervisorPubkey, ignoreCase = true) &&
-        (requestedAt == null || entry.requestedAt == requestedAt)
+        entry.requestedAt == requestedAt
 }
 
 /** A circle the user explicitly left: its owner at that moment, and when we left (epoch seconds). */
@@ -1064,8 +1062,7 @@ class AppPreferences @Inject constructor(
     }
 
     /**
-     * Contacts whose announced pause is capped at seven days instead of being respected as
-     * announced. Stored as the set that turned the option off, so the default (on) needs no
+     * Contacts whose announced pauses are ignored when evaluating missed-location alerts. Stored as the set that turned the option off, so the default (on) needs no
      * entry and a new contact is respected from the start. Lives here rather than in the
      * database because it is one small per-contact flag, like the quiet-period hints.
      */
@@ -1086,7 +1083,7 @@ class AppPreferences @Inject constructor(
         }
     }
 
-    /** True unless this contact's announced pause is capped (see [plannedPausesNotRespected]). */
+    /** True when the contact's announced pause can hold back a missed-location alert. */
     suspend fun respectsPlannedPauses(peerDeviceId: String): Boolean =
         peerDeviceId !in plannedPausesNotRespected.first()
 
