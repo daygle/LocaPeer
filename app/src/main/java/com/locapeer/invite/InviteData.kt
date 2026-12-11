@@ -28,6 +28,25 @@ internal fun inviteRelayUrlOrNull(relayUrl: String): String? {
     return normalized.takeIf { isValidRelayUrl(it) }
 }
 
+/**
+ * The peer relay URL to store from an inbound request: the usable URL, or an empty string when
+ * the peer sent one the client cannot open (an `http://` or over-long URL). Empty means "no
+ * direct relay": nothing is stored that can never connect, and replies are still published to
+ * every live relay, so the peer is reached on a shared one.
+ */
+internal fun peerRelayUrlOrEmpty(relayUrl: String): String = inviteRelayUrlOrNull(relayUrl) ?: ""
+
+/**
+ * The relay to store for an accepted request: the request's own usable URL, else the relay the
+ * contact is already reached on. A request without a usable URL (an `http://` one, or an older
+ * sender) must not erase a working relay: that contact would lose connectivity though nothing
+ * about them changed. Empty only when neither side has a usable URL.
+ */
+internal fun resolvedPeerRelayUrl(requestRelay: String, existingRelay: String?): String =
+    peerRelayUrlOrEmpty(requestRelay).ifBlank {
+        existingRelay?.takeIf { isValidRelayUrl(it) }.orEmpty()
+    }
+
 @Serializable
 data class InviteData(
     @kotlinx.serialization.SerialName("p") val publicKeyHex: String,
