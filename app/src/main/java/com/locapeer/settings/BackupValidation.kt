@@ -151,14 +151,21 @@ internal object BackupValidation {
 
     /**
      * Sharing configuration for a restored contact, normalised field by field. In particular
-     * [SharingConfigBackup.isMySupervised] is never restored: that flag comes from a two-sided
-     * approval handshake, and a file must not be able to claim this device supervises a
-     * contact (a claim that skips the approval dialogs on that path).
+     * [SharingConfigBackup.isMySupervised] never comes from the file: that flag is the result of
+     * a two-sided approval handshake, so a file must not be able to claim it (the claim skips
+     * the approval dialogs on that path). [locallySupervised] keeps a relationship this device
+     * already approved: the merge must not revoke it behind the other device's back, and its
+     * forced missed-update alert stays on while it lasts.
      */
-    fun sharingConfig(backup: SharingConfigBackup, nowMs: Long): SharingConfigBackup = backup.copy(
+    fun sharingConfig(
+        backup: SharingConfigBackup,
+        nowMs: Long,
+        locallySupervised: Boolean = false
+    ): SharingConfigBackup = backup.copy(
         precisionMode = precisionMode(backup.precisionMode),
         scheduleRulesJson = scheduleRules(backup.scheduleRulesJson),
-        isMySupervised = false,
+        isMySupervised = locallySupervised,
+        notifyOnMissedHeartbeat = backup.notifyOnMissedHeartbeat || locallySupervised,
         retentionDaysLocation = retentionDays(backup.retentionDaysLocation),
         retentionDaysMessages = retentionDays(backup.retentionDaysMessages),
         temporaryShareEndsAtEpochSeconds = temporaryShareEnd(

@@ -128,7 +128,8 @@ class BackupValidationTest {
         isMySupervised: Boolean = true,
         retentionLocation: Int = 30,
         retentionMessages: Int = 0,
-        tempEnd: Long? = null
+        tempEnd: Long? = null,
+        notify: Boolean = true
     ) = SharingConfigBackup(
         sharingEnabled = true,
         precisionMode = "EXACT",
@@ -137,7 +138,7 @@ class BackupValidationTest {
         retentionDaysLocation = retentionLocation,
         retentionDaysMessages = retentionMessages,
         isMySupervised = isMySupervised,
-        notifyOnMissedHeartbeat = true,
+        notifyOnMissedHeartbeat = notify,
         temporaryShareEndsAtEpochSeconds = tempEnd
     )
 
@@ -149,6 +150,27 @@ class BackupValidationTest {
         assertFalse(out.isMySupervised)
         // The rest of the contact's own choices still come back.
         assertTrue(out.notifyOnMissedHeartbeat)
+    }
+
+    @Test
+    fun `a locally approved supervision survives a restore`() {
+        val out = BackupValidation.sharingConfig(
+            sharingConfig(isMySupervised = false, notify = false),
+            1_700_000_000_000L,
+            locallySupervised = true
+        )
+        assertTrue(out.isMySupervised)
+        // The forced missed-update alert belongs to that relationship, so it stays on.
+        assertTrue(out.notifyOnMissedHeartbeat)
+    }
+
+    @Test
+    fun `a contact this device does not supervise stays unsupervised`() {
+        assertFalse(
+            BackupValidation.sharingConfig(
+                sharingConfig(isMySupervised = true), 1_700_000_000_000L, locallySupervised = false
+            ).isMySupervised
+        )
     }
 
     @Test

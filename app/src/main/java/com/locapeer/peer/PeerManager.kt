@@ -42,7 +42,8 @@ internal fun endsSupervisionWhenRemoved(
     supervisedModeEnabled: Boolean,
     supervisorPubkey: String,
     removedDeviceId: String
-): Boolean = supervisedModeEnabled && supervisorPubkey.equals(removedDeviceId, ignoreCase = true)
+): Boolean = supervisedModeEnabled && supervisorPubkey.isNotEmpty() &&
+    supervisorPubkey.equals(removedDeviceId, ignoreCase = true)
 
 @Serializable
 data class PeerRemovedPayload(val removedByDeviceId: String)

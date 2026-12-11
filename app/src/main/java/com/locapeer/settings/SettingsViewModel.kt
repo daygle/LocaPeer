@@ -669,6 +669,13 @@ class SettingsViewModel @Inject constructor(
                         // One clock reading for the whole section, so a restored temp share is
                         // judged against the same "now" as its retention clamp.
                         val restoreNowMs = System.currentTimeMillis()
+                        // Supervisions this device already approved. Restore merges into the
+                        // existing rows, so writing the file's (always false) claim over one
+                        // would revoke it while the other device still considers itself
+                        // supervised and gets its requests rejected here.
+                        val locallySupervised = sharingConfigDao.getAll()
+                            .filter { it.isMySupervised }
+                            .mapTo(HashSet()) { it.peerDeviceId.lowercase(Locale.ROOT) }
                         val validContacts = backup.contacts
                             .filter { c ->
                                 PUBKEY_REGEX.matches(c.publicKeyHex.lowercase(Locale.ROOT)) &&
@@ -684,7 +691,11 @@ class SettingsViewModel @Inject constructor(
                                     publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
                                     locationRole = BackupValidation.locationRole(c.locationRole),
                                     sharingConfig = c.sharingConfig?.let { sc ->
-                                        BackupValidation.sharingConfig(sc, restoreNowMs)
+                                        BackupValidation.sharingConfig(
+                                            sc,
+                                            restoreNowMs,
+                                            locallySupervised = c.deviceId.lowercase(Locale.ROOT) in locallySupervised
+                                        )
                                     }
                                 )
                             }

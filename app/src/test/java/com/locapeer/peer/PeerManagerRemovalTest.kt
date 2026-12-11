@@ -32,7 +32,14 @@ class PeerManagerRemovalTest {
     @Test
     fun `with no supervision there is nothing to end`() {
         assertFalse(endsSupervisionWhenRemoved(false, supervisor, supervisor))
-        assertFalse(endsSupervisionWhenRemoved(true, "", ""))
         assertFalse(endsSupervisionWhenRemoved(false, "", ""))
+    }
+
+    @Test
+    fun `an empty supervisor key never matches`() {
+        // No supervisor is configured: an empty id must not read as "the supervisor".
+        assertFalse(endsSupervisionWhenRemoved(true, "", ""))
+        assertFalse(endsSupervisionWhenRemoved(true, "", other))
+        assertFalse(endsSupervisionWhenRemoved(true, supervisor, ""))
     }
 }
