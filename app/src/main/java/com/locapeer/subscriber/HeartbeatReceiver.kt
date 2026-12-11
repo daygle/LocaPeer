@@ -176,6 +176,9 @@ private const val MAX_CIRCLE_NAME_CHARS = 100
 // Cap on the self-reported device name a supervised-register request may carry (the same
 // bound the invite scanner applies to display names).
 private const val MAX_PEER_DISPLAY_NAME_CHARS = 64
+// Cap on a supervision request id. Real ids are UUIDs; this device echoes the id into every
+// stored answer it keeps, so an over-long peer-chosen value must not reach that store.
+private const val MAX_REQUEST_ID_CHARS = 64
 
 /** [value] when it is finite and within [minimum]..[maximum], else [fallback]. Sensor fields in
  *  a heartbeat are peer-controlled, so implausible or non-finite readings are replaced instead of
@@ -1609,6 +1612,7 @@ class HeartbeatReceiver @Inject constructor(
             crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
         } catch (e: Exception) { return }
         val payload = try { json.decodeFromString<UnlockRequestPayload>(plaintext) } catch (e: Exception) { return }
+        if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         // A supervised user can re-request as fast as they can tap; without a cooldown each
         // request would machine-gun the approval dialog while the previous one is pending.
         if (!tryMarkApprovalDialogShown("unlock:${event.pubkey}")) return
@@ -2011,6 +2015,7 @@ class HeartbeatReceiver @Inject constructor(
         val payload = try {
             json.decodeFromString<SupervisedDisableRequestPayload>(plaintext)
         } catch (e: Exception) { return }
+        if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         if (!tryMarkApprovalDialogShown("disable:${event.pubkey}")) return
         supervisionApprovalManager.setPending(
             SupervisionApprovalManager.PendingRequest(
@@ -2087,6 +2092,7 @@ class HeartbeatReceiver @Inject constructor(
         val payload = try {
             json.decodeFromString<ContactAddRequestPayload>(plaintext)
         } catch (e: Exception) { return }
+        if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         if (!tryMarkApprovalDialogShown("contact:${event.pubkey}")) return
         supervisionApprovalManager.setPending(
             SupervisionApprovalManager.PendingRequest(
