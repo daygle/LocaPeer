@@ -1044,5 +1044,5 @@
     <string name="db_unencrypted_title">Cơ sở dữ liệu chưa được mã hóa</string>
     <string name="db_unencrypted_message">LocaPeer không thể mã hóa cơ sở dữ liệu, vì vậy danh bạ, tin nhắn và lịch sử vị trí của bạn hiện đang được lưu trên thiết bị này mà không mã hóa. Ứng dụng sẽ thử lại vào lần khởi động tiếp theo. Giải phóng dung lượng bộ nhớ có thể giúp ích.</string>
     <string name="peer_respect_pauses">Tôn trọng khoảng tạm dừng đã định</string>
-    <string name="peer_respect_pauses_sub">Không báo khi %1$s chủ động tạm dừng chia sẻ. Nếu tắt, khoảng dừng quá 7 ngày vẫn báo.</string>
+    <string name="peer_respect_pauses_sub">Không báo khi %1$s chủ động tạm dừng chia sẻ. Tắt: dùng thời gian báo bình thường.</string>
 </resources>

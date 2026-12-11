@@ -1044,5 +1044,5 @@
     <string name="db_unencrypted_title">Database tidak terenkripsi</string>
     <string name="db_unencrypted_message">LocaPeer tidak dapat mengenkripsi database-nya, jadi kontak, pesan, dan riwayat lokasi Anda untuk sementara disimpan tanpa enkripsi di perangkat ini. Aplikasi akan mencoba lagi saat dibuka berikutnya. Mengosongkan ruang penyimpanan mungkin membantu.</string>
     <string name="peer_respect_pauses">Hormati jeda terjadwal</string>
-    <string name="peer_respect_pauses_sub">Tanpa peringatan saat %1$s menjeda berbagi dengan sengaja. Jika nonaktif, jeda lebih dari 7 hari tetap memperingatkan.</string>
+    <string name="peer_respect_pauses_sub">Tanpa peringatan saat %1$s menjeda berbagi dengan sengaja. Nonaktif: waktu peringatan biasa berlaku.</string>
 </resources>

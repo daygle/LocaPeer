@@ -1076,5 +1076,5 @@
     <string name="db_unencrypted_title">Baza de date nu este criptată</string>
     <string name="db_unencrypted_message">LocaPeer nu a putut cripta baza de date, așa că persoanele de contact, mesajele și istoricul locațiilor sunt deocamdată stocate necriptat pe acest dispozitiv. Va încerca din nou la următoarea pornire a aplicației. Eliberarea spațiului de stocare poate ajuta.</string>
     <string name="peer_respect_pauses">Respectă pauzele planificate</string>
-    <string name="peer_respect_pauses_sub">Fără alertă când %1$s întrerupe intenționat partajarea. Dezactivat: o pauză peste 7 zile tot avertizează.</string>
+    <string name="peer_respect_pauses_sub">Fără alertă când %1$s întrerupe intenționat partajarea. Dezactivat: se aplică timpul normal de alertă.</string>
 </resources>

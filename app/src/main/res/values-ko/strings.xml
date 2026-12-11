@@ -1044,5 +1044,5 @@
     <string name="db_unencrypted_title">데이터베이스가 암호화되지 않음</string>
     <string name="db_unencrypted_message">LocaPeer가 데이터베이스를 암호화하지 못해 연락처, 메시지, 위치 기록이 당분간 이 기기에 암호화되지 않은 상태로 저장됩니다. 다음에 앱을 시작할 때 다시 시도합니다. 저장 공간을 확보하면 도움이 될 수 있습니다.</string>
     <string name="peer_respect_pauses">예정된 일시 중지 존중</string>
-    <string name="peer_respect_pauses_sub">%1$s이(가) 의도적으로 공유를 멈추는 동안 알리지 않습니다. 끄면 7일을 넘는 중지는 알립니다.</string>
+    <string name="peer_respect_pauses_sub">%1$s이(가) 의도적으로 공유를 멈추는 동안 알리지 않습니다. 끄면 일반 알림 시점이 적용됩니다.</string>
 </resources>

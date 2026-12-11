@@ -1055,5 +1055,5 @@
     <string name="db_unencrypted_title">Base de données non chiffrée</string>
     <string name="db_unencrypted_message">LocaPeer n\'a pas pu chiffrer sa base de données : vos contacts, messages et historique de position sont donc stockés sans chiffrement sur cet appareil pour le moment. Une nouvelle tentative aura lieu au prochain démarrage de l\'application. Libérer de l\'espace de stockage peut aider.</string>
     <string name="peer_respect_pauses">Respecter les pauses prévues</string>
-    <string name="peer_respect_pauses_sub">Aucune alerte quand %1$s met en pause volontairement. Désactivé : une pause de plus de 7 jours alerte.</string>
+    <string name="peer_respect_pauses_sub">Aucune alerte quand %1$s met en pause volontairement. Désactivé : alerte selon le délai normal.</string>
 </resources>

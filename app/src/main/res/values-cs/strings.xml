@@ -1087,5 +1087,5 @@
     <string name="db_unencrypted_title">Databáze není šifrovaná</string>
     <string name="db_unencrypted_message">LocaPeer nedokázal zašifrovat svou databázi, takže vaše kontakty, zprávy a historie polohy jsou zatím v tomto zařízení uloženy nešifrovaně. Při příštím spuštění aplikace to zkusí znovu. Pomoci může uvolnění místa v úložišti.</string>
     <string name="peer_respect_pauses">Respektovat plánované pauzy</string>
-    <string name="peer_respect_pauses_sub">Žádné upozornění, když %1$s úmyslně pozastaví sdílení. Při vypnutí přijde upozornění i po pauze delší než 7 dní.</string>
+    <string name="peer_respect_pauses_sub">Žádné upozornění, když %1$s úmyslně pozastaví sdílení. Při vypnutí platí běžné načasování upozornění.</string>
 </resources>

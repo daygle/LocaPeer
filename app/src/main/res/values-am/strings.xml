@@ -1061,5 +1061,5 @@
     <string name="db_unencrypted_title">ዳታቤዙ አልተመሰጠረም</string>
     <string name="db_unencrypted_message">LocaPeer ዳታቤዙን መመስጠር አልቻለም፤ ስለዚህ እውቂያዎችዎ፣ መልዕክቶችዎ እና የአካባቢ ታሪክዎ ለጊዜው በዚህ መሣሪያ ላይ ሳይመሰጠሩ ተቀምጠዋል። መተግበሪያው በሚቀጥለው ጊዜ ሲጀመር እንደገና ይሞክራል። የማከማቻ ቦታ ማስለቀቅ ሊረዳ ይችላል።</string>
     <string name="peer_respect_pauses">የታቀዱ ማቆሚያዎችን አክብር</string>
-    <string name="peer_respect_pauses_sub">%1$s ሆን ብሎ ማጋራትን ሲያቆም ማንቂያ አይላክም። ሲጠፋ፣ ከ7 ቀናት በላይ የሆነ ማቆም አሁንም ማንቂያ ይልካል።</string>
+    <string name="peer_respect_pauses_sub">%1$s ሆን ብሎ ማጋራትን ሲያቆም ማንቂያ አይላክም። ሲጠፋ የተለመደው የማንቂያ ጊዜ ይተገበራል።</string>
 </resources>

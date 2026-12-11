@@ -1060,5 +1060,5 @@
     <string name="db_unencrypted_title">Hifadhidata haijasimbwa</string>
     <string name="db_unencrypted_message">LocaPeer haikuweza kusimba hifadhidata yake, kwa hivyo anwani, ujumbe na historia ya mahali ulipo zimehifadhiwa bila usimbaji kwenye kifaa hiki kwa sasa. Itajaribu tena programu itakapoanzishwa wakati ujao. Kuongeza nafasi ya hifadhi kunaweza kusaidia.</string>
     <string name="peer_respect_pauses">Heshimu mapumziko yaliyopangwa</string>
-    <string name="peer_respect_pauses_sub">Hakuna arifa wakati %1$s akisimamisha kushiriki kwa kusudi. Ikiwa imezimwa, mapumziko zaidi ya siku 7 bado yanatuma arifa.</string>
+    <string name="peer_respect_pauses_sub">Hakuna arifa wakati %1$s akisimamisha kushiriki kwa kusudi. Imezimwa: muda wa kawaida wa arifa unatumika.</string>
 </resources>

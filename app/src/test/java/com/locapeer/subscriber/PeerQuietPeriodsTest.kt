@@ -1,65 +1,60 @@
 package com.locapeer.subscriber
 
 import com.locapeer.sharing.SharingSchedule
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The announced-gap cap: a contact controls the value, so it must not suppress our alert
- * forever. The cap is applied when the alert is evaluated, not when the entry is written, so
- * an entry stored before the cap existed is bounded too.
+ * Whether an announced pause holds back the missed-update alert: decided by the contact's
+ * "Respect planned pauses" switch, never applied to a device this user supervises.
  */
 class PeerQuietPeriodsTest {
 
     private val now = 1_700_000_000_000L
     private val day = 86_400_000L
 
+    /** An entry stored as an indefinite pause, as an older build wrote it. */
+    private val indefinite = SharingSchedule.QUIET_INDEFINITELY
+
     @Test
-    fun `no announcement stays none`() {
-        assertEquals(0L, clampAnnouncedGap(0L, now))
+    fun `an existing indefinite pause holds the alert while the switch is on`() {
+        assertTrue(holdsAlertForAnnouncedPause(false, true, indefinite, now, graceMs = 0L))
     }
 
     @Test
-    fun `a gap within the cap is kept as sent`() {
-        val until = now + day
-        assertEquals(until, clampAnnouncedGap(until, now))
+    fun `the same indefinite pause does not hold it while the switch is off`() {
+        assertFalse(holdsAlertForAnnouncedPause(false, false, indefinite, now, graceMs = 0L))
     }
 
     @Test
-    fun `a time already past is kept as sent`() {
-        val until = now - day
-        assertEquals(until, clampAnnouncedGap(until, now))
+    fun `a supervised device is never held back, whatever the switch says`() {
+        assertFalse(holdsAlertForAnnouncedPause(true, true, indefinite, now, graceMs = 0L))
+        assertFalse(holdsAlertForAnnouncedPause(true, false, indefinite, now, graceMs = 0L))
     }
 
     @Test
-    fun `an indefinite pause is capped at seven days`() {
-        assertEquals(
-            now + MAX_ANNOUNCED_GAP_MS,
-            clampAnnouncedGap(SharingSchedule.QUIET_INDEFINITELY, now)
-        )
+    fun `an announced gap in the future holds the alert while the switch is on`() {
+        assertTrue(holdsAlertForAnnouncedPause(false, true, now + day, now, graceMs = 0L))
     }
 
     @Test
-    fun `a far future announcement is capped at seven days`() {
-        assertEquals(now + MAX_ANNOUNCED_GAP_MS, clampAnnouncedGap(now + 365 * day, now))
-    }
-
-    /** Upgrade path: an entry written before the cap holds the indefinite marker and may never
-     *  be replaced, so the alert must still resume seven days after it was announced. */
-    @Test
-    fun `an entry stored before the cap stops holding the alert after seven days`() {
-        val announcedTenDaysAgo = now - 10 * day
-        val until = clampAnnouncedGap(SharingSchedule.QUIET_INDEFINITELY, announcedTenDaysAgo)
-        assertEquals(announcedTenDaysAgo + MAX_ANNOUNCED_GAP_MS, until)
-        assertFalse(isInPlannedGap(until, now, graceMs = 0L))
+    fun `an announced gap in the future is ignored while the switch is off`() {
+        assertFalse(holdsAlertForAnnouncedPause(false, false, now + day, now, graceMs = 0L))
     }
 
     @Test
-    fun `a capped gap still holds the alert back until the cap`() {
-        val until = clampAnnouncedGap(SharingSchedule.QUIET_INDEFINITELY, now)
-        assertTrue(isInPlannedGap(until, now + day, graceMs = 0L))
-        assertFalse(isInPlannedGap(until, now + MAX_ANNOUNCED_GAP_MS, graceMs = 0L))
+    fun `no announcement never holds the alert`() {
+        assertFalse(holdsAlertForAnnouncedPause(false, true, 0L, now, graceMs = 0L))
+    }
+
+    @Test
+    fun `a gap that ended beyond the grace does not hold the alert`() {
+        assertFalse(holdsAlertForAnnouncedPause(false, true, now - 2 * day, now, graceMs = 60_000L))
+    }
+
+    @Test
+    fun `a gap that ended within the grace still holds the alert`() {
+        assertTrue(holdsAlertForAnnouncedPause(false, true, now - 30_000L, now, graceMs = 60_000L))
     }
 }

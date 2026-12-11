@@ -1043,5 +1043,5 @@
     <string name="db_unencrypted_title">データベースが暗号化されていません</string>
     <string name="db_unencrypted_message">LocaPeer はデータベースを暗号化できなかったため、連絡先、メッセージ、位置情報の履歴は現在このデバイスに暗号化されずに保存されています。次回アプリを起動したときに再試行します。ストレージの空き容量を増やすと解決する場合があります。</string>
     <string name="peer_respect_pauses">予定された一時停止を尊重</string>
-    <string name="peer_respect_pauses_sub">%1$s が意図的に共有を止めている間は通知しません。オフの場合、7日を超える停止は通知します。</string>
+    <string name="peer_respect_pauses_sub">%1$s が意図的に共有を止めている間は通知しません。オフの場合、通常の通知タイミングになります。</string>
 </resources>

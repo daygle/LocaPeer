@@ -11,8 +11,7 @@ import com.locapeer.sharing.SharingSchedule
  * own alert state: it is a small, per-contact hint, not data worth a database migration.
  *
  * Each entry also stores the sender-clock time it was announced at, so a notice delivered late
- * (relay catch-up) cannot overwrite a newer one, and so the announced gap can be capped at
- * evaluation time ([alertQuietUntil]) without losing when it started.
+ * (relay catch-up) cannot overwrite a newer one.
  */
 object PeerQuietPeriods {
     private const val PREFS = "peer_quiet_periods"
@@ -32,24 +31,11 @@ object PeerQuietPeriods {
         }
     }
 
-    /** The contact's announced quiet-until time (epoch ms), or 0 when none is known. Used for
-     *  display as announced; [alertQuietUntil] is the capped value the alert uses. */
+    /** The contact's announced quiet-until time (epoch ms), or 0 when none is known. Kept as
+     *  announced for display and for the alert, which honours it only while the contact's
+     *  "Respect planned pauses" is on. */
     fun quietUntil(context: Context, deviceId: String): Long =
         parse(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(deviceId, null))?.first ?: 0L
-
-    /**
-     * The announced time, capped at [MAX_ANNOUNCED_GAP_MS] after the announcement it came with.
-     * The stored value stays as announced, so the contact list can still show a deliberate pause;
-     * only the missed-update alert is bounded. The cap is applied here rather than when the entry
-     * is written, so an entry written by an older build - including the indefinite marker, which
-     * a paused contact may never announce again - is bounded too.
-     */
-    fun alertQuietUntil(context: Context, deviceId: String): Long {
-        val (until, announcedAtMs) =
-            parse(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(deviceId, null))
-                ?: return 0L
-        return clampAnnouncedGap(until, announcedAtMs)
-    }
 
     fun clear(context: Context, deviceId: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { remove(deviceId) }
@@ -65,23 +51,20 @@ object PeerQuietPeriods {
 }
 
 /**
- * Longest planned gap a contact may announce (7 days). Past this the missed-update alert is
- * due again even if the contact announced a pause with no planned end: the announcement is
- * peer-controlled, so it must not be able to silence our alert forever. The stored value is
- * left as announced, so the contact list still shows the pause they announced.
+ * True when a missed-update alert is held back by the contact's own announced pause. Three
+ * things must hold: this is not a device we supervise (its alert is the signal that it went
+ * dark, so nothing the device announces may hold it back), the contact's "Respect planned
+ * pauses" is on, and the announced gap is current. An indefinite pause counts as current while
+ * the switch is on; with it off the normal alert timing applies and the announcement is ignored.
  */
-internal const val MAX_ANNOUNCED_GAP_MS = 7L * 24 * 60 * 60 * 1000
-
-/**
- * [quietUntilMs] with the gap capped at [MAX_ANNOUNCED_GAP_MS] after [announcedAtMs]. 0 (no
- * gap) and a time already in the past stay as sent. Written so a peer-supplied
- * [com.locapeer.sharing.SharingSchedule.QUIET_INDEFINITELY] cannot overflow the sum.
- */
-internal fun clampAnnouncedGap(quietUntilMs: Long, announcedAtMs: Long): Long = when {
-    quietUntilMs <= 0L -> 0L
-    quietUntilMs <= announcedAtMs -> quietUntilMs
-    else -> minOf(quietUntilMs, announcedAtMs + MAX_ANNOUNCED_GAP_MS)
-}
+internal fun holdsAlertForAnnouncedPause(
+    isSupervised: Boolean,
+    respectPlannedPauses: Boolean,
+    announcedQuietUntilMs: Long,
+    nowMs: Long,
+    graceMs: Long
+): Boolean = !isSupervised && respectPlannedPauses &&
+    isInPlannedGap(announcedQuietUntilMs, nowMs, graceMs)
 
 /**
  * True while a missed-update alert should be held back: the contact announced a planned gap

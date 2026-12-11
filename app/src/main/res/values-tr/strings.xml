@@ -1059,5 +1059,5 @@
     <string name="db_unencrypted_title">Veritabanı şifrelenmedi</string>
     <string name="db_unencrypted_message">LocaPeer veritabanını şifreleyemedi; bu nedenle kişileriniz, mesajlarınız ve konum geçmişiniz şimdilik bu cihazda şifrelenmeden saklanıyor. Uygulama bir sonraki açılışında yeniden deneyecek. Depolama alanı açmak yardımcı olabilir.</string>
     <string name="peer_respect_pauses">Planlı duraklamalara saygı göster</string>
-    <string name="peer_respect_pauses_sub">%1$s bilerek paylaşımı duraklattığında uyarı yok. Kapalıysa 7 günden uzun duraklama yine uyarır.</string>
+    <string name="peer_respect_pauses_sub">%1$s bilerek paylaşımı duraklattığında uyarı yok. Kapalı: normal uyarı zamanı geçerli.</string>
 </resources>

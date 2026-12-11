@@ -1060,5 +1060,5 @@
     <string name="db_unencrypted_title">Az adatbázis nincs titkosítva</string>
     <string name="db_unencrypted_message">A LocaPeer nem tudta titkosítani az adatbázisát, ezért a névjegyeid, üzeneteid és helyelőzményeid egyelőre titkosítatlanul vannak tárolva ezen az eszközön. Az alkalmazás következő indításakor újra megpróbálja. Segíthet, ha tárhelyet szabadítasz fel.</string>
     <string name="peer_respect_pauses">Tervezett szünetek tiszteletben tartása</string>
-    <string name="peer_respect_pauses_sub">Nincs értesítés, amíg %1$s szándékosan szünetelteti a megosztást. Kikapcsolva a 7 napnál hosszabb szünet is jelez.</string>
+    <string name="peer_respect_pauses_sub">Nincs értesítés, amíg %1$s szándékosan szünetelteti a megosztást. Kikapcsolva a szokásos értesítési idő érvényes.</string>
 </resources>
