@@ -172,13 +172,14 @@ fun MapScreen(
         }
     }
 
-    // The address follows the contact, not the pin snapshot: keyed on the selected pin's
-    // position in steps of about 100 m, so a moving contact's street name catches up without a
-    // geocode call (and a query sent to the OS geocoder) for every heartbeat.
-    val addressCell = currentSelectedPin?.heartbeat?.let { hb ->
-        (hb.lat * 1000).toInt() to (hb.lng * 1000).toInt()
+    // The address follows the contact, not the pin snapshot: keyed on the selected contact and
+    // their position in steps of about 100 m. The contact id keeps a switch between two contacts
+    // that stand in the same cell from leaving the first one's address on the new sheet; the cell
+    // lets a moving contact's street name catch up without a geocode call for every heartbeat.
+    val addressTarget = currentSelectedPin?.let { pin ->
+        pin.peer.deviceId to pin.heartbeat?.let { hb -> (hb.lat * 1000).toInt() to (hb.lng * 1000).toInt() }
     }
-    LaunchedEffect(addressCell, reverseGeocodingEnabled) {
+    LaunchedEffect(addressTarget, reverseGeocodingEnabled) {
         selectedPinAddress = null
         if (!reverseGeocodingEnabled) return@LaunchedEffect
         val hb = currentSelectedPin?.heartbeat ?: return@LaunchedEffect
@@ -263,15 +264,10 @@ fun MapScreen(
                                 showSosConfirm = false
                                 if (isSosActive) {
                                     vm.deactivateSos()
-                                } else {
-                                    // One start attempt per tap: asking a service to start twice
-                                    // could re-send the SOS intent after a failed start.
-                                    val started = vm.activateSos()
-                                    if (!started && !PermissionManager.hasLocationPermission(context)) {
-                                        sosPermissionLauncher.launch(
-                                            PermissionManager.LOCATION_PERMISSIONS.toTypedArray()
-                                        )
-                                    }
+                                } else if (!vm.activateSos() && !PermissionManager.hasLocationPermission(context)) {
+                                    sosPermissionLauncher.launch(
+                                        PermissionManager.LOCATION_PERMISSIONS.toTypedArray()
+                                    )
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = SosRed)
