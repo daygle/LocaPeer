@@ -151,6 +151,9 @@ class ContactAddApprovalManager @Inject constructor(
     /** UI-facing decision callbacks, keyed by requestId. In-memory by design: they only
      *  update screen state; the durable effect (the add itself) lives in the intent. */
     private val callbacks = HashMap<String, (AddResult) -> Unit>()
+    /** Callers that repeated a request while its approved add was already running; they get the
+     *  running add's result, keyed by the request id they attached to. */
+    private val extraCallbacks = HashMap<String, MutableList<(AddResult) -> Unit>>()
     private val claimed = HashSet<String>()
 
     private val timeouts = HashMap<String, Job>()
@@ -227,10 +230,17 @@ class ContactAddApprovalManager @Inject constructor(
         )
 
         var supersededCallbacks = emptyList<(AddResult) -> Unit>()
-        var alreadyCompleting = false
+        var attachedToRunning = false
         mutex.withLock {
-            if (queue.any { it.requestId in claimed && it.contactPubkeyHex.equals(contactPubkeyHex, ignoreCase = true) }) {
-                alreadyCompleting = true
+            val running = queue.firstOrNull {
+                it.requestId in claimed && it.contactPubkeyHex.equals(contactPubkeyHex, ignoreCase = true)
+            }
+            if (running != null) {
+                // This contact's add already has its approval and is running. Report the real
+                // outcome to this caller instead of FAILED: the contact is about to exist, so a
+                // failure would contradict what the user then sees. No second add starts.
+                extraCallbacks.getOrPut(running.requestId) { mutableListOf() }.add(onDecided)
+                attachedToRunning = true
                 return@withLock
             }
             // Same contact => supersede (the supervisor answers the newest request only;
@@ -249,10 +259,7 @@ class ContactAddApprovalManager @Inject constructor(
             persistLocked()
             armTimeout(requestId, timeoutDelayMs(intent.requestedAt))
         }
-        if (alreadyCompleting) {
-            onDecided(AddResult.FAILED)
-            return
-        }
+        if (attachedToRunning) return
         supersededCallbacks.forEach { callback -> runCatching { callback(AddResult.DENIED) } }
         publish()
 
@@ -417,6 +424,7 @@ class ContactAddApprovalManager @Inject constructor(
         var removed: StoredContactAddIntent? = null
         var timeout: Job? = null
         var callback: ((AddResult) -> Unit)? = null
+        var extras = emptyList<(AddResult) -> Unit>()
         mutex.withLock {
             if (requestId in claimed && !finishClaimed) return@withLock
             // A kept intent stays claimed, so a duplicate answer cannot run it again in this
@@ -426,6 +434,7 @@ class ContactAddApprovalManager @Inject constructor(
             if (removed == null) return@withLock
             timeout = timeouts.remove(requestId)
             callback = callbacks.remove(requestId)
+            extras = extraCallbacks.remove(requestId).orEmpty()
             if (!keepIntent) {
                 queue.removeAll { it.requestId == requestId }
                 persistLocked()
@@ -436,6 +445,7 @@ class ContactAddApprovalManager @Inject constructor(
             callback?.let { onDecided ->
                 decided?.let { result -> runCatching { onDecided(result) } }
             }
+            if (decided != null) extras.forEach { extra -> runCatching { extra(decided) } }
             publish()
         }
         return removed

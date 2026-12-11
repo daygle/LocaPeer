@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -46,6 +47,13 @@ private const val GCM_TAG_BITS = 128
 private const val IV_LENGTH = 12
 private const val KEY_DECRYPT_ATTEMPTS = 3
 private const val KEY_DECRYPT_RETRY_MS = 250L
+
+/**
+ * The wrapping Keystore key cannot be used right now (daemon not up yet, binder hiccup). The
+ * stored identity itself is intact, so callers must not regenerate it.
+ */
+class KeyStoreUnavailableException(cause: Throwable) :
+    IllegalStateException("Keystore unavailable; refusing to replace identity", cause)
 
 @Singleton
 class KeyManager @Inject constructor(
@@ -154,7 +162,7 @@ class KeyManager @Inject constructor(
                 delay(KEY_DECRYPT_RETRY_MS * (attempt + 1))
             }
         }
-        throw IllegalStateException("Keystore unavailable; refusing to replace identity", lastError)
+        throw KeyStoreUnavailableException(lastError ?: IllegalStateException("unknown Keystore failure"))
     }
 
     private fun isPermanentKeyFailure(e: Exception): Boolean =
@@ -186,11 +194,27 @@ class KeyManager @Inject constructor(
         catch (e: Exception) { Log.e(TAG, "Failed to get public key", e); null }
     }
 
+    /**
+     * The stored private key, or null when this device has none. A transient Keystore failure
+     * also yields null (the identity is intact, the key is only unreadable right now) but is
+     * logged as its own case, so a boot-time hiccup is not read as "no identity".
+     *
+     * Cancellation is rethrown: [decryptStoredKey] delays between attempts, and swallowing that
+     * would report "no key" for a call whose caller has already stopped waiting.
+     */
     suspend fun getPrivateKeyHex(): String? = cachedPrivHex ?: withContext(Dispatchers.IO) {
         try {
             val enc = context.keyStore.data.first()[KEY_PRIVATE_ENCRYPTED] ?: return@withContext null
             decryptStoredKey(enc)?.also { if (it.length == 64) cachedPrivHex = it }
-        } catch (e: Exception) { Log.e(TAG, "Failed to read private key", e); null }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: KeyStoreUnavailableException) {
+            Log.e(TAG, "Keystore unavailable; private key is not readable yet", e)
+            null
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to read private key", e)
+            null
+        }
     }
 
     suspend fun exportPrivateKeyHex(): String = ensureKeypair().first

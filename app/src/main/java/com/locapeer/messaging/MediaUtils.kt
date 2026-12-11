@@ -214,9 +214,26 @@ object MediaUtils {
 
     fun cachedThumbnail(data: String): Bitmap? = thumbnailCache.get(data)
 
-    /** Decodes a chat thumbnail (off the main thread) and caches it. */
-    fun decodeThumbnail(data: String): Bitmap? =
-        cachedThumbnail(data) ?: decodeBase64ToBitmap(data, THUMBNAIL_DIM)?.also { thumbnailCache.put(data, it) }
+    // One decode per payload. Two bubbles (or a re-entry) asking at the same time used to
+    // decode the same image twice and keep only one copy. Plain objects: only their monitor
+    // matters, and each is removed as soon as its decode finishes.
+    private val thumbnailDecodeLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
+    /** Decodes a chat thumbnail (off the main thread) and caches it, once per payload. */
+    fun decodeThumbnail(data: String): Bitmap? {
+        cachedThumbnail(data)?.let { return it }
+        val lock = thumbnailDecodeLocks.computeIfAbsent(data) { Any() }
+        try {
+            // Re-check under the monitor: the first caller may have filled the cache while
+            // this one waited.
+            synchronized(lock) {
+                cachedThumbnail(data)?.let { return it }
+                return decodeBase64ToBitmap(data, THUMBNAIL_DIM)?.also { thumbnailCache.put(data, it) }
+            }
+        } finally {
+            thumbnailDecodeLocks.remove(data, lock)
+        }
+    }
 
     /**
      * Decodes a received Base64 image, downsampled so its longest side is at most [maxDim].

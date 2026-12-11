@@ -15,6 +15,19 @@ class MapGeometryTest {
         }
     }
 
+    @Test fun `circle rejects a segment count that cannot form a ring`() {
+        for (segments in listOf(-1, 0, 1, 2)) {
+            val failed = try {
+                MapGeometry.circle(0.0, 0.0, 100.0, segments = segments)
+                false
+            } catch (e: IllegalArgumentException) {
+                true
+            }
+            assertTrue("segments=$segments must be rejected", failed)
+        }
+        assertEquals(4, MapGeometry.circle(0.0, 0.0, 100.0, segments = 3).size)
+    }
+
     @Test fun `circle crossing the antimeridian keeps longitudes in range`() {
         MapGeometry.circle(0.0, 179.999, 5_000.0).forEach { (_, lng) -> assertTrue(lng in -180.0..180.0) }
     }
