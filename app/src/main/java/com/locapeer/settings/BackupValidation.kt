@@ -123,12 +123,16 @@ internal object BackupValidation {
      * Location role for a restored contact. An unrecognised value becomes NONE (messaging
      * only), so a corrupt role can never grant location sharing the user did not configure.
      */
-    fun locationRole(raw: String): String = when (val role = raw.trim().uppercase(Locale.ROOT)) {
-        PeerEntity.ROLE_NONE,
-        PeerEntity.ROLE_RECEIVE,
-        PeerEntity.ROLE_SEND,
-        PeerEntity.ROLE_SEND_RECEIVE -> role
-        else -> PeerEntity.ROLE_NONE
+    fun locationRole(raw: String, locallySupervised: Boolean = false): String {
+        val role = when (val normalized = raw.trim().uppercase(Locale.ROOT)) {
+            PeerEntity.ROLE_NONE,
+            PeerEntity.ROLE_RECEIVE,
+            PeerEntity.ROLE_SEND,
+            PeerEntity.ROLE_SEND_RECEIVE -> normalized
+            else -> PeerEntity.ROLE_NONE
+        }
+        // The local approval grants receive capability even if an older backup lacks it.
+        return if (locallySupervised) PeerEntity.roleWithReceive(role) else role
     }
 
     /**

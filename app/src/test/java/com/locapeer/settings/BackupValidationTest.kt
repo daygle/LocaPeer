@@ -124,6 +124,13 @@ class BackupValidationTest {
         assertEquals(PeerEntity.ROLE_NONE, BackupValidation.locationRole(""))
     }
 
+    @Test
+    fun `restoring an older role preserves the receive capability of a supervised contact`() {
+        assertEquals(PeerEntity.ROLE_RECEIVE, BackupValidation.locationRole("NONE", locallySupervised = true))
+        assertEquals(PeerEntity.ROLE_SEND_RECEIVE, BackupValidation.locationRole("SEND", locallySupervised = true))
+        assertEquals(PeerEntity.ROLE_SEND, BackupValidation.locationRole("SEND"))
+    }
+
     private fun sharingConfig(
         isMySupervised: Boolean = true,
         retentionLocation: Int = 30,

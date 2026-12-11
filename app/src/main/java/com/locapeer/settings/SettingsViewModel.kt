@@ -686,15 +686,17 @@ class SettingsViewModel @Inject constructor(
                             // corrupted value must not grant EXACT sharing or an unknown
                             // role that the beacon would treat as "share everything".
                             .map { c ->
+                                val deviceId = c.deviceId.lowercase(Locale.ROOT)
+                                val isLocallySupervised = deviceId in locallySupervised
                                 c.copy(
-                                    deviceId = c.deviceId.lowercase(Locale.ROOT),
+                                    deviceId = deviceId,
                                     publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
-                                    locationRole = BackupValidation.locationRole(c.locationRole),
+                                    locationRole = BackupValidation.locationRole(c.locationRole, isLocallySupervised),
                                     sharingConfig = c.sharingConfig?.let { sc ->
                                         BackupValidation.sharingConfig(
                                             sc,
                                             restoreNowMs,
-                                            locallySupervised = c.deviceId.lowercase(Locale.ROOT) in locallySupervised
+                                            locallySupervised = isLocallySupervised
                                         )
                                     }
                                 )

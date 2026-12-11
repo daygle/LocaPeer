@@ -1860,13 +1860,11 @@ class HeartbeatReceiver @Inject constructor(
      * before they answered, or this device has since moved to another supervisor. Their app
      * now treats the device as supervised (forced missed-update alerts, approval dialogs) while
      * this side is not. Decline it in-band (kind 1062, accepted=false), which releases that
-     * claim on their side. Only a fresh accept naming this device, from a known contact, and
-     * answering a registration this device actually withdrew, counts: without that last check
-     * any contact could make this device publish a decline to them on demand.
+     * claim on their side. A fresh accept must name this device and match a withdrawn
+     * registration. The record also authorizes cleanup after the supervisor contact is deleted.
      */
     private suspend fun releaseStraySupervisionAccept(event: NostrEvent) {
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
-        peerDao.getPeer(event.pubkey) ?: return
         val privHex = keyManager.getPrivateKeyHex() ?: return
         val payload = try {
             json.decodeFromString<SupervisedRegisterResponsePayload>(
