@@ -5,6 +5,15 @@ import kotlinx.serialization.json.Json
 
 private val scheduleJson = Json { ignoreUnknownKeys = true }
 
+/** Longest label a stored rule may carry, matching the cap the app puts on other names. */
+private const val MAX_RULE_LABEL_CHARS = 100
+
+/** Largest minute of a day, 23:59. */
+private const val MAX_MINUTE_OF_DAY = 1_439
+
+/** The seven weekday bits the matcher reads. */
+private const val DAYS_MASK = 0b1111111
+
 @Serializable
 data class ScheduleRule(
     val id: String,
@@ -16,6 +25,26 @@ data class ScheduleRule(
 
 fun newScheduleRule() = ScheduleRule(id = java.util.UUID.randomUUID().toString())
 
+/**
+ * Reads a stored rule list with every field brought into the range the engine and the editors
+ * work with. Stored JSON can come from a restored backup or an older build: an out-of-range
+ * minute would silently become a wrap-around window on the wrong day (see
+ * [SharingSchedule.isActive]).
+ *
+ * Every rule is kept, however many there are: the editor saves what the user sees, so dropping
+ * one on read would leave a rule on screen that never runs.
+ */
 fun String.toScheduleRules(): List<ScheduleRule> =
-    try { scheduleJson.decodeFromString(this) }
-    catch (_: Exception) { emptyList() }
+    try {
+        scheduleJson.decodeFromString<List<ScheduleRule>>(this)
+            .map { rule ->
+                rule.copy(
+                    label = rule.label.trim().take(MAX_RULE_LABEL_CHARS),
+                    days = rule.days and DAYS_MASK,
+                    startMinute = rule.startMinute.coerceIn(0, MAX_MINUTE_OF_DAY),
+                    endMinute = rule.endMinute.coerceIn(0, MAX_MINUTE_OF_DAY)
+                )
+            }
+    } catch (_: Exception) {
+        emptyList()
+    }

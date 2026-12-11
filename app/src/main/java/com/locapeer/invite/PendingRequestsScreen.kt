@@ -149,5 +149,5 @@ private fun PendingRequestRow(
                 }
             }
         }
-    ) { Text(request.senderName) }
+    ) { Text(request.senderName.ifBlank { stringResource(R.string.fallback_unknown) }) }
 }

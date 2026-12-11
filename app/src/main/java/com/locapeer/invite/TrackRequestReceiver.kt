@@ -43,6 +43,9 @@ class TrackRequestReceiver : BroadcastReceiver() {
         val localized = com.locapeer.util.AppLocale.wrap(context)
         val senderPubkey = intent.getStringExtra(EXTRA_SENDER_PUBKEY) ?: return
         val senderName = intent.getStringExtra(EXTRA_SENDER_NAME) ?: return
+        // A sender with no name keeps none on the wire; this app names them in its own language
+        // wherever the request is shown.
+        val senderLabel = senderName.ifBlank { localized.getString(R.string.fallback_unknown) }
         val senderRelay = intent.getStringExtra(EXTRA_SENDER_RELAY) ?: ""
         val isRoleChange = intent.getBooleanExtra(EXTRA_IS_ROLE_CHANGE, false)
         if (!intent.hasExtra(EXTRA_REQUEST_RECEIVED_AT)) return
@@ -83,7 +86,7 @@ class TrackRequestReceiver : BroadcastReceiver() {
                         // Awaited, not launched: pendingResult.finish() below tears the receiver
                         // down, and a detached toast was often never shown after a decline.
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(localized, localized.getString(R.string.toast_declined_contact, senderName), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(localized, localized.getString(R.string.toast_declined_contact, senderLabel), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }

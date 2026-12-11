@@ -2268,10 +2268,12 @@ class HeartbeatReceiver @Inject constructor(
             context, circleId.hashCode(), intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        // A member with no name keeps none on the wire; name them here, in the reader's language.
+        val senderLabel = senderName.ifBlank { context.getString(R.string.fallback_unknown) }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_MESSAGES)
             .setSmallIcon(R.drawable.ic_notif_message)
             .setContentTitle(context.getString(R.string.group_notif_title, circleName))
-            .setContentText(context.getString(R.string.group_notif_body, senderName, preview.take(80)))
+            .setContentText(context.getString(R.string.group_notif_body, senderLabel, preview.take(80)))
             // Tag the notification as a circle so it reads as a group message, not a 1:1 from
             // someone named after the circle (whose title would just be the sender's name).
             .setSubText(context.getString(R.string.circles_title))
@@ -2289,11 +2291,14 @@ class HeartbeatReceiver @Inject constructor(
         if (prefs.mutedConversationIds.first().contains(AppPreferences.peerMuteKey(peerId))) return
         // The chat is on screen: the message is already visible (and marked read).
         if (com.locapeer.util.AppNotifications.visibleConversation == peerId) return
+        // A contact with no name keeps none on the wire; name them here, in the reader's language,
+        // so the title and the chat the notification opens never read empty.
+        val senderLabel = senderName.ifBlank { context.getString(R.string.fallback_unknown) }
         val intent = Intent(context, MainActivity::class.java).apply {
             setPackage(context.packageName)
             putExtra("navigateTo", "chat")
             putExtra("openChat", peerId)
-            putExtra("peerName", senderName)
+            putExtra("peerName", senderLabel)
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
             // Unique per contact; see sendGroupMessageNotification.
             data = "locapeer-notif://chat/$peerId".toUri()
@@ -2301,7 +2306,7 @@ class HeartbeatReceiver @Inject constructor(
         val pi = PendingIntent.getActivity(context, peerId.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_MESSAGES)
             .setSmallIcon(R.drawable.ic_notif_message)
-            .setContentTitle(senderName)
+            .setContentTitle(senderLabel)
             .setContentText(preview.take(80))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pi)
