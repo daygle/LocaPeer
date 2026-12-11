@@ -111,12 +111,14 @@ internal object BackupValidation {
     fun contactName(raw: String): String = raw.trim().take(MAX_NAME_CHARS)
 
     /**
-     * Relay URL for a restored contact, in the form the relay client keys on, or null when the
-     * client could not open it. The contact would never connect, so restore drops it instead of
-     * storing an unreachable row - the same rule an invite applies to its relay.
+     * Relay URL to store for a restored contact, in the form the relay client keys on. The file's
+     * URL wins when the client can open it. Otherwise the relay the contact is already reached on
+     * is kept: restoring over a working contact must not erase it, which is the same rule an
+     * accepted request applies (see `resolvedPeerRelayUrl`). Empty only when neither is usable -
+     * "no direct relay", never a URL that can never connect.
      */
-    fun contactRelayUrl(raw: String): String? =
-        com.locapeer.invite.inviteRelayUrlOrNull(raw)
+    fun contactRelayUrl(raw: String, existingRelay: String?): String =
+        com.locapeer.invite.resolvedPeerRelayUrl(raw, existingRelay)
 
     /**
      * Sharing precision for a restored contact. An unrecognised value falls back to SUBURB

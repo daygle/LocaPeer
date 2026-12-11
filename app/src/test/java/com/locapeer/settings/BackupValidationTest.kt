@@ -41,16 +41,29 @@ class BackupValidationTest {
 
     @Test
     fun `a restored contact keeps only a relay URL the client can open`() {
-        assertEquals("wss://relay.example", BackupValidation.contactRelayUrl("wss://relay.example/"))
-        assertEquals("wss://relay.example/nostr", BackupValidation.contactRelayUrl("wss://relay.example/nostr"))
+        assertEquals("wss://relay.example", BackupValidation.contactRelayUrl("wss://relay.example/", null))
+        assertEquals("wss://relay.example/nostr", BackupValidation.contactRelayUrl("wss://relay.example/nostr", null))
         // The same refusals the relay client applies: an http://, cleartext, hostless,
         // out-of-range port or over-long URL would leave the contact unreachable.
-        assertNull(BackupValidation.contactRelayUrl("http://relay.example"))
-        assertNull(BackupValidation.contactRelayUrl("ws://relay.example"))
-        assertNull(BackupValidation.contactRelayUrl("relay.example"))
-        assertNull(BackupValidation.contactRelayUrl("wss://relay.example:65536"))
-        assertNull(BackupValidation.contactRelayUrl("wss://relay.example/" + "a".repeat(3_000)))
-        assertNull(BackupValidation.contactRelayUrl(""))
+        assertEquals("", BackupValidation.contactRelayUrl("http://relay.example", null))
+        assertEquals("", BackupValidation.contactRelayUrl("ws://relay.example", null))
+        assertEquals("", BackupValidation.contactRelayUrl("relay.example", null))
+        assertEquals("", BackupValidation.contactRelayUrl("wss://relay.example:65536", null))
+        assertEquals("", BackupValidation.contactRelayUrl("wss://relay.example/" + "a".repeat(3_000), null))
+        assertEquals("", BackupValidation.contactRelayUrl("", null))
+    }
+
+    @Test
+    fun `restoring over a contact keeps the relay it is already reached on`() {
+        // A file with no usable URL must not erase a working relay, or the contact stops
+        // connecting though nothing about them changed.
+        assertEquals("wss://old.example", BackupValidation.contactRelayUrl("", "wss://old.example"))
+        assertEquals("wss://old.example", BackupValidation.contactRelayUrl("http://relay.example", "wss://old.example"))
+        // A usable URL in the file replaces the one stored.
+        assertEquals("wss://new.example", BackupValidation.contactRelayUrl("wss://new.example", "wss://old.example"))
+        // No direct relay only when neither side is usable; never a dead URL.
+        assertEquals("", BackupValidation.contactRelayUrl("", "http://old.example"))
+        assertEquals("", BackupValidation.contactRelayUrl("http://relay.example", ""))
     }
 
     @Test

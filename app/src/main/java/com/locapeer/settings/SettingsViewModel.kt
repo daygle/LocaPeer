@@ -690,21 +690,12 @@ class SettingsViewModel @Inject constructor(
                             // corrupted value must not grant EXACT sharing or an unknown
                             // role that the beacon would treat as "share everything".
                             .map { c ->
-                                // A relay URL the client cannot open becomes no direct relay, not a
-                                // dead one. The contact is still reached through the shared relays,
-                                // the same state an accepted request without a usable URL keeps
-                                // (see ContactAddExecutor.resolvedPeerRelayUrl).
-                                val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl)
-                                if (relayUrl == null && c.relayUrl.isNotBlank()) {
-                                    Log.w(TAG, "Restored contact has an unusable relay URL; keeping it with no direct relay")
-                                }
                                 val deviceId = c.deviceId.lowercase(Locale.ROOT)
                                 val isLocallySupervised = deviceId in locallySupervised
                                 c.copy(
                                     deviceId = deviceId,
                                     displayName = BackupValidation.contactName(c.displayName),
                                     publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
-                                    relayUrl = relayUrl.orEmpty(),
                                     locationRole = BackupValidation.locationRole(c.locationRole, isLocallySupervised),
                                     sharingConfig = c.sharingConfig?.let { sc ->
                                         BackupValidation.sharingConfig(
@@ -719,11 +710,19 @@ class SettingsViewModel @Inject constructor(
                             Log.w(TAG, "Skipped ${backup.contacts.size - validContacts.size} malformed contact(s) in backup")
                         }
                         validContacts.forEach { c ->
+                            // The file's URL wins when it is usable; otherwise the contact keeps
+                            // the relay it is already reached on, exactly as an accepted request
+                            // does. Empty means "no direct relay", never a URL that cannot open.
+                            val existingRelay = peerDao.getPeer(c.deviceId)?.relayUrl
+                            val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl, existingRelay)
+                            if (relayUrl.isBlank() && c.relayUrl.isNotBlank()) {
+                                Log.w(TAG, "Restored contact has no usable relay; storing no direct relay")
+                            }
                             peerDao.upsertPeer(PeerEntity(
                                 deviceId = c.deviceId,
                                 displayName = c.displayName,
                                 publicKeyHex = c.publicKeyHex,
-                                relayUrl = c.relayUrl,
+                                relayUrl = relayUrl,
                                 locationRole = c.locationRole,
                                 messagingEnabled = c.messagingEnabled,
                                 isArchived = c.isArchived,
