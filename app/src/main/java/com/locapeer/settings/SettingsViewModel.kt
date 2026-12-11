@@ -787,7 +787,7 @@ class SettingsViewModel @Inject constructor(
                 }
                 if (BackupSection.SETTINGS in sections && backup.settings != null) {
                     try {
-                        val s = backup.settings
+                        val s = BackupValidation.settings(backup.settings)
                         // Same limits as the manual editor: a file must not set an over-long
                         // name, and a blank one must not wipe the profile name.
                         val restoredName = s.displayName.trim()
