@@ -13,8 +13,7 @@ import java.util.Locale
  *
  * The imperial branch used to roll up to square miles at 43,560 ft² - one acre, not one
  * square mile - so a normal fence (a 50 m radius is ~7,850 m²) rendered as "0.0 mi²". It
- * now switches at one square mile, the same point where the metric branch switches to
- * square kilometres.
+ * now switches at one square mile. The metric branch switches at one square kilometre.
  */
 class DisplayFormatTest {
 
@@ -52,6 +51,12 @@ class DisplayFormatTest {
         // 2,000,000 m² is ~21.5 million ft²: still below one square mile (27,878,400 ft²).
         val area = DisplayFormat.areaValue(2_000_000.0)
         assertTrue("expected square feet, got \"$area\"", area.endsWith(" ft²"))
+    }
+
+    @Test
+    fun `imperial switches at exactly one square mile`() {
+        DisplayFormat.useImperialDistance = true
+        assertEquals("1.0 mi²", DisplayFormat.areaValue(2_589_988.110336))
     }
 
     @Test
