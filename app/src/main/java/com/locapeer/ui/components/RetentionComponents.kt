@@ -60,7 +60,12 @@ fun RetentionRow(
 fun RetentionSelector(selected: Int, onSelected: (Int) -> Unit) {
     val initialIndex = RETENTION_OPTIONS.indexOfFirst { it == selected }.coerceAtLeast(0)
     var sliderValue by remember(selected) { mutableFloatStateOf(initialIndex.toFloat()) }
+    // A restored value can be outside the choices (see BackupValidation.settings): show it as
+    // it is, not as the nearest choice, so the row never reports a shorter retention than the
+    // one that is really stored. Touching the slider replaces it with a choice.
+    var touched by remember(selected) { mutableStateOf(false) }
     val currentIndex = sliderValue.roundToInt().coerceIn(0, RETENTION_OPTIONS.size - 1)
+    val shownDays = if (!touched && selected !in RETENTION_OPTIONS) selected else RETENTION_OPTIONS[currentIndex]
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -68,7 +73,7 @@ fun RetentionSelector(selected: Int, onSelected: (Int) -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = stringResource(R.string.retention_keep_for, retentionLabel(RETENTION_OPTIONS[currentIndex])),
+                text = stringResource(R.string.retention_keep_for, retentionLabel(shownDays)),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
@@ -76,7 +81,7 @@ fun RetentionSelector(selected: Int, onSelected: (Int) -> Unit) {
         }
         AppSlider(
             value = sliderValue,
-            onValueChange = { sliderValue = it },
+            onValueChange = { touched = true; sliderValue = it },
             onValueChangeFinished = {
                 val finalIndex = sliderValue.roundToInt().coerceIn(0, RETENTION_OPTIONS.size - 1)
                 onSelected(RETENTION_OPTIONS[finalIndex])

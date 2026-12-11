@@ -213,4 +213,68 @@ class BackupValidationTest {
         assertEquals(0, out.retentionDaysMessages)
         assertNull(out.temporaryShareEndsAtEpochSeconds)
     }
+
+    private fun settingsBackup(stationary: Int = 20, sendMaxAccuracy: Int = 50) = SettingsBackup(
+        displayName = "Me",
+        stationaryIntervalMinutes = stationary,
+        walkingIntervalMinutes = 5,
+        runningIntervalMinutes = 3,
+        cyclingIntervalMinutes = 3,
+        drivingIntervalMinutes = 2,
+        lowBatteryIntervalMinutes = 30,
+        navTabIds = listOf("map", "contacts"),
+        startRoute = "map",
+        sendMaxAccuracyMeters = sendMaxAccuracy
+    )
+
+    @Test
+    fun `restored settings stay inside the ranges the manual editors offer`() {
+        val out = BackupValidation.settings(
+            settingsBackup(stationary = 500, sendMaxAccuracy = 5_000).copy(
+                historyMinDistanceMeters = -20,
+                historyMaxAccuracyMeters = 90_000,
+                localLocationRetentionDays = 100_000,
+                localMessageRetentionDays = -1,
+                appLockTimeoutSeconds = 2,
+                quietStartMinute = 5_000,
+                quietEndMinute = -7
+            )
+        )
+        // The cadence dialog's stationary range is 5-60 minutes.
+        assertEquals(60, out.stationaryIntervalMinutes)
+        // The filter sliders stop at 500 m, so 5000 is not a value the row can set.
+        assertEquals(500, out.sendMaxAccuracyMeters)
+        assertEquals(0, out.historyMinDistanceMeters)
+        assertEquals(500, out.historyMaxAccuracyMeters)
+        // Positive retention is kept exactly; a negative one means "keep forever", which is 0.
+        assertEquals(100_000, out.localLocationRetentionDays)
+        assertEquals(0, out.localMessageRetentionDays)
+        // Below every grace period, so it snaps to "immediately".
+        assertEquals(0, out.appLockTimeoutSeconds!!)
+        assertEquals(1439, out.quietStartMinute)
+        assertEquals(0, out.quietEndMinute)
+    }
+
+    @Test
+    fun `retention is restored exactly so no history is deleted early`() {
+        val out = BackupValidation.settings(
+            settingsBackup().copy(localLocationRetentionDays = 60, localMessageRetentionDays = 3_650)
+        )
+        // 60 days is not a picker choice, but it is what the backup asked for: changing it to 90
+        // or 30 would either keep too long or delete early, so the value is kept as it is.
+        assertEquals(60, out.localLocationRetentionDays)
+        // Well above the longest choice: still kept, and the selector shows the real duration.
+        assertEquals(3_650, out.localMessageRetentionDays)
+    }
+
+    @Test
+    fun `settings the editors can produce are passed through unchanged`() {
+        val backup = settingsBackup(stationary = 20, sendMaxAccuracy = 120).copy(
+            localLocationRetentionDays = 7,
+            appLockTimeoutSeconds = 60,
+            quietStartMinute = 1320,
+            quietEndMinute = 420
+        )
+        assertEquals(backup, BackupValidation.settings(backup))
+    }
 }

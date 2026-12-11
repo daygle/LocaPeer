@@ -194,4 +194,64 @@ internal object BackupValidation {
             "[]"
         }
     }
+
+    /** Cadence bounds in minutes, as the update-cadence dialog offers them. */
+    private val STATIONARY_MINUTES = 5..60
+    private val WALKING_MINUTES = 1..15
+    private val RUNNING_MINUTES = 1..10
+    private val CYCLING_MINUTES = 1..10
+    private val DRIVING_MINUTES = 1..10
+    private val LOW_BATTERY_MINUTES = 15..120
+
+    /** Farthest value the distance and accuracy filter sliders offer, in metres. */
+    private const val MAX_FILTER_METRES = 500
+
+    /** Grace periods the Security screen offers, longest last. */
+    private val APP_LOCK_TIMEOUT_CHOICES = listOf(0, 30, 60, 300)
+
+    /** Last minute of a day, for the quiet-hours pickers. */
+    private const val MAX_MINUTE_OF_DAY = 1439
+
+    /**
+     * The Settings section of a restore, normalised field by field.
+     *
+     * Every one of these settings is written by a manual editor with a fixed set of choices,
+     * and these are those choices. A file must land in the same set, because a value outside
+     * it is mislabelled on screen or acted on in a way the user cannot see: the app-lock row
+     * shows anything but 0, 30 or 60 as five minutes. Retention is the exception. It is kept
+     * exactly as written, because rounding a 60-day backup down to 30 lets the retention
+     * worker delete history the backup said to keep; the selector shows the real value instead
+     * (see [com.locapeer.ui.components.RetentionSelector]). The app-lock grace period rounds
+     * down, where a shorter delay is the safer default.
+     */
+    fun settings(backup: SettingsBackup): SettingsBackup = backup.copy(
+        stationaryIntervalMinutes = backup.stationaryIntervalMinutes.coerceIn(STATIONARY_MINUTES),
+        walkingIntervalMinutes = backup.walkingIntervalMinutes.coerceIn(WALKING_MINUTES),
+        runningIntervalMinutes = backup.runningIntervalMinutes.coerceIn(RUNNING_MINUTES),
+        cyclingIntervalMinutes = backup.cyclingIntervalMinutes.coerceIn(CYCLING_MINUTES),
+        drivingIntervalMinutes = backup.drivingIntervalMinutes.coerceIn(DRIVING_MINUTES),
+        lowBatteryIntervalMinutes = backup.lowBatteryIntervalMinutes.coerceIn(LOW_BATTERY_MINUTES),
+        localLocationRetentionDays = localRetentionDays(backup.localLocationRetentionDays),
+        localMessageRetentionDays = localRetentionDays(backup.localMessageRetentionDays),
+        historyMinDistanceMeters = filterMetres(backup.historyMinDistanceMeters),
+        historyMaxAccuracyMeters = filterMetres(backup.historyMaxAccuracyMeters),
+        sendMaxAccuracyMeters = filterMetres(backup.sendMaxAccuracyMeters),
+        appLockTimeoutSeconds = backup.appLockTimeoutSeconds
+            ?.let { choiceAtMost(APP_LOCK_TIMEOUT_CHOICES, it) },
+        quietStartMinute = backup.quietStartMinute?.coerceIn(0, MAX_MINUTE_OF_DAY),
+        quietEndMinute = backup.quietEndMinute?.coerceIn(0, MAX_MINUTE_OF_DAY)
+    )
+
+    private fun filterMetres(raw: Int): Int = raw.coerceIn(0, MAX_FILTER_METRES)
+
+    /**
+     * A restored retention, kept exactly as written: a shorter one would let the retention
+     * worker delete history earlier than the backup asked. A negative value means "keep
+     * forever", which is the same as 0.
+     */
+    private fun localRetentionDays(raw: Int): Int = raw.coerceAtLeast(0)
+
+    /** The largest choice not above [raw], or the first choice when [raw] is below all of them. */
+    private fun choiceAtMost(choices: List<Int>, raw: Int): Int =
+        choices.lastOrNull { it <= raw } ?: choices.first()
 }
