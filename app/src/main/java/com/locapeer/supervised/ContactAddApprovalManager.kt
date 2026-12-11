@@ -115,7 +115,7 @@ class ContactAddApprovalManager @Inject constructor(
         val requestedAt: Long = 0,
         /** Set (and persisted) when the supervisor approves, before the physical add runs, so
          *  a process death mid-add can finish this exact decision on the next start. */
-        val approvedAt: Long? = null
+        val approvedAt: Long? = null,
         /** Set once this add's result has been reported, for the intent kept only to retry a
          *  reply that never went out. A later caller must not wait on such an intent. */
         val reportedAt: Long? = null
