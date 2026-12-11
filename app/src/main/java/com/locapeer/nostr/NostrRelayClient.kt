@@ -97,6 +97,75 @@ internal fun incomingEventBytes(event: NostrEvent): Long {
     }
 }
 
+/**
+ * Most relays this device keeps a socket open to at once. Every entry costs a socket, a TLS
+ * handshake and its own keep-alive ping, and contact relay URLs arrive from invites and from
+ * restored backups, so the number is peer-influenced rather than chosen by the user.
+ */
+internal const val MAX_LIVE_RELAYS = 32
+
+/** Longest relay URL accepted: far past any real wss:// endpoint, and cheap to refuse. */
+private const val MAX_RELAY_URL_CHARS = 2_048
+
+/**
+ * Relay URLs arrive from invites and peer-controlled payloads as well as our own hardcoded list,
+ * and OkHttp's newWebSocket accepts http(s)/ws(s) targets alike. Only secure WebSocket endpoints
+ * are acceptable here: rejecting everything else keeps a crafted invite from pointing the client
+ * at a cleartext ws:// relay or an arbitrary http(s) host (with the reconnect loop hammering it)
+ * on the victim's network. Over-long URLs are refused for the same reason: they cannot be a real
+ * endpoint, and handing one to OkHttp throws on every reconnect attempt.
+ */
+internal fun isValidRelayUrl(url: String): Boolean {
+    if (url.length > MAX_RELAY_URL_CHARS) return false
+    val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
+    // URI() accepts scheme-less strings (scheme == null), so the safe-call is load-bearing.
+    return (uri.scheme?.equals("wss", ignoreCase = true) == true) && !uri.host.isNullOrBlank()
+}
+
+/**
+ * Every relay this device wants a socket to: our own enabled relays first, then the relays of our
+ * contacts, with unusable URLs and duplicates removed. [selectLiveRelayUrls] is this list cut to
+ * [MAX_LIVE_RELAYS], so a relay can be wanted and still have no slot.
+ */
+internal fun wantedRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
+    (own.asSequence() + peerRelays.asSequence())
+        .filter { isValidRelayUrl(it) }
+        .map { it.trimEnd('/') }
+        .distinct()
+        .toList()
+
+/**
+ * The live relay set: [wantedRelayUrls] capped at [MAX_LIVE_RELAYS]. The user's own relays always
+ * win a slot. Past the cap a relay is not connected until a slot frees up. Its queued events are
+ * kept, not deleted, so they drain when it comes back.
+ */
+internal fun selectLiveRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
+    wantedRelayUrls(own, peerRelays).take(MAX_LIVE_RELAYS)
+
+/**
+ * Whether a relay that is not live yet may open a socket, given [liveRelayCount] relays already
+ * tracked. Direct `connect(url)` requests (invite replies, role changes, supervision notices) do
+ * not come through [selectLiveRelayUrls], so the same cap is checked when the socket is added.
+ */
+internal fun hasRelaySlot(liveRelayCount: Int): Boolean = liveRelayCount < MAX_LIVE_RELAYS
+
+/** The changes that make the live set equal [live]; [remove] is applied first, so the slots it
+ *  frees are free for [add] in the same step. */
+internal data class RelayReconcile(val remove: List<String>, val add: List<String>)
+
+internal fun planRelayReconcile(current: Collection<String>, live: Collection<String>): RelayReconcile {
+    val wanted = live.toSet()
+    return RelayReconcile(
+        remove = current.filterNot { it in wanted },
+        add = live.filterNot { it in current },
+    )
+}
+
+/** Relays removed from configuration, including those already evicted from the live set. */
+internal fun relaysToPrune(
+    previouslyWanted: Set<String>, removedLive: Collection<String>, wanted: Set<String>
+): Set<String> = (previouslyWanted + removedLive) - wanted
+
 internal sealed interface RelayUpdate {
     data class Event(val event: NostrEvent) : RelayUpdate
     data class CatchUpComplete(val subscriptionId: String) : RelayUpdate
@@ -145,6 +214,12 @@ class NostrRelayClient @Inject constructor(
     }
 
     private val relays by lazy { ConcurrentHashMap<String, RelayConnection>() }
+
+    /** Guards the size check and the insert together, so two threads cannot both take the
+     *  last free slot and open one socket past [MAX_LIVE_RELAYS]. */
+    private val relaySetLock by lazy { Any() }
+    // Only the relay preferences / contacts collector reads and writes this snapshot.
+    private var previouslyWantedRelays: Set<String> = emptySet()
 
     private val _updates = MutableSharedFlow<RelayUpdate>(extraBufferCapacity = 256)
     internal val updates = _updates.asSharedFlow()
@@ -337,54 +412,71 @@ class NostrRelayClient @Inject constructor(
                 .map { s -> s.disabledRelayUrls to s.customRelays }
                 .distinctUntilChanged()
             combine(peerRelaysFlow, relayPrefsFlow) { peerRelays, (disabled, custom) ->
-                val allConfigured: List<String> = HARDCODED_RELAYS + custom
-                val enabled = allConfigured.filter { it !in disabled }
-
-                (enabled + peerRelays).asSequence()
-                    .filter { isValidRelayUrl(it) }
-                    .toSet()
-            }.distinctUntilChanged().collect { allUrls ->
-                updateRelays(allUrls.toList())
+                val enabled = (HARDCODED_RELAYS + custom).filter { it !in disabled }
+                val wanted = wantedRelayUrls(enabled, peerRelays)
+                // Both lists travel together: the live set is capped, the wanted set is not, so
+                // a removal can tell a relay dropped by the cap from one that is truly gone.
+                wanted.take(MAX_LIVE_RELAYS) to wanted.toSet()
+            }.distinctUntilChanged().collect { (live, wanted) ->
+                updateRelays(live, wanted)
             }
         }
     }
 
     /**
-     * Relay URLs arrive from invites and peer-controlled payloads as well as our own hardcoded
-     * list, and OkHttp's newWebSocket accepts http(s)/ws(s) targets alike. Only secure WebSocket
-     * endpoints are acceptable here: rejecting everything else keeps a crafted invite from
-     * pointing the client at a cleartext ws:// relay or an arbitrary http(s) host (with the
-     * reconnect loop hammering it) on the victim's network.
+     * Makes the live set equal [live]. Removals and additions happen in one locked step, so a
+     * direct [connect] waiting on the same lock cannot take the slot a configured relay just
+     * freed: by the time it runs, the whole selected set is already in place.
      */
-    private fun isValidRelayUrl(url: String): Boolean {
-        val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
-        // URI() accepts scheme-less strings (scheme == null), so the safe-call is load-bearing.
-        return (uri.scheme?.equals("wss", ignoreCase = true) == true) && !uri.host.isNullOrBlank()
+    private suspend fun updateRelays(live: List<String>, wanted: Set<String>) {
+        val added = mutableListOf<RelayConnection>()
+        val removed = mutableListOf<String>()
+        synchronized(relaySetLock) {
+            val plan = planRelayReconcile(relays.keys.toList(), live)
+            plan.remove.forEach { url ->
+                relays.remove(url)?.disconnect(keepOutbox = url in wanted)
+                _relayStatus.update { it - url }
+                removed.add(url)
+            }
+            plan.add.forEach { url -> addRelayLocked(url)?.let { added.add(it) } }
+        }
+        if (isStarted) added.forEach { it.connect() }
+
+        // A cap-evicted relay may disappear from the wanted set on a later emission, after
+        // it has already left the live set. Prune that transition as well.
+        val obsolete = relaysToPrune(previouslyWantedRelays, removed, wanted)
+        try {
+            obsolete.forEach { url -> pendingMessageDao.deleteForRelay(url) }
+            previouslyWantedRelays = wanted
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to prune outbox rows for removed relays", e)
+        }
     }
 
-    private fun updateRelays(urls: List<String>) {
-        val newUrls = urls.asSequence().map { it.trimEnd('/') }.toSet()
-        val currentUrls = relays.keys
+    /**
+     * Adds [url] to the live set, or returns the connection already tracked for it. Returns null
+     * when there is no free slot: every entry costs a socket and a keep-alive ping, and relay
+     * URLs also arrive from invites and peers, so the cap must hold here too and not only in
+     * [selectLiveRelayUrls]. A refused relay is simply not connected; events are still published
+     * to every live relay, so a contact that shares one is still reached.
+     */
+    private fun addRelay(url: String): RelayConnection? = synchronized(relaySetLock) {
+        addRelayLocked(url)
+    }
 
-        // Remove relays no longer in the list
-        (currentUrls - newUrls).forEach { url ->
-            relays.remove(url)?.disconnect()
-            _relayStatus.update { it - url }
-            scope.launch {
-                pendingMessageDao.deleteForRelay(url)
-            }
+    /** [addRelay] without taking the lock; the caller holds [relaySetLock]. */
+    private fun addRelayLocked(url: String): RelayConnection? {
+        relays[url]?.let { return it }
+        if (!hasRelaySlot(relays.size)) {
+            Log.w(TAG, "Relay cap of $MAX_LIVE_RELAYS reached; not connecting to $url")
+            return null
         }
-
-        // Add new relays
-        (newUrls - currentUrls).forEach { url ->
-            val conn = RelayConnection(url)
-            relays[url] = conn
-            _relayStatus.update { it + (url to false) }
-            // If we are currently in "connected" mode, connect this new relay immediately
-            if (isStarted) {
-                conn.connect()
-            }
-        }
+        val conn = RelayConnection(url)
+        relays[url] = conn
+        _relayStatus.update { it + (url to false) }
+        return conn
     }
 
     fun connect() {
@@ -392,13 +484,15 @@ class NostrRelayClient @Inject constructor(
         relays.values.forEach { it.connect() }
     }
 
+    /**
+     * Connect to [url] now, e.g. to reach a peer on its own relay. Bound by [MAX_LIVE_RELAYS]:
+     * a request past the cap is refused instead of opening one more socket, so repeated invite
+     * and role-change replies cannot grow the live set without limit.
+     */
     fun connect(url: String) {
         val normalized = url.trimEnd('/')
         if (!isValidRelayUrl(normalized)) return
-        val conn = relays.getOrPut(normalized) {
-            _relayStatus.update { it + (normalized to false) }
-            RelayConnection(normalized)
-        }
+        val conn = addRelay(normalized) ?: return
         if (isStarted) {
             conn.connect()
         }
@@ -651,7 +745,7 @@ class NostrRelayClient @Inject constructor(
             scheduleReconnect()
         }
 
-        fun disconnect() {
+        fun disconnect(keepOutbox: Boolean) {
             removed = true
             synchronized(reconnectLock) {
                 reconnectJob?.cancel()
@@ -664,6 +758,9 @@ class NostrRelayClient @Inject constructor(
                     isConnected = false
                 }
             }
+            // Its close callback will see a superseded socket. Keep retryable sends when
+            // the relay was only evicted by the live cap.
+            if (keepOutbox) requeueUnacknowledged()
             socket?.close(1000, "Disconnecting")
         }
 
@@ -724,12 +821,14 @@ class NostrRelayClient @Inject constructor(
         /** [send], tracking [eventId] until the relay answers. Tracked before sending so a
          *  fast OK can't arrive before the entry exists. [pendingRowId] is the outbox row
          *  being flushed, or null for a live send. */
-        fun sendTracked(eventId: String, msg: String, pendingRowId: Long?): Boolean {
+        fun sendTracked(eventId: String, msg: String, pendingRowId: Long?): Boolean = synchronized(connectLock) {
+            val socket = webSocket
+            if (removed || !isConnected || socket == null) return@synchronized false
             removeExpiredAcks()
             acks.sent(eventId, msg, pendingRowId, System.currentTimeMillis())
-            val ok = send(msg)
+            val ok = socket.send(msg)
             if (!ok) acks.acknowledged(eventId)
-            return ok
+            ok
         }
 
         /** Events unanswered past the timeout are assumed delivered: drop their outbox rows. */
@@ -755,7 +854,11 @@ class NostrRelayClient @Inject constructor(
         private fun requeueUnacknowledged() {
             removeExpiredAcks()
             val live = acks.drainOnClose().filter { it.pendingRowId == null }
-            if (live.isNotEmpty()) scope.launch { live.forEach { queuePending(url, it.message) } }
+            if (live.isNotEmpty()) scope.launch {
+                live.forEach { queuePending(url, it.message) }
+                // The replacement may have connected and flushed before these inserts finished.
+                relays[url]?.takeIf { it !== this@RelayConnection && it.isConnected }?.let(::flushPendingTo)
+            }
         }
 
         fun scheduleReconnect() {

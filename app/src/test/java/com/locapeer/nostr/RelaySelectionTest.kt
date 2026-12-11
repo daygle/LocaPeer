@@ -1,0 +1,101 @@
+package com.locapeer.nostr
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RelaySelectionTest {
+
+    @Test
+    fun `only secure websocket urls with a host are accepted`() {
+        assertTrue(isValidRelayUrl("wss://relay.example"))
+        assertTrue(isValidRelayUrl("WSS://relay.example/path"))
+        // Cleartext and plain http(s) targets are refused, as is anything without a host.
+        assertFalse(isValidRelayUrl("ws://relay.example"))
+        assertFalse(isValidRelayUrl("https://relay.example"))
+        assertFalse(isValidRelayUrl("relay.example"))
+        assertFalse(isValidRelayUrl("wss:///path"))
+        assertFalse(isValidRelayUrl(""))
+    }
+
+    @Test
+    fun `an over-long url is refused`() {
+        assertTrue(isValidRelayUrl("wss://relay.example/" + "a".repeat(2_000)))
+        assertFalse(isValidRelayUrl("wss://relay.example/" + "a".repeat(4_000)))
+    }
+
+    @Test
+    fun `own relays win the slots and the set is capped`() {
+        val own = listOf("wss://own-a.example", "wss://own-b.example")
+        val peers = List(100) { "wss://peer-$it.example" }
+        val picked = selectLiveRelayUrls(own, peers)
+        assertEquals(MAX_LIVE_RELAYS, picked.size)
+        assertEquals(own, picked.take(own.size))
+    }
+
+    @Test
+    fun `a direct connection request gets no slot once the cap is reached`() {
+        assertTrue(hasRelaySlot(0))
+        assertTrue(hasRelaySlot(MAX_LIVE_RELAYS - 1))
+        assertFalse(hasRelaySlot(MAX_LIVE_RELAYS))
+        assertFalse(hasRelaySlot(MAX_LIVE_RELAYS + 10))
+    }
+
+    @Test
+    fun `a relay dropped only by the cap keeps its queued messages`() {
+        val own = listOf("wss://own.example")
+        val peers = List(MAX_LIVE_RELAYS + 3) { "wss://peer-$it.example" }
+        val live = selectLiveRelayUrls(own, peers)
+        val wanted = wantedRelayUrls(own, peers)
+
+        val dropped = wanted.toSet() - live.toSet()
+        assertEquals(wanted.size - MAX_LIVE_RELAYS, dropped.size)
+        assertTrue(dropped.isNotEmpty())
+        // Still wanted, only short of a slot: its outbox rows must survive to drain later.
+        val wantedSet = wanted.toSet()
+        assertTrue(relaysToPrune(wantedSet, dropped, wantedSet).isEmpty())
+
+        // Later it leaves the wanted set while still absent from the live set.
+        val gone = dropped.first()
+        assertEquals(setOf(gone), relaysToPrune(wantedSet, emptyList(), wantedSet - gone))
+    }
+
+    @Test
+    fun `the live set is the head of the wanted set`() {
+        val own = listOf("wss://own.example", "ws://cleartext.example")
+        val peers = List(MAX_LIVE_RELAYS + 3) { "wss://peer-$it.example" }
+        assertEquals(wantedRelayUrls(own, peers).take(MAX_LIVE_RELAYS), selectLiveRelayUrls(own, peers))
+    }
+
+    @Test
+    fun `a full set swaps in the missing configured relay in one step`() {
+        // A direct connect took the last slot after relay-1 left, so the set is full and the
+        // configured replacement is missing. The plan must free a slot and add it together.
+        val current = (1..MAX_LIVE_RELAYS).map { "wss://relay-$it.example" }.toSet()
+        val live = (2..MAX_LIVE_RELAYS).map { "wss://relay-$it.example" } + "wss://new.example"
+
+        val plan = planRelayReconcile(current, live)
+
+        assertEquals(listOf("wss://relay-1.example"), plan.remove)
+        assertEquals(listOf("wss://new.example"), plan.add)
+        assertEquals(MAX_LIVE_RELAYS, (current - plan.remove.toSet() + plan.add.toSet()).size)
+    }
+
+    @Test
+    fun `a reconcile that changes nothing plans no work`() {
+        val live = selectLiveRelayUrls(listOf("wss://own.example"), listOf("wss://peer.example"))
+        val plan = planRelayReconcile(live, live)
+        assertTrue(plan.remove.isEmpty())
+        assertTrue(plan.add.isEmpty())
+    }
+
+    @Test
+    fun `invalid and duplicate relays are dropped`() {
+        val picked = selectLiveRelayUrls(
+            listOf("wss://relay.example/", "ws://cleartext.example"),
+            listOf("wss://relay.example", "wss://peer.example")
+        )
+        assertEquals(listOf("wss://relay.example", "wss://peer.example"), picked)
+    }
+}
