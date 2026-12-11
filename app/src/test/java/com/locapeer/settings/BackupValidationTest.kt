@@ -181,10 +181,12 @@ class BackupValidationTest {
     }
 
     @Test
-    fun `retention days are clamped to a real choice`() {
+    fun `contact retention is kept exactly, and a negative value means forever`() {
         assertEquals(0, BackupValidation.retentionDays(-30))
         assertEquals(30, BackupValidation.retentionDays(30))
-        assertEquals(BackupValidation.MAX_RETENTION_DAYS, BackupValidation.retentionDays(Int.MAX_VALUE))
+        // Not a picker choice, but the cleanup must not delete earlier than the file asked.
+        assertEquals(60, BackupValidation.retentionDays(60))
+        assertEquals(Int.MAX_VALUE, BackupValidation.retentionDays(Int.MAX_VALUE))
     }
 
     @Test
@@ -209,7 +211,7 @@ class BackupValidationTest {
             sharingConfig(retentionLocation = 100_000, retentionMessages = -5, tempEnd = 1L),
             1_700_000_000_000L
         )
-        assertEquals(BackupValidation.MAX_RETENTION_DAYS, out.retentionDaysLocation)
+        assertEquals(100_000, out.retentionDaysLocation)
         assertEquals(0, out.retentionDaysMessages)
         assertNull(out.temporaryShareEndsAtEpochSeconds)
     }
