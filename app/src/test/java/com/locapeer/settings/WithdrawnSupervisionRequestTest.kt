@@ -72,4 +72,14 @@ class WithdrawnSupervisionRequestTest {
         assertNull(remaining.matchingWithdrawnRequest(pubkey, second.requestedAt, now))
         assertEquals(first, remaining.matchingWithdrawnRequest(pubkey, first.requestedAt, now))
     }
+
+    @Test
+    fun `removing a contact forgets only its own withdrawn registrations`() {
+        val otherSupervisor = WithdrawnSupervisionRequest("bb".repeat(32), 1_699_999_000L, now - 60_000L)
+        val kept = forgottenWithdrawnRequests(
+            listOf(request(1_699_990_000L), request(1_699_999_000L), otherSupervisor),
+            pubkey
+        )
+        assertEquals(listOf(otherSupervisor), kept)
+    }
 }

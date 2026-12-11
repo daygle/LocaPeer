@@ -79,6 +79,13 @@ internal const val WITHDRAWN_REQUEST_MAX_AGE_MS = 24 * 60 * 60_000L
 /** Bound on stored withdrawn registrations; far more than one device can withdraw in a day. */
 internal const val MAX_WITHDRAWN_REQUESTS = 8
 
+/** The entries of [requests] that do not name [supervisorPubkey]. */
+internal fun forgottenWithdrawnRequests(
+    requests: List<WithdrawnSupervisionRequest>,
+    supervisorPubkey: String
+): List<WithdrawnSupervisionRequest> =
+    requests.filterNot { it.supervisorPubkey.equals(supervisorPubkey, ignoreCase = true) }
+
 /**
  * The registration [supervisorPubkey]'s accept answers, or null when it answers none this device
  * withdrew. Both the supervisor and the request time must match. A legacy accept without the
@@ -939,6 +946,22 @@ class AppPreferences @Inject constructor(
         context.settingsStore.edit { prefs ->
             val remaining = decodeWithdrawnRequests(prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS])
                 .filterNot { it.supervisorPubkey.equals(supervisorPubkey, true) && it.requestedAt == requestedAt }
+            if (remaining.isEmpty()) prefs.remove(KEY_WITHDRAWN_SUPERVISION_REQUESTS)
+            else prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS] = Json.encodeToString(remaining)
+        }
+    }
+
+    /**
+     * Forget every withdrawn registration that named [supervisorPubkey]. Removing a contact
+     * calls this: a record for a contact this device no longer has can never match an accept
+     * that matters, and it would keep that contact's key on disk.
+     */
+    suspend fun forgetWithdrawnSupervisionRequestsFor(supervisorPubkey: String) {
+        context.settingsStore.edit { prefs ->
+            val remaining = forgottenWithdrawnRequests(
+                decodeWithdrawnRequests(prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS]),
+                supervisorPubkey
+            )
             if (remaining.isEmpty()) prefs.remove(KEY_WITHDRAWN_SUPERVISION_REQUESTS)
             else prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS] = Json.encodeToString(remaining)
         }

@@ -38,6 +38,19 @@ internal const val NOTIF_ID_MISSED_HEARTBEAT = 5000
 // episode alerts once instead of on every 15-minute run until the contact reappears.
 private const val ALERT_STATE_PREFS = "missed_heartbeat_alerts"
 
+/** Storage key of the last ping [deviceId] was alerted for. */
+internal fun missedHeartbeatAlertKey(deviceId: String) = "at:$deviceId"
+
+/**
+ * Forget [deviceId]'s alert marker. Contact removal calls this: otherwise the removed
+ * contact's pubkey stays on disk in a store nothing else prunes.
+ */
+internal fun clearMissedHeartbeatAlertState(context: Context, deviceId: String) {
+    context.getSharedPreferences(ALERT_STATE_PREFS, Context.MODE_PRIVATE).edit {
+        remove(missedHeartbeatAlertKey(deviceId))
+    }
+}
+
 @HiltWorker
 class MissedHeartbeatWorker @AssistedInject constructor(
     @Assisted context: Context,
@@ -102,7 +115,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             // don't re-alert. A newer ping (they came back, then went quiet again) differs.
             // Keyed on the ping's arrival time, not its row id: SQLite reuses row ids, so after
             // a contact is removed and re-added a new ping could match the old alert's id.
-            val alertKey = "at:${peer.deviceId}"
+            val alertKey = missedHeartbeatAlertKey(peer.deviceId)
             if (elapsed > expected * 2 && alertState.getLong(alertKey, -1L) != latest.receivedAt) {
                 alertState.edit { putLong(alertKey, latest.receivedAt) }
                 val minutesAgo = elapsed / 60_000

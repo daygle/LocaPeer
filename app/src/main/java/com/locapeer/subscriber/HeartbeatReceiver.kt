@@ -32,6 +32,7 @@ import com.locapeer.messaging.DeliveryAckPayload
 import com.locapeer.messaging.ReactionPayload
 import com.locapeer.messaging.ReadReceiptPayload
 import com.locapeer.proximity.ProximityEngine
+import com.locapeer.peer.DataDeletionPayload
 import com.locapeer.peer.PeerManager
 import com.locapeer.peer.PeerRemovedPayload
 import com.locapeer.settings.LeftCircle
@@ -1859,13 +1860,11 @@ class HeartbeatReceiver @Inject constructor(
      * before they answered, or this device has since moved to another supervisor. Their app
      * now treats the device as supervised (forced missed-update alerts, approval dialogs) while
      * this side is not. Decline it in-band (kind 1062, accepted=false), which releases that
-     * claim on their side. Only a fresh accept naming this device, from a known contact, and
-     * answering a registration this device actually withdrew, counts: without that last check
-     * any contact could make this device publish a decline to them on demand.
+     * claim on their side. A fresh accept must name this device and match a withdrawn
+     * registration. The record also authorizes cleanup after the supervisor contact is deleted.
      */
     private suspend fun releaseStraySupervisionAccept(event: NostrEvent) {
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
-        peerDao.getPeer(event.pubkey) ?: return
         val privHex = keyManager.getPrivateKeyHex() ?: return
         val payload = try {
             json.decodeFromString<SupervisedRegisterResponsePayload>(
@@ -2324,9 +2323,13 @@ class HeartbeatReceiver @Inject constructor(
         val plaintext = try {
             crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
         } catch (e: Exception) { return }
-        try {
+        val payload = try {
             json.decodeFromString<PeerRemovedPayload>(plaintext)
         } catch (e: Exception) { return }
+        // The signed event key authenticates the sender; the payload field is only checked
+        // for agreement, so a payload that names another key cannot speak for it.
+        if (payload.removedByDeviceId.isNotEmpty() &&
+            !payload.removedByDeviceId.equals(event.pubkey, ignoreCase = true)) return
         discardPendingHeartbeats(event.pubkey)
         peerManager.handleRemovalByPeer(event.pubkey)
     }
@@ -2335,9 +2338,16 @@ class HeartbeatReceiver @Inject constructor(
         val peer = peerDao.getPeer(event.pubkey) ?: return
         if (isStalePeerCommand(event, peer)) return
         val privHex = keyManager.getPrivateKeyHex() ?: return
-        try {
+        val plaintext = try {
             crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
         } catch (e: Exception) { return }
+        val payload = try {
+            json.decodeFromString<DataDeletionPayload>(plaintext)
+        } catch (e: Exception) { return }
+        // Same rule as PEER_REMOVED: the event key decides whose rows go; the payload only
+        // has to agree with it when it names a key at all.
+        if (payload.senderPubKeyHex.isNotEmpty() &&
+            !payload.senderPubKeyHex.equals(event.pubkey, ignoreCase = true)) return
         peerManager.handleDeleteMyMessages(event.pubkey)
     }
 

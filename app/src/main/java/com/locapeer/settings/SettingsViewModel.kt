@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.Locale
 import javax.inject.Inject
 
 private const val TAG = "SettingsViewModel"
@@ -398,7 +399,10 @@ class SettingsViewModel @Inject constructor(
                                         isSosContact = it.isSosContact,
                                         retentionDaysLocation = it.retentionDaysLocation,
                                         retentionDaysMessages = it.retentionDaysMessages,
-                                        isMySupervised = it.isMySupervised,
+                                        // Never exported as a live value: restore does not
+                                        // apply it (see BackupValidation.sharingConfig), because
+                                        // it comes from the approval handshake, not from a file.
+                                        isMySupervised = false,
                                         notifyOnMissedHeartbeat = it.notifyOnMissedHeartbeat,
                                         temporaryShareEndsAtEpochSeconds = it.temporaryShareEndsAtEpochSeconds
                                     )
@@ -487,7 +491,9 @@ class SettingsViewModel @Inject constructor(
                     jsonExport.encodeToString(finalBackup)
                 }
                 val written = withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } != null
+                    // "wt" truncates: "w" alone can leave the tail of a longer file behind when
+                    // the picker overwrites an existing backup, and the result would not parse.
+                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray()) } != null
                 }
                 if (!written) {
                     _backupResult.value = BackupResult(context.getString(com.locapeer.R.string.backup_could_not_write_file), isError = true)
@@ -500,8 +506,16 @@ class SettingsViewModel @Inject constructor(
                     parts
                 ))
             } catch (e: Exception) {
+                // The exception text can name a local path or provider detail, so it is logged
+                // only: the user sees a localized generic reason.
                 Log.e(TAG, "Backup export failed", e)
-                _backupResult.value = BackupResult(context.getString(com.locapeer.R.string.backup_failed, e.message ?: ""), isError = true)
+                _backupResult.value = BackupResult(
+                    context.getString(
+                        com.locapeer.R.string.backup_failed,
+                        context.getString(com.locapeer.R.string.scan_error_unknown)
+                    ),
+                    isError = true
+                )
             }
         }
     }
@@ -624,9 +638,17 @@ class SettingsViewModel @Inject constructor(
             try {
                 val identityLabel = context.getString(com.locapeer.R.string.backup_section_private_key)
                 if (BackupSection.PRIVATE_KEY in sections && backup.privateKeyHex != null) {
-                    val key = backup.privateKeyHex.trim().lowercase()
+                    // Locale.ROOT: on a Turkish device lowercase() maps "I" to a dotless "ı",
+                    // which would reject a key that is written in uppercase hex.
+                    val key = backup.privateKeyHex.trim().lowercase(Locale.ROOT)
                     if (!PRIVATE_KEY_REGEX.matches(key)) {
                         Log.e(TAG, "Identity restore failed: private key must be 64 hex characters (0-9, a-f)")
+                        failed += identityLabel
+                    } else if (prefs.settings.first().supervisionActive) {
+                        // A different identity would slip the device out from under the
+                        // supervisor, whose unlock only covers changing settings. The manual
+                        // path has the same backstop (see setHeartbeatEnabled).
+                        Log.w(TAG, "Refusing to import an identity while supervised mode is active")
                         failed += identityLabel
                     } else {
                         try {
@@ -644,9 +666,19 @@ class SettingsViewModel @Inject constructor(
                         // A contact row is keyed by its Nostr key; skip entries whose key is
                         // malformed or whose deviceId disagrees with it, which a hand-edited
                         // backup could otherwise use to point a contact at the wrong key.
+                        // One clock reading for the whole section, so a restored temp share is
+                        // judged against the same "now" as its retention clamp.
+                        val restoreNowMs = System.currentTimeMillis()
+                        // Supervisions this device already approved. Restore merges into the
+                        // existing rows, so writing the file's (always false) claim over one
+                        // would revoke it while the other device still considers itself
+                        // supervised and gets its requests rejected here.
+                        val locallySupervised = sharingConfigDao.getAll()
+                            .filter { it.isMySupervised }
+                            .mapTo(HashSet()) { it.peerDeviceId.lowercase(Locale.ROOT) }
                         val validContacts = backup.contacts
                             .filter { c ->
-                                PUBKEY_REGEX.matches(c.publicKeyHex.lowercase()) &&
+                                PUBKEY_REGEX.matches(c.publicKeyHex.lowercase(Locale.ROOT)) &&
                                     c.deviceId.equals(c.publicKeyHex, ignoreCase = true)
                             }
                             // Relay events carry lowercase pubkeys; store rows the same way.
@@ -654,14 +686,17 @@ class SettingsViewModel @Inject constructor(
                             // corrupted value must not grant EXACT sharing or an unknown
                             // role that the beacon would treat as "share everything".
                             .map { c ->
+                                val deviceId = c.deviceId.lowercase(Locale.ROOT)
+                                val isLocallySupervised = deviceId in locallySupervised
                                 c.copy(
-                                    deviceId = c.deviceId.lowercase(),
-                                    publicKeyHex = c.publicKeyHex.lowercase(),
-                                    locationRole = BackupValidation.locationRole(c.locationRole),
+                                    deviceId = deviceId,
+                                    publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
+                                    locationRole = BackupValidation.locationRole(c.locationRole, isLocallySupervised),
                                     sharingConfig = c.sharingConfig?.let { sc ->
-                                        sc.copy(
-                                            precisionMode = BackupValidation.precisionMode(sc.precisionMode),
-                                            scheduleRulesJson = BackupValidation.scheduleRules(sc.scheduleRulesJson)
+                                        BackupValidation.sharingConfig(
+                                            sc,
+                                            restoreNowMs,
+                                            locallySupervised = isLocallySupervised
                                         )
                                     }
                                 )
@@ -749,7 +784,11 @@ class SettingsViewModel @Inject constructor(
                 if (BackupSection.SETTINGS in sections && backup.settings != null) {
                     try {
                         val s = backup.settings
-                        prefs.updateDisplayName(s.displayName)
+                        // Same limits as the manual editor: a file must not set an over-long
+                        // name, and a blank one must not wipe the profile name.
+                        val restoredName = s.displayName.trim()
+                            .take(com.locapeer.onboarding.MAX_OWN_DISPLAY_NAME_CHARS)
+                        if (restoredName.isNotEmpty()) prefs.updateDisplayName(restoredName)
                         prefs.updateIntervals(s.stationaryIntervalMinutes, s.walkingIntervalMinutes,
                             s.runningIntervalMinutes, s.cyclingIntervalMinutes, s.drivingIntervalMinutes, s.lowBatteryIntervalMinutes)
                         prefs.setNavTabIds(s.navTabIds)
