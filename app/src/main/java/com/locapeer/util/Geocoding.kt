@@ -105,6 +105,7 @@ object Geocoding {
             .joinToString(", ")
         // getAddressLine(0) can be null; treat null/blank as "no address" so callers
         // get null instead of an empty label.
-        return (parts.ifBlank { addr.getAddressLine(0) })?.takeIf { it.isNotBlank() }
+        val line = parts.ifBlank { addr.getAddressLine(0).orEmpty() }
+        return line.takeIf { it.isNotBlank() }
     }
 }

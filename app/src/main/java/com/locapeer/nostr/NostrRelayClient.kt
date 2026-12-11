@@ -153,7 +153,9 @@ class NostrRelayClient @Inject constructor(
     // order. A bounded queue prevents a relay burst from consuming unbounded memory; on overflow,
     // the relay is reconnected so its active subscriptions can replay the unqueued event.
     private sealed interface InboundFrame {
-        data class Event(val event: NostrEvent) : InboundFrame
+        /** [bytes] is the queue reservation from [incomingEventBytes], kept from enqueue so the
+         *  drainer releases exactly what was reserved instead of estimating the event again. */
+        data class Event(val event: NostrEvent, val bytes: Long) : InboundFrame
         data class EndOfPage(val process: suspend () -> Unit) : InboundFrame
     }
 
@@ -291,9 +293,10 @@ class NostrRelayClient @Inject constructor(
                     frame.process()
                     continue
                 }
-                val event = (frame as InboundFrame.Event).event
+                val queued = frame as InboundFrame.Event
+                val event = queued.event
                 // Release the reservation as the event leaves the queue.
-                inboundQueuedBytes.addAndGet(-incomingEventBytes(event))
+                inboundQueuedBytes.addAndGet(-queued.bytes)
                 inboundQueuedCount.decrementAndGet()
                 val resume = synchronized(recentEventLock) {
                     if (inboundBackpressured &&
@@ -865,7 +868,7 @@ class NostrRelayClient @Inject constructor(
                                 when {
                                     dedupCache.isKnown(event.pubkey, event.id) -> 0
                                     inboundQueuedBytes.get() + queuedBytes <= INBOUND_EVENT_QUEUE_MAX_BYTES &&
-                                        inboundEvents.trySend(InboundFrame.Event(event)).isSuccess -> {
+                                        inboundEvents.trySend(InboundFrame.Event(event, queuedBytes)).isSuccess -> {
                                         inboundQueuedBytes.addAndGet(queuedBytes)
                                         inboundQueuedCount.incrementAndGet()
                                         dedupCache.record(event.pubkey, event.id)

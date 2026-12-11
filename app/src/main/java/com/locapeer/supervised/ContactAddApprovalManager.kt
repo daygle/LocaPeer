@@ -115,7 +115,10 @@ class ContactAddApprovalManager @Inject constructor(
         val requestedAt: Long = 0,
         /** Set (and persisted) when the supervisor approves, before the physical add runs, so
          *  a process death mid-add can finish this exact decision on the next start. */
-        val approvedAt: Long? = null
+        val approvedAt: Long? = null,
+        /** Set once this add's result has been reported, for the intent kept only to retry a
+         *  reply that never went out. A later caller must not wait on such an intent. */
+        val reportedAt: Long? = null
     )
 
     enum class AddResult { COMPLETED, DENIED, FAILED }
@@ -151,6 +154,9 @@ class ContactAddApprovalManager @Inject constructor(
     /** UI-facing decision callbacks, keyed by requestId. In-memory by design: they only
      *  update screen state; the durable effect (the add itself) lives in the intent. */
     private val callbacks = HashMap<String, (AddResult) -> Unit>()
+    /** Callers that repeated a request while its approved add was already running; they get the
+     *  running add's result, keyed by the request id they attached to. */
+    private val extraCallbacks = HashMap<String, MutableList<(AddResult) -> Unit>>()
     private val claimed = HashSet<String>()
 
     private val timeouts = HashMap<String, Job>()
@@ -227,10 +233,29 @@ class ContactAddApprovalManager @Inject constructor(
         )
 
         var supersededCallbacks = emptyList<(AddResult) -> Unit>()
-        var alreadyCompleting = false
+        var attachedToRunning = false
+        var resolvedUnqueued: AddResult? = null
         mutex.withLock {
-            if (queue.any { it.requestId in claimed && it.contactPubkeyHex.equals(contactPubkeyHex, ignoreCase = true) }) {
-                alreadyCompleting = true
+            val running = queue.firstOrNull {
+                it.requestId in claimed && it.contactPubkeyHex.equals(contactPubkeyHex, ignoreCase = true)
+            }
+            if (running != null) {
+                resolvedUnqueued = when {
+                    // Scanning an invite and accepting an inbound request are different work. The
+                    // running add must not report this one as done: the accept would never run,
+                    // its request would stay unread and no TRACK_ACCEPT would be sent.
+                    !sameAction(running, intent) -> AddResult.FAILED
+                    // This add already finished and only its reply is being retried. Nothing runs
+                    // again, and a callback attached to it would never fire.
+                    running.reportedAt != null -> AddResult.COMPLETED
+                    // Still executing: attach, so this caller gets the real outcome instead of
+                    // FAILED beside a contact that is about to appear.
+                    else -> null
+                }
+                if (resolvedUnqueued == null) {
+                    extraCallbacks.getOrPut(running.requestId) { mutableListOf() }.add(onDecided)
+                    attachedToRunning = true
+                }
                 return@withLock
             }
             // Same contact => supersede (the supervisor answers the newest request only;
@@ -249,8 +274,10 @@ class ContactAddApprovalManager @Inject constructor(
             persistLocked()
             armTimeout(requestId, timeoutDelayMs(intent.requestedAt))
         }
-        if (alreadyCompleting) {
-            onDecided(AddResult.FAILED)
+        if (attachedToRunning) return
+        val resolved = resolvedUnqueued
+        if (resolved != null) {
+            onDecided(resolved)
             return
         }
         supersededCallbacks.forEach { callback -> runCatching { callback(AddResult.DENIED) } }
@@ -339,6 +366,7 @@ class ContactAddApprovalManager @Inject constructor(
         // - at start or on the next reconnect - resends just the reply, and report the add
         // itself as done.
         val replyOwed = !completed && owesReplyOnly(intent)
+        if (replyOwed) markReported(intent.requestId)
         removeFromQueue(
             intent.requestId,
             decided = if (completed || replyOwed) AddResult.COMPLETED else AddResult.FAILED,
@@ -348,10 +376,34 @@ class ContactAddApprovalManager @Inject constructor(
     }
 
     /**
+     * Records that this intent's result has been reported. The intent stays queued while its
+     * reply is retried, so a later caller for the same contact sees a finished add, not one
+     * still running. Persisted, so the state survives a restart.
+     */
+    private suspend fun markReported(requestId: String) {
+        mutex.withLock {
+            val index = queue.indexOfFirst { it.requestId == requestId }
+            if (index < 0 || queue[index].reportedAt != null) return@withLock
+            queue[index] = queue[index].copy(reportedAt = System.currentTimeMillis())
+            persistLocked()
+        }
+    }
+
+    /**
+     * True when [second] asks for the same work as [first]. A caller may share an outcome only
+     * with an identical action: a scan and an inbound accept for one contact are different adds.
+     */
+    private fun sameAction(first: StoredContactAddIntent, second: StoredContactAddIntent): Boolean {
+        if (first.scan != null || second.scan != null) {
+            return first.scan != null && first.scan == second.scan
+        }
+        return first.accept?.request != null && first.accept == second.accept
+    }
+
+    /**
      * Resend what an approved add still owes after a relay reconnect: the add committed, the
-     * receipt survived, and only the TRACK_ACCEPT is missing. Claimed intents are the ones
-     * kept for exactly this reason, and [deliveryMutex] keeps the pass away from an answer
-     * that is already being executed.
+     * receipt survived, and only the TRACK_ACCEPT is missing. Only reported intents are ready
+     * for a reply retry. An approved add can already be claimed while it is waiting to execute.
      */
     private suspend fun retryOwedReplies() {
         try {
@@ -360,7 +412,7 @@ class ContactAddApprovalManager @Inject constructor(
             deliveryMutex.withLock {
                 val owed = mutex.withLock {
                     queue.filter {
-                        it.approvedAt != null && it.requestId in claimed && it.accept?.request != null
+                        it.reportedAt != null && it.requestId in claimed && it.accept?.request != null
                     }
                 }
                 owed.forEach { intent ->
@@ -417,6 +469,7 @@ class ContactAddApprovalManager @Inject constructor(
         var removed: StoredContactAddIntent? = null
         var timeout: Job? = null
         var callback: ((AddResult) -> Unit)? = null
+        var extras = emptyList<(AddResult) -> Unit>()
         mutex.withLock {
             if (requestId in claimed && !finishClaimed) return@withLock
             // A kept intent stays claimed, so a duplicate answer cannot run it again in this
@@ -426,6 +479,7 @@ class ContactAddApprovalManager @Inject constructor(
             if (removed == null) return@withLock
             timeout = timeouts.remove(requestId)
             callback = callbacks.remove(requestId)
+            extras = extraCallbacks.remove(requestId).orEmpty()
             if (!keepIntent) {
                 queue.removeAll { it.requestId == requestId }
                 persistLocked()
@@ -436,6 +490,7 @@ class ContactAddApprovalManager @Inject constructor(
             callback?.let { onDecided ->
                 decided?.let { result -> runCatching { onDecided(result) } }
             }
+            if (decided != null) extras.forEach { extra -> runCatching { extra(decided) } }
             publish()
         }
         return removed

@@ -184,25 +184,12 @@ object GeofenceExchange {
                 }
                 "Polygon" -> {
                     val rings = geometry["coordinates"]?.jsonArray ?: return@mapIndexedNotNull null
-                    val ring = rings.firstOrNull()?.jsonArray
-                    val points = ring?.mapNotNull { pair ->
-                        val coordinates = pair as? JsonArray ?: return@mapNotNull null
-                        val lng = coordinates.getOrNull(0)?.numberOrNull()
-                        val lat = coordinates.getOrNull(1)?.numberOrNull()
-                        if (lat != null && lng != null) lat to lng else null
-                    }
-                    areaForRing(name, points)
+                    areaForRing(name, ringFromJson(rings.firstOrNull()?.jsonArray))
                 }
                 "MultiPolygon" -> {
                     val first = geometry["coordinates"]?.jsonArray?.firstOrNull()?.jsonArray
                         ?.firstOrNull()?.jsonArray
-                    val points = first?.mapNotNull { pair ->
-                        val coordinates = pair as? JsonArray ?: return@mapNotNull null
-                        val lng = coordinates.getOrNull(0)?.numberOrNull()
-                        val lat = coordinates.getOrNull(1)?.numberOrNull()
-                        if (lat != null && lng != null) lat to lng else null
-                    }
-                    areaForRing(name, points)
+                    areaForRing(name, ringFromJson(first))
                 }
                 else -> null
             }
@@ -259,16 +246,33 @@ object GeofenceExchange {
         return ImportedArea(name, lat, lng, radius, GeofencePolygon.encode(open))
     }
 
-    /** KML coordinate tuples are `lng,lat[,alt]`, whitespace separated. */
+    /**
+     * KML coordinate tuples are `lng,lat[,alt]`, whitespace separated. One bad tuple rejects the
+     * whole ring: skipping just that vertex imports a different area than the file describes.
+     */
     private fun parseCoordinates(raw: String?): List<Pair<Double, Double>>? {
         if (raw.isNullOrBlank()) return null
-        val pairs = raw.trim().split(Regex("\\s+")).mapNotNull { tuple ->
+        val pairs = raw.trim().split(Regex("\\s+")).map { tuple ->
             val parts = tuple.split(',')
-            val lng = parts.getOrNull(0)?.toDoubleOrNull() ?: return@mapNotNull null
-            val lat = parts.getOrNull(1)?.toDoubleOrNull() ?: return@mapNotNull null
+            val lng = parts.getOrNull(0)?.toDoubleOrNull() ?: return null
+            val lat = parts.getOrNull(1)?.toDoubleOrNull() ?: return null
             lat to lng
         }
         return pairs.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * One GeoJSON ring of `[lng, lat]` pairs. Like [parseCoordinates], one malformed pair rejects
+     * the ring instead of shrinking it.
+     */
+    private fun ringFromJson(points: JsonArray?): List<Pair<Double, Double>>? {
+        if (points == null) return null
+        return points.map { point ->
+            val coordinates = point as? JsonArray ?: return null
+            val lng = coordinates.getOrNull(0)?.numberOrNull() ?: return null
+            val lat = coordinates.getOrNull(1)?.numberOrNull() ?: return null
+            lat to lng
+        }
     }
 
     private fun secureDocumentBuilderFactory(): DocumentBuilderFactory =

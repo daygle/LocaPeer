@@ -29,6 +29,9 @@ object MapGeometry {
      * last point equals the first), for drawing geofences as polygons.
      */
     fun circle(lat: Double, lng: Double, radiusMetres: Double, segments: Int = 64): List<Pair<Double, Double>> {
+        // A closed ring needs three distinct points. Fewer used to index an empty list and
+        // throw NoSuchElementException from points.first(); fail here with the real reason.
+        require(segments >= 3) { "a circle ring needs at least 3 segments, got $segments" }
         val angular = radiusMetres / EARTH_RADIUS_M
         val lat1 = Math.toRadians(lat)
         val lng1 = Math.toRadians(lng)

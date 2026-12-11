@@ -120,6 +120,36 @@ class GeofenceExchangeTest {
     }
 
     @Test
+    fun `a geojson ring with one malformed vertex is skipped as a whole`() {
+        val json = """
+            {"type":"Feature","properties":{"name":"Broken"},"geometry":{
+              "type":"Polygon","coordinates":[[[0,0],[0.01,0.01],["x",0.01],[0.01,0],[0,0]]]}}
+        """.trimIndent()
+
+        // Dropping only the bad pair would import a smaller triangle instead of failing.
+        assertTrue(GeofenceExchange.parse(json).isEmpty())
+    }
+
+    @Test
+    fun `a kml ring with one malformed tuple is skipped as a whole`() {
+        val kml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <kml xmlns="http://www.opengis.net/kml/2.2">
+              <Document>
+                <Placemark>
+                  <name>Broken</name>
+                  <Polygon><outerBoundaryIs><LinearRing><coordinates>
+                    0,0,0 0.01,0.01,0 oops 0.01,0,0 0,0,0
+                  </coordinates></LinearRing></outerBoundaryIs></Polygon>
+                </Placemark>
+              </Document>
+            </kml>
+        """.trimIndent()
+
+        assertTrue(GeofenceExchange.parse(kml).isEmpty())
+    }
+
+    @Test
     fun `empty input and empty collections import nothing`() {
         assertTrue(GeofenceExchange.parse("").isEmpty())
         assertTrue(

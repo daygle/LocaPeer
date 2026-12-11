@@ -126,13 +126,31 @@ class LocaMapController internal constructor(val map: MapLibreMap, val view: Map
             block()
             return
         }
-        view.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+        /** Runs [block] after the first real layout, and gives up if the view goes away first. */
+        class PendingLayout(
+            private val view: View,
+            private val block: () -> Unit
+        ) : View.OnLayoutChangeListener, View.OnAttachStateChangeListener {
             override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
                 if (v.width == 0 || v.height == 0) return
-                v.removeOnLayoutChangeListener(this)
+                detach()
                 block()
             }
-        })
+
+            override fun onViewAttachedToWindow(v: View) = Unit
+
+            // The screen can close before the map is ever laid out. The camera move must not run
+            // then: by that point the map is destroyed and the listener would outlive its view.
+            override fun onViewDetachedFromWindow(v: View) = detach()
+
+            private fun detach() {
+                view.removeOnLayoutChangeListener(this)
+                view.removeOnAttachStateChangeListener(this)
+            }
+        }
+        val pending = PendingLayout(view, block)
+        view.addOnLayoutChangeListener(pending)
+        view.addOnAttachStateChangeListener(pending)
     }
 }
 

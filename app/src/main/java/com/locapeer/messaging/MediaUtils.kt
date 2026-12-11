@@ -214,9 +214,19 @@ object MediaUtils {
 
     fun cachedThumbnail(data: String): Bitmap? = thumbnailCache.get(data)
 
-    /** Decodes a chat thumbnail (off the main thread) and caches it. */
-    fun decodeThumbnail(data: String): Bitmap? =
-        cachedThumbnail(data) ?: decodeBase64ToBitmap(data, THUMBNAIL_DIM)?.also { thumbnailCache.put(data, it) }
+    // Fixed lock buckets keep callers for one payload on the same monitor, even after a
+    // failed decode or cache eviction. Different payloads can decode in parallel.
+    private val thumbnailDecodeLocks = Array(32) { Any() }
+
+    /** Decodes a chat thumbnail off the main thread and caches it. */
+    fun decodeThumbnail(data: String): Bitmap? {
+        cachedThumbnail(data)?.let { return it }
+        val bucket = (data.hashCode() and Int.MAX_VALUE) % thumbnailDecodeLocks.size
+        return synchronized(thumbnailDecodeLocks[bucket]) {
+            cachedThumbnail(data)
+                ?: decodeBase64ToBitmap(data, THUMBNAIL_DIM)?.also { thumbnailCache.put(data, it) }
+        }
+    }
 
     /**
      * Decodes a received Base64 image, downsampled so its longest side is at most [maxDim].
