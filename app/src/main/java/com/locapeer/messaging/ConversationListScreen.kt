@@ -811,7 +811,7 @@ private fun SwipeActionsConversation(
             title = { Text(stringResource(R.string.conv_delete_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.conv_delete_message, conv.peer.displayName))
+                    Text(stringResource(R.string.conv_delete_message, conv.peer.displayName.ifBlank { stringResource(R.string.fallback_unknown) }))
                     ListItem(
                         supportingContent = { Text(stringResource(R.string.conv_delete_locally_sub)) },
                         modifier = Modifier.clickable { onDeleteLocal(); showDeleteDialog = false },
@@ -957,7 +957,8 @@ private fun ConversationRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                summary.peer.displayName,
+                // A peer with no name keeps none in the row; never show an empty title.
+                summary.peer.displayName.ifBlank { stringResource(R.string.fallback_unknown) },
                 fontWeight = if (hasUnread) FontWeight.Bold else FontWeight.Normal
             )
             if (isBlocked) {
@@ -1040,7 +1041,7 @@ private fun ContactPickerDialog(
                                 }
                             },
                             modifier = Modifier.clickable { onSelect(peer.deviceId, peer.displayName) }
-                        ) { Text(peer.displayName) }
+                        ) { Text(peer.displayName.ifBlank { stringResource(R.string.fallback_unknown) }) }
                     }
                 }
             }
