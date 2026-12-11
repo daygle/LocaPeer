@@ -219,10 +219,6 @@ private const val NOTIF_ID_SUPERVISED_CHANGE = 85000
 // supervised device can re-request every few seconds, and each request pops a dialog that
 // must be answered first; 60 s keeps the interruption meaningful without dropping the flow.
 private const val SUPERVISION_DIALOG_COOLDOWN_MS = 60_000L
-// Cooldown before this device answers a second stray supervision accept from the same sender.
-// The reply is a published event, and any known contact can trigger that shape, so one answer
-// per sender per hour is enough to release a real stray claim.
-private const val STRAY_ACCEPT_COOLDOWN_MS = 3_600_000L
 private const val SUPERVISION_EVENT_MAX_AGE_S = 86400L
 // How far ahead of our clock a time-windowed control event may be stamped. The age windows
 // above are only half a replay defence: an event stamped far in the future would otherwise
@@ -477,15 +473,11 @@ class HeartbeatReceiver @Inject constructor(
      * last time the dialog was shown. Returns false while the cooldown is still running. A
      * separate check and mark would let two concurrent requests both pass and both show a dialog.
      */
-    private fun tryMarkApprovalDialogShown(key: String): Boolean =
-        tryMarkCooldown(key, SUPERVISION_DIALOG_COOLDOWN_MS)
-
-    /** The same atomic check-and-mark for any other per-sender [windowMs]. */
-    private fun tryMarkCooldown(key: String, windowMs: Long): Boolean {
+    private fun tryMarkApprovalDialogShown(key: String): Boolean {
         val now = System.currentTimeMillis()
         var marked = false
         dialogCooldowns.compute(key) { _, last ->
-            if (last == null || now - last >= windowMs) {
+            if (last == null || now - last >= SUPERVISION_DIALOG_COOLDOWN_MS) {
                 marked = true
                 now
             } else last
@@ -1862,10 +1854,6 @@ class HeartbeatReceiver @Inject constructor(
             )
         } catch (e: Exception) { return }
         if (payload.devicePubkeyHex != keyManager.ensureKeypair().second) return
-        // Each such accept costs this device one published event, and the fresh-accept shape is
-        // open to every known contact while no supervisor is recorded. Rate-limit the answer so
-        // a contact cannot turn our own relay publish into their delivery channel.
-        if (!tryMarkCooldown("stray-accept:${event.pubkey}", STRAY_ACCEPT_COOLDOWN_MS)) return
         Log.i(TAG, "Declining a supervision accept from ${event.pubkey}: no matching request")
         supervisionInviteResponder.respond(event.pubkey, accepted = false)
     }
