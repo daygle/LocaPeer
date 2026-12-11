@@ -29,11 +29,14 @@ class ScheduleRuleParsingTest {
     }
 
     @Test
-    fun `a stored schedule holds no more rules than the app can show`() {
+    fun `every stored rule is kept, however many there are`() {
+        // The editor saves what the user sees, so a rule dropped here would show on screen and
+        // never run.
         val many = (1..200).map { ScheduleRule(id = "r$it") }
         val parsed = json(many).toScheduleRules()
-        assertEquals(16, parsed.size)
+        assertEquals(200, parsed.size)
         assertEquals("r1", parsed.first().id)
+        assertEquals("r200", parsed.last().id)
     }
 
     @Test
