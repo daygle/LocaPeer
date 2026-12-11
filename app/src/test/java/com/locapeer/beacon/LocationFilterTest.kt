@@ -114,6 +114,29 @@ class LocationFilterTest {
     }
 
     @Test
+    fun `first valid fix is accepted whatever its accuracy`() {
+        // No position yet: a coarse fix is still the best information available, so the
+        // one-shot SOS path (forceLocationFetchThenPulse) reports it rather than silence.
+        assertTrue(LocationFilter().accept(baseLat, baseLng, 3000f, ns(0)))
+    }
+
+    @Test
+    fun `first fix with unusable data is rejected even with nothing accepted`() {
+        val f = LocationFilter()
+        // Nothing accepted yet, but data the filter cannot place must not become the SOS
+        // position either: out-of-range coordinates, a non-finite or negative accuracy,
+        // and a negative timestamp are all refused.
+        assertFalse(f.accept(91.0, baseLng, 10f, ns(0)))
+        assertFalse(f.accept(baseLat, 181.0, 10f, ns(1)))
+        assertFalse(f.accept(baseLat, baseLng, Float.NaN, ns(2)))
+        assertFalse(f.accept(baseLat, baseLng, Float.POSITIVE_INFINITY, ns(3)))
+        assertFalse(f.accept(baseLat, baseLng, -1f, ns(4)))
+        assertFalse(f.accept(baseLat, baseLng, 10f, -1L))
+        // None of those seeded the filter, so a valid fix is still taken as the first one.
+        assertTrue(f.accept(baseLat, baseLng, 10f, ns(5)))
+    }
+
+    @Test
     fun `out of order fix is dropped`() {
         val f = seeded()
         assertTrue(f.accept(baseLat + latOffsetForMetres(10.0), baseLng, 15f, ns(30)))
