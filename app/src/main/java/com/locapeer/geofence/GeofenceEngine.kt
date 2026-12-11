@@ -309,8 +309,8 @@ class GeofenceEngine @Inject constructor(
         subtitle: String
     ) {
         // Alert notifications honour the global switches and quiet hours (Settings -> Privacy).
-        // Only the notification is suppressed: the event is still recorded locally and the
-        // peer-side TRACKING_ALERT still sends, so the audit trail stays honest.
+        // Only the notification is suppressed: the peer-side TRACKING_ALERT still sends, and the
+        // crossing itself stays recorded in the engine's inside and cooldown state.
         val settings = prefs.settings.first()
         if (!settings.alertNotificationsEnabled) return
         if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return

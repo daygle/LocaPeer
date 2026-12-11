@@ -51,8 +51,8 @@ object GroupWire {
     private val pubkeyPattern = Regex("[0-9a-f]{64}")
     private val sigPattern = Regex("[0-9a-f]{128}")
 
-    /** Circle IDs must stay in a separate namespace from 64-hex 1:1 peer thread IDs. */
-    /** Whether [id] has the shape of a circle id (a UUID), as every stored circle has. */
+    /** Whether [id] has the shape of a circle id (a UUID), as every stored circle has. Circle ids
+     *  must also stay in a separate namespace from the 64-hex 1:1 peer thread ids. */
     fun isCircleId(id: String): Boolean = circleIdPattern.matches(id)
 
     /** Most pubkeys a circle message may list, the sender included. */

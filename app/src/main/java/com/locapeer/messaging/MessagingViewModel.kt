@@ -1313,6 +1313,11 @@ class MessagingViewModel @Inject constructor(
 
     fun startListening(myPubHex: String) {
         if (myListeningPubkey == myPubHex && eventsJob?.isActive == true) return
+        // An identity change (private-key import or restore) must close the old subscription:
+        // leaving it open kept a second REQ alive on every relay for the life of the process.
+        myListeningPubkey?.takeIf { it != myPubHex }?.let { previous ->
+            relayClient.unsubscribe("lp-dm-${previous.take(16)}")
+        }
         myListeningPubkey = myPubHex
         viewModelScope.launch {
             // Only TYPING (ephemeral, needs live UI handling) is subscribed here. Incoming DMs,

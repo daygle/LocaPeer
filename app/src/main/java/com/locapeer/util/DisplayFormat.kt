@@ -18,6 +18,9 @@ import java.util.Locale
  * correct value for the non-reactive formatters on their next composition/emission.
  */
 object DisplayFormat {
+    private const val SQUARE_METRES_PER_SQUARE_FOOT = 0.09290304
+    private const val SQUARE_METRES_PER_SQUARE_MILE = 2_589_988.110336
+
     @Volatile var useImperialSpeed: Boolean = false
     @Volatile var use24HourTime: Boolean = true
     @Volatile var useImperialElevation: Boolean = false
@@ -96,9 +99,11 @@ object DisplayFormat {
     fun areaValue(squareMetres: Double): String {
         val safe = squareMetres.coerceAtLeast(0.0)
         return if (useImperialDistance) {
-            val squareFeet = safe * 10.7639
-            if (squareFeet < 43_560) "${Math.round(squareFeet)} ft²"
-            else "${"%.1f".format(locale(), squareFeet / 27_878_400.0)} mi²"
+            if (safe < SQUARE_METRES_PER_SQUARE_MILE) {
+                "${Math.round(safe / SQUARE_METRES_PER_SQUARE_FOOT)} ft²"
+            } else {
+                "${"%.1f".format(locale(), safe / SQUARE_METRES_PER_SQUARE_MILE)} mi²"
+            }
         } else {
             if (safe < 1_000_000) "${Math.round(safe)} m²"
             else "${"%.1f".format(locale(), safe / 1_000_000.0)} km²"

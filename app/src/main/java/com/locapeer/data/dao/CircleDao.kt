@@ -135,7 +135,7 @@ interface CircleDao {
                 knownUpdatedAt = existing.membershipUpdatedAt,
                 // A creator message has been applied (it sets the baseline), or the circle is ours.
                 knownCreatorConfirmed = existing.membershipUpdatedAt > 0 ||
-                    (selfPubkey.isNotEmpty() && existing.creatorPubkey == selfPubkey),
+                    (selfPubkey.isNotEmpty() && existing.creatorPubkey.equals(selfPubkey, ignoreCase = true)),
                 senderPubkey = senderPubkey,
                 claimedCreator = creatorPubkey,
                 signedVersion = signedVersion,

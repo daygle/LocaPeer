@@ -39,14 +39,11 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import okhttp3.ConnectionSpec
-import okhttp3.EventListener
-import okhttp3.Handshake
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
-import java.net.Proxy
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
@@ -144,7 +141,6 @@ class NostrRelayClient @Inject constructor(
                 ConnectionSpec.MODERN_TLS,
                 ConnectionSpec.COMPATIBLE_TLS, // Added for broader self-hosted compatibility
             ))
-            .eventListenerFactory(NostrConnectionListener.Factory())
             .build()
     }
 
@@ -926,14 +922,13 @@ class NostrRelayClient @Inject constructor(
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 val code = response?.code
                 val message = response?.message
-                val listener = NostrConnectionListener.getFor(url)
                 
                 when {
                     code == 403 -> {
                         Log.e(TAG, "Relay $url rejected connection (403 Forbidden). Check User-Agent or authentication.")
                     }
                     t is javax.net.ssl.SSLHandshakeException || t is SSLPeerUnverifiedException -> {
-                        val h = listener?.lastHandshake
+                        val h = response?.handshake
                         val handshakeInfo = if (h != null) {
                             "Cipher: ${h.cipherSuite}, Protocol: ${h.tlsVersion}, Peer: ${h.peerPrincipal}"
                         } else {
@@ -980,46 +975,6 @@ class NostrRelayClient @Inject constructor(
                 _relayStatus.update { it + (url to false) }
                 scheduleReconnect() // A relay-initiated normal close is not a request to stay offline.
             }
-        }
-    }
-}
-
-/**
- * A specialized listener that captures TLS handshake details per relay connection.
- * Used to diagnose self-hosted relay certificate chain issues and SNI mismatches.
- */
-private class NostrConnectionListener(private val url: String) : EventListener() {
-    @Volatile var lastHandshake: Handshake? = null
-        private set
-
-    override fun secureConnectEnd(call: okhttp3.Call, handshake: Handshake?) {
-        lastHandshake = handshake
-    }
-
-    override fun connectFailed(
-        call: okhttp3.Call,
-        inetSocketAddress: java.net.InetSocketAddress,
-        proxy: Proxy,
-        protocol: okhttp3.Protocol?,
-        ioe: java.io.IOException
-    ) {
-        Log.d("NostrRelayClient", "Connect failed to $url: ${ioe.message}")
-    }
-
-    class Factory : EventListener.Factory {
-        override fun create(call: okhttp3.Call): EventListener {
-            // Keyed by host: OkHttp rewrites a wss:// request URL to https:// (with a trailing
-            // path), so the relay URL string never matched and handshake diagnostics were lost.
-            val requestUrl = call.request().url
-            return listeners.getOrPut(requestUrl.host) { NostrConnectionListener(requestUrl.toString()) }
-        }
-    }
-
-    companion object {
-        private val listeners = ConcurrentHashMap<String, NostrConnectionListener>()
-        fun getFor(relayUrl: String): NostrConnectionListener? {
-            val host = try { java.net.URI(relayUrl).host } catch (_: Exception) { null } ?: return null
-            return listeners[host]
         }
     }
 }
