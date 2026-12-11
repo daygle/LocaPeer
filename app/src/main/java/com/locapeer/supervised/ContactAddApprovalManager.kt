@@ -116,6 +116,9 @@ class ContactAddApprovalManager @Inject constructor(
         /** Set (and persisted) when the supervisor approves, before the physical add runs, so
          *  a process death mid-add can finish this exact decision on the next start. */
         val approvedAt: Long? = null
+        /** Set once this add's result has been reported, for the intent kept only to retry a
+         *  reply that never went out. A later caller must not wait on such an intent. */
+        val reportedAt: Long? = null
     )
 
     enum class AddResult { COMPLETED, DENIED, FAILED }
@@ -231,16 +234,28 @@ class ContactAddApprovalManager @Inject constructor(
 
         var supersededCallbacks = emptyList<(AddResult) -> Unit>()
         var attachedToRunning = false
+        var resolvedUnqueued: AddResult? = null
         mutex.withLock {
             val running = queue.firstOrNull {
                 it.requestId in claimed && it.contactPubkeyHex.equals(contactPubkeyHex, ignoreCase = true)
             }
             if (running != null) {
-                // This contact's add already has its approval and is running. Report the real
-                // outcome to this caller instead of FAILED: the contact is about to exist, so a
-                // failure would contradict what the user then sees. No second add starts.
-                extraCallbacks.getOrPut(running.requestId) { mutableListOf() }.add(onDecided)
-                attachedToRunning = true
+                resolvedUnqueued = when {
+                    // Scanning an invite and accepting an inbound request are different work. The
+                    // running add must not report this one as done: the accept would never run,
+                    // its request would stay unread and no TRACK_ACCEPT would be sent.
+                    !sameAction(running, intent) -> AddResult.FAILED
+                    // This add already finished and only its reply is being retried. Nothing runs
+                    // again, and a callback attached to it would never fire.
+                    running.reportedAt != null -> AddResult.COMPLETED
+                    // Still executing: attach, so this caller gets the real outcome instead of
+                    // FAILED beside a contact that is about to appear.
+                    else -> null
+                }
+                if (resolvedUnqueued == null) {
+                    extraCallbacks.getOrPut(running.requestId) { mutableListOf() }.add(onDecided)
+                    attachedToRunning = true
+                }
                 return@withLock
             }
             // Same contact => supersede (the supervisor answers the newest request only;
@@ -260,6 +275,11 @@ class ContactAddApprovalManager @Inject constructor(
             armTimeout(requestId, timeoutDelayMs(intent.requestedAt))
         }
         if (attachedToRunning) return
+        val resolved = resolvedUnqueued
+        if (resolved != null) {
+            onDecided(resolved)
+            return
+        }
         supersededCallbacks.forEach { callback -> runCatching { callback(AddResult.DENIED) } }
         publish()
 
@@ -346,12 +366,52 @@ class ContactAddApprovalManager @Inject constructor(
         // - at start or on the next reconnect - resends just the reply, and report the add
         // itself as done.
         val replyOwed = !completed && owesReplyOnly(intent)
+        if (replyOwed) markReported(intent.requestId)
         removeFromQueue(
             intent.requestId,
             decided = if (completed || replyOwed) AddResult.COMPLETED else AddResult.FAILED,
             finishClaimed = true,
             keepIntent = replyOwed,
         )
+    }
+
+    /**
+     * Records that this intent's result has been reported. The intent stays queued while its
+     * reply is retried, so a later caller for the same contact sees a finished add, not one
+     * still running. Persisted, so the state survives a restart.
+     */
+    private suspend fun markReported(requestId: String) {
+        mutex.withLock {
+            val index = queue.indexOfFirst { it.requestId == requestId }
+            if (index < 0 || queue[index].reportedAt != null) return@withLock
+            queue[index] = queue[index].copy(reportedAt = System.currentTimeMillis())
+            persistLocked()
+        }
+    }
+
+    /**
+     * True when [second] asks for the same work as [first]. A caller may share an outcome only
+     * with an identical action: a scan and an inbound accept for one contact are different adds.
+     */
+    private fun sameAction(first: StoredContactAddIntent, second: StoredContactAddIntent): Boolean {
+        val firstScan = first.scan
+        val secondScan = second.scan
+        if (firstScan != null || secondScan != null) {
+            return firstScan != null && secondScan != null &&
+                firstScan.publicKeyHex.equals(secondScan.publicKeyHex, ignoreCase = true)
+        }
+        val firstAccept = first.accept
+        val secondAccept = second.accept
+        val firstRequest = firstAccept?.request
+        val secondRequest = secondAccept?.request
+        if (firstAccept == null || secondAccept == null || firstRequest == null || secondRequest == null) {
+            return false
+        }
+        return firstAccept.senderPubkey.equals(secondAccept.senderPubkey, ignoreCase = true) &&
+            firstRequest.senderPubkey.equals(secondRequest.senderPubkey, ignoreCase = true) &&
+            firstRequest.receivedAt == secondRequest.receivedAt &&
+            firstAccept.locationRole == secondAccept.locationRole &&
+            firstAccept.messagingEnabled == secondAccept.messagingEnabled
     }
 
     /**

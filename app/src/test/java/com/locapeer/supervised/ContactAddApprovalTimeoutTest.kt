@@ -17,6 +17,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyBoolean
 import org.mockito.Mockito.never
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -429,6 +430,103 @@ class ContactAddApprovalTimeoutTest {
         assertTrue(manager.pending.value.any { it.requestId == requestId })
         // Kept on disk (never cleared) so the next recovery resends the reply.
         verify(prefs, never()).setContactAddIntentsJson(null)
+    }
+
+    // The kept intent already reported COMPLETED; attaching to it would leave this caller waiting.
+    @Test fun `a repeat accept whose reply is owed finishes instead of waiting`() {
+        runBlocking {
+            val prefs = mock(AppPreferences::class.java)
+            `when`(prefs.settings).thenReturn(flowOf(AppSettings(
+                supervisedModeEnabled = true, supervisorPubkey = "supervisor"
+            )))
+            val keyManager = mock(KeyManager::class.java)
+            `when`(keyManager.ensureKeypair()).thenReturn("00" to "11")
+            val crypto = mock(CryptoUtils::class.java, org.mockito.stubbing.Answer { invocation ->
+                when (invocation.method.name) {
+                    "hexToBytes", "sha256", "schnorrSign" -> byteArrayOf(0)
+                    "nip44Encrypt" -> "encrypted"
+                    "bytesToHex" -> "event"
+                    else -> org.mockito.Mockito.RETURNS_DEFAULTS.answer(invocation)
+                }
+            })
+            val executor = mock(ContactAddExecutor::class.java)
+            val request = PendingRequestEntity("peer", "Peer", "relay", receivedAt = 123)
+            val manager = ContactAddApprovalManager(
+                keyManager, crypto, mock(NostrRelayClient::class.java), prefs, executor
+            )
+            val first = CompletableDeferred<ContactAddApprovalManager.AddResult>()
+            manager.requestAdd(
+                "peer", "Peer", ContactAddApprovalManager.AddAction.InboundAccept(request, "SEND", true)
+            ) { first.complete(it) }
+            val requestId = manager.pending.value.single().requestId
+            `when`(executor.completeInboundAccept(request, "SEND", true, requestId)).thenReturn(false)
+            `when`(executor.hasReceipt(requestId)).thenReturn(true)
+
+            manager.handleResponse(requestId, true)
+            assertEquals(ContactAddApprovalManager.AddResult.COMPLETED, withTimeout(5_000) { first.await() })
+
+            val second = CompletableDeferred<ContactAddApprovalManager.AddResult>()
+            manager.requestAdd(
+                "peer", "Peer", ContactAddApprovalManager.AddAction.InboundAccept(request, "SEND", true)
+            ) { second.complete(it) }
+            // The add itself finished; only its reply is retried, so the caller gets that result
+            // and the accept is not run a second time.
+            assertEquals(ContactAddApprovalManager.AddResult.COMPLETED, withTimeout(5_000) { second.await() })
+            verify(executor, org.mockito.Mockito.times(1))
+                .completeInboundAccept(request, "SEND", true, requestId)
+        }
+    }
+
+    // A scan and an accept are different work: one must never report the other as done.
+    @Test fun `an inbound accept is not reported complete by a running scan for the same contact`() {
+        runBlocking {
+            val prefs = mock(AppPreferences::class.java)
+            `when`(prefs.settings).thenReturn(flowOf(AppSettings(
+                supervisedModeEnabled = true, supervisorPubkey = "supervisor"
+            )))
+            val keyManager = mock(KeyManager::class.java)
+            `when`(keyManager.ensureKeypair()).thenReturn("00" to "11")
+            val crypto = mock(CryptoUtils::class.java, org.mockito.stubbing.Answer { invocation ->
+                when (invocation.method.name) {
+                    "hexToBytes", "sha256", "schnorrSign" -> byteArrayOf(0)
+                    "nip44Encrypt" -> "encrypted"
+                    "bytesToHex" -> "event"
+                    else -> org.mockito.Mockito.RETURNS_DEFAULTS.answer(invocation)
+                }
+            })
+            val executor = mock(ContactAddExecutor::class.java)
+            val invite = InviteData("key", "Name", "relay", "key")
+            val request = PendingRequestEntity("key", "Name", "relay", receivedAt = 42)
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val manager = ContactAddApprovalManager(
+                keyManager, crypto, mock(NostrRelayClient::class.java), prefs, executor
+            )
+            val scan = CompletableDeferred<ContactAddApprovalManager.AddResult>()
+            manager.requestAdd("key", "Name", ContactAddApprovalManager.AddAction.OutboundScan(invite)) {
+                scan.complete(it)
+            }
+            val requestId = manager.pending.value.single().requestId
+            `when`(executor.performOutboundAdd(invite, requestId)).thenAnswer {
+                runBlocking {
+                    started.complete(Unit)
+                    release.await()
+                }
+                true
+            }
+            manager.handleResponse(requestId, true)
+            withTimeout(2_000) { started.await() }
+
+            val accept = CompletableDeferred<ContactAddApprovalManager.AddResult>()
+            manager.requestAdd("key", "Name", ContactAddApprovalManager.AddAction.InboundAccept(request, "RECEIVE", true)) {
+                accept.complete(it)
+            }
+            assertEquals(ContactAddApprovalManager.AddResult.FAILED, withTimeout(5_000) { accept.await() })
+
+            release.complete(Unit)
+            assertEquals(ContactAddApprovalManager.AddResult.COMPLETED, withTimeout(5_000) { scan.await() })
+            verify(executor, never()).completeInboundAccept(any(), any(), anyBoolean(), any())
+        }
     }
 
     @Test fun `an approved add resumes after a process death`() = runBlocking {
