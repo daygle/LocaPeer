@@ -97,6 +97,45 @@ internal fun incomingEventBytes(event: NostrEvent): Long {
     }
 }
 
+/**
+ * Most relays this device keeps a socket open to at once. Every entry costs a socket, a TLS
+ * handshake and its own keep-alive ping, and contact relay URLs arrive from invites and from
+ * restored backups, so the number is peer-influenced rather than chosen by the user.
+ */
+internal const val MAX_LIVE_RELAYS = 32
+
+/** Longest relay URL accepted: far past any real wss:// endpoint, and cheap to refuse. */
+private const val MAX_RELAY_URL_CHARS = 2_048
+
+/**
+ * Relay URLs arrive from invites and peer-controlled payloads as well as our own hardcoded list,
+ * and OkHttp's newWebSocket accepts http(s)/ws(s) targets alike. Only secure WebSocket endpoints
+ * are acceptable here: rejecting everything else keeps a crafted invite from pointing the client
+ * at a cleartext ws:// relay or an arbitrary http(s) host (with the reconnect loop hammering it)
+ * on the victim's network. Over-long URLs are refused for the same reason: they cannot be a real
+ * endpoint, and handing one to OkHttp throws on every reconnect attempt.
+ */
+internal fun isValidRelayUrl(url: String): Boolean {
+    if (url.length > MAX_RELAY_URL_CHARS) return false
+    val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
+    // URI() accepts scheme-less strings (scheme == null), so the safe-call is load-bearing.
+    return (uri.scheme?.equals("wss", ignoreCase = true) == true) && !uri.host.isNullOrBlank()
+}
+
+/**
+ * The live relay set: our own enabled relays first, then the relays of our contacts, capped at
+ * [MAX_LIVE_RELAYS]. The user's own relays always win a slot. Past the cap a contact that is
+ * alone on its relay is not connected until a slot frees up. No message is lost by that: every
+ * event is published to every relay, so a queued copy still reaches a shared relay.
+ */
+internal fun selectLiveRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
+    (own.asSequence() + peerRelays.asSequence())
+        .filter { isValidRelayUrl(it) }
+        .map { it.trimEnd('/') }
+        .distinct()
+        .take(MAX_LIVE_RELAYS)
+        .toList()
+
 internal sealed interface RelayUpdate {
     data class Event(val event: NostrEvent) : RelayUpdate
     data class CatchUpComplete(val subscriptionId: String) : RelayUpdate
@@ -337,29 +376,12 @@ class NostrRelayClient @Inject constructor(
                 .map { s -> s.disabledRelayUrls to s.customRelays }
                 .distinctUntilChanged()
             combine(peerRelaysFlow, relayPrefsFlow) { peerRelays, (disabled, custom) ->
-                val allConfigured: List<String> = HARDCODED_RELAYS + custom
-                val enabled = allConfigured.filter { it !in disabled }
-
-                (enabled + peerRelays).asSequence()
-                    .filter { isValidRelayUrl(it) }
-                    .toSet()
+                val enabled = (HARDCODED_RELAYS + custom).filter { it !in disabled }
+                selectLiveRelayUrls(enabled, peerRelays)
             }.distinctUntilChanged().collect { allUrls ->
-                updateRelays(allUrls.toList())
+                updateRelays(allUrls)
             }
         }
-    }
-
-    /**
-     * Relay URLs arrive from invites and peer-controlled payloads as well as our own hardcoded
-     * list, and OkHttp's newWebSocket accepts http(s)/ws(s) targets alike. Only secure WebSocket
-     * endpoints are acceptable here: rejecting everything else keeps a crafted invite from
-     * pointing the client at a cleartext ws:// relay or an arbitrary http(s) host (with the
-     * reconnect loop hammering it) on the victim's network.
-     */
-    private fun isValidRelayUrl(url: String): Boolean {
-        val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
-        // URI() accepts scheme-less strings (scheme == null), so the safe-call is load-bearing.
-        return (uri.scheme?.equals("wss", ignoreCase = true) == true) && !uri.host.isNullOrBlank()
     }
 
     private fun updateRelays(urls: List<String>) {
