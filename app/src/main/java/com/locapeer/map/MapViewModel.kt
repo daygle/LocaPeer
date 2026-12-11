@@ -273,9 +273,14 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun toggleSos() {
-        if (sosManager.isSosActive.value) sosManager.deactivateSos() else sosManager.activateSos()
-    }
+    /** Returns false when SOS could not be switched on; see [SosManager.activateSos]. */
+    fun toggleSos(): Boolean =
+        if (sosManager.isSosActive.value) {
+            sosManager.deactivateSos()
+            true
+        } else {
+            sosManager.activateSos()
+        }
 
     /**
      * Emits [Unit] once per minute so [uiState] re-evaluates overdue flags even when

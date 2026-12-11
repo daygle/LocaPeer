@@ -1,5 +1,7 @@
 package com.locapeer.map
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -80,6 +82,11 @@ fun MapScreen(
     val watcherNames by vm.watcherNames.collectAsStateWithLifecycle()
     var showWatchers by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    // SOS needs a location fix. Asking here stops an activate tap from doing nothing when the
+    // permission was revoked after onboarding.
+    val sosPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted -> if (granted.values.any { it }) vm.toggleSos() }
     var isFollowingUser by remember { mutableStateOf(false) }
     var centerOnPin by remember { mutableStateOf<LatLng?>(null) }
     var selectedPinAddress by remember { mutableStateOf<String?>(null) }
@@ -244,8 +251,15 @@ fun MapScreen(
                     confirmButton = {
                         Button(
                             onClick = {
-                                vm.toggleSos()
                                 showSosConfirm = false
+                                val switched = vm.toggleSos()
+                                // Activating without location cannot work; ask for the permission
+                                // instead of leaving the button off with no explanation.
+                                if (!switched && !PermissionManager.hasLocationPermission(context)) {
+                                    sosPermissionLauncher.launch(
+                                        PermissionManager.LOCATION_PERMISSIONS.toTypedArray()
+                                    )
+                                }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = SosRed)
                         ) {

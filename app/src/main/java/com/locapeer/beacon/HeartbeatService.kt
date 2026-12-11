@@ -69,6 +69,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import kotlinx.serialization.json.Json
 import java.time.Instant
+import com.locapeer.util.backgroundScope
 import java.util.TimeZone
 import javax.inject.Inject
 
@@ -937,7 +938,14 @@ class HeartbeatService : LifecycleService() {
         super.onStartCommand(intent, flags, startId)
         // Could not go foreground: the service has already stopped itself, so don't act on
         // the command (an SOS or live-view request would otherwise run without a service).
-        if (!foreground) return START_NOT_STICKY
+        if (!foreground) {
+            // An SOS command that is never carried out must not stay durable: both the UI and the
+            // next start read this flag, and an SOS nobody is alerted about is worse than none.
+            if (intent?.action == ACTION_SOS_ON) {
+                backgroundScope(TAG).launch { prefs.setSosActive(false) }
+            }
+            return START_NOT_STICKY
+        }
         
         when (intent?.action) {
             ACTION_SOS_ON -> {
@@ -945,6 +953,9 @@ class HeartbeatService : LifecycleService() {
                 sosCommandReceived = true
                 isSos = true
                 intervalManager.setSosMode(enabled = true)
+                // The persisted flag means "SOS is really running": SosManager keeps its state only
+                // while this write follows its command, and a sticky restart resumes from it.
+                backgroundScope(TAG).launch { prefs.setSosActive(true) }
                 updateLocationRequest()
                 updateServiceNotification()
                 // Force an immediate location fetch if we don't have one, then pulse
@@ -959,6 +970,7 @@ class HeartbeatService : LifecycleService() {
                 sosCommandReceived = true
                 isSos = false
                 intervalManager.setSosMode(enabled = false)
+                backgroundScope(TAG).launch { prefs.setSosActive(false) }
                 // SOS starts the service even with location sharing switched off; once it
                 // ends, the service must not keep sharing on its own.
                 lifecycleScope.launch {
@@ -976,6 +988,13 @@ class HeartbeatService : LifecycleService() {
                 }
             }
             ACTION_STOP -> {
+                // The user ended sharing from the notification. An SOS cannot continue without
+                // this service, so end it here instead of leaving a live-looking flag behind.
+                if (isSos) {
+                    isSos = false
+                    intervalManager.setSosMode(enabled = false)
+                    backgroundScope(TAG).launch { prefs.setSosActive(false) }
+                }
                 stopSelf()
                 return START_NOT_STICKY
             }
