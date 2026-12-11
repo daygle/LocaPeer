@@ -33,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.locapeer.R
+import com.locapeer.beacon.MotionState
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.ui.components.RelayStatusChip
 import com.locapeer.util.DisplayFormat
@@ -171,10 +172,16 @@ fun MapScreen(
         }
     }
 
-    LaunchedEffect(selectedPin, reverseGeocodingEnabled) {
+    // The address follows the contact, not the pin snapshot: keyed on the selected pin's
+    // position in steps of about 100 m, so a moving contact's street name catches up without a
+    // geocode call (and a query sent to the OS geocoder) for every heartbeat.
+    val addressCell = currentSelectedPin?.heartbeat?.let { hb ->
+        (hb.lat * 1000).toInt() to (hb.lng * 1000).toInt()
+    }
+    LaunchedEffect(addressCell, reverseGeocodingEnabled) {
         selectedPinAddress = null
         if (!reverseGeocodingEnabled) return@LaunchedEffect
-        val hb = selectedPin?.heartbeat ?: return@LaunchedEffect
+        val hb = currentSelectedPin?.heartbeat ?: return@LaunchedEffect
         selectedPinAddress = Geocoding.reverseGeocode(context, hb.lat, hb.lng)
     }
 
@@ -256,10 +263,15 @@ fun MapScreen(
                                 showSosConfirm = false
                                 if (isSosActive) {
                                     vm.deactivateSos()
-                                } else if (!vm.activateSos() && !PermissionManager.hasLocationPermission(context)) {
-                                    sosPermissionLauncher.launch(
-                                        PermissionManager.LOCATION_PERMISSIONS.toTypedArray()
-                                    )
+                                } else {
+                                    // One start attempt per tap: asking a service to start twice
+                                    // could re-send the SOS intent after a failed start.
+                                    val started = vm.activateSos()
+                                    if (!started && !PermissionManager.hasLocationPermission(context)) {
+                                        sosPermissionLauncher.launch(
+                                            PermissionManager.LOCATION_PERMISSIONS.toTypedArray()
+                                        )
+                                    }
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = SosRed)
@@ -561,13 +573,13 @@ private fun FriendItem(pin: PinData, onClick: () -> Unit, onMessage: () -> Unit,
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(pin.peer.displayName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(pin.peer.displayName.ifBlank { stringResource(R.string.fallback_unknown) }, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 when {
                     hb?.isSos == true -> stringResource(R.string.map_sos_active)
                     pin.isOverdue -> stringResource(R.string.map_away)
                     pin.isLive -> stringResource(R.string.map_live)
-                    hb != null -> hb.motionState.lowercase().replaceFirstChar { it.uppercase() }
+                    hb != null -> motionLabel(hb.motionState)
                     else -> stringResource(R.string.map_no_location_yet)
                 },
                 style = MaterialTheme.typography.labelSmall,
@@ -880,7 +892,7 @@ private fun PinInfoSheet(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(pin.peer.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(pin.peer.displayName.ifBlank { stringResource(R.string.fallback_unknown) }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         if (hb?.isSos == true) Text(stringResource(R.string.map_sos_active), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = SosRed)
                         else if (pin.isOverdue) Text(stringResource(R.string.map_overdue), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                         else if (pin.isLive) Text(stringResource(R.string.map_live), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = LiveGreen)
@@ -901,7 +913,7 @@ private fun PinInfoSheet(
                     StatChip(stringResource(R.string.map_stat_last_seen), formatTimestamp(hb.timestamp))
                     StatChip(stringResource(R.string.map_stat_battery), "${hb.battery}%")
                     StatChip(stringResource(R.string.map_stat_accuracy), "±${DisplayFormat.distanceValue(hb.accuracy.toDouble())}")
-                    StatChip(stringResource(R.string.map_stat_motion), hb.motionState.lowercase().replaceFirstChar { it.uppercase() })
+                    StatChip(stringResource(R.string.map_stat_motion), motionLabel(hb.motionState))
                     if (!hb.motionState.equals("STATIONARY", ignoreCase = true) && hb.speed > 0f) StatChip(stringResource(R.string.map_stat_speed), "${DisplayFormat.speedValue(hb.speed)} ${DisplayFormat.bearingToCardinal(hb.bearing)}")
                     if (hb.altitude != 0.0) StatChip(stringResource(R.string.map_stat_elevation), DisplayFormat.elevationValue(hb.altitude))
                 }
@@ -934,6 +946,26 @@ private fun PinInfoSheet(
         }
     }
 }
+
+/**
+ * Localized name for a contact's motion state. The state arrives as text from the peer, so it is
+ * matched against the app's own list: a known state reads in the app language, and anything else
+ * (an older or modified sender) reads as the generic unknown label rather than its raw word.
+ */
+@Composable
+private fun motionLabel(motionState: String): String = stringResource(motionLabelResource(motionState))
+
+/** String resource for a peer-reported motion state; unknown or unrecognised values get the
+ *  generic label. Split out of [motionLabel] so the mapping is unit-tested without Compose. */
+internal fun motionLabelResource(motionState: String): Int =
+    when (MotionState.entries.firstOrNull { it.name.equals(motionState, ignoreCase = true) }) {
+        MotionState.STATIONARY -> R.string.motion_stationary
+        MotionState.WALKING -> R.string.motion_walking
+        MotionState.RUNNING -> R.string.motion_running
+        MotionState.CYCLING -> R.string.motion_cycling
+        MotionState.DRIVING -> R.string.motion_driving
+        MotionState.UNKNOWN, null -> R.string.fallback_unknown
+    }
 
 @Composable
 private fun StatChip(label: String, value: String) {
