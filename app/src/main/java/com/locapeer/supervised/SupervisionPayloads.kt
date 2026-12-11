@@ -1,5 +1,6 @@
 package com.locapeer.supervised
 
+import com.locapeer.invite.resolvedPeerRelayUrl
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -19,6 +20,15 @@ data class SupervisedRegisterPayload(
      */
     val requestedAt: Long? = null
 )
+
+/**
+ * Relay to answer a register request on: the requester's own URL when the client can open it,
+ * else the relay this contact is already reached on. The answer is stored and then dialled (see
+ * [SupervisionResponseSender]), so a URL that can never connect must not be kept, and must not
+ * replace a relay that works - the same rule an accepted contact request applies.
+ */
+internal fun registerAnswerRelay(requestRelayUrl: String, existingRelay: String?): String =
+    resolvedPeerRelayUrl(requestRelayUrl, existingRelay)
 
 @Serializable
 data class SupervisedRegisterResponsePayload(

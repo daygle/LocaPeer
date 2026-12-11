@@ -199,8 +199,6 @@ private fun finiteInRange(value: Float, minimum: Float, maximum: Float, fallback
 private fun finiteInRange(value: Double, minimum: Double, maximum: Double, fallback: Double = 0.0): Double =
     value.takeIf { it.isFinite() && it in minimum..maximum } ?: fallback
 
-// Cap on a peer-supplied relay URL that gets persisted (pending track requests).
-private const val MAX_RELAY_URL_CHARS = 512
 // Cap on how many "e" tags of one NIP-09 deletion event are processed. Each tag costs a
 // database lookup on the ordered event pipeline, and the tag list is sender-controlled.
 private const val MAX_DELETION_TARGETS = 100
@@ -1712,9 +1710,11 @@ class HeartbeatReceiver @Inject constructor(
             json.decodeFromString<SupervisedRegisterPayload>(plaintext)
         } catch (e: Exception) { return }
 
-        // Bound the sender-chosen relay before it goes into the action intents and, from there,
-        // into the stored answer (SupervisionResponseSender): the same cap track requests use.
-        val requesterRelay = payload.deviceRelayUrl.take(MAX_RELAY_URL_CHARS)
+        // Choose the relay before it goes into the action intents and, from there, into the stored
+        // answer (SupervisionResponseSender), which dials it. Only a URL the client can open is
+        // kept, and a request without one keeps the relay this contact is reached on, so the
+        // answer is never lost to a dead URL - the same rule track requests use.
+        val requesterRelay = com.locapeer.supervised.registerAnswerRelay(payload.deviceRelayUrl, peer.relayUrl)
         val notifId = event.pubkey.hashCode() + 70000
         val acceptIntent = Intent(context, SupervisedRegisterReceiver::class.java).apply {
             setPackage(context.packageName)
