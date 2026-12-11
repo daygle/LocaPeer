@@ -17,7 +17,6 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.mockito.ArgumentMatchers.any
-import org.mockito.ArgumentMatchers.anyBoolean
 import org.mockito.Mockito.never
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -522,10 +521,12 @@ class ContactAddApprovalTimeoutTest {
                 accept.complete(it)
             }
             assertEquals(ContactAddApprovalManager.AddResult.FAILED, withTimeout(5_000) { accept.await() })
+            // Only the scan is queued: the accept never started, so it cannot be reported done.
+            assertEquals(listOf(requestId), manager.pending.value.map { it.requestId })
 
             release.complete(Unit)
             assertEquals(ContactAddApprovalManager.AddResult.COMPLETED, withTimeout(5_000) { scan.await() })
-            verify(executor, never()).completeInboundAccept(any(), any(), anyBoolean(), any())
+            verify(executor, org.mockito.Mockito.times(1)).performOutboundAdd(invite, requestId)
         }
     }
 
