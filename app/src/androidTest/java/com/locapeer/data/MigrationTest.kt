@@ -186,6 +186,21 @@ class MigrationTest {
         helper.runMigrationsAndValidate(TEST_DB, 21, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate21To22PreservesExistingMembership() {
+        helper.createDatabase(TEST_DB, 21).apply {
+            execSQL("INSERT INTO circle_members (circleId, memberPubkey) VALUES ('circle', 'member')")
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 22, true, *DatabaseModule.ALL_MIGRATIONS).use { db ->
+            db.query("SELECT admittedAtRevision FROM circle_members WHERE circleId = 'circle'").use { cursor ->
+                org.junit.Assert.assertTrue(cursor.moveToFirst())
+                org.junit.Assert.assertEquals(0L, cursor.getLong(0))
+            }
+        }
+    }
+
     /** v13 -> v14: index changes only, validated against schemas/.../14.json. */
     @Test
     @Throws(IOException::class)

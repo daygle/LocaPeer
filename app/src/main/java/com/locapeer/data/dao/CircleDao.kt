@@ -56,6 +56,9 @@ interface CircleDao {
     @Query("SELECT memberPubkey FROM circle_members WHERE circleId = :circleId")
     suspend fun getMemberPubkeys(circleId: String): List<String>
 
+    @Query("SELECT admittedAtRevision FROM circle_members WHERE circleId = :circleId AND memberPubkey = :memberPubkey")
+    suspend fun getAdmissionRevision(circleId: String, memberPubkey: String): Long?
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addMember(member: CircleMemberEntity)
 
@@ -88,20 +91,28 @@ interface CircleDao {
         val previous = getMemberPubkeys(circleId).toSet()
         val updated = memberPubkeys.toSet()
         if (previous == updated) return null
-        replaceMembers(circleId, memberPubkeys)
-        if (circle.creatorPubkey.isBlank()) return null
+        if (circle.creatorPubkey.isBlank()) {
+            replaceMembers(circleId, memberPubkeys)
+            return null
+        }
         val revision = maxOf(circle.controlVersion + 1, System.currentTimeMillis())
+        val removed = previous - updated
+        removed.forEach { removeMember(circleId, it) }
+        (updated - previous).forEach { addMember(CircleMemberEntity(circleId, it, revision)) }
         setControl(circleId, revision, "")
-        return OwnedMembershipEdit(previous - updated, circle.controlVersion)
+        return OwnedMembershipEdit(removed, circle.controlVersion)
     }
 
-    /** Apply the leave only if it still refers to the current membership. Legacy notices lack a revision. */
+    /** Compare against this member's admission in the same transaction as removing them. */
     @Transaction
     suspend fun removeMemberForLeave(circleId: String, memberPubkey: String, ownerPubkey: String, version: Long?): Boolean {
         val circle = getCircle(circleId) ?: return false
         if (!circle.creatorPubkey.equals(ownerPubkey, ignoreCase = true)) return false
-        if (version != null && (version <= 0L || version != circle.controlVersion)) return false
+        val admittedAt = getAdmissionRevision(circleId, memberPubkey) ?: return false
+        if (!matchesAdmissionRevision(admittedAt, circle.controlVersion, version)) return false
         removeMember(circleId, memberPubkey)
+        // Invalidate any owner message still being signed against the old member list.
+        setControl(circleId, maxOf(circle.controlVersion + 1, System.currentTimeMillis()), "")
         return true
     }
 
@@ -192,3 +203,9 @@ interface CircleDao {
         }
     }
 }
+
+/** A leave may cite any revision in the member's current admission. Older clients can leave
+ * memberships without a recorded admission, but cannot identify a newer admission. */
+internal fun matchesAdmissionRevision(admittedAt: Long, currentVersion: Long, leaveVersion: Long?): Boolean =
+    if (leaveVersion == null) admittedAt == 0L
+    else leaveVersion > 0L && leaveVersion in admittedAt..currentVersion

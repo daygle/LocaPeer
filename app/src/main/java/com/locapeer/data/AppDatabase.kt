@@ -21,7 +21,7 @@ import com.locapeer.data.entity.*
         ContactAddReceiptEntity::class,
         MessageReactionEntity::class
     ],
-    version = 21,
+    version = 22,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
