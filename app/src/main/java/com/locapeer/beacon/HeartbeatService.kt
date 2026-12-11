@@ -69,7 +69,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import kotlinx.serialization.json.Json
 import java.time.Instant
-import com.locapeer.util.backgroundScope
+import com.locapeer.sos.SosManager
 import java.util.TimeZone
 import javax.inject.Inject
 
@@ -177,6 +177,7 @@ class HeartbeatService : LifecycleService() {
     @Inject lateinit var sharingConfigDao: PeerSharingConfigDao
     @Inject lateinit var heartbeatDao: HeartbeatDao
     @Inject lateinit var prefs: AppPreferences
+    @Inject lateinit var sosManager: SosManager
     @Inject lateinit var intervalManager: AdaptiveIntervalManager
     @Inject lateinit var notificationManager: NotificationManager
 
@@ -939,11 +940,7 @@ class HeartbeatService : LifecycleService() {
         // Could not go foreground: the service has already stopped itself, so don't act on
         // the command (an SOS or live-view request would otherwise run without a service).
         if (!foreground) {
-            // An SOS command that is never carried out must not stay durable: both the UI and the
-            // next start read this flag, and an SOS nobody is alerted about is worse than none.
-            if (intent?.action == ACTION_SOS_ON) {
-                backgroundScope(TAG).launch { prefs.setSosActive(false) }
-            }
+            sosManager.onServiceSosChanged(false)
             return START_NOT_STICKY
         }
         
@@ -953,9 +950,7 @@ class HeartbeatService : LifecycleService() {
                 sosCommandReceived = true
                 isSos = true
                 intervalManager.setSosMode(enabled = true)
-                // The persisted flag means "SOS is really running": SosManager keeps its state only
-                // while this write follows its command, and a sticky restart resumes from it.
-                backgroundScope(TAG).launch { prefs.setSosActive(true) }
+                sosManager.onServiceSosChanged(true)
                 updateLocationRequest()
                 updateServiceNotification()
                 // Force an immediate location fetch if we don't have one, then pulse
@@ -970,7 +965,7 @@ class HeartbeatService : LifecycleService() {
                 sosCommandReceived = true
                 isSos = false
                 intervalManager.setSosMode(enabled = false)
-                backgroundScope(TAG).launch { prefs.setSosActive(false) }
+                sosManager.onServiceSosChanged(false)
                 // SOS starts the service even with location sharing switched off; once it
                 // ends, the service must not keep sharing on its own.
                 lifecycleScope.launch {
@@ -988,13 +983,10 @@ class HeartbeatService : LifecycleService() {
                 }
             }
             ACTION_STOP -> {
-                // The user ended sharing from the notification. An SOS cannot continue without
-                // this service, so end it here instead of leaving a live-looking flag behind.
-                if (isSos) {
-                    isSos = false
-                    intervalManager.setSosMode(enabled = false)
-                    backgroundScope(TAG).launch { prefs.setSosActive(false) }
-                }
+                sosCommandReceived = true
+                isSos = false
+                intervalManager.setSosMode(enabled = false)
+                sosManager.onServiceSosChanged(false)
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -1077,18 +1069,20 @@ class HeartbeatService : LifecycleService() {
                 }
                 // The service is sticky and restarts with a null intent after process
                 // death, so an active SOS must be restored from the persisted flag.
-                if (currentSettings.sosActive && !isSos && !sosCommandReceived) {
-                    // A stale flag (process died mid-SOS, then every isSosContact recipient was
-                    // removed) would re-arm SOS cadence for a broadcast that can never reach
-                    // anyone. SosManager sanitizes the same flag on its side, so guard here too
-                    // and clear it when no recipient remains.
-                    if (sharingConfigDao.getAll().any { it.isSosContact }) {
-                        isSos = true
-                        intervalManager.setSosMode(enabled = true)
-                        updateLocationRequest()
-                    } else {
-                        Log.w(TAG, "Persisted SOS state disabled: no SOS contacts configured")
-                        prefs.setSosActive(false)
+                if (!sosCommandReceived && sosManager.shouldResumeSos(currentSettings.sosActive)) {
+                    val hasRecipient = sharingConfigDao.getAll().any { it.isSosContact }
+                    // Loading the contacts suspends. An explicit command may have arrived meanwhile.
+                    if (!sosCommandReceived && isStarted) {
+                        if (hasRecipient) {
+                            isSos = true
+                            intervalManager.setSosMode(enabled = true)
+                            sosManager.onServiceSosChanged(true)
+                            updateLocationRequest()
+                            updateServiceNotification()
+                        } else {
+                            Log.w(TAG, "Persisted SOS state disabled: no SOS contacts configured")
+                            sosManager.onServiceSosChanged(false)
+                        }
                     }
                 }
                 // A sticky restart (or a stale start) with sharing off and no SOS has nothing to do.
@@ -2012,6 +2006,7 @@ class HeartbeatService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        sosManager.onServiceDestroyed()
         isRunning = false
         isStarted = false
         handler.removeCallbacks(heartbeatRunnable)

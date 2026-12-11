@@ -66,6 +66,7 @@ fun MapScreen(
     var showFriendList by remember { mutableStateOf(false) }
     var showSosConfirm by remember { mutableStateOf(false) }
     val isSosActive by vm.isSosActive.collectAsStateWithLifecycle()
+    val isSosStarting by vm.isSosStarting.collectAsStateWithLifecycle()
     val hasSosContacts by vm.hasSosContacts.collectAsStateWithLifecycle()
     val userLocation by vm.userLocation.collectAsStateWithLifecycle()
     val lastMapCenter by vm.lastMapCenter.collectAsStateWithLifecycle()
@@ -86,7 +87,7 @@ fun MapScreen(
     // permission was revoked after onboarding.
     val sosPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { granted -> if (granted.values.any { it }) vm.toggleSos() }
+    ) { granted -> if (granted.values.any { it }) vm.activateSos() }
     var isFollowingUser by remember { mutableStateOf(false) }
     var centerOnPin by remember { mutableStateOf<LatLng?>(null) }
     var selectedPinAddress by remember { mutableStateOf<String?>(null) }
@@ -212,6 +213,7 @@ fun MapScreen(
             if (hasSosContacts) {
                 SosButton(
                     isActive = isSosActive,
+                    isStarting = isSosStarting,
                     onClick = { showSosConfirm = true },
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -252,10 +254,9 @@ fun MapScreen(
                         Button(
                             onClick = {
                                 showSosConfirm = false
-                                val switched = vm.toggleSos()
-                                // Activating without location cannot work; ask for the permission
-                                // instead of leaving the button off with no explanation.
-                                if (!switched && !PermissionManager.hasLocationPermission(context)) {
+                                if (isSosActive) {
+                                    vm.deactivateSos()
+                                } else if (!vm.activateSos() && !PermissionManager.hasLocationPermission(context)) {
                                     sosPermissionLauncher.launch(
                                         PermissionManager.LOCATION_PERMISSIONS.toTypedArray()
                                     )
@@ -596,15 +597,21 @@ private fun FriendItem(pin: PinData, onClick: () -> Unit, onMessage: () -> Unit,
 }
 
 @Composable
-private fun SosButton(isActive: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun SosButton(isActive: Boolean, isStarting: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val containerColor = if (isActive) SosRed else SosRedContainer
     val contentColor = if (isActive) Color.White else SosRed
     ExtendedFloatingActionButton(
-        onClick = onClick,
+        onClick = { if (!isStarting) onClick() },
         containerColor = containerColor,
         contentColor = contentColor,
         modifier = modifier.shadow(if (isActive) 12.dp else 4.dp, RoundedCornerShape(16.dp)),
-        icon = { Icon(Icons.Default.Warning, contentDescription = stringResource(R.string.map_sos)) },
+        icon = {
+            if (isStarting) {
+                CircularProgressIndicator(Modifier.size(18.dp), color = contentColor, strokeWidth = 2.dp)
+            } else {
+                Icon(Icons.Default.Warning, contentDescription = stringResource(R.string.map_sos))
+            }
+        },
         text = { Text(if (isActive) stringResource(R.string.map_sos_on) else stringResource(R.string.map_sos), fontWeight = FontWeight.ExtraBold) }
     )
 }
