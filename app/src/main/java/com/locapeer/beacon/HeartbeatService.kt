@@ -1431,14 +1431,16 @@ class HeartbeatService : LifecycleService() {
                     // the stored own row, and the filter's baseline is not seeded from it. An
                     // emergency position is exempt from the *quality* gate (SOS reports a coarse
                     // fix), never from being a plausible place: a glitch kilometres away is
-                    // worse than the position already reported. With nothing reported yet there
-                    // is nothing better to keep, so the fix is taken regardless, and the
-                    // filter's jump-corroboration rule still admits a real relocation on the
-                    // next fix.
-                    val plausible = locationFilter.accept(
-                        loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos,
-                    )
-                    if (plausible || (lastLat == 0.0 && lastLng == 0.0)) {
+                    // worse than the position already reported. With no position yet the
+                    // filter already accepts the first valid fix whatever its accuracy, so the
+                    // only fix it rejects here is unusable data (out-of-range coordinates, a
+                    // non-finite accuracy), which must not be published either. A real
+                    // relocation is still admitted by the filter's jump-corroboration rule on
+                    // the next fix.
+                    if (locationFilter.accept(
+                            loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos,
+                        )
+                    ) {
                         applyReportedFix(loc)
                         Log.d(TAG, "Force fetch successful")
                     } else {
