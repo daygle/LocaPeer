@@ -33,13 +33,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.locapeer.R
-import com.locapeer.beacon.MotionState
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.ui.components.RelayStatusChip
 import com.locapeer.util.DisplayFormat
 import com.locapeer.util.GeoMath
 import com.locapeer.util.Geocoding
 import com.locapeer.util.GeofencePolygon
+import com.locapeer.util.motionLabelResource
 import com.locapeer.ui.theme.*
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -943,25 +943,8 @@ private fun PinInfoSheet(
     }
 }
 
-/**
- * Localized name for a contact's motion state. The state arrives as text from the peer, so it is
- * matched against the app's own list: a known state reads in the app language, and anything else
- * (an older or modified sender) reads as the generic unknown label rather than its raw word.
- */
 @Composable
 private fun motionLabel(motionState: String): String = stringResource(motionLabelResource(motionState))
-
-/** String resource for a peer-reported motion state; unknown or unrecognised values get the
- *  generic label. Split out of [motionLabel] so the mapping is unit-tested without Compose. */
-internal fun motionLabelResource(motionState: String): Int =
-    when (MotionState.entries.firstOrNull { it.name.equals(motionState, ignoreCase = true) }) {
-        MotionState.STATIONARY -> R.string.motion_stationary
-        MotionState.WALKING -> R.string.motion_walking
-        MotionState.RUNNING -> R.string.motion_running
-        MotionState.CYCLING -> R.string.motion_cycling
-        MotionState.DRIVING -> R.string.motion_driving
-        MotionState.UNKNOWN, null -> R.string.fallback_unknown
-    }
 
 @Composable
 private fun StatChip(label: String, value: String) {

@@ -36,13 +36,13 @@ import com.locapeer.map.MapGeometry
 import com.locapeer.map.MapLine
 import com.locapeer.map.MapMarker
 import com.locapeer.map.MarkerAnchor
-import com.locapeer.beacon.MotionState
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.RejectReason
 import com.locapeer.map.MarkerIconFactory
 import com.locapeer.ui.components.EmptyState
 import com.locapeer.ui.components.TimePickerDialog
 import com.locapeer.util.DisplayFormat
+import com.locapeer.util.motionLabelResource
 import com.locapeer.util.normalizeHexColor
 import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
@@ -968,8 +968,9 @@ private fun rejectReasonLabel(reason: RejectReason?): String = stringResource(
  * Full-sentence description of motion for the detail popup, e.g. "Driving 48 km/h heading NE".
  * [movingFormat] is a localized "%1$s %2$s heading %3$s" template (activity, speed, cardinal).
  */
+@Composable
 private fun motionDescription(motionState: String, speed: Float, bearing: Float, movingFormat: String): String {
-    val activity = motionLabel(motionState)
+    val activity = stringResource(motionLabelResource(motionState))
     return if (!motionState.equals("STATIONARY", ignoreCase = true) && speed > 0f) {
         String.format(DisplayFormat.locale(), movingFormat, activity, DisplayFormat.speedValue(speed), DisplayFormat.bearingToCardinal(bearing))
     } else {
@@ -977,18 +978,9 @@ private fun motionDescription(motionState: String, speed: Float, bearing: Float,
     }
 }
 
-/**
- * Human-readable label for a stored motion state string. Resolves against [MotionState] so every
- * classified state (walking, running, cycling, driving, unknown) is named correctly rather than
- * collapsing unrecognised values to "Stationary". Unknown/blank strings fall back to Stationary.
- */
-private fun motionLabel(motionState: String): String =
-    MotionState.entries.firstOrNull { it.name.equals(motionState, ignoreCase = true) }?.displayName
-        ?: MotionState.STATIONARY.displayName
-
 @Composable
 private fun MotionChip(motionState: String) {
-    val label = motionLabel(motionState)
+    val label = stringResource(motionLabelResource(motionState))
     val color = when (motionState.uppercase()) {
         "WALKING", "RUNNING" -> MaterialTheme.colorScheme.tertiaryContainer
         "DRIVING", "CYCLING" -> MaterialTheme.colorScheme.primaryContainer
