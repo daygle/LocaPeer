@@ -1425,8 +1425,29 @@ class HeartbeatService : LifecycleService() {
         try {
             fusedLocation.getCurrentLocation(request, null).addOnSuccessListener { loc ->
                 if (loc != null) {
-                    applyReportedFix(loc)
-                    Log.d(TAG, "Force fetch successful")
+                    // Same plausibility check as the live stream and the AR arrival fetch (see
+                    // fetchFreshFixForArrival): this one-shot fix bypasses locationCallback, so
+                    // without it an outlier becomes the SOS position every SOS contact sees and
+                    // the stored own row, and the filter's baseline is not seeded from it. An
+                    // emergency position is exempt from the *quality* gate (SOS reports a coarse
+                    // fix), never from being a plausible place: a glitch kilometres away is
+                    // worse than the position already reported. With nothing reported yet there
+                    // is nothing better to keep, so the fix is taken regardless, and the
+                    // filter's jump-corroboration rule still admits a real relocation on the
+                    // next fix.
+                    val plausible = locationFilter.accept(
+                        loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos,
+                    )
+                    if (plausible || (lastLat == 0.0 && lastLng == 0.0)) {
+                        applyReportedFix(loc)
+                        Log.d(TAG, "Force fetch successful")
+                    } else {
+                        Log.w(
+                            TAG,
+                            "Force fetch fix rejected as implausible: acc=${loc.accuracy}m, " +
+                                "keeping the reported position",
+                        )
+                    }
                 } else {
                     // Timed out with no fix; the 10s SOS live request keeps trying, and
                     // the first fix it lands triggers a pulse via the location callback.
@@ -1542,6 +1563,11 @@ class HeartbeatService : LifecycleService() {
         // label a much later scheduled attempt as the arrival.
         arrivalPulsePending = false
         gpsArrivalPulsePending = false
+        // Likewise a queued forced pulse: its "now" is gone with the post it was armed
+        // for, and the runnable reads the flag at the start of *whatever* run happens
+        // next, so leaving it set would make an unrelated later pulse skip the cadence
+        // wait and go out early - the off-cadence heartbeat this method exists to avoid.
+        forcePulse = false
         if (lastPulseElapsedMs == 0L) {
             handler.post(heartbeatRunnable)
             return
@@ -1854,7 +1880,6 @@ class HeartbeatService : LifecycleService() {
                             battery = battery,
                             motionState = motionStateLabel,
                             isSos = isSos,
-                            retentionDays = cfg?.retentionDaysLocation ?: 30,
                             pinColor = settings.pinColor,
                             speed = if (suburb) 0f else fixSpeed,
                             bearing = if (suburb) 0f else fixBearing,
