@@ -31,12 +31,17 @@ class SupervisedModeManager @Inject constructor(
     private val relayClient: NostrRelayClient,
     private val prefs: AppPreferences
 ) {
+    /**
+     * Unlock progress. Every state except [Idle] carries the id of the request it belongs to:
+     * the state is shared by all gates, so a gate may accept only an answer to its own request
+     * (see [SupervisionGate]).
+     */
     sealed class UnlockState {
         object Idle : UnlockState()
         data class Requesting(val requestId: String) : UnlockState()
-        object Approved : UnlockState()
-        object Denied : UnlockState()
-        object TimedOut : UnlockState()
+        data class Approved(val requestId: String) : UnlockState()
+        data class Denied(val requestId: String) : UnlockState()
+        data class TimedOut(val requestId: String) : UnlockState()
     }
 
     private val _unlockState = MutableStateFlow<UnlockState>(UnlockState.Idle)
@@ -58,6 +63,15 @@ class SupervisedModeManager @Inject constructor(
 
     private val scope = backgroundScope("SupervisedModeManager")
     private val json = Json { ignoreUnknownKeys = true }
+
+    companion object {
+        /**
+         * How long the device waits for the supervisor's answer. The receiver drops an answer
+         * only once it is 300 s old (see HeartbeatReceiver's freshness window on both answer
+         * paths), so a shorter wait here would report a timeout for an answer still on its way.
+         */
+        private const val ANSWER_TIMEOUT_MS = 300_000L
+    }
     private var timeoutJob: Job? = null
     private var disableTimeoutJob: Job? = null
 
@@ -95,28 +109,38 @@ class SupervisedModeManager @Inject constructor(
         }
     }
 
-    fun requestAccess() {
+    /**
+     * Asks the supervisor for access and returns the id of the request the caller must wait for.
+     * A request that is already in flight is joined rather than duplicated, so the returned id is
+     * also the id of that request.
+     */
+    fun requestAccess(): String {
         val requestId = UUID.randomUUID().toString()
         // Reserve the id and state before publishing. Two taps can no longer start two requests,
         // and an approval that arrives while the event is still being sent is matched by id
         // instead of landing while the state is still Idle and being dropped.
-        if (!beginUnlockRequest(requestId)) return
-        scope.launch { sendUnlockRequest(requestId) }
+        val reservedId = reserveUnlockRequest(requestId)
+        if (reservedId == requestId) scope.launch { sendUnlockRequest(requestId) }
+        return reservedId
     }
 
-    private fun beginUnlockRequest(requestId: String): Boolean {
+    /** Reserves [requestId] and starts its timeout; returns the id the caller must wait for. */
+    private fun reserveUnlockRequest(requestId: String): String {
         synchronized(requestLock) {
-            if (_unlockState.value is UnlockState.Requesting) return false
+            val pending = _unlockState.value as? UnlockState.Requesting
+            if (pending != null) return pending.requestId
             _unlockState.value = UnlockState.Requesting(requestId)
             timeoutJob?.cancel()
             timeoutJob = scope.launch {
-                delay(60_000)
-                if (_unlockState.value is UnlockState.Requesting) {
-                    _unlockState.value = UnlockState.TimedOut
+                delay(ANSWER_TIMEOUT_MS)
+                synchronized(requestLock) {
+                    if (unlockRequestId() == requestId) {
+                        _unlockState.value = UnlockState.TimedOut(requestId)
+                    }
                 }
             }
+            return requestId
         }
-        return true
     }
 
     private suspend fun sendUnlockRequest(requestId: String) {
@@ -164,10 +188,10 @@ class SupervisedModeManager @Inject constructor(
     }
 
     fun handleResponse(requestId: String, approved: Boolean) {
-        val current = _unlockState.value
-        if (current is UnlockState.Requesting && current.requestId == requestId) {
+        synchronized(requestLock) {
+            if (unlockRequestId() != requestId) return
             timeoutJob?.cancel()
-            _unlockState.value = if (approved) UnlockState.Approved else UnlockState.Denied
+            _unlockState.value = if (approved) UnlockState.Approved(requestId) else UnlockState.Denied(requestId)
         }
     }
 
@@ -189,7 +213,7 @@ class SupervisedModeManager @Inject constructor(
             _disableState.value = DisableState.Requesting(requestId)
             disableTimeoutJob?.cancel()
             disableTimeoutJob = scope.launch {
-                delay(60_000)
+                delay(ANSWER_TIMEOUT_MS)
                 if (_disableState.value is DisableState.Requesting) {
                     _disableState.value = DisableState.TimedOut
                 }

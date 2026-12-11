@@ -59,16 +59,7 @@ fun SettingsScreen(
     val profileQr by vm.profileQr.collectAsStateWithLifecycle()
     val activeTempShares by vm.activeTempShares.collectAsStateWithLifecycle()
 
-    val unlockState by vm.unlockState.collectAsStateWithLifecycle()
-    var sessionUnlocked by remember { mutableStateOf(false) }
-    if (settings.supervisionActive && !sessionUnlocked) {
-        SupervisionGate(
-            unlockState = unlockState,
-            onRequestAccess = { vm.requestSettingsUnlock() },
-            onReset = { vm.resetUnlockState() },
-        ) { sessionUnlocked = true }
-        return
-    }
+    if (!settingsAccessGranted(vm)) return
 
     var showNameDialog by remember { mutableStateOf(false) }
     var nameInput by remember(settings.displayName) { mutableStateOf(settings.displayName) }
@@ -414,4 +405,35 @@ private fun CategoryRow(
             modifier = Modifier.size(20.dp),
         )
     }
+}
+
+/** An in-memory approval shared only within the current Settings navigation session. */
+internal class SettingsAccessSession {
+    var unlocked by mutableStateOf(false)
+}
+
+internal val LocalSettingsAccessSession = staticCompositionLocalOf<SettingsAccessSession?> { null }
+
+@Composable
+internal fun settingsAccessGranted(vm: SettingsViewModel, onNavigateBack: (() -> Unit)? = null): Boolean {
+    val settings by vm.supervisionSettings.collectAsStateWithLifecycle()
+    val loaded = settings
+    if (loaded == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return false
+    }
+    val standalone = remember(loaded.supervisionActive, loaded.supervisorPubkey) { SettingsAccessSession() }
+    val session = LocalSettingsAccessSession.current ?: standalone
+    if (!loaded.supervisionActive || session.unlocked) return true
+
+    val unlockState by vm.unlockState.collectAsStateWithLifecycle()
+    SupervisionGate(
+        unlockState = unlockState,
+        onRequestAccess = vm::requestSettingsUnlock,
+        onReset = vm::resetUnlockState,
+        onNavigateBack = onNavigateBack,
+    ) { session.unlocked = true }
+    return false
 }

@@ -50,8 +50,11 @@ import kotlin.math.roundToInt
 private fun SettingsSubScreen(
     title: String,
     onNavigateBack: () -> Unit,
+    vm: SettingsViewModel = hiltViewModel(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (!settingsAccessGranted(vm, onNavigateBack)) return
+
     Scaffold(
         topBar = {
             TopAppBar(

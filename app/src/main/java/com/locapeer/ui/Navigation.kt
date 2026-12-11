@@ -51,6 +51,8 @@ import com.locapeer.settings.RelaySettingsScreen
 import com.locapeer.settings.RetentionSettingsScreen
 import com.locapeer.settings.SecuritySettingsScreen
 import com.locapeer.settings.SettingsScreen
+import com.locapeer.settings.LocalSettingsAccessSession
+import com.locapeer.settings.SettingsAccessSession
 import com.locapeer.settings.UnitsDisplaySettingsScreen
 import com.locapeer.contacts.ContactsScreen
 import com.locapeer.circles.CircleEditScreen
@@ -155,6 +157,12 @@ fun LocaPeerNavHost(
     }
 
     val baseRoute = currentRoute?.substringBefore('?')
+    val inSettings = baseRoute == Screen.Settings.route || baseRoute?.startsWith("settings/") == true ||
+        baseRoute in SETTINGS_DETAIL_ROUTES
+    val session = remember(inSettings, settings?.supervisionActive, settings?.supervisorPubkey) {
+        SettingsAccessSession()
+    }
+    val settingsAccess by rememberUpdatedState(session)
     // Keep the primary navigation available while drilling through user and peer settings. These
     // screens are still part of the settings flow, and hiding the nav leaves users forced to back
     // out to the landing page before switching to another primary section. Detail flows elsewhere
@@ -326,24 +334,26 @@ fun LocaPeerNavHost(
                 )
             }
             composable(Screen.Settings.route) {
-                SettingsScreen(
-                    onNavigateToPeerSharing = { peerId, peerName ->
-                        navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { "Person" })}")
-                    },
-                    onNavigateToAbout = { navController.navigate("about") },
-                    onNavigateToLocation = { navController.navigate("settings/location") },
-                    onNavigateToLocationHistory = { pubkeyHex -> navController.navigate("history-report?peerId=$pubkeyHex") },
-                    onNavigateToGeofences = { navController.navigate("geofences") },
-                    onNavigateToPrivacy = { navController.navigate("settings/privacy") },
-                    onNavigateToSecurity = { navController.navigate("settings/security") },
-                    onNavigateToMap = { navController.navigate("settings/map") },
-                    onNavigateToUnits = { navController.navigate("settings/units") },
-                    onNavigateToRetention = { navController.navigate("settings/retention") },
-                    onNavigateToAppearance = { navController.navigate("settings/appearance") },
-                    onNavigateToLanguage = { navController.navigate("settings/language") },
-                    onNavigateToConnection = { navController.navigate("settings/connection") },
-                    onNavigateToBackup = { navController.navigate("settings/backup") },
-                )
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    SettingsScreen(
+                        onNavigateToPeerSharing = { peerId, peerName ->
+                            navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { "Person" })}")
+                        },
+                        onNavigateToAbout = { navController.navigate("about") },
+                        onNavigateToLocation = { navController.navigate("settings/location") },
+                        onNavigateToLocationHistory = { pubkeyHex -> navController.navigate("history-report?peerId=$pubkeyHex") },
+                        onNavigateToGeofences = { navController.navigate("geofences") },
+                        onNavigateToPrivacy = { navController.navigate("settings/privacy") },
+                        onNavigateToSecurity = { navController.navigate("settings/security") },
+                        onNavigateToMap = { navController.navigate("settings/map") },
+                        onNavigateToUnits = { navController.navigate("settings/units") },
+                        onNavigateToRetention = { navController.navigate("settings/retention") },
+                        onNavigateToAppearance = { navController.navigate("settings/appearance") },
+                        onNavigateToLanguage = { navController.navigate("settings/language") },
+                        onNavigateToConnection = { navController.navigate("settings/connection") },
+                        onNavigateToBackup = { navController.navigate("settings/backup") },
+                    )
+                }
             }
             composable(
                 "settings/location",
@@ -352,10 +362,12 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                LocationSettingsScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToGlobalSchedule = { navController.navigate("schedule?scope=global") },
-                )
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    LocationSettingsScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToGlobalSchedule = { navController.navigate("schedule?scope=global") },
+                    )
+                }
             }
             composable(
                 "settings/privacy",
@@ -364,9 +376,11 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                PrivacySettingsScreen(
-                    onNavigateBack = { navController.popBackStack() }
-                )
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    PrivacySettingsScreen(
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
             }
             composable(
                 "settings/security",
@@ -375,10 +389,12 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                SecuritySettingsScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToPermissions = { navController.navigate("permissions") },
-                )
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    SecuritySettingsScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToPermissions = { navController.navigate("permissions") },
+                    )
+                }
             }
             composable(
                 "settings/map",
@@ -387,7 +403,9 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                MapSettingsScreen(onNavigateBack = { navController.popBackStack() })
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    MapSettingsScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
             composable(
                 "settings/units",
@@ -396,7 +414,9 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                UnitsDisplaySettingsScreen(onNavigateBack = { navController.popBackStack() })
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    UnitsDisplaySettingsScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
             composable(
                 "settings/retention",
@@ -405,7 +425,9 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                RetentionSettingsScreen(onNavigateBack = { navController.popBackStack() })
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    RetentionSettingsScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
             composable(
                 "settings/appearance",
@@ -414,10 +436,12 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                AppearanceSettingsScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToCustomizeNav = { navController.navigate("customize-nav") },
-                )
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    AppearanceSettingsScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToCustomizeNav = { navController.navigate("customize-nav") },
+                    )
+                }
             }
             composable(
                 "settings/language",
@@ -426,7 +450,9 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                LanguageSettingsScreen(onNavigateBack = { navController.popBackStack() })
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    LanguageSettingsScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
             composable(
                 "settings/connection",
@@ -435,11 +461,13 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                ConnectionSettingsScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToRelays = { navController.navigate("relays") },
-                    onNavigateToQueuedMessages = { navController.navigate("queued-messages") },
-                )
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    ConnectionSettingsScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToRelays = { navController.navigate("relays") },
+                        onNavigateToQueuedMessages = { navController.navigate("queued-messages") },
+                    )
+                }
             }
             composable(
                 "queued-messages",
@@ -457,7 +485,9 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                BackupSettingsScreen(onNavigateBack = { navController.popBackStack() })
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    BackupSettingsScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
             composable(
                 "permissions",

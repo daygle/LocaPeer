@@ -214,6 +214,10 @@ class SettingsViewModel @Inject constructor(
     /** Progress of the "turn supervised mode off" request the supervisor must answer. */
     val disableState = supervisedModeManager.disableState
 
+    // No authorization decision can be made until DataStore has emitted the real settings.
+    val supervisionSettings: StateFlow<AppSettings?> = prefs.settings
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
+
     val settings: StateFlow<AppSettings> = prefs.settings
         .stateIn(viewModelScope, SharingStarted.Lazily, AppSettings())
 
@@ -1007,7 +1011,8 @@ class SettingsViewModel @Inject constructor(
 
     fun cancelDisableRequest() = supervisedModeManager.cancelDisableRequest()
 
-    fun requestSettingsUnlock() = supervisedModeManager.requestAccess()
+    /** Returns the id of the request the gate that asked must wait for. */
+    fun requestSettingsUnlock(): String = supervisedModeManager.requestAccess()
 
     fun resetUnlockState() = supervisedModeManager.resetUnlock()
 

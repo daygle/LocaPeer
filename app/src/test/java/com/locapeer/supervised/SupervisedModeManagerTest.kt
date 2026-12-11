@@ -78,12 +78,13 @@ class SupervisedModeManagerTest {
         })
         manager = SupervisedModeManager(keyManager(), crypto(), relay, activePrefs())
 
-        manager.requestAccess()
+        val requestId = manager.requestAccess()
 
         withTimeout(2_000) {
             while (manager.unlockState.value !is SupervisedModeManager.UnlockState.Approved) delay(5)
         }
-        assertEquals(SupervisedModeManager.UnlockState.Approved, manager.unlockState.value)
+        // The approval stays bound to the request that asked for it.
+        assertEquals(SupervisedModeManager.UnlockState.Approved(requestId), manager.unlockState.value)
     }
 
     @Test fun `leaving a settings gate keeps a pending disable request`() = runBlocking {

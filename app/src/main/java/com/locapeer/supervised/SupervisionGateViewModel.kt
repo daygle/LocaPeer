@@ -31,6 +31,7 @@ class SupervisionGateViewModel @Inject constructor(
         viewModelScope.launch { prefs.applyPendingSupervisionRelease() }
     }
 
-    fun requestAccess() = manager.requestAccess()
+    /** Returns the id of the request this gate must wait for. */
+    fun requestAccess(): String = manager.requestAccess()
     fun reset() = manager.resetUnlock()
 }
