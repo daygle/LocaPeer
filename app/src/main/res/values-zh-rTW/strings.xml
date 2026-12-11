@@ -1039,4 +1039,6 @@
     <string name="peer_supervise_awaiting">邀請已傳送。正在等待 %1$s 在其裝置上接受</string>
     <string name="db_unencrypted_title">資料庫未加密</string>
     <string name="db_unencrypted_message">LocaPeer 無法加密資料庫，因此你的聯絡人、訊息和位置記錄目前以未加密的形式儲存在這部裝置上。下次啟動應用程式時會再試一次。釋出儲存空間可能有所幫助。</string>
+    <string name="peer_respect_pauses">尊重預定暫停</string>
+    <string name="peer_respect_pauses_sub">%1$s 有意暫停分享時不提醒。關閉後，依正常提醒時間。</string>
 </resources>

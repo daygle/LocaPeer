@@ -1059,4 +1059,6 @@
     <string name="peer_supervise_awaiting">Vexwendin hat şandin. Li benda pejirandina %1$s li ser cîhaza wî/wê</string>
     <string name="db_unencrypted_title">Danegeh nehatiye şîfrekirin</string>
     <string name="db_unencrypted_message">LocaPeer nikarîbû danegeha xwe şîfre bike, ji ber vê yekê têkilî, peyam û dîroka cihê te niha bê şîfre li ser vê cîhazê têne tomarkirin. Gava sepan cara din dest pê bike, dê dîsa biceribîne. Valakirina cihê tomarkirinê dibe ku bibe alîkar.</string>
+    <string name="peer_respect_pauses">ڕێزگرتن لە وەستانەکانی پلانکراو</string>
+    <string name="peer_respect_pauses_sub">هیچ ئاگادارییەک نییە کاتێک %1$s بە ئەنقەست هاوبەشکردن دەوەستێنێت. ناچالاک: کاتی ئاگادارکردنەوەی ئاسایی جێبەجێ دەبێت.</string>
 </resources>

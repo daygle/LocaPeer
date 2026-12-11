@@ -31,7 +31,9 @@ object PeerQuietPeriods {
         }
     }
 
-    /** The contact's announced quiet-until time (epoch ms), or 0 when none is known. */
+    /** The contact's announced quiet-until time (epoch ms), or 0 when none is known. Kept as
+     *  announced for display and for the alert, which honours it only while the contact's
+     *  "Respect planned pauses" is on. */
     fun quietUntil(context: Context, deviceId: String): Long =
         parse(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(deviceId, null))?.first ?: 0L
 
@@ -47,6 +49,22 @@ object PeerQuietPeriods {
         return until to at
     }
 }
+
+/**
+ * True when a missed-update alert is held back by the contact's own announced pause. Three
+ * things must hold: this is not a device we supervise (its alert is the signal that it went
+ * dark, so nothing the device announces may hold it back), the contact's "Respect planned
+ * pauses" is on, and the announced gap is current. An indefinite pause counts as current while
+ * the switch is on; with it off the normal alert timing applies and the announcement is ignored.
+ */
+internal fun holdsAlertForAnnouncedPause(
+    isSupervised: Boolean,
+    respectPlannedPauses: Boolean,
+    announcedQuietUntilMs: Long,
+    nowMs: Long,
+    graceMs: Long
+): Boolean = !isSupervised && respectPlannedPauses &&
+    isInPlannedGap(announcedQuietUntilMs, nowMs, graceMs)
 
 /**
  * True while a missed-update alert should be held back: the contact announced a planned gap

@@ -73,7 +73,8 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             if (isStopped) return Result.retry()
             // Missed-heartbeat alerts are per-contact opt-in ("Missed Location Alert"
             // in Contact Settings); most contacts going quiet is not noteworthy.
-            if (alertConfigs[peer.deviceId]?.notifyOnMissedHeartbeat != true) continue
+            val config = alertConfigs[peer.deviceId]
+            if (config?.notifyOnMissedHeartbeat != true) continue
             if (!alertsAllowed) continue
             val latest = heartbeatDao.getLatestReceivedHeartbeat(peer.deviceId) ?: continue
             // The sender reports its own interval in every ping. The 60s floor keeps
@@ -85,11 +86,17 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             val elapsed = now - latest.receivedAt
             // The contact's app said updates stop on purpose (paused, or outside their schedule):
             // not a missed update. Skipped without recording, so an alert can still follow if the
-            // gap ends and nothing arrives within the usual window. Not for a device we supervise:
-            // its alert is forced on because it's the signal that the device went dark, and the
-            // device itself must not be able to switch that off by announcing a pause.
-            if (alertConfigs[peer.deviceId]?.isMySupervised != true &&
-                isInPlannedGap(PeerQuietPeriods.quietUntil(applicationContext, peer.deviceId), now, expected * 2)
+            // gap ends and nothing arrives within the usual window. Honoured only while this
+            // contact's "Respect planned pauses" is on (the default, and it covers an indefinite
+            // pause). Off, the normal alert timing applies. Never for a device we supervise: its
+            // alert is forced on because it is the signal that the device went dark.
+            if (holdsAlertForAnnouncedPause(
+                    isSupervised = config.isMySupervised,
+                    respectPlannedPauses = prefs.respectsPlannedPauses(peer.deviceId),
+                    announcedQuietUntilMs = PeerQuietPeriods.quietUntil(applicationContext, peer.deviceId),
+                    nowMs = now,
+                    graceMs = expected * 2
+                )
             ) continue
             // Already alerted for this exact last-known ping: the contact is still silent, so
             // don't re-alert. A newer ping (they came back, then went quiet again) differs.

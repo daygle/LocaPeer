@@ -1043,4 +1043,6 @@
     <string name="peer_supervise_awaiting">Jemputan dihantar. Menunggu %1$s menerimanya pada perantinya</string>
     <string name="db_unencrypted_title">Pangkalan data tidak disulitkan</string>
     <string name="db_unencrypted_message">LocaPeer tidak dapat menyulitkan pangkalan datanya, jadi kenalan, mesej dan sejarah lokasi anda disimpan tanpa penyulitan pada peranti ini buat masa ini. Ia akan mencuba lagi apabila apl dimulakan seterusnya. Mengosongkan ruang storan mungkin membantu.</string>
+    <string name="peer_respect_pauses">Hormati jeda yang dirancang</string>
+    <string name="peer_respect_pauses_sub">Tiada makluman semasa %1$s menjeda perkongsian dengan sengaja. Dimatikan: masa makluman biasa digunakan.</string>
 </resources>

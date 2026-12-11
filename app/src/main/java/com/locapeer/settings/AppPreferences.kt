@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.IOException
 import javax.inject.Inject
@@ -39,6 +40,9 @@ private val KEY_SUPERVISION_PENDING = booleanPreferencesKey("supervision_pending
 private val KEY_SUPERVISION_REQUESTED_AT = longPreferencesKey("supervision_requested_at")
 private val KEY_SUPERVISION_RELEASE_APPROVED = booleanPreferencesKey("supervision_release_approved")
 private val KEY_SUPERVISION_REQUEST_SENT = booleanPreferencesKey("supervision_request_sent")
+private val KEY_WITHDRAWN_SUPERVISION_REQUESTS =
+    stringPreferencesKey("withdrawn_supervision_requests")
+private val KEY_PAUSES_NOT_RESPECTED = stringPreferencesKey("planned_pauses_not_respected")
 
 /** Must be called inside a DataStore edit so competing answers cannot both succeed. */
 internal fun applySupervisionRegistrationResponse(
@@ -55,6 +59,37 @@ internal fun applySupervisionRegistrationResponse(
         prefs[KEY_SUPERVISOR_PUBKEY] = ""
     }
     return true
+}
+
+/**
+ * A supervision registration this device withdrew before the supervisor answered it. A late
+ * accept is declined only when it matches one of these, so a contact cannot make this device
+ * publish a decline by sending an accept nobody asked for.
+ */
+@Serializable
+data class WithdrawnSupervisionRequest(
+    val supervisorPubkey: String,
+    val requestedAt: Long,
+    val withdrawnAtMs: Long
+)
+
+/** How long a withdrawn registration can still be matched by a late accept. */
+internal const val WITHDRAWN_REQUEST_MAX_AGE_MS = 24 * 60 * 60_000L
+
+/** Bound on stored withdrawn registrations; far more than one device can withdraw in a day. */
+internal const val MAX_WITHDRAWN_REQUESTS = 8
+
+/**
+ * The registration [supervisorPubkey]'s accept answers, or null when it answers none this device
+ * withdrew. Both the supervisor and the request time must match. A legacy accept without the
+ * request time cannot identify which withdrawal it answers.
+ */
+internal fun List<WithdrawnSupervisionRequest>.matchingWithdrawnRequest(
+    supervisorPubkey: String, requestedAt: Long?, nowMs: Long
+): WithdrawnSupervisionRequest? = lastOrNull { entry ->
+    nowMs - entry.withdrawnAtMs <= WITHDRAWN_REQUEST_MAX_AGE_MS &&
+        entry.supervisorPubkey.equals(supervisorPubkey, ignoreCase = true) &&
+        entry.requestedAt == requestedAt
 }
 
 /** A circle the user explicitly left: its owner at that moment, and when we left (epoch seconds). */
@@ -445,6 +480,9 @@ class AppPreferences @Inject constructor(
 
     suspend fun setSupervisedMode(enabled: Boolean, supervisorPubkey: String) {
         context.settingsStore.edit {
+            // Record the registration being dropped before its fields are overwritten, so a
+            // late accept from that supervisor can still be matched and declined.
+            if (!enabled) recordWithdrawnRequest(it)
             it[KEY_SUPERVISED_MODE] = enabled
             it[KEY_SUPERVISOR_PUBKEY] = supervisorPubkey
             // A new request waits for the supervisor's acceptance before it gates anything.
@@ -848,6 +886,7 @@ class AppPreferences @Inject constructor(
 
     suspend fun clearSupervisedMode() {
         context.settingsStore.edit {
+            recordWithdrawnRequest(it)
             it[KEY_SUPERVISED_MODE] = false
             it[KEY_SUPERVISOR_PUBKEY] = ""
             it[KEY_SUPERVISION_PENDING] = false
@@ -861,6 +900,47 @@ class AppPreferences @Inject constructor(
             // declines owed to OTHER supervisors (accepting goes through a register request),
             // and SupervisionInviteResponder holds them in memory too, so wiping the stored
             // copy here would not stop them and could only lose one across a restart.
+        }
+    }
+
+    /**
+     * Remember the registration being withdrawn, so a late accept that answers it can still be
+     * declined. Called inside an edit, before the supervision fields are cleared.
+     */
+    private fun recordWithdrawnRequest(prefs: MutablePreferences) {
+        val pubkey = prefs[KEY_SUPERVISOR_PUBKEY].orEmpty()
+        val requestedAt = prefs[KEY_SUPERVISION_REQUESTED_AT] ?: 0L
+        if (pubkey.isBlank() || requestedAt <= 0L) return
+        val now = System.currentTimeMillis()
+        val kept = decodeWithdrawnRequests(prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS])
+            .filter { now - it.withdrawnAtMs <= WITHDRAWN_REQUEST_MAX_AGE_MS }
+            .filterNot { it.supervisorPubkey.equals(pubkey, true) && it.requestedAt == requestedAt }
+            .takeLast(MAX_WITHDRAWN_REQUESTS - 1)
+        prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS] =
+            Json.encodeToString(kept + WithdrawnSupervisionRequest(pubkey, requestedAt, now))
+    }
+
+    private fun decodeWithdrawnRequests(raw: String?): List<WithdrawnSupervisionRequest> =
+        raw?.let {
+            runCatching { Json.decodeFromString<List<WithdrawnSupervisionRequest>>(it) }.getOrNull()
+        }.orEmpty()
+
+    /** The registration [supervisorPubkey]'s accept answers, or null when it answers none. */
+    suspend fun matchingWithdrawnSupervisionRequest(
+        supervisorPubkey: String, requestedAt: Long?
+    ): WithdrawnSupervisionRequest? {
+        val raw = context.settingsStore.data.first()[KEY_WITHDRAWN_SUPERVISION_REQUESTS] ?: return null
+        return decodeWithdrawnRequests(raw)
+            .matchingWithdrawnRequest(supervisorPubkey, requestedAt, System.currentTimeMillis())
+    }
+
+    /** Drop a registration once its accept has been answered, so the next one can match. */
+    suspend fun removeWithdrawnSupervisionRequest(supervisorPubkey: String, requestedAt: Long) {
+        context.settingsStore.edit { prefs ->
+            val remaining = decodeWithdrawnRequests(prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS])
+                .filterNot { it.supervisorPubkey.equals(supervisorPubkey, true) && it.requestedAt == requestedAt }
+            if (remaining.isEmpty()) prefs.remove(KEY_WITHDRAWN_SUPERVISION_REQUESTS)
+            else prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS] = Json.encodeToString(remaining)
         }
     }
 
@@ -980,6 +1060,32 @@ class AppPreferences @Inject constructor(
             }
         }
     }
+
+    /**
+     * Contacts whose announced pauses are ignored when evaluating missed-location alerts. Stored as the set that turned the option off, so the default (on) needs no
+     * entry and a new contact is respected from the start. Lives here rather than in the
+     * database because it is one small per-contact flag, like the quiet-period hints.
+     */
+    val plannedPausesNotRespected: Flow<Set<String>> = context.settingsStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { prefs ->
+            prefs[KEY_PAUSES_NOT_RESPECTED]?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
+        }
+
+    /** Store or clear this contact's opt-out from respecting an announced pause. */
+    suspend fun setRespectPlannedPauses(peerDeviceId: String, respect: Boolean) {
+        context.settingsStore.edit { prefs ->
+            val current = prefs[KEY_PAUSES_NOT_RESPECTED]
+                ?.split(",")?.filter { it.isNotBlank() }?.toMutableSet() ?: mutableSetOf()
+            if (respect) current.remove(peerDeviceId) else current.add(peerDeviceId)
+            if (current.isEmpty()) prefs.remove(KEY_PAUSES_NOT_RESPECTED)
+            else prefs[KEY_PAUSES_NOT_RESPECTED] = current.joinToString(",")
+        }
+    }
+
+    /** True when the contact's announced pause can hold back a missed-location alert. */
+    suspend fun respectsPlannedPauses(peerDeviceId: String): Boolean =
+        peerDeviceId !in plannedPausesNotRespected.first()
 
     /** Conversation mute keys: contact ids and circle ids could conceptually collide, so each
      *  gets its own prefix before the id. Both are opaque unique strings from other tables. */

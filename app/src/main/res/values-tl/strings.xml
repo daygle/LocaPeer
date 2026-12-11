@@ -1059,4 +1059,6 @@
     <string name="peer_supervise_awaiting">Naipadala ang imbitasyon. Hinihintay na tanggapin ito ni %1$s sa kanyang device</string>
     <string name="db_unencrypted_title">Hindi naka-encrypt ang database</string>
     <string name="db_unencrypted_message">Hindi ma-encrypt ng LocaPeer ang database nito, kaya ang iyong mga contact, mensahe at history ng lokasyon ay nakaimbak nang hindi naka-encrypt sa device na ito sa ngayon. Susubukan itong muli sa susunod na pagbukas ng app. Maaaring makatulong ang pagbakante ng storage.</string>
+    <string name="peer_respect_pauses">Igalang ang mga planong paghinto</string>
+    <string name="peer_respect_pauses_sub">Walang abiso habang sinasadya ng %1$s na ihinto ang pagbabahagi. Naka-off: gagamitin ang normal na oras ng abiso.</string>
 </resources>

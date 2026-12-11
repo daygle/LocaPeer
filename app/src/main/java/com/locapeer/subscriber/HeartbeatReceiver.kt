@@ -173,6 +173,9 @@ private const val MAX_MOTION_STATE_CHARS = 32
 // Bounds on the sender-controlled parts of a circle envelope that get persisted.
 private const val MAX_CIRCLE_MEMBERS = 256
 private const val MAX_CIRCLE_NAME_CHARS = 100
+// Cap on withdrawn supervision registrations remembered as already declined. Each one is a
+// decline this device has published, so a relay replay cannot publish it a second time.
+private const val MAX_ANSWERED_STRAY_ACCEPTS = 256
 // Cap on the self-reported device name a supervised-register request may carry (the same
 // bound the invite scanner applies to display names).
 private const val MAX_PEER_DISPLAY_NAME_CHARS = 64
@@ -484,6 +487,20 @@ class HeartbeatReceiver @Inject constructor(
         }
         return marked
     }
+
+    /** Withdrawn registrations already declined, as "pubkey:requestedAt", oldest first. A relay
+     *  replay of the same accept must not publish a second decline. Guarded by its own monitor. */
+    private val answeredStrayRequests = java.util.LinkedHashSet<String>()
+
+    /** Records [key] as declined. False when a decline for it has already gone out. */
+    private fun tryMarkStrayRequestAnswered(key: String): Boolean =
+        synchronized(answeredStrayRequests) {
+            if (!answeredStrayRequests.add(key)) return@synchronized false
+            while (answeredStrayRequests.size > MAX_ANSWERED_STRAY_ACCEPTS) {
+                answeredStrayRequests.remove(answeredStrayRequests.first())
+            }
+            true
+        }
 
     /** Last time the "unknown device requested supervision" notification was shown (epoch
      *  seconds). One global value rather than one per sender: strangers can cycle keys
@@ -1842,7 +1859,9 @@ class HeartbeatReceiver @Inject constructor(
      * before they answered, or this device has since moved to another supervisor. Their app
      * now treats the device as supervised (forced missed-update alerts, approval dialogs) while
      * this side is not. Decline it in-band (kind 1062, accepted=false), which releases that
-     * claim on their side. Only a fresh accept naming this device, from a known contact, counts.
+     * claim on their side. Only a fresh accept naming this device, from a known contact, and
+     * answering a registration this device actually withdrew, counts: without that last check
+     * any contact could make this device publish a decline to them on demand.
      */
     private suspend fun releaseStraySupervisionAccept(event: NostrEvent) {
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
@@ -1854,8 +1873,16 @@ class HeartbeatReceiver @Inject constructor(
             )
         } catch (e: Exception) { return }
         if (payload.devicePubkeyHex != keyManager.ensureKeypair().second) return
-        Log.i(TAG, "Declining a supervision accept from ${event.pubkey}: no matching request")
+        // The accept must answer a registration this device withdrew. A contact cannot invent
+        // one, so the reply is tied to a request this device really made.
+        val withdrawn = prefs.matchingWithdrawnSupervisionRequest(event.pubkey, payload.requestCreatedAt)
+            ?: return
+        // Key the decline to the matched registration so a replay cannot answer it twice.
+        val key = "${withdrawn.supervisorPubkey}:${withdrawn.requestedAt}"
+        if (!tryMarkStrayRequestAnswered(key)) return
+        Log.i(TAG, "Declining a supervision accept from ${event.pubkey} for a withdrawn request")
         supervisionInviteResponder.respond(event.pubkey, accepted = false)
+        prefs.removeWithdrawnSupervisionRequest(withdrawn.supervisorPubkey, withdrawn.requestedAt)
     }
 
     // ── Supervised-mode state changes (kinds 1061-1066) ─────────────────────────────

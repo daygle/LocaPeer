@@ -491,6 +491,8 @@
     <string name="peer_sos_sub">Receive your emergency alerts even if sharing is paused</string>
     <string name="peer_missed_alert">Missed Location Alert</string>
     <string name="peer_missed_on">Notify me if %1$s stops reporting their location</string>
+    <string name="peer_respect_pauses">Respect planned pauses</string>
+    <string name="peer_respect_pauses_sub">No alert while %1$s pauses sharing on purpose. When off, the normal alert timing applies.</string>
     <string name="peer_requires_access">Requires access to %1$s\'s location</string>
     <string name="peer_proximity_alert">Proximity Alert</string>
     <string name="peer_proximity_alerts_title">Proximity Alerts</string>

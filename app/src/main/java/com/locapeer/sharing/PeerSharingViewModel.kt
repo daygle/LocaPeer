@@ -271,6 +271,14 @@ class PeerSharingViewModel @Inject constructor(
         }
     }
 
+    /** Whether to respect this contact's announced pauses for missed-location alerts. */
+    fun observeRespectPlannedPauses(peerId: String): Flow<Boolean> =
+        prefs.plannedPausesNotRespected.map { peerId !in it }
+
+    fun setRespectPlannedPauses(enabled: Boolean) {
+        viewModelScope.launch { prefs.setRespectPlannedPauses(currentPeerId, enabled) }
+    }
+
     fun setProximityAlertEnabled(enabled: Boolean) {
         viewModelScope.launch {
             val existing = proximityAlertDao.getForPeer(currentPeerId)

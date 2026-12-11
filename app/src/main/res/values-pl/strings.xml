@@ -1086,4 +1086,6 @@
     <string name="peer_supervise_awaiting">Zaproszenie wysłane. Czekamy, aż %1$s zaakceptuje je na swoim urządzeniu</string>
     <string name="db_unencrypted_title">Baza danych nie jest zaszyfrowana</string>
     <string name="db_unencrypted_message">LocaPeer nie mógł zaszyfrować swojej bazy danych, więc Twoje kontakty, wiadomości i historia lokalizacji są na razie przechowywane na tym urządzeniu bez szyfrowania. Aplikacja spróbuje ponownie przy następnym uruchomieniu. Pomóc może zwolnienie miejsca w pamięci.</string>
+    <string name="peer_respect_pauses">Szanuj zaplanowane pauzy</string>
+    <string name="peer_respect_pauses_sub">Brak alertu, gdy %1$s celowo wstrzyma udostępnianie. Wyłączone: obowiązuje zwykły czas alertu.</string>
 </resources>

@@ -1042,4 +1042,6 @@
     <string name="peer_supervise_awaiting">邀请已发送。正在等待 %1$s 在其设备上接受</string>
     <string name="db_unencrypted_title">数据库未加密</string>
     <string name="db_unencrypted_message">LocaPeer 无法加密其数据库，因此你的联系人、消息和位置记录目前以未加密的形式存储在此设备上。下次启动应用时会重试。释放存储空间可能会有帮助。</string>
+    <string name="peer_respect_pauses">遵循计划暂停</string>
+    <string name="peer_respect_pauses_sub">%1$s 有意暂停共享时不提醒。关闭后，按正常的提醒时间。</string>
 </resources>

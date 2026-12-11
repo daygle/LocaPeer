@@ -100,6 +100,8 @@ class PeerManager @Inject constructor(
         pendingRequestDao.deleteByPubkey(deviceId)
         com.locapeer.subscriber.PeerQuietPeriods.clear(context, deviceId)
         prefs.setSupervisionInviteAwaiting(deviceId, false)
+        // A re-added contact starts with the default (respect the announced pause).
+        prefs.setRespectPlannedPauses(deviceId, true)
         // Their messages, alerts and requests would otherwise stay in the tray, opening a
         // contact that no longer exists.
         com.locapeer.util.AppNotifications.cancelForContact(context, deviceId)

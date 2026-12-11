@@ -385,6 +385,8 @@ fun PeerSafetyAlertsScreen(
     val isSosContact = cfg?.isSosContact ?: false
     val isMySupervised = cfg?.isMySupervised ?: false
     val notifyOnMissedHeartbeat = cfg?.notifyOnMissedHeartbeat ?: false
+    val respectPausesFlow = remember(peerId) { vm.observeRespectPlannedPauses(peerId) }
+    val respectPlannedPauses by respectPausesFlow.collectAsStateWithLifecycle(initialValue = true)
     val role = state.peer?.locationRole
     val receivesLocation = role == PeerEntity.ROLE_RECEIVE || role == PeerEntity.ROLE_SEND_RECEIVE
     val proximityAlert = state.proximityAlert
@@ -408,6 +410,18 @@ fun PeerSafetyAlertsScreen(
                 onCheckedChange = { vm.setNotifyOnMissedHeartbeat(it) },
                 enabled = receivesLocation && !isMySupervised
             )
+            // Only meaningful while that alert is on: it decides whether a pause the contact
+            // announced holds the alert back with no cap.
+            if (notifyOnMissedHeartbeat && !isMySupervised) {
+                CardDivider()
+                SwitchRow(
+                    title = stringResource(R.string.peer_respect_pauses),
+                    subtitle = stringResource(R.string.peer_respect_pauses_sub, peerName),
+                    checked = respectPlannedPauses,
+                    onCheckedChange = { vm.setRespectPlannedPauses(it) },
+                    enabled = receivesLocation
+                )
+            }
         }
 
         SettingsCard(

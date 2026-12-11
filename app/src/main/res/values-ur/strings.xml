@@ -1059,4 +1059,6 @@
     <string name="peer_supervise_awaiting">دعوت بھیج دی گئی۔ %1$s کے اپنے آلے پر قبول کرنے کا انتظار ہے</string>
     <string name="db_unencrypted_title">ڈیٹا بیس انکرپٹ نہیں ہے</string>
     <string name="db_unencrypted_message">LocaPeer اپنا ڈیٹا بیس انکرپٹ نہیں کر سکا، اس لیے آپ کے رابطے، پیغامات اور مقام کی سرگزشت فی الحال اس آلے پر بغیر انکرپشن کے محفوظ ہیں۔ اگلی بار ایپ شروع ہونے پر یہ دوبارہ کوشش کرے گا۔ اسٹوریج خالی کرنے سے مدد مل سکتی ہے۔</string>
+    <string name="peer_respect_pauses">منصوبہ بند وقفوں کا احترام کریں</string>
+    <string name="peer_respect_pauses_sub">جب %1$s جان بوجھ کر شیئرنگ روکے تو کوئی اطلاع نہیں۔ بند: عام اطلاع کا وقت لاگو ہوتا ہے۔</string>
 </resources>

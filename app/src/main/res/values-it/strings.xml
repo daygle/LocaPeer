@@ -1053,4 +1053,6 @@
     <string name="peer_supervise_awaiting">Invito inviato. In attesa che %1$s lo accetti sul proprio dispositivo</string>
     <string name="db_unencrypted_title">Database non crittografato</string>
     <string name="db_unencrypted_message">LocaPeer non è riuscito a crittografare il suo database, quindi contatti, messaggi e cronologia delle posizioni sono per ora salvati senza crittografia su questo dispositivo. Riproverà al prossimo avvio dell\'app. Liberare spazio di archiviazione può aiutare.</string>
+    <string name="peer_respect_pauses">Rispetta le pause pianificate</string>
+    <string name="peer_respect_pauses_sub">Nessun avviso mentre %1$s sospende la condivisione di proposito. Disattivato: vale il tempo di avviso normale.</string>
 </resources>
