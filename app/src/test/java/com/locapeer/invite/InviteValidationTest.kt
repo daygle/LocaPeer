@@ -36,6 +36,17 @@ class InviteValidationTest {
     }
 
     @Test
+    fun `an inbound peer relay is stored only when the client can open it`() {
+        assertEquals("wss://relay.example", peerRelayUrlOrEmpty("wss://relay.example/"))
+        // These would never connect, so the contact keeps no relay instead of a dead one.
+        assertEquals("", peerRelayUrlOrEmpty("http://relay.example"))
+        assertEquals("", peerRelayUrlOrEmpty("ws://relay.example"))
+        assertEquals("", peerRelayUrlOrEmpty("relay.example"))
+        assertEquals("", peerRelayUrlOrEmpty("wss://relay.example/" + "a".repeat(3_000)))
+        assertEquals("", peerRelayUrlOrEmpty(""))
+    }
+
+    @Test
     fun `a relay URL that cannot connect is refused`() {
         for (bad in listOf(
             "",

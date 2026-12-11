@@ -44,6 +44,7 @@ import com.locapeer.invite.EXTRA_SENDER_PUBKEY
 import com.locapeer.invite.EXTRA_SENDER_RELAY
 import com.locapeer.invite.TrackRequestPayload
 import com.locapeer.invite.TrackRequestReceiver
+import com.locapeer.invite.peerRelayUrlOrEmpty
 import com.locapeer.supervised.ACTION_SUPERVISED_INVITE_ACCEPT
 import com.locapeer.supervised.ACTION_SUPERVISED_INVITE_DECLINE
 import com.locapeer.supervised.ACTION_SUPERVISED_REGISTER_ACCEPT
@@ -2559,7 +2560,10 @@ class HeartbeatReceiver @Inject constructor(
         // cap a stranger could store a near-1 MB "name" per request, inflating the table and
         // overflowing the 2 MB CursorWindow when the pending-requests list loads.
         val senderName = payload.senderDisplayName.take(MAX_PEER_DISPLAY_NAME_CHARS)
-        val senderRelay = payload.senderRelayUrl.take(MAX_RELAY_URL_CHARS)
+        // Only a URL the client can open is worth storing (the same rule an invite applies).
+        // An http:// or over-long URL would become a contact that can never connect, with no
+        // message; empty just means no direct relay, and replies still go out on every live one.
+        val senderRelay = peerRelayUrlOrEmpty(payload.senderRelayUrl)
 
         Log.i(TAG, "Received track request from $senderName (${event.pubkey})")
 
