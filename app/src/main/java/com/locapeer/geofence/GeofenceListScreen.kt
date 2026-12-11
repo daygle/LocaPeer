@@ -183,12 +183,14 @@ private fun GlobalGeofencesScreen(
         }
     }.getOrNull()
 
-    fun writeText(uri: Uri, payload: String) {
+    // [payload] is a lambda so the serialising happens on the IO thread too: writing every
+    // stored polygon into one string is real work and must not run on the main thread.
+    fun writeText(uri: Uri, payload: () -> String) {
         scope.launch {
             val written = withContext(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openOutputStream(uri)
-                        ?.bufferedWriter()?.use { it.write(payload) } != null
+                        ?.bufferedWriter()?.use { it.write(payload()) } != null
                 }.getOrDefault(false)
             }
             if (!written) exchangeMessage = ExchangeMessage.FileError
@@ -200,10 +202,12 @@ private fun GlobalGeofencesScreen(
     ) { uri ->
         if (uri != null) {
             scope.launch {
-                val fileName = withContext(Dispatchers.IO) { displayName(context, uri) }
-                val text = withContext(Dispatchers.IO) { readText(uri) }
-                val imported = text?.let {
-                    runCatching { GeofenceExchange.parse(it, fileName) }.getOrNull()
+                // Reading AND parsing stay off the main thread: the parser validates each
+                // ring with an O(n^2) check, so a large file must not freeze the screen.
+                val imported = withContext(Dispatchers.IO) {
+                    val fileName = displayName(context, uri)
+                    val text = readText(uri) ?: return@withContext null
+                    runCatching { GeofenceExchange.parse(text, fileName) }.getOrNull()
                 }
                 when {
                     imported == null -> exchangeMessage = ExchangeMessage.FileError
@@ -221,11 +225,11 @@ private fun GlobalGeofencesScreen(
 
     val exportGeoJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/geo+json")
-    ) { uri -> if (uri != null) writeText(uri, GeofenceExchange.exportGeoJson(areas)) }
+    ) { uri -> if (uri != null) writeText(uri) { GeofenceExchange.exportGeoJson(areas) } }
 
     val exportKmlLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/vnd.google-earth.kml+xml")
-    ) { uri -> if (uri != null) writeText(uri, GeofenceExchange.exportKml(areas)) }
+    ) { uri -> if (uri != null) writeText(uri) { GeofenceExchange.exportKml(areas) } }
 
     Scaffold(
         topBar = {
