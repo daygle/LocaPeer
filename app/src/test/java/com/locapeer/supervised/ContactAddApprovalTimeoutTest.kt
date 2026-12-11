@@ -521,7 +521,13 @@ class ContactAddApprovalTimeoutTest {
                 accept.complete(it)
             }
             assertEquals(ContactAddApprovalManager.AddResult.FAILED, withTimeout(5_000) { accept.await() })
-            // Only the scan is queued: the accept never started, so it cannot be reported done.
+            val changedScan = CompletableDeferred<ContactAddApprovalManager.AddResult>()
+            manager.requestAdd(
+                "key", "Name",
+                ContactAddApprovalManager.AddAction.OutboundScan(invite.copy(relayUrl = "other-relay"))
+            ) { changedScan.complete(it) }
+            assertEquals(ContactAddApprovalManager.AddResult.FAILED, withTimeout(5_000) { changedScan.await() })
+            // Only the original scan is queued.
             assertEquals(listOf(requestId), manager.pending.value.map { it.requestId })
 
             release.complete(Unit)

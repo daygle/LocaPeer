@@ -394,31 +394,16 @@ class ContactAddApprovalManager @Inject constructor(
      * with an identical action: a scan and an inbound accept for one contact are different adds.
      */
     private fun sameAction(first: StoredContactAddIntent, second: StoredContactAddIntent): Boolean {
-        val firstScan = first.scan
-        val secondScan = second.scan
-        if (firstScan != null || secondScan != null) {
-            return firstScan != null && secondScan != null &&
-                firstScan.publicKeyHex.equals(secondScan.publicKeyHex, ignoreCase = true)
+        if (first.scan != null || second.scan != null) {
+            return first.scan != null && first.scan == second.scan
         }
-        val firstAccept = first.accept
-        val secondAccept = second.accept
-        val firstRequest = firstAccept?.request
-        val secondRequest = secondAccept?.request
-        if (firstAccept == null || secondAccept == null || firstRequest == null || secondRequest == null) {
-            return false
-        }
-        return firstAccept.senderPubkey.equals(secondAccept.senderPubkey, ignoreCase = true) &&
-            firstRequest.senderPubkey.equals(secondRequest.senderPubkey, ignoreCase = true) &&
-            firstRequest.receivedAt == secondRequest.receivedAt &&
-            firstAccept.locationRole == secondAccept.locationRole &&
-            firstAccept.messagingEnabled == secondAccept.messagingEnabled
+        return first.accept?.request != null && first.accept == second.accept
     }
 
     /**
      * Resend what an approved add still owes after a relay reconnect: the add committed, the
-     * receipt survived, and only the TRACK_ACCEPT is missing. Claimed intents are the ones
-     * kept for exactly this reason, and [deliveryMutex] keeps the pass away from an answer
-     * that is already being executed.
+     * receipt survived, and only the TRACK_ACCEPT is missing. Only reported intents are ready
+     * for a reply retry. An approved add can already be claimed while it is waiting to execute.
      */
     private suspend fun retryOwedReplies() {
         try {
@@ -427,7 +412,7 @@ class ContactAddApprovalManager @Inject constructor(
             deliveryMutex.withLock {
                 val owed = mutex.withLock {
                     queue.filter {
-                        it.approvedAt != null && it.requestId in claimed && it.accept?.request != null
+                        it.reportedAt != null && it.requestId in claimed && it.accept?.request != null
                     }
                 }
                 owed.forEach { intent ->

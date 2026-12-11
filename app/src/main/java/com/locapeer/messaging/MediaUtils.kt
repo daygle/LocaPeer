@@ -214,24 +214,17 @@ object MediaUtils {
 
     fun cachedThumbnail(data: String): Bitmap? = thumbnailCache.get(data)
 
-    // One decode per payload. Two bubbles (or a re-entry) asking at the same time used to
-    // decode the same image twice and keep only one copy. Plain objects: only their monitor
-    // matters, and each is removed as soon as its decode finishes.
-    private val thumbnailDecodeLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    // Fixed lock buckets keep callers for one payload on the same monitor, even after a
+    // failed decode or cache eviction. Different payloads can decode in parallel.
+    private val thumbnailDecodeLocks = Array(32) { Any() }
 
-    /** Decodes a chat thumbnail (off the main thread) and caches it, once per payload. */
+    /** Decodes a chat thumbnail off the main thread and caches it. */
     fun decodeThumbnail(data: String): Bitmap? {
         cachedThumbnail(data)?.let { return it }
-        val lock = thumbnailDecodeLocks.computeIfAbsent(data) { Any() }
-        try {
-            // Re-check under the monitor: the first caller may have filled the cache while
-            // this one waited.
-            synchronized(lock) {
-                cachedThumbnail(data)?.let { return it }
-                return decodeBase64ToBitmap(data, THUMBNAIL_DIM)?.also { thumbnailCache.put(data, it) }
-            }
-        } finally {
-            thumbnailDecodeLocks.remove(data, lock)
+        val bucket = (data.hashCode() and Int.MAX_VALUE) % thumbnailDecodeLocks.size
+        return synchronized(thumbnailDecodeLocks[bucket]) {
+            cachedThumbnail(data)
+                ?: decodeBase64ToBitmap(data, THUMBNAIL_DIM)?.also { thumbnailCache.put(data, it) }
         }
     }
 
