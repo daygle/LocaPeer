@@ -869,6 +869,12 @@ private fun LinkifiedText(
     style: androidx.compose.ui.text.TextStyle,
     onNavigateToMap: (Double, Double) -> Unit
 ) {
+    // Long peer text is drawn as plain text: the URL scan below is a complex regular expression
+    // run on the main thread for every bubble, and the receiver accepts up to 512 KiB per message.
+    if (text.length > MAX_SCANNED_TEXT_CHARS) {
+        Text(text = text, style = style)
+        return
+    }
     val context = LocalContext.current
     // The annotated string is remembered across recompositions; read the latest callback at
     // click time rather than the one captured when the string was first built.
@@ -1184,12 +1190,19 @@ private fun formatDuration(ms: Long): String {
 
 
 /**
+ * Longest message body that is scanned for links and shared-location pins. Anything longer is
+ * rendered verbatim, so the cost of the scan stays bounded whatever a contact sends.
+ */
+internal const val MAX_SCANNED_TEXT_CHARS = 8 * 1024
+
+/**
  * Detects a shared-location message by finding the first OpenStreetMap URL carrying mlat/mlon
  * query params (the format [MessagingViewModel.sendLocation] / sendGroupLocation produce). Returns
  * the (lat, lng) pair, or null for an ordinary text message. Rendering a card off this keeps the
  * pin backward-compatible: older clients still see a tappable link, newer ones see a card.
  */
 internal fun detectLocationPin(content: String): Pair<Double, Double>? {
+    if (content.length > MAX_SCANNED_TEXT_CHARS) return null
     val matcher = Patterns.WEB_URL.matcher(content)
     while (matcher.find()) {
         val url = content.substring(matcher.start(), matcher.end())

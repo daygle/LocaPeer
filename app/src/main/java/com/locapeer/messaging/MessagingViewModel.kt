@@ -455,6 +455,14 @@ class MessagingViewModel @Inject constructor(
                         }
                     }
                 }
+                // A circle with other members must reach at least one of them. When every
+                // per-member encryption failed (a stored member pubkey the curve can't use, for
+                // example), nothing was handed to a relay: keep the draft and report the failure
+                // instead of storing a row that claims it was sent.
+                if (members.any { it != pubHex } && idsByMember.isEmpty()) {
+                    result = TextSendResult.Failed
+                    return@launch
+                }
                 messageDao.insert(
                     MessageEntity(
                         id = messageId,
@@ -600,6 +608,12 @@ class MessagingViewModel @Inject constructor(
                         }
                     }
                 }
+                // Same rule as sendGroupMessage: a media message that reached no member is not
+                // stored as sent. Tell the user instead - this path used to fail silently.
+                if (members.any { it != pubHex } && idsByMember.isEmpty()) {
+                    _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
+                    return@launch
+                }
                 messageDao.insert(
                     MessageEntity(
                         id = messageId,
@@ -622,6 +636,7 @@ class MessagingViewModel @Inject constructor(
                 circleDao.unarchive(circleId)
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "sendGroupMedia failed", e)
+                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
             }
         }
     }
@@ -740,8 +755,11 @@ class MessagingViewModel @Inject constructor(
             // Reactions on the deleted row would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
             // Drop this message's decoded thumbnail and stale staged copies; a file open in
-            // a viewer for another message is left alone.
-            MediaCache.forgetDeletedMedia(context, imageData)
+            // a viewer for another message is left alone. Only a deleted photo's own thumbnail is
+            // dropped: a voice note or file has no thumbnail, and clearing the whole decoded-image
+            // cache made every photo bubble in every chat decode again.
+            if (imageData != null) MediaCache.forgetDeletedMedia(context, imageData)
+            else MediaCache.sweepOpenedAttachments(context)
         }
     }
 
