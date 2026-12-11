@@ -32,6 +32,41 @@ class BackupValidationTest {
     ) = GeofenceAssignmentBackup(id, geofenceId, trackedDeviceId, triggerOn, true, scheduleRules)
 
     @Test
+    fun `a restored contact name is trimmed and bounded like an edited one`() {
+        assertEquals("Alice", BackupValidation.contactName("  Alice  "))
+        assertEquals("", BackupValidation.contactName("   "))
+        // The editor's limit is 100 characters; a file cannot store a name past it.
+        assertEquals(100, BackupValidation.contactName("n".repeat(5_000)).length)
+    }
+
+    @Test
+    fun `a restored contact keeps only a relay URL the client can open`() {
+        assertEquals("wss://relay.example", BackupValidation.contactRelayUrl("wss://relay.example/", null))
+        assertEquals("wss://relay.example/nostr", BackupValidation.contactRelayUrl("wss://relay.example/nostr", null))
+        // The same refusals the relay client applies: an http://, cleartext, hostless,
+        // out-of-range port or over-long URL would leave the contact unreachable.
+        assertEquals("", BackupValidation.contactRelayUrl("http://relay.example", null))
+        assertEquals("", BackupValidation.contactRelayUrl("ws://relay.example", null))
+        assertEquals("", BackupValidation.contactRelayUrl("relay.example", null))
+        assertEquals("", BackupValidation.contactRelayUrl("wss://relay.example:65536", null))
+        assertEquals("", BackupValidation.contactRelayUrl("wss://relay.example/" + "a".repeat(3_000), null))
+        assertEquals("", BackupValidation.contactRelayUrl("", null))
+    }
+
+    @Test
+    fun `restoring over a contact keeps the relay it is already reached on`() {
+        // A file with no usable URL must not erase a working relay, or the contact stops
+        // connecting though nothing about them changed.
+        assertEquals("wss://old.example", BackupValidation.contactRelayUrl("", "wss://old.example"))
+        assertEquals("wss://old.example", BackupValidation.contactRelayUrl("http://relay.example", "wss://old.example"))
+        // A usable URL in the file replaces the one stored.
+        assertEquals("wss://new.example", BackupValidation.contactRelayUrl("wss://new.example", "wss://old.example"))
+        // No direct relay only when neither side is usable; never a dead URL.
+        assertEquals("", BackupValidation.contactRelayUrl("", "http://old.example"))
+        assertEquals("", BackupValidation.contactRelayUrl("http://relay.example", ""))
+    }
+
+    @Test
     fun `valid area is kept with trimmed id and name`() {
         val out = BackupValidation.geofence(area(id = " g1 ", name = "  Home  "))
         assertNotNull(out)

@@ -105,6 +105,22 @@ internal object BackupValidation {
     }
 
     /**
+     * Display name for a restored contact: trimmed and bounded like one typed in the app, so a
+     * file cannot store a huge name that every contact list and notification would carry.
+     */
+    fun contactName(raw: String): String = raw.trim().take(MAX_NAME_CHARS)
+
+    /**
+     * Relay URL to store for a restored contact, in the form the relay client keys on. The file's
+     * URL wins when the client can open it. Otherwise the relay the contact is already reached on
+     * is kept: restoring over a working contact must not erase it, which is the same rule an
+     * accepted request applies (see `resolvedPeerRelayUrl`). Empty only when neither is usable -
+     * "no direct relay", never a URL that can never connect.
+     */
+    fun contactRelayUrl(raw: String, existingRelay: String?): String =
+        com.locapeer.invite.resolvedPeerRelayUrl(raw, existingRelay)
+
+    /**
      * Sharing precision for a restored contact. An unrecognised value falls back to SUBURB
      * (the coarser mode) rather than EXACT: a corrupted or forward-versioned backup must not
      * upgrade a contact from suburb-level to exact coordinates.

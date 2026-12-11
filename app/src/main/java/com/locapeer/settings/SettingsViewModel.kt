@@ -694,6 +694,7 @@ class SettingsViewModel @Inject constructor(
                                 val isLocallySupervised = deviceId in locallySupervised
                                 c.copy(
                                     deviceId = deviceId,
+                                    displayName = BackupValidation.contactName(c.displayName),
                                     publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
                                     locationRole = BackupValidation.locationRole(c.locationRole, isLocallySupervised),
                                     sharingConfig = c.sharingConfig?.let { sc ->
@@ -709,11 +710,19 @@ class SettingsViewModel @Inject constructor(
                             Log.w(TAG, "Skipped ${backup.contacts.size - validContacts.size} malformed contact(s) in backup")
                         }
                         validContacts.forEach { c ->
+                            // The file's URL wins when it is usable; otherwise the contact keeps
+                            // the relay it is already reached on, exactly as an accepted request
+                            // does. Empty means "no direct relay", never a URL that cannot open.
+                            val existingRelay = peerDao.getPeer(c.deviceId)?.relayUrl
+                            val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl, existingRelay)
+                            if (relayUrl.isBlank() && c.relayUrl.isNotBlank()) {
+                                Log.w(TAG, "Restored contact has no usable relay; storing no direct relay")
+                            }
                             peerDao.upsertPeer(PeerEntity(
                                 deviceId = c.deviceId,
                                 displayName = c.displayName,
                                 publicKeyHex = c.publicKeyHex,
-                                relayUrl = c.relayUrl,
+                                relayUrl = relayUrl,
                                 locationRole = c.locationRole,
                                 messagingEnabled = c.messagingEnabled,
                                 isArchived = c.isArchived,
