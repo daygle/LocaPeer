@@ -436,6 +436,7 @@ class MessagingViewModel @Inject constructor(
                 // separate NIP-09 kind-5 events. CSV format because both halves are strict
                 // 64-char lowercase hex so `:`/`,` can never collide with payload bytes.
                 val idsByMember = mutableListOf<String>()
+                var handedOff = false
                 withContext(Dispatchers.Default) {
                     members.filter { it != pubHex }.forEach { memberPub ->
                         try {
@@ -450,10 +451,18 @@ class MessagingViewModel @Inject constructor(
                             )
                             idsByMember.add("$memberPub:${event.id}")
                             relayClient.publishEvent(event)
+                            handedOff = true
                         } catch (e: Exception) {
+                            if (e is kotlinx.coroutines.CancellationException) throw e
                             Log.e("MessagingViewModel", "group send to $memberPub failed", e)
                         }
                     }
+                }
+                // Keep the draft unless at least one recipient's event was handed to the relay
+                // client. Recording an event id alone does not mean publish returned successfully.
+                if (members.any { it != pubHex } && !handedOff) {
+                    result = TextSendResult.Failed
+                    return@launch
                 }
                 messageDao.insert(
                     MessageEntity(
@@ -581,6 +590,7 @@ class MessagingViewModel @Inject constructor(
                 // Same per-member event-id capture as [sendGroupMessage] - the map is what
                 // [deleteMessageFromRemote] reads to fan out NIP-09 deletions for media rows.
                 val idsByMember = mutableListOf<String>()
+                var handedOff = false
                 withContext(Dispatchers.Default) {
                     members.filter { it != pubHex }.forEach { memberPub ->
                         try {
@@ -595,10 +605,18 @@ class MessagingViewModel @Inject constructor(
                             )
                             idsByMember.add("$memberPub:${event.id}")
                             relayClient.publishEvent(event)
+                            handedOff = true
                         } catch (e: Exception) {
+                            if (e is kotlinx.coroutines.CancellationException) throw e
                             Log.e("MessagingViewModel", "group media send to $memberPub failed", e)
                         }
                     }
+                }
+                // Same rule as sendGroupMessage: a media message that reached no member is not
+                // stored as sent. Tell the user instead - this path used to fail silently.
+                if (members.any { it != pubHex } && !handedOff) {
+                    _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
+                    return@launch
                 }
                 messageDao.insert(
                     MessageEntity(
@@ -621,7 +639,9 @@ class MessagingViewModel @Inject constructor(
                 )
                 circleDao.unarchive(circleId)
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.e("MessagingViewModel", "sendGroupMedia failed", e)
+                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
             }
         }
     }
@@ -740,8 +760,10 @@ class MessagingViewModel @Inject constructor(
             // Reactions on the deleted row would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
             // Drop this message's decoded thumbnail and stale staged copies; a file open in
-            // a viewer for another message is left alone.
-            MediaCache.forgetDeletedMedia(context, imageData)
+            // a viewer for another message is left alone. Only a deleted photo's own thumbnail is
+            // dropped: a voice note or file has no thumbnail, and clearing the whole decoded-image
+            // cache made every photo bubble in every chat decode again.
+            MediaCache.forgetDeletedMedia(context, imageData, clearAllThumbnails = false)
         }
     }
 
