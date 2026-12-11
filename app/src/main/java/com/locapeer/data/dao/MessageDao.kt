@@ -195,8 +195,10 @@ interface MessageDao {
     @Query("UPDATE messages SET isBlocked = 0 WHERE peerId = :peerId AND isBlocked = 1")
     suspend fun unblockMessagesFromPeer(peerId: String)
 
+    /** Deletes the sender's messages older than [before]. Returns the row count, so a purge that
+     *  had nothing left to delete can skip the media-cache cleanup. */
     @Query("DELETE FROM messages WHERE senderPublicKeyHex = :senderPubKeyHex AND timestamp < :before")
-    suspend fun deleteOlderThanFromSender(senderPubKeyHex: String, before: Long)
+    suspend fun deleteOlderThanFromSender(senderPubKeyHex: String, before: Long): Int
 
     @Query("DELETE FROM messages WHERE senderPublicKeyHex = :senderPubKeyHex")
     suspend fun deleteAllFromSender(senderPubKeyHex: String)
