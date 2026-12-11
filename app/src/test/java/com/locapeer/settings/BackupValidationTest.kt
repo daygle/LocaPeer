@@ -32,6 +32,28 @@ class BackupValidationTest {
     ) = GeofenceAssignmentBackup(id, geofenceId, trackedDeviceId, triggerOn, true, scheduleRules)
 
     @Test
+    fun `a restored contact name is trimmed and bounded like an edited one`() {
+        assertEquals("Alice", BackupValidation.contactName("  Alice  "))
+        assertEquals("", BackupValidation.contactName("   "))
+        // The editor's limit is 100 characters; a file cannot store a name past it.
+        assertEquals(100, BackupValidation.contactName("n".repeat(5_000)).length)
+    }
+
+    @Test
+    fun `a restored contact keeps only a relay URL the client can open`() {
+        assertEquals("wss://relay.example", BackupValidation.contactRelayUrl("wss://relay.example/"))
+        assertEquals("wss://relay.example/nostr", BackupValidation.contactRelayUrl("wss://relay.example/nostr"))
+        // The same refusals the relay client applies: an http://, cleartext, hostless,
+        // out-of-range port or over-long URL would leave the contact unreachable.
+        assertNull(BackupValidation.contactRelayUrl("http://relay.example"))
+        assertNull(BackupValidation.contactRelayUrl("ws://relay.example"))
+        assertNull(BackupValidation.contactRelayUrl("relay.example"))
+        assertNull(BackupValidation.contactRelayUrl("wss://relay.example:65536"))
+        assertNull(BackupValidation.contactRelayUrl("wss://relay.example/" + "a".repeat(3_000)))
+        assertNull(BackupValidation.contactRelayUrl(""))
+    }
+
+    @Test
     fun `valid area is kept with trimmed id and name`() {
         val out = BackupValidation.geofence(area(id = " g1 ", name = "  Home  "))
         assertNotNull(out)

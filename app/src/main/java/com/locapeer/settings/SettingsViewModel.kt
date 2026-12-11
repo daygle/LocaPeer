@@ -689,12 +689,21 @@ class SettingsViewModel @Inject constructor(
                             // Roles, precision and schedules are also normalised here: a
                             // corrupted value must not grant EXACT sharing or an unknown
                             // role that the beacon would treat as "share everything".
-                            .map { c ->
+                            .mapNotNull { c ->
+                                // A relay URL the client cannot open would leave this contact
+                                // unreachable forever, so drop the entry and report it as skipped.
+                                val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl)
+                                if (relayUrl == null) {
+                                    Log.w(TAG, "Skipping a restored contact with an unusable relay URL")
+                                    return@mapNotNull null
+                                }
                                 val deviceId = c.deviceId.lowercase(Locale.ROOT)
                                 val isLocallySupervised = deviceId in locallySupervised
                                 c.copy(
                                     deviceId = deviceId,
+                                    displayName = BackupValidation.contactName(c.displayName),
                                     publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
+                                    relayUrl = relayUrl,
                                     locationRole = BackupValidation.locationRole(c.locationRole, isLocallySupervised),
                                     sharingConfig = c.sharingConfig?.let { sc ->
                                         BackupValidation.sharingConfig(
