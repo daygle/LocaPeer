@@ -161,12 +161,10 @@ internal fun planRelayReconcile(current: Collection<String>, live: Collection<St
     )
 }
 
-/**
- * Whether the outbox rows for [url] can never drain and must be deleted when it leaves the live
- * set. Only when the relay is no longer wanted at all: a relay that is short of a slot keeps its
- * rows, so trimming the selection cannot silently discard queued messages.
- */
-internal fun shouldDropQueuedMessages(url: String, wanted: Collection<String>): Boolean = url !in wanted
+/** Relays removed from configuration, including those already evicted from the live set. */
+internal fun relaysToPrune(
+    previouslyWanted: Set<String>, removedLive: Collection<String>, wanted: Set<String>
+): Set<String> = (previouslyWanted + removedLive) - wanted
 
 internal sealed interface RelayUpdate {
     data class Event(val event: NostrEvent) : RelayUpdate
@@ -220,6 +218,8 @@ class NostrRelayClient @Inject constructor(
     /** Guards the size check and the insert together, so two threads cannot both take the
      *  last free slot and open one socket past [MAX_LIVE_RELAYS]. */
     private val relaySetLock by lazy { Any() }
+    // Only the relay preferences / contacts collector reads and writes this snapshot.
+    private var previouslyWantedRelays: Set<String> = emptySet()
 
     private val _updates = MutableSharedFlow<RelayUpdate>(extraBufferCapacity = 256)
     internal val updates = _updates.asSharedFlow()
@@ -428,28 +428,30 @@ class NostrRelayClient @Inject constructor(
      * direct [connect] waiting on the same lock cannot take the slot a configured relay just
      * freed: by the time it runs, the whole selected set is already in place.
      */
-    private fun updateRelays(live: List<String>, wanted: Set<String>) {
+    private suspend fun updateRelays(live: List<String>, wanted: Set<String>) {
         val added = mutableListOf<RelayConnection>()
         val removed = mutableListOf<String>()
         synchronized(relaySetLock) {
             val plan = planRelayReconcile(relays.keys.toList(), live)
             plan.remove.forEach { url ->
-                relays.remove(url)?.disconnect()
+                relays.remove(url)?.disconnect(keepOutbox = url in wanted)
                 _relayStatus.update { it - url }
                 removed.add(url)
             }
             plan.add.forEach { url -> addRelayLocked(url)?.let { added.add(it) } }
         }
-        // Only a relay that is no longer configured and no longer used by a contact loses its
-        // outbox rows. A relay dropped by the cap keeps them and drains them when it is back.
-        removed.filter { shouldDropQueuedMessages(it, wanted) }.forEach { url ->
-            scope.launch {
-                pendingMessageDao.deleteForRelay(url)
-            }
-        }
-        // If we are currently in "connected" mode, connect the new relays immediately
-        if (isStarted) {
-            added.forEach { it.connect() }
+        if (isStarted) added.forEach { it.connect() }
+
+        // A cap-evicted relay may disappear from the wanted set on a later emission, after
+        // it has already left the live set. Prune that transition as well.
+        val obsolete = relaysToPrune(previouslyWantedRelays, removed, wanted)
+        try {
+            obsolete.forEach { url -> pendingMessageDao.deleteForRelay(url) }
+            previouslyWantedRelays = wanted
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to prune outbox rows for removed relays", e)
         }
     }
 
@@ -743,7 +745,7 @@ class NostrRelayClient @Inject constructor(
             scheduleReconnect()
         }
 
-        fun disconnect() {
+        fun disconnect(keepOutbox: Boolean) {
             removed = true
             synchronized(reconnectLock) {
                 reconnectJob?.cancel()
@@ -756,6 +758,9 @@ class NostrRelayClient @Inject constructor(
                     isConnected = false
                 }
             }
+            // Its close callback will see a superseded socket. Keep retryable sends when
+            // the relay was only evicted by the live cap.
+            if (keepOutbox) requeueUnacknowledged()
             socket?.close(1000, "Disconnecting")
         }
 
@@ -816,12 +821,14 @@ class NostrRelayClient @Inject constructor(
         /** [send], tracking [eventId] until the relay answers. Tracked before sending so a
          *  fast OK can't arrive before the entry exists. [pendingRowId] is the outbox row
          *  being flushed, or null for a live send. */
-        fun sendTracked(eventId: String, msg: String, pendingRowId: Long?): Boolean {
+        fun sendTracked(eventId: String, msg: String, pendingRowId: Long?): Boolean = synchronized(connectLock) {
+            val socket = webSocket
+            if (removed || !isConnected || socket == null) return@synchronized false
             removeExpiredAcks()
             acks.sent(eventId, msg, pendingRowId, System.currentTimeMillis())
-            val ok = send(msg)
+            val ok = socket.send(msg)
             if (!ok) acks.acknowledged(eventId)
-            return ok
+            ok
         }
 
         /** Events unanswered past the timeout are assumed delivered: drop their outbox rows. */
@@ -847,7 +854,11 @@ class NostrRelayClient @Inject constructor(
         private fun requeueUnacknowledged() {
             removeExpiredAcks()
             val live = acks.drainOnClose().filter { it.pendingRowId == null }
-            if (live.isNotEmpty()) scope.launch { live.forEach { queuePending(url, it.message) } }
+            if (live.isNotEmpty()) scope.launch {
+                live.forEach { queuePending(url, it.message) }
+                // The replacement may have connected and flushed before these inserts finished.
+                relays[url]?.takeIf { it !== this@RelayConnection && it.isConnected }?.let(::flushPendingTo)
+            }
         }
 
         fun scheduleReconnect() {

@@ -53,9 +53,12 @@ class RelaySelectionTest {
         assertEquals(wanted.size - MAX_LIVE_RELAYS, dropped.size)
         assertTrue(dropped.isNotEmpty())
         // Still wanted, only short of a slot: its outbox rows must survive to drain later.
-        dropped.forEach { assertFalse(shouldDropQueuedMessages(it, wanted)) }
-        // A relay that left the config and no contact uses any more loses undeliverable rows.
-        assertTrue(shouldDropQueuedMessages("wss://gone.example", wanted))
+        val wantedSet = wanted.toSet()
+        assertTrue(relaysToPrune(wantedSet, dropped, wantedSet).isEmpty())
+
+        // Later it leaves the wanted set while still absent from the live set.
+        val gone = dropped.first()
+        assertEquals(setOf(gone), relaysToPrune(wantedSet, emptyList(), wantedSet - gone))
     }
 
     @Test
