@@ -8,6 +8,20 @@ import org.junit.Test
 class GeoMathTest {
 
     @Test
+    fun `ring distance projects onto the edge interior when possible`() {
+        val edge = listOf(0.001 to -0.002, 0.001 to 0.001)
+        assertEquals(111.32, GeoMath.distanceToRingMetres(0.0, 0.0, edge), 0.01)
+    }
+
+    @Test
+    fun `ring distance uses the nearest endpoint and handles repeated vertices`() {
+        val near = 0.001 to 0.0
+        val edge = listOf(near, 0.002 to 0.0)
+        assertEquals(111.32, GeoMath.distanceToRingMetres(0.0, 0.0, edge), 0.01)
+        assertEquals(111.32, GeoMath.distanceToRingMetres(0.0, 0.0, listOf(near, near)), 0.01)
+    }
+
+    @Test
     fun `valid coordinates include the range bounds`() {
         assertTrue(GeoMath.isValidCoordinate(-33.8688, 151.2093))
         assertTrue(GeoMath.isValidCoordinate(90.0, 180.0))

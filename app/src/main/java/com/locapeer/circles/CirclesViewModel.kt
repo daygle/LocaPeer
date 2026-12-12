@@ -27,7 +27,7 @@ import javax.inject.Inject
 class CirclesViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val circleDao: CircleDao,
-    private val peerDao: PeerDao,
+    peerDao: PeerDao,
     private val messageDao: MessageDao,
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
     private val keyManager: KeyManager,

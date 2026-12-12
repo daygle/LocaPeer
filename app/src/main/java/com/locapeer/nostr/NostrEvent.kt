@@ -173,7 +173,7 @@ data class NostrEvent(
                 val sigBytes = crypto.hexToBytes(event.sig)
                 val pubBytes = crypto.hexToBytes(event.pubkey)
                 crypto.schnorrVerify(sigBytes, idBytes, pubBytes)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 false
             }
         }

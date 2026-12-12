@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -47,10 +46,10 @@ val MSG_SUPERVISOR_LOCKED = com.locapeer.R.string.contacts_supervisor_locked
 class ContactsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val peerDao: PeerDao,
-    private val heartbeatDao: HeartbeatDao,
-    private val sharingConfigDao: PeerSharingConfigDao,
+    heartbeatDao: HeartbeatDao,
+    sharingConfigDao: PeerSharingConfigDao,
     private val peerManager: PeerManager,
-    private val pendingRequestDao: PendingRequestDao
+    pendingRequestDao: PendingRequestDao
 ) : ViewModel() {
 
     val pendingRequestCount = pendingRequestDao.observeCount()
@@ -85,22 +84,24 @@ class ContactsViewModel @Inject constructor(
         // the quietUntilMs on their heartbeats; it is what distinguishes "paused" from
         // "this app stopped receiving positions".
         val now = System.currentTimeMillis()
-        peers.map { peer ->
-            val heartbeat = hbMap[peer.deviceId]
-            ContactItem(
-                peer = peer,
-                lastHeartbeat = heartbeat,
-                config = cfgMap[peer.deviceId],
-                updateState = ContactStaleness.evaluate(
-                    nowMs = now,
-                    lastUpdateMs = heartbeat?.receivedAt,
-                    quietUntilMs = PeerQuietPeriods.quietUntil(context, peer.deviceId),
-                ),
-                evaluatedAtMs = now,
-            )
-        }
-            .sortedWith(compareByDescending<ContactItem> { it.lastHeartbeat?.timestamp ?: 0L }
+        buildList<ContactItem>(peers.size) {
+            peers.mapTo(this) { peer ->
+                val heartbeat = hbMap[peer.deviceId]
+                ContactItem(
+                    peer = peer,
+                    lastHeartbeat = heartbeat,
+                    config = cfgMap[peer.deviceId],
+                    updateState = ContactStaleness.evaluate(
+                        nowMs = now,
+                        lastUpdateMs = heartbeat?.receivedAt,
+                        quietUntilMs = PeerQuietPeriods.quietUntil(context, peer.deviceId),
+                    ),
+                    evaluatedAtMs = now,
+                )
+            }
+            sortWith(compareByDescending<ContactItem> { it.lastHeartbeat?.timestamp ?: 0L }
                 .thenBy { it.peer.displayName })
+        }
         // Stop re-querying on every incoming heartbeat once the screen is off-screen.
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
