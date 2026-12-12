@@ -1,14 +1,11 @@
 package com.locapeer.map
 
 import com.locapeer.R
+import com.locapeer.util.motionLabelResource
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * The map shows a contact's motion state, which arrives as text from the peer. Only the app's own
- * states may read as a known word; anything else must fall back to the generic label instead of
- * printing the peer's raw string.
- */
+/** Covers the translated motion labels shared by the map and history report. */
 class MapMotionLabelTest {
 
     @Test
