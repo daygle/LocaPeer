@@ -116,6 +116,38 @@ class ProximityDecisionPolicyTest {
     }
 
     @Test
+    fun `a notification stamped in the future does not silence the arrival`() {
+        // The device clock moved back after the last alert. Reading the gap as negative kept
+        // `now - last < cooldown` true until the wall clock caught up, so every arrival in
+        // between was silent - a one-hour jump silenced an hour of alerts.
+        val decision = decide(
+            distance = 100.0,
+            wasNearby = false,
+            lastNotifiedAtMs = now + 60 * 60_000L
+        )
+
+        assertTrue(decision.notify)
+        assertEquals(now, decision.notifiedAtMs)
+    }
+
+    @Test
+    fun `a corrupt notification time is not a cooldown`() {
+        assertTrue(decide(distance = 100.0, wasNearby = false, lastNotifiedAtMs = -1L).notify)
+        // Zero means "never notified", so it cannot suppress anything either.
+        assertTrue(decide(distance = 100.0, wasNearby = false, lastNotifiedAtMs = 0L).notify)
+    }
+
+    @Test
+    fun `the cooldown ends exactly at its length`() {
+        assertFalse(
+            decide(distance = 100.0, wasNearby = false, lastNotifiedAtMs = now - cooldown + 1).notify
+        )
+        assertTrue(
+            decide(distance = 100.0, wasNearby = false, lastNotifiedAtMs = now - cooldown).notify
+        )
+    }
+
+    @Test
     fun `inactive schedule records the visit without notifying`() {
         val decision = decide(distance = 100.0, wasNearby = false, scheduleActive = false)
 
