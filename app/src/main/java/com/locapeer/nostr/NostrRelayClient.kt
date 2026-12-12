@@ -123,6 +123,7 @@ private const val MAX_RELAY_URL_CHARS = 2_048
 internal fun isValidRelayUrl(url: String): Boolean {
     if (url.length > MAX_RELAY_URL_CHARS) return false
     val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
+    if (uri.rawUserInfo != null) return false
     // URI() accepts scheme-less strings (scheme == null), so the safe-call is load-bearing.
     if (uri.scheme?.equals("wss", ignoreCase = true) != true || uri.host.isNullOrBlank()) return false
     // OkHttp maps wss: to https: before parsing (Request.Builder.url), and that parser is the one
@@ -501,7 +502,7 @@ class NostrRelayClient @Inject constructor(
     private fun addRelayLocked(url: String): RelayConnection? {
         relays[url]?.let { return it }
         if (!hasRelaySlot(relays.size)) {
-            Log.w(TAG, "Relay cap of $MAX_LIVE_RELAYS reached; not connecting to $url")
+            Log.w(TAG, "Relay cap of $MAX_LIVE_RELAYS reached; not connecting to ${relayLogHost(url)}")
             return null
         }
         val conn = RelayConnection(url)
@@ -683,6 +684,7 @@ class NostrRelayClient @Inject constructor(
     } catch (_: Exception) { null }
 
     private inner class RelayConnection(val url: String) {
+        private val logHost = relayLogHost(url)
         // Protected by subsLock. A unique wire id keeps queued replies for an old
         // page from completing or advancing a request sent after reconnect/replay.
         private val historyRequests = mutableMapOf<String, HistoryRequest>()
@@ -786,7 +788,7 @@ class NostrRelayClient @Inject constructor(
                 if (removed || isConnected || (webSocket != null)) return
                 _relayStatus.update { it + (url to false) }
                 try {
-                    Log.d(TAG, "Connecting to $url")
+                    Log.d(TAG, "Connecting to $logHost")
                     val request = Request.Builder()
                         .url(url)
                         .header("User-Agent", "LocaPeer/${com.locapeer.BuildConfig.VERSION_NAME} (https://github.com/daygle/LocaPeer)")
@@ -794,7 +796,7 @@ class NostrRelayClient @Inject constructor(
                     webSocket = client.newWebSocket(request, Listener())
                     return
                 } catch (e: Exception) {
-                    Log.e(TAG, "Failed to connect to $url: ${e.message}")
+                    Log.e(TAG, "Failed to connect to $logHost: ${e.javaClass.simpleName}")
                     isConnected = false
                     webSocket = null
                 }
@@ -934,12 +936,12 @@ class NostrRelayClient @Inject constructor(
                 }
                 openedAtNanos = null
                 reconnectJob = scope.launch {
-                    // Exponential backoff: 5s, 10s, 20s, 40s … capped at 5 minutes, +±20% jitter
+                    // Exponential backoff: 5s, 10s, 20s, 40s … capped at 5 minutes, ±20% jitter
                     val attempt = synchronized(reconnectLock) { reconnectAttempts }
                     val baseDelay = minOf(5_000L * (1L shl attempt.coerceAtMost(6)), 300_000L)
                     val jitter = ((baseDelay * 0.2) * ((Math.random() * 2.0) - 1.0)).toLong()
                     val waitMs = (baseDelay + jitter).coerceAtLeast(1_000L)
-                    Log.d(TAG, "Reconnecting to $url in ${waitMs}ms (attempt ${attempt + 1})")
+                    Log.d(TAG, "Reconnecting to $logHost in ${waitMs}ms (attempt ${attempt + 1})")
                     delay(waitMs.milliseconds)
                     if (!isStarted) return@launch
                     // Offline: park the retry instead of failing it and arming the next one.
@@ -973,7 +975,7 @@ class NostrRelayClient @Inject constructor(
                         isConnected = true
                     }
                 }
-                Log.d(TAG, "Connected to $url")
+                Log.d(TAG, "Connected to $logHost")
                 synchronized(reconnectLock) { openedAtNanos = System.nanoTime() }
                 _relayStatus.update { it + (url to true) }
                 replaySubscriptions()
@@ -1016,7 +1018,7 @@ class NostrRelayClient @Inject constructor(
                             if (!NostrEvent.verify(event, crypto)) {
                                 // event.id is untrusted and unbounded; truncate so a hostile relay
                                 // can't turn dropped-event logging into log spam / large allocations.
-                                Log.w(TAG, "Dropping event ${event.id.take(16)} from $url: invalid signature")
+                                Log.w(TAG, "Dropping event ${event.id.take(16)} from $logHost: invalid signature")
                                 return
                             }
                             // Enqueue and mark seen atomically: if the bounded queue is full, do
@@ -1025,7 +1027,7 @@ class NostrRelayClient @Inject constructor(
                             // An event larger than the entire budget cannot be replayed into an
                             // empty queue; reject it instead of entering permanent backpressure.
                             if (queuedBytes > INBOUND_EVENT_QUEUE_MAX_BYTES) {
-                                Log.w(TAG, "Dropping oversized queued event ${event.id.take(16)} from $url")
+                                Log.w(TAG, "Dropping oversized queued event ${event.id.take(16)} from $logHost")
                                 return
                             }
                             val enqueueState = synchronized(recentEventLock) {
@@ -1049,7 +1051,7 @@ class NostrRelayClient @Inject constructor(
                             if (enqueueState == 2) {
                                 // Stop reading everywhere, then drop this socket so its active
                                 // subscriptions replay the event once there is room again.
-                                Log.w(TAG, "Inbound event queue full for $url; reconnecting to replay events")
+                                Log.w(TAG, "Inbound event queue full for $logHost; reconnecting to replay events")
                                 webSocket.close(1013, "Inbound event queue full")
                             }
                         }
@@ -1062,7 +1064,7 @@ class NostrRelayClient @Inject constructor(
                         }
                         "NOTICE" -> {
                             val notice = (arr.getOrNull(1) as? JsonPrimitive)?.takeIf { it.isString }?.content
-                            if (notice != null) Log.d(TAG, "NOTICE from $url: ${notice.take(200)}")
+                            if (notice != null) Log.d(TAG, "NOTICE from $logHost: ${notice.take(200)}")
                         }
                         "OK" -> {
                             val eventId = (arr.getOrNull(1) as? JsonPrimitive)
@@ -1074,25 +1076,24 @@ class NostrRelayClient @Inject constructor(
                             if (!onRelayAnswer(eventId, accepted, message)) return
                             if (accepted) {
                                 scope.launch { _okEvents.emit(eventId) }
-                                Log.i(TAG, "OK from $url: accepted ${eventId.take(64)}")
+                                Log.i(TAG, "OK from $logHost: accepted ${eventId.take(64)}")
                             } else {
                                 // Both strings are relay-supplied and unbounded.
-                                Log.w(TAG, "OK from $url: rejected ${eventId.take(64)} - ${message.take(200)}")
+                                Log.w(TAG, "OK from $logHost: rejected ${eventId.take(64)} - ${message.take(200)}")
                             }
                         }
                     }
                 } catch (e: Exception) {
-                    Log.w(TAG, "Failed to parse message from $url", e)
+                    Log.w(TAG, "Failed to parse message from $logHost: ${e.javaClass.simpleName}")
                 }
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 val code = response?.code
-                val message = response?.message
                 
                 when {
                     code == 403 -> {
-                        Log.e(TAG, "Relay $url rejected connection (403 Forbidden). Check User-Agent or authentication.")
+                        Log.e(TAG, "Relay $logHost rejected connection (403 Forbidden). Check User-Agent or authentication.")
                     }
                     t is javax.net.ssl.SSLHandshakeException || t is SSLPeerUnverifiedException -> {
                         val h = response?.handshake
@@ -1101,24 +1102,23 @@ class NostrRelayClient @Inject constructor(
                         } else {
                             "No handshake data"
                         }
-                        Log.e(TAG, "Relay $url TLS failure: ${t.message}. $handshakeInfo")
+                        Log.e(TAG, "Relay $logHost TLS failure: ${t.javaClass.simpleName}. $handshakeInfo")
                         Log.e(TAG, "Possible causes: Missing intermediate certs on server, or untrusted CA.")
                     }
                     code == 502 || t.message?.contains("502") == true -> {
-                        Log.d(TAG, "Relay $url is temporarily offline (502 Bad Gateway)")
+                        Log.d(TAG, "Relay $logHost is temporarily offline (502 Bad Gateway)")
                     }
                     code == 503 || t.message?.contains("503") == true -> {
-                        Log.d(TAG, "Relay $url is currently busy (503 Service Unavailable)")
+                        Log.d(TAG, "Relay $logHost is currently busy (503 Service Unavailable)")
                     }
                     code == 504 || t.message?.contains("504") == true -> {
-                        Log.d(TAG, "Relay $url timed out (504 Gateway Timeout)")
+                        Log.d(TAG, "Relay $logHost timed out (504 Gateway Timeout)")
                     }
                     t is java.net.SocketTimeoutException -> {
-                        Log.d(TAG, "Relay $url connection attempt timed out")
+                        Log.d(TAG, "Relay $logHost connection attempt timed out")
                     }
                     else -> {
-                        Log.w(TAG, "Relay $url connection issue: ${t.message ?: "Unknown error"}${if (code != null) " (Code: $code $message)" else ""}")
-                        if (code == null) Log.d(TAG, "Connection failure details for $url", t)
+                        Log.w(TAG, "Relay $logHost connection issue: ${t.javaClass.simpleName}${if (code != null) " (Code: $code)" else ""}")
                     }
                 }
                 if (!markClosed(webSocket)) return
@@ -1136,7 +1136,7 @@ class NostrRelayClient @Inject constructor(
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                Log.d(TAG, "Closed $url: $code $reason")
+                Log.d(TAG, "Closed $logHost: $code")
                 if (!markClosed(webSocket)) return
                 requeueUnacknowledged()
                 _relayStatus.update { it + (url to false) }
@@ -1162,3 +1162,7 @@ internal suspend fun PendingMessageDao.flushPendingBatch(
         if (!canContinue) break
     }
 }
+
+/** Paths and query strings may contain private relay tokens. */
+internal fun relayLogHost(url: String): String =
+    runCatching { java.net.URI(url).host }.getOrNull() ?: "invalid relay"

@@ -7,6 +7,16 @@ import org.junit.Test
 
 class EventIdDedupCacheTest {
     @Test
+    fun `restore cannot keep a live id in two buckets`() {
+        val cache = EventIdDedupCache(senderCap = 1, globalCap = 5)
+        cache.record("peer", "one")
+        cache.addRestored(listOf("one", "old"))
+        cache.record("peer", "two")
+        assertFalse(cache.isKnown("peer", "one"))
+        assertTrue(cache.isKnown("peer", "old"))
+    }
+
+    @Test
     fun `many one-event senders cannot leave unbounded empty buckets`() {
         val cache = EventIdDedupCache(senderCap = 5, globalCap = 20)
         repeat(2000) { cache.record("sender$it", "event$it") }

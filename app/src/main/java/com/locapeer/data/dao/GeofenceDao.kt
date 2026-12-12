@@ -12,6 +12,9 @@ interface GeofenceDao {
     @Delete
     suspend fun delete(geofence: GeofenceEntity)
 
+    @Query("SELECT id FROM geofences")
+    suspend fun getAllIds(): List<String>
+
     @Query("SELECT * FROM geofences ORDER BY name ASC")
     fun getAllGeofences(): Flow<List<GeofenceEntity>>
 }

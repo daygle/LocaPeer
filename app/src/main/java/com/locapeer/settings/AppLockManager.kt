@@ -5,9 +5,9 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
+import com.locapeer.util.backgroundScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 class AppLockManager @Inject constructor(
     private val prefs: AppPreferences
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = backgroundScope("AppLockManager", Dispatchers.Default)
 
     private val _unlocked = MutableStateFlow<Boolean?>(null)
     /**
@@ -59,23 +59,21 @@ class AppLockManager @Inject constructor(
      */
     fun onAppStart() {
         scope.launch {
-            val initial = prefs.settings.first()
-            lockConfig = LockConfig(initial.appLockEnabled, initial.appLockTimeoutSeconds)
-            _unlocked.value = !initial.appLockEnabled
-
-            // React to runtime pref changes - the user toggling the lock off while the app
-            // is open should immediately drop back to the unlocked state. Locking-on-enable
-            // is intentionally NOT modelled here so we don't re-lock the user mid-session;
-            // re-locking happens through the foreground/background observer below.
-            launch {
-                prefs.settings.collect { lockConfig = LockConfig(it.appLockEnabled, it.appLockTimeoutSeconds) }
-            }
-            prefs.settings
-                .map { it.appLockEnabled }
-                .distinctUntilChanged()
-                .drop(1) // skip the value we just applied above
-                .collect { enabled ->
-                    if (!enabled) _unlocked.value = true
+            prefs.lockSettings
+                .retryWhen { cause, _ ->
+                    if (cause !is Exception) return@retryWhen false
+                    // Never interpret an unreadable preference store as "lock disabled".
+                    lockConfig = LockConfig(true, 0)
+                    _unlocked.value = false
+                    android.util.Log.e("AppLockManager", "Cannot read lock settings", cause)
+                    delay(5_000)
+                    true
+                }
+                .collect { (enabled, timeout) ->
+                    val initial = lockConfig == null
+                    lockConfig = LockConfig(enabled, timeout)
+                    // Enabling the lock during a session takes effect on backgrounding.
+                    if (initial || !enabled) _unlocked.value = !enabled
                 }
         }
         installObserverIfNeeded()
@@ -107,11 +105,7 @@ class AppLockManager @Inject constructor(
             if (config.enabled && elapsed >= config.timeoutSeconds * 1000L) _unlocked.value = false
             return
         }
-        // Settings not read yet (only possible right at start-up): fall back to reading them.
-        scope.launch {
-            val current = prefs.settings.first()
-            if (current.appLockEnabled && elapsed >= current.appLockTimeoutSeconds * 1000L) _unlocked.value = false
-        }
+        // Initial loading already blocks content until the first successful read.
     }
 
     private fun onProcessBackground() {

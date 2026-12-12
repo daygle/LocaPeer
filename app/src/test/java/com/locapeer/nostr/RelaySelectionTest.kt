@@ -6,6 +6,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RelaySelectionTest {
+    @Test
+    fun `credentials are rejected and private paths do not reach diagnostics`() {
+        assertFalse(isValidRelayUrl("wss://user:pass@relay.example"))
+        assertFalse(isValidRelayUrl("wss://user@relay.example"))
+        assertEquals("relay.example", relayLogHost("wss://relay.example/private?token=secret"))
+    }
+
+    @Test
+    fun `backup relay lists reject corrupt entries before comma-separated storage`() {
+        val urls = listOf(" wss://ok.example ", "wss://ok.example", "wss://a,b", "wss://a b",
+            "wss://u:p@host.example", "ws://clear.example")
+        assertEquals(listOf("wss://ok.example"), com.locapeer.settings.cleanRelayUrls(urls))
+    }
+
 
     @Test
     fun `only secure websocket urls with a host are accepted`() {
