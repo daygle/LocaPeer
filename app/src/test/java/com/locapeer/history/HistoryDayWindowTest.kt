@@ -58,6 +58,23 @@ class HistoryDayWindowTest {
     }
 
     @Test
+    fun `a window that starts in the spring-forward gap keeps a window`() {
+        // 02:30 does not exist on this day. Java moved it forward to 03:30, which is later than
+        // the picked end of 03:15, so the window came out empty.
+        val (from, to) = bounds(2 * hour + 30, 3 * hour + 15, springStart, springEnd)
+        assertEquals(springStart + 2 * 3_600_000L, from) // 01:00Z, where the gap ends
+        assertEquals(springStart + 2 * 3_600_000L + 15 * 60_000L + 1, to)
+        assertTrue("the window must not be empty", from < to)
+    }
+
+    @Test
+    fun `a window entirely inside the gap still covers the gap end`() {
+        val (from, to) = bounds(2 * hour + 10, 2 * hour + 50, springStart, springEnd)
+        assertEquals(springStart + 2 * 3_600_000L, from)
+        assertEquals(from + 1, to)
+    }
+
+    @Test
     fun `an early start on a fall-back day stays inside the day`() {
         val (from, to) = bounds(1 * hour, 4 * hour, autumnStart, autumnEnd)
         assertTrue(from >= autumnStart)
@@ -115,7 +132,8 @@ class HistoryDayWindowTest {
             for (end in picks) {
                 val (chosenStart, chosenEnd) = HistoryDayWindow.withStart(start, end)
                 val (from, to) = bounds(chosenStart, chosenEnd)
-                assertTrue("start=$start end=$end gave $from..$to", from <= to)
+                // Strictly ordered: a window that matches nothing is the bug under test.
+                assertTrue("start=$start end=$end gave $from..$to", from < to)
             }
         }
     }

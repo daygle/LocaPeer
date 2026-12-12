@@ -18,13 +18,18 @@ internal object HistoryDayWindow {
 
     /**
      * [minuteOfDay] on the day that starts at [dayStartMs], in [zone]. A minute inside a
-     * spring-forward gap moves later by the size of the gap; an ambiguous fall-back minute
-     * resolves to its first occurrence.
+     * spring-forward gap resolves to the first instant after the gap; an ambiguous fall-back
+     * minute resolves to its first occurrence.
      */
     fun atLocalMinute(dayStartMs: Long, minuteOfDay: Int, zone: ZoneId): Long {
         val minute = minuteOfDay.coerceIn(0, MINUTES_PER_DAY - 1)
         val date = Instant.ofEpochMilli(dayStartMs).atZone(zone).toLocalDate()
-        return date.atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli()
+        val local = date.atTime(minute / 60, minute % 60)
+        // A skipped time has no offset. atZone() would then move it later by the whole gap
+        // (02:30 becomes 03:30), which lands past a close end (03:15) and empties the window.
+        val rules = zone.rules
+        val gap = if (rules.getValidOffsets(local).isEmpty()) rules.getTransition(local) else null
+        return (gap?.instant ?: local.atZone(zone).toInstant()).toEpochMilli()
     }
 
     /**
