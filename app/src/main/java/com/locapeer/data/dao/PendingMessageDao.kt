@@ -80,4 +80,8 @@ interface PendingMessageDao {
 
     @Query("DELETE FROM pending_messages WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    /** True while a queued row is still there: a flush re-checks each row it read in a batch. */
+    @Query("SELECT EXISTS(SELECT 1 FROM pending_messages WHERE id = :id)")
+    suspend fun existsById(id: Long): Boolean
 }

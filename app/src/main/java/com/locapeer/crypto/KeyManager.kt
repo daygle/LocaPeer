@@ -49,6 +49,14 @@ private const val KEY_DECRYPT_ATTEMPTS = 3
 private const val KEY_DECRYPT_RETRY_MS = 250L
 
 /**
+ * True when the stored public key cannot be this identity's own: missing, not hex, the wrong
+ * length, or simply a different key. Only the public key derived from the private key is used, so
+ * the metadata is repaired rather than trusted.
+ */
+internal fun publicKeyNeedsRepair(storedPubHex: String?, derivedPubHex: String): Boolean =
+    !derivedPubHex.equals(storedPubHex, ignoreCase = true)
+
+/**
  * The wrapping Keystore key cannot be used right now (daemon not up yet, binder hiccup). The
  * stored identity itself is intact, so callers must not regenerate it.
  */
@@ -129,22 +137,23 @@ class KeyManager @Inject constructor(
             if (encryptedPriv != null) {
                 val privHex = decryptStoredKey(encryptedPriv)
                 if (privHex != null && privHex.length == 64) {
-                    cachedPrivHex = privHex
-                    if (pubHex != null && pubHex.length == 64) return@withContext privHex to pubHex
-                    // The identity itself is readable and only its stored public key is missing
-                    // or malformed. Derive it again rather than fall through to a new keypair:
-                    // regenerating here would discard the key every contact relationship is
-                    // built on. A private key that is not hex at all cannot be repaired, so that
-                    // case still regenerates.
-                    val repaired = runCatching {
+                    // The public key always comes from the private key that was just read, never
+                    // from the stored metadata: a stored value of the right length can still be
+                    // non-hex text or another identity's key, and publishing it would send every
+                    // contact the wrong key while the private key stays the right one.
+                    val derived = runCatching {
                         crypto.bytesToHex(crypto.getXOnlyPublicKey(crypto.hexToBytes(privHex)))
                     }.getOrNull()
-                    if (repaired != null) {
-                        Log.w(TAG, "Stored public key was unusable; derived it from the private key")
-                        context.keyStore.edit { prefs -> prefs[KEY_PUBLIC_METADATA] = repaired }
-                        _publicKeyFlow.value = repaired
-                        return@withContext privHex to repaired
+                    if (derived != null) {
+                        cachedPrivHex = privHex
+                        if (publicKeyNeedsRepair(pubHex, derived)) {
+                            Log.w(TAG, "Stored public key missing or not this identity's; repaired it")
+                            context.keyStore.edit { prefs -> prefs[KEY_PUBLIC_METADATA] = derived }
+                            _publicKeyFlow.value = derived
+                        }
+                        return@withContext privHex to derived
                     }
+                    // A private key that is not hex at all cannot be repaired, so it regenerates.
                     cachedPrivHex = null
                 }
             }
