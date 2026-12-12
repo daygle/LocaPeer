@@ -717,18 +717,6 @@ class AppPreferences @Inject constructor(
         }
     }
 
-    suspend fun setQuietStartMinute(minute: Int) {
-        context.settingsStore.edit {
-            if (it[KEY_QUIET_HOURS_START_MINUTE] != minute) it[KEY_QUIET_HOURS_START_MINUTE] = minute
-        }
-    }
-
-    suspend fun setQuietEndMinute(minute: Int) {
-        context.settingsStore.edit {
-            if (it[KEY_QUIET_HOURS_END_MINUTE] != minute) it[KEY_QUIET_HOURS_END_MINUTE] = minute
-        }
-    }
-
     suspend fun setMapFixedLocation(lat: Double, lng: Double) {
         context.settingsStore.edit {
             it[KEY_MAP_FIXED_LAT] = lat

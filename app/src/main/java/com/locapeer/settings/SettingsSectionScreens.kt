@@ -661,6 +661,9 @@ fun MapSettingsScreen(
                 }
             }
             CardDivider()
+            // Local state committed when the drag ends, like the other sliders on these screens:
+            // writing the setting straight from onValueChange rewrote DataStore on every frame.
+            var zoom by remember(settings.mapStartZoom) { mutableFloatStateOf(settings.mapStartZoom.toFloat()) }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -668,11 +671,12 @@ fun MapSettingsScreen(
             ) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.settings_default_zoom_level), style = MaterialTheme.typography.bodyLarge)
-                    Text(settings.mapStartZoom.toInt().toString(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                    Text(zoom.toInt().toString(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                 }
                 AppSlider(
-                    value = settings.mapStartZoom.toFloat(),
-                    onValueChange = { vm.setMapStartZoom(it.toDouble()) },
+                    value = zoom,
+                    onValueChange = { zoom = it },
+                    onValueChangeFinished = { vm.setMapStartZoom(zoom.toDouble()) },
                     valueRange = 3f..18f,
                     steps = 14,
                     modifier = Modifier.fillMaxWidth()
