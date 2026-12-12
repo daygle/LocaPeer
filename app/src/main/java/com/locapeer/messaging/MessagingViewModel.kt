@@ -169,6 +169,11 @@ class MessagingViewModel @Inject constructor(
     private val typingClearJobs = mutableMapOf<String, Job>()
     private val lastTypingSentAt = mutableMapOf<String, Long>()
     private var myListeningPubkey: String? = null
+
+    /** Subscription id for this ViewModel instance's TYPING REQ. It must be per instance, not
+     *  per identity: two live chat destinations share one identity, and a single shared id let a
+     *  newer instance's onCleared() close the older instance's still-needed subscription. */
+    private val dmSubscriptionId = "lp-dm-" + java.util.UUID.randomUUID().toString().take(8)
     private var eventsJob: Job? = null
 
     @SuppressLint("MissingPermission")
@@ -1344,8 +1349,8 @@ class MessagingViewModel @Inject constructor(
         if (myListeningPubkey == myPubHex && eventsJob?.isActive == true) return
         // An identity change (private-key import or restore) must close the old subscription:
         // leaving it open kept a second REQ alive on every relay for the life of the process.
-        myListeningPubkey?.takeIf { it != myPubHex }?.let { previous ->
-            relayClient.unsubscribe("lp-dm-${previous.take(16)}")
+        myListeningPubkey?.takeIf { it != myPubHex }?.let {
+            relayClient.unsubscribe(dmSubscriptionId)
         }
         myListeningPubkey = myPubHex
         viewModelScope.launch {
@@ -1356,7 +1361,7 @@ class MessagingViewModel @Inject constructor(
             // From now on only: a typing indicator means nothing after the fact.
             val since = System.currentTimeMillis() / 1000L
             relayClient.subscribe(
-                "lp-dm-${myPubHex.take(16)}",
+                dmSubscriptionId,
                 NostrFilter(
                     kinds = listOf(NostrEventKind.TYPING),
                     pTags = listOf(myPubHex),
@@ -1452,8 +1457,8 @@ class MessagingViewModel @Inject constructor(
         cancelRecording()
         releaseRecorder()
         stopAudio()
-        myListeningPubkey?.let { pubkey ->
-            relayClient.unsubscribe("lp-dm-${pubkey.take(16)}")
+        if (myListeningPubkey != null) {
+            relayClient.unsubscribe(dmSubscriptionId)
         }
     }
 }

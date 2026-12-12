@@ -206,6 +206,9 @@ private class QrCodeAnalyzer(private val onDecoded: (String) -> Unit) : ImageAna
     /** Last delivered payload, so a code held in frame is parsed once instead of every frame. */
     private var lastPayload: String? = null
 
+    /** Reused copy of the luma plane, so analysis does not allocate about 0.9 MB per frame. */
+    private var frameBuffer = ByteArray(0)
+
     override fun analyze(image: ImageProxy) {
         try {
             val payload = decode(image)
@@ -223,13 +226,14 @@ private class QrCodeAnalyzer(private val onDecoded: (String) -> Unit) : ImageAna
         // The luma plane is exactly what the decoder wants; building an RGB source instead
         // would copy four bytes per pixel on every frame.
         val buffer = plane.buffer
-        val data = ByteArray(buffer.remaining())
-        buffer.get(data)
+        val length = buffer.remaining()
+        if (frameBuffer.size < length) frameBuffer = ByteArray(length)
+        buffer.get(frameBuffer, 0, length)
         return try {
             // Rows can be padded out to `rowStride`, which PlanarYUVLuminanceSource takes as
             // its source width, so a padded plane decodes without being repacked first.
             val source = PlanarYUVLuminanceSource(
-                data,
+                frameBuffer,
                 plane.rowStride,
                 image.height,
                 0,

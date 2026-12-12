@@ -37,16 +37,19 @@ class SupervisedRegisterReceiver : BroadcastReceiver() {
         // 8-12; the toasts below are user-visible, so resolve them in the app language.
         val localized = com.locapeer.util.AppLocale.wrap(context)
         val requesterPubkey = intent.getStringExtra(EXTRA_REQUESTER_PUBKEY) ?: return
-        val requesterName = intent.getStringExtra(EXTRA_REQUESTER_NAME) ?: return
-        val requesterRelay = intent.getStringExtra(EXTRA_REQUESTER_RELAY) ?: ""
-        val requestedAt = intent.getLongExtra(EXTRA_REGISTER_REQUESTED_AT, 0L).takeIf { it > 0 }
 
+        // Clear the approval notification before any further early return: a malformed action
+        // would otherwise leave a notification that can no longer be answered.
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.cancel(
             requesterPubkey,
             com.locapeer.subscriber.NOTIF_ID_SUPERVISED_REGISTER
         )
+
+        val requesterName = intent.getStringExtra(EXTRA_REQUESTER_NAME) ?: return
+        val requesterRelay = intent.getStringExtra(EXTRA_REQUESTER_RELAY) ?: ""
+        val requestedAt = intent.getLongExtra(EXTRA_REGISTER_REQUESTED_AT, 0L).takeIf { it > 0 }
 
         val ep = EntryPointAccessors
             .fromApplication(context.applicationContext, SupervisedRegisterReceiverEntryPoint::class.java)

@@ -288,7 +288,11 @@ class NostrRelayClient @Inject constructor(
      */
     suspend fun advertisedRelay(): String {
         val settings = prefs.settings.first()
+        // Normalise exactly as addRelayLocked() does, so the "is it connected right now"
+        // comparison works for a restored URL that still carries a trailing slash.
         val own = (HARDCODED_RELAYS + settings.customRelays)
+            .map { it.trimEnd('/') }
+            .distinct()
             .filter { it !in settings.disabledRelayUrls && isValidRelayUrl(it) }
         val connected = relayStatus.value.filterValues { it }.keys
         return own.firstOrNull { it in connected } ?: own.firstOrNull() ?: HARDCODED_RELAYS.first()

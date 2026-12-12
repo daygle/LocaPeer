@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -45,6 +46,9 @@ import java.util.Locale
 import javax.inject.Inject
 
 private const val TAG = "SettingsViewModel"
+
+/** How long the erase flow waits for the supervisor wipe notice before it closes the database. */
+private const val WIPE_NOTICE_TIMEOUT_MS = 5_000L
 
 enum class BackupSection { PRIVATE_KEY, CONTACTS, GEOFENCES, SETTINGS }
 
@@ -881,10 +885,13 @@ class SettingsViewModel @Inject constructor(
                         s.messageNotificationsEnabled?.let { prefs.setMessageNotificationsEnabled(it) }
                         s.alertNotificationsEnabled?.let { prefs.setAlertNotificationsEnabled(it) }
                         if (s.quietHoursEnabled != null || s.quietStartMinute != null || s.quietEndMinute != null) {
+                            // Apply only what the file carries: a file with just the window must
+                            // not switch quiet hours off, which is what the old `?: false` did.
+                            val current = prefs.settings.first()
                             prefs.setQuietHours(
-                                enabled = s.quietHoursEnabled ?: false,
-                                startMinute = s.quietStartMinute ?: -1,
-                                endMinute = s.quietEndMinute ?: -1
+                                enabled = s.quietHoursEnabled ?: current.quietHoursEnabled,
+                                startMinute = s.quietStartMinute ?: current.quietStartMinute,
+                                endMinute = s.quietEndMinute ?: current.quietEndMinute
                             )
                         }
                         // Reapply the in-app language (stored outside AppSettings). Skip when
@@ -961,7 +968,12 @@ class SettingsViewModel @Inject constructor(
                 //    doesn't gate the wipe (erase must remain an unblockable escape and
                 //    uninstall is out of the app's control anyway) - it just makes the
                 //    silence that follows explainable instead of a mystery.
-                supervisedModeManager.sendWipeNotice()
+                //    Bounded, so a relay that never answers cannot stall the wipe: erase must
+                //    stay an unblockable escape. The notice is queued while the key and the
+                //    outbox database still exist.
+                runCatching {
+                    withTimeout(WIPE_NOTICE_TIMEOUT_MS) { supervisedModeManager.sendWipeNotice() }
+                }.onFailure { Log.w(TAG, "Wipe notice not delivered", it) }
 
                 // 1. Stop anything that would write after the deletions: the beacon service
                 //    (its own SOS restore path reads files), WorkManager jobs, notifications.

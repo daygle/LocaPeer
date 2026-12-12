@@ -1009,9 +1009,10 @@ class AppPreferences @Inject constructor(
     }
 
     suspend fun saveRecentEventIds(ids: Set<String>) {
-        // The snapshot is already bounded by the dedup cache's global cap (2,000). Persist all of
-        // it: the set is grouped by sender, not ordered by age, so keeping only "the last" half
-        // would drop an arbitrary half and weaken replay suppression after every restart.
+        // The snapshot is already bounded by the dedup cache's global cap (2,000); the take()
+        // below is only a defensive backstop for a caller that passes a larger set. The set is
+        // grouped by sender, not ordered by age, so the cap cannot mean "the newest N" - it just
+        // keeps the write bounded.
         val trimmed = ids.take(MAX_PERSISTED_EVENT_IDS)
         context.settingsStore.edit { it[KEY_RECENT_EVENT_IDS] = trimmed.joinToString(",") }
     }
