@@ -5,6 +5,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ArArrivalPulseTest {
+    @Test
+    fun `transition token accepts fill-in results on both sides of Android 12`() {
+        val update = android.app.PendingIntent.FLAG_UPDATE_CURRENT
+        org.junit.Assert.assertEquals(update, activityTransitionFlags(30))
+        org.junit.Assert.assertEquals(update or android.app.PendingIntent.FLAG_MUTABLE, activityTransitionFlags(31))
+    }
+
 
     /** A detector with an open candidate: AR just reported STILL after driving. */
     private fun pending(): ArArrivalPulse = ArArrivalPulse().apply {

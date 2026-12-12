@@ -262,6 +262,9 @@ class HeartbeatService : LifecycleService() {
     private var gpsArrivalPulsePending = false
     /** True once the Activity Recognition transition subscription is active. */
     private var activityRecognitionRegistered = false
+    private var arGeneration = 0L
+    // Play services can restart the process with a transition before settings have loaded.
+    private var startupTransition: Intent? = null
     /**
      * Latest sensor-based reading from Activity Recognition, or null until the first
      * transition fires (also when AR is unavailable or its permission was denied).
@@ -1012,7 +1015,14 @@ class HeartbeatService : LifecycleService() {
                     reschedulePulse()
                 }
             }
-            ACTION_ACTIVITY_TRANSITION -> handleActivityTransition(intent)
+            ACTION_ACTIVITY_TRANSITION -> {
+                if (!startupComplete && arGeneration == 0L && hasActivityRecognitionPermission()) {
+                    // Only the latest ENTER describes the current activity.
+                    startupTransition = intent
+                } else {
+                    handleActivityTransition(intent)
+                }
+            }
             ACTION_REFRESH_ACTIVITY_RECOGNITION -> refreshActivityRecognition()
         }
         return START_STICKY
@@ -1108,12 +1118,15 @@ class HeartbeatService : LifecycleService() {
                     Log.e(TAG, "Cannot start location updates: permission missing")
                 }
                 startActivityRecognition()
+                startupTransition?.let { handleActivityTransition(it) }
+                startupTransition = null
                 relayClient.connect()
                 // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
                 // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.
                 seedLocationFromLastKnown()
                 reschedulePulse()
             } finally {
+                startupTransition = null
                 startupComplete = true
             }
         }
@@ -1272,16 +1285,30 @@ class HeartbeatService : LifecycleService() {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
 
-    private fun activityTransitionIntent(): PendingIntent {
-        val intent = Intent(this, HeartbeatService::class.java).apply {
-            setPackage(packageName)
-            action = ACTION_ACTIVITY_TRANSITION
+    private fun transitionTarget() = Intent(this, HeartbeatService::class.java).apply {
+        setPackage(packageName)
+        action = ACTION_ACTIVITY_TRANSITION
+    }
+
+    // Play services fills in the transition extras. Only this explicit, non-exported
+    // service is the target. Before Android 12 PendingIntents are mutable by default.
+    private fun activityTransitionIntent(): PendingIntent = PendingIntent.getForegroundService(
+        this, 1, transitionTarget(), activityTransitionFlags(Build.VERSION.SDK_INT)
+    )
+
+    @SuppressLint("MissingPermission")
+    private fun retireLegacyTransitionIntent() {
+        // Mutability is part of token identity. Look up the old token without creating one.
+        val old = PendingIntent.getForegroundService(
+            this, 1, transitionTarget(), PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        ) ?: return
+        try {
+            ActivityRecognition.getClient(this).removeActivityTransitionUpdates(old)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not remove legacy activity subscription", e)
+        } finally {
+            old.cancel()
         }
-        return PendingIntent.getForegroundService(
-            this, 1,
-            intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
     }
 
     /**
@@ -1292,6 +1319,7 @@ class HeartbeatService : LifecycleService() {
      */
     @SuppressLint("MissingPermission")
     private fun startActivityRecognition() {
+        retireLegacyTransitionIntent()
         if (!hasActivityRecognitionPermission()) {
             Log.d(TAG, "Activity Recognition unavailable; motion labels use GPS only")
             return
@@ -1314,12 +1342,18 @@ class HeartbeatService : LifecycleService() {
                     .build()
             )
         }
+        // Count an in-flight subscription too, so a revoke can invalidate it.
+        val generation = ++arGeneration
+        activityRecognitionRegistered = true
         try {
             ActivityRecognition.getClient(this)
                 .requestActivityTransitionUpdates(ActivityTransitionRequest(transitions), activityTransitionIntent())
-                .addOnSuccessListener { activityRecognitionRegistered = true }
-                .addOnFailureListener { Log.w(TAG, "Failed to subscribe to activity transitions", it) }
+                .addOnFailureListener {
+                    if (generation == arGeneration) activityRecognitionRegistered = false
+                    Log.w(TAG, "Failed to subscribe to activity transitions", it)
+                }
         } catch (e: Exception) {
+            activityRecognitionRegistered = false
             Log.w(TAG, "Activity Recognition subscription error", e)
         }
     }
@@ -1330,7 +1364,17 @@ class HeartbeatService : LifecycleService() {
         // revoked ACTIVITY_RECOGNITION while updates were registered, guarding on the
         // permission here would leave the transition PendingIntent live and keep waking
         // the service. Removal needs no permission; SecurityException is caught below.
+        arGeneration++
+        startupTransition = null
         activityRecognitionRegistered = false
+        arMotionState = null
+        arMotionStateAtMs = 0L
+        arArrivalPulse.cancel()
+        if (isStarted) {
+            val changed = refreshCadenceState()
+            if (changed || appliedArConfirmsStill) updateLocationRequest()
+            if (changed) reschedulePulse()
+        }
         try {
             ActivityRecognition.getClient(this)
                 .removeActivityTransitionUpdates(activityTransitionIntent())
@@ -1348,6 +1392,7 @@ class HeartbeatService : LifecycleService() {
      * the foreground refresh is cheap.
      */
     private fun refreshActivityRecognition() {
+        if (!startupComplete) return // Startup reads the current permission before subscribing.
         when (arRegistrationAction(
             granted = hasActivityRecognitionPermission(),
             registered = activityRecognitionRegistered
@@ -1361,6 +1406,7 @@ class HeartbeatService : LifecycleService() {
     /** Apply the newest ENTER transition to [arMotionState]; ignore types with no
      *  usable motion signal so a stale-but-valid reading is never clobbered. */
     private fun handleActivityTransition(intent: Intent?) {
+        if (!isStarted || !activityRecognitionRegistered || !hasActivityRecognitionPermission()) return
         if (intent == null || !ActivityTransitionResult.hasResult(intent)) return
         val result = ActivityTransitionResult.extractResult(intent) ?: return
         result.transitionEvents
@@ -1494,6 +1540,7 @@ class HeartbeatService : LifecycleService() {
                     arArrivalPulse.onFixUnavailable()
                     return@addOnSuccessListener
                 }
+                if (!isStarted || !activityRecognitionRegistered || !hasActivityRecognitionPermission()) return@addOnSuccessListener
                 val accepted = arArrivalPulse.onFreshFix(
                     speedMps = if (loc.hasSpeed()) loc.speed else null,
                     arState = arMotionState,
@@ -2069,3 +2116,7 @@ class HeartbeatService : LifecycleService() {
         super.onDestroy()
     }
 }
+
+internal fun activityTransitionFlags(sdk: Int): Int =
+    PendingIntent.FLAG_UPDATE_CURRENT or
+        (if (sdk >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
