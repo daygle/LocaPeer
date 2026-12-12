@@ -145,20 +145,20 @@ object GeoMath {
             val a = ring[i]
             val b = ring[(i + 1) % ring.size]
             // x()/y() are already relative to the query point, which is the origin.
-            best = minOf(best, pointToSegmentMetres(0.0, 0.0, x(a), y(a), x(b), y(b)))
+            best = minOf(best, originToSegmentMetres(x(a), y(a), x(b), y(b)))
         }
         return best
     }
 
-    private fun pointToSegmentMetres(px: Double, py: Double, ax: Double, ay: Double, bx: Double, by: Double): Double {
+    private fun originToSegmentMetres(ax: Double, ay: Double, bx: Double, by: Double): Double {
         val dx = bx - ax
         val dy = by - ay
         val lengthSquared = dx * dx + dy * dy
-        if (lengthSquared == 0.0) return sqrt((px - ax) * (px - ax) + (py - ay) * (py - ay))
-        val t = (((px - ax) * dx + (py - ay) * dy) / lengthSquared).coerceIn(0.0, 1.0)
+        if (lengthSquared == 0.0) return sqrt(ax * ax + ay * ay)
+        val t = (-(ax * dx + ay * dy) / lengthSquared).coerceIn(0.0, 1.0)
         val cx = ax + t * dx
         val cy = ay + t * dy
-        return sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy))
+        return sqrt(cx * cx + cy * cy)
     }
 
     /**
