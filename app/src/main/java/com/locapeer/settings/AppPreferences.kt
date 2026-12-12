@@ -390,6 +390,11 @@ class AppPreferences @Inject constructor(
     private val KEY_MUTED_CONVERSATIONS = stringPreferencesKey("muted_conversations")
     private val KEY_SUPERVISION_INVITES_AWAITING = stringPreferencesKey("supervision_invites_awaiting")
 
+    // The lock gate must distinguish an unreadable DataStore from a disabled lock.
+    internal val lockSettings: Flow<Pair<Boolean, Int>> = context.settingsStore.data.map {
+        (it[KEY_APP_LOCK_ENABLED] ?: false) to (it[KEY_APP_LOCK_TIMEOUT_SECONDS] ?: 0)
+    }
+
     val settings: Flow<AppSettings> = context.settingsStore.data
         .catch { exception ->
             if (exception is IOException) {
@@ -531,6 +536,7 @@ class AppPreferences @Inject constructor(
     }
 
     suspend fun setRelayEnabled(url: String, enabled: Boolean) {
+        if (!enabled && !isStorableRelay(url)) return
         context.settingsStore.edit { prefs ->
             val current = parsePreferenceSet(prefs[KEY_DISABLED_RELAY_URLS].orEmpty())
             if (enabled) current.remove(url) else current.add(url)
@@ -542,13 +548,14 @@ class AppPreferences @Inject constructor(
     suspend fun setCustomRelays(urls: List<String>) {
         // Stored comma-separated: a URL containing a comma or whitespace (possible in a
         // restored backup) would split into bogus entries, so it is dropped here.
-        val clean = urls.map { it.trim() }.filter { it.isNotEmpty() && ',' !in it && it.none(Char::isWhitespace) }
-        context.settingsStore.edit { it[KEY_CUSTOM_RELAYS] = clean.distinct().joinToString(",") }
+        val clean = cleanRelayUrls(urls)
+        context.settingsStore.edit { it[KEY_CUSTOM_RELAYS] = clean.joinToString(",") }
     }
 
     /** Adds or removes one custom relay in a single edit, so two quick changes can't
      *  overwrite each other the way writing back a list read earlier could. */
     suspend fun updateCustomRelay(url: String, add: Boolean) {
+        if (add && !isStorableRelay(url)) return
         context.settingsStore.edit { prefs ->
             val current = prefs[KEY_CUSTOM_RELAYS]?.split(",")?.filter { it.isNotBlank() }.orEmpty()
             val updated = if (add) (current + url).distinct() else current - url
@@ -556,13 +563,9 @@ class AppPreferences @Inject constructor(
         }
     }
 
-    /**
-     * Restore helper: set the disabled set wholesale from a backup. Entries that no longer
-     * match any known URL are simply ignored by the connection manager, so no validation
-     * needed here beyond writing the values.
-     */
+    /** Restore the complete set using the same storage rules as custom relays. */
     suspend fun setDisabledRelayUrls(urls: Set<String>) {
-        context.settingsStore.edit { it[KEY_DISABLED_RELAY_URLS] = urls.joinToString(",") }
+        context.settingsStore.edit { it[KEY_DISABLED_RELAY_URLS] = cleanRelayUrls(urls).joinToString(",") }
     }
 
     suspend fun setLocalLocationRetentionDays(days: Int) {
@@ -1184,3 +1187,9 @@ class AppPreferences @Inject constructor(
         }
     }
 }
+
+internal fun isStorableRelay(url: String): Boolean =
+    ',' !in url && url.none(Char::isWhitespace) && com.locapeer.nostr.isValidRelayUrl(url)
+
+internal fun cleanRelayUrls(urls: Collection<String>): List<String> =
+    urls.map { it.trim() }.filter(::isStorableRelay).distinct()

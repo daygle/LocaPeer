@@ -14,7 +14,7 @@ package com.locapeer.nostr
  * - so a flood from one peer can only evict that peer's own oldest entries, never
  * another peer's window. Ids restored from persistence (which can't be attributed to
  * a sender) live in a shared restored bucket that is trimmed first when the global
- * cap binds, since they are the oldest entries.
+ * cap binds. Individual restored ids have no recorded insertion order.
  *
  * Not thread-safe by itself: [NostrRelayClient] serializes all access behind its own
  * lock.
@@ -73,8 +73,10 @@ internal class EventIdDedupCache(
     /** Seed ids restored from persistence (seen before this process started). */
     fun addRestored(eventIds: Collection<String>) {
         if (eventIds.isEmpty()) return
+        // The socket may already have delivered some of the ids while storage loaded.
+        val live = snapshot()
         var added = 0
-        for (id in eventIds) if (restored.add(id)) added++
+        for (id in eventIds) if (id !in live && restored.add(id)) added++
         total += added
         trimToGlobalCap()
     }
@@ -94,7 +96,7 @@ internal class EventIdDedupCache(
         // O(1) fast path: nothing to do unless the cache is actually over the global bound.
         if (total <= globalCap) return
         while (total > globalCap) {
-            // Restored pre-restart ids are the oldest entries: trim them first.
+            // Trim the pre-restart bucket first. Order inside it is unspecified.
             if (restored.isNotEmpty()) {
                 val it = restored.iterator()
                 it.next()

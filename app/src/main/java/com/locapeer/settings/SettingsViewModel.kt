@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.beacon.ACTION_STOP
 import com.locapeer.crypto.CryptoUtils
@@ -593,12 +594,11 @@ class SettingsViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                val salt = android.util.Base64.decode(backup.salt, android.util.Base64.NO_WRAP)
-                val iv = android.util.Base64.decode(backup.iv, android.util.Base64.NO_WRAP)
-                val ciphertext = android.util.Base64.decode(backup.ciphertext, android.util.Base64.NO_WRAP)
-                
-                // Key derivation is CPU-heavy (PBKDF2), do it on Default dispatcher
+                // Base64 decoding can touch the entire backup. Keep it off the UI thread too.
                 val decryptedJson = withContext(Dispatchers.Default) {
+                    val salt = android.util.Base64.decode(backup.salt, android.util.Base64.NO_WRAP)
+                    val iv = android.util.Base64.decode(backup.iv, android.util.Base64.NO_WRAP)
+                    val ciphertext = android.util.Base64.decode(backup.ciphertext, android.util.Base64.NO_WRAP)
                     val key = crypto.deriveBackupKey(password, salt)
                     val decryptedBytes = crypto.aesDecrypt(ciphertext, key, iv)
                     String(decryptedBytes, Charsets.UTF_8)
@@ -681,87 +681,90 @@ class SettingsViewModel @Inject constructor(
                         // One clock reading for the whole section, so a restored temp share is
                         // judged against the same "now" as its retention clamp.
                         val restoreNowMs = System.currentTimeMillis()
-                        // Supervisions this device already approved. Restore merges into the
-                        // existing rows, so writing the file's (always false) claim over one
-                        // would revoke it while the other device still considers itself
-                        // supervised and gets its requests rejected here.
-                        val locallySupervised = sharingConfigDao.getAll()
-                            .filter { it.isMySupervised }
-                            .mapTo(HashSet()) { it.peerDeviceId.lowercase(Locale.ROOT) }
                         val localSettings = prefs.settings.first()
-                        val validContacts = backup.contacts
-                            .filter { c ->
-                                PUBKEY_REGEX.matches(c.publicKeyHex.lowercase(Locale.ROOT)) &&
-                                    c.deviceId.equals(c.publicKeyHex, ignoreCase = true)
+                        val contactCount = appDatabase.withTransaction {
+                            // Supervisions this device already approved. Restore merges into the
+                            // existing rows, so writing the file's (always false) claim over one
+                            // would revoke it while the other device still considers itself
+                            // supervised and gets its requests rejected here.
+                            val locallySupervised = sharingConfigDao.getAll()
+                                .filter { it.isMySupervised }
+                                .mapTo(HashSet()) { it.peerDeviceId.lowercase(Locale.ROOT) }
+                            val validContacts = backup.contacts
+                                .filter { c ->
+                                    PUBKEY_REGEX.matches(c.publicKeyHex.lowercase(Locale.ROOT)) &&
+                                        c.deviceId.equals(c.publicKeyHex, ignoreCase = true)
+                                }
+                                // Relay events carry lowercase pubkeys; store rows the same way.
+                                // Roles, precision and schedules are also normalised here: a
+                                // corrupted value must not grant EXACT sharing or an unknown
+                                // role that the beacon would treat as "share everything".
+                                .map { c ->
+                                    val deviceId = c.deviceId.lowercase(Locale.ROOT)
+                                    val isLocallySupervised = deviceId in locallySupervised
+                                    c.copy(
+                                        deviceId = deviceId,
+                                        displayName = BackupValidation.contactName(c.displayName),
+                                        publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
+                                        locationRole = BackupValidation.locationRole(c.locationRole, isLocallySupervised),
+                                        sharingConfig = c.sharingConfig?.let { sc ->
+                                            BackupValidation.sharingConfig(
+                                                sc,
+                                                restoreNowMs,
+                                                locallySupervised = isLocallySupervised
+                                            )
+                                        }
+                                    )
+                                }
+                            if (validContacts.size != backup.contacts.size) {
+                                Log.w(TAG, "Skipped ${backup.contacts.size - validContacts.size} malformed contact(s) in backup")
                             }
-                            // Relay events carry lowercase pubkeys; store rows the same way.
-                            // Roles, precision and schedules are also normalised here: a
-                            // corrupted value must not grant EXACT sharing or an unknown
-                            // role that the beacon would treat as "share everything".
-                            .map { c ->
-                                val deviceId = c.deviceId.lowercase(Locale.ROOT)
-                                val isLocallySupervised = deviceId in locallySupervised
-                                c.copy(
-                                    deviceId = deviceId,
-                                    displayName = BackupValidation.contactName(c.displayName),
-                                    publicKeyHex = c.publicKeyHex.lowercase(Locale.ROOT),
-                                    locationRole = BackupValidation.locationRole(c.locationRole, isLocallySupervised),
-                                    sharingConfig = c.sharingConfig?.let { sc ->
-                                        BackupValidation.sharingConfig(
-                                            sc,
-                                            restoreNowMs,
-                                            locallySupervised = isLocallySupervised
-                                        )
-                                    }
+                            validContacts.forEach { c ->
+                                // The file's URL wins when it is usable; otherwise the contact keeps
+                                // the relay it is already reached on, exactly as an accepted request
+                                // does. Empty means "no direct relay", never a URL that cannot open.
+                                val existing = peerDao.getPeer(c.deviceId)
+                                val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl, existing?.relayUrl)
+                                val role = BackupValidation.restoreSupervisorRole(
+                                    restoredRole = c.locationRole,
+                                    existingRole = existing?.locationRole,
+                                    activeSupervisor = com.locapeer.sharing.isActiveSupervisor(
+                                        localSettings.supervisionActive, localSettings.supervisorPubkey, c.publicKeyHex
+                                    )
                                 )
-                            }
-                        if (validContacts.size != backup.contacts.size) {
-                            Log.w(TAG, "Skipped ${backup.contacts.size - validContacts.size} malformed contact(s) in backup")
-                        }
-                        validContacts.forEach { c ->
-                            // The file's URL wins when it is usable; otherwise the contact keeps
-                            // the relay it is already reached on, exactly as an accepted request
-                            // does. Empty means "no direct relay", never a URL that cannot open.
-                            val existing = peerDao.getPeer(c.deviceId)
-                            val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl, existing?.relayUrl)
-                            val role = BackupValidation.restoreSupervisorRole(
-                                restoredRole = c.locationRole,
-                                existingRole = existing?.locationRole,
-                                activeSupervisor = com.locapeer.sharing.isActiveSupervisor(
-                                    localSettings.supervisionActive, localSettings.supervisorPubkey, c.publicKeyHex
-                                )
-                            )
-                            if (relayUrl.isBlank() && c.relayUrl.isNotBlank()) {
-                                Log.w(TAG, "Restored contact has no usable relay; storing no direct relay")
-                            }
-                            peerDao.upsertPeer(PeerEntity(
-                                deviceId = c.deviceId,
-                                displayName = c.displayName,
-                                publicKeyHex = c.publicKeyHex,
-                                relayUrl = relayUrl,
-                                locationRole = role,
-                                messagingEnabled = c.messagingEnabled,
-                                isArchived = c.isArchived,
-                                archivedAt = c.archivedAt,
-                                addedAt = c.addedAt ?: System.currentTimeMillis()
-                            ))
-                            c.sharingConfig?.let { sc ->
-                                sharingConfigDao.upsert(PeerSharingConfig(
-                                    peerDeviceId = c.deviceId,
-                                    sharingEnabled = sc.sharingEnabled,
-                                    precisionMode = sc.precisionMode,
-                                    scheduleRulesJson = sc.scheduleRulesJson,
-                                    isSosContact = sc.isSosContact,
-                                    isMySupervised = sc.isMySupervised,
-                                    notifyOnMissedHeartbeat = sc.notifyOnMissedHeartbeat,
-                                    retentionDaysLocation = sc.retentionDaysLocation,
-                                    retentionDaysMessages = sc.retentionDaysMessages,
-                                    temporaryShareEndsAtEpochSeconds = sc.temporaryShareEndsAtEpochSeconds
+                                if (relayUrl.isBlank() && c.relayUrl.isNotBlank()) {
+                                    Log.w(TAG, "Restored contact has no usable relay; storing no direct relay")
+                                }
+                                peerDao.upsertPeer(PeerEntity(
+                                    deviceId = c.deviceId,
+                                    displayName = c.displayName,
+                                    publicKeyHex = c.publicKeyHex,
+                                    relayUrl = relayUrl,
+                                    locationRole = role,
+                                    messagingEnabled = c.messagingEnabled,
+                                    isArchived = c.isArchived,
+                                    archivedAt = c.archivedAt,
+                                    addedAt = c.addedAt ?: System.currentTimeMillis()
                                 ))
+                                c.sharingConfig?.let { sc ->
+                                    sharingConfigDao.upsert(PeerSharingConfig(
+                                        peerDeviceId = c.deviceId,
+                                        sharingEnabled = sc.sharingEnabled,
+                                        precisionMode = sc.precisionMode,
+                                        scheduleRulesJson = sc.scheduleRulesJson,
+                                        isSosContact = sc.isSosContact,
+                                        isMySupervised = sc.isMySupervised,
+                                        notifyOnMissedHeartbeat = sc.notifyOnMissedHeartbeat,
+                                        retentionDaysLocation = sc.retentionDaysLocation,
+                                        retentionDaysMessages = sc.retentionDaysMessages,
+                                        temporaryShareEndsAtEpochSeconds = sc.temporaryShareEndsAtEpochSeconds
+                                    ))
+                                }
                             }
+                            validContacts.size
                         }
                         restored += context.resources.getQuantityString(
-                            com.locapeer.R.plurals.restore_contacts_count, validContacts.size, validContacts.size
+                            com.locapeer.R.plurals.restore_contacts_count, contactCount, contactCount
                         )
                     } catch (e: Exception) {
                         Log.e(TAG, "Contacts restore failed", e)
@@ -777,30 +780,32 @@ class SettingsViewModel @Inject constructor(
                         if (areas.size != backup.geofences.size) {
                             Log.w(TAG, "Skipped ${backup.geofences.size - areas.size} invalid geofence(s) in backup")
                         }
-                        areas.forEach { g ->
-                            geofenceDao.upsert(
-                                GeofenceEntity(g.id, g.name, g.lat, g.lng, g.radiusMetres, polygon = g.polygon)
-                            )
-                        }
-                        // Restore merges, so an assignment may target an area this device
-                        // already had.
-                        val knownFenceIds = geofenceDao.getAllGeofences().first().mapTo(HashSet()) { it.id }
-                        val assignments = backup.geofenceAssignments.orEmpty()
-                            .mapNotNull { BackupValidation.assignment(it, knownFenceIds) }
-                        if (assignments.size != backup.geofenceAssignments.orEmpty().size) {
-                            Log.w(TAG, "Skipped ${backup.geofenceAssignments.orEmpty().size - assignments.size} invalid geofence assignment(s) in backup")
-                        }
-                        assignments.forEach { a ->
-                            geofenceAssignmentDao.upsert(
-                                com.locapeer.data.entity.GeofenceAssignmentEntity(
-                                    id = a.id,
-                                    geofenceId = a.geofenceId,
-                                    trackedDeviceId = a.trackedDeviceId,
-                                    triggerOn = a.triggerOn,
-                                    active = a.active,
-                                    scheduleRules = a.scheduleRules
+                        appDatabase.withTransaction {
+                            areas.forEach { g ->
+                                geofenceDao.upsert(
+                                    GeofenceEntity(g.id, g.name, g.lat, g.lng, g.radiusMetres, polygon = g.polygon)
                                 )
-                            )
+                            }
+                            // Restore merges, so an assignment may target an area this device
+                            // already had.
+                            val knownFenceIds = geofenceDao.getAllIds().toHashSet()
+                            val assignments = backup.geofenceAssignments.orEmpty()
+                                .mapNotNull { BackupValidation.assignment(it, knownFenceIds) }
+                            if (assignments.size != backup.geofenceAssignments.orEmpty().size) {
+                                Log.w(TAG, "Skipped ${backup.geofenceAssignments.orEmpty().size - assignments.size} invalid geofence assignment(s) in backup")
+                            }
+                            assignments.forEach { a ->
+                                geofenceAssignmentDao.upsert(
+                                    com.locapeer.data.entity.GeofenceAssignmentEntity(
+                                        id = a.id,
+                                        geofenceId = a.geofenceId,
+                                        trackedDeviceId = a.trackedDeviceId,
+                                        triggerOn = a.triggerOn,
+                                        active = a.active,
+                                        scheduleRules = a.scheduleRules
+                                    )
+                                )
+                            }
                         }
                         restored += context.resources.getQuantityString(
                             com.locapeer.R.plurals.restore_geofences_count, areas.size, areas.size
@@ -829,7 +834,7 @@ class SettingsViewModel @Inject constructor(
                         prefs.setHistoryMaxAccuracyMeters(s.historyMaxAccuracyMeters)
                         prefs.setSendMaxAccuracyMeters(s.sendMaxAccuracyMeters)
                         setHeartbeatEnabled(s.heartbeatEnabled)
-                        prefs.setOnboardingComplete(s.onboardingComplete)
+                        // Onboarding completion belongs to this installation, never to the backup.
                         prefs.setGlobalScheduleRules(s.globalScheduleRules)
                         prefs.setUseImperialSpeed(s.useImperialSpeed)
                         prefs.setUse24HourTime(s.use24HourTime)
@@ -1183,10 +1188,10 @@ class SettingsViewModel @Inject constructor(
     companion object {
         private val jsonExport = Json { encodeDefaults = true }
         private val jsonImport = Json { ignoreUnknownKeys = true }
-        /** A restorable identity is a 32-byte secp256k1 scalar written as 64 lowercase hex chars. */
         private const val MAX_BACKUP_BYTES = 16 * 1024 * 1024
         /** Highest backup format this build understands; newer files are refused, not truncated. */
         private const val BACKUP_VERSION = 3
+        /** A restorable identity is a 32-byte secp256k1 scalar written as 64 lowercase hex chars. */
         private val PRIVATE_KEY_REGEX = Regex("^[0-9a-f]{64}$")
         /** Nostr pubkeys are serialised as 64 lowercase hex chars. */
         private val PUBKEY_REGEX = Regex("^[0-9a-f]{64}$")
