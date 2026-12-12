@@ -146,6 +146,20 @@ internal object BackupValidation {
         return if (locallySupervised) PeerEntity.roleWithReceive(role) else role
     }
 
+    /** Preserve an existing supervisor's local SEND grant across a contact restore.
+     * Only the current device's settings and peer row establish that grant. */
+    fun restoreSupervisorRole(
+        restoredRole: String,
+        existingRole: String?,
+        activeSupervisor: Boolean,
+    ): String {
+        if (!activeSupervisor) return restoredRole
+        return when (existingRole) {
+            PeerEntity.ROLE_SEND, PeerEntity.ROLE_SEND_RECEIVE -> PeerEntity.roleWithSend(restoredRole)
+            else -> restoredRole
+        }
+    }
+
     /**
      * Retention days for a restored contact, kept exactly as written, like the local retention
      * (see [settings]). 0, and any negative value, means "keep forever". A shorter value would

@@ -688,6 +688,7 @@ class SettingsViewModel @Inject constructor(
                         val locallySupervised = sharingConfigDao.getAll()
                             .filter { it.isMySupervised }
                             .mapTo(HashSet()) { it.peerDeviceId.lowercase(Locale.ROOT) }
+                        val localSettings = prefs.settings.first()
                         val validContacts = backup.contacts
                             .filter { c ->
                                 PUBKEY_REGEX.matches(c.publicKeyHex.lowercase(Locale.ROOT)) &&
@@ -721,8 +722,15 @@ class SettingsViewModel @Inject constructor(
                             // The file's URL wins when it is usable; otherwise the contact keeps
                             // the relay it is already reached on, exactly as an accepted request
                             // does. Empty means "no direct relay", never a URL that cannot open.
-                            val existingRelay = peerDao.getPeer(c.deviceId)?.relayUrl
-                            val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl, existingRelay)
+                            val existing = peerDao.getPeer(c.deviceId)
+                            val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl, existing?.relayUrl)
+                            val role = BackupValidation.restoreSupervisorRole(
+                                restoredRole = c.locationRole,
+                                existingRole = existing?.locationRole,
+                                activeSupervisor = com.locapeer.sharing.isActiveSupervisor(
+                                    localSettings.supervisionActive, localSettings.supervisorPubkey, c.publicKeyHex
+                                )
+                            )
                             if (relayUrl.isBlank() && c.relayUrl.isNotBlank()) {
                                 Log.w(TAG, "Restored contact has no usable relay; storing no direct relay")
                             }
@@ -731,7 +739,7 @@ class SettingsViewModel @Inject constructor(
                                 displayName = c.displayName,
                                 publicKeyHex = c.publicKeyHex,
                                 relayUrl = relayUrl,
-                                locationRole = c.locationRole,
+                                locationRole = role,
                                 messagingEnabled = c.messagingEnabled,
                                 isArchived = c.isArchived,
                                 archivedAt = c.archivedAt,
