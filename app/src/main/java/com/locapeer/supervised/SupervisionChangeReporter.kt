@@ -118,11 +118,13 @@ class SupervisionChangeReporter @Inject constructor(
             var shouldScheduleFlush: Boolean
             initialization.await()
             mutex.withLock {
-                if (buffer.size < MAX_ENTRIES_PER_SUMMARY) buffer.add(entry)
+                // Bound the buffer by what it may hold, not by what one summary may carry: a
+                // burst larger than MAX_ENTRIES_PER_SUMMARY goes out as several summaries, so
+                // capping the buffer at that size silently dropped every change after the eighth.
+                if (buffer.size < MAX_PERSISTED_ENTRIES) buffer.add(entry)
                 // Persist before the debounce even starts: a kill in the next 10 s would
                 // otherwise lose a change the supervisor is entitled to know about.
                 persistLocked()
-                // Full buffer flushes immediately; otherwise the debounce timer coalesces.
                 shouldScheduleFlush = buffer.isNotEmpty()
             }
             if (shouldScheduleFlush) scheduleFlush()
@@ -139,6 +141,16 @@ class SupervisionChangeReporter @Inject constructor(
 
     private suspend fun flush() {
         initialization.await()
+        // A burst can hold more than one summary (up to MAX_PERSISTED_ENTRIES entries, eight per
+        // event). Publish them in order now; a batch smaller than a full one means nothing is
+        // left, and any remainder waits for the next debounce or reconnect. The mutex is taken
+        // per summary, never around the loop, so this pass cannot block on itself.
+        repeat(MAX_SUMMARIES_PER_FLUSH) { if (!flushOneSummary()) return }
+    }
+
+    /** One summary; true when it carried a full batch, so more entries may be waiting. Caller
+     *  has awaited [initialization] and does not hold [flushMutex]. */
+    private suspend fun flushOneSummary(): Boolean {
         flushMutex.withLock {
             val settings = prefs.settings.first()
             val supervisorPubkey = settings.supervisorPubkey
@@ -147,20 +159,22 @@ class SupervisionChangeReporter @Inject constructor(
             // supervisor when they happened.
             if (!settings.supervisionActive || supervisorPubkey.isBlank()) {
                 mutex.withLock {
-                    if (buffer.isEmpty()) return
+                    if (buffer.isEmpty()) return false
                     buffer.clear()
                     persistLocked()
                 }
-                return
+                return false
             }
             // Blank covers entries persisted by a build that did not record the addressee:
             // they were queued while supervised, so the current supervisor still owns them.
             val (entries, stale) = mutex.withLock {
-                if (buffer.isEmpty()) return
+                if (buffer.isEmpty()) return false
                 val current = buffer.filter {
                     it.supervisorPubkey.isEmpty() || it.supervisorPubkey == supervisorPubkey
                 }
-                current to (buffer - current.toSet())
+                // The receiver renders eight entries per summary and truncates the rest, so a
+                // longer buffer leaves the remainder queued here for the next summary instead.
+                current.take(MAX_ENTRIES_PER_SUMMARY) to (buffer - current.toSet())
             }
             if (stale.isNotEmpty()) {
                 // Addressed to a supervisor this device no longer reports to; it can never
@@ -170,7 +184,7 @@ class SupervisionChangeReporter @Inject constructor(
                     persistLocked()
                 }
             }
-            if (entries.isEmpty()) return
+            if (entries.isEmpty()) return false
             try {
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 // The addressee is local bookkeeping; blank it so it is left out of the wire
@@ -195,14 +209,22 @@ class SupervisionChangeReporter @Inject constructor(
             } catch (e: Exception) {
                 // Keep the entries: they stay persisted and go out on the next flush or start.
                 android.util.Log.w(TAG, "Failed to send settings change summary", e)
-                return
+                return false
             }
             mutex.withLock {
-                // Drop only what this summary carried; a change reported while it was being
-                // published stays queued for the next one.
-                buffer.removeAll(entries.toSet())
+                // Drop exactly the occurrences this summary carried, and nothing else: a
+                // change reported while it was being published stays queued for the next one,
+                // and so does a repeated PAUSE/RESUME that equals a sent entry but sits past
+                // the batch boundary (removeAll would have dropped both, unsent).
+                val unsent = entries.toMutableList()
+                val iterator = buffer.iterator()
+                while (iterator.hasNext()) {
+                    if (unsent.remove(iterator.next())) iterator.remove()
+                }
                 persistLocked()
             }
+            // A full summary means more may be buffered: the caller sends the next one.
+            return entries.size == MAX_ENTRIES_PER_SUMMARY
         }
     }
 
@@ -233,5 +255,8 @@ class SupervisionChangeReporter @Inject constructor(
 
         /** Backstop for a blob that survived many crashes; a summary never needs this many. */
         const val MAX_PERSISTED_ENTRIES = 64
+
+        /** Summaries one flush may publish; eight per summary drains a full buffer in one pass. */
+        const val MAX_SUMMARIES_PER_FLUSH = 8
     }
 }

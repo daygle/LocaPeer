@@ -15,6 +15,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito
 import org.mockito.Mockito.mock
@@ -212,5 +213,65 @@ class SupervisionChangeReporterTest {
         withTimeout(2_000) { while (store.json != null) delay(5) }
         assertEquals(0, published.get())
         assertNull(store.json)
+    }
+
+    @Test fun `a burst is buffered past the size of one summary`() = runBlocking {
+        // The eight-entry limit belongs to ONE summary event. Applied to the buffer instead, it
+        // silently dropped every change a burst carried after the eighth.
+        val store = Store()
+        val reporter = SupervisionChangeReporter(keyManager(), crypto(), relay(), prefs(store))
+        delay(100)
+
+        repeat(12) { reporter.report(SupervisionChangeReporter.Areas.PAUSE, "Peer $it") }
+
+        withTimeout(5_000) {
+            while (store.json?.let { runCatching { storedEntries(store).size }.getOrDefault(0) } != 12) delay(5)
+        }
+        assertEquals(12, storedEntries(store).size)
+    }
+
+    @Test fun `a burst larger than one summary is sent in order and none is truncated`() = runBlocking {
+        val entries = List(12) {
+            SettingsChangeEntry(
+                area = SupervisionChangeReporter.Areas.PAUSE, peerName = "Peer $it"
+            )
+        }
+        val store = Store(Json.encodeToString(entries))
+        val published = mutableListOf<NostrEvent>()
+
+        SupervisionChangeReporter(
+            keyManager(), crypto(), relay(onPublish = { published.add(it) }), prefs(store)
+        )
+
+        withTimeout(5_000) { while (store.json != null) delay(5) }
+        // The receiver renders eight lines per summary, so a longer buffer must arrive as
+        // several summaries - and every change must arrive exactly once, in order.
+        assertTrue(
+            "a summary over the receiver's eight lines loses entries",
+            published.all { entriesOf(it).size <= 8 }
+        )
+        assertEquals(entries, published.flatMap { entriesOf(it) })
+    }
+
+    @Test fun `a repeated change past the batch boundary is still sent`() = runBlocking {
+        // SettingsChangeEntry has no id, so equal entries are ordinary (pause, resume, pause...).
+        // Dropping every entry equal to a sent one cleared the whole buffer after the first
+        // summary, so the changes that were still queued were lost unsent.
+        val entries = List(10) { index ->
+            SettingsChangeEntry(
+                area = if (index % 2 == 0) SupervisionChangeReporter.Areas.PAUSE
+                       else SupervisionChangeReporter.Areas.RESUME,
+                peerName = "Bob",
+            )
+        }
+        val store = Store(Json.encodeToString(entries))
+        val published = mutableListOf<NostrEvent>()
+
+        SupervisionChangeReporter(
+            keyManager(), crypto(), relay(onPublish = { published.add(it) }), prefs(store)
+        )
+
+        withTimeout(5_000) { while (store.json != null) delay(5) }
+        assertEquals(entries, published.flatMap { entriesOf(it) })
     }
 }
