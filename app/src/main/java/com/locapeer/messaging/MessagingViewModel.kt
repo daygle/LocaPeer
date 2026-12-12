@@ -1079,7 +1079,10 @@ class MessagingViewModel @Inject constructor(
             rec.start()
             recorder = rec
             recordFile = file
-            recordStartMs = System.currentTimeMillis()
+            // Monotonic clock: a wall-clock correction while recording (NTP, a manual change)
+            // would otherwise change the stored length, and a backwards jump past the note's
+            // own length drops it through the 500 ms minimum in stopRecordingAndSend.
+            recordStartMs = android.os.SystemClock.elapsedRealtime()
             recordTarget = target
             _isRecording.value = true
             // Auto-stop-and-send at the cap so a forgotten recording can't produce a giant payload.
@@ -1108,7 +1111,7 @@ class MessagingViewModel @Inject constructor(
         // recording immediately, the async clear that used to live at the end of that coroutine
         // could null out the NEW recording's freshly-stamped target and silently drop its send.
         recordTarget = null
-        val durationMs = System.currentTimeMillis() - recordStartMs
+        val durationMs = android.os.SystemClock.elapsedRealtime() - recordStartMs
         recordTimeoutJob?.cancel()
         recordTimeoutJob = null
         var ok = true
