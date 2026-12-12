@@ -60,23 +60,25 @@ class HistoryReportViewModel @Inject constructor(
     private val _startTimeOffset = MutableStateFlow(0L) // ms from day start
     val startTimeOffset: StateFlow<Long> = _startTimeOffset
 
-    private val _endTimeOffset = MutableStateFlow(DAY_MS - 1) // ms from day start
+    private val _endTimeOffset = MutableStateFlow(OPEN_END_OFFSET_MS) // ms from day start
     val endTimeOffset: StateFlow<Long> = _endTimeOffset
 
-    val heartbeats: StateFlow<List<HeartbeatEntity>> =
+    /**
+     * One day's readings: how many the database returned for the window, and the list after the
+     * display filters hide some. Both numbers are needed: "recorded" is a fact about storage, so
+     * it must not drop when the user turns on a display filter.
+     */
+    private data class HistoryPage(val recorded: Int, val shown: List<HeartbeatEntity>)
+
+    private val page: StateFlow<HistoryPage> =
         combine(_selectedPeerId, _selectedDayStart, _startTimeOffset, _endTimeOffset) { peerId, dayStart, startOff, endOff ->
             if (peerId == null) {
                 flowOf(emptyList())
             } else {
                 // DST-aware day bounds: a local day can be 23h or 25h, so take the exclusive
-                // end from the next local midnight instead of a fixed 24h. Clamp the selected
-                // sub-range into [dayStart, nextMidnight); an un-narrowed end extends to the
-                // true day end so a 25h fall-back day's final hour isn't dropped and a 23h
-                // spring-forward day's window doesn't spill into the next day.
+                // end from the next local midnight instead of a fixed 24h.
                 val dayEnd = shiftDayStart(dayStart, 1)
-                val from = (dayStart + startOff).coerceIn(dayStart, dayEnd)
-                val to = if (endOff >= DAY_MS - 1) dayEnd
-                         else (dayStart + endOff + 1).coerceIn(from, dayEnd)
+                val (from, to) = HistoryDayWindow.bounds(dayStart, dayEnd, startOff, endOff)
                 heartbeatDao.getHeartbeatsForDay(peerId, from, to)
             }
         }
@@ -88,11 +90,23 @@ class HistoryReportViewModel @Inject constructor(
             ) { pings, (minDistanceM, maxAccuracyM) ->
                 // History is the user's own view: every reading is shown, rejected ones
                 // dimmed, subject only to the user's accuracy and distance settings.
-                HistoryThinning.process(pings, maxAccuracyM, minDistanceM)
+                HistoryPage(
+                    recorded = pings.size,
+                    shown = HistoryThinning.process(pings, maxAccuracyM, minDistanceM),
+                )
             }
             // A full day of pings is thinned with distance math per point; keep it off Main.
             .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+            .stateIn(viewModelScope, SharingStarted.Lazily, HistoryPage(0, emptyList()))
+
+    val heartbeats: StateFlow<List<HeartbeatEntity>> = page
+        .map { it.shown }
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    /** Readings the database holds for the window, before any display filter hides one. */
+    val recordedCount: StateFlow<Int> = page
+        .map { it.recorded }
+        .stateIn(viewModelScope, SharingStarted.Lazily, 0)
 
     private val _addresses = MutableStateFlow<Map<Long, String>>(emptyMap())
     val addresses: StateFlow<Map<Long, String>> = _addresses
@@ -154,15 +168,28 @@ class HistoryReportViewModel @Inject constructor(
         resetTimeRange()
     }
 
-    fun setTimeRange(startMs: Long, endMs: Long) {
-        _startTimeOffset.value = startMs
-        _endTimeOffset.value = endMs
+    /**
+     * Applies a picked start. A start at or after the current end would match nothing, so the
+     * end moves to the end of the day instead of the list silently reading "no recorded pings".
+     */
+    fun setStartOffset(startOffsetMs: Long) {
+        val (start, end) = HistoryDayWindow.withStart(startOffsetMs, _endTimeOffset.value)
+        _startTimeOffset.value = start
+        _endTimeOffset.value = end
+        _addresses.value = emptyMap()
+    }
+
+    /** Applies a picked end, moving a start that would sit at or after it back to midnight. */
+    fun setEndOffset(endOffsetMs: Long) {
+        val (start, end) = HistoryDayWindow.withEnd(_startTimeOffset.value, endOffsetMs)
+        _startTimeOffset.value = start
+        _endTimeOffset.value = end
         _addresses.value = emptyMap()
     }
 
     fun resetTimeRange() {
         _startTimeOffset.value = 0L
-        _endTimeOffset.value = DAY_MS - 1
+        _endTimeOffset.value = OPEN_END_OFFSET_MS
     }
 
     fun prevDay() {
@@ -181,8 +208,6 @@ class HistoryReportViewModel @Inject constructor(
     fun isToday(): Boolean = _selectedDayStart.value == todayStartMs()
 
     companion object {
-        private const val DAY_MS = 24 * 60 * 60 * 1000L
-
         fun todayStartMs(): Long = startOfDay(Calendar.getInstance())
 
         /**

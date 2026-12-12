@@ -79,6 +79,7 @@ fun HistoryReportScreen(
     val startTimeOffset by vm.startTimeOffset.collectAsStateWithLifecycle()
     val endTimeOffset by vm.endTimeOffset.collectAsStateWithLifecycle()
     val heartbeats by vm.heartbeats.collectAsStateWithLifecycle()
+    val recordedCount by vm.recordedCount.collectAsStateWithLifecycle()
     val addresses by vm.addresses.collectAsStateWithLifecycle()
     val selfDisplayName by vm.selfDisplayName.collectAsStateWithLifecycle()
 
@@ -291,6 +292,7 @@ fun HistoryReportScreen(
                     } else {
                         HistoryListTab(
                             heartbeats = heartbeats,
+                            recordedCount = recordedCount,
                             addresses = addresses,
                             timeFormat = timeFormat,
                             modifier = Modifier
@@ -320,7 +322,7 @@ fun HistoryReportScreen(
             initialMinute = currentMinutes,
             title = stringResource(R.string.history_start_time),
             onConfirm = { minutes ->
-                vm.setTimeRange(minutes * 60_000L, endTimeOffset)
+                vm.setStartOffset(minutes * 60_000L)
                 showStartTimePicker = false
             },
             onDismiss = { showStartTimePicker = false }
@@ -333,7 +335,7 @@ fun HistoryReportScreen(
             initialMinute = currentMinutes,
             title = stringResource(R.string.history_end_time),
             onConfirm = { minutes ->
-                vm.setTimeRange(startTimeOffset, minutes * 60_000L)
+                vm.setEndOffset(minutes * 60_000L)
                 showEndTimePicker = false
             },
             onDismiss = { showEndTimePicker = false }
@@ -344,6 +346,7 @@ fun HistoryReportScreen(
 @Composable
 private fun HistoryListTab(
     heartbeats: List<HeartbeatEntity>,
+    recordedCount: Int,
     addresses: Map<Long, String>,
     timeFormat: SimpleDateFormat,
     modifier: Modifier = Modifier
@@ -361,7 +364,9 @@ private fun HistoryListTab(
         Column(modifier = modifier) {
             Spacer(Modifier.height(8.dp))
             Text(
-                pluralStringResource(R.plurals.history_pings_recorded, heartbeats.size, heartbeats.size),
+                // The stored count, not the visible rows: a display filter or a collapsed gap
+                // must not change a statement about what was recorded.
+                pluralStringResource(R.plurals.history_pings_recorded, recordedCount, recordedCount),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
