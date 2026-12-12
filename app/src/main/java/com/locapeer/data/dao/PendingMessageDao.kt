@@ -26,19 +26,33 @@ interface PendingMessageDao {
     suspend fun deleteForRelay(relayUrl: String)
 
     /**
-     * Drop every queued event addressed to [pubkey]. Each per-contact event carries the
-     * contact in a `["p","<hex>"]` tag, and the stored row is the compact `["EVENT", ...]`
-     * JSON, so that tag is the only place the recipient appears. A NIP-44 content is base64
-     * and cannot contain a quote or a bracket, so the match cannot land inside a payload.
-     * Used when a contact is removed: what the user queued while a relay was down must not
-     * reach a contact they have since dropped. [pubkey] is lowercased on both sides because
-     * the tag is written from the stored key as it is.
+     * Drop every queued event addressed to [pubkey], except the removal and deletion commands
+     * named by the three patterns. Each per-contact event carries the contact in a
+     * `["p","<hex>"]` tag, and the stored row is the compact `["EVENT", ...]` JSON, so that tag
+     * is the only place the recipient appears. A NIP-44 content is base64 and cannot contain a
+     * quote or a bracket, so the match cannot land inside a payload, and the kind markers cannot
+     * either. Used when a contact is removed: what the user queued while a relay was down must
+     * not reach a contact they have since dropped, but the notice that ends the relationship and
+     * the deletion requests must still arrive. [pubkey] is lowercased on both sides because the
+     * tag is written from the stored key as it is.
      */
     @Query(
         "DELETE FROM pending_messages WHERE LOWER(content) LIKE " +
-            "'%[\"p\",\"' || LOWER(:pubkey) || '\"]%'"
+            "'%[\"p\",\"' || LOWER(:pubkey) || '\"]%' " +
+            "AND content NOT LIKE :keepPeerRemoved AND content NOT LIKE :keepDeleteMessages " +
+            "AND content NOT LIKE :keepDeleteLocation"
     )
-    suspend fun deleteForPubkey(pubkey: String)
+    suspend fun deleteForPubkey(
+        pubkey: String,
+        keepPeerRemoved: String,
+        keepDeleteMessages: String,
+        keepDeleteLocation: String
+    )
+
+    companion object {
+        /** Matches one queued event of [kind]: rows store the compact event JSON. */
+        fun kindPattern(kind: Int) = "%\"kind\":$kind%"
+    }
 
     /**
      * Drop queued heartbeat events older than [cutoff] (by enqueue time) for a relay.

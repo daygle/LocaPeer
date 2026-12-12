@@ -2,7 +2,10 @@ package com.locapeer.data
 
 import android.app.Application
 import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.locapeer.data.dao.PendingMessageDao
 import com.locapeer.data.entity.PendingMessageEntity
+import com.locapeer.nostr.NostrEventKind
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -12,13 +15,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import androidx.test.ext.junit.runners.AndroidJUnit4
 
 /**
  * `PeerManager` empties the outbox of a removed contact with [PendingMessageDao.deleteForPubkey].
  * The stored row is the compact `["EVENT", ...]` JSON with no recipient column, so the match runs
  * on the `["p","<hex>"]` tag. These tests pin that it drops exactly the events addressed to that
- * key - also when the tag is upper case - and leaves every other row alone.
+ * key - also when the tag is upper case - keeps every other row, and keeps the removal and
+ * deletion commands that tell the contact the relationship ended.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, sdk = [35])
@@ -41,26 +44,39 @@ class PendingMessageOutboxTest {
         db.close()
     }
 
-    private fun event(id: String, tags: String) =
-        """["EVENT",{"id":"$id","pubkey":"${"cc".repeat(32)}","created_at":0,"kind":1060,""" +
+    private fun event(id: String, tags: String, kind: Int = NostrEventKind.ENCRYPTED_DM) =
+        """["EVENT",{"id":"$id","pubkey":"${"cc".repeat(32)}","created_at":0,"kind":$kind,""" +
             """"tags":$tags,"content":"QUJD","sig":"00"}]"""
 
     private suspend fun queue(relayUrl: String, content: String) {
         db.pendingMessageDao().insert(PendingMessageEntity(relayUrl = relayUrl, content = content))
     }
 
+    /** What `PeerManager.wipeAllPeerData` runs. */
+    private suspend fun removeFromOutbox(pubkey: String) = db.pendingMessageDao().deleteForPubkey(
+        pubkey = pubkey,
+        keepPeerRemoved = PendingMessageDao.kindPattern(NostrEventKind.PEER_REMOVED),
+        keepDeleteMessages = PendingMessageDao.kindPattern(NostrEventKind.DELETE_MY_MESSAGES),
+        keepDeleteLocation = PendingMessageDao.kindPattern(NostrEventKind.DELETE_MY_LOCATION)
+    )
+
+    private suspend fun queuedIds() =
+        db.pendingMessageDao().getForRelay("wss://a") + db.pendingMessageDao().getForRelay("wss://b")
+
+    private fun PendingMessageEntity.id() =
+        content.substringAfter("\"id\":\"").substringBefore("\"")
+
     @Test
     fun `removing a contact drops only the events addressed to it`() = runBlocking {
         queue("wss://a", event("1", """[["p","$removed"]]"""))
         queue("wss://a", event("2", """[["p","$other"]]"""))
         queue("wss://b", event("3", """[["p","${removed.uppercase()}"]]"""))
-        // No recipient: a heartbeat broadcast, which must survive a contact removal.
-        queue("wss://b", """["EVENT",{"id":"4","kind":1040,"tags":[],"content":"QUJD"}]""")
+        // No recipient: a broadcast heartbeat, which must survive a contact removal.
+        queue("wss://b", """["EVENT",{"id":"4","kind":${NostrEventKind.HEARTBEAT},"tags":[],"content":"QUJD"}]""")
 
-        db.pendingMessageDao().deleteForPubkey(removed)
+        removeFromOutbox(removed)
 
-        val left = db.pendingMessageDao().getForRelay("wss://a") + db.pendingMessageDao().getForRelay("wss://b")
-        assertEquals(listOf("2", "4"), left.map { it.content.substringAfter("\"id\":\"").substringBefore("\"") })
+        assertEquals(listOf("2", "4"), queuedIds().map { it.id() })
     }
 
     @Test
@@ -68,7 +84,7 @@ class PendingMessageOutboxTest {
         queue("wss://a", event("1", """[["p","$other"],["p","$removed"]]"""))
         queue("wss://a", event("2", """[["p","$other"]]"""))
 
-        db.pendingMessageDao().deleteForPubkey(removed)
+        removeFromOutbox(removed)
 
         val left = db.pendingMessageDao().getForRelay("wss://a")
         assertEquals(1, left.size)
@@ -76,10 +92,27 @@ class PendingMessageOutboxTest {
     }
 
     @Test
+    fun `the notice that ends the relationship and the deletion requests stay queued`() = runBlocking {
+        // A removal while the relay is down queues these three, then purges the rest.
+        for ((index, kind) in listOf(
+            NostrEventKind.PEER_REMOVED,
+            NostrEventKind.DELETE_MY_MESSAGES,
+            NostrEventKind.DELETE_MY_LOCATION
+        ).withIndex()) {
+            queue("wss://a", event("c$index", """[["p","$removed"]]""", kind))
+        }
+        queue("wss://a", event("m", """[["p","$removed"]]"""))
+
+        removeFromOutbox(removed)
+
+        assertEquals(listOf("c0", "c1", "c2"), queuedIds().map { it.id() })
+    }
+
+    @Test
     fun `an unknown key leaves the whole outbox in place`() = runBlocking {
         queue("wss://a", event("1", """[["p","$other"]]"""))
 
-        db.pendingMessageDao().deleteForPubkey("dd".repeat(32))
+        removeFromOutbox("dd".repeat(32))
 
         assertEquals(1, db.pendingMessageDao().getForRelay("wss://a").size)
     }
