@@ -82,7 +82,6 @@ fun ContactsScreen(
 
     val isSelectionMode = selectedIds.isNotEmpty()
     val allIds = remember(contacts) { contacts.map { it.peer.deviceId }.toSet() }
-    val allSelected = allIds.isNotEmpty() && selectedIds.containsAll(allIds)
 
     val displayList = remember(contacts, searchQuery, sortOrder) {
         val filtered = if (searchQuery.isBlank()) contacts
@@ -91,6 +90,25 @@ fun ContactsScreen(
             SortOrder.NAME -> filtered.sortedBy { it.peer.displayName.lowercase(Locale.ROOT) }
             SortOrder.LAST_SEEN -> filtered.sortedByDescending { it.lastHeartbeat?.timestamp ?: 0L }
         }
+    }
+
+    // "Select all" means every row on screen, not every stored contact: with a search active
+    // the rest are hidden, and a bulk delete must never reach a contact the user cannot see.
+    val visibleIds = remember(displayList) { displayList.map { it.peer.deviceId }.toSet() }
+    val allSelected = ContactSelection.allVisibleSelected(selectedIds, visibleIds)
+
+    // What a bulk action may touch. The selection can be older than the filter: select-all runs
+    // unsearched, then a query narrows the list, and the search field stays editable while it
+    // animates out of selection mode. Both the dialog count and the action use this set, so a
+    // hidden contact cannot be removed.
+    val actionableIds = remember(selectedIds, visibleIds) {
+        ContactSelection.actionable(selectedIds, visibleIds)
+    }
+
+    // A contact can leave the list from elsewhere (they removed us, or our removal was blocked).
+    // Drop such ids so the count and the bulk dialogs describe rows that are still there.
+    LaunchedEffect(allIds) {
+        if (!allIds.containsAll(selectedIds)) selectedIds = selectedIds.intersect(allIds)
     }
 
     Scaffold(
@@ -121,7 +139,7 @@ fun ContactsScreen(
                     title = { Text(pluralStringResource(R.plurals.contacts_selected_count, selectedIds.size, selectedIds.size)) },
                     actions = {
                         IconButton(onClick = {
-                            selectedIds = if (allSelected) emptySet() else allIds
+                            selectedIds = if (allSelected) emptySet() else visibleIds
                         }) {
                             Icon(
                                 if (allSelected) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank,
@@ -167,7 +185,7 @@ fun ContactsScreen(
                                 )
                             }
                         }
-                        IconButton(onClick = { selectedIds = allIds }) {
+                        IconButton(onClick = { selectedIds = visibleIds }) {
                             Icon(Icons.Default.CheckBoxOutlineBlank, contentDescription = stringResource(R.string.contacts_cd_select_all))
                         }
                         BadgedBox(
@@ -288,7 +306,7 @@ fun ContactsScreen(
 
     // Bulk action confirmation dialogs
     pendingBulkAction?.let { action ->
-        val count = selectedIds.size
+        val count = actionableIds.size
         val (title, body, confirmLabel) = when (action) {
             BulkAction.REMOVE -> Triple(
                 pluralStringResource(R.plurals.contacts_bulk_remove_title, count, count),
@@ -312,8 +330,10 @@ fun ContactsScreen(
             text = { Text(body) },
             confirmButton = {
                 TextButton(
+                    // Nothing visible left to act on: the dialog would only remove zero rows.
+                    enabled = actionableIds.isNotEmpty(),
                     onClick = {
-                        val ids = selectedIds.toList()
+                        val ids = actionableIds.toList()
                         when (action) {
                             BulkAction.REMOVE -> ids.forEach { vm.removePeer(it) }
                             BulkAction.DELETE_MESSAGES -> ids.forEach { vm.purgeMyMessagesOnPeer(it) }
