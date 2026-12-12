@@ -263,6 +263,8 @@ class HeartbeatService : LifecycleService() {
     /** True once the Activity Recognition transition subscription is active. */
     private var activityRecognitionRegistered = false
     private var arGeneration = 0L
+    // Play services can restart the process with a transition before settings have loaded.
+    private var startupTransition: Intent? = null
     /**
      * Latest sensor-based reading from Activity Recognition, or null until the first
      * transition fires (also when AR is unavailable or its permission was denied).
@@ -1013,7 +1015,14 @@ class HeartbeatService : LifecycleService() {
                     reschedulePulse()
                 }
             }
-            ACTION_ACTIVITY_TRANSITION -> handleActivityTransition(intent)
+            ACTION_ACTIVITY_TRANSITION -> {
+                if (!startupComplete && arGeneration == 0L && hasActivityRecognitionPermission()) {
+                    // Only the latest ENTER describes the current activity.
+                    startupTransition = intent
+                } else {
+                    handleActivityTransition(intent)
+                }
+            }
             ACTION_REFRESH_ACTIVITY_RECOGNITION -> refreshActivityRecognition()
         }
         return START_STICKY
@@ -1109,12 +1118,15 @@ class HeartbeatService : LifecycleService() {
                     Log.e(TAG, "Cannot start location updates: permission missing")
                 }
                 startActivityRecognition()
+                startupTransition?.let { handleActivityTransition(it) }
+                startupTransition = null
                 relayClient.connect()
                 // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
                 // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.
                 seedLocationFromLastKnown()
                 reschedulePulse()
             } finally {
+                startupTransition = null
                 startupComplete = true
             }
         }
@@ -1353,6 +1365,7 @@ class HeartbeatService : LifecycleService() {
         // permission here would leave the transition PendingIntent live and keep waking
         // the service. Removal needs no permission; SecurityException is caught below.
         arGeneration++
+        startupTransition = null
         activityRecognitionRegistered = false
         arMotionState = null
         arMotionStateAtMs = 0L
@@ -1379,6 +1392,7 @@ class HeartbeatService : LifecycleService() {
      * the foreground refresh is cheap.
      */
     private fun refreshActivityRecognition() {
+        if (!startupComplete) return // Startup reads the current permission before subscribing.
         when (arRegistrationAction(
             granted = hasActivityRecognitionPermission(),
             registered = activityRecognitionRegistered
