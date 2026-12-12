@@ -208,4 +208,28 @@ class SupervisionApprovalManagerTest {
 
         assertNull(manager.pending.value)
     }
+
+    @Test fun `distinct approvals queue but retries do not consume additional slots`() {
+        val manager = SupervisionApprovalManager(
+            keyManager(), crypto(), relay(), prefs(Store()), configDao(), mock(SupervisionEndedSender::class.java)
+        )
+        val first = unlockRequest("first")
+        repeat(10) { manager.setPending(first) }
+        manager.setPending(unlockRequest("second"))
+        manager.claimPending(first)
+        assertEquals(unlockRequest("second"), manager.pending.value)
+    }
+
+    @Test fun `expired requests and a burst from one device cannot crowd out another`() {
+        val manager = SupervisionApprovalManager(
+            keyManager(), crypto(), relay(), prefs(Store()), configDao(), mock(SupervisionEndedSender::class.java)
+        )
+        manager.setPending(unlockRequest("expired"), remainingMs = 0)
+        assertNull(manager.pending.value)
+        repeat(70) { manager.setPending(unlockRequest("id-$it")) }
+        val other = unlockRequest("id-0").copy(fromPubkey = "other")
+        manager.setPending(other)
+        repeat(6) { manager.claimPending(unlockRequest("id-$it")) }
+        assertEquals(other, manager.pending.value)
+    }
 }
