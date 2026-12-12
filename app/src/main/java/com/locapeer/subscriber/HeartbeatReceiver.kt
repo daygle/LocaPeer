@@ -62,6 +62,7 @@ import com.locapeer.supervised.ContactAddResponsePayload
 import com.locapeer.supervised.SettingsChangeSummaryPayload
 import com.locapeer.supervised.SupervisionResponseSender
 import com.locapeer.supervised.SupervisionChangeReporter
+import com.locapeer.supervised.SettingsChangeLines
 import com.locapeer.supervised.mergeSettingsChangeLines
 import com.locapeer.supervised.SupervisedInvitePayload
 import com.locapeer.supervised.SupervisedInviteReceiver
@@ -223,8 +224,6 @@ private const val LIVE_WATCH_ALERT_COOLDOWN_MS = 10 * 60_000L
 const val NOTIF_ID_SUPERVISED_REGISTER = 70000
 const val NOTIF_ID_SUPERVISED_INVITE = 75000
 private const val NOTIF_ID_SUPERVISED_CHANGE = 85000
-/** How long the lines of one settings-change notification merge with a later summary. */
-private const val SETTINGS_CHANGE_MERGE_WINDOW_MS = 10 * 60_000L
 /** Devices whose shown change lines are kept (supervised contacts are few). */
 private const val MAX_SHOWN_SETTING_CHANGES = 16
 
@@ -2173,24 +2172,20 @@ class HeartbeatReceiver @Inject constructor(
      *  last appended to. A burst arrives as several summaries and each one replaces the
      *  notification, so without this only the last summary (the last few changes) stayed
      *  visible. Guarded by [shownSettingChangesLock]; bounded in both directions. */
-    private val shownSettingChanges = java.util.LinkedHashMap<String, Pair<Long, List<String>>>()
+    private val shownSettingChanges = java.util.LinkedHashMap<String, SettingsChangeLines>()
     private val shownSettingChangesLock = Any()
 
     /** The notification text for a new summary: what is already shown plus [arriving]. */
     private fun mergedSettingsChangeLines(devicePubkey: String, arriving: List<String>): String =
         synchronized(shownSettingChangesLock) {
-            val now = System.currentTimeMillis()
             val previous = shownSettingChanges.remove(devicePubkey)
-            val alreadyShown = previous
-                ?.takeIf { now - it.first <= SETTINGS_CHANGE_MERGE_WINDOW_MS }
-                ?.second
-            val merged = mergeSettingsChangeLines(alreadyShown, arriving)
-            // Re-inserted last, so the eviction below drops the least recently updated device.
-            shownSettingChanges[devicePubkey] = now to merged
+            val merged = mergeSettingsChangeLines(previous, arriving, android.os.SystemClock.elapsedRealtime())
+            // Reinsert last so eviction drops the least recently updated device.
+            shownSettingChanges[devicePubkey] = merged
             while (shownSettingChanges.size > MAX_SHOWN_SETTING_CHANGES) {
                 shownSettingChanges.remove(shownSettingChanges.keys.first())
             }
-            merged.joinToString("\n")
+            merged.notificationText(context.resources.configuration.locales[0])
         }
 
     /** Supervisor side (kind 1069): batched summary of settings changes the supervised
