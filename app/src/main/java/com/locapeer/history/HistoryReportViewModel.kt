@@ -37,7 +37,7 @@ import javax.inject.Inject
 class HistoryReportViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val heartbeatDao: HeartbeatDao,
-    private val peerDao: PeerDao,
+    peerDao: PeerDao,
     private val keyManager: KeyManager,
     private val prefs: AppPreferences
 ) : ViewModel() {
@@ -140,8 +140,11 @@ class HistoryReportViewModel @Inject constructor(
                     // place up once (to ~11 m) and give every ping there the same address.
                     fun placeKey(lat: Double, lng: Double) =
                         "${Math.round(lat * 10_000)},${Math.round(lng * 10_000)}"
-                    val known = pings.mapNotNull { p -> cached[p.id]?.let { placeKey(p.lat, p.lng) to it } }
-                        .toMap().toMutableMap()
+                    val known = mutableMapOf<String, String>()
+                    for (ping in pings) {
+                        val address = cached[ping.id] ?: continue
+                        known[placeKey(ping.lat, ping.lng)] = address
+                    }
                     var lookups = 0
                     for ((key, group) in pending.groupBy { placeKey(it.lat, it.lng) }) {
                         val addr = known[key] ?: run {
@@ -150,7 +153,9 @@ class HistoryReportViewModel @Inject constructor(
                             Geocoding.reverseGeocode(context, first.lat, first.lng)
                         } ?: continue
                         known[key] = addr
-                        _addresses.update { current -> current + group.associate { it.id to addr } }
+                        _addresses.update { current ->
+                            group.associateByTo(current.toMutableMap(), { it.id }, { addr })
+                        }
                     }
                 }
         }

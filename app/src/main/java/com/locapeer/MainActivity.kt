@@ -156,16 +156,16 @@ class MainActivity : AppCompatActivity() {
                 // route the deviceName through a safe call directly into stringResource.
                 pendingApproval?.let { req ->
                     val approvalTitle = when (req.type) {
-                        com.locapeer.supervised.SupervisionApprovalManager.RequestType.DISABLE ->
+                        SupervisionApprovalManager.RequestType.DISABLE ->
                             R.string.supervision_disable_request_title
-                        com.locapeer.supervised.SupervisionApprovalManager.RequestType.CONTACT_ADD ->
+                        SupervisionApprovalManager.RequestType.CONTACT_ADD ->
                             R.string.contact_add_request_title
                         else -> R.string.supervision_request_title
                     }
                     val approvalMessage = when (req.type) {
-                        com.locapeer.supervised.SupervisionApprovalManager.RequestType.DISABLE ->
+                        SupervisionApprovalManager.RequestType.DISABLE ->
                             R.string.supervision_disable_request_message
-                        com.locapeer.supervised.SupervisionApprovalManager.RequestType.CONTACT_ADD ->
+                        SupervisionApprovalManager.RequestType.CONTACT_ADD ->
                             R.string.contact_add_request_message
                         else -> R.string.supervision_request_message
                     }

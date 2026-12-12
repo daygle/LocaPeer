@@ -44,6 +44,10 @@ private val KEY_WITHDRAWN_SUPERVISION_REQUESTS =
     stringPreferencesKey("withdrawn_supervision_requests")
 private val KEY_PAUSES_NOT_RESPECTED = stringPreferencesKey("planned_pauses_not_respected")
 
+/** Preserve insertion order and nonblank values exactly as stored. */
+internal fun parsePreferenceSet(raw: String): MutableSet<String> =
+    raw.splitToSequence(',').filterTo(linkedSetOf()) { it.isNotBlank() }
+
 /** Must be called inside a DataStore edit so competing answers cannot both succeed. */
 internal fun applySupervisionRegistrationResponse(
     prefs: MutablePreferences, supervisorPubkey: String, requestedAt: Long, accepted: Boolean
@@ -444,10 +448,7 @@ class AppPreferences @Inject constructor(
                 themeMode = prefs[KEY_THEME_MODE] ?: "SYSTEM",
                 useDynamicColor = prefs[KEY_USE_DYNAMIC_COLOR] ?: true,
                 bubbleColor = prefs[KEY_BUBBLE_COLOR] ?: "DEFAULT",
-                disabledRelayUrls = prefs[KEY_DISABLED_RELAY_URLS]
-                    ?.split(",")
-                    ?.filter { it.isNotBlank() }
-                    ?.toSet() ?: emptySet(),
+                disabledRelayUrls = prefs[KEY_DISABLED_RELAY_URLS]?.let(::parsePreferenceSet).orEmpty(),
                 customRelays = prefs[KEY_CUSTOM_RELAYS]
                     ?.split(",")
                     ?.map { it.trim() }
@@ -531,8 +532,7 @@ class AppPreferences @Inject constructor(
 
     suspend fun setRelayEnabled(url: String, enabled: Boolean) {
         context.settingsStore.edit { prefs ->
-            val current = prefs[KEY_DISABLED_RELAY_URLS]?.split(",")?.filter { it.isNotBlank() }?.toMutableSet()
-                ?: mutableSetOf()
+            val current = parsePreferenceSet(prefs[KEY_DISABLED_RELAY_URLS].orEmpty())
             if (enabled) current.remove(url) else current.add(url)
             prefs[KEY_DISABLED_RELAY_URLS] = current.joinToString(",")
         }
@@ -917,7 +917,7 @@ class AppPreferences @Inject constructor(
         val now = System.currentTimeMillis()
         val kept = decodeWithdrawnRequests(prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS])
             .filter { now - it.withdrawnAtMs <= WITHDRAWN_REQUEST_MAX_AGE_MS }
-            .filterNot { it.supervisorPubkey.equals(pubkey, true) && it.requestedAt == requestedAt }
+            .filterNot { it.supervisorPubkey.equals(pubkey, ignoreCase = true) && it.requestedAt == requestedAt }
             .takeLast(MAX_WITHDRAWN_REQUESTS - 1)
         prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS] =
             Json.encodeToString(kept + WithdrawnSupervisionRequest(pubkey, requestedAt, now))
@@ -941,7 +941,7 @@ class AppPreferences @Inject constructor(
     suspend fun removeWithdrawnSupervisionRequest(supervisorPubkey: String, requestedAt: Long) {
         context.settingsStore.edit { prefs ->
             val remaining = decodeWithdrawnRequests(prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS])
-                .filterNot { it.supervisorPubkey.equals(supervisorPubkey, true) && it.requestedAt == requestedAt }
+                .filterNot { it.supervisorPubkey.equals(supervisorPubkey, ignoreCase = true) && it.requestedAt == requestedAt }
             if (remaining.isEmpty()) prefs.remove(KEY_WITHDRAWN_SUPERVISION_REQUESTS)
             else prefs[KEY_WITHDRAWN_SUPERVISION_REQUESTS] = Json.encodeToString(remaining)
         }
@@ -1002,7 +1002,7 @@ class AppPreferences @Inject constructor(
 
     suspend fun getRecentEventIds(): Set<String> {
         val raw = context.settingsStore.data.first()[KEY_RECENT_EVENT_IDS] ?: return emptySet()
-        return raw.split(",").filter { it.isNotBlank() }.toSet()
+        return parsePreferenceSet(raw)
     }
 
     suspend fun saveRecentEventIds(ids: Set<String>) {
@@ -1089,14 +1089,13 @@ class AppPreferences @Inject constructor(
     val plannedPausesNotRespected: Flow<Set<String>> = context.settingsStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { prefs ->
-            prefs[KEY_PAUSES_NOT_RESPECTED]?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
+            prefs[KEY_PAUSES_NOT_RESPECTED]?.let(::parsePreferenceSet).orEmpty()
         }
 
     /** Store or clear this contact's opt-out from respecting an announced pause. */
     suspend fun setRespectPlannedPauses(peerDeviceId: String, respect: Boolean) {
         context.settingsStore.edit { prefs ->
-            val current = prefs[KEY_PAUSES_NOT_RESPECTED]
-                ?.split(",")?.filter { it.isNotBlank() }?.toMutableSet() ?: mutableSetOf()
+            val current = parsePreferenceSet(prefs[KEY_PAUSES_NOT_RESPECTED].orEmpty())
             if (respect) current.remove(peerDeviceId) else current.add(peerDeviceId)
             if (current.isEmpty()) prefs.remove(KEY_PAUSES_NOT_RESPECTED)
             else prefs[KEY_PAUSES_NOT_RESPECTED] = current.joinToString(",")
@@ -1124,21 +1123,13 @@ class AppPreferences @Inject constructor(
     val mutedConversationIds: Flow<Set<String>> = context.settingsStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { prefs ->
-            prefs[KEY_MUTED_CONVERSATIONS]
-                ?.split(",")
-                ?.filter { it.isNotBlank() }
-                ?.toSet()
-                ?: emptySet()
+            prefs[KEY_MUTED_CONVERSATIONS]?.let(::parsePreferenceSet).orEmpty()
         }
         .distinctUntilChanged()
 
     suspend fun setConversationMuted(muteKey: String, muted: Boolean) {
         context.settingsStore.edit { prefs ->
-            val current = prefs[KEY_MUTED_CONVERSATIONS]
-                ?.split(",")
-                ?.filter { it.isNotBlank() }
-                ?.toMutableSet()
-                ?: mutableSetOf()
+            val current = parsePreferenceSet(prefs[KEY_MUTED_CONVERSATIONS].orEmpty())
             if (muted) current.add(muteKey) else current.remove(muteKey)
             prefs[KEY_MUTED_CONVERSATIONS] = current.joinToString(",")
         }
@@ -1153,12 +1144,11 @@ class AppPreferences @Inject constructor(
      */
     val supervisionInvitesAwaiting: Flow<Set<String>> = context.settingsStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
-        .map { prefs -> prefs[KEY_SUPERVISION_INVITES_AWAITING]?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet() }
+        .map { prefs -> prefs[KEY_SUPERVISION_INVITES_AWAITING]?.let(::parsePreferenceSet).orEmpty() }
 
     suspend fun setSupervisionInviteAwaiting(deviceId: String, awaiting: Boolean) {
         context.settingsStore.edit { prefs ->
-            val current = prefs[KEY_SUPERVISION_INVITES_AWAITING]?.split(",")?.filter { it.isNotBlank() }?.toMutableSet()
-                ?: mutableSetOf()
+            val current = parsePreferenceSet(prefs[KEY_SUPERVISION_INVITES_AWAITING].orEmpty())
             if (awaiting) current.add(deviceId) else current.remove(deviceId)
             if (current.isEmpty()) prefs.remove(KEY_SUPERVISION_INVITES_AWAITING)
             else prefs[KEY_SUPERVISION_INVITES_AWAITING] = current.joinToString(",")
