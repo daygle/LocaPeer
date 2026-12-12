@@ -77,11 +77,15 @@ object DisplayFormat {
         }
     }
 
-    /** Speed value converted from metres/second to the user's unit, e.g. "12 km/h" or "8 mph". */
+    /**
+     * Speed value converted from metres/second to the user's unit, e.g. "12 km/h" or "8 mph".
+     * Rounded, not truncated, like the other value helpers: truncation read a step low
+     * (12.9 km/h showed as "12 km/h") and a slow walk as "0 km/h".
+     */
     fun speedValue(speedMps: Float): String {
         val converted = if (useImperialSpeed) speedMps * 2.236936f else speedMps * 3.6f
         val unit = if (useImperialSpeed) "mph" else "km/h"
-        return "${converted.toInt()} $unit"
+        return "${Math.round(converted)} $unit"
     }
 
     /** Elevation value converted from metres to the user's unit, e.g. "412 m" or "1352 ft". */

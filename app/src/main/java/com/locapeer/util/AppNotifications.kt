@@ -65,18 +65,32 @@ object AppNotifications {
     }
 
     /**
-     * Clears every notification about [deviceId] once the contact is gone: messages, SOS, alerts,
-     * requests and the like are tagged with the contact's id, and geofence alerts with
-     * "<fence id>:<device id>". Left in the tray they would open a contact that no longer exists.
+     * Clears every notification about a contact once that contact is gone. Left in the tray
+     * they would open a contact that no longer exists.
+     *
+     * Most posters tag with the contact's device id - messages, proximity and missed-heartbeat
+     * alerts with the id itself, geofence alerts with "<fence id>:<device id>". The alerts that
+     * arrive on the wire (SOS, live watch, tracking alert, track request, supervised register)
+     * are tagged with the *signer's public key* instead, because a payload's self-declared
+     * device id can be forged (see the SOS poster). [publicKeyHex] covers those; without it a
+     * removal left the contact's SOS and watch alerts behind.
      */
-    fun cancelForContact(context: Context, deviceId: String) {
+    fun cancelForContact(context: Context, deviceId: String, publicKeyHex: String? = null) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val ids = listOfNotNull(deviceId, publicKeyHex).filter { it.isNotBlank() }
         try {
             nm.activeNotifications
-                .filter { val tag = it.tag ?: return@filter false; tag == deviceId || tag.endsWith(":$deviceId") }
+                .filter { sbn -> ids.any { isTagFor(sbn.tag, it) } }
                 .forEach { nm.cancel(it.tag, it.id) }
         } catch (e: Exception) {
             Log.w("AppNotifications", "Failed to clear notifications for a removed contact", e)
         }
     }
+
+    /**
+     * True when [tag] names [id]: either the id itself (message, proximity, missed-heartbeat
+     * and pubkey-tagged alerts), or "<fence id>:<id>" (geofence alerts).
+     */
+    internal fun isTagFor(tag: String?, id: String): Boolean =
+        tag != null && id.isNotEmpty() && (tag == id || tag.endsWith(":$id"))
 }
