@@ -137,14 +137,16 @@ class KeyManager @Inject constructor(
             if (encryptedPriv != null) {
                 val privHex = decryptStoredKey(encryptedPriv)
                 if (privHex != null && privHex.length == 64) {
-                    // The public key always comes from the private key that was just read, never
-                    // from the stored metadata: a stored value of the right length can still be
-                    // non-hex text or another identity's key, and publishing it would send every
-                    // contact the wrong key while the private key stays the right one.
-                    val derived = runCatching {
-                        crypto.bytesToHex(crypto.getXOnlyPublicKey(crypto.hexToBytes(privHex)))
-                    }.getOrNull()
-                    if (derived != null) {
+                    // Only a value that is a real scalar can be an identity. Deriving is not
+                    // guarded: a failure there must surface and leave the stored key alone, not
+                    // fall through to generateAndSaveKeypair and replace the identity.
+                    val scalar = runCatching { crypto.hexToBytes(privHex) }.getOrNull()
+                    if (scalar != null && crypto.isValidPrivateKey(scalar)) {
+                        // The public key always comes from the private key that was just read,
+                        // never from the stored metadata: a stored value of the right length can
+                        // still be another identity's key, and publishing it would send every
+                        // contact the wrong key while the private key stays the right one.
+                        val derived = crypto.bytesToHex(crypto.getXOnlyPublicKey(scalar))
                         cachedPrivHex = privHex
                         if (publicKeyNeedsRepair(pubHex, derived)) {
                             Log.w(TAG, "Stored public key missing or not this identity's; repaired it")
@@ -153,7 +155,8 @@ class KeyManager @Inject constructor(
                         }
                         return@withContext privHex to derived
                     }
-                    // A private key that is not hex at all cannot be repaired, so it regenerates.
+                    // Not hex, or not a scalar inside (0, curve order): nothing to derive from.
+                    Log.w(TAG, "Stored private key is unusable - generating a new one")
                     cachedPrivHex = null
                 }
             }

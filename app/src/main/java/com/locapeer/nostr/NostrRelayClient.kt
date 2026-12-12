@@ -204,6 +204,21 @@ class NostrRelayClient @Inject constructor(
      */
     private val outboxMutex = Mutex()
 
+    /**
+     * Contacts removed while this process has been running. An insert that was already on its way
+     * when the purge ran - a failed send, a socket close, a rate-limited rejection - still holds
+     * the old event and would put the row back afterwards, so [queuePending] asks this set first.
+     * Guarded by [outboxMutex]. The three control kinds are exempt: they are how the contact
+     * learns the relationship ended.
+     */
+    private val removedRecipients = RemovedRecipients(
+        exemptKinds = setOf(
+            NostrEventKind.PEER_REMOVED,
+            NostrEventKind.DELETE_MY_MESSAGES,
+            NostrEventKind.DELETE_MY_LOCATION
+        )
+    )
+
     @Volatile private var isStarted = false
     @Volatile var isOnline = false
         private set
@@ -593,6 +608,17 @@ class NostrRelayClient @Inject constructor(
      *  while offline. SOS alerts are only aged out (see [SOS_QUEUE_MAX_AGE_MS]); queued
      *  messages are left untouched. */
     private suspend fun queuePending(relayUrl: String, msg: String) = outboxMutex.withLock {
+        // A retry that was already running when the contact was removed holds the old event. It
+        // must not put the row back, unless that contact has been added again in this session.
+        val addressedTo = removedRecipients.matchedIn(msg)
+        if (addressedTo.isNotEmpty()) {
+            val back = addressedTo.filter { peerDao.getPeer(it) != null }
+            if (back.isEmpty()) {
+                Log.d(TAG, "Dropped a queued event for a removed contact")
+                return@withLock
+            }
+            removedRecipients.allow(back)
+        }
         pendingMessageDao.insert(PendingMessageEntity(relayUrl = relayUrl, content = msg))
         val now = System.currentTimeMillis()
         pendingMessageDao.deleteStaleHeartbeats(relayUrl, HEARTBEAT_QUEUE_PATTERN, now - HEARTBEAT_QUEUE_MAX_AGE_MS)
@@ -614,6 +640,8 @@ class NostrRelayClient @Inject constructor(
      */
     suspend fun purgeQueuedFor(pubkey: String) {
         outboxMutex.withLock {
+            // Before the delete: an insert that waits for this lock must see the contact as gone.
+            removedRecipients.remove(pubkey)
             pendingMessageDao.deleteForPubkey(
                 pubkey = pubkey,
                 keepPeerRemoved = PendingMessageDao.kindPattern(NostrEventKind.PEER_REMOVED),
@@ -640,16 +668,24 @@ class NostrRelayClient @Inject constructor(
                 for (entity in pending) {
                     // Already sent on this connection and awaiting the relay's OK.
                     if (relay.acks.isRowInFlight(entity.id)) continue
-                    // The batch was read before this point: a contact removed since then must not
-                    // get the rows that were still waiting for their turn.
-                    if (!pendingMessageDao.existsById(entity.id)) continue
                     val eventId = eventIdOf(entity.content)
-                    // Stop at backpressure/disconnect; preserve ordering and unsent rows.
-                    // The row itself is deleted once the relay answers OK (see onMessage).
-                    if (eventId == null) {
-                        if (!relay.send(entity.content)) break
-                        pendingMessageDao.delete(entity)
-                    } else if (!relay.sendTracked(eventId, entity.content, entity.id)) break
+                    // The row check and the write are one step under the lock the purge takes: a
+                    // contact removed after the batch was read must not get this row, and the
+                    // purge cannot run between the check and the send. A socket write only hands
+                    // the frame to OkHttp, so the lock is held for one statement.
+                    val written = outboxMutex.withLock {
+                        if (!pendingMessageDao.existsById(entity.id)) return@withLock false
+                        if (eventId == null) {
+                            if (!relay.send(entity.content)) return@withLock false
+                            pendingMessageDao.delete(entity)
+                            true
+                        } else {
+                            // Stop at backpressure/disconnect; preserve ordering and unsent rows.
+                            // The row itself is deleted once the relay answers OK (see onMessage).
+                            relay.sendTracked(eventId, entity.content, entity.id)
+                        }
+                    }
+                    if (!written) break
                 }
             }
         }
