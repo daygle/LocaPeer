@@ -378,32 +378,31 @@ class SupervisedModeManager @Inject constructor(
     }
 
     /** Best-effort kind-1066 notice to the supervisor that this device is erasing its
-     *  identity, sent while the signing key still exists. Fire-and-forget: the erase
-     *  flow proceeds immediately whether or not delivery succeeds (which is also why
-     *  the wipe alert is not an approval - it only makes the escape visible). */
-    fun sendWipeNotice() {
-        scope.launch {
-            val settings = prefs.settings.first()
-            if (!settings.supervisionActive) return@launch
-            val supervisorPubkey = settings.supervisorPubkey
-            if (supervisorPubkey.isEmpty()) return@launch
-            try {
-                val (privHex, pubHex) = keyManager.ensureKeypair()
-                val payload = json.encodeToString(SupervisedWipePayload(devicePubkeyHex = pubHex))
-                val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
-                relayClient.publishEvent(
-                    NostrEvent.build(
-                        privKeyHex = privHex,
-                        pubKeyHex = pubHex,
-                        kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_WIPE_NOTICE,
-                        content = encrypted,
-                        tags = listOf(listOf("p", supervisorPubkey)),
-                        crypto = crypto
-                    )
+     *  identity, sent while the signing key still exists. Suspends so the erase flow can give
+     *  it a bounded window before it closes the database the event is queued in; the erase
+     *  still proceeds whether or not delivery succeeds (which is also why the wipe alert is not
+     *  an approval - it only makes the escape visible). */
+    suspend fun sendWipeNotice() {
+        val settings = prefs.settings.first()
+        if (!settings.supervisionActive) return
+        val supervisorPubkey = settings.supervisorPubkey
+        if (supervisorPubkey.isEmpty()) return
+        try {
+            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val payload = json.encodeToString(SupervisedWipePayload(devicePubkeyHex = pubHex))
+            val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
+            relayClient.publishEvent(
+                NostrEvent.build(
+                    privKeyHex = privHex,
+                    pubKeyHex = pubHex,
+                    kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_WIPE_NOTICE,
+                    content = encrypted,
+                    tags = listOf(listOf("p", supervisorPubkey)),
+                    crypto = crypto
                 )
-            } catch (e: Exception) {
-                android.util.Log.w("SupervisedModeManager", "Failed to send wipe notice", e)
-            }
+            )
+        } catch (e: Exception) {
+            android.util.Log.w("SupervisedModeManager", "Failed to send wipe notice", e)
         }
     }
 }

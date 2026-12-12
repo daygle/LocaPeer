@@ -63,7 +63,15 @@ class OnboardingViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val (_, pubHex) = keyManager.ensureKeypair()
+            // A Keystore or DataStore failure must not leave isLoading set forever: the identity
+            // step disables every forward control while it is true, which dead-ends onboarding.
+            val pubHex = try {
+                keyManager.ensureKeypair().second
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                android.util.Log.w("OnboardingViewModel", "Keypair unavailable during onboarding", e)
+                ""
+            }
             _state.update { it.copy(publicKeyHex = pubHex, isLoading = false) }
         }
     }

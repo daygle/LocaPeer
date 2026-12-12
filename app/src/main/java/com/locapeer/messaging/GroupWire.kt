@@ -42,7 +42,8 @@ data class GroupMessage(
 )
 
 object GroupWire {
-    /** Envelope tag ("LPG1"). It is ordinary printable text, but [decode] requires valid
+    /** Envelope tag: a leading U+0001 control character that a user cannot type, followed by
+     *  "LPG1". The control character is the first guard; [decode] additionally requires valid
      *  GroupMessage JSON after it, so a plain message starting with "LPG1" is not mistaken
      *  for a group message. */
     private const val MAGIC = "LPG1"

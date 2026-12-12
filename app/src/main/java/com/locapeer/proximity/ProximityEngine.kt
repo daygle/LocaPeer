@@ -155,6 +155,7 @@ class ProximityEngine @Inject constructor(
             peerHeartbeat.lat, peerHeartbeat.lng
         )
 
+        var notifyDistanceMetres: Int? = null
         decisionMutex.withLock {
             val peerId = peerHeartbeat.deviceId
             // Loading the persisted state here (not at process start) keeps a restart
@@ -189,10 +190,14 @@ class ProximityEngine @Inject constructor(
             if (nearby != wasInside || decision.notify) {
                 stateCache.save(peerId, snapshot, ProximityPeerState(nearby, notifiedAtMs))
             }
-            if (decision.notify) {
-                sendNotification(peerHeartbeat.displayName, peerId, distanceMetres.toInt())
-                sendTrackingAlertToPeer(peerId)
-            }
+            if (decision.notify) notifyDistanceMetres = distanceMetres.toInt()
+        }
+        // A notification (a DataStore read plus a system notification) and the peer notice run
+        // outside the mutex: one alert must not queue every other peer's evaluation behind a
+        // disk round-trip. The state above is already committed, so the decision still holds.
+        notifyDistanceMetres?.let { distance ->
+            sendNotification(peerHeartbeat.displayName, peerHeartbeat.deviceId, distance)
+            sendTrackingAlertToPeer(peerHeartbeat.deviceId)
         }
     }
 
@@ -370,7 +375,7 @@ class ProximityEngine @Inject constructor(
      * a coarse-radius judgement, not a pin), accepts a system-cached fix up to
      * [OWN_FIX_STALE_MS] old instantly, and gives up after 15s so a burst of peer
      * heartbeats can't hold the evaluation mutex waiting on a cold GPS. Null on any
-     * failure; the caller falls back to the passive fix (age-gated at the call site).
+     * failure; the caller only reaches this after the passive fix was absent or stale.
      */
     @SuppressLint("MissingPermission")
     private suspend fun fetchCurrentLocation(): android.location.Location? = try {

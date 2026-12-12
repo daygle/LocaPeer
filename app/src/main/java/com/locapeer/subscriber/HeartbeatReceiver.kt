@@ -569,9 +569,18 @@ class HeartbeatReceiver @Inject constructor(
         // the user left or its creator disbanded - and the control catch-up won't replay a
         // notice it has already moved past.
         scope.launch {
-            leftCircles = prefs.leftCircles.first()
-            pendingDisbands = prefs.pendingCircleDisbands.first()
-            circleStateLoaded.complete(Unit)
+            try {
+                leftCircles = prefs.leftCircles.first()
+                pendingDisbands = prefs.pendingCircleDisbands.first()
+            } catch (e: Exception) {
+                // Never leave the event pipeline waiting on this load: the empty caches are the
+                // documented safe fallback, and an uncompleted deferred would block every event
+                // for the rest of the process.
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Log.e(TAG, "Failed to load left-circle state", e)
+            } finally {
+                circleStateLoaded.complete(Unit)
+            }
             prefs.leftCircles.onEach { leftCircles = it }.launchIn(scope)
             prefs.pendingCircleDisbands.onEach { pendingDisbands = it }.launchIn(scope)
         }
@@ -1136,6 +1145,10 @@ class HeartbeatReceiver @Inject constructor(
         batchMutex.withLock {
             lastLivePoint[deviceId]?.let { if (before == null || it < before) lastLivePoint.remove(deviceId) }
             pendingHeartbeats.removeAll { it.deviceId == deviceId && (before == null || it.timestamp < before) }
+            // A delete queued before this purge would otherwise outlive it: the same
+            // (deviceId, timestamp) can arrive again afterwards and be removed by the stale
+            // delete in the same commit.
+            pendingDeletes.removeAll { it.first == deviceId && (before == null || it.second < before) }
             pendingKeys.clear()
             pendingHeartbeats.forEach { pendingKeys.add(hbKey(it.deviceId, it.timestamp)) }
         }
@@ -2750,7 +2763,8 @@ class HeartbeatReceiver @Inject constructor(
         // Only notify if this is a new connection or a role change - not on catch-up re-delivery.
         // Show the locally-stored contact name, not the payload's (remote-controlled) name, so a
         // peer can't spoof the name rendered in the system notification.
-        val notifyName = existingPeer.displayName.ifBlank { payload.acceptorDisplayName }
+        val notifyName = existingPeer.displayName
+            .ifBlank { payload.acceptorDisplayName.take(MAX_PEER_DISPLAY_NAME_CHARS) }
         if (existingPeer.locationRole != newLocationRole) {
             sendAcceptanceNotification(event.pubkey, notifyName)
         }
@@ -2774,6 +2788,13 @@ class HeartbeatReceiver @Inject constructor(
             return
         }
 
+        // Bind the payload's claimed identity to the signing key, exactly as the request and
+        // accept handlers do: a signer must not be able to answer on another key's behalf.
+        if (payload.declinerPublicKeyHex != event.pubkey) {
+            Log.w(TAG, "Track decline identity mismatch: payload=${payload.declinerPublicKeyHex} signer=${event.pubkey}")
+            return
+        }
+
         Log.i(TAG, "Received track decline from ${payload.declinerDisplayName} (${event.pubkey})")
         // For new-request declines, remove the optimistically-added peer entry.
         // Role-change declines should leave the existing contact relationship intact.
@@ -2786,7 +2807,9 @@ class HeartbeatReceiver @Inject constructor(
         }
         // Prefer the locally stored name over the payload's remote-controlled one, as the
         // accept path does, so a peer can't choose the name shown in the notification.
-        sendDeclineNotification(event.pubkey, peer.displayName.ifBlank { payload.declinerDisplayName })
+        sendDeclineNotification(event.pubkey, peer.displayName.ifBlank {
+            payload.declinerDisplayName.take(MAX_PEER_DISPLAY_NAME_CHARS)
+        })
     }
 
     private fun sendAcceptanceNotification(pubkey: String, name: String) {

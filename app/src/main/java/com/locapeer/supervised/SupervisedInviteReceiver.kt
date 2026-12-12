@@ -49,7 +49,10 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
         // 8-12; the toasts below are user-visible, so resolve them in the app language.
         val localized = com.locapeer.util.AppLocale.wrap(context)
         val supervisorPubkey = intent.getStringExtra(EXTRA_REQUESTER_PUBKEY) ?: return
-        val supervisorName = intent.getStringExtra(EXTRA_REQUESTER_NAME) ?: "Supervisor"
+        // Fall back to the key prefix, as every other peer name path does, rather than to a
+        // hard-coded English label that would show untranslated in 50 other languages.
+        val supervisorName = intent.getStringExtra(EXTRA_REQUESTER_NAME)
+            ?: supervisorPubkey.take(8)
 
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager

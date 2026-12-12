@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.LocaPeer" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Optional: customize your theme here -->
-        <item name="colorPrimary">@android:color/holo_blue_dark</item>
-    </style>
+    <!-- The app draws every screen with Compose, so the XML theme only needs a Material 3 parent.
+         Colours come from com.locapeer.ui.theme.Color. -->
+    <style name="Theme.LocaPeer" parent="Theme.Material3.DayNight.NoActionBar" />
 </resources>

@@ -127,7 +127,8 @@ object PermissionManager {
      * Starts a system-settings [intent], falling back to the app's details page and then to
      * the top-level Settings screen. Some OEM and Android Go builds ship without the battery
      * optimisation or location-source activities, and an unhandled ActivityNotFoundException
-     * there would crash the onboarding and permissions screens.
+     * (or SecurityException for a refused action) would crash the onboarding and permissions
+     * screens.
      */
     private fun startSettings(context: Context, intent: Intent) {
         val candidates = listOf(
@@ -141,6 +142,9 @@ object PermissionManager {
                 return
             } catch (e: ActivityNotFoundException) {
                 Log.w("PermissionManager", "No activity for ${candidate.action}", e)
+            } catch (e: SecurityException) {
+                // Some OEM builds refuse these actions instead of not resolving them.
+                Log.w("PermissionManager", "Not allowed to open ${candidate.action}", e)
             }
         }
     }

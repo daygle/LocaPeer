@@ -134,6 +134,9 @@ private fun IdentityStep(state: OnboardingState, vm: OnboardingViewModel) {
             title = { Text(stringResource(R.string.onboarding_restore_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // The field below holds the private key in plain text, and the Activity's
+                    // FLAG_SECURE does not cover this dialog's own window.
+                    com.locapeer.ui.components.SecureDialogWindow()
                     Text(
                         stringResource(R.string.onboarding_restore_message),
                         style = MaterialTheme.typography.bodyMedium,

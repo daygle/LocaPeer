@@ -152,9 +152,10 @@ object GeofenceExchange {
         } else {
             parseGeoJson(trimmed, fallbackBase)
         }
-        // The file is untrusted: bound how many areas it can add and how long a name can be
-        // (a multi-kilobyte name would be drawn as one enormous map-label bitmap).
-        return areas.take(MAX_IMPORTED_AREAS).map { it.copy(name = capAreaName(it.name)) }
+        // The file is untrusted: cap how long a name can be (a multi-kilobyte name would be
+        // drawn as one enormous map-label bitmap). The area cap is enforced inside both parsers,
+        // which stop as soon as it is reached.
+        return areas.map { it.copy(name = capAreaName(it.name)) }
     }
 
     private fun parseGeoJson(text: String, fallbackBase: String): List<ImportedArea> {

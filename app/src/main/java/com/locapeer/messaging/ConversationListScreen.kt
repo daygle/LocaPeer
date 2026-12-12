@@ -726,7 +726,9 @@ private fun CircleRow(
                         )
                     }
                     if (group.unread > 0) {
-                        Badge(containerColor = MaterialTheme.colorScheme.primary) { Text("${group.unread}") }
+                        Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                            Text(if (group.unread > 99) "99+" else "${group.unread}")
+                        }
                     }
                 }
             },
