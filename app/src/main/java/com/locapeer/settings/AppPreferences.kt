@@ -703,9 +703,9 @@ class AppPreferences @Inject constructor(
         }
     }
 
-    suspend fun setQuietHours(enabled: Boolean, startMinute: Int = -1, endMinute: Int = -1) {
+    suspend fun setQuietHours(enabled: Boolean?, startMinute: Int = -1, endMinute: Int = -1) {
         context.settingsStore.edit { prefs ->
-            prefs[KEY_QUIET_HOURS_ENABLED] = enabled
+            if (enabled != null) prefs[KEY_QUIET_HOURS_ENABLED] = enabled
             if (startMinute >= 0) prefs[KEY_QUIET_HOURS_START_MINUTE] = startMinute
             if (endMinute >= 0) prefs[KEY_QUIET_HOURS_END_MINUTE] = endMinute
         }
@@ -1021,12 +1021,10 @@ class AppPreferences @Inject constructor(
      * Circles the local user has explicitly left, keyed by circle id, as a live flow. Each record
      * keeps the owner we knew and when we left, so an incoming message for one of these is ignored
      * unless it is a newer message from that same owner (see
-     * [com.locapeer.subscriber.HeartbeatReceiver], which caches the latest value so it never reads
-     * DataStore on the per-message hot path). Stored as a comma-separated string of
+     * [com.locapeer.subscriber.HeartbeatReceiver], which reads these on circle messages only). Stored as a comma-separated string of
      * `id:creator:leftAt` entries; circle ids are UUIDs so they contain neither a comma nor a colon.
      */
     val leftCircles: Flow<Map<String, LeftCircle>> = context.settingsStore.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { prefs -> decodeLeftCircles(prefs[KEY_LEFT_CIRCLE_IDS]) }
         .distinctUntilChanged()
 
@@ -1064,7 +1062,6 @@ class AppPreferences @Inject constructor(
      * to be that sender's, so a member can't use a notice to block someone else's circle.
      */
     val pendingCircleDisbands: Flow<Map<String, LeftCircle>> = context.settingsStore.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { prefs -> decodeLeftCircles(prefs[KEY_PENDING_CIRCLE_DISBANDS]) }
         .distinctUntilChanged()
 

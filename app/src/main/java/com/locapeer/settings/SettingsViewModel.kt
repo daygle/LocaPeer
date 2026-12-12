@@ -887,11 +887,10 @@ class SettingsViewModel @Inject constructor(
                         if (s.quietHoursEnabled != null || s.quietStartMinute != null || s.quietEndMinute != null) {
                             // Apply only what the file carries: a file with just the window must
                             // not switch quiet hours off, which is what the old `?: false` did.
-                            val current = prefs.settings.first()
                             prefs.setQuietHours(
-                                enabled = s.quietHoursEnabled ?: current.quietHoursEnabled,
-                                startMinute = s.quietStartMinute ?: current.quietStartMinute,
-                                endMinute = s.quietEndMinute ?: current.quietEndMinute
+                                enabled = s.quietHoursEnabled,
+                                startMinute = s.quietStartMinute ?: -1,
+                                endMinute = s.quietEndMinute ?: -1
                             )
                         }
                         // Reapply the in-app language (stored outside AppSettings). Skip when

@@ -79,6 +79,10 @@ fun OnboardingScreen(
                 .padding(top = 32.dp, bottom = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            if (state.isLoading && state.step != OnboardingStep.IDENTITY) {
+                androidx.compose.material3.CircularProgressIndicator()
+                return@Column
+            }
             when (state.step) {
                 OnboardingStep.IDENTITY -> IdentityStep(state, vm)
                 OnboardingStep.BACKUP -> BackupStep(state, vm)
@@ -124,19 +128,22 @@ private fun IdentityStep(state: OnboardingState, vm: OnboardingViewModel) {
     // stays enabled while that runs, so a tap in that window was swept away. The count, unlike
     // the restored flag, changes on a second import too, so re-running a restore still closes.
     LaunchedEffect(state.completedImports) {
-        if (state.completedImports > 0) showImportDialog = false
+        if (state.completedImports > 0) {
+            importInput = ""
+            showImportDialog = false
+        }
     }
 
     if (showImportDialog) {
         AlertDialog(
-            onDismissRequest = { showImportDialog = false; vm.clearImportError() },
+            properties = androidx.compose.ui.window.DialogProperties(
+                securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn
+            ),
+            onDismissRequest = { importInput = ""; showImportDialog = false; vm.clearImportError() },
             icon = { Icon(Icons.Default.VpnKey, contentDescription = null) },
             title = { Text(stringResource(R.string.onboarding_restore_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // The field below holds the private key in plain text, and the Activity's
-                    // FLAG_SECURE does not cover this dialog's own window.
-                    com.locapeer.ui.components.SecureDialogWindow()
                     Text(
                         stringResource(R.string.onboarding_restore_message),
                         style = MaterialTheme.typography.bodyMedium,
@@ -162,7 +169,7 @@ private fun IdentityStep(state: OnboardingState, vm: OnboardingViewModel) {
                 ) { Text(stringResource(R.string.common_restore)) }
             },
             dismissButton = {
-                TextButton(onClick = { showImportDialog = false; vm.clearImportError() }) { Text(stringResource(R.string.common_cancel)) }
+                TextButton(onClick = { importInput = ""; showImportDialog = false; vm.clearImportError() }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -250,15 +257,19 @@ private fun IdentityStep(state: OnboardingState, vm: OnboardingViewModel) {
 
     Spacer(Modifier.height(32.dp))
 
+    val identityFailed = !state.isLoading && state.publicKeyHex.isBlank()
+    if (identityFailed) {
+        Text(stringResource(R.string.app_lock_crypto_failed), color = MaterialTheme.colorScheme.error)
+    }
     Button(
-        onClick = { vm.nextStep() },
-        enabled = state.displayName.isNotBlank() && !state.isLoading,
+        onClick = { if (identityFailed) vm.retryIdentity() else vm.nextStep() },
+        enabled = !state.isLoading && (identityFailed || state.displayName.isNotBlank()),
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp),
         shape = RoundedCornerShape(16.dp)
     ) {
-        Text(stringResource(R.string.onboarding_get_started), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(if (identityFailed) R.string.common_try_again else R.string.onboarding_get_started), style = MaterialTheme.typography.titleMedium)
     }
 
     Spacer(Modifier.height(12.dp))

@@ -462,19 +462,6 @@ class HeartbeatReceiver @Inject constructor(
      */
     private val earlyDeletions = LinkedHashSet<String>()
 
-    /**
-     * In-memory mirror of [AppPreferences.leftCircles], kept fresh by a collector started in
-     * [start]. Read on the per-message hot path in [processDmInBackground] to suppress circles the
-     * user left, so that path never touches DataStore.
-     */
-    @Volatile private var leftCircles: Map<String, LeftCircle> = emptyMap()
-
-    /** In-memory mirror of [AppPreferences.pendingCircleDisbands], kept fresh like [leftCircles]. */
-    @Volatile private var pendingDisbands: Map<String, LeftCircle> = emptyMap()
-
-    /** Completes once [leftCircles] and [pendingDisbands] hold their persisted values. */
-    private val circleStateLoaded = kotlinx.coroutines.CompletableDeferred<Unit>()
-
     /** Withdrawn registrations already declined, as "pubkey:requestedAt", oldest first. A relay
      *  replay of the same accept must not publish a second decline. Guarded by its own monitor. */
     private val answeredStrayRequests = java.util.LinkedHashSet<String>()
@@ -562,28 +549,6 @@ class HeartbeatReceiver @Inject constructor(
         com.locapeer.util.AppLocale.changes.drop(1)
             .onEach { com.locapeer.util.AppNotifications.ensureChannels(context) }
             .launchIn(scope)
-        // Keep the left-circle cache warm so the DM hot path can suppress left circles without a
-        // DataStore read per message.
-        // The event pipeline waits for the first load (see [circleStateLoaded]): after a restart a
-        // circle message handled before it would see empty records and could re-create a circle
-        // the user left or its creator disbanded - and the control catch-up won't replay a
-        // notice it has already moved past.
-        scope.launch {
-            try {
-                leftCircles = prefs.leftCircles.first()
-                pendingDisbands = prefs.pendingCircleDisbands.first()
-            } catch (e: Exception) {
-                // Never leave the event pipeline waiting on this load: the empty caches are the
-                // documented safe fallback, and an uncompleted deferred would block every event
-                // for the rest of the process.
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.e(TAG, "Failed to load left-circle state", e)
-            } finally {
-                circleStateLoaded.complete(Unit)
-            }
-            prefs.leftCircles.onEach { leftCircles = it }.launchIn(scope)
-            prefs.pendingCircleDisbands.onEach { pendingDisbands = it }.launchIn(scope)
-        }
         relayClient.relayStatus
             .onEach { status ->
                 if (status.values.none { it }) {
@@ -705,8 +670,6 @@ class HeartbeatReceiver @Inject constructor(
         relayClient.updates
             .onSubscription { receivingUpdates.complete(Unit) }
             .onEach { update ->
-              // Immediate after the first load; see [circleStateLoaded].
-              circleStateLoaded.await()
               if (update is RelayUpdate.CatchUpComplete) {
                   try {
                       completeCatchUp(update.subscriptionId)
@@ -1343,7 +1306,9 @@ class HeartbeatReceiver @Inject constructor(
             // newer message from the owner recorded at leave time that still lists us counts as a
             // re-invite: clear the leave record and rejoin. Another contact claiming to be the
             // creator, an older replayed owner message, or a member's fan-out copy stays dropped.
-            val leftRecord = leftCircles[group.gid]
+            // Read only for circle traffic. A failed read must never look like an empty
+            // leave history, or block unrelated updates behind a startup barrier.
+            val leftRecord = prefs.leftCircles.first()[group.gid]
             if (leftRecord != null) {
                 if (isCircleReinvite(leftRecord, event.pubkey, group.creator, event.createdAt, signedVersion)) {
                     prefs.removeLeftCircle(group.gid)
@@ -1473,6 +1438,8 @@ class HeartbeatReceiver @Inject constructor(
         // Inline media (image / voice): store the Base64 payload on the row so retention/purge/
         // backup handle it unchanged, mirroring the 1:1 text path (blocked rows stored hidden).
         val media = com.locapeer.messaging.MediaWire.decode(plaintext)
+        // A rejected attachment must never fall through to the plain-text row or notification.
+        if (media == null && com.locapeer.messaging.MediaWire.isEnvelope(plaintext)) return
         val mediaType = media?.let { mediaContentType(it.kind) }
         if (media != null && mediaType != null) {
             val preview = mediaPreview(media)
@@ -2475,8 +2442,6 @@ class HeartbeatReceiver @Inject constructor(
             // dropped on arrival if it turns out to be theirs (see [applyPendingDisband]).
             val createdAt = minOf(event.createdAt, Instant.now().epochSecond)
             prefs.addPendingCircleDisband(payload.gid, event.pubkey, createdAt, version)
-            pendingDisbands = pendingDisbands +
-                (payload.gid to LeftCircle(payload.gid, event.pubkey.lowercase(), createdAt, version))
             return
         }
         if (circle.creatorPubkey.isBlank() ||
@@ -2494,19 +2459,8 @@ class HeartbeatReceiver @Inject constructor(
         Log.d(TAG, "Removed circle ${payload.gid} after its creator disbanded it")
     }
 
-    /**
-     * Records that a circle is gone (left or disbanded) so stragglers can't re-create it. The
-     * DataStore collector refreshes [leftCircles] asynchronously; the mirror is updated now so a
-     * straggler the ordered pipeline handles next (common during catch-up) is dropped.
-     */
     private suspend fun recordCircleRemoved(circleId: String, creatorPubkey: String, controlVersion: Long? = null) {
         prefs.addLeftCircle(circleId, creatorPubkey, controlVersion)
-        leftCircles = leftCircles + (circleId to LeftCircle(
-            circleId = circleId,
-            creatorPubkey = creatorPubkey.lowercase(),
-            leftAt = Instant.now().epochSecond,
-            controlVersion = controlVersion
-        ))
     }
 
     /**
@@ -2522,12 +2476,11 @@ class HeartbeatReceiver @Inject constructor(
         event: NostrEvent,
         signedVersion: Long
     ): Boolean {
-        val pending = pendingDisbands[group.gid] ?: return false
+        val pending = prefs.pendingCircleDisbands.first()[group.gid] ?: return false
         val outcome = pendingDisbandOutcome(
             pending, group.creator, event.pubkey, event.createdAt, signedVersion
         )
         if (outcome == PendingDisbandOutcome.NOT_APPLICABLE) return false
-        pendingDisbands = pendingDisbands - group.gid
         prefs.removePendingCircleDisband(group.gid)
         if (outcome == PendingDisbandOutcome.SUPERSEDED) return false
         recordCircleRemoved(group.gid, group.creator, pending.controlVersion)
@@ -2603,7 +2556,7 @@ class HeartbeatReceiver @Inject constructor(
         // senderPublicKeyHex, so an unchecked mismatch would let the signer forge a request
         // "from" any other pubkey - and attach their own relay URL to that identity.
         if (payload.senderPublicKeyHex != event.pubkey) {
-            Log.w(TAG, "Track request identity mismatch: payload=${payload.senderPublicKeyHex.take(16)} signer=${event.pubkey}")
+            Log.w(TAG, "Track request identity mismatch: signer=${event.pubkey}")
             return
         }
 
@@ -2731,8 +2684,8 @@ class HeartbeatReceiver @Inject constructor(
         // Bind the payload's claimed identity to the signing key. The accept only ever
         // touches the signer's peer row, so a payload advertising a different pubkey is
         // either malformed or an attempt to redirect the relationship - reject it.
-        if (payload.acceptorPublicKeyHex != event.pubkey) {
-            Log.w(TAG, "Track accept identity mismatch: payload=${payload.acceptorPublicKeyHex} signer=${event.pubkey}")
+        if (!payload.acceptorPublicKeyHex.equals(event.pubkey, ignoreCase = true)) {
+            Log.w(TAG, "Track accept identity mismatch: signer=${event.pubkey}")
             return
         }
 
@@ -2750,7 +2703,7 @@ class HeartbeatReceiver @Inject constructor(
         // raise the "accepted" notification again.
         if (isStalePeerCommand(event, existingPeer)) return
 
-        Log.i(TAG, "Received track acceptance from ${payload.acceptorDisplayName} (${event.pubkey})")
+        Log.i(TAG, "Received track acceptance from ${event.pubkey}")
         // e.g. if they accepted RECEIVE (they receive from us), we become SEND (we send to them) -
         // but only if we were already sending; see roleAfterTrackAccept.
         val newLocationRole = roleAfterTrackAccept(existingPeer.locationRole, payload.acceptedRole)
@@ -2790,18 +2743,16 @@ class HeartbeatReceiver @Inject constructor(
 
         // Bind the payload's claimed identity to the signing key, exactly as the request and
         // accept handlers do: a signer must not be able to answer on another key's behalf.
-        if (payload.declinerPublicKeyHex != event.pubkey) {
-            Log.w(TAG, "Track decline identity mismatch: payload=${payload.declinerPublicKeyHex} signer=${event.pubkey}")
+        if (!payload.declinerPublicKeyHex.equals(event.pubkey, ignoreCase = true)) {
+            Log.w(TAG, "Track decline identity mismatch: signer=${event.pubkey}")
             return
         }
 
-        Log.i(TAG, "Received track decline from ${payload.declinerDisplayName} (${event.pubkey})")
+        if (isStalePeerCommand(event, peer)) return
+        Log.i(TAG, "Received track decline from ${event.pubkey}")
         // For new-request declines, remove the optimistically-added peer entry.
         // Role-change declines should leave the existing contact relationship intact.
         if (!payload.isRoleChange) {
-            // A removal is irreversible, so apply the same replay guard as PEER_REMOVED: an
-            // old decline redelivered by a relay must not wipe a since-re-added contact.
-            if (isStalePeerCommand(event, peer)) return
             discardPendingHeartbeats(event.pubkey)
             peerManager.handleRemovalByPeer(event.pubkey)
         }

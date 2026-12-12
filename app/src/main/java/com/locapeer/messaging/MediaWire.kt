@@ -54,7 +54,24 @@ object MediaWire {
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    fun encode(message: MediaMessage): String = MAGIC + json.encodeToString(MediaMessage.serializer(), message)
+    fun encode(message: MediaMessage): String = MAGIC + json.encodeToString(MediaMessage.serializer(), bounded(message))
+
+    // Older senders preserve the provider's full display name. Keep the attachment usable
+    // and preserve short extensions when shortening the label for storage and display.
+    private fun bounded(message: MediaMessage): MediaMessage {
+        val name = message.filename
+        val mime = message.mimeType
+        if ((name?.length ?: 0) <= MAX_LABEL_CHARS && (mime?.length ?: 0) <= MAX_LABEL_CHARS) return message
+        val label = if (name != null && name.length > MAX_LABEL_CHARS) {
+            val dot = name.lastIndexOf('.')
+            val suffix = if (dot > 0 && name.length - dot <= 16) name.substring(dot) else ""
+            name.take(MAX_LABEL_CHARS - suffix.length).trimEnd { it.isHighSurrogate() } + suffix
+        } else name
+        return message.copy(
+            filename = label,
+            mimeType = if (mime != null && mime.length > MAX_LABEL_CHARS) "application/octet-stream" else mime
+        )
+    }
 
     /** True when [plaintext] looks like a media envelope - the [MAGIC] tag immediately followed by
      *  the opening `{` of the JSON body - even if the body itself fails to decode. Lets callers
@@ -86,6 +103,6 @@ object MediaWire {
         } catch (e: Exception) {
             return null
         }
-        return message.takeIf { isValid(it) }
+        return bounded(message).takeIf { isValid(it) }
     }
 }

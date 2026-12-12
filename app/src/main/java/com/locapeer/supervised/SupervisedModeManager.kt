@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -387,22 +388,19 @@ class SupervisedModeManager @Inject constructor(
         if (!settings.supervisionActive) return
         val supervisorPubkey = settings.supervisorPubkey
         if (supervisorPubkey.isEmpty()) return
-        try {
-            val (privHex, pubHex) = keyManager.ensureKeypair()
-            val payload = json.encodeToString(SupervisedWipePayload(devicePubkeyHex = pubHex))
-            val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
-            relayClient.publishEvent(
-                NostrEvent.build(
-                    privKeyHex = privHex,
-                    pubKeyHex = pubHex,
-                    kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_WIPE_NOTICE,
-                    content = encrypted,
-                    tags = listOf(listOf("p", supervisorPubkey)),
-                    crypto = crypto
-                )
-            )
-        } catch (e: Exception) {
-            android.util.Log.w("SupervisedModeManager", "Failed to send wipe notice", e)
-        }
+        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val payload = json.encodeToString(SupervisedWipePayload(devicePubkeyHex = pubHex))
+        val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
+        val event = NostrEvent.build(
+            privKeyHex = privHex,
+            pubKeyHex = pubHex,
+            kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_WIPE_NOTICE,
+            content = encrypted,
+            tags = listOf(listOf("p", supervisorPubkey)),
+            crypto = crypto
+        )
+        // Subscribe before publishing so even an immediate OK is observed. The erase
+        // caller bounds the entire operation, including the wait for a relay.
+        relayClient.okEvents.onSubscription { relayClient.publishEvent(event) }.first { it == event.id }
     }
 }

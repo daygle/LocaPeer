@@ -155,8 +155,7 @@ class ProximityEngine @Inject constructor(
             peerHeartbeat.lat, peerHeartbeat.lng
         )
 
-        var notifyDistanceMetres: Int? = null
-        decisionMutex.withLock {
+        val notificationSnapshot = decisionMutex.withLock {
             val peerId = peerHeartbeat.deviceId
             // Loading the persisted state here (not at process start) keeps a restart
             // from re-alerting an arrival that already fired or forgetting a cooldown.
@@ -181,7 +180,7 @@ class ProximityEngine @Inject constructor(
             )
             // Hold: this reading can't decide, so keep the state (and any pending
             // re-enable announcement) for a sharper beat.
-            val nearby = decision.nearby ?: return@withLock
+            val nearby = decision.nearby ?: return@withLock null
             if (announce) announceOnNextEvaluation.remove(peerId)
             val notifiedAtMs = if (decision.notify) decision.notifiedAtMs else snapshot.lastNotifiedAtMs
             // Persist the transition (and a fresh cooldown) before acting on it, so a
@@ -190,15 +189,12 @@ class ProximityEngine @Inject constructor(
             if (nearby != wasInside || decision.notify) {
                 stateCache.save(peerId, snapshot, ProximityPeerState(nearby, notifiedAtMs))
             }
-            if (decision.notify) notifyDistanceMetres = distanceMetres.toInt()
-        }
-        // A notification (a DataStore read plus a system notification) and the peer notice run
-        // outside the mutex: one alert must not queue every other peer's evaluation behind a
-        // disk round-trip. The state above is already committed, so the decision still holds.
-        notifyDistanceMetres?.let { distance ->
-            sendNotification(peerHeartbeat.displayName, peerHeartbeat.deviceId, distance)
-            sendTrackingAlertToPeer(peerHeartbeat.deviceId)
-        }
+            snapshot.takeIf { decision.notify }
+        } ?: return
+        // Keep notification work outside the decision lock. Check the peer generation
+        // again after suspending so a removal invalidates pending notifications too.
+        sendNotification(peerHeartbeat.displayName, peerHeartbeat.deviceId, distanceMetres.toInt(), notificationSnapshot)
+        sendTrackingAlertToPeer(peerHeartbeat.deviceId, notificationSnapshot)
     }
 
     /**
@@ -214,7 +210,7 @@ class ProximityEngine @Inject constructor(
         stateCache.remove(deviceId)
     }
 
-    private fun sendTrackingAlertToPeer(peerPubkey: String) {
+    private fun sendTrackingAlertToPeer(peerPubkey: String, snapshot: ProximityStateSnapshot) {
         scope.launch {
             try {
                 val (privHex, pubHex) = keyManager.ensureKeypair()
@@ -236,14 +232,14 @@ class ProximityEngine @Inject constructor(
                     tags = listOf(listOf("p", peerPubkey)),
                     crypto = crypto
                 )
-                relayClient.publishEvent(event)
+                if (stateCache.isCurrent(peerPubkey, snapshot)) relayClient.publishEvent(event)
             } catch (e: Exception) {
                 android.util.Log.e("ProximityEngine", "Failed to send tracking alert to $peerPubkey", e)
             }
         }
     }
 
-    private suspend fun sendNotification(personName: String, personDeviceId: String, distanceMetres: Int) {
+    private suspend fun sendNotification(personName: String, personDeviceId: String, distanceMetres: Int, snapshot: ProximityStateSnapshot) {
         // Alert notifications honour the global switches and quiet hours (Settings -> Privacy).
         // Only the notification is suppressed: the local alert row and the peer-side
         // TRACKING_ALERT still emit, so the audit trail stays honest.
@@ -298,6 +294,7 @@ class ProximityEngine @Inject constructor(
             // Who is near you is location data: redact it on a locked screen.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
+        if (!stateCache.isCurrent(personDeviceId, snapshot)) return
         notificationManager.notify(personDeviceId, NOTIF_ID_PROXIMITY, notification)
     }
 
