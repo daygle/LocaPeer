@@ -103,6 +103,9 @@ class PeerManager @Inject constructor(
      * if the contact was ever re-added.
      */
     private suspend fun wipeAllPeerData(deviceId: String) {
+        // Read before the row is deleted: the alerts that arrive on the wire are tagged with
+        // the contact's public key, so clearing the tray needs both identifiers.
+        val publicKeyHex = peerDao.getPeer(deviceId)?.publicKeyHex
         // Removing the supervisor ends supervision. clearSupervisedMode records the withdrawn
         // request first, so a late accept from them is still declined, and a new supervisor
         // can be accepted instead of the device staying supervised by a removed contact.
@@ -144,7 +147,7 @@ class PeerManager @Inject constructor(
         prefs.setRespectPlannedPauses(deviceId, true)
         // Their messages, alerts and requests would otherwise stay in the tray, opening a
         // contact that no longer exists.
-        com.locapeer.util.AppNotifications.cancelForContact(context, deviceId)
+        com.locapeer.util.AppNotifications.cancelForContact(context, deviceId, publicKeyHex)
         // Drop any decrypted media we cached to view/play from this contact.
         MediaCache.forgetDeletedMedia(context)
         // Purge the engines' in-memory mirrors (inside/outside, nearby state,

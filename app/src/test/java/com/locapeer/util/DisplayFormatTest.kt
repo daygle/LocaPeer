@@ -78,4 +78,19 @@ class DisplayFormatTest {
         DisplayFormat.useImperialDistance = false
         assertEquals("0 m²", DisplayFormat.areaValue(-5.0))
     }
+
+    @Test
+    fun `speed rounds to the nearest whole unit`() {
+        val previousImperialSpeed = DisplayFormat.useImperialSpeed
+        try {
+            // 3.5 m/s is 12.6 km/h: truncation read it as "12 km/h", a step low.
+            DisplayFormat.useImperialSpeed = false
+            assertEquals("13 km/h", DisplayFormat.speedValue(3.5f))
+            // 5.6 m/s is 12.5 mph, which used to read "12 mph".
+            DisplayFormat.useImperialSpeed = true
+            assertEquals("13 mph", DisplayFormat.speedValue(5.6f))
+        } finally {
+            DisplayFormat.useImperialSpeed = previousImperialSpeed
+        }
+    }
 }
