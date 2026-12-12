@@ -341,6 +341,8 @@ class HeartbeatService : LifecycleService() {
                     return
                 }
                 diagnostics.onFixAccepted()
+                // Set when a confirmed exit still has to pulse once THIS fix is processed.
+                var exitConfirmed = false
                 // Displacement-based stationary exit, evaluated BEFORE the speed baseline
                 // and the selector so an uncorroborated exit-candidate fix can be withheld
                 // wholesale, exactly like a filter rejection. At the stationary cadence the
@@ -383,11 +385,11 @@ class HeartbeatService : LifecycleService() {
                             // no-immediate-broadcast rule exists for. Without this, a
                             // departure one minute after a scheduled pulse sat on the exit
                             // fix for almost the whole next stationary interval - geofence
-                            // EXIT alerts and watchers' pins alike. pulseNow() runs after
-                            // this callback returns, so lastLat/lastLng already hold the
-                            // corroborating fix (accepted via movement below), and the
-                            // runnable re-posts itself at the new cadence afterwards.
-                            pulseNow()
+                            // EXIT alerts and watchers' pins alike. The pulse itself is
+                            // posted after the classification below, not here: that call can
+                            // change the motion state, and its reschedulePulse cancels a
+                            // pending post and clears forcePulse.
+                            exitConfirmed = true
                             // Fall through: this corroborating fix is processed normally
                             // (with STATIONARY exited, the selector takes it via movement).
                         }
@@ -429,6 +431,11 @@ class HeartbeatService : LifecycleService() {
                 // position to publish. onMotionSample keeps its multi-sample hysteresis, so
                 // no single reading (rejected or not) can flip the mode.
                 speed?.let { onMotionSample(MotionMath.classify(it)) }
+                // Post the confirmed-exit pulse only now, after the classification above:
+                // leaving UNKNOWN always switches the state there, and the reschedulePulse
+                // that follows cancels a pulse posted earlier in this callback. The pulse
+                // also carries the reclassified motion label instead of UNKNOWN.
+                if (exitConfirmed && isStarted) pulseNow()
                 // Two cases need a pulse as soon as a usable fix exists: no heartbeat has
                 // gone out yet (empty lastLocation cache at start, so the initial pulse
                 // was skipped), or GPS just resumed after a schedule suspension and the
