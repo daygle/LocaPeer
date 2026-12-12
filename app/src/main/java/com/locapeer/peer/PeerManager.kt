@@ -63,6 +63,7 @@ class PeerManager @Inject constructor(
     private val geofenceAssignmentDao: GeofenceAssignmentDao,
     private val proximityAlertDao: ProximityAlertDao,
     private val pendingRequestDao: PendingRequestDao,
+    private val pendingMessageDao: com.locapeer.data.dao.PendingMessageDao,
     private val prefs: AppPreferences,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
@@ -114,6 +115,9 @@ class PeerManager @Inject constructor(
         peerDao.deletePeerById(deviceId)
         heartbeatDao.deleteAllForDevice(deviceId)
         messageDao.deleteAllForPeer(deviceId)
+        // Reactions to their messages (circle messages in particular) would otherwise be
+        // left behind by the message deletion above.
+        messageReactionDao.deleteOrphans()
         sharingConfigDao.deleteForPeer(deviceId)
         // Drop them from every circle too, or future circle messages / circle location
         // shares would keep fanning out individually-encrypted copies to their pubkey.
@@ -123,6 +127,11 @@ class PeerManager @Inject constructor(
         geofenceAssignmentDao.deleteForTrackedDevice(deviceId)
         proximityAlertDao.deleteForPeer(deviceId)
         pendingRequestDao.deleteByPubkey(deviceId)
+        // Queued events addressed to them: messages, reactions and alerts still waiting for a
+        // relay must not reach a contact the user has just removed. The relay client only clears
+        // a queue with the relay itself, which is still in use when it is shared with other
+        // contacts, and nothing else here removes a row.
+        pendingMessageDao.deleteForPubkey(deviceId)
         com.locapeer.subscriber.PeerQuietPeriods.clear(context, deviceId)
         prefs.setSupervisionInviteAwaiting(deviceId, false)
         // Per-contact records outside the tables above: the missed-alert marker, and the

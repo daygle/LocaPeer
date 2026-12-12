@@ -126,11 +126,26 @@ class KeyManager @Inject constructor(
             val encryptedPriv = prefs[KEY_PRIVATE_ENCRYPTED]
             val pubHex = prefs[KEY_PUBLIC_METADATA]
 
-            if (encryptedPriv != null && pubHex != null) {
+            if (encryptedPriv != null) {
                 val privHex = decryptStoredKey(encryptedPriv)
-                if (privHex != null && privHex.length == 64 && pubHex.length == 64) {
+                if (privHex != null && privHex.length == 64) {
                     cachedPrivHex = privHex
-                    return@withContext privHex to pubHex
+                    if (pubHex != null && pubHex.length == 64) return@withContext privHex to pubHex
+                    // The identity itself is readable and only its stored public key is missing
+                    // or malformed. Derive it again rather than fall through to a new keypair:
+                    // regenerating here would discard the key every contact relationship is
+                    // built on. A private key that is not hex at all cannot be repaired, so that
+                    // case still regenerates.
+                    val repaired = runCatching {
+                        crypto.bytesToHex(crypto.getXOnlyPublicKey(crypto.hexToBytes(privHex)))
+                    }.getOrNull()
+                    if (repaired != null) {
+                        Log.w(TAG, "Stored public key was unusable; derived it from the private key")
+                        context.keyStore.edit { prefs -> prefs[KEY_PUBLIC_METADATA] = repaired }
+                        _publicKeyFlow.value = repaired
+                        return@withContext privHex to repaired
+                    }
+                    cachedPrivHex = null
                 }
             }
 
