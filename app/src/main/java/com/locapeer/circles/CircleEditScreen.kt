@@ -34,9 +34,11 @@ fun CircleEditScreen(
     val existingCircle by remember(circleId) {
         if (circleId != null) vm.observeCircle(circleId) else kotlinx.coroutines.flow.flowOf(null)
     }.collectAsStateWithLifecycle(initialValue = null)
+    // Null until the member query has answered. Its placeholder empty list must not be mistaken
+    // for "this circle has no members" when the fields below are seeded.
     val existingMembers by remember(circleId) {
         if (circleId != null) vm.observeMembers(circleId) else kotlinx.coroutines.flow.flowOf(emptyList())
-    }.collectAsStateWithLifecycle(initialValue = emptyList())
+    }.collectAsStateWithLifecycle(initialValue = null)
 
     // Only the circle's owner may rename it or change membership. Creating a new circle (isEdit =
     // false) is always allowed. In edit mode we stay read-only until the circle row has loaded so a
@@ -59,14 +61,13 @@ fun CircleEditScreen(
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var seeded by remember { mutableStateOf(false) }
 
-    // Seed the fields once the existing circle/members load (edit mode only).
+    // Seed the fields once the existing circle AND its members have loaded (edit mode only).
+    // Saving from a half-seeded state would remove members the user never unchecked.
     LaunchedEffect(existingCircle, existingMembers) {
-        val circle = existingCircle
-        if (isEdit && !seeded && circle != null) {
-            name = circle.name
-            selected = existingMembers.toSet()
-            seeded = true
-        }
+        val seed = circleEditSeed(isEdit, seeded, existingCircle, existingMembers) ?: return@LaunchedEffect
+        name = seed.name
+        selected = seed.members
+        seeded = true
     }
 
     Scaffold(
