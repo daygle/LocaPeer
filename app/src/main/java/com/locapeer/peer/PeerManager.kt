@@ -114,6 +114,10 @@ class PeerManager @Inject constructor(
         peerDao.deletePeerById(deviceId)
         heartbeatDao.deleteAllForDevice(deviceId)
         messageDao.deleteAllForPeer(deviceId)
+        // Reactions to the messages deleted just above would otherwise be left behind. Reactions
+        // this contact left on a circle's messages are keyed by the circle, not by their pubkey,
+        // and stay.
+        messageReactionDao.deleteOrphans()
         sharingConfigDao.deleteForPeer(deviceId)
         // Drop them from every circle too, or future circle messages / circle location
         // shares would keep fanning out individually-encrypted copies to their pubkey.
@@ -123,6 +127,12 @@ class PeerManager @Inject constructor(
         geofenceAssignmentDao.deleteForTrackedDevice(deviceId)
         proximityAlertDao.deleteForPeer(deviceId)
         pendingRequestDao.deleteByPubkey(deviceId)
+        // Queued events addressed to them: messages, reactions and alerts still waiting for a
+        // relay must not reach a contact the user has just removed. The relay client owns the
+        // outbox, so it does the purge and holds its own writes still while it runs; a removal
+        // notice or deletion request queued just before this stays, since it is how the contact
+        // learns the relationship ended.
+        relayClient.purgeQueuedFor(deviceId)
         com.locapeer.subscriber.PeerQuietPeriods.clear(context, deviceId)
         prefs.setSupervisionInviteAwaiting(deviceId, false)
         // Per-contact records outside the tables above: the missed-alert marker, and the

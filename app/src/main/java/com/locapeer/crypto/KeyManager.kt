@@ -49,6 +49,14 @@ private const val KEY_DECRYPT_ATTEMPTS = 3
 private const val KEY_DECRYPT_RETRY_MS = 250L
 
 /**
+ * True when the stored public key cannot be this identity's own: missing, not hex, the wrong
+ * length, or simply a different key. Only the public key derived from the private key is used, so
+ * the metadata is repaired rather than trusted.
+ */
+internal fun publicKeyNeedsRepair(storedPubHex: String?, derivedPubHex: String): Boolean =
+    !derivedPubHex.equals(storedPubHex, ignoreCase = true)
+
+/**
  * The wrapping Keystore key cannot be used right now (daemon not up yet, binder hiccup). The
  * stored identity itself is intact, so callers must not regenerate it.
  */
@@ -126,11 +134,30 @@ class KeyManager @Inject constructor(
             val encryptedPriv = prefs[KEY_PRIVATE_ENCRYPTED]
             val pubHex = prefs[KEY_PUBLIC_METADATA]
 
-            if (encryptedPriv != null && pubHex != null) {
+            if (encryptedPriv != null) {
                 val privHex = decryptStoredKey(encryptedPriv)
-                if (privHex != null && privHex.length == 64 && pubHex.length == 64) {
-                    cachedPrivHex = privHex
-                    return@withContext privHex to pubHex
+                if (privHex != null && privHex.length == 64) {
+                    // Only a value that is a real scalar can be an identity. Deriving is not
+                    // guarded: a failure there must surface and leave the stored key alone, not
+                    // fall through to generateAndSaveKeypair and replace the identity.
+                    val scalar = runCatching { crypto.hexToBytes(privHex) }.getOrNull()
+                    if (scalar != null && crypto.isValidPrivateKey(scalar)) {
+                        // The public key always comes from the private key that was just read,
+                        // never from the stored metadata: a stored value of the right length can
+                        // still be another identity's key, and publishing it would send every
+                        // contact the wrong key while the private key stays the right one.
+                        val derived = crypto.bytesToHex(crypto.getXOnlyPublicKey(scalar))
+                        cachedPrivHex = privHex
+                        if (publicKeyNeedsRepair(pubHex, derived)) {
+                            Log.w(TAG, "Stored public key missing or not this identity's; repaired it")
+                            context.keyStore.edit { prefs -> prefs[KEY_PUBLIC_METADATA] = derived }
+                            _publicKeyFlow.value = derived
+                        }
+                        return@withContext privHex to derived
+                    }
+                    // Not hex, or not a scalar inside (0, curve order): nothing to derive from.
+                    Log.w(TAG, "Stored private key is unusable - generating a new one")
+                    cachedPrivHex = null
                 }
             }
 
