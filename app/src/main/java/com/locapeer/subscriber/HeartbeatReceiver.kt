@@ -1660,8 +1660,7 @@ class HeartbeatReceiver @Inject constructor(
             SupervisionApprovalManager.PendingRequest(
                 fromPubkey = event.pubkey,
                 // Peer-supplied name; bound so a multi-kilobyte "device name" can't render an
-                // oversized approval dialog (notification text is truncated by the system, but
-                // the in-app AlertDialog is not). Notification and dialog both show this value.
+                // oversized approval dialog. Notifications only carry a localised title.
                 deviceName = payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS),
                 requestId = payload.requestId
             ),
@@ -2745,8 +2744,7 @@ class HeartbeatReceiver @Inject constructor(
 
         // Keep the known relay when the payload's is not a usable wss:// URL; the relay client
         // would refuse it anyway, leaving the contact with no reachable relay on record.
-        val relayUrl = payload.acceptorRelayUrl.takeIf { it.startsWith("wss://", ignoreCase = true) }
-            ?: existingPeer.relayUrl
+        val relayUrl = com.locapeer.invite.resolvedPeerRelayUrl(payload.acceptorRelayUrl, existingPeer.relayUrl)
         peerDao.upsertPeer(existingPeer.copy(relayUrl = relayUrl, locationRole = newLocationRole))
         relayClient.connect(relayUrl)
         // Only notify if this is a new connection or a role change - not on catch-up re-delivery.

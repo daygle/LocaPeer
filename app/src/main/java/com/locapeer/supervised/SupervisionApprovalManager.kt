@@ -72,7 +72,7 @@ class SupervisionApprovalManager @Inject constructor(
     private val _pending = MutableStateFlow<PendingRequest?>(null)
     val pending: StateFlow<PendingRequest?> = _pending.asStateFlow()
     private val pendingLock = Any()
-    private data class Entry(val request: PendingRequest, val deadline: Long)
+    private data class Entry(val request: PendingRequest, val deadline: Long, val wallDeadline: Long)
     private val queue = ArrayDeque<Entry>()
     private val admissions = ArrayDeque<Pair<String, Long>>()
     /** Requests already answered in this process, oldest first. The supervised device resends
@@ -121,7 +121,7 @@ class SupervisionApprovalManager @Inject constructor(
                 admissions.size >= 256 || admissions.count { it.first == sender } >= 6
             ) return
             val ttl = remainingMs.coerceAtMost(300_000L)
-            val entry = Entry(request, now + ttl)
+            val entry = Entry(request, now + ttl, System.currentTimeMillis() + ttl)
             queue.addLast(entry)
             admissions.addLast(sender to now)
             _pending.value = queue.first().request
@@ -133,7 +133,9 @@ class SupervisionApprovalManager @Inject constructor(
     }
 
     private fun prune(now: Long) {
-        queue.removeAll { it.deadline <= now }
+        // nanoTime can pause in deep sleep. Check wall time too before accepting a tap.
+        val wallNow = System.currentTimeMillis()
+        queue.removeAll { it.deadline <= now || it.wallDeadline <= wallNow }
         while (admissions.isNotEmpty() && now - admissions.first().second >= 60_000L) {
             admissions.removeFirst()
         }
