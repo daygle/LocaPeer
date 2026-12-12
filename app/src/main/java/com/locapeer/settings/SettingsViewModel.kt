@@ -961,36 +961,36 @@ class SettingsViewModel @Inject constructor(
                 // 1. Stop anything that would write after the deletions: the beacon service
                 //    (its own SOS restore path reads files), WorkManager jobs, notifications.
                 context.startService(Intent(context, HeartbeatService::class.java).apply { action = ACTION_STOP })
-                runCatching { workManager.cancelAllWork() }
-                runCatching { (context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancelAll() }
+                val _ = runCatching { workManager.cancelAllWork() }
+                val _ = runCatching { (context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancelAll() }
 
                 // 2. Close Room first (deleting files behind open SQLCipher handles leaves
                 //    wal-referenced removed pages), then delete the database and its key file
                 //    plus the database wrap Keystore entry.
-                runCatching { appDatabase.close() }
-                runCatching { com.locapeer.data.DatabaseEncryption.eraseAll(context, com.locapeer.di.DatabaseModule.DB_NAME) }
+                val _ = runCatching { appDatabase.close() }
+                val _ = runCatching { com.locapeer.data.DatabaseEncryption.eraseAll(context, com.locapeer.di.DatabaseModule.DB_NAME) }
 
                 // 3. Identity: key DataStore + identity/AppLock Keystore entries.
-                runCatching { keyManager.eraseAll() }
+                val _ = runCatching { keyManager.eraseAll() }
 
                 // 4. Settings: name, intervals, schedules, mute lists, supervision state - the
                 //    whole store. The key DataStore (step 3) holds the identity blob.
-                runCatching { prefs.wipeAllSettings() }
+                val _ = runCatching { prefs.wipeAllSettings() }
                 //    Per-contact proximity state (keyed by contact pubkeys) and the map's saved
                 //    camera position live in their own stores, outside the settings store.
-                runCatching { proximityStateStore.clearAll() }
-                runCatching { com.locapeer.map.clearMapPrefs(context) }
+                val _ = runCatching { proximityStateStore.clearAll() }
+                val _ = runCatching { com.locapeer.map.clearMapPrefs(context) }
 
                 // 5. Derived caches: decrypted media, recorded send audio, MapLibre tiles
                 //    (tiles map visited locations out of the device just like history would).
-                runCatching { context.cacheDir?.deleteRecursively() }
+                val _ = runCatching { context.cacheDir?.deleteRecursively() }
 
                 // 6. Relaunch into onboarding and kill this process: Hilt singletons, service
                 //    connections and DataStore instances were built around the erased state,
                 //    so no runtime code should observe it.
                 context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { intent ->
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    runCatching { context.startActivity(intent) }
+                    val _ = runCatching { context.startActivity(intent) }
                 }
                 Runtime.getRuntime().exit(0)
             } catch (e: Exception) {

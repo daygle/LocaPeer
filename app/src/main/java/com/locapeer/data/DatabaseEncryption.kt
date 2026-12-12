@@ -136,7 +136,7 @@ object DatabaseEncryption {
                 // Fold any committed WAL frames back into the main file first: the export reads
                 // through the WAL anyway, but this makes discarding the sidecars below safe. A
                 // failure here is not fatal - [hasPendingSidecarData] still guards the deletion.
-                runCatching { plain.rawExecSQL("PRAGMA wal_checkpoint(TRUNCATE)") }
+                val _ = runCatching { plain.rawExecSQL("PRAGMA wal_checkpoint(TRUNCATE)") }
                 // sqlcipher_export copies the schema and data but not user_version, which Room
                 // reads to decide on migrations, so carry it over explicitly.
                 val version = plain.version

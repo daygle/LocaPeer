@@ -1537,7 +1537,7 @@ class HeartbeatReceiver @Inject constructor(
                 // Not here (yet): remember it in case the message is still on its way. Keyed
                 // by the signer, so this can only ever suppress the signer's own messages.
                 if (earlyDeletions.size >= MAX_EARLY_DELETIONS) {
-                    earlyDeletions.iterator().let { it.next(); it.remove() }
+                    earlyDeletions.iterator().let { val _ = it.next(); it.remove() }
                 }
                 earlyDeletions.add(earlyDeletionKey(event.pubkey, eventId))
             }
@@ -1792,7 +1792,7 @@ class HeartbeatReceiver @Inject constructor(
             crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
         } catch (e: Exception) { return }
         try {
-            json.decodeFromString<SupervisedRegisterPayload>(plaintext)
+            val _ = json.decodeFromString<SupervisedRegisterPayload>(plaintext)
         } catch (e: Exception) { return }
         val nowS = Instant.now().epochSecond
         val last = unknownRegisterNotifiedAt.get()
