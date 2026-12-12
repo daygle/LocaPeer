@@ -132,7 +132,7 @@ class ProximityEngine @Inject constructor(
         // A stale own position only proves where we *were*; skip rather than raise or
         // re-arm an alert against it. getFreshOwnLocation already refuses fixes past
         // this age; the re-check covers the 30 s cache reuse window.
-        if (!isOwnFixFresh(System.currentTimeMillis() - ownLocation.time)) return
+        if (!ownLocation.isFreshForProximity()) return
         // A peer fix is a position from the past, so its distance uncertainty grows with
         // age and with the speed the peer reported: a beat delayed by a relay backlog can't
         // assert a "nearby" that ended minutes ago. Both clock readings are used - the
@@ -306,12 +306,16 @@ class ProximityEngine @Inject constructor(
         return false
     }
 
+    // Fused fixes and elapsedRealtimeNanos share the same boot-relative clock.
+    private fun android.location.Location.isFreshForProximity(): Boolean =
+        isOwnFixFresh((SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000L)
+
     @SuppressLint("MissingPermission")
     private suspend fun getFreshOwnLocation(): android.location.Location? = ownLocationMutex.withLock {
         val now = SystemClock.elapsedRealtime()
         val cached = cachedOwnLocation
         if (cached != null && now - lastOwnLocationFetchAt < OWN_FIX_CACHE_MS &&
-            isOwnFixFresh(System.currentTimeMillis() - cached.time)
+            cached.isFreshForProximity()
         ) {
             return@withLock cached
         }
@@ -327,10 +331,10 @@ class ProximityEngine @Inject constructor(
         // too, return null so this beat is skipped rather than measured from an old
         // place (which re-armed the alert while the user stood next to the peer).
         val passive = fetchLastLocation()?.takeIf {
-            isOwnFixFresh(System.currentTimeMillis() - it.time)
+            it.isFreshForProximity()
         }
         val location = passive ?: fetchCurrentLocation()?.takeIf {
-            isOwnFixFresh(System.currentTimeMillis() - it.time)
+            it.isFreshForProximity()
         }
         cachedOwnLocation = location
         if (location != null) {

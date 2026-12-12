@@ -70,7 +70,8 @@ class OnboardingViewModel @Inject constructor(
 
     fun setDisplayName(name: String) {
         // Same bound other devices apply to the name we send them.
-        val cleaned = name.trim().take(MAX_OWN_DISPLAY_NAME_CHARS)
+        // Preserve spaces between words while typing. complete() trims the final name.
+        val cleaned = name.take(MAX_OWN_DISPLAY_NAME_CHARS)
         savedStateHandle[KEY_NAME] = cleaned
         _state.update { it.copy(displayName = cleaned, showPermissionDeniedError = false) }
     }

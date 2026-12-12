@@ -134,6 +134,11 @@ private const val HB_FLUSH_MAX_ATTEMPTS = 5
 internal fun hbFlushRetryDelayMs(failures: Int): Long? =
     if (failures !in 1 until HB_FLUSH_MAX_ATTEMPTS) null
     else HB_BATCH_MAX_DELAY_MS shl (failures - 1)
+
+/** Catch-up can deliver older history after a live fix. Only a newer fix supersedes it. */
+internal fun supersedesLivePoint(previousMs: Long?, incomingMs: Long): Boolean =
+    previousMs == null || incomingMs > previousMs
+
 // Side effects (SOS alarm, geofence/proximity alerts) only fire for heartbeats this
 // recent; older ones are history backfill and must not raise stale alerts.
 private const val FRESH_HEARTBEAT_MS = 10 * 60_000L
@@ -486,7 +491,7 @@ class HeartbeatReceiver @Inject constructor(
      * separate check and mark would let two concurrent requests both pass and both show a dialog.
      */
     private fun tryMarkApprovalDialogShown(key: String): Boolean {
-        val now = System.currentTimeMillis()
+        val now = android.os.SystemClock.elapsedRealtime()
         var marked = false
         dialogCooldowns.compute(key) { _, last ->
             if (last == null || now - last >= SUPERVISION_DIALOG_COOLDOWN_MS) {
@@ -1051,13 +1056,15 @@ class HeartbeatReceiver @Inject constructor(
                 val stored = heartbeatDao.getLatestHeartbeat(canonicalDeviceId)
                 listOfNotNull(buffered, stored).maxByOrNull { it.timestamp }
             } else null
-            // Keep at most one live-only point per contact: each new live pulse (and the
-            // next cadence heartbeat) replaces the previous live one, so while we watch
-            // someone their pin moves live but our history of them keeps their cadence.
-            replacePreviousLivePoint(canonicalDeviceId, keepAs = if (payload.live && !isSos) timestampMs else null)
+            val liveOnly = payload.live && !isSos
+            // An older live point has no history value. Keep older cadence and SOS rows.
+            if (liveOnly && prevHeartbeat != null && timestampMs <= prevHeartbeat.timestamp) {
+                advanceHeartbeatBaseline(event.createdAt)
+                return
+            }
             // Buffer the insert; the batch flusher persists it transactionally so a
             // catch-up burst produces a handful of Room invalidations, not hundreds.
-            enqueueHeartbeat(entity)
+            enqueueHeartbeat(entity, liveOnly)
             // A planned gap the sender announced (0 = none, also from older senders), for the
             // missed-update alert. Older catch-up heartbeats can't overwrite a newer entry.
             PeerQuietPeriods.record(context, canonicalDeviceId, payload.quietUntilMs, timestampMs)
@@ -1100,33 +1107,26 @@ class HeartbeatReceiver @Inject constructor(
         }
     }
 
-    // deviceId -> timestamp of the latest live-only point stored for that contact. Touched
-    // only from processEvent, which handles heartbeats sequentially.
+    // Access only under batchMutex so a timer cannot flush a deletion before its replacement.
     private val lastLivePoint = HashMap<String, Long>()
 
-    /**
-     * Remove the previously stored live-only point for [deviceId], if any - from the
-     * pending batch, or from the database on the next flush - and remember [keepAs] (the incoming point's
-     * timestamp when it is itself live-only, else null) as the one to replace next time.
-     */
-    private suspend fun replacePreviousLivePoint(deviceId: String, keepAs: Long?) {
-        val previous = if (keepAs != null) lastLivePoint.put(deviceId, keepAs) else lastLivePoint.remove(deviceId)
+    private fun replaceLivePointLocked(entity: HeartbeatEntity, liveOnly: Boolean) {
+        val deviceId = entity.deviceId
+        val previous = lastLivePoint[deviceId]
+        if (!supersedesLivePoint(previous, entity.timestamp)) return
+        if (liveOnly) lastLivePoint[deviceId] = entity.timestamp else lastLivePoint.remove(deviceId)
         if (previous == null) return
-        batchMutex.withLock {
-            val removed = pendingHeartbeats.removeAll { it.deviceId == deviceId && it.timestamp == previous }
-            if (removed) {
-                pendingKeys.remove(hbKey(deviceId, previous))
-            } else {
-                // Already stored: delete it in the same transaction that stores its
-                // replacement (enqueued right after this), so the latest pin never steps back.
-                pendingDeletes += deviceId to previous
-            }
+        if (pendingHeartbeats.removeAll { it.deviceId == deviceId && it.timestamp == previous }) {
+            pendingKeys.remove(hbKey(deviceId, previous))
+        } else {
+            pendingDeletes += deviceId to previous
         }
     }
 
     /** Coordinate deletions with an in-flight commit so buffered history cannot reappear. */
     private suspend fun discardPendingHeartbeats(deviceId: String, before: Long? = null) {
         batchMutex.withLock {
+            lastLivePoint[deviceId]?.let { if (before == null || it < before) lastLivePoint.remove(deviceId) }
             pendingHeartbeats.removeAll { it.deviceId == deviceId && (before == null || it.timestamp < before) }
             pendingKeys.clear()
             pendingHeartbeats.forEach { pendingKeys.add(hbKey(it.deviceId, it.timestamp)) }
@@ -1149,8 +1149,9 @@ class HeartbeatReceiver @Inject constructor(
      * within HB_BATCH_MAX_DELAY_MS. Callers must have de-duplicated via
      * [isDuplicateHeartbeat] first.
      */
-    private suspend fun enqueueHeartbeat(entity: HeartbeatEntity) {
+    private suspend fun enqueueHeartbeat(entity: HeartbeatEntity, liveOnly: Boolean) {
         val flushNow = batchMutex.withLock {
+            replaceLivePointLocked(entity, liveOnly)
             // The buffer only grows past HB_BATCH_MAX_SIZE while flushes are failing;
             // bound it so a stuck database can't turn a catch-up burst into a memory leak.
             if (pendingHeartbeats.size >= HB_PENDING_MAX) {
@@ -1584,7 +1585,7 @@ class HeartbeatReceiver @Inject constructor(
         if (payload.deviceId != event.pubkey) return
         // The signed created_at orders this against heartbeats; clamped like other sender clocks.
         val announcedAtMs = minOf(event.createdAt * 1000L, System.currentTimeMillis())
-        PeerQuietPeriods.record(context, event.pubkey, payload.quietUntilMs, announcedAtMs)
+        PeerQuietPeriods.record(context, event.pubkey, payload.quietUntilMs, announcedAtMs, explicit = true)
     }
 
     /**

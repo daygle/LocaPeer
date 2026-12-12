@@ -78,8 +78,9 @@ fun HistoryReportScreen(
     val selectedDayStart by vm.selectedDayStart.collectAsStateWithLifecycle()
     val startMinute by vm.startMinute.collectAsStateWithLifecycle()
     val endMinute by vm.endMinute.collectAsStateWithLifecycle()
-    val heartbeats by vm.heartbeats.collectAsStateWithLifecycle()
-    val recordedCount by vm.recordedCount.collectAsStateWithLifecycle()
+    val page by vm.page.collectAsStateWithLifecycle()
+    val heartbeats = page.shown
+    val recordedCount = page.recorded
     val addresses by vm.addresses.collectAsStateWithLifecycle()
     val selfDisplayName by vm.selfDisplayName.collectAsStateWithLifecycle()
 

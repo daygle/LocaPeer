@@ -8,6 +8,7 @@ import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -66,7 +67,7 @@ class SupervisionChangeReporterTest {
     private fun relay(
         publishError: Exception? = null,
         onPublish: (NostrEvent) -> Unit = {},
-        status: MutableStateFlow<Map<String, Boolean>> = MutableStateFlow(emptyMap()),
+        status: MutableStateFlow<Map<String, Boolean>> = MutableStateFlow(mapOf("wss://relay.example" to true)),
     ): NostrRelayClient = mock(NostrRelayClient::class.java, Answer { invocation ->
         when (invocation.method.name) {
             "relayStatus", "getRelayStatus" -> status
@@ -174,9 +175,7 @@ class SupervisionChangeReporterTest {
     @Test fun `a summary whose publish failed is flushed when a relay reconnects`() = runBlocking {
         val entry = SettingsChangeEntry(area = SupervisionChangeReporter.Areas.PRECISION)
         val store = Store(Json.encodeToString(listOf(entry)))
-        // Offline at construction: the start flush throws, then the single false -> true edge
-        // below is the reconnect the reporter must react to without another change.
-        val status = MutableStateFlow(mapOf("wss://relay.example" to false))
+        val status = MutableStateFlow(mapOf("wss://relay.example" to true))
         var failing = true
         val published = AtomicInteger()
         val reporter = SupervisionChangeReporter(
@@ -195,11 +194,34 @@ class SupervisionChangeReporterTest {
         assertEquals(0, published.get())
         assertEquals(listOf(entry), storedEntries(store))
 
+        status.value = mapOf("wss://relay.example" to false)
+        delay(100)
         failing = false
         status.value = mapOf("wss://relay.example" to true)
 
         withTimeout(2_000) { while (published.get() == 0) delay(5) }
         withTimeout(2_000) { while (store.json != null) delay(5) }
+    }
+
+    @Test fun `a restored summary waits for a connected relay before leaving storage`() = runBlocking {
+        val entry = SettingsChangeEntry(area = SupervisionChangeReporter.Areas.PAUSE)
+        val store = Store(Json.encodeToString(listOf(entry)))
+        val status = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+        val published = AtomicInteger()
+        SupervisionChangeReporter(
+            keyManager(), crypto(),
+            relay(status = status, onPublish = { published.incrementAndGet() }),
+            prefs(store)
+        )
+        withTimeout(2_000) { status.subscriptionCount.first { it > 0 } }
+        status.value = mapOf("wss://relay.example" to false)
+        delay(100)
+        assertEquals(listOf(entry), storedEntries(store))
+        assertEquals(0, published.get())
+
+        status.value = mapOf("wss://relay.example" to true)
+        withTimeout(2_000) { while (store.json != null) delay(5) }
+        assertEquals(1, published.get())
     }
 
     @Test fun `an unreadable buffer is discarded instead of retried forever`() = runBlocking {

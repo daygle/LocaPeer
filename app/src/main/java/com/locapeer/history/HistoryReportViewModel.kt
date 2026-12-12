@@ -71,9 +71,9 @@ class HistoryReportViewModel @Inject constructor(
      * display filters hide some. Both numbers are needed: "recorded" is a fact about storage, so
      * it must not drop when the user turns on a display filter.
      */
-    private data class HistoryPage(val recorded: Int, val shown: List<HeartbeatEntity>)
+    internal data class HistoryPage(val recorded: Int, val shown: List<HeartbeatEntity>)
 
-    private val page: StateFlow<HistoryPage> =
+    internal val page: StateFlow<HistoryPage> =
         combine(_selectedPeerId, _selectedDayStart, _startMinute, _endMinute) { peerId, dayStart, startMin, endMin ->
             if (peerId == null) {
                 flowOf(emptyList())
@@ -104,15 +104,6 @@ class HistoryReportViewModel @Inject constructor(
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Lazily, HistoryPage(0, emptyList()))
 
-    val heartbeats: StateFlow<List<HeartbeatEntity>> = page
-        .map { it.shown }
-        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-
-    /** Readings the database holds for the window, before any display filter hides one. */
-    val recordedCount: StateFlow<Int> = page
-        .map { it.recorded }
-        .stateIn(viewModelScope, SharingStarted.Lazily, 0)
-
     private val _addresses = MutableStateFlow<Map<Long, String>>(emptyMap())
     val addresses: StateFlow<Map<Long, String>> = _addresses
 
@@ -129,7 +120,7 @@ class HistoryReportViewModel @Inject constructor(
             // Reverse geocoding is opt-in: the platform Geocoder sends the queried
             // coordinates off-device, so only look up addresses when the user has enabled it.
             // Re-evaluates live when the toggle flips (collectLatest cancels the in-flight run).
-            heartbeats
+            page.map { it.shown }.distinctUntilChanged()
                 .combine(
                     prefs.settings.map { it.reverseGeocodingEnabled }.distinctUntilChanged()
                 ) { pings, enabled -> pings to enabled }
@@ -138,7 +129,10 @@ class HistoryReportViewModel @Inject constructor(
                         _addresses.value = emptyMap()
                         return@collectLatest
                     }
-                    val cached = _addresses.value
+                    // Prune only when the result changes. An equivalent query won't emit again.
+                    val ids = pings.mapTo(HashSet()) { it.id }
+                    val cached = _addresses.value.filterKeys { it in ids }
+                    _addresses.value = cached
                     // Only accepted readings have a position worth geocoding: a no-fix row's
                     // placeholder coordinates must not become an address lookup.
                     val pending = pings.filter { it.id !in cached && it.isAccepted }
@@ -164,12 +158,10 @@ class HistoryReportViewModel @Inject constructor(
 
     fun selectPeer(peerId: String) {
         _selectedPeerId.value = peerId
-        _addresses.value = emptyMap()
     }
 
     fun selectDay(dayStartMs: Long) {
         _selectedDayStart.value = dayStartMs
-        _addresses.value = emptyMap()
         resetTimeRange()
     }
 
@@ -181,7 +173,6 @@ class HistoryReportViewModel @Inject constructor(
         val (start, end) = HistoryDayWindow.withStart(minuteOfDay, _endMinute.value)
         _startMinute.value = start
         _endMinute.value = end
-        _addresses.value = emptyMap()
     }
 
     /** Applies a picked end, moving a start that would sit at or after it back to midnight. */
@@ -189,7 +180,6 @@ class HistoryReportViewModel @Inject constructor(
         val (start, end) = HistoryDayWindow.withEnd(_startMinute.value, minuteOfDay)
         _startMinute.value = start
         _endMinute.value = end
-        _addresses.value = emptyMap()
     }
 
     fun resetTimeRange() {
@@ -199,14 +189,12 @@ class HistoryReportViewModel @Inject constructor(
 
     fun prevDay() {
         _selectedDayStart.update { shiftDayStart(it, -1) }
-        _addresses.value = emptyMap()
         resetTimeRange()
     }
 
     fun nextDay() {
         val today = todayStartMs()
         _selectedDayStart.update { ms -> minOf(shiftDayStart(ms, 1), today) }
-        _addresses.value = emptyMap()
         resetTimeRange()
     }
 

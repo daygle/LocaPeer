@@ -227,9 +227,9 @@ class GeofenceEngine @Inject constructor(
                 if (!SharingSchedule.isActive(rules)) return@forEach
 
                 val cooldownKey = "${fence.id}:${current.deviceId}:${if (exited) "exit" else "enter"}"
-                val now = System.currentTimeMillis()
-                val last = lastNotifiedAt[cooldownKey] ?: 0L
-                if (now - last < COOLDOWN_MS) return@forEach
+                val now = android.os.SystemClock.elapsedRealtime()
+                val last = lastNotifiedAt[cooldownKey]
+                if (last != null && now - last < COOLDOWN_MS) return@forEach
                 lastNotifiedAt[cooldownKey] = now
 
                 val title = when {

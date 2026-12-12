@@ -14,6 +14,15 @@ import org.junit.Test
 
 class BackupValidationTest {
 
+    @Test
+    fun `an older backup preserves the active supervisor's existing send grant only`() {
+        assertEquals("SEND", BackupValidation.restoreSupervisorRole("NONE", "SEND", true))
+        assertEquals("SEND_RECEIVE", BackupValidation.restoreSupervisorRole("RECEIVE", "SEND_RECEIVE", true))
+        assertEquals("RECEIVE", BackupValidation.restoreSupervisorRole("RECEIVE", "SEND", false))
+        assertEquals("NONE", BackupValidation.restoreSupervisorRole("NONE", null, true))
+        assertEquals("NONE", BackupValidation.restoreSupervisorRole("NONE", "RECEIVE", true))
+    }
+
     private fun area(
         id: String = "g1",
         name: String = "Home",
