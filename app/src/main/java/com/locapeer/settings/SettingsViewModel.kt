@@ -563,7 +563,15 @@ class SettingsViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Backup load failed", e)
-                _backupResult.value = BackupResult(context.getString(com.locapeer.R.string.backup_could_not_read, e.message ?: ""), isError = true)
+                // The exception text can name a local path or provider detail, so it is logged
+                // only here too (see exportBackup): the user sees the localized generic reason.
+                _backupResult.value = BackupResult(
+                    context.getString(
+                        com.locapeer.R.string.backup_could_not_read,
+                        context.getString(com.locapeer.R.string.scan_error_unknown)
+                    ),
+                    isError = true
+                )
             }
         }
     }
@@ -897,7 +905,13 @@ class SettingsViewModel @Inject constructor(
                 // Defensive: per-section blocks already catch their own failures, so this only
                 // trips on something unexpected. Still surface it and let finally clear the state.
                 Log.e(TAG, "Restore failed unexpectedly", e)
-                _backupResult.value = BackupResult(context.getString(com.locapeer.R.string.restore_failed, e.message ?: ""), isError = true)
+                _backupResult.value = BackupResult(
+                    context.getString(
+                        com.locapeer.R.string.restore_failed,
+                        context.getString(com.locapeer.R.string.scan_error_unknown)
+                    ),
+                    isError = true
+                )
             } finally {
                 _pendingRestore.value = null
             }
