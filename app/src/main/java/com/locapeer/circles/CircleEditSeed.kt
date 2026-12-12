@@ -23,3 +23,11 @@ internal fun circleEditSeed(
     if (!isEdit || alreadySeeded || circle == null || members == null) return null
     return CircleEditSeed(circle.name, members.toSet())
 }
+
+/**
+ * Whether the editor accepts changes. Creating a circle waits for nothing, but editing waits for
+ * the seed: until the real membership has arrived the editor shows an unchecked list, and a save
+ * from it would remove the members it never showed.
+ */
+internal fun circleEditEnabled(isEdit: Boolean, seeded: Boolean, ownerMayEdit: Boolean): Boolean =
+    !isEdit || (seeded && ownerMayEdit)

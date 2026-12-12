@@ -2,7 +2,9 @@ package com.locapeer.circles
 
 import com.locapeer.data.entity.CircleEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -48,5 +50,25 @@ class CircleEditSeedTest {
     @Test
     fun `an already seeded editor keeps the user's edits`() {
         assertNull(circleEditSeed(isEdit = true, alreadySeeded = true, circle = circle, members = listOf("bb")))
+    }
+
+    @Test
+    fun `editing waits for the seed`() {
+        assertFalse(circleEditEnabled(isEdit = true, seeded = false, ownerMayEdit = true))
+    }
+
+    @Test
+    fun `an owner edits once the seed has landed`() {
+        assertTrue(circleEditEnabled(isEdit = true, seeded = true, ownerMayEdit = true))
+    }
+
+    @Test
+    fun `a member never edits, seeded or not`() {
+        assertFalse(circleEditEnabled(isEdit = true, seeded = true, ownerMayEdit = false))
+    }
+
+    @Test
+    fun `creating a circle never waits`() {
+        assertTrue(circleEditEnabled(isEdit = false, seeded = false, ownerMayEdit = true))
     }
 }

@@ -40,10 +40,18 @@ fun CircleEditScreen(
         if (circleId != null) vm.observeMembers(circleId) else kotlinx.coroutines.flow.flowOf(emptyList())
     }.collectAsStateWithLifecycle(initialValue = null)
 
+    // The fields the seed below fills in. Declared first so the enable rules can read them.
+    var name by remember { mutableStateOf("") }
+    var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var seeded by remember { mutableStateOf(false) }
+
     // Only the circle's owner may rename it or change membership. Creating a new circle (isEdit =
     // false) is always allowed. In edit mode we stay read-only until the circle row has loaded so a
     // non-owner never briefly sees editable controls. See CirclesViewModel.canEditCircle.
-    val canEdit = !isEdit || (existingCircle != null && vm.canEditCircle(existingCircle, myPub))
+    val isOwner = !isEdit || (existingCircle != null && vm.canEditCircle(existingCircle, myPub))
+    // Editing also waits for the seed above: before it, the list shows no members, and saving would
+    // remove everyone the editor had not shown yet. Creating a circle has nothing to wait for.
+    val canEdit = circleEditEnabled(isEdit, seeded, isOwner)
 
     // Who owns this circle (edit/view mode only), shown so members can see who controls its name
     // and membership. "You" when this device is the owner, otherwise the contact's name (or Unknown
@@ -56,10 +64,6 @@ fun CircleEditScreen(
         else -> contacts.find { it.deviceId == ownerPubkey }?.displayName?.ifBlank { null }
             ?: stringResource(R.string.fallback_unknown)
     }
-
-    var name by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var seeded by remember { mutableStateOf(false) }
 
     // Seed the fields once the existing circle AND its members have loaded (edit mode only).
     // Saving from a half-seeded state would remove members the user never unchecked.
@@ -78,7 +82,7 @@ fun CircleEditScreen(
                     Text(
                         stringResource(
                             when {
-                                !canEdit -> R.string.circles_view_title
+                                !isOwner -> R.string.circles_view_title
                                 isEdit -> R.string.circles_edit_title
                                 else -> R.string.circles_new_title
                             }
@@ -116,8 +120,9 @@ fun CircleEditScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            // Read-only banner for a non-owner: explains why the fields below are locked.
-            if (!canEdit) {
+            // Read-only banner for a non-owner: explains why the fields below are locked. A
+            // locked editor that is still loading stays quiet, so the owner does not read it.
+            if (isEdit && !isOwner) {
                 Text(
                     stringResource(R.string.circles_owner_only),
                     style = MaterialTheme.typography.bodyMedium,
