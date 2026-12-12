@@ -118,7 +118,6 @@ class StoreScreenshotsTest {
         LocaPeerTheme(dynamicColor = false) {
             ChatScreen(
                 peerId = MAYA_ID,
-                peerName = "Maya Chen",
                 onNavigateBack = {},
                 vm = messagingViewModel(),
             )
@@ -130,7 +129,6 @@ class StoreScreenshotsTest {
         LocaPeerTheme(darkTheme = true, dynamicColor = false) {
             ChatScreen(
                 peerId = MAYA_ID,
-                peerName = "Maya Chen",
                 onNavigateBack = {},
                 vm = messagingViewModel(),
             )

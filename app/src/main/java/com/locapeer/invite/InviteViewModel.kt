@@ -18,7 +18,6 @@ import java.util.Base64
 import javax.inject.Inject
 
 data class InviteUiState(
-    val publicKeyHex: String = "",
     val qrBitmap: Bitmap? = null,
     val inviteLink: String = "",
     val error: Boolean = false
@@ -53,12 +52,11 @@ class InviteViewModel @Inject constructor(
                 val bitmap = withContext(Dispatchers.Default) { qrGenerator.generate(json) }
                 if (bitmap != null) {
                     _state.value = InviteUiState(
-                        publicKeyHex = pubHex,
                         qrBitmap = bitmap,
                         inviteLink = inviteLink
                     )
                 } else {
-                    _state.value = InviteUiState(publicKeyHex = pubHex, error = true)
+                    _state.value = InviteUiState(error = true)
                 }
             } catch (e: Exception) {
                 _state.value = InviteUiState(error = true)

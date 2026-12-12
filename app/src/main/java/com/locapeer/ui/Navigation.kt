@@ -186,7 +186,7 @@ fun LocaPeerNavHost(
             when (target.route) {
                 "chat" -> {
                     val peerId = target.peerId ?: return@LaunchedEffect
-                    navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(target.peerName.ifBlank { unnamedPeer })}")
+                    navController.navigate("chat/${Uri.encode(peerId)}")
                 }
                 "groupchat" -> {
                     // peerId carries the circle id (see MainActivity.handleIntent). Opening the
@@ -270,8 +270,8 @@ fun LocaPeerNavHost(
                 )
             ) {
                 MapScreen(
-                    onNavigateToChat = { peerId, peerName ->
-                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
+                    onNavigateToChat = { peerId, _ ->
+                        navController.navigate("chat/${Uri.encode(peerId)}")
                     },
                     onNavigateToHistory = { peerId ->
                         navController.navigate("history-report?peerId=$peerId")
@@ -283,8 +283,8 @@ fun LocaPeerNavHost(
             }
             composable(Screen.Messages.route) {
                 ConversationListScreen(
-                    onOpenChat = { peerId, peerName ->
-                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
+                    onOpenChat = { peerId, _ ->
+                        navController.navigate("chat/${Uri.encode(peerId)}")
                     },
                     onOpenGroup = { circleId -> navController.navigate("groupchat/${Uri.encode(circleId)}") },
                     onCreateCircle = { navController.navigate("circle-edit") }
@@ -292,8 +292,8 @@ fun LocaPeerNavHost(
             }
             composable(Screen.Contacts.route) {
                 ContactsScreen(
-                    onNavigateToChat = { peerId, peerName ->
-                        navController.navigate("chat/${Uri.encode(peerId)}/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
+                    onNavigateToChat = { peerId, _ ->
+                        navController.navigate("chat/${Uri.encode(peerId)}")
                     },
                     onNavigateToMap = { peerId ->
                         // Switch to the map as a new entry, dropping the previous one so the back
@@ -502,11 +502,8 @@ fun LocaPeerNavHost(
                 PermissionsScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable(
-                route = "chat/{peerId}/{peerName}",
-                arguments = listOf(
-                    navArgument("peerId") { type = NavType.StringType },
-                    navArgument("peerName") { type = NavType.StringType }
-                ),
+                route = "chat/{peerId}",
+                arguments = listOf(navArgument("peerId") { type = NavType.StringType }),
                 enterTransition = { slideEnter },
                 exitTransition = { slideExit },
                 popEnterTransition = { slidePopEnter },
@@ -514,7 +511,6 @@ fun LocaPeerNavHost(
             ) { entry ->
                 ChatScreen(
                     peerId = entry.arguments?.getString("peerId") ?: "",
-                    peerName = entry.arguments?.getString("peerName") ?: "",
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToMap = { lat, lng ->
                         // New map entry so the target is delivered: a launchSingleTop reuse keeps

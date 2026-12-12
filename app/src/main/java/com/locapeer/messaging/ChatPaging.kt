@@ -10,6 +10,8 @@ import androidx.compose.runtime.remember
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.MessageType
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * How many messages a chat loads at a time. A chat opens on the newest page and loads the next
@@ -18,22 +20,32 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 internal const val CHAT_PAGE_SIZE = 200
 
+internal data class ChatPage(
+    val messages: List<MessageEntity> = emptyList(),
+    val hasOlder: Boolean = false,
+)
+
+// The DAO orders the most recent rows oldest first. Keep one extra row only as a
+// lookahead, so an exact multiple of the page size doesn't need another query.
+internal fun Flow<List<MessageEntity>>.chatPage(limit: Int): Flow<ChatPage> = map { rows ->
+    ChatPage(if (rows.size > limit) rows.takeLast(limit) else rows, rows.size > limit)
+}
+
 /**
- * Grows [limit] by a page when the list is scrolled to its top and the last query filled the
- * whole window (so older messages may remain). [ready] holds it back until the screen has done its
+ * Grows [limit] by a page when the list is scrolled to its top and an older row exists. [ready] holds it back until the screen has done its
  * initial jump to the newest message; before that the list briefly sits at index 0. The list keeps
  * its position by item key when older rows are added above, so the reader stays where they were.
  */
 @Composable
 internal fun LoadOlderMessagesAtTop(
     listState: LazyListState,
-    loadedCount: Int,
+    page: ChatPage,
     limit: MutableStateFlow<Int>,
     ready: Boolean,
 ) {
     val atTop by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-    LaunchedEffect(atTop, loadedCount, ready) {
-        if (ready && atTop && loadedCount >= limit.value) limit.value += CHAT_PAGE_SIZE
+    LaunchedEffect(atTop, page.messages.size, page.hasOlder, ready) {
+        if (ready && atTop && page.hasOlder && page.messages.size == limit.value) limit.value += CHAT_PAGE_SIZE
     }
 }
 

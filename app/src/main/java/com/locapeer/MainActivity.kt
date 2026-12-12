@@ -289,7 +289,7 @@ class MainActivity : AppCompatActivity() {
                 // "invalid link" message without holding the payload.
                 val accepted = inviteData.length <= MAX_INVITE_LINK_DATA_CHARS
                 if (!accepted) Log.w("MainActivity", "Ignoring an oversized invite link")
-                pendingNavTarget.value = NavTarget("scan", if (accepted) inviteData else "", "")
+                pendingNavTarget.value = NavTarget("scan", if (accepted) inviteData else "")
             }
             // Clear the deep-link so it isn't replayed on process-death recreation
             setIntent(Intent(intent).apply { this.data = null; this.action = null })
@@ -301,18 +301,18 @@ class MainActivity : AppCompatActivity() {
             // Only the sender's key is taken from the intent: the review screen loads the stored
             // request (name, relay, requested role) by that key, so nothing else here is trusted.
             val pubkey = intent.getStringExtra(EXTRA_SENDER_PUBKEY) ?: return
-            pendingNavTarget.value = NavTarget("share-request", pubkey, "")
+            pendingNavTarget.value = NavTarget("share-request", pubkey)
         } else if (navigateTo == "groupchat") {
             // Circle-message notification: peerId carries the circle id so Navigation deep-links
             // into the group chat (groupchat/{circleId}) rather than any 1:1 conversation.
             val circleId = intent.getStringExtra("openCircle") ?: ""
             if (circleId.isNotEmpty()) {
-                pendingNavTarget.value = NavTarget("groupchat", circleId, "")
+                pendingNavTarget.value = NavTarget("groupchat", circleId)
             }
         } else {
             val peerId = intent.getStringExtra("openChat") ?: intent.getStringExtra("highlightPeer")
-            val peerName = intent.getStringExtra("peerName") ?: ""
-            pendingNavTarget.value = NavTarget(navigateTo, peerId, peerName)
+            // Exported entry point: a caller cannot supply the identity shown in chat.
+            pendingNavTarget.value = NavTarget(navigateTo, peerId)
         }
         // Strip consumed extras so process-death recreation doesn't replay the notification intent
         setIntent(Intent(intent).apply { removeExtra("navigateTo") })
@@ -322,5 +322,4 @@ class MainActivity : AppCompatActivity() {
 data class NavTarget(
     val route: String,
     val peerId: String?,
-    val peerName: String,
 )
