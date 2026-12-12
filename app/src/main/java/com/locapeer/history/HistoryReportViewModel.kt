@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.ZoneId
 import java.util.Calendar
 import javax.inject.Inject
 
@@ -57,11 +58,13 @@ class HistoryReportViewModel @Inject constructor(
     private val _selectedDayStart = MutableStateFlow(todayStartMs())
     val selectedDayStart: StateFlow<Long> = _selectedDayStart
 
-    private val _startTimeOffset = MutableStateFlow(0L) // ms from day start
-    val startTimeOffset: StateFlow<Long> = _startTimeOffset
+    /** Window start as a local wall-clock minute of the day (0..1439). */
+    private val _startMinute = MutableStateFlow(0)
+    val startMinute: StateFlow<Int> = _startMinute
 
-    private val _endTimeOffset = MutableStateFlow(OPEN_END_OFFSET_MS) // ms from day start
-    val endTimeOffset: StateFlow<Long> = _endTimeOffset
+    /** Window end as a local wall-clock minute; [MINUTES_PER_DAY] means "to the next midnight". */
+    private val _endMinute = MutableStateFlow(MINUTES_PER_DAY)
+    val endMinute: StateFlow<Int> = _endMinute
 
     /**
      * One day's readings: how many the database returned for the window, and the list after the
@@ -71,14 +74,16 @@ class HistoryReportViewModel @Inject constructor(
     private data class HistoryPage(val recorded: Int, val shown: List<HeartbeatEntity>)
 
     private val page: StateFlow<HistoryPage> =
-        combine(_selectedPeerId, _selectedDayStart, _startTimeOffset, _endTimeOffset) { peerId, dayStart, startOff, endOff ->
+        combine(_selectedPeerId, _selectedDayStart, _startMinute, _endMinute) { peerId, dayStart, startMin, endMin ->
             if (peerId == null) {
                 flowOf(emptyList())
             } else {
-                // DST-aware day bounds: a local day can be 23h or 25h, so take the exclusive
-                // end from the next local midnight instead of a fixed 24h.
+                // The pickers choose clock times, so the day end comes from the next local
+                // midnight (a DST day is 23h or 25h) and the bounds are wall-clock minutes.
                 val dayEnd = shiftDayStart(dayStart, 1)
-                val (from, to) = HistoryDayWindow.bounds(dayStart, dayEnd, startOff, endOff)
+                val (from, to) = HistoryDayWindow.bounds(
+                    dayStart, dayEnd, startMin, endMin, ZoneId.systemDefault()
+                )
                 heartbeatDao.getHeartbeatsForDay(peerId, from, to)
             }
         }
@@ -172,24 +177,24 @@ class HistoryReportViewModel @Inject constructor(
      * Applies a picked start. A start at or after the current end would match nothing, so the
      * end moves to the end of the day instead of the list silently reading "no recorded pings".
      */
-    fun setStartOffset(startOffsetMs: Long) {
-        val (start, end) = HistoryDayWindow.withStart(startOffsetMs, _endTimeOffset.value)
-        _startTimeOffset.value = start
-        _endTimeOffset.value = end
+    fun setStartMinute(minuteOfDay: Int) {
+        val (start, end) = HistoryDayWindow.withStart(minuteOfDay, _endMinute.value)
+        _startMinute.value = start
+        _endMinute.value = end
         _addresses.value = emptyMap()
     }
 
     /** Applies a picked end, moving a start that would sit at or after it back to midnight. */
-    fun setEndOffset(endOffsetMs: Long) {
-        val (start, end) = HistoryDayWindow.withEnd(_startTimeOffset.value, endOffsetMs)
-        _startTimeOffset.value = start
-        _endTimeOffset.value = end
+    fun setEndMinute(minuteOfDay: Int) {
+        val (start, end) = HistoryDayWindow.withEnd(_startMinute.value, minuteOfDay)
+        _startMinute.value = start
+        _endMinute.value = end
         _addresses.value = emptyMap()
     }
 
     fun resetTimeRange() {
-        _startTimeOffset.value = 0L
-        _endTimeOffset.value = OPEN_END_OFFSET_MS
+        _startMinute.value = 0
+        _endMinute.value = MINUTES_PER_DAY
     }
 
     fun prevDay() {

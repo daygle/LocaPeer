@@ -1,52 +1,61 @@
 package com.locapeer.history
 
-/** Length of a nominal local day. A DST day is 23 h or 25 h, so this is only an offset scale. */
-internal const val DAY_MS = 24L * 60 * 60 * 1000
+import java.time.Instant
+import java.time.ZoneId
 
-/** Offset of the last millisecond of a local day: "the whole day", as the time pickers mean it. */
-internal const val OPEN_END_OFFSET_MS = DAY_MS - 1
+/** Minutes on a nominal day's wall clock. A DST day is 23 h or 25 h of elapsed time, not less. */
+internal const val MINUTES_PER_DAY = 24 * 60
 
 /**
- * The window of the selected day that the history view queries, and the rule the two time
- * pickers use to keep it valid.
+ * The history time window, held as local wall-clock minutes of the selected day.
  *
- * The end is exclusive. A window whose start is at or after its end matches nothing, and the
- * screen then reads "There are no recorded pings for this day or time range" - a false claim
- * about a day that has plenty - which is what happened when a user picked a start later than
- * the end still set to the default.
+ * The pickers choose clock times, so the bounds are resolved against the day's date and zone.
+ * Elapsed-offset arithmetic breaks at a DST change: on a 23 h spring-forward day, 23:30 is
+ * 22.5 h after midnight, and adding 23.5 h lands past the next midnight and empties the window
+ * for a time that exists.
  */
 internal object HistoryDayWindow {
 
     /**
-     * [from, to) for the query. The caller passes the real day end, taken from the next local
-     * midnight, so a 23 h or 25 h day is honoured; the offsets are clamped into it.
+     * [minuteOfDay] on the day that starts at [dayStartMs], in [zone]. A minute inside a
+     * spring-forward gap moves later by the size of the gap; an ambiguous fall-back minute
+     * resolves to its first occurrence.
      */
-    fun bounds(
-        dayStart: Long,
-        dayEnd: Long,
-        startOffsetMs: Long,
-        endOffsetMs: Long,
-    ): Pair<Long, Long> {
-        val from = (dayStart + startOffsetMs).coerceIn(dayStart, dayEnd)
-        // The open end means "to the end of the day", which a 25 h day cannot express as a
-        // fixed offset from midnight.
-        val to = if (endOffsetMs >= OPEN_END_OFFSET_MS) dayEnd
-                 else (dayStart + endOffsetMs + 1).coerceIn(from, dayEnd)
-        return from to to
+    fun atLocalMinute(dayStartMs: Long, minuteOfDay: Int, zone: ZoneId): Long {
+        val minute = minuteOfDay.coerceIn(0, MINUTES_PER_DAY - 1)
+        val date = Instant.ofEpochMilli(dayStartMs).atZone(zone).toLocalDate()
+        return date.atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli()
     }
 
-    /** Offsets after a new start is picked: an end at or before it moves to the end of the day. */
-    fun withStart(startOffsetMs: Long, endOffsetMs: Long): Pair<Long, Long> =
-        if (startOffsetMs < endOffsetMs) startOffsetMs to endOffsetMs
-        else startOffsetMs to OPEN_END_OFFSET_MS
+    /**
+     * [from, to) for the query. [MINUTES_PER_DAY] as the end means "to the end of the day", so
+     * the caller's real day end (the next local midnight) is used.
+     */
+    fun bounds(
+        dayStartMs: Long,
+        dayEndMs: Long,
+        startMinute: Int,
+        endMinute: Int,
+        zone: ZoneId,
+    ): Pair<Long, Long> {
+        val from = atLocalMinute(dayStartMs, startMinute, zone).coerceIn(dayStartMs, dayEndMs)
+        val to = if (endMinute >= MINUTES_PER_DAY) dayEndMs
+                 else atLocalMinute(dayStartMs, endMinute, zone) + 1
+        return from to to.coerceIn(from, dayEndMs)
+    }
+
+    /** Wall-clock minutes after a new start is picked: an end at or before it moves to the day's end. */
+    fun withStart(startMinute: Int, endMinute: Int): Pair<Int, Int> =
+        if (startMinute < endMinute) startMinute to endMinute
+        else startMinute to MINUTES_PER_DAY
 
     /**
-     * Offsets after a new end is picked. Midnight reads as "until the end of the day", and a
-     * start at or after the picked end moves to the start of the day, so neither pick can leave
-     * an impossible window behind.
+     * Wall-clock minutes after a new end is picked. Midnight reads as "to the end of the day",
+     * and a start at or after the picked end moves to midnight, so neither pick can leave an
+     * impossible window behind.
      */
-    fun withEnd(startOffsetMs: Long, endOffsetMs: Long): Pair<Long, Long> {
-        val end = if (endOffsetMs <= 0L) OPEN_END_OFFSET_MS else endOffsetMs
-        return if (end > startOffsetMs) startOffsetMs to end else 0L to end
+    fun withEnd(startMinute: Int, endMinute: Int): Pair<Int, Int> {
+        val end = if (endMinute <= 0) MINUTES_PER_DAY else endMinute
+        return if (end > startMinute) startMinute to end else 0 to end
     }
 }

@@ -1,87 +1,116 @@
 package com.locapeer.history
 
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The time filter's two pickers must never leave a window that matches nothing. Before, picking
- * a start later than the end (22:00 while the end still read 08:00) queried an empty range and
- * the screen claimed there were no recorded pings for a day that had plenty.
+ * The time filter must never leave a window that matches nothing, and it must read the picked
+ * times as clock times rather than elapsed time: on a 23 h spring-forward day, 23:30 is 22.5 h
+ * after midnight, so adding 23.5 h would land past the next midnight and empty the window.
  */
 class HistoryDayWindowTest {
 
-    private val dayStart = 1_700_000_000_000L
-    private val dayEnd = dayStart + DAY_MS // a 24 h day
-    private val hour = 3_600_000L
+    private val zone = ZoneId.of("Europe/Berlin")
+    private val hour = 60
 
-    private fun bounds(start: Long, end: Long) =
-        HistoryDayWindow.bounds(dayStart, dayEnd, start, end)
+    private fun dayStart(date: LocalDate): Long =
+        date.atStartOfDay(zone).toInstant().toEpochMilli()
+
+    private fun dayEnd(date: LocalDate): Long =
+        date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+    // Berlin springs forward at 02:00 on 2026-03-29, so that day lasts 23 h.
+    private val springStart = dayStart(LocalDate.of(2026, 3, 29))
+    private val springEnd = dayEnd(LocalDate.of(2026, 3, 29))
+
+    // Berlin falls back at 03:00 on 2026-10-25, so that day lasts 25 h.
+    private val autumnStart = dayStart(LocalDate.of(2026, 10, 25))
+    private val autumnEnd = dayEnd(LocalDate.of(2026, 10, 25))
+
+    // A plain day, for the ordering rules.
+    private val summerStart = dayStart(LocalDate.of(2026, 6, 15))
+    private val summerEnd = dayEnd(LocalDate.of(2026, 6, 15))
+
+    private fun bounds(
+        startMinute: Int,
+        endMinute: Int,
+        start: Long = summerStart,
+        end: Long = summerEnd,
+    ) = HistoryDayWindow.bounds(start, end, startMinute, endMinute, zone)
+
+    @Test
+    fun `the test days really are twenty-three and twenty-five hours`() {
+        assertEquals(23 * 3_600_000L, springEnd - springStart)
+        assertEquals(25 * 3_600_000L, autumnEnd - autumnStart)
+    }
+
+    @Test
+    fun `a late start on a spring-forward day still leaves a window`() {
+        // 23:30 local exists on this day, 22.5 h after midnight. Elapsed-offset arithmetic put
+        // it 23.5 h after midnight, past the next midnight, and the window came out empty.
+        val (from, to) = bounds(23 * hour + 30, MINUTES_PER_DAY, springStart, springEnd)
+        assertEquals(springStart + 22 * 3_600_000L + 30 * 60_000L, from)
+        assertEquals(springEnd, to)
+        assertTrue("the window must not be empty", from < to)
+    }
+
+    @Test
+    fun `an early start on a fall-back day stays inside the day`() {
+        val (from, to) = bounds(1 * hour, 4 * hour, autumnStart, autumnEnd)
+        assertTrue(from >= autumnStart)
+        assertTrue(to <= autumnEnd)
+        assertTrue(from < to)
+    }
+
+    @Test
+    fun `the whole day spans a fall-back day's twenty-five hours`() {
+        val (from, to) = bounds(0, MINUTES_PER_DAY, autumnStart, autumnEnd)
+        assertEquals(autumnStart, from)
+        assertEquals(autumnEnd, to)
+    }
 
     @Test
     fun `a start picked after the end keeps a usable window`() {
         val (start, end) = HistoryDayWindow.withStart(22 * hour, 8 * hour)
         assertEquals(22 * hour, start)
-        assertEquals(OPEN_END_OFFSET_MS, end)
-
+        assertEquals(MINUTES_PER_DAY, end)
         val (from, to) = bounds(start, end)
-        assertEquals(dayStart + 22 * hour, from)
-        assertEquals(dayEnd, to)
-        assertTrue("the window must not be empty", from < to)
+        assertTrue(from < to)
     }
 
     @Test
     fun `an end picked before the start moves the start to midnight`() {
         val (start, end) = HistoryDayWindow.withEnd(22 * hour, 8 * hour)
-        assertEquals(0L, start)
+        assertEquals(0, start)
         assertEquals(8 * hour, end)
-
         val (from, to) = bounds(start, end)
-        assertEquals(dayStart, from)
-        assertEquals(dayStart + 8 * hour + 1, to)
-        assertTrue(from < to)
+        assertEquals(summerStart, from)
+        assertEquals(summerStart + 8 * 3_600_000L + 1, to)
     }
 
     @Test
     fun `midnight as an end means the whole day`() {
-        // An end of 00:00 reads as "until midnight", so the picked start is kept and the window
-        // runs to the real end of the day.
-        val (start, end) = HistoryDayWindow.withEnd(10 * hour, 0L)
+        val (start, end) = HistoryDayWindow.withEnd(10 * hour, 0)
         assertEquals(10 * hour, start)
-        assertEquals(OPEN_END_OFFSET_MS, end)
-        assertEquals(dayEnd, bounds(start, end).second)
+        assertEquals(MINUTES_PER_DAY, end)
+        assertEquals(summerEnd, bounds(start, end).second)
     }
 
     @Test
     fun `picking a start equal to the end keeps data instead of hiding it`() {
         val (start, end) = HistoryDayWindow.withStart(9 * hour, 9 * hour)
         assertEquals(9 * hour, start)
-        assertEquals(OPEN_END_OFFSET_MS, end)
+        assertEquals(MINUTES_PER_DAY, end)
         val (from, to) = bounds(start, end)
         assertTrue(from < to)
     }
 
     @Test
-    fun `the open end covers a twenty-five hour day`() {
-        // A fall-back day is 25 h: the default end must reach the real next midnight.
-        val longDayEnd = dayStart + DAY_MS + hour
-        val (from, to) = HistoryDayWindow.bounds(dayStart, longDayEnd, 0L, OPEN_END_OFFSET_MS)
-        assertEquals(dayStart, from)
-        assertEquals(longDayEnd, to)
-    }
-
-    @Test
-    fun `a start outside the day is clamped into it`() {
-        // A 23 h spring-forward day cannot hold 23:30, so the clamp keeps the window in range.
-        val shortDayEnd = dayStart + DAY_MS - hour
-        val (from, to) = HistoryDayWindow.bounds(dayStart, shortDayEnd, 23 * hour + 30 * 60_000, OPEN_END_OFFSET_MS)
-        assertEquals(shortDayEnd, from)
-        assertEquals(shortDayEnd, to)
-    }
-
-    @Test
-    fun `every pick produces an ordered window`() {
-        val picks = listOf(0L, 1 * hour, 8 * hour, 22 * hour, OPEN_END_OFFSET_MS)
+    fun `every pick pair produces an ordered window`() {
+        val picks = listOf(0, 1 * hour, 8 * hour, 22 * hour, MINUTES_PER_DAY - 1, MINUTES_PER_DAY)
         for (start in picks) {
             for (end in picks) {
                 val (chosenStart, chosenEnd) = HistoryDayWindow.withStart(start, end)

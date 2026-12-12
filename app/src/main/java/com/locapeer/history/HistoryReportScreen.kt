@@ -76,8 +76,8 @@ fun HistoryReportScreen(
     val broadcasters by vm.receiveContacts.collectAsStateWithLifecycle()
     val selectedPeerId by vm.selectedPeerId.collectAsStateWithLifecycle()
     val selectedDayStart by vm.selectedDayStart.collectAsStateWithLifecycle()
-    val startTimeOffset by vm.startTimeOffset.collectAsStateWithLifecycle()
-    val endTimeOffset by vm.endTimeOffset.collectAsStateWithLifecycle()
+    val startMinute by vm.startMinute.collectAsStateWithLifecycle()
+    val endMinute by vm.endMinute.collectAsStateWithLifecycle()
     val heartbeats by vm.heartbeats.collectAsStateWithLifecycle()
     val recordedCount by vm.recordedCount.collectAsStateWithLifecycle()
     val addresses by vm.addresses.collectAsStateWithLifecycle()
@@ -224,19 +224,16 @@ fun HistoryReportScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 TextButton(onClick = { showStartTimePicker = true }) {
-                                    val hour = (startTimeOffset / 3_600_000).toInt()
-                                    val minute = ((startTimeOffset % 3_600_000) / 60_000).toInt()
-                                    Text(String.format(Locale.US, "%02d:%02d", hour, minute), style = MaterialTheme.typography.labelLarge)
+                                    Text(clockMinute(startMinute), style = MaterialTheme.typography.labelLarge)
                                 }
                                 Text("-", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 TextButton(onClick = { showEndTimePicker = true }) {
-                                    val hour = (endTimeOffset / 3_600_000).toInt()
-                                    val minute = ((endTimeOffset % 3_600_000) / 60_000).toInt()
-                                    Text(String.format(Locale.US, "%02d:%02d", hour, minute), style = MaterialTheme.typography.labelLarge)
+                                    // The open end is the next midnight, which the picker shows as 23:59.
+                                    Text(clockMinute(endMinute.coerceAtMost(MINUTES_PER_DAY - 1)), style = MaterialTheme.typography.labelLarge)
                                 }
                             }
 
-                            if (startTimeOffset > 0 || endTimeOffset < 24 * 60 * 60 * 1000L - 1000) {
+                            if (startMinute > 0 || endMinute < MINUTES_PER_DAY) {
                                 IconButton(onClick = { vm.resetTimeRange() }, modifier = Modifier.size(32.dp)) {
                                     Icon(
                                         Icons.Default.Close,
@@ -268,11 +265,7 @@ fun HistoryReportScreen(
             when (selectedTab) {
                 0 -> {
                     if (heartbeats.isEmpty()) {
-                        EmptyState(
-                            icon = Icons.Default.History,
-                            title = stringResource(R.string.history_empty_title),
-                            subtitle = stringResource(R.string.history_empty_sub)
-                        )
+                        HistoryEmptyState(recordedCount)
                     } else {
                         HistoryMapTab(
                             heartbeats = heartbeats,
@@ -284,11 +277,7 @@ fun HistoryReportScreen(
                 }
                 1 -> {
                     if (heartbeats.isEmpty()) {
-                        EmptyState(
-                            icon = Icons.Default.History,
-                            title = stringResource(R.string.history_empty_title),
-                            subtitle = stringResource(R.string.history_empty_sub)
-                        )
+                        HistoryEmptyState(recordedCount)
                     } else {
                         HistoryListTab(
                             heartbeats = heartbeats,
@@ -317,12 +306,11 @@ fun HistoryReportScreen(
     }
 
     if (showStartTimePicker) {
-        val currentMinutes = (startTimeOffset / 60_000).toInt()
         TimePickerDialog(
-            initialMinute = currentMinutes,
+            initialMinute = startMinute,
             title = stringResource(R.string.history_start_time),
             onConfirm = { minutes ->
-                vm.setStartOffset(minutes * 60_000L)
+                vm.setStartMinute(minutes)
                 showStartTimePicker = false
             },
             onDismiss = { showStartTimePicker = false }
@@ -330,18 +318,45 @@ fun HistoryReportScreen(
     }
 
     if (showEndTimePicker) {
-        val currentMinutes = (endTimeOffset / 60_000).toInt()
         TimePickerDialog(
-            initialMinute = currentMinutes,
+            initialMinute = endMinute.coerceAtMost(MINUTES_PER_DAY - 1),
             title = stringResource(R.string.history_end_time),
             onConfirm = { minutes ->
-                vm.setEndOffset(minutes * 60_000L)
+                vm.setEndMinute(minutes)
                 showEndTimePicker = false
             },
             onDismiss = { showEndTimePicker = false }
         )
     }
 }
+
+/**
+ * Shown when the window has no row to draw. A window whose readings were all hidden by a
+ * display filter is not the same as one with nothing recorded: the stored count stays visible
+ * and the accuracy filter is named, so a filtered day cannot read as an empty one.
+ */
+@Composable
+private fun HistoryEmptyState(recordedCount: Int) {
+    if (recordedCount > 0) {
+        EmptyState(
+            icon = Icons.Default.History,
+            title = pluralStringResource(R.plurals.history_pings_recorded, recordedCount, recordedCount),
+            // Existing string: it names the filter and says the readings are only hidden.
+            subtitle = stringResource(R.string.settings_hide_low_accuracy_subtitle)
+        )
+    } else {
+        // Nothing recorded for this window at all.
+        EmptyState(
+            icon = Icons.Default.History,
+            title = stringResource(R.string.history_empty_title),
+            subtitle = stringResource(R.string.history_empty_sub)
+        )
+    }
+}
+
+/** Local wall-clock minute of day, e.g. 1320 -> "22:00". */
+private fun clockMinute(minuteOfDay: Int): String =
+    String.format(Locale.US, "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60)
 
 @Composable
 private fun HistoryListTab(
