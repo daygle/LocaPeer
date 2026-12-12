@@ -202,7 +202,7 @@ class MigrationTest {
     }
 
     /**
-     * v22 -> v23: index changes only, validated against schemas/.../23.json. The unread-count
+     * v22 -> v23: one new index, validated against schemas/.../23.json. The unread-count
      * queries are the ones these indices serve, so the schema check is what proves a v23 database
      * opens without Room's "Migration didn't properly handle" crash.
      */

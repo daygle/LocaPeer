@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 23,
-    "identityHash": "a3d833d6d681200da88a023d1f104782",
+    "identityHash": "fadb9086697e28dcb4259c0001307a5b",
     "entities": [
       {
         "tableName": "peers",
@@ -405,27 +405,17 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_senderPublicKeyHex` ON `${TABLE_NAME}` (`senderPublicKeyHex`)"
           },
           {
-            "name": "index_messages_isRead_isMine_isBlocked_peerId",
+            "name": "index_messages_isRead_isMine_groupId_isBlocked_peerId",
             "unique": false,
             "columnNames": [
               "isRead",
               "isMine",
+              "groupId",
               "isBlocked",
               "peerId"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_isRead_isMine_isBlocked_peerId` ON `${TABLE_NAME}` (`isRead`, `isMine`, `isBlocked`, `peerId`)"
-          },
-          {
-            "name": "index_messages_isRead_isMine_groupId",
-            "unique": false,
-            "columnNames": [
-              "isRead",
-              "isMine",
-              "groupId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_isRead_isMine_groupId` ON `${TABLE_NAME}` (`isRead`, `isMine`, `groupId`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_isRead_isMine_groupId_isBlocked_peerId` ON `${TABLE_NAME}` (`isRead`, `isMine`, `groupId`, `isBlocked`, `peerId`)"
           }
         ]
       },
@@ -935,7 +925,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a3d833d6d681200da88a023d1f104782')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fadb9086697e28dcb4259c0001307a5b')"
     ]
   }
 }

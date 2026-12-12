@@ -5,9 +5,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.locapeer.data.dao.PER_GROUP_UNREAD_COUNT_SQL
+import com.locapeer.data.dao.PER_PEER_UNREAD_COUNT_SQL
 import com.locapeer.di.DatabaseModule
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -21,20 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/**
- * v22 -> v23 adds two `messages` indices for the unread-count queries. That migration can fail in
- * two ways, and both stay quiet until the next launch:
- *
- *  - it creates an index Room does not declare (or misses one it does), so Room's schema
- *    validation throws "Migration didn't properly handle" when the app opens the database;
- *  - it creates the declared index, but SQLite does not pick it for the unread queries, so the
- *    counts keep scanning the whole table - inline media included - on every message write.
- *
- * These tests run the real migration on the real v22 schema, taken from the exported schema JSON,
- * then compare the resulting `messages` indices with the exported v23 schema and ask SQLite how it
- * would run each unread query. The instrumented [MigrationTest.migrate22To23] checks the same
- * migration through Room's own validation on a device; these run in `testDebugUnitTest`.
- */
+/** Exercise the registered migration against the exported v22 schema and the actual DAO SQL. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, sdk = [35])
 class UnreadIndexMigrationTest {
@@ -54,42 +42,54 @@ class UnreadIndexMigrationTest {
         val expected = messagesIndices(schema(23))
         val actual = messagesIndices(db)
 
-        // v22 + exactly the two unread indices = what v23 declares = what the migration created.
-        assertEquals(UNREAD_INDICES, expected.keys - before.keys)
+        assertEquals(setOf(UNREAD_INDEX), expected.keys - before.keys)
         assertEquals(expected, actual)
-        assertEquals(before - UNREAD_INDICES, actual - UNREAD_INDICES)
+        assertEquals(before, actual - UNREAD_INDEX)
     }
 
     @Test
-    fun unreadQueriesReadTheNewIndicesWithoutASortOrTempTable() {
+    fun bothUnreadQueriesUseTheCoveringIndexWithoutSorting() {
         val db = migratedDatabase()
-
-        val perPeer = queryPlan(db, PER_PEER_UNREAD_COUNT_SQL)
-        assertTrue(
-            "per-peer unread count did not use $PER_PEER_UNREAD_INDEX: $perPeer",
-            perPeer.contains(PER_PEER_UNREAD_INDEX)
-        )
-        assertFalse(
-            "per-peer unread count still groups or sorts in a temp b-tree: $perPeer",
-            perPeer.contains("TEMP B-TREE")
-        )
-
-        val perGroup = queryPlan(db, PER_GROUP_UNREAD_COUNT_SQL)
-        assertTrue(
-            "per-group unread count did not use $PER_GROUP_UNREAD_INDEX: $perGroup",
-            perGroup.contains(PER_GROUP_UNREAD_INDEX)
-        )
-        assertFalse(
-            "per-group unread count still groups or sorts in a temp b-tree: $perGroup",
-            perGroup.contains("TEMP B-TREE")
-        )
+        for (sql in listOf(PER_PEER_UNREAD_COUNT_SQL, PER_GROUP_UNREAD_COUNT_SQL)) {
+            val plan = queryPlan(db, sql)
+            assertTrue(plan, plan.contains("USING COVERING INDEX $UNREAD_INDEX"))
+            assertFalse(plan, plan.contains("TEMP B-TREE"))
+        }
     }
 
-    /**
-     * An in-memory database holding the schema an installed v22 build has - every entity and index
-     * `createSql` from schemas/.../22.json - with the 22 -> 23 migration applied.
-     */
-    private fun migratedDatabase(): SupportSQLiteDatabase {
+    @Test
+    fun migrationPreservesMessagesAndSeparatesCircleAndDirectCounts() {
+        val db = migratedDatabase { old ->
+            old.execSQL(
+                """
+                INSERT INTO messages (id, peerId, groupId, isRead, isMine, isBlocked,
+                    senderPublicKeyHex, content, timestamp, deliveryState, nostrEventId,
+                    nostrEventIdsByMember, contentType, mediaBase64)
+                VALUES
+                    ('1','a',NULL,0,0,0,'a','photo',1,'DELIVERED','','','IMAGE','YWJj'),
+                    ('2','a',NULL,1,0,0,'a','read',2,'DELIVERED','','','TEXT',NULL),
+                    ('3','a',NULL,0,1,0,'me','sent',3,'SENT','','','TEXT',NULL),
+                    ('4','b',NULL,0,0,1,'b','blocked',4,'DELIVERED','','','TEXT',NULL),
+                    ('5','c','c',0,0,0,'a','one',5,'DELIVERED','','','TEXT',NULL),
+                    ('6','c','c',0,0,0,'b','two',6,'DELIVERED','','','TEXT',NULL)
+                """.trimIndent()
+            )
+        }
+        db.query("SELECT count(*), max(mediaBase64) FROM messages").use {
+            assertTrue(it.moveToFirst())
+            assertEquals(6, it.getInt(0))
+            assertEquals("YWJj", it.getString(1))
+        }
+        fun counts(sql: String) = db.query(sql).use { cursor ->
+            buildMap {
+                while (cursor.moveToNext()) put(cursor.getString(0), cursor.getInt(1))
+            }
+        }
+        assertEquals(mapOf("a" to 1), counts(PER_PEER_UNREAD_COUNT_SQL))
+        assertEquals(mapOf("c" to 2), counts(PER_GROUP_UNREAD_COUNT_SQL))
+    }
+
+    private fun migratedDatabase(seed: (SupportSQLiteDatabase) -> Unit = {}): SupportSQLiteDatabase {
         val helper = FrameworkSQLiteOpenHelperFactory().create(
             SupportSQLiteOpenHelper.Configuration.builder(RuntimeEnvironment.getApplication())
                 // A null name keeps the database in memory, so tests cannot collide.
@@ -111,6 +111,7 @@ class UnreadIndexMigrationTest {
         )
         val db = helper.writableDatabase
         database = db
+        seed(db)
         // The registered migration, so a v23 bump that forgets ALL_MIGRATIONS fails this test.
         DatabaseModule.ALL_MIGRATIONS
             .single { it.startVersion == 22 && it.endVersion == 23 }
@@ -174,18 +175,6 @@ class UnreadIndexMigrationTest {
     }
 
     private companion object {
-        /** The index names Room derives from MessageEntity.indices. */
-        const val PER_PEER_UNREAD_INDEX = "index_messages_isRead_isMine_isBlocked_peerId"
-        const val PER_GROUP_UNREAD_INDEX = "index_messages_isRead_isMine_groupId"
-        val UNREAD_INDICES = setOf(PER_PEER_UNREAD_INDEX, PER_GROUP_UNREAD_INDEX)
-
-        // The queries MessageDao.getUnreadCountsPerPeer / getUnreadCountsPerGroup compile to.
-        // Keep them in sync with MessageDao: the point is SQLite's plan for these statements.
-        const val PER_PEER_UNREAD_COUNT_SQL =
-            "SELECT peerId, COUNT(*) as cnt FROM messages WHERE isRead = 0 AND isMine = 0 " +
-                "AND isBlocked = 0 AND groupId IS NULL GROUP BY peerId"
-        const val PER_GROUP_UNREAD_COUNT_SQL =
-            "SELECT groupId AS peerId, COUNT(*) as cnt FROM messages WHERE groupId IS NOT NULL " +
-                "AND isRead = 0 AND isMine = 0 GROUP BY groupId"
+        const val UNREAD_INDEX = "index_messages_isRead_isMine_groupId_isBlocked_peerId"
     }
 }

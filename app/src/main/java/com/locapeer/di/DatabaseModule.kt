@@ -396,24 +396,12 @@ object DatabaseModule {
         }
     }
 
-    /**
-     * v23: indexes only. The unread-count queries of [MessageDao] filter on (isRead, isMine,
-     * isBlocked) and group by peerId, or filter on (isRead, isMine) and group by groupId, so each
-     * one now reads an index in group order instead of scanning the whole messages table - inline
-     * media included - on every messages-table write. No column or row changes.
-     *
-     * The index names must match what Room derives from [MessageEntity.indices], because
-     * runMigrationsAndValidate compares the migrated schema with schemas/.../23.json.
-     */
+    /** One covering index serves both unread counts without reading the message rows. */
     private val MIGRATION_22_23 = object : Migration(22, 23) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL(
-                "CREATE INDEX IF NOT EXISTS `index_messages_isRead_isMine_isBlocked_peerId` " +
-                    "ON `messages` (`isRead`, `isMine`, `isBlocked`, `peerId`)"
-            )
-            db.execSQL(
-                "CREATE INDEX IF NOT EXISTS `index_messages_isRead_isMine_groupId` " +
-                    "ON `messages` (`isRead`, `isMine`, `groupId`)"
+                "CREATE INDEX IF NOT EXISTS `index_messages_isRead_isMine_groupId_isBlocked_peerId` " +
+                    "ON `messages` (`isRead`, `isMine`, `groupId`, `isBlocked`, `peerId`)"
             )
         }
     }
