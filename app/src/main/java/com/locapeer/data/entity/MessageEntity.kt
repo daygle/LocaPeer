@@ -12,9 +12,12 @@ enum class DeliveryState { SENDING, SENT, DELIVERED, READ }
     // nostrEventId is looked up for every delivery ack, read receipt, relay OK and deletion;
     // senderPublicKeyHex by purge requests and contact removal. (peerId, timestamp) serves a
     // conversation's newest-first queries without a sort, and lookups by peerId alone.
+    // Both unread counts fix isRead and isMine. Circles then group by groupId. Direct
+    // chats fix groupId to NULL and isBlocked to 0, leaving peerId in grouping order.
     indices = [
         Index("peerId", "timestamp"), Index("timestamp"), Index("groupId"), Index("nostrEventId"),
         Index("senderPublicKeyHex"),
+        Index("isRead", "isMine", "groupId", "isBlocked", "peerId"),
     ]
 )
 data class MessageEntity(

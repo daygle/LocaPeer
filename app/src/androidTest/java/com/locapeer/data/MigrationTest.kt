@@ -65,13 +65,13 @@ class MigrationTest {
     @Throws(IOException::class)
     fun migrateAll() {
         // Earliest committed schema is v2; run every migration forward to the current
-        // latest (v21), validating the schema after the last one. This is the chain an
+        // latest (v23), validating the schema after the last one. This is the chain an
         // installed device actually walks, so it also proves no intermediate step leaves
         // a table or index missing.
         helper.createDatabase(TEST_DB, 2).apply {
             close()
         }
-        helper.runMigrationsAndValidate(TEST_DB, 21, true, *DatabaseModule.ALL_MIGRATIONS)
+        helper.runMigrationsAndValidate(TEST_DB, 23, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
     @Test
@@ -199,6 +199,20 @@ class MigrationTest {
                 org.junit.Assert.assertEquals(0L, cursor.getLong(0))
             }
         }
+    }
+
+    /**
+     * v22 -> v23: one new index, validated against schemas/.../23.json. The unread-count
+     * queries are the ones these indices serve, so the schema check is what proves a v23 database
+     * opens without Room's "Migration didn't properly handle" crash.
+     */
+    @Test
+    @Throws(IOException::class)
+    fun migrate22To23() {
+        helper.createDatabase(TEST_DB, 22).apply {
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 23, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
     /** v13 -> v14: index changes only, validated against schemas/.../14.json. */

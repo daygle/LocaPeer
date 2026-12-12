@@ -188,6 +188,12 @@ android {
         named("androidTest") {
             assets.directories.add("schemas")
         }
+        // UnreadIndexMigrationTest (a JVM test) builds its "old" database from the exported
+        // schema JSON and compares the migrated indices with the new version's JSON, so the
+        // unit tests read the same files the instrumented MigrationTest does.
+        named("test") {
+            resources.directories.add("schemas")
+        }
     }
 
     packaging {

@@ -6,6 +6,13 @@ import kotlinx.coroutines.flow.Flow
 
 data class UnreadCountRow(val peerId: String, val cnt: Int)
 
+internal const val PER_PEER_UNREAD_COUNT_SQL =
+    "SELECT peerId, COUNT(*) as cnt FROM messages " +
+        "WHERE isRead = 0 AND isMine = 0 AND isBlocked = 0 AND groupId IS NULL GROUP BY peerId"
+internal const val PER_GROUP_UNREAD_COUNT_SQL =
+    "SELECT groupId AS peerId, COUNT(*) as cnt FROM messages " +
+        "WHERE groupId IS NOT NULL AND isRead = 0 AND isMine = 0 GROUP BY groupId"
+
 private const val MESSAGE_COLUMNS_WITHOUT_MEDIA = "id, peerId, senderPublicKeyHex, content, timestamp, isMine, deliveryState, isRead, " +
     "nostrEventId, nostrEventIdsByMember, isBlocked, groupId, contentType, NULL AS mediaBase64, " +
     "mediaDurationMs, mediaFilename, mediaMimeType, reaction, peerReaction, remoteMessageId"
@@ -58,7 +65,7 @@ interface MessageDao {
 
     /** Unread per 1:1 conversation. Circle rows (which reuse peerId as the circle id) are counted
      *  by [getUnreadCountsPerGroup] instead; counting them here put circle unread on the Chats badge. */
-    @Query("SELECT peerId, COUNT(*) as cnt FROM messages WHERE isRead = 0 AND isMine = 0 AND isBlocked = 0 AND groupId IS NULL GROUP BY peerId")
+    @Query(PER_PEER_UNREAD_COUNT_SQL)
     fun getUnreadCountsPerPeer(): Flow<List<UnreadCountRow>>
 
     @Query("UPDATE messages SET isRead = 1 WHERE peerId = :peerId AND isMine = 0 AND isBlocked = 0")
@@ -144,7 +151,7 @@ interface MessageDao {
     )
     fun getGroupConversationSummaries(): Flow<List<MessageEntity>>
 
-    @Query("SELECT groupId AS peerId, COUNT(*) as cnt FROM messages WHERE groupId IS NOT NULL AND isRead = 0 AND isMine = 0 GROUP BY groupId")
+    @Query(PER_GROUP_UNREAD_COUNT_SQL)
     fun getUnreadCountsPerGroup(): Flow<List<UnreadCountRow>>
 
     @Query("UPDATE messages SET isRead = 1 WHERE groupId = :groupId AND isMine = 0")
