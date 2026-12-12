@@ -4,6 +4,19 @@ import androidx.room.*
 import com.locapeer.data.entity.HeartbeatEntity
 import kotlinx.coroutines.flow.Flow
 
+// Keyed on MAX(timestamp) (the sender's fix time, unique per device-ping) rather than
+// receivedAt: during a catch-up burst a relay replays stored pings out of order, so the
+// last-inserted row (max receivedAt) can be an older location. timestamp always picks the
+// newest actual fix and can't tie, so the join never returns duplicate rows per device.
+// The chosen row still carries its own receivedAt for the clock-skew-safe overdue check.
+// Rejected rows are excluded: they are ingest evidence, not the contact's position.
+// Shared with HeartbeatLatestIndexMigrationTest so the query plan check runs the real SQL.
+internal const val LATEST_HEARTBEAT_PER_DEVICE_SQL =
+    "SELECT h.* FROM heartbeats h INNER JOIN (" +
+        "SELECT deviceId, MAX(timestamp) AS maxTs FROM heartbeats " +
+        "WHERE status = 'accepted' GROUP BY deviceId" +
+        ") latest ON h.deviceId = latest.deviceId AND h.timestamp = latest.maxTs"
+
 @Dao
 interface HeartbeatDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -68,18 +81,7 @@ interface HeartbeatDao {
     @Query("SELECT COUNT(*) FROM heartbeats WHERE deviceId = :deviceId AND timestamp = :timestamp")
     suspend fun countByDeviceAndTimestamp(deviceId: String, timestamp: Long): Int
 
-    // Keyed on MAX(timestamp) (the sender's fix time, unique per device-ping) rather than
-    // receivedAt: during a catch-up burst a relay replays stored pings out of order, so the
-    // last-inserted row (max receivedAt) can be an older location. timestamp always picks the
-    // newest actual fix and can't tie, so the join never returns duplicate rows per device.
-    // The chosen row still carries its own receivedAt for the clock-skew-safe overdue check.
-    // Rejected rows are excluded: they are ingest evidence, not the contact's position.
-    @Query(
-        "SELECT h.* FROM heartbeats h INNER JOIN (" +
-            "SELECT deviceId, MAX(timestamp) AS maxTs FROM heartbeats " +
-            "WHERE status = 'accepted' GROUP BY deviceId" +
-            ") latest ON h.deviceId = latest.deviceId AND h.timestamp = latest.maxTs"
-    )
+    @Query(LATEST_HEARTBEAT_PER_DEVICE_SQL)
     fun getLatestHeartbeatPerDevice(): Flow<List<HeartbeatEntity>>
 
     @Query("DELETE FROM heartbeats WHERE timestamp < :before")

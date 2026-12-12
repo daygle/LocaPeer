@@ -8,7 +8,14 @@ import androidx.room.PrimaryKey
     tableName = "heartbeats",
     // (deviceId, timestamp) serves the per-contact lookups (duplicate check, latest position,
     // day history) and plain deviceId filters alike; timestamp alone serves retention deletes.
-    indices = [Index("deviceId", "timestamp"), Index("timestamp")]
+    // (status, deviceId, timestamp) is the covering index for the latest-accepted-reading-per-
+    // contact query, which groups by deviceId and takes MAX(timestamp): without it that query
+    // reads every stored heartbeat row on every ping.
+    indices = [
+        Index("deviceId", "timestamp"),
+        Index("timestamp"),
+        Index("status", "deviceId", "timestamp")
+    ]
 )
 data class HeartbeatEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
