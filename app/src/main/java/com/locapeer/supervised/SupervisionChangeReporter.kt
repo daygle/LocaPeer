@@ -212,9 +212,15 @@ class SupervisionChangeReporter @Inject constructor(
                 return false
             }
             mutex.withLock {
-                // Drop only what this summary carried; a change reported while it was being
-                // published stays queued for the next one.
-                buffer.removeAll(entries.toSet())
+                // Drop exactly the occurrences this summary carried, and nothing else: a
+                // change reported while it was being published stays queued for the next one,
+                // and so does a repeated PAUSE/RESUME that equals a sent entry but sits past
+                // the batch boundary (removeAll would have dropped both, unsent).
+                val unsent = entries.toMutableList()
+                val iterator = buffer.iterator()
+                while (iterator.hasNext()) {
+                    if (unsent.remove(iterator.next())) iterator.remove()
+                }
                 persistLocked()
             }
             // A full summary means more may be buffered: the caller sends the next one.

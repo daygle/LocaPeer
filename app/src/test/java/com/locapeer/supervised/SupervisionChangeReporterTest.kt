@@ -252,4 +252,26 @@ class SupervisionChangeReporterTest {
         )
         assertEquals(entries, published.flatMap { entriesOf(it) })
     }
+
+    @Test fun `a repeated change past the batch boundary is still sent`() = runBlocking {
+        // SettingsChangeEntry has no id, so equal entries are ordinary (pause, resume, pause...).
+        // Dropping every entry equal to a sent one cleared the whole buffer after the first
+        // summary, so the changes that were still queued were lost unsent.
+        val entries = List(10) { index ->
+            SettingsChangeEntry(
+                area = if (index % 2 == 0) SupervisionChangeReporter.Areas.PAUSE
+                       else SupervisionChangeReporter.Areas.RESUME,
+                peerName = "Bob",
+            )
+        }
+        val store = Store(Json.encodeToString(entries))
+        val published = mutableListOf<NostrEvent>()
+
+        SupervisionChangeReporter(
+            keyManager(), crypto(), relay(onPublish = { published.add(it) }), prefs(store)
+        )
+
+        withTimeout(5_000) { while (store.json != null) delay(5) }
+        assertEquals(entries, published.flatMap { entriesOf(it) })
+    }
 }
