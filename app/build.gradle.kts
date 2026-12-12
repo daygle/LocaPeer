@@ -324,6 +324,18 @@ val pinnedJdom2 = libs.versions.jdom2.get()
 val pinnedHttpclient = libs.versions.httpclient.get()
 val pinnedJose4j = libs.versions.jose4j.get()
 val pinnedCommonsLang3 = libs.versions.commonsLang3.get()
+
+// Hilt 2.61's Java processor reads metadata strictly and its bundled dependency
+// only understands Kotlin through 2.4. Follow the selected compiler on Hilt's classpath.
+val metadataVersion = providers.gradleProperty("kotlinVersion").getOrElse("2.5.0")
+configurations.matching { it.name.startsWith("hilt", ignoreCase = true) }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-metadata-jvm") {
+            useVersion(metadataVersion)
+        }
+    }
+}
+
 configurations.all {
     resolutionStrategy {
         eachDependency {
