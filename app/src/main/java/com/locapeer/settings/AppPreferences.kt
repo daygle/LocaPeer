@@ -536,7 +536,7 @@ class AppPreferences @Inject constructor(
     }
 
     suspend fun setRelayEnabled(url: String, enabled: Boolean) {
-        if (!enabled && cleanRelayUrls(listOf(url)).singleOrNull() != url) return
+        if (!enabled && !isStorableRelay(url)) return
         context.settingsStore.edit { prefs ->
             val current = parsePreferenceSet(prefs[KEY_DISABLED_RELAY_URLS].orEmpty())
             if (enabled) current.remove(url) else current.add(url)
@@ -555,7 +555,7 @@ class AppPreferences @Inject constructor(
     /** Adds or removes one custom relay in a single edit, so two quick changes can't
      *  overwrite each other the way writing back a list read earlier could. */
     suspend fun updateCustomRelay(url: String, add: Boolean) {
-        if (add && cleanRelayUrls(listOf(url)).singleOrNull() != url) return
+        if (add && !isStorableRelay(url)) return
         context.settingsStore.edit { prefs ->
             val current = prefs[KEY_CUSTOM_RELAYS]?.split(",")?.filter { it.isNotBlank() }.orEmpty()
             val updated = if (add) (current + url).distinct() else current - url
@@ -1188,7 +1188,8 @@ class AppPreferences @Inject constructor(
     }
 }
 
+internal fun isStorableRelay(url: String): Boolean =
+    ',' !in url && url.none(Char::isWhitespace) && com.locapeer.nostr.isValidRelayUrl(url)
+
 internal fun cleanRelayUrls(urls: Collection<String>): List<String> =
-    urls.map { it.trim() }.filter {
-        ',' !in it && it.none(Char::isWhitespace) && com.locapeer.nostr.isValidRelayUrl(it)
-    }.distinct()
+    urls.map { it.trim() }.filter(::isStorableRelay).distinct()

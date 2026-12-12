@@ -14,7 +14,7 @@ package com.locapeer.nostr
  * - so a flood from one peer can only evict that peer's own oldest entries, never
  * another peer's window. Ids restored from persistence (which can't be attributed to
  * a sender) live in a shared restored bucket that is trimmed first when the global
- * cap binds, since they are the oldest entries.
+ * cap binds. Individual restored ids have no recorded insertion order.
  *
  * Not thread-safe by itself: [NostrRelayClient] serializes all access behind its own
  * lock.

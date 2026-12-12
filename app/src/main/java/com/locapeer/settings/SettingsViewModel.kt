@@ -1,6 +1,5 @@
 package com.locapeer.settings
 
-import androidx.room.withTransaction
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -8,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.beacon.ACTION_STOP
 import com.locapeer.crypto.CryptoUtils
