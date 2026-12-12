@@ -232,10 +232,7 @@ private const val NOTIF_ID_SUPERVISED_CHANGE = 85000
 /** Devices whose shown change lines are kept (supervised contacts are few). */
 private const val MAX_SHOWN_SETTING_CHANGES = 16
 
-// Cooldown between approval dialogs (unlock / disable requests) per sender. A retrying
-// supervised device can re-request every few seconds, and each request pops a dialog that
-// must be answered first; 60 s keeps the interruption meaningful without dropping the flow.
-private const val SUPERVISION_DIALOG_COOLDOWN_MS = 60_000L
+private const val NOTIF_APPROVAL = 95001
 private const val SUPERVISION_EVENT_MAX_AGE_S = 86400L
 // How far ahead of our clock a time-windowed control event may be stamped. The age windows
 // above are only half a replay defence: an event stamped far in the future would otherwise
@@ -478,30 +475,6 @@ class HeartbeatReceiver @Inject constructor(
     /** Completes once [leftCircles] and [pendingDisbands] hold their persisted values. */
     private val circleStateLoaded = kotlinx.coroutines.CompletableDeferred<Unit>()
 
-    /** Last time an approval dialog (unlock / disable request) was surfaced per sender.
-     *  In-memory on purpose: the cooldown guards a burst within one session only, and a
-     *  process restart must reset it (the user could legitimately retry immediately).
-     *  Concurrent because the supervision handlers run in separately launched coroutines on
-     *  the IO pool. Keys are only added for known, supervised contacts, so it stays small. */
-    private val dialogCooldowns = java.util.concurrent.ConcurrentHashMap<String, Long>()
-
-    /**
-     * Atomically checks the cooldown for [key] and, if it has elapsed, records now as the
-     * last time the dialog was shown. Returns false while the cooldown is still running. A
-     * separate check and mark would let two concurrent requests both pass and both show a dialog.
-     */
-    private fun tryMarkApprovalDialogShown(key: String): Boolean {
-        val now = android.os.SystemClock.elapsedRealtime()
-        var marked = false
-        dialogCooldowns.compute(key) { _, last ->
-            if (last == null || now - last >= SUPERVISION_DIALOG_COOLDOWN_MS) {
-                marked = true
-                now
-            } else last
-        }
-        return marked
-    }
-
     /** Withdrawn registrations already declined, as "pubkey:requestedAt", oldest first. A relay
      *  replay of the same accept must not publish a second decline. Guarded by its own monitor. */
     private val answeredStrayRequests = java.util.LinkedHashSet<String>()
@@ -534,8 +507,43 @@ class HeartbeatReceiver @Inject constructor(
     private var flushJob: Job? = null
     private var flushFailures = 0
 
+    // A notification opens the existing lock-gated approval UI. No decision or
+    // contact information is exposed on the lock screen.
+    private fun updateApprovalNotification(request: SupervisionApprovalManager.PendingRequest?) {
+        if (request == null) {
+            notificationManager.cancel("approval", NOTIF_APPROVAL)
+            return
+        }
+        val title = when (request.type) {
+            SupervisionApprovalManager.RequestType.UNLOCK -> R.string.supervision_request_title
+            SupervisionApprovalManager.RequestType.DISABLE -> R.string.supervision_disable_request_title
+            SupervisionApprovalManager.RequestType.CONTACT_ADD -> R.string.contact_add_request_title
+        }
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val open = PendingIntent.getActivity(context, NOTIF_APPROVAL, intent, PendingIntent.FLAG_IMMUTABLE)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
+            .setSmallIcon(R.drawable.ic_notif_location)
+            .setContentTitle(context.getString(title))
+            .setContentIntent(open)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setTimeoutAfter(300_000L)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .build()
+        notificationManager.notify("approval", NOTIF_APPROVAL, notification)
+    }
+
     fun start() {
         com.locapeer.util.AppNotifications.ensureChannels(context)
+        supervisionApprovalManager.pending.onEach { request ->
+            try {
+                updateApprovalNotification(request)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Approval notifications unavailable", e)
+            }
+        }.launchIn(scope)
         // Relay OK -> a sent 1:1 message moves SENDING -> SENT (never regressing a delivered or
         // read one; see MessageDao.markSentByNostrEventId). Collected here, always on, rather than
         // only while a chat screen is alive: a message sent offline is usually flushed from the
@@ -1648,18 +1656,15 @@ class HeartbeatReceiver @Inject constructor(
         } catch (e: Exception) { return }
         val payload = try { json.decodeFromString<UnlockRequestPayload>(plaintext) } catch (e: Exception) { return }
         if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
-        // A supervised user can re-request as fast as they can tap; without a cooldown each
-        // request would machine-gun the approval dialog while the previous one is pending.
-        if (!tryMarkApprovalDialogShown("unlock:${event.pubkey}")) return
         supervisionApprovalManager.setPending(
             SupervisionApprovalManager.PendingRequest(
                 fromPubkey = event.pubkey,
                 // Peer-supplied name; bound so a multi-kilobyte "device name" can't render an
-                // oversized approval dialog (notification text is truncated by the system, but
-                // the in-app AlertDialog is not). Notification and dialog both show this value.
+                // oversized approval dialog. Notifications only carry a localised title.
                 deviceName = payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS),
                 requestId = payload.requestId
-            )
+            ),
+            remainingMs = (event.createdAt + 300L) * 1000L - System.currentTimeMillis()
         )
     }
 
@@ -2064,14 +2069,14 @@ class HeartbeatReceiver @Inject constructor(
             json.decodeFromString<SupervisedDisableRequestPayload>(plaintext)
         } catch (e: Exception) { return }
         if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
-        if (!tryMarkApprovalDialogShown("disable:${event.pubkey}")) return
         supervisionApprovalManager.setPending(
             SupervisionApprovalManager.PendingRequest(
                 fromPubkey = event.pubkey,
                 deviceName = payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS),
                 requestId = payload.requestId,
                 type = SupervisionApprovalManager.RequestType.DISABLE
-            )
+            ),
+            remainingMs = (event.createdAt + 300L) * 1000L - System.currentTimeMillis()
         )
     }
 
@@ -2141,7 +2146,6 @@ class HeartbeatReceiver @Inject constructor(
             json.decodeFromString<ContactAddRequestPayload>(plaintext)
         } catch (e: Exception) { return }
         if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
-        if (!tryMarkApprovalDialogShown("contact:${event.pubkey}")) return
         supervisionApprovalManager.setPending(
             SupervisionApprovalManager.PendingRequest(
                 fromPubkey = event.pubkey,
@@ -2149,7 +2153,8 @@ class HeartbeatReceiver @Inject constructor(
                 deviceName = payload.contactName.take(MAX_PEER_DISPLAY_NAME_CHARS),
                 requestId = payload.requestId,
                 type = SupervisionApprovalManager.RequestType.CONTACT_ADD
-            )
+            ),
+            remainingMs = (event.createdAt + 300L) * 1000L - System.currentTimeMillis()
         )
     }
 
@@ -2186,7 +2191,7 @@ class HeartbeatReceiver @Inject constructor(
             while (shownSettingChanges.size > MAX_SHOWN_SETTING_CHANGES) {
                 shownSettingChanges.remove(shownSettingChanges.keys.first())
             }
-            merged.notificationText(context.resources.configuration.locales[0])
+            merged.notificationText(com.locapeer.util.AppLocale.locale())
         }
 
     /** Supervisor side (kind 1069): batched summary of settings changes the supervised
@@ -2739,8 +2744,7 @@ class HeartbeatReceiver @Inject constructor(
 
         // Keep the known relay when the payload's is not a usable wss:// URL; the relay client
         // would refuse it anyway, leaving the contact with no reachable relay on record.
-        val relayUrl = payload.acceptorRelayUrl.takeIf { it.startsWith("wss://", ignoreCase = true) }
-            ?: existingPeer.relayUrl
+        val relayUrl = com.locapeer.invite.resolvedPeerRelayUrl(payload.acceptorRelayUrl, existingPeer.relayUrl)
         peerDao.upsertPeer(existingPeer.copy(relayUrl = relayUrl, locationRole = newLocationRole))
         relayClient.connect(relayUrl)
         // Only notify if this is a new connection or a role change - not on catch-up re-delivery.

@@ -72,7 +72,9 @@ class SupervisionApprovalManager @Inject constructor(
     private val _pending = MutableStateFlow<PendingRequest?>(null)
     val pending: StateFlow<PendingRequest?> = _pending.asStateFlow()
     private val pendingLock = Any()
-    private val waiting = ArrayDeque<PendingRequest>()
+    private data class Entry(val request: PendingRequest, val deadline: Long, val wallDeadline: Long)
+    private val queue = ArrayDeque<Entry>()
+    private val admissions = ArrayDeque<Pair<String, Long>>()
     /** Requests already answered in this process, oldest first. The supervised device resends
      *  an unanswered request with the same id when a relay reconnects, and the original may
      *  also still arrive from an outbox; neither may open a second dialog for an answered one. */
@@ -105,23 +107,47 @@ class SupervisionApprovalManager @Inject constructor(
         }
     }
 
-    fun setPending(request: PendingRequest) = synchronized(pendingLock) {
-        if (answerKey(request) in answeredKeys) return@synchronized
-        val current = _pending.value
-        val duplicate = (listOfNotNull(current) + waiting).any {
-            it.fromPubkey == request.fromPubkey && it.type == request.type && it.requestId == request.requestId
+    // Deadlines are bounded by the sender's original five-minute request window.
+    fun setPending(request: PendingRequest, remainingMs: Long = 300_000L) {
+        synchronized(pendingLock) {
+            val now = System.nanoTime() / 1_000_000L
+            prune(now)
+            val key = answerKey(request)
+            if (remainingMs <= 0 || key in answeredKeys || queue.any { answerKey(it.request) == key }) return
+            // Bound both the outstanding work and the interruption rate across request types.
+            // A retry of the same request never spends another slot.
+            val sender = request.fromPubkey
+            if (queue.size >= 64 || queue.count { it.request.fromPubkey == sender } >= 8 ||
+                admissions.size >= 256 || admissions.count { it.first == sender } >= 6
+            ) return
+            val ttl = remainingMs.coerceAtMost(300_000L)
+            val entry = Entry(request, now + ttl, System.currentTimeMillis() + ttl)
+            queue.addLast(entry)
+            admissions.addLast(sender to now)
+            _pending.value = queue.first().request
+            scope.launch {
+                kotlinx.coroutines.delay(ttl)
+                synchronized(pendingLock) { prune(System.nanoTime() / 1_000_000L) }
+            }
         }
-        // Bound memory if supervised contacts flood the supervisor. Dropped requests time out
-        // on the requesting device rather than replacing an approval already being displayed.
-        if (!duplicate && waiting.size + (if (current == null) 0 else 1) < 64) {
-            if (current == null) _pending.value = request else waiting.addLast(request)
+    }
+
+    private fun prune(now: Long) {
+        // nanoTime can pause in deep sleep. Check wall time too before accepting a tap.
+        val wallNow = System.currentTimeMillis()
+        queue.removeAll { it.deadline <= now || it.wallDeadline <= wallNow }
+        while (admissions.isNotEmpty() && now - admissions.first().second >= 60_000L) {
+            admissions.removeFirst()
         }
+        _pending.value = queue.firstOrNull()?.request
     }
 
     /** Claim only the request shown by the dialog, ignoring stale or repeated clicks. */
     internal fun claimPending(request: PendingRequest): Boolean = synchronized(pendingLock) {
+        prune(System.nanoTime() / 1_000_000L)
         if (_pending.value != request) return@synchronized false
-        _pending.value = waiting.removeFirstOrNull()
+        queue.removeFirst()
+        _pending.value = queue.firstOrNull()?.request
         answeredKeys += answerKey(request)
         while (answeredKeys.size > MAX_ANSWERED_KEYS) answeredKeys.remove(answeredKeys.first())
         true
@@ -158,7 +184,7 @@ class SupervisionApprovalManager @Inject constructor(
     private suspend fun recordAnswer(request: PendingRequest, approved: Boolean) {
         initialized.await()
         answerMutex.withLock {
-            if (answers.none { it.request.requestId == request.requestId }) {
+            if (answers.none { answerKey(it.request) == answerKey(request) }) {
                 answers.add(StoredAnswer(request, approved, System.currentTimeMillis()))
                 persistLocked()
             }
