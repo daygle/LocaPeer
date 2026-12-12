@@ -59,6 +59,20 @@ internal data class ProximityDecision(
 )
 
 /**
+ * Whether the previous alert still holds its cooldown back. A stamp in the future means the
+ * device clock moved back after that alert: the elapsed time is negative, and counting that as
+ * "less than the cooldown" would silence every later arrival until the wall clock caught up -
+ * an hour-long jump silences an hour of alerts. Only a real elapsed span suppresses, so one odd
+ * stamp costs at most one cooldown. Zero (never alerted) and negative (corrupt) stamps are no
+ * cooldown at all.
+ */
+internal fun isCoolingDown(nowMs: Long, lastNotifiedAtMs: Long, cooldownMs: Long): Boolean {
+    if (lastNotifiedAtMs <= 0L) return false
+    val elapsed = nowMs - lastNotifiedAtMs
+    return elapsed >= 0L && elapsed < cooldownMs
+}
+
+/**
  * Pure proximity state machine, split out of [ProximityEngine] so the entry, exit and
  * seed paths can be exercised without Android location or notification services.
  *
@@ -105,7 +119,7 @@ internal object ProximityDecisionPolicy {
         // Only an arrival can notify; staying inside or leaving is silent. Re-enabling
         // an alert (announce) reports the visit that is already in progress.
         val arrival = inside && (wasNearby != true || announce)
-        if (!arrival || !scheduleActive || nowMs - lastNotifiedAtMs < cooldownMs) {
+        if (!arrival || !scheduleActive || isCoolingDown(nowMs, lastNotifiedAtMs, cooldownMs)) {
             return ProximityDecision(nearby = inside, notify = false, notifiedAtMs = lastNotifiedAtMs)
         }
 
