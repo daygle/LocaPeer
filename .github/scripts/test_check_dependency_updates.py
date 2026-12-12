@@ -10,6 +10,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -42,6 +43,10 @@ CORE_KTX_URL = (
     "https://dl.google.com/android/maven2/androidx/core/core-ktx/maven-metadata.xml"
 )
 JUNIT_URL = "https://repo.maven.apache.org/maven2/junit/junit/maven-metadata.xml"
+KOTLIN_URL = (
+    "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin"
+    "/kotlin-gradle-plugin/maven-metadata.xml"
+)
 GUAVA_URL = "https://repo.maven.apache.org/maven2/com/google/guava/guava/maven-metadata.xml"
 AGP_URL = (
     "https://dl.google.com/android/maven2/com/android/tools/build/gradle/maven-metadata.xml"
@@ -235,6 +240,42 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(coordinates["agp"], ("com.android.tools.build", "gradle"))
         self.assertEqual(coordinates["coreKtx"], ("androidx.core", "core-ktx"))
         self.assertEqual(coordinates["guava"], ("com.google.guava", "guava"))
+
+    def test_kotlin_version_in_gradle_properties_is_checked(self):
+        # The Kotlin plugin version is pinned in gradle.properties, not the catalog
+        # (so -PkotlinVersion can override it), and Dependabot does not read that
+        # file: the checker is the only thing that reports it.
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory) / "repo"
+            shutil.copytree(REPO_CLEAN, repo)
+            (repo / "gradle.properties").write_text(
+                "# Kotlin Gradle plugin version (override with -PkotlinVersion).\n"
+                "kotlinVersion=2.4.21\n"
+                "appVersionName=1.1.45\n"
+                "appVersionCode=10145\n",
+                encoding="utf-8",
+            )
+            payloads = responses()
+            payloads[KOTLIN_URL] = http_fixture("kotlin-gradle-plugin.xml")
+
+            outdated, vulnerabilities, failures, checked = run_checker(repo, payloads)
+
+        self.assertEqual(vulnerabilities, [])
+        self.assertEqual(failures, [])
+        # Seven checks as in the clean fixture, plus the property-pinned version.
+        self.assertEqual(checked, 8)
+        self.assertEqual(
+            [
+                (item["name"], item["current"], item["latest"], item["where"])
+                for item in outdated
+            ],
+            [("kotlinVersion", "2.4.21", "2.5.0", "gradle.properties")],
+        )
+
+        report = checker.build_report(outdated, vulnerabilities, failures, checked)
+        self.assertIn(
+            "| kotlinVersion | 2.4.21 | 2.5.0 | `gradle.properties` |", report
+        )
 
     def test_current_repository_with_vulnerable_package_reports_the_finding(self):
         outdated, vulnerabilities, failures, checked = run_checker(
