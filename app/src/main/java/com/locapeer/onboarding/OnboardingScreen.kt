@@ -119,11 +119,12 @@ private fun IdentityStep(state: OnboardingState, vm: OnboardingViewModel) {
     var showImportDialog by remember { mutableStateOf(false) }
     var importInput by remember { mutableStateOf("") }
 
-    // Close the dialog once the import succeeds, keyed on the import itself. Testing "a public
-    // key exists" closed it when the start-up key generation merely finished: the restore
-    // button stays enabled while that runs, so a tap in that window was swept away.
-    LaunchedEffect(state.restoredFromBackup) {
-        if (state.restoredFromBackup) showImportDialog = false
+    // Close the dialog after each successful import, keyed on the import count. Testing "a public
+    // key exists" closed it when the start-up key generation merely finished: the restore button
+    // stays enabled while that runs, so a tap in that window was swept away. The count, unlike
+    // the restored flag, changes on a second import too, so re-running a restore still closes.
+    LaunchedEffect(state.completedImports) {
+        if (state.completedImports > 0) showImportDialog = false
     }
 
     if (showImportDialog) {

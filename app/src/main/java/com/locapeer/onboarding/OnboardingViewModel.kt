@@ -30,7 +30,13 @@ data class OnboardingState(
     /** Populated on demand by [revealPrivateKey] so the backup step can show/copy the key. */
     val privateKeyHex: String = "",
     /** True once the user restored an existing key; they already have a backup, so skip BACKUP. */
-    val restoredFromBackup: Boolean = false
+    val restoredFromBackup: Boolean = false,
+    /**
+     * How many keys have been imported this session. Bumped on every successful import, so the
+     * restore dialog can close again when a user reopens it to try a different key - a sticky
+     * "restored" flag changes only on the first import and would leave the second one open.
+     */
+    val completedImports: Int = 0
 )
 
 @HiltViewModel
@@ -112,7 +118,14 @@ class OnboardingViewModel @Inject constructor(
                 keyManager.importPrivateKey(cleaned)
                 val pubHex = keyManager.getPublicKeyHex() ?: ""
                 savedStateHandle[KEY_RESTORED] = true
-                _state.value = _state.value.copy(publicKeyHex = pubHex, isLoading = false, restoredFromBackup = true)
+                _state.update {
+                    it.copy(
+                        publicKeyHex = pubHex,
+                        isLoading = false,
+                        restoredFromBackup = true,
+                        completedImports = it.completedImports + 1
+                    )
+                }
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
