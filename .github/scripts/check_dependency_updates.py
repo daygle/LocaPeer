@@ -2,9 +2,9 @@
 """Report components in this repository that trail their latest stable release.
 
 Covers the Gradle wrapper, every versioned library/plugin in the version
-catalog, the JDK toolchain and the commit-pinned CI actions. Pinned Maven
-packages, the resolved Gradle runtime graph and CI actions are also checked
-against OSV advisories. Writes a Markdown report for the dependency-freshness
+catalog, the Kotlin Gradle plugin version in gradle.properties, the JDK
+toolchain and the commit-pinned CI actions. Pinned Maven packages, the resolved
+Gradle runtime graph and CI actions are also checked against OSV advisories. Writes a Markdown report for the dependency-freshness
 workflow and sets the ``outdated``, ``vulnerable`` and ``incomplete`` step
 outputs; it never edits the repository.
 """
@@ -58,6 +58,15 @@ PLUGIN_COORDINATES = {
 # build.gradle.kts instead).
 EXTRA_COORDINATES = {
     "guava": ("com.google.guava", "guava"),
+}
+
+# Dependencies pinned in gradle.properties instead of the catalog. The Kotlin
+# Gradle plugin version lives there so -PkotlinVersion can override it (see
+# settings.gradle.kts), which also keeps it out of Dependabot's reach: without
+# this mapping, nothing reported it and the whole build rode on an unlooked-at
+# release.
+PROPERTY_COORDINATES = {
+    "kotlinVersion": ("org.jetbrains.kotlin", "kotlin-gradle-plugin"),
 }
 
 USES = re.compile(
@@ -473,6 +482,35 @@ def read_pinned_actions(root: Path) -> list[dict]:
     return pins
 
 
+def read_pinned_properties(root: Path) -> list[dict]:
+    """Return the dependency versions pinned in gradle.properties.
+
+    A missing file or an unknown key is simply not a dependency; only the keys in
+    [PROPERTY_COORDINATES] are checked.
+    """
+    path = root / "gradle.properties"
+    if not path.exists():
+        return []
+    pins: list[dict] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        entry = line.strip()
+        if not entry or entry.startswith(("#", "!")) or "=" not in entry:
+            continue
+        key, _, value = entry.partition("=")
+        coordinate = PROPERTY_COORDINATES.get(key.strip())
+        if coordinate is None or not value.strip():
+            continue
+        pins.append(
+            {
+                "name": key.strip(),
+                "version": value.strip(),
+                "coordinate": coordinate,
+                "where": "gradle.properties",
+            }
+        )
+    return pins
+
+
 def check(
     root: Path, token: str | None, resolved_dependencies: Path | None = None
 ) -> tuple[list[dict], list[dict], list[str], int]:
@@ -528,6 +566,22 @@ def check(
             record(ref, current, latest, f"{group}:{artifact}")
         except Exception as error:  # noqa: BLE001 - report, keep checking
             failures.append(f"{ref} ({group}:{artifact}): {error}")
+
+    for pin in read_pinned_properties(root):
+        checked += 1
+        group, artifact = pin["coordinate"]
+        packages.append(
+            {
+                "package": f"{group}:{artifact}",
+                "version": pin["version"],
+                "ecosystem": "Maven",
+            }
+        )
+        try:
+            latest = latest_maven(group, artifact, pin["version"])
+            record(pin["name"], pin["version"], latest, pin["where"])
+        except Exception as error:  # noqa: BLE001 - report, keep checking
+            failures.append(f"{pin['name']} ({group}:{artifact}): {error}")
 
     jvm_properties = root / "gradle" / "gradle-daemon-jvm.properties"
     jdk_match = re.search(

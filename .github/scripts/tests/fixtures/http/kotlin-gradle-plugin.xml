@@ -1,0 +1,16 @@
+<metadata>
+  <groupId>org.jetbrains.kotlin</groupId>
+  <artifactId>kotlin-gradle-plugin</artifactId>
+  <versioning>
+    <latest>2.5.0</latest>
+    <release>2.5.0</release>
+    <versions>
+      <version>2.4.20</version>
+      <version>2.4.21-RC</version>
+      <version>2.4.21</version>
+      <version>2.5.0-Beta2</version>
+      <version>2.5.0-RC</version>
+      <version>2.5.0</version>
+    </versions>
+  </versioning>
+</metadata>

@@ -88,9 +88,10 @@ jobs:
             -exec cat {} + | sort -u > "$RUNNER_TEMP/resolved-dependencies.txt"
           test -s "$RUNNER_TEMP/resolved-dependencies.txt"
 
-      # Compares the wrapper, version catalog, JDK toolchain and pinned CI
-      # actions with each project's latest stable release, and pinned Maven
-      # packages, resolved runtime components and actions with OSV advisories.
+      # Compares the wrapper, version catalog, the Kotlin plugin version in
+      # gradle.properties, the JDK toolchain and pinned CI actions with each
+      # project's latest stable release, and pinned Maven packages, resolved
+      # runtime components and actions with OSV advisories.
       # Sets `outdated`, `vulnerable` and `incomplete` for the issue steps below.
       - name: Check versions
         id: check
