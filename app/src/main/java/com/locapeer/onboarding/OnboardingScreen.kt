@@ -240,7 +240,7 @@ private fun IdentityStep(state: OnboardingState, vm: OnboardingViewModel) {
         ),
         keyboardActions = KeyboardActions(
             onDone = {
-                if (state.displayName.isNotBlank()) vm.nextStep()
+                if (state.displayName.isNotBlank() && !state.isLoading) vm.nextStep()
             }
         )
     )

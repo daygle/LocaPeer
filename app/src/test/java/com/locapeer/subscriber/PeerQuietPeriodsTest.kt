@@ -11,6 +11,16 @@ import org.junit.Test
  */
 class PeerQuietPeriodsTest {
 
+    @Test
+    fun `a resume survives late pause delivery without rewriting every normal ping`() {
+        assertTrue(shouldRecordPause(null, 0L, 200L, explicit = true))
+        assertTrue(shouldRecordPause(indefinite to 100L, 0L, 200L, explicit = false))
+        val resumed = 0L to 200L
+        assertFalse(shouldRecordPause(resumed, indefinite, 100L, explicit = true))
+        assertFalse(shouldRecordPause(resumed, 0L, 300L, explicit = false))
+        assertTrue(shouldRecordPause(resumed, indefinite, 400L, explicit = true))
+    }
+
     private val now = 1_700_000_000_000L
     private val day = 86_400_000L
 

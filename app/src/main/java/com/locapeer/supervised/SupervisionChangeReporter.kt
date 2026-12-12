@@ -13,7 +13,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -29,8 +28,7 @@ import javax.inject.Singleton
  * changes something that affects HOW its location is shared while under an approved
  * unlock - pausing a peer, precision, roles, SOS contacts, temporary shares, schedules -
  * the change is reported to the supervisor as a compact machine-readable entry. Entries
- * batch up over a short debounce so a burst of edits becomes ONE summary event and ONE
- * notification, and the supervisor sees "what changed" even though the change itself was
+ * batch up over a short debounce into summaries of up to eight entries each, and the supervisor sees "what changed" even though the change itself was
  * permitted. Areas are string constants so the supervisor side renders them locally.
  *
  * Entries are persisted the moment they are recorded and cleared only after a summary was
@@ -83,21 +81,12 @@ class SupervisionChangeReporter @Inject constructor(
     }
 
     init {
-        // Finish a summary a process death interrupted: its entries were persisted when they
-        // were recorded, so only the publish is missing. Run immediately instead of waiting
-        // for the debounce or for another settings change.
-        scope.launch {
-            initialization.await()
-            flush()
-        }
-        // Retry whenever a relay becomes reachable, not only at start: entries recorded during
-        // an outage (or a summary whose publish threw) must go out as soon as the connection
-        // returns, instead of waiting for another settings change to start a new debounce.
+        // The initial state also runs a pass to discard stale entries. A reconnect
+        // retries an interrupted publish without waiting for another settings change.
         scope.launch {
             relayClient.relayStatus
                 .map { status -> status.values.any { connected -> connected } }
                 .distinctUntilChanged()
-                .filter { connected -> connected }
                 .collect { flush() }
         }
     }
@@ -115,7 +104,6 @@ class SupervisionChangeReporter @Inject constructor(
                 peerName = peerName?.take(maxPeerNameChars),
                 supervisorPubkey = settings.supervisorPubkey
             )
-            var shouldScheduleFlush: Boolean
             initialization.await()
             mutex.withLock {
                 // Bound the buffer by what it may hold, not by what one summary may carry: a
@@ -125,17 +113,17 @@ class SupervisionChangeReporter @Inject constructor(
                 // Persist before the debounce even starts: a kill in the next 10 s would
                 // otherwise lose a change the supervisor is entitled to know about.
                 persistLocked()
-                shouldScheduleFlush = buffer.isNotEmpty()
+                scheduleFlush()
             }
-            if (shouldScheduleFlush) scheduleFlush()
         }
     }
 
+    /** Called under mutex. A later edit may cancel the timer, never a publish in progress. */
     private fun scheduleFlush() {
         flushJob?.cancel()
         flushJob = scope.launch {
             delay(flushDebounceMs)
-            flush()
+            scope.launch { flush() }
         }
     }
 
@@ -185,6 +173,9 @@ class SupervisionChangeReporter @Inject constructor(
                 }
             }
             if (entries.isEmpty()) return false
+            // On startup the relay set can still be empty. Keep the durable entries until
+            // connected so the receiver's five-minute freshness window starts on reconnect.
+            if (relayClient.relayStatus.value.values.none { it }) return false
             try {
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 // The addressee is local bookkeeping; blank it so it is left out of the wire

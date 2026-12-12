@@ -16,19 +16,11 @@ import com.locapeer.sharing.SharingSchedule
 object PeerQuietPeriods {
     private const val PREFS = "peer_quiet_periods"
 
-    fun record(context: Context, deviceId: String, quietUntilMs: Long, announcedAtMs: Long) {
+    fun record(context: Context, deviceId: String, quietUntilMs: Long, announcedAtMs: Long, explicit: Boolean = false) {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val previous = parse(sp.getString(deviceId, null))
-        if (previous != null && previous.second > announcedAtMs) return
-        // Skip writes that change nothing: most heartbeats announce no gap, and one inside an
-        // announced gap repeats the same until/at pair. Without this every ping (5 s in live
-        // mode) rewrote the prefs file. A newer announcement of the same gap still differs, so
-        // it is written and an older notice can't replace it.
-        if (previous == (quietUntilMs to announcedAtMs)) return
-        if (quietUntilMs == 0L && previous == null) return
-        sp.edit {
-            if (quietUntilMs == 0L) remove(deviceId) else putString(deviceId, "$quietUntilMs,$announcedAtMs")
-        }
+        if (!shouldRecordPause(previous, quietUntilMs, announcedAtMs, explicit)) return
+        sp.edit { putString(deviceId, "$quietUntilMs,$announcedAtMs") }
     }
 
     /** The contact's announced quiet-until time (epoch ms), or 0 when none is known. Kept as
@@ -48,6 +40,19 @@ object PeerQuietPeriods {
         val at = parts[1].toLongOrNull() ?: return null
         return until to at
     }
+}
+
+/** Keep a resume timestamp so an older pause arriving later cannot reinstate the gap.
+ * Routine unpaused heartbeats do not need to rewrite the preferences file. */
+internal fun shouldRecordPause(
+    previous: Pair<Long, Long>?,
+    untilMs: Long,
+    atMs: Long,
+    explicit: Boolean,
+): Boolean {
+    if (previous != null && previous.second > atMs) return false
+    if (previous?.first == untilMs && previous.second == atMs) return false
+    return explicit || untilMs != 0L || (previous?.first ?: 0L) != 0L
 }
 
 /**
