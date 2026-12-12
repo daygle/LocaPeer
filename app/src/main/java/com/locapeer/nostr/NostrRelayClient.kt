@@ -882,7 +882,9 @@ class NostrRelayClient @Inject constructor(
             val socket = webSocket
             if (removed || !isConnected || socket == null) return@synchronized false
             removeExpiredAcks()
-            acks.sent(eventId, msg, pendingRowId, System.currentTimeMillis())
+            // Monotonic clock, like the history timers above: a wall-clock correction must not
+            // change how old an unanswered send looks (see removeExpiredAcks).
+            acks.sent(eventId, msg, pendingRowId, android.os.SystemClock.elapsedRealtime())
             val ok = socket.send(msg)
             if (!ok) acks.acknowledged(eventId)
             ok
@@ -890,7 +892,9 @@ class NostrRelayClient @Inject constructor(
 
         /** Events unanswered past the timeout are assumed delivered: drop their outbox rows. */
         private fun removeExpiredAcks() {
-            val rows = acks.expire(System.currentTimeMillis()).mapNotNull { it.pendingRowId }
+            // Same clock as the stamp in sendTracked. A wall clock set forward would expire
+            // every in-flight send at once, deleting outbox rows for events no relay accepted.
+            val rows = acks.expire(android.os.SystemClock.elapsedRealtime()).mapNotNull { it.pendingRowId }
             if (rows.isNotEmpty()) scope.launch { rows.forEach { pendingMessageDao.deleteById(it) } }
         }
 
