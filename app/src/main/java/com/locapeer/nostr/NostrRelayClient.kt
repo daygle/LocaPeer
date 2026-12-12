@@ -131,6 +131,11 @@ internal fun isValidRelayUrl(url: String): Boolean {
     return ("https" + url.substring(3)).toHttpUrlOrNull() != null
 }
 
+internal fun enabledOwnRelayUrls(own: List<String>, disabled: Set<String>): List<String> {
+    val excluded = disabled.mapTo(mutableSetOf()) { it.trimEnd('/') }
+    return wantedRelayUrls(own, emptyList()).filterNot { it in excluded }
+}
+
 /**
  * Every relay this device wants a socket to: our own enabled relays first, then the relays of our
  * contacts, with unusable URLs and duplicates removed. [selectLiveRelayUrls] is this list cut to
@@ -288,8 +293,9 @@ class NostrRelayClient @Inject constructor(
      */
     suspend fun advertisedRelay(): String {
         val settings = prefs.settings.first()
-        val own = (HARDCODED_RELAYS + settings.customRelays)
-            .filter { it !in settings.disabledRelayUrls && isValidRelayUrl(it) }
+        // Normalise exactly as addRelayLocked() does, so the "is it connected right now"
+        // comparison works for a restored URL that still carries a trailing slash.
+        val own = enabledOwnRelayUrls(HARDCODED_RELAYS + settings.customRelays, settings.disabledRelayUrls)
         val connected = relayStatus.value.filterValues { it }.keys
         return own.firstOrNull { it in connected } ?: own.firstOrNull() ?: HARDCODED_RELAYS.first()
     }
@@ -444,7 +450,7 @@ class NostrRelayClient @Inject constructor(
                 .map { s -> s.disabledRelayUrls to s.customRelays }
                 .distinctUntilChanged()
             combine(peerRelaysFlow, relayPrefsFlow) { peerRelays, (disabled, custom) ->
-                val enabled = (HARDCODED_RELAYS + custom).filter { it !in disabled }
+                val enabled = enabledOwnRelayUrls(HARDCODED_RELAYS + custom, disabled)
                 val wanted = wantedRelayUrls(enabled, peerRelays)
                 // Both lists travel together: the live set is capped, the wanted set is not, so
                 // a removal can tell a relay dropped by the cap from one that is truly gone.

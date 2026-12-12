@@ -160,7 +160,8 @@ class SupervisionApprovalManager @Inject constructor(
         if (approved && request.type == RequestType.DISABLE) {
             sharingConfigDao.clearSupervision(request.fromPubkey)
             // The device acts on the 1065 approval only while it still holds that exact request
-            // (it times out after a minute, and is gone after a restart). If it missed it, it
+            // (it times out after five minutes - SupervisedModeManager.ANSWER_TIMEOUT_MS - and is
+            // gone after a restart). If it missed it, it
             // would stay gated while this side - now released - ignores its every request. The
             // durable "supervision ended" notice releases it regardless; a device that already
             // released itself has no supervisor recorded and ignores the notice.

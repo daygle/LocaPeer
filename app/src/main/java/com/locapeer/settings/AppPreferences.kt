@@ -703,9 +703,9 @@ class AppPreferences @Inject constructor(
         }
     }
 
-    suspend fun setQuietHours(enabled: Boolean, startMinute: Int = -1, endMinute: Int = -1) {
+    suspend fun setQuietHours(enabled: Boolean?, startMinute: Int = -1, endMinute: Int = -1) {
         context.settingsStore.edit { prefs ->
-            prefs[KEY_QUIET_HOURS_ENABLED] = enabled
+            if (enabled != null) prefs[KEY_QUIET_HOURS_ENABLED] = enabled
             if (startMinute >= 0) prefs[KEY_QUIET_HOURS_START_MINUTE] = startMinute
             if (endMinute >= 0) prefs[KEY_QUIET_HOURS_END_MINUTE] = endMinute
         }
@@ -1009,9 +1009,10 @@ class AppPreferences @Inject constructor(
     }
 
     suspend fun saveRecentEventIds(ids: Set<String>) {
-        // The snapshot is already bounded by the dedup cache's global cap (2,000). Persist all of
-        // it: the set is grouped by sender, not ordered by age, so keeping only "the last" half
-        // would drop an arbitrary half and weaken replay suppression after every restart.
+        // The snapshot is already bounded by the dedup cache's global cap (2,000); the take()
+        // below is only a defensive backstop for a caller that passes a larger set. The set is
+        // grouped by sender, not ordered by age, so the cap cannot mean "the newest N" - it just
+        // keeps the write bounded.
         val trimmed = ids.take(MAX_PERSISTED_EVENT_IDS)
         context.settingsStore.edit { it[KEY_RECENT_EVENT_IDS] = trimmed.joinToString(",") }
     }
@@ -1020,12 +1021,10 @@ class AppPreferences @Inject constructor(
      * Circles the local user has explicitly left, keyed by circle id, as a live flow. Each record
      * keeps the owner we knew and when we left, so an incoming message for one of these is ignored
      * unless it is a newer message from that same owner (see
-     * [com.locapeer.subscriber.HeartbeatReceiver], which caches the latest value so it never reads
-     * DataStore on the per-message hot path). Stored as a comma-separated string of
+     * [com.locapeer.subscriber.HeartbeatReceiver], which reads these on circle messages only). Stored as a comma-separated string of
      * `id:creator:leftAt` entries; circle ids are UUIDs so they contain neither a comma nor a colon.
      */
     val leftCircles: Flow<Map<String, LeftCircle>> = context.settingsStore.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { prefs -> decodeLeftCircles(prefs[KEY_LEFT_CIRCLE_IDS]) }
         .distinctUntilChanged()
 
@@ -1063,7 +1062,6 @@ class AppPreferences @Inject constructor(
      * to be that sender's, so a member can't use a notice to block someone else's circle.
      */
     val pendingCircleDisbands: Flow<Map<String, LeftCircle>> = context.settingsStore.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { prefs -> decodeLeftCircles(prefs[KEY_PENDING_CIRCLE_DISBANDS]) }
         .distinctUntilChanged()
 

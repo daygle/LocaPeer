@@ -378,7 +378,10 @@ class MapViewModel @Inject constructor(
             val previous = hb?.let { latest ->
                 val seen = recentHeartbeats[peer.deviceId]
                 when {
-                    seen == null -> null.also { recentHeartbeats[peer.deviceId] = null to latest }
+                    seen == null -> {
+                        recentHeartbeats[peer.deviceId] = null to latest
+                        null
+                    }
                     seen.second.id == latest.id -> seen.first
                     else -> seen.second.also { recentHeartbeats[peer.deviceId] = it to latest }
                 }
@@ -389,6 +392,9 @@ class MapViewModel @Inject constructor(
             val watchingMe = peer.deviceId in watchers || peer.publicKeyHex in watchers
             PinData(peer, hb, overdue, live, watchingMe)
         }
+        // Drop contacts that no longer have a pin, so a removed and re-added contact cannot
+        // inherit a pre-removal (previous, latest) pair as its Live-badge baseline.
+        recentHeartbeats.keys.retainAll(heartbeatMap.keys)
         scheduleLiveExpiry(nextLiveExpiry)
         MapUiState(pins = pins, geofences = fences)
         // WhileSubscribed, not Lazily: once started, a Lazily flow keeps the minute ticker

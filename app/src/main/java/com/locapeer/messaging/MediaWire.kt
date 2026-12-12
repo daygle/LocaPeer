@@ -39,14 +39,39 @@ object MediaKind {
 }
 
 object MediaWire {
-    /** Envelope tag ("LPM1"). It is ordinary printable text, so the `{`-follows check in
-     *  [isEnvelope] and the JSON parse in [decode] are what actually distinguish an envelope
-     *  from a plain message that merely starts with "LPM1". */
+    /** Envelope tag: a leading U+0001 control character that a user cannot type, followed by
+     *  "LPM1". The control character is the first guard; the `{`-follows check in [isEnvelope]
+     *  and the JSON parse in [decode] are the second. */
     private const val MAGIC = "LPM1"
+
+    /** Longest Base64 body accepted in a received envelope. The send side caps an image at
+     *  150 KB and a file at 100 KB, so 400 KB of Base64 (~300 KB raw) leaves room without
+     *  letting a hostile peer force a huge database row and a matching allocation. */
+    private const val MAX_DATA_CHARS = 400_000
+
+    /** Longest file name / MIME type accepted in a received envelope. */
+    private const val MAX_LABEL_CHARS = 120
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    fun encode(message: MediaMessage): String = MAGIC + json.encodeToString(MediaMessage.serializer(), message)
+    fun encode(message: MediaMessage): String = MAGIC + json.encodeToString(MediaMessage.serializer(), bounded(message))
+
+    // Older senders preserve the provider's full display name. Keep the attachment usable
+    // and preserve short extensions when shortening the label for storage and display.
+    private fun bounded(message: MediaMessage): MediaMessage {
+        val name = message.filename
+        val mime = message.mimeType
+        if ((name?.length ?: 0) <= MAX_LABEL_CHARS && (mime?.length ?: 0) <= MAX_LABEL_CHARS) return message
+        val label = if (name != null && name.length > MAX_LABEL_CHARS) {
+            val dot = name.lastIndexOf('.')
+            val suffix = if (dot > 0 && name.length - dot <= 16) name.substring(dot) else ""
+            name.take(MAX_LABEL_CHARS - suffix.length).trimEnd { it.isHighSurrogate() } + suffix
+        } else name
+        return message.copy(
+            filename = label,
+            mimeType = if (mime != null && mime.length > MAX_LABEL_CHARS) "application/octet-stream" else mime
+        )
+    }
 
     /** True when [plaintext] looks like a media envelope - the [MAGIC] tag immediately followed by
      *  the opening `{` of the JSON body - even if the body itself fails to decode. Lets callers
@@ -55,13 +80,29 @@ object MediaWire {
     fun isEnvelope(plaintext: String): Boolean =
         plaintext.startsWith(MAGIC) && plaintext.getOrNull(MAGIC.length) == '{'
 
-    /** Returns the decoded media message, or null when [plaintext] is not a media envelope. */
+    /** True when a received [message] stays within the bounds the send side enforces. Received
+     *  envelopes are untrusted, so the same caps are re-checked on the way in. */
+    internal fun isValid(message: MediaMessage): Boolean {
+        if (message.kind != MediaKind.IMAGE &&
+            message.kind != MediaKind.AUDIO &&
+            message.kind != MediaKind.FILE
+        ) return false
+        if (message.data.isEmpty() || message.data.length > MAX_DATA_CHARS) return false
+        if ((message.filename?.length ?: 0) > MAX_LABEL_CHARS) return false
+        if ((message.mimeType?.length ?: 0) > MAX_LABEL_CHARS) return false
+        if ((message.durationMs ?: 0L) < 0L) return false
+        return true
+    }
+
+    /** Returns the decoded media message, or null when [plaintext] is not a media envelope or
+     *  the body is outside [isValid]'s bounds. */
     fun decode(plaintext: String): MediaMessage? {
         if (!plaintext.startsWith(MAGIC)) return null
-        return try {
+        val message = try {
             json.decodeFromString(MediaMessage.serializer(), plaintext.substring(MAGIC.length))
         } catch (e: Exception) {
-            null
+            return null
         }
+        return bounded(message).takeIf { isValid(it) }
     }
 }

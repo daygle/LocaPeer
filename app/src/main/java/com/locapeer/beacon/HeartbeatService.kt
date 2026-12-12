@@ -1981,6 +1981,8 @@ class HeartbeatService : LifecycleService() {
                 }
                 Log.d(TAG, "Heartbeat sent to $sentCount/${targetRecipients.size} recipients (isSos=$isSos)")
             } catch (e: Exception) {
+                // A cancelled scope must not look like a send failure.
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.e(TAG, "Failed to send heartbeat", e)
             }
         }

@@ -62,9 +62,33 @@ class OnboardingViewModel @Inject constructor(
     val state: StateFlow<OnboardingState> = _state
 
     init {
+        loadIdentity()
+    }
+
+    fun retryIdentity() {
+        if (!_state.value.isLoading && _state.value.publicKeyHex.isBlank()) loadIdentity()
+    }
+
+    private fun loadIdentity() {
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            val (_, pubHex) = keyManager.ensureKeypair()
-            _state.update { it.copy(publicKeyHex = pubHex, isLoading = false) }
+            // A Keystore or DataStore failure must not leave isLoading set forever: the identity
+            // step disables every forward control while it is true, which dead-ends onboarding.
+            val pubHex = try {
+                keyManager.ensureKeypair().second
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                android.util.Log.w("OnboardingViewModel", "Keypair unavailable during onboarding", e)
+                ""
+            }
+            if (pubHex.isBlank()) savedStateHandle[KEY_STEP] = OnboardingStep.IDENTITY
+            _state.update {
+                it.copy(
+                    publicKeyHex = pubHex,
+                    isLoading = false,
+                    step = if (pubHex.isBlank()) OnboardingStep.IDENTITY else it.step
+                )
+            }
         }
     }
 
@@ -77,6 +101,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun nextStep() {
+        if (_state.value.isLoading || _state.value.publicKeyHex.isBlank()) return
         val current = _state.value.step
         val next = when (current) {
             // A restored user already holds their key, so skip the "back up your identity" step.
@@ -97,6 +122,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun importPrivateKey(privHex: String) {
+        if (_state.value.isLoading) return
         val cleaned = privHex.trim().lowercase()
         if (!cleaned.matches(Regex("^[0-9a-f]{64}$"))) {
             _state.value = _state.value.copy(importError = context.getString(com.locapeer.R.string.onboarding_error_key_length))
@@ -117,7 +143,7 @@ class OnboardingViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 keyManager.importPrivateKey(cleaned)
-                val pubHex = keyManager.getPublicKeyHex() ?: ""
+                val pubHex = checkNotNull(keyManager.getPublicKeyHex()?.takeIf { it.isNotBlank() })
                 savedStateHandle[KEY_RESTORED] = true
                 _state.update {
                     it.copy(
@@ -128,7 +154,9 @@ class OnboardingViewModel @Inject constructor(
                     )
                 }
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 _state.value = _state.value.copy(
+                    publicKeyHex = "",
                     isLoading = false,
                     importError = context.getString(com.locapeer.R.string.onboarding_error_import_failed, e.message ?: "")
                 )
@@ -153,6 +181,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun complete(onDone: () -> Unit) {
+        if (_state.value.isLoading || _state.value.publicKeyHex.isBlank()) return
         val name = _state.value.displayName.trim()
         if (name.isBlank()) {
             // Never a silent no-op on "Finish": return to the step where the name is entered.

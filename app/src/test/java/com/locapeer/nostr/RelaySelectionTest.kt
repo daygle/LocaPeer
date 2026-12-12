@@ -7,6 +7,13 @@ import org.junit.Test
 
 class RelaySelectionTest {
     @Test
+    fun disabledRelaysMatchWithOrWithoutTrailingSlash() {
+        val own = listOf("wss://a.example/", "wss://b.example", "wss://c.example/", "wss://c.example")
+        val disabled = setOf("wss://a.example", "wss://b.example/")
+        assertEquals(listOf("wss://c.example"), enabledOwnRelayUrls(own, disabled))
+    }
+
+    @Test
     fun `credentials are rejected and private paths do not reach diagnostics`() {
         assertFalse(isValidRelayUrl("wss://user:pass@relay.example"))
         assertFalse(isValidRelayUrl("wss://user@relay.example"))

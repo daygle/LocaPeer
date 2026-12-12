@@ -41,12 +41,16 @@ internal class ProximityStateCache(private val persistence: ProximityStatePersis
         )
     }
 
+    suspend fun isCurrent(peerId: String, snapshot: ProximityStateSnapshot): Boolean = mutex.withLock {
+        (generations[peerId] ?: 0L) == snapshot.generation
+    }
+
     /** Persists [state] unless the peer was removed after [snapshot] was taken. */
     suspend fun save(peerId: String, snapshot: ProximityStateSnapshot, state: ProximityPeerState) {
         mutex.withLock {
             if ((generations[peerId] ?: 0L) != snapshot.generation) return@withLock
-            states[peerId] = state
             persistence.save(peerId, state)
+            states[peerId] = state
         }
     }
 

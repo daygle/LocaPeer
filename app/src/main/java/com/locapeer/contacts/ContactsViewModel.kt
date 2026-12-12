@@ -14,12 +14,14 @@ import com.locapeer.peer.PeerManager
 import com.locapeer.subscriber.PeerQuietPeriods
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -103,7 +105,10 @@ class ContactsViewModel @Inject constructor(
                 .thenBy { it.peer.displayName })
         }
         // Stop re-querying on every incoming heartbeat once the screen is off-screen.
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        // Building the rows reads each contact's announced quiet period from SharedPreferences,
+        // so keep the transform off the main thread.
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun removePeer(deviceId: String) {
         viewModelScope.launch {

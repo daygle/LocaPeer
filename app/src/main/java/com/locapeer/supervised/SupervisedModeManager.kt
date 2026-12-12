@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -378,32 +379,28 @@ class SupervisedModeManager @Inject constructor(
     }
 
     /** Best-effort kind-1066 notice to the supervisor that this device is erasing its
-     *  identity, sent while the signing key still exists. Fire-and-forget: the erase
-     *  flow proceeds immediately whether or not delivery succeeds (which is also why
-     *  the wipe alert is not an approval - it only makes the escape visible). */
-    fun sendWipeNotice() {
-        scope.launch {
-            val settings = prefs.settings.first()
-            if (!settings.supervisionActive) return@launch
-            val supervisorPubkey = settings.supervisorPubkey
-            if (supervisorPubkey.isEmpty()) return@launch
-            try {
-                val (privHex, pubHex) = keyManager.ensureKeypair()
-                val payload = json.encodeToString(SupervisedWipePayload(devicePubkeyHex = pubHex))
-                val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
-                relayClient.publishEvent(
-                    NostrEvent.build(
-                        privKeyHex = privHex,
-                        pubKeyHex = pubHex,
-                        kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_WIPE_NOTICE,
-                        content = encrypted,
-                        tags = listOf(listOf("p", supervisorPubkey)),
-                        crypto = crypto
-                    )
-                )
-            } catch (e: Exception) {
-                android.util.Log.w("SupervisedModeManager", "Failed to send wipe notice", e)
-            }
-        }
+     *  identity, sent while the signing key still exists. Suspends so the erase flow can give
+     *  it a bounded window before it closes the database the event is queued in; the erase
+     *  still proceeds whether or not delivery succeeds (which is also why the wipe alert is not
+     *  an approval - it only makes the escape visible). */
+    suspend fun sendWipeNotice() {
+        val settings = prefs.settings.first()
+        if (!settings.supervisionActive) return
+        val supervisorPubkey = settings.supervisorPubkey
+        if (supervisorPubkey.isEmpty()) return
+        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val payload = json.encodeToString(SupervisedWipePayload(devicePubkeyHex = pubHex))
+        val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
+        val event = NostrEvent.build(
+            privKeyHex = privHex,
+            pubKeyHex = pubHex,
+            kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_WIPE_NOTICE,
+            content = encrypted,
+            tags = listOf(listOf("p", supervisorPubkey)),
+            crypto = crypto
+        )
+        // Subscribe before publishing so even an immediate OK is observed. The erase
+        // caller bounds the entire operation, including the wait for a relay.
+        relayClient.okEvents.onSubscription { relayClient.publishEvent(event) }.first { it == event.id }
     }
 }

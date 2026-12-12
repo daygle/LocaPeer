@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 /**
  * The grouped, lightly-elevated card that holds a run of settings rows. The
  * section header (a primary-tinted icon plus a bold title) lives *inside* the
- * card, matching Sigverage's modern Settings look. Rows are separated by
+ * card. Rows are separated by
  * [CardDivider]. This is the app-wide "settings row group" container.
  */
 @Composable

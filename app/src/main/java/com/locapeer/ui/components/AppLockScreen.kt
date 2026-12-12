@@ -136,7 +136,6 @@ fun AppLockScreen(
                     ) {
                         Icon(Icons.Default.Fingerprint, contentDescription = null,
                              modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.height(0.dp))
                         Text(
                             stringResource(R.string.app_lock_unlock),
                             modifier = Modifier.padding(start = 8.dp),
