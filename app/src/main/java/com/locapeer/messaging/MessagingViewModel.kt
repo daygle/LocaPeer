@@ -336,7 +336,7 @@ class MessagingViewModel @Inject constructor(
                 }
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val owner = circle.creatorPubkey
-                if (owner.isBlank() || owner == pubHex) {
+                if (owner.isBlank() || owner.equals(pubHex, ignoreCase = true)) {
                     // Nobody to notify here - a blank creator predates ownership and our own
                     // circles are disbanded, not left - but still record the removal. Without it a
                     // member's straggler would silently re-create a circle the user removed.
@@ -440,7 +440,7 @@ class MessagingViewModel @Inject constructor(
                 val idsByMember = mutableListOf<String>()
                 var handedOff = false
                 withContext(Dispatchers.Default) {
-                    members.filter { it != pubHex }.forEach { memberPub ->
+                    members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
                         try {
                             val encrypted = crypto.nip44Encrypt(privBytes, memberPub, envelope)
                             val event = NostrEvent.build(
@@ -462,7 +462,7 @@ class MessagingViewModel @Inject constructor(
                 }
                 // Keep the draft unless at least one recipient's event was handed to the relay
                 // client. Recording an event id alone does not mean publish returned successfully.
-                if (members.any { it != pubHex } && !handedOff) {
+                if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
                     result = TextSendResult.Failed
                     return@launch
                 }
@@ -596,7 +596,7 @@ class MessagingViewModel @Inject constructor(
                 val idsByMember = mutableListOf<String>()
                 var handedOff = false
                 withContext(Dispatchers.Default) {
-                    members.filter { it != pubHex }.forEach { memberPub ->
+                    members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
                         try {
                             val encrypted = crypto.nip44Encrypt(privBytes, memberPub, outerGroupEnvelope)
                             val event = NostrEvent.build(
@@ -618,7 +618,7 @@ class MessagingViewModel @Inject constructor(
                 }
                 // Same rule as sendGroupMessage: a media message that reached no member is not
                 // stored as sent. Tell the user instead - this path used to fail silently.
-                if (members.any { it != pubHex } && !handedOff) {
+                if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
                     _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
                     return@launch
                 }
@@ -728,7 +728,7 @@ class MessagingViewModel @Inject constructor(
             val (privHex, pubHex) = keyManager.ensureKeypair()
             val privBytes = crypto.hexToBytes(privHex)
             val recipients = if (groupId != null) {
-                circleDao.getMemberPubkeys(groupId).filter { it != pubHex }
+                circleDao.getMemberPubkeys(groupId).filter { !it.equals(pubHex, ignoreCase = true) }
             } else {
                 listOf(msg.peerId)
             }

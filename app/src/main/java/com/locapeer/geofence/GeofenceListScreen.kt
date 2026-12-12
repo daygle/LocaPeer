@@ -1593,7 +1593,7 @@ private fun nearestVertexIndex(
     vertices.forEachIndexed { index, (lat, lng) ->
         val point = projection.toScreenLocation(LatLng(lat, lng))
         val distance = hypot((point.x - x).toDouble(), (point.y - y).toDouble()).toFloat()
-        if (distance <= bestDistance) {
+        if (distance < bestDistance || (best == null && distance == bestDistance)) {
             best = index
             bestDistance = distance
         }

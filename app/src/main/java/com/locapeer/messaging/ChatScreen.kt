@@ -83,7 +83,6 @@ import android.util.Patterns
 @Composable
 fun ChatScreen(
     peerId: String,
-    peerName: String,
     onNavigateBack: () -> Unit,
     onNavigateToMap: (Double, Double) -> Unit = { _, _ -> },
     vm: MessagingViewModel = hiltViewModel()
@@ -92,12 +91,14 @@ fun ChatScreen(
     // flatMapLatest keeps showing the current page until the bigger one arrives, so the list
     // never flashes empty while it grows.
     val messageLimit = remember(peerId) { kotlinx.coroutines.flow.MutableStateFlow(CHAT_PAGE_SIZE) }
-    val messagesFlow = remember(peerId) { messageLimit.flatMapLatest { vm.getMessages(peerId, it) } }
-    val messages by messagesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+    val messagesFlow = remember(peerId) { messageLimit.flatMapLatest { vm.getMessages(peerId, it + 1).chatPage(it) } }
+    val page by messagesFlow.collectAsStateWithLifecycle(initialValue = ChatPage())
+    val messages = page.messages
     val typingPeers by vm.typingPeers.collectAsStateWithLifecycle()
     val isPeerTyping = typingPeers.containsKey(peerId)
     val peerFlow = remember(peerId) { vm.observePeer(peerId) }
     val peer by peerFlow.collectAsStateWithLifecycle(initialValue = null)
+    val peerName = peer?.displayName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.fallback_unknown)
     // Latest fix from this contact, shown as "last seen" under their name in the top bar.
     val lastHeartbeat by remember(peerId) { vm.observeLastHeartbeat(peerId) }
         .collectAsStateWithLifecycle(initialValue = null)
@@ -180,7 +181,7 @@ fun ChatScreen(
         }
         previousNewestId = messages.last().id
     }
-    LoadOlderMessagesAtTop(listState, messages.size, messageLimit, ready = previousNewestId != null)
+    LoadOlderMessagesAtTop(listState, page, messageLimit, ready = previousNewestId != null)
 
     if (showDeleteConversationDialog) {
         AlertDialog(

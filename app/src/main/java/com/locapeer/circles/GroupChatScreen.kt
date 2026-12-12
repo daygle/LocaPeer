@@ -35,6 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.flatMapLatest
 import com.locapeer.messaging.CHAT_PAGE_SIZE
 import com.locapeer.messaging.LoadOlderMessagesAtTop
+import com.locapeer.messaging.ChatPage
+import com.locapeer.messaging.chatPage
 import com.locapeer.messaging.withMedia
 import com.locapeer.ui.components.VisibleConversation
 import androidx.compose.ui.Alignment
@@ -80,8 +82,10 @@ fun GroupChatScreen(
     val circle by remember(circleId) { vm.observeCircle(circleId) }.collectAsStateWithLifecycle(initialValue = null)
     // Paged like the 1:1 chat: newest page first, older ones as the user scrolls to the top.
     val messageLimit = remember(circleId) { kotlinx.coroutines.flow.MutableStateFlow(CHAT_PAGE_SIZE) }
-    val messages by remember(circleId) { messageLimit.flatMapLatest { vm.getGroupMessages(circleId, it) } }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val page by remember(circleId) {
+        messageLimit.flatMapLatest { vm.getGroupMessages(circleId, it + 1).chatPage(it) }
+    }.collectAsStateWithLifecycle(initialValue = ChatPage())
+    val messages = page.messages
     val members by remember(circleId) { circlesVm.observeMembers(circleId) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val peers by vm.peers.collectAsStateWithLifecycle()
     val myPub by vm.myPubkeyHex.collectAsStateWithLifecycle()
@@ -194,7 +198,7 @@ fun GroupChatScreen(
         }
         previousNewestId = messages.last().id
     }
-    LoadOlderMessagesAtTop(listState, messages.size, messageLimit, ready = previousNewestId != null)
+    LoadOlderMessagesAtTop(listState, page, messageLimit, ready = previousNewestId != null)
 
     // Owner delete: choose between removing the circle on this device only (the original
     // behaviour) and disbanding it for every member. Non-owners never reach this dialog - they

@@ -311,7 +311,11 @@ fun MapScreen(
                         isFollowingUser = !isFollowingUser
                         // Following yourself and following a selected contact would fight
                         // over the camera; the most recent choice wins.
-                        if (isFollowingUser) selectedPin = null
+                        if (isFollowingUser) {
+                            selectedPin = null
+                            followSelected = false
+                            centerOnPin = null
+                        }
                     },
                     containerColor = if (isFollowingUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                     contentColor = if (isFollowingUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
@@ -350,6 +354,9 @@ fun MapScreen(
                     userLocation = userLocation,
                     onDismiss = { showFriendList = false },
                     onLocateMe = {
+                        selectedPin = null
+                        followSelected = false
+                        centerOnPin = null
                         isFollowingUser = true
                         showFriendList = false
                     },
