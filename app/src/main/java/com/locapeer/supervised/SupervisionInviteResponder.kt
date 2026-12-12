@@ -92,8 +92,18 @@ class SupervisionInviteResponder @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // Still attempt the send: losing durability must not also lose the reply.
+            // Still attempt the send: losing durability must not also lose the reply. Nothing
+            // was queued (the write is what failed), so deliverPending() has nothing to send -
+            // publish directly, or the supervisor waits forever for an answer.
             android.util.Log.w(TAG, "Failed to record supervision invite response", e)
+            try {
+                publish(PendingInviteResponse(supervisorPubkey, accepted, System.currentTimeMillis()))
+            } catch (c: CancellationException) {
+                throw c
+            } catch (publishFailure: Exception) {
+                android.util.Log.w(TAG, "Failed to publish supervision invite response", publishFailure)
+            }
+            return
         }
         deliverPending()
     }

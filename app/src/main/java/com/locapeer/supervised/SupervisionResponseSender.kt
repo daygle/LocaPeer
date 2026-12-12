@@ -84,8 +84,12 @@ class SupervisionResponseSender @Inject constructor(
         }
     }
 
-    /** Accept: record first, then configure, then publish. */
-    suspend fun accept(requesterPubkey: String, requesterRelay: String, requestCreatedAt: Long?) {
+    /**
+     * Accept: record first, then configure, then publish. Returns true only when the answer
+     * was handed to the relay client; false means it is still owed and will be retried (the
+     * local configuration may not have been applied yet, so the device is not supervised).
+     */
+    suspend fun accept(requesterPubkey: String, requesterRelay: String, requestCreatedAt: Long?): Boolean {
         val response = record(requesterPubkey, requesterRelay, true, requestCreatedAt, configApplied = false)
         try {
             applyAcceptConfiguration(requesterPubkey)
@@ -96,15 +100,17 @@ class SupervisionResponseSender @Inject constructor(
             // Keep the unconfigured record: the next start finishes the configuration and
             // only then tells the device it is supervised.
             Log.w(TAG, "Failed to apply supervised-mode configuration", e)
-            return
+            return false
         }
-        deliver(response)
+        return deliver(response)
     }
 
-    /** Decline: nothing local to apply, so the answer is recorded already complete. */
-    suspend fun decline(requesterPubkey: String, requesterRelay: String, requestCreatedAt: Long?) {
+    /**
+     * Decline: nothing local to apply, so the answer is recorded already complete. Returns true
+     * only when the answer was published; false means it stays queued for the next retry.
+     */
+    suspend fun decline(requesterPubkey: String, requesterRelay: String, requestCreatedAt: Long?): Boolean =
         deliver(record(requesterPubkey, requesterRelay, false, requestCreatedAt, configApplied = true))
-    }
 
     private suspend fun retryPendingNow() {
         retryMutex.withLock {
@@ -187,7 +193,7 @@ class SupervisionResponseSender @Inject constructor(
         }
     }
 
-    private suspend fun deliver(response: PendingResponse) {
+    private suspend fun deliver(response: PendingResponse): Boolean {
         val published = try {
             publish(response)
             true
@@ -201,6 +207,7 @@ class SupervisionResponseSender @Inject constructor(
         if (published) {
             mutex.withLock { save(load().filterNot { key(it) == key(response) }) }
         }
+        return published
     }
 
     private suspend fun publish(response: PendingResponse) {

@@ -144,12 +144,11 @@ object MediaUtils {
             BitmapFactory.decodeStream(it, null, decodeOpts)
         } ?: return null
 
-        val rotation = getExifRotation(context, uri)
-        if (rotation != 0f) {
-            val matrix = android.graphics.Matrix().apply { postRotate(rotation) }
-            val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true)
-            if (rotated !== bmp) bmp.recycle()
-            bmp = rotated
+        val exifMatrix = getExifMatrix(context, uri)
+        if (!exifMatrix.isIdentity) {
+            val oriented = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, exifMatrix, true)
+            if (oriented !== bmp) bmp.recycle()
+            bmp = oriented
         }
 
         val longest = maxOf(bmp.width, bmp.height)
@@ -177,19 +176,38 @@ object MediaUtils {
         return if (bytes.size <= MAX_IMAGE_BYTES) Base64.encodeToString(bytes, Base64.NO_WRAP) else null
     }
 
-    private fun getExifRotation(context: Context, uri: Uri): Float {
-        return try {
+    /**
+     * The transform that puts the image upright for its EXIF orientation. All eight values are
+     * handled: the four rotations, plus the four mirrored ones (front-camera and some OEM
+     * captures) that a plain rotation used to send sideways and back to front.
+     */
+    private fun getExifMatrix(context: Context, uri: Uri): android.graphics.Matrix {
+        val orientation = try {
             context.contentResolver.openInputStream(uri)?.use { stream ->
-                val exif = ExifInterface(stream)
-                when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-                    ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                    ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                    ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                    else -> 0f
-                }
-            } ?: 0f
+                ExifInterface(stream).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL
+                )
+            } ?: ExifInterface.ORIENTATION_NORMAL
         } catch (_: Exception) {
-            0f
+            ExifInterface.ORIENTATION_NORMAL
+        }
+        return android.graphics.Matrix().apply {
+            when (orientation) {
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> postScale(-1f, 1f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> postScale(1f, -1f)
+                ExifInterface.ORIENTATION_TRANSPOSE -> {
+                    postRotate(90f)
+                    postScale(-1f, 1f)
+                }
+                ExifInterface.ORIENTATION_ROTATE_90 -> postRotate(90f)
+                ExifInterface.ORIENTATION_TRANSVERSE -> {
+                    postRotate(-90f)
+                    postScale(-1f, 1f)
+                }
+                ExifInterface.ORIENTATION_ROTATE_270 -> postRotate(-90f)
+                else -> Unit
+            }
         }
     }
 
@@ -201,7 +219,9 @@ object MediaUtils {
     // Decoded thumbnails, so scrolling a conversation back and forth doesn't re-decode every
     // photo bubble. Keyed by the Base64 payload (String caches its hash after first use).
     private val thumbnailCache = object : LruCache<String, Bitmap>(16 * 1024 * 1024) {
-        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+        // The key is the whole Base64 payload (up to ~400 KB of chars), so it is part of the
+        // retained size; counting bitmaps alone let the cache hold about twice its budget.
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount + key.length * 2
     }
 
     /** Evict plaintext image data after deletion; visible bitmaps must not be recycled here. */
@@ -241,24 +261,20 @@ object MediaUtils {
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             null
         } else {
+            // Sub-sample until each side is at most [maxDim]. The old stop rule compared with
+            // twice [maxDim], so a large photo decoded at up to 4095 px per side: four times
+            // the pixels, and four times the memory, the caller asked for.
             var sample = 1
-            while (bounds.outWidth / (sample * 2) >= maxDim || bounds.outHeight / (sample * 2) >= maxDim) sample *= 2
-            // A pathological aspect ratio can still be huge after sub-sampling; refuse it.
-            if (bounds.outWidth.toLong() / sample * (bounds.outHeight.toLong() / sample) > MAX_DECODED_PIXELS) {
-                null
-            } else {
-                BitmapFactory.decodeByteArray(
-                    bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }
-                )
-            }
+            while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) sample *= 2
+            BitmapFactory.decodeByteArray(
+                bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }
+            )
         }
     } catch (e: Exception) {
         null
     } catch (e: OutOfMemoryError) {
         null
     }
-
-    private const val MAX_DECODED_PIXELS = 4096L * 4096L
 
     fun encodeBase64(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)
 

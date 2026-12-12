@@ -1092,6 +1092,9 @@ class AppPreferences @Inject constructor(
         .map { prefs ->
             prefs[KEY_PAUSES_NOT_RESPECTED]?.let(::parsePreferenceSet).orEmpty()
         }
+        // DataStore re-emits on every unrelated write (dedup ids, epochs), so an unchanged set
+        // would otherwise rebuild the missed-heartbeat decision each time.
+        .distinctUntilChanged()
 
     /** Store or clear this contact's opt-out from respecting an announced pause. */
     suspend fun setRespectPlannedPauses(peerDeviceId: String, respect: Boolean) {
@@ -1146,6 +1149,7 @@ class AppPreferences @Inject constructor(
     val supervisionInvitesAwaiting: Flow<Set<String>> = context.settingsStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { prefs -> prefs[KEY_SUPERVISION_INVITES_AWAITING]?.let(::parsePreferenceSet).orEmpty() }
+        .distinctUntilChanged()
 
     suspend fun setSupervisionInviteAwaiting(deviceId: String, awaiting: Boolean) {
         context.settingsStore.edit { prefs ->

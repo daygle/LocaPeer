@@ -52,31 +52,35 @@ class RetentionEnforcementWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val settings = prefs.settings.first()
-        val peers = peerDao.getAllPeers().first()
-        // Every contact, not only those with a stored settings row: the row is created the
-        // first time any per-contact setting is changed, so a contact never touched has none.
-        // The screens show the entity defaults (location kept 30 days) for such a contact, and
-        // looping over stored rows alone meant that default was never actually enforced.
-        val storedConfigs = configDao.getAll().associateBy { it.peerDeviceId }
-        val configs = peers.map { peer ->
-            storedConfigs[peer.deviceId] ?: PeerSharingConfig(peerDeviceId = peer.deviceId)
-        }
-        val peerMap = peers.associateBy { it.deviceId }
-
-        // Age out stale incoming track requests (never actioned) regardless of retention
-        // settings, so the table and its notifications can't grow without bound from a
-        // stranger cycling keys. Runs before the no-retention early-out below.
-        pendingRequestDao.deleteOlderThan(
-            System.currentTimeMillis() - PENDING_REQUEST_TTL_DAYS * 24 * 3600 * 1000L
-        )
-
-        val hasLocalWork = settings.localLocationRetentionDays > 0 || settings.localMessageRetentionDays > 0
-        val hasRemoteWork = configs.any {
-            it.retentionDaysLocation > 0 || it.retentionDaysMessages > 0
-        }
-
+        // All of it runs inside the try: a DataStore or database read that failed before the
+        // purge work used to throw out of doWork(), which WorkManager records as a permanent
+        // failure - so that day's purge, the rejected-reading sweep and the abandoned-request
+        // TTL cleanup were skipped with no retry.
         return try {
+            val settings = prefs.settings.first()
+            val peers = peerDao.getAllPeers().first()
+            // Every contact, not only those with a stored settings row: the row is created the
+            // first time any per-contact setting is changed, so a contact never touched has none.
+            // The screens show the entity defaults (location kept 30 days) for such a contact,
+            // so looping over stored rows alone meant that default was never actually enforced.
+            val storedConfigs = configDao.getAll().associateBy { it.peerDeviceId }
+            val configs = peers.map { peer ->
+                storedConfigs[peer.deviceId] ?: PeerSharingConfig(peerDeviceId = peer.deviceId)
+            }
+            val peerMap = peers.associateBy { it.deviceId }
+
+            // Age out stale incoming track requests (never actioned) regardless of retention
+            // settings, so the table and its notifications can't grow without bound from a
+            // stranger cycling keys. Runs before the no-retention early-out below.
+            pendingRequestDao.deleteOlderThan(
+                System.currentTimeMillis() - PENDING_REQUEST_TTL_DAYS * 24 * 3600 * 1000L
+            )
+
+            val hasLocalWork =
+                settings.localLocationRetentionDays > 0 || settings.localMessageRetentionDays > 0
+            val hasRemoteWork = configs.any {
+                it.retentionDaysLocation > 0 || it.retentionDaysMessages > 0
+            }
             // Rejected readings have their own fixed policy, independent of user retention
             // and of any remote-purge work, so this runs before the early-outs below.
             heartbeatDao.deleteRejectedOlderThan(

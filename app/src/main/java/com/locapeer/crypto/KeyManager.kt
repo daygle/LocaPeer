@@ -217,8 +217,10 @@ class KeyManager @Inject constructor(
     }
 
     suspend fun getPublicKeyHex(): String? = withContext(Dispatchers.IO) {
-        _publicKeyFlow.value ?: try { context.keyStore.data.first()[KEY_PUBLIC_METADATA] }
-        catch (e: Exception) { Log.e(TAG, "Failed to get public key", e); null }
+        _publicKeyFlow.value ?: (
+            try { context.keyStore.data.first()[KEY_PUBLIC_METADATA] }
+            catch (e: Exception) { Log.e(TAG, "Failed to get public key", e); null }
+            )?.also { _publicKeyFlow.value = it } // Cache it: callers before startup used to re-read every time.
     }
 
     /**

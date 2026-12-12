@@ -464,7 +464,7 @@ class PeerSharingViewModel @Inject constructor(
                 .setInitialDelay(durationMinutes.coerceAtLeast(1) * 60L, TimeUnit.SECONDS)
                 .setInputData(
                     androidx.work.Data.Builder()
-                        .putString("peerDeviceId", currentPeerId)
+                        .putString(TempShareExpiryWorker.INPUT_PEER_DEVICE_ID, currentPeerId)
                         .build()
                 )
                 .build()

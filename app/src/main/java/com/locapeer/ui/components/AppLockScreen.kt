@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,20 +61,26 @@ fun AppLockScreen(
 ) {
     val context = LocalContext.current
     val activity = context as? FragmentActivity
-    var authAttempted by remember { mutableStateOf(false) }
+    var authAttempted by rememberSaveable { mutableStateOf(false) }
     var lastError by remember { mutableStateOf<String?>(null) }
     // No enrolled biometric AND no device PIN/pattern/password means BiometricPrompt has
     // nothing to check, so the auto-prompt never fires and the unlock button would only
     // error. Detect it up front to show an actionable message instead of a silent
     // dead-end (the user removed their screen lock after enabling app-lock).
-    val noCredential = activity != null && !canAuthenticate(activity)
+    // canAuthenticate() is a binder call: ask once per host activity, not on every
+    // recomposition (the lock screen recomposes on every biometric error message).
+    val canAuth = remember(activity) { activity != null && canAuthenticate(activity) }
+    val noCredential = activity != null && !canAuth
 
     // Auto-attempt on first composition whenever the device *can* authenticate - the
     // visible button is only a retry affordance, since most unlocks should be one tap.
-    LaunchedEffect(authAttempted) {
-        if (!authAttempted && activity != null && canAuthenticate(activity)) {
+    // Keyed on Unit and guarded inside: keying on authAttempted cancelled and restarted the
+    // effect on the very state write it makes, so any suspension before prompt() would have
+    // silently dropped the automatic prompt.
+    LaunchedEffect(Unit) {
+        if (!authAttempted && canAuth) {
             authAttempted = true
-            prompt(activity, keyManager, onUnlocked) { msg -> lastError = msg }
+            activity?.let { prompt(it, keyManager, onUnlocked) { msg -> lastError = msg } }
         }
     }
 

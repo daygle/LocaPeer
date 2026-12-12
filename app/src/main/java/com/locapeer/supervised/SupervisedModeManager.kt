@@ -363,10 +363,10 @@ class SupervisedModeManager @Inject constructor(
                 )
             )
             val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
-            val event = com.locapeer.nostr.NostrEvent.build(
+            val event = NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
-                kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_REGISTER,
+                kind = NostrEventKind.SUPERVISED_REGISTER,
                 content = encrypted,
                 tags = listOf(listOf("p", supervisorPubkey)),
                 crypto = crypto
