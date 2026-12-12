@@ -44,10 +44,14 @@ class OnboardingViewModel @Inject constructor(
 
     private val KEY_STEP = "onboarding_step"
     private val KEY_NAME = "onboarding_name"
+    private val KEY_RESTORED = "onboarding_restored"
 
     private val _state = MutableStateFlow(OnboardingState(
         step = savedStateHandle.get<OnboardingStep>(KEY_STEP) ?: OnboardingStep.IDENTITY,
-        displayName = savedStateHandle.get<String>(KEY_NAME) ?: ""
+        displayName = savedStateHandle.get<String>(KEY_NAME) ?: "",
+        // Saved too, or a process death after a restore showed the backup step again for a key
+        // the user already holds.
+        restoredFromBackup = savedStateHandle.get<Boolean>(KEY_RESTORED) ?: false
     ))
     val state: StateFlow<OnboardingState> = _state
 
@@ -107,6 +111,7 @@ class OnboardingViewModel @Inject constructor(
             try {
                 keyManager.importPrivateKey(cleaned)
                 val pubHex = keyManager.getPublicKeyHex() ?: ""
+                savedStateHandle[KEY_RESTORED] = true
                 _state.value = _state.value.copy(publicKeyHex = pubHex, isLoading = false, restoredFromBackup = true)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(

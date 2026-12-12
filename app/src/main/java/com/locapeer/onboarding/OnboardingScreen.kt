@@ -119,11 +119,11 @@ private fun IdentityStep(state: OnboardingState, vm: OnboardingViewModel) {
     var showImportDialog by remember { mutableStateOf(false) }
     var importInput by remember { mutableStateOf("") }
 
-    // Close the dialog once import succeeds (key updated, no error, not loading)
-    LaunchedEffect(state.publicKeyHex, state.importError, state.isLoading) {
-        if (showImportDialog && !state.isLoading && state.importError == null && state.publicKeyHex.isNotEmpty()) {
-            showImportDialog = false
-        }
+    // Close the dialog once the import succeeds, keyed on the import itself. Testing "a public
+    // key exists" closed it when the start-up key generation merely finished: the restore
+    // button stays enabled while that runs, so a tap in that window was swept away.
+    LaunchedEffect(state.restoredFromBackup) {
+        if (state.restoredFromBackup) showImportDialog = false
     }
 
     if (showImportDialog) {
@@ -349,7 +349,8 @@ private fun BackupStep(state: OnboardingState, vm: OnboardingViewModel) {
             onClick = {
                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
                     as android.content.ClipboardManager
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("LocaPeer private key", key))
+                // Marked sensitive: a plain clip shows the key in the Android 13+ clipboard preview.
+                clipboard.setPrimaryClip(privateKeyClipData(key))
                 android.widget.Toast.makeText(
                     context, copiedMessage, android.widget.Toast.LENGTH_SHORT
                 ).show()
