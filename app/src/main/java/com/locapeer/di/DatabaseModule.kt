@@ -396,11 +396,34 @@ object DatabaseModule {
         }
     }
 
+    /**
+     * v23: indexes only. The unread-count queries of [MessageDao] filter on (isRead, isMine,
+     * isBlocked) and group by peerId, or filter on (isRead, isMine) and group by groupId, so each
+     * one now reads an index in group order instead of scanning the whole messages table - inline
+     * media included - on every messages-table write. No column or row changes.
+     *
+     * The index names must match what Room derives from [MessageEntity.indices], because
+     * runMigrationsAndValidate compares the migrated schema with schemas/.../23.json.
+     */
+    private val MIGRATION_22_23 = object : Migration(22, 23) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_messages_isRead_isMine_isBlocked_peerId` " +
+                    "ON `messages` (`isRead`, `isMine`, `isBlocked`, `peerId`)"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_messages_isRead_isMine_groupId` " +
+                    "ON `messages` (`isRead`, `isMine`, `groupId`)"
+            )
+        }
+    }
+
     val ALL_MIGRATIONS = arrayOf(
         MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
         MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
         MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
-        MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22
+        MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
+        MIGRATION_21_22, MIGRATION_22_23
     )
 
     @Provides

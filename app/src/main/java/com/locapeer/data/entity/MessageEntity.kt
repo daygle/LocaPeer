@@ -12,9 +12,19 @@ enum class DeliveryState { SENDING, SENT, DELIVERED, READ }
     // nostrEventId is looked up for every delivery ack, read receipt, relay OK and deletion;
     // senderPublicKeyHex by purge requests and contact removal. (peerId, timestamp) serves a
     // conversation's newest-first queries without a sort, and lookups by peerId alone.
+    //
+    // The two unread indices are led by the three flags every unread query filters on, so the
+    // scan covers only unread incoming rows, and end in the grouping column, so COUNT(*) needs
+    // no table lookup and no sort:
+    //   (isRead, isMine, isBlocked, peerId) - MessageDao.getUnreadCountsPerPeer /
+    //                                          getUnreadFromPeer
+    //   (isRead, isMine, groupId)           - MessageDao.getUnreadCountsPerGroup
+    // Both queries run on every messages-table write, since the conversation list collects them
+    // as Flows, and without these they counted the whole table each time.
     indices = [
         Index("peerId", "timestamp"), Index("timestamp"), Index("groupId"), Index("nostrEventId"),
-        Index("senderPublicKeyHex"),
+        Index("senderPublicKeyHex"), Index("isRead", "isMine", "isBlocked", "peerId"),
+        Index("isRead", "isMine", "groupId"),
     ]
 )
 data class MessageEntity(
