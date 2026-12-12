@@ -6,7 +6,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.locapeer.data.dao.PendingMessageDao
 import com.locapeer.data.entity.PendingMessageEntity
 import com.locapeer.nostr.NostrEventKind
+import com.locapeer.nostr.flushPendingBatch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -106,6 +108,26 @@ class PendingMessageOutboxTest {
         removeFromOutbox(removed)
 
         assertEquals(listOf("c0", "c1", "c2"), queuedIds().map { it.id() })
+    }
+
+    @Test
+    fun `a flush skips a purged row and continues until a send fails`() = runBlocking {
+        val dao = db.pendingMessageDao()
+        queue("wss://a", event("removed", """[["p","$removed"]]"""))
+        for (id in listOf("sent", "blocked", "waiting")) {
+            queue("wss://a", event(id, """[["p","$other"]]"""))
+        }
+        val batch = dao.getForRelay("wss://a")
+        removeFromOutbox(removed)
+
+        val attempts = mutableListOf<String>()
+        dao.flushPendingBatch(batch, Mutex(), isInFlight = { false }) { row ->
+            val id = row.id()
+            attempts += id
+            id != "blocked"
+        }
+
+        assertEquals(listOf("sent", "blocked"), attempts)
     }
 
     @Test

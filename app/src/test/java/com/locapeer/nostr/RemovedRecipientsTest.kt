@@ -1,6 +1,8 @@
 package com.locapeer.nostr
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,11 +59,22 @@ class RemovedRecipientsTest {
     }
 
     @Test
-    fun `a contact added again is queued for once more`() {
+    fun `a contact added again is queued for once more`() = runBlocking {
         val set = recipients()
         set.remove(key)
-        set.allow(listOf(key))
+        assertFalse(set.blocks(frame(4, peerTag(key))) { it == key })
         assertTrue(set.matchedIn(frame(4, peerTag(key))).isEmpty())
+    }
+
+    @Test
+    fun `a shared event stays blocked until all removed recipients are added again`() = runBlocking {
+        val set = recipients()
+        set.remove(key)
+        set.remove(otherKey)
+        val shared = frame(9, peerTag(key), peerTag(otherKey))
+
+        assertTrue(set.blocks(shared) { it == key })
+        assertFalse(set.blocks(shared) { it == key || it == otherKey })
     }
 
     @Test

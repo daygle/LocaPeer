@@ -18,14 +18,18 @@ internal class RemovedRecipients(private val exemptKinds: Set<Int>) {
 
     private val removed = mutableSetOf<String>()
 
-    /** The user removed [pubkey]: queuing for them is refused until [allow]. */
+    /** The user removed [pubkey]: queuing for them is refused until they are added again. */
     fun remove(pubkey: String) {
         removed += pubkey.lowercase()
     }
 
-    /** These contacts exist again, so queuing for them resumes. */
-    fun allow(pubkeys: Collection<String>) {
-        pubkeys.forEach { removed -= it.lowercase() }
+    /** An event can be queued only once every removed recipient it names is present again. */
+    suspend fun blocks(message: String, contactExists: suspend (String) -> Boolean): Boolean {
+        for (pubkey in matchedIn(message)) {
+            if (!contactExists(pubkey)) return true
+            removed.remove(pubkey)
+        }
+        return false
     }
 
     /** The removed recipients [message] is addressed to, lower case. Empty when there are none. */

@@ -200,7 +200,7 @@ class NostrRelayClient @Inject constructor(
      * Serialises every write to the outbox with [purgeQueuedFor]. The queue is filled from
      * coroutines that run after a send fails or a socket closes, so without one lock a purge of a
      * removed contact and a retry landing at the same moment could put the row back afterwards.
-     * It is not held across a socket write: a purge only has to be ordered against the insert.
+     * A flush also holds this lock from the row check through the socket send.
      */
     private val outboxMutex = Mutex()
 
@@ -608,16 +608,9 @@ class NostrRelayClient @Inject constructor(
      *  while offline. SOS alerts are only aged out (see [SOS_QUEUE_MAX_AGE_MS]); queued
      *  messages are left untouched. */
     private suspend fun queuePending(relayUrl: String, msg: String) = outboxMutex.withLock {
-        // A retry that was already running when the contact was removed holds the old event. It
-        // must not put the row back, unless that contact has been added again in this session.
-        val addressedTo = removedRecipients.matchedIn(msg)
-        if (addressedTo.isNotEmpty()) {
-            val back = addressedTo.filter { peerDao.getPeer(it) != null }
-            if (back.isEmpty()) {
-                Log.d(TAG, "Dropped a queued event for a removed contact")
-                return@withLock
-            }
-            removedRecipients.allow(back)
+        if (removedRecipients.blocks(msg) { peerDao.getPeer(it) != null }) {
+            Log.d(TAG, "Dropped a queued event for a removed contact")
+            return@withLock
         }
         pendingMessageDao.insert(PendingMessageEntity(relayUrl = relayUrl, content = msg))
         val now = System.currentTimeMillis()
@@ -626,12 +619,6 @@ class NostrRelayClient @Inject constructor(
         pendingMessageDao.capHeartbeats(relayUrl, HEARTBEAT_QUEUE_PATTERN, HEARTBEAT_QUEUE_MAX_PER_RELAY)
     }
 
-    /**
-     * Force a retry of every queued message right now: flushes pending events to
-     * connected relays (deleting rows after acknowledgement) and kicks disconnected relays to
-     * reconnect immediately, which flushes their queue when the socket opens.
-     * Exposed for the Queued Messages settings screen's "Flush now" action.
-     */
     /**
      * Drop every queued event addressed to [pubkey] - a contact the user has just removed - and
      * keep the three control events that tell that contact the relationship ended: PEER_REMOVED
@@ -651,6 +638,12 @@ class NostrRelayClient @Inject constructor(
         }
     }
 
+    /**
+     * Force a retry of every queued message right now: flushes pending events to
+     * connected relays (deleting rows after acknowledgement) and kicks disconnected relays to
+     * reconnect immediately, which flushes their queue when the socket opens.
+     * Exposed for the Queued Messages settings screen's "Flush now" action.
+     */
     fun flushAllPending() {
         relays.values.forEach { relay ->
             if (relay.isConnected) {
@@ -664,28 +657,20 @@ class NostrRelayClient @Inject constructor(
     private fun flushPendingTo(relay: RelayConnection) {
         scope.launch {
             relay.flushMutex.withLock {
-                val pending = pendingMessageDao.getForRelay(relay.url)
-                for (entity in pending) {
-                    // Already sent on this connection and awaiting the relay's OK.
-                    if (relay.acks.isRowInFlight(entity.id)) continue
+                pendingMessageDao.flushPendingBatch(
+                    batch = pendingMessageDao.getForRelay(relay.url),
+                    outboxMutex = outboxMutex,
+                    isInFlight = relay.acks::isRowInFlight
+                ) { entity ->
                     val eventId = eventIdOf(entity.content)
-                    // The row check and the write are one step under the lock the purge takes: a
-                    // contact removed after the batch was read must not get this row, and the
-                    // purge cannot run between the check and the send. A socket write only hands
-                    // the frame to OkHttp, so the lock is held for one statement.
-                    val written = outboxMutex.withLock {
-                        if (!pendingMessageDao.existsById(entity.id)) return@withLock false
-                        if (eventId == null) {
-                            if (!relay.send(entity.content)) return@withLock false
-                            pendingMessageDao.delete(entity)
-                            true
-                        } else {
-                            // Stop at backpressure/disconnect; preserve ordering and unsent rows.
-                            // The row itself is deleted once the relay answers OK (see onMessage).
-                            relay.sendTracked(eventId, entity.content, entity.id)
-                        }
+                    if (eventId == null) {
+                        if (!relay.send(entity.content)) return@flushPendingBatch false
+                        pendingMessageDao.delete(entity)
+                        true
+                    } else {
+                        // The row is deleted once the relay answers OK.
+                        relay.sendTracked(eventId, entity.content, entity.id)
                     }
-                    if (!written) break
                 }
             }
         }
@@ -1154,5 +1139,22 @@ class NostrRelayClient @Inject constructor(
                 scheduleReconnect() // A relay-initiated normal close is not a request to stay offline.
             }
         }
+    }
+}
+
+/** Send rows in order, skipping any purged since the batch was read. */
+internal suspend fun PendingMessageDao.flushPendingBatch(
+    batch: List<PendingMessageEntity>,
+    outboxMutex: Mutex,
+    isInFlight: (Long) -> Boolean,
+    send: suspend (PendingMessageEntity) -> Boolean
+) {
+    for (entity in batch) {
+        if (isInFlight(entity.id)) continue
+        // A purge must be ordered against both the database check and the socket send.
+        val canContinue = outboxMutex.withLock {
+            !existsById(entity.id) || send(entity)
+        }
+        if (!canContinue) break
     }
 }
