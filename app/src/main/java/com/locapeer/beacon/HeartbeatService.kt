@@ -332,8 +332,49 @@ class HeartbeatService : LifecycleService() {
     /** Set once startup has loaded settings and restored any persisted SOS. */
     @Volatile private var startupComplete = false
 
+    private val streamHealth = LocationStreamHealth()
+    private var recoveryBoostUntilMs = 0L
+    private var retryStalePulse = false
+
+    private val locationWatchdog = Runnable { checkLocationStream() }
+
+    private fun scheduleLocationWatchdog() {
+        handler.removeCallbacks(locationWatchdog)
+        streamHealth.delayMs(SystemClock.elapsedRealtime())?.let {
+            handler.postDelayed(locationWatchdog, it)
+        }
+    }
+
+    private fun checkLocationStream() {
+        if (!isStarted || gpsSuspendedBySchedule) return
+        if (!sharingWindowOpen()) {
+            suspendLocationUpdatesForSchedule()
+            return
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (!streamHealth.recoverIfDue(now)) {
+            scheduleLocationWatchdog()
+            return
+        }
+        Log.w(TAG, "Location request failed or stopped delivering fresh fixes. Renewing subscription.")
+        // A short acquisition window also works when the previous state was STILL.
+        // The normal request builder continues to enforce power saver and low battery.
+        recoveryBoostUntilMs = now + CLASSIFY_BOOST_MS
+        handler.removeCallbacks(locationBoostDowngrade)
+        handler.postDelayed(locationBoostDowngrade, CLASSIFY_BOOST_MS)
+        updateLocationRequest()
+    }
+
+    private fun stopLocationWatchdog() {
+        streamHealth.stop()
+        handler.removeCallbacks(locationWatchdog)
+        recoveryBoostUntilMs = 0L
+        retryStalePulse = false
+    }
+
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
+            if (!isStarted || gpsSuspendedBySchedule || !sharingWindowOpen()) return
             result.lastLocation?.let { loc ->
                 // Outlier fixes are dropped wholesale - before motion
                 // classification too, since a glitch fix also poisons the
@@ -411,6 +452,11 @@ class HeartbeatService : LifecycleService() {
                 // the send gate, silencing heartbeats for the whole stay).
                 val stationaryHold = currentMotionState == MotionState.STATIONARY
                 val selected = fixSelector.select(loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos, stationaryHold)
+                // A held, less accurate fix near the stationary anchor is still
+                // evidence the stream works. A repeated old timestamp is not.
+                if (selected || (stationaryHold && !awaitingFreshFix)) {
+                    streamHealth.observed(loc.elapsedRealtimeNanos / 1_000_000L, SystemClock.elapsedRealtime())
+                }
                 if (selected) {
                     lastLat = loc.latitude
                     lastLng = loc.longitude
@@ -448,7 +494,7 @@ class HeartbeatService : LifecycleService() {
                 // GPS sharpens. The fresh-fix hold only lifts when this fix actually became
                 // the reported position: a fix the selector held back leaves the pre-gap
                 // position in place, which must not be released as current.
-                if (isStarted && (lastPulseElapsedMs == 0L || (awaitingFreshFix && selected)) &&
+                if (isStarted && (lastPulseElapsedMs == 0L || ((awaitingFreshFix || retryStalePulse) && selected)) &&
                     !sharingRejects(lastAccuracy)
                 ) {
                     awaitingFreshFix = false
@@ -749,6 +795,8 @@ class HeartbeatService : LifecycleService() {
             // GPS was stopped while off-schedule (restarting it arms the fresh-fix hold),
             // or its profile inputs changed above; rebuild the request either way.
             if (gpsSuspendedBySchedule || requestStale) updateLocationRequest()
+            // The handler clock stops in deep sleep. Check elapsed time on alarm wakes too.
+            if (streamHealth.delayMs(SystemClock.elapsedRealtime()) == 0L) checkLocationStream()
 
             // Keep normal heartbeats on the user's cadence. While a contact watches live the
             // loop runs every few seconds, so the pulse that finds the last lease lapsed lands
@@ -780,7 +828,7 @@ class HeartbeatService : LifecycleService() {
             // to remove.
             if (broadcastHeartbeat(
                     arrivalPulse = arrivalPulse,
-                    forceCadence = arrivalPulse || gpsArrivalPulse,
+                    forceCadence = arrivalPulse || gpsArrivalPulse || (retryStalePulse && forced),
                 )
             ) {
                 lastPulseElapsedMs = SystemClock.elapsedRealtime()
@@ -1123,7 +1171,7 @@ class HeartbeatService : LifecycleService() {
                 relayClient.connect()
                 // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
                 // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.
-                seedLocationFromLastKnown()
+                kotlinx.coroutines.withTimeoutOrNull(5_000L) { seedLocationFromLastKnown() }
                 reschedulePulse()
             } finally {
                 startupTransition = null
@@ -1147,9 +1195,10 @@ class HeartbeatService : LifecycleService() {
         // exit candidate is pending corroboration: the state is then still STATIONARY
         // by design (the candidate fix was withheld), but the corroborating fix must
         // arrive at boost cadence, not at the 5-minute stationary poll.
-        val boosting = !isSos && !lowBattery &&
-            (currentMotionState != MotionState.STATIONARY || stationaryExit.hasPendingCandidate) &&
-            SystemClock.elapsedRealtime() < classificationBoostUntilMs
+        val now = SystemClock.elapsedRealtime()
+        val classifying = (currentMotionState != MotionState.STATIONARY || stationaryExit.hasPendingCandidate) &&
+            now < classificationBoostUntilMs
+        val boosting = !isSos && !lowBattery && (classifying || now < recoveryBoostUntilMs)
         // The power profile follows the fused cadence state, so AR reporting on-foot can
         // relax a stale GPS DRIVING off high accuracy. The boost window still keys off the
         // GPS classifier, since it exists to help that classifier reach the right state.
@@ -1215,9 +1264,8 @@ class HeartbeatService : LifecycleService() {
             // Hold briefly for a sharper first fix after each request reboot instead of
             // returning the first coarse one; the reboot happens on every state change.
             .setWaitForAccurateLocation(true)
-            // Fine granularity where the permission allows it, so a fix is never silently
-            // coarsened below what the priority already asked for.
-            .setGranularity(Granularity.GRANULARITY_FINE)
+            // Match the granted precision. The service supports approximate-only grants.
+            .setGranularity(Granularity.GRANULARITY_PERMISSION_LEVEL)
             // A request reboot may otherwise replay a stale cached fix as the first
             // delivery; require a genuinely fresh one so pulses never ship an old point.
             .setMaxUpdateAgeMillis(0)
@@ -1225,6 +1273,7 @@ class HeartbeatService : LifecycleService() {
     }
 
     private fun suspendLocationUpdatesForSchedule() {
+        stopLocationWatchdog()
         gpsSuspendedBySchedule = true
         try {
             fusedLocation.removeLocationUpdates(locationCallback)
@@ -1252,22 +1301,23 @@ class HeartbeatService : LifecycleService() {
             fixSelector.reset()
             gpsSuspendedBySchedule = false
         }
+        val request = streamHealth.requested(SystemClock.elapsedRealtime())
+        scheduleLocationWatchdog()
         try {
-            fusedLocation.removeLocationUpdates(locationCallback)
+            // Re-registering the same callback replaces its request. Removing it
+            // first would leave a gap if the replacement failed.
             fusedLocation.requestLocationUpdates(buildLocationRequest(), locationCallback, Looper.getMainLooper())
-        } catch (e: SecurityException) {
-            Log.e(TAG, "Failed to request location updates: missing permission", e)
+                .addOnFailureListener { error -> onLocationRequestFailed(request, error) }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to update location request", e)
-            if (isDeadObject(e)) {
-                fusedLocation = LocationServices.getFusedLocationProviderClient(this)
-                try {
-                    fusedLocation.requestLocationUpdates(buildLocationRequest(), locationCallback, Looper.getMainLooper())
-                } catch (e2: Exception) {
-                    Log.e(TAG, "Location update retry failed", e2)
-                }
-            }
+            onLocationRequestFailed(request, e)
         }
+    }
+
+    private fun onLocationRequestFailed(request: Long, error: Exception) {
+        if (!streamHealth.failed(request, SystemClock.elapsedRealtime())) return
+        Log.w(TAG, "Location subscription failed. Retry scheduled.", error)
+        scheduleLocationWatchdog()
+        if (isDeadObject(error)) fusedLocation = LocationServices.getFusedLocationProviderClient(this)
     }
 
     private fun isDeadObject(e: Exception): Boolean {
@@ -1744,6 +1794,7 @@ class HeartbeatService : LifecycleService() {
             gateVerdict
         }
         if (cadencePulse) {
+            retryStalePulse = verdict.rejectReason == RejectReason.STALE
             if (verdict.accepted) consecutiveRejections = 0 else consecutiveRejections++
         }
         // The AR fast path suppresses the later GPS moving -> STATIONARY pulse only once
@@ -2000,6 +2051,9 @@ class HeartbeatService : LifecycleService() {
             suspendCancellableCoroutine<Unit> { cont ->
                 fusedLocation.lastLocation.addOnCompleteListener { task ->
                     try {
+                        if (!cont.isActive || !isStarted || !sharingWindowOpen() ||
+                            gpsSuspendedBySchedule || awaitingFreshFix || lastFixElapsedNanos > 0L
+                        ) return@addOnCompleteListener
                         // task.result throws on a failed Task; a crash here would also
                         // leave the continuation suspended and the pulse never scheduled.
                         val loc = if (task.isSuccessful) task.result else null
@@ -2021,7 +2075,7 @@ class HeartbeatService : LifecycleService() {
                             // Seed the outlier filter too, so the first live fix
                             // is sanity-checked against this cached position.
                             locationFilter.accept(loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos)
-                            Log.d(TAG, "Pre-seeded location from lastLocation cache: $lastLat, $lastLng")
+                            Log.d(TAG, "Pre-seeded location from lastLocation cache")
                             // If we just seeded the first location, trigger a pulse immediately 
                             // so the user sees their pin on the map without waiting for the first scheduled tick.
                             if (isStarted && lastPulseElapsedMs == 0L) {
@@ -2093,6 +2147,7 @@ class HeartbeatService : LifecycleService() {
         sosManager.onServiceDestroyed()
         isRunning = false
         isStarted = false
+        stopLocationWatchdog()
         handler.removeCallbacks(heartbeatRunnable)
         handler.removeCallbacks(locationBoostDowngrade)
         handler.removeCallbacks(stationaryAnchorDowngrade)
