@@ -27,7 +27,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +60,11 @@ fun AppLockScreen(
 ) {
     val context = LocalContext.current
     val activity = context as? FragmentActivity
-    var authAttempted by rememberSaveable { mutableStateOf(false) }
+    // Deliberately activity-local, not rememberSaveable: prompt() is the only place that
+    // registers the BiometricPrompt callback, and AndroidX requires a fresh callback after an
+    // activity recreation (a rotation while the prompt is up). Restoring "already attempted"
+    // would leave the surviving prompt without a callback, so its success would not unlock.
+    var authAttempted by remember { mutableStateOf(false) }
     var lastError by remember { mutableStateOf<String?>(null) }
     // No enrolled biometric AND no device PIN/pattern/password means BiometricPrompt has
     // nothing to check, so the auto-prompt never fires and the unlock button would only
