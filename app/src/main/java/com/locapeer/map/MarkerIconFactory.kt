@@ -62,7 +62,7 @@ object MarkerIconFactory {
         val density = context.resources.displayMetrics.density
         val safePinColor = normalizeHexColor(pinColor)
         val showLive = isLive && !isSos && !isOverdue
-        val key = "$displayName-$isOverdue-$isSos-$safePinColor-$isSelected-$showLive-$isWatchingMe"
+        val key = "pin-$density-$displayName-$isOverdue-$isSos-$safePinColor-$isSelected-$showLive-$isWatchingMe"
         cache.get(key)?.let { return it.toDrawable(context.resources) }
 
         val sizePx = (density * if (isSelected) SELECTED_PIN_SIZE_DP else PIN_SIZE_DP).toInt()
@@ -147,24 +147,18 @@ object MarkerIconFactory {
             else -> PIN_COLORS[pinColorIndex(displayName.hashCode())].toColorInt()
         }
 
-    /**
-     * Pixels of the separate direction-arrow icon at [density]. [offsetY] is how far the
-     * rotation centre (the ring's centre) sits above the pin's bottom-centre anchor, which is
-     * the contact's coordinate.
-     */
-    internal data class ArrowGeometry(val canvasPx: Int, val offsetY: Float)
+    // MapLibre style pixels are density-independent. Negative Y moves the
+    // symbol up from the bottom anchor to the centre of the pin's ring.
+    internal data class ArrowGeometry(val canvasPx: Int, val translationY: Float)
 
     internal fun arrowGeometry(density: Float): ArrowGeometry {
-        val radius = density * PIN_SIZE_DP / 2f - 2f
+        val radius = (density * PIN_SIZE_DP).toInt() / 2f - 2f
         val canvas = (2f * (radius + density * ARROW_REACH_DP + density * 2f)).toInt().coerceAtLeast(1)
         return ArrowGeometry(
             canvasPx = canvas,
-            offsetY = radius + density * TAIL_DROP_DP + density * 2f
+            translationY = -(radius / density + TAIL_DROP_DP + 2f)
         )
     }
-
-    /** A heading arrow pointing north, plus the pixel offset that centres its rotation. */
-    data class DirectionArrow(val icon: Bitmap, val offsetY: Float)
 
     /**
      * The heading arrow for a moving contact, drawn pointing north so the map can rotate it by
@@ -180,15 +174,14 @@ object MarkerIconFactory {
         pinColor: String,
         isSos: Boolean,
         isOverdue: Boolean
-    ): DirectionArrow {
+    ): Bitmap {
         val density = context.resources.displayMetrics.density
         val safePinColor = normalizeHexColor(pinColor)
         val geometry = arrowGeometry(density)
-        val key = "arrow-$displayName-$isSos-$isOverdue-$safePinColor"
-        cache.get(key)?.let { return DirectionArrow(it, geometry.offsetY) }
-
         val fillColor = pinFillColor(displayName, isSos, isOverdue, safePinColor)
-        val radius = density * PIN_SIZE_DP / 2f - 2f
+        val key = "arrow-$density-$fillColor"
+        cache.get(key)?.let { return it }
+        val radius = (density * PIN_SIZE_DP).toInt() / 2f - 2f
         val bitmap = createBitmap(geometry.canvasPx, geometry.canvasPx, Bitmap.Config.ARGB_8888)
         bitmap.applyCanvas {
             val c = geometry.canvasPx / 2f
@@ -211,7 +204,7 @@ object MarkerIconFactory {
         }
 
         cache.put(key, bitmap)
-        return DirectionArrow(bitmap, geometry.offsetY)
+        return bitmap
     }
 
     /**

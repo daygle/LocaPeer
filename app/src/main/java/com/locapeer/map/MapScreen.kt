@@ -824,14 +824,14 @@ private fun MainMapView(
                 id = "arrow-${pinData.peer.deviceId}",
                 lat = hb.lat,
                 lng = hb.lng,
-                icon = arrow.icon,
+                icon = arrow,
                 rotationDegrees = hb.bearing,
                 zIndex = 1f
             )
         }
     }
-    val arrowOffsetY = remember(context) {
-        MarkerIconFactory.arrowGeometry(context.resources.displayMetrics.density).offsetY
+    val arrowTranslationY = remember(context) {
+        MarkerIconFactory.arrowGeometry(context.resources.displayMetrics.density).translationY
     }
     val currentPins by rememberUpdatedState(pins)
 
@@ -840,7 +840,7 @@ private fun MainMapView(
         isDark = isDark,
         markers = if (myMarker != null) pinMarkers + myMarker else pinMarkers,
         arrows = directionArrows,
-        arrowOffsetY = arrowOffsetY,
+        arrowTranslationY = arrowTranslationY,
         circles = circles,
         polygons = polygons,
         showScaleBar = true,

@@ -45,30 +45,20 @@ class MarkerIconFactoryTest {
 
     @Test
     fun `the arrow rotates about the ring centre`() {
-        val density = context.resources.displayMetrics.density
-        val geometry = MarkerIconFactory.arrowGeometry(density)
-        val radius = density * 48f / 2f - 2f
-        // The rotation centre is the ring's centre, which sits above the pin's bottom-centre
-        // anchor by the radius plus the tail drop plus the bitmap's bottom padding.
-        assertEquals(
-            (radius + density * 9f + density * 2f).toDouble(),
-            geometry.offsetY.toDouble(),
-            0.01
-        )
-        // The square canvas is centred on that point and reaches past the ring by the arrow.
-        assertEquals(
-            (2f * (radius + density * 9f + density * 2f)).toInt(),
-            geometry.canvasPx
-        )
+        for (density in listOf(1f, 2f, 2.625f, 3f, 4f)) {
+            val geometry = MarkerIconFactory.arrowGeometry(density)
+            val radius = (density * 48f).toInt() / 2f - 2f
+            assertEquals(-(radius + density * 11f), geometry.translationY * density, 0.01f)
+            assertEquals((2f * (radius + density * 11f)).toInt(), geometry.canvasPx)
+        }
     }
 
     @Test
     fun `arrow bitmaps are cached per colour`() {
         val red = MarkerIconFactory.directionArrow(context, "Ada", "#E53935", false, false)
-        val redAgain = MarkerIconFactory.directionArrow(context, "Ada", "#E53935", false, false)
+        val redAgain = MarkerIconFactory.directionArrow(context, "Bob", "#E53935", false, false)
         val blue = MarkerIconFactory.directionArrow(context, "Ada", "#1976D2", false, false)
-        assertSame(red.icon, redAgain.icon)
-        assertNotSame(red.icon, blue.icon)
-        assertEquals(red.offsetY.toDouble(), blue.offsetY.toDouble(), 0.01)
+        assertSame(red, redAgain)
+        assertNotSame(red, blue)
     }
 }

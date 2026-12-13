@@ -202,8 +202,8 @@ fun LocaMap(
     isDark: Boolean = false,
     markers: List<MapMarker> = emptyList(),
     arrows: List<MapArrow> = emptyList(),
-    /** Screen-space offset, in px, that puts every arrow's rotation centre on its pin. */
-    arrowOffsetY: Float = 0f,
+    /** Signed viewport translation, in style pixels, that puts every arrow's rotation centre on its pin. */
+    arrowTranslationY: Float = 0f,
     circles: List<MapCircle> = emptyList(),
     polygons: List<MapPolygon> = emptyList(),
     lines: List<MapLine> = emptyList(),
@@ -244,10 +244,10 @@ fun LocaMap(
             configureView(this)
         }
     }
+    val registeredArrowImages = remember { HashSet<String>() }
     var loaded by remember { mutableStateOf<Pair<LocaMapController, Style>?>(null) }
     var camera by remember { mutableStateOf<Pair<Double, Double>?>(null) } // (lat, zoom)
     val registeredImages = remember { HashSet<String>() }
-    val registeredArrowImages = remember { HashSet<String>() }
 
     // Mirror the screen's lifecycle onto the MapView. addObserver replays the events up to the
     // current state, so a map created on an already-resumed screen still starts and resumes.
@@ -308,7 +308,7 @@ fun LocaMap(
             }
             map.addOnMapLongClickListener { point -> mapLongClick?.invoke(point) ?: false }
             map.setStyle(baseStyle()) { style ->
-                addOverlayLayers(style, arrowOffsetY)
+                addOverlayLayers(style)
                 val controller = LocaMapController(map, mapView)
                 camera = map.cameraPosition.let { (it.target?.latitude ?: 0.0) to it.zoom }
                 loaded = controller to style
@@ -348,6 +348,13 @@ fun LocaMap(
         val toRemove = registeredImages - used
         registeredImages.removeAll(toRemove)
         toRemove.forEach { style.removeImage(it) }
+    }
+    // iconOffset rotates with the symbol. Translate in viewport space so the
+    // ring centre stays fixed above the bottom anchor at every bearing.
+    LaunchedEffect(loaded, arrowTranslationY) {
+        loaded?.second?.getLayerAs<SymbolLayer>(ARROW_LAYER)?.setProperties(
+            PropertyFactory.iconTranslate(arrayOf(0f, arrowTranslationY))
+        )
     }
     LaunchedEffect(loaded, arrows) {
         val style = loaded?.second ?: return@LaunchedEffect
@@ -443,7 +450,7 @@ private fun baseStyle(): Style.Builder {
         .withLayer(RasterLayer(OSM_LAYER, OSM_SOURCE))
 }
 
-private fun addOverlayLayers(style: Style, arrowOffsetY: Float) {
+private fun addOverlayLayers(style: Style) {
     style.addSource(GeoJsonSource(CIRCLE_SOURCE))
     style.addSource(GeoJsonSource(LINE_SOURCE))
     style.addSource(GeoJsonSource(MARKER_SOURCE))
@@ -483,7 +490,7 @@ private fun addOverlayLayers(style: Style, arrowOffsetY: Float) {
             PropertyFactory.iconImage(Expression.get("icon")),
             PropertyFactory.iconRotate(Expression.get("rot")),
             PropertyFactory.iconAnchor(Property.ICON_ANCHOR_CENTER),
-            PropertyFactory.iconOffset(arrayOf(0f, arrowOffsetY)),
+            PropertyFactory.iconTranslateAnchor(Property.ICON_TRANSLATE_ANCHOR_VIEWPORT),
             PropertyFactory.iconAllowOverlap(true),
             PropertyFactory.iconIgnorePlacement(true),
             PropertyFactory.symbolSortKey(Expression.get("z")),
