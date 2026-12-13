@@ -785,12 +785,6 @@ private fun MainMapView(
                     lng = hb.lng,
                     icon = MarkerIconFactory.create(
                         context, pinData.peer.displayName, pinData.isOverdue, hb.isSos, hb.pinColor,
-                        bearingDegrees = hb.bearing,
-                        // Show a heading arrow only for a contact that is genuinely
-                        // moving (matches the speed-chip gate) and whose fix is current;
-                        // a stale/overdue pin must not imply a live direction.
-                        showDirection = !pinData.isOverdue && hb.speed > 0f &&
-                            !hb.motionState.equals("STATIONARY", ignoreCase = true),
                         isLive = pinData.isLive,
                         isWatchingMe = pinData.isWatchingMe
                     ).bitmap,
@@ -813,12 +807,40 @@ private fun MainMapView(
             zIndex = 2f
         )
     }
+    // A moving contact's heading is its own rotated symbol, so the pin bitmap and its texture
+    // stay the same as the contact turns. Only a contact that is genuinely moving (the same
+    // gate as the speed chip) and whose fix is current gets one: a stale/overdue pin must not
+    // imply a live direction.
+    val directionArrows = remember(pins) {
+        pins.mapNotNull { pinData ->
+            val hb = pinData.heartbeat ?: return@mapNotNull null
+            val moving = !pinData.isOverdue && hb.speed > 0f &&
+                !hb.motionState.equals("STATIONARY", ignoreCase = true)
+            if (!moving) return@mapNotNull null
+            val arrow = MarkerIconFactory.directionArrow(
+                context, pinData.peer.displayName, hb.pinColor, hb.isSos, pinData.isOverdue
+            )
+            MapArrow(
+                id = "arrow-${pinData.peer.deviceId}",
+                lat = hb.lat,
+                lng = hb.lng,
+                icon = arrow.icon,
+                rotationDegrees = hb.bearing,
+                zIndex = 1f
+            )
+        }
+    }
+    val arrowOffsetY = remember(context) {
+        MarkerIconFactory.arrowGeometry(context.resources.displayMetrics.density).offsetY
+    }
     val currentPins by rememberUpdatedState(pins)
 
     LocaMap(
         modifier = modifier,
         isDark = isDark,
         markers = if (myMarker != null) pinMarkers + myMarker else pinMarkers,
+        arrows = directionArrows,
+        arrowOffsetY = arrowOffsetY,
         circles = circles,
         polygons = polygons,
         showScaleBar = true,
