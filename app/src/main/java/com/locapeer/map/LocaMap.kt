@@ -60,6 +60,20 @@ data class MapMarker(
     val zIndex: Float = 0f,
 )
 
+/**
+ * A screen-space icon rotated about its own centre, drawn above the markers. Used for a
+ * contact's heading arrow: keeping it out of the pin bitmap means the pin keeps one bitmap (and
+ * one texture) however the contact turns.
+ */
+data class MapArrow(
+    val id: String,
+    val lat: Double,
+    val lng: Double,
+    val icon: Bitmap,
+    val rotationDegrees: Float,
+    val zIndex: Float = 0f,
+)
+
 /** A geofence-style circle, drawn as a filled polygon with an outline. Colours are ARGB ints. */
 data class MapCircle(
     val lat: Double,
@@ -164,6 +178,8 @@ private const val LINE_SOURCE = "loca-lines"
 private const val LINE_LAYER = "loca-lines"
 private const val MARKER_SOURCE = "loca-markers"
 private const val MARKER_LAYER = "loca-markers"
+private const val ARROW_SOURCE = "loca-arrows"
+private const val ARROW_LAYER = "loca-arrows"
 
 /** OpenStreetMap's standard raster tiles, as osmdroid's MAPNIK source used. No API key needed. */
 private const val OSM_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -186,6 +202,9 @@ fun LocaMap(
     modifier: Modifier = Modifier,
     isDark: Boolean = false,
     markers: List<MapMarker> = emptyList(),
+    arrows: List<MapArrow> = emptyList(),
+    /** Signed viewport translation, in style pixels, that puts every arrow's rotation centre on its pin. */
+    arrowTranslationY: Float = 0f,
     circles: List<MapCircle> = emptyList(),
     polygons: List<MapPolygon> = emptyList(),
     lines: List<MapLine> = emptyList(),
@@ -226,6 +245,7 @@ fun LocaMap(
             configureView(this)
         }
     }
+    val registeredArrowImages = remember { HashSet<String>() }
     var loaded by remember { mutableStateOf<Pair<LocaMapController, Style>?>(null) }
     var camera by remember { mutableStateOf<Pair<Double, Double>?>(null) } // (lat, zoom)
     val registeredImages = remember { HashSet<String>() }
@@ -346,6 +366,35 @@ fun LocaMap(
         registeredImages.removeAll(toRemove)
         toRemove.forEach { style.removeImage(it) }
     }
+    // iconOffset rotates with the symbol. Translate in viewport space so the
+    // ring centre stays fixed above the bottom anchor at every bearing.
+    LaunchedEffect(loaded, arrowTranslationY) {
+        loaded?.second?.getLayerAs<SymbolLayer>(ARROW_LAYER)?.setProperties(
+            PropertyFactory.iconTranslate(arrayOf(0f, arrowTranslationY))
+        )
+    }
+    LaunchedEffect(loaded, arrows) {
+        val style = loaded?.second ?: return@LaunchedEffect
+        val used = HashSet<String>()
+        val features = arrows.map { a ->
+            val key = "arrow-icon-" + System.identityHashCode(a.icon)
+            if (used.add(key) && !registeredArrowImages.contains(key)) {
+                if (a.icon.density == Bitmap.DENSITY_NONE) a.icon.density = densityDpi
+                style.addImage(key, a.icon)
+                registeredArrowImages.add(key)
+            }
+            Feature.fromGeometry(Point.fromLngLat(a.lng, a.lat)).apply {
+                addStringProperty("id", a.id)
+                addStringProperty("icon", key)
+                addNumberProperty("rot", a.rotationDegrees)
+                addNumberProperty("z", a.zIndex)
+            }
+        }
+        style.getSourceAs<GeoJsonSource>(ARROW_SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(features))
+        val toRemove = registeredArrowImages - used
+        registeredArrowImages.removeAll(toRemove)
+        toRemove.forEach { style.removeImage(it) }
+    }
     LaunchedEffect(loaded, circles, polygons) {
         val style = loaded?.second ?: return@LaunchedEffect
         val circleFeatures = circles.map { c ->
@@ -422,6 +471,7 @@ private fun addOverlayLayers(style: Style) {
     style.addSource(GeoJsonSource(CIRCLE_SOURCE))
     style.addSource(GeoJsonSource(LINE_SOURCE))
     style.addSource(GeoJsonSource(MARKER_SOURCE))
+    style.addSource(GeoJsonSource(ARROW_SOURCE))
     style.addLayer(
         FillLayer(CIRCLE_FILL_LAYER, CIRCLE_SOURCE).withProperties(
             PropertyFactory.fillColor(Expression.toColor(Expression.get("fill")))
@@ -445,6 +495,19 @@ private fun addOverlayLayers(style: Style) {
         SymbolLayer(MARKER_LAYER, MARKER_SOURCE).withProperties(
             PropertyFactory.iconImage(Expression.get("icon")),
             PropertyFactory.iconAnchor(Expression.get("anchor")),
+            PropertyFactory.iconAllowOverlap(true),
+            PropertyFactory.iconIgnorePlacement(true),
+            PropertyFactory.symbolSortKey(Expression.get("z")),
+        )
+    )
+    // Above the pins. Each arrow rotates about its own centre, which the offset places on the
+    // pin's ring, so the bearing is a property of the feature and never a new bitmap.
+    style.addLayer(
+        SymbolLayer(ARROW_LAYER, ARROW_SOURCE).withProperties(
+            PropertyFactory.iconImage(Expression.get("icon")),
+            PropertyFactory.iconRotate(Expression.get("rot")),
+            PropertyFactory.iconAnchor(Property.ICON_ANCHOR_CENTER),
+            PropertyFactory.iconTranslateAnchor(Property.ICON_TRANSLATE_ANCHOR_VIEWPORT),
             PropertyFactory.iconAllowOverlap(true),
             PropertyFactory.iconIgnorePlacement(true),
             PropertyFactory.symbolSortKey(Expression.get("z")),

@@ -23,14 +23,31 @@ private val PIN_COLORS = listOf(
 // remainder first also avoids abs(Int.MIN_VALUE) staying negative.
 internal fun pinColorIndex(hashCode: Int): Int = Math.abs(hashCode % PIN_COLORS.size)
 
+/** Pin geometry, in dp. The arrow layer's offset is derived from the same numbers. */
+private const val PIN_SIZE_DP = 48f
+private const val SELECTED_PIN_SIZE_DP = 60f
+private const val TAIL_DROP_DP = 9f
+private const val ARROW_REACH_DP = 9f
+private const val ARROW_HALF_WIDTH_DP = 5f
+
 object MarkerIconFactory {
 
-    private val cache = LruCache<String, Bitmap>(64)
+    /**
+     * Byte-bounded, not entry-bounded: a pin bitmap is ~180 KB at 3x density, so a fixed entry
+     * count would let the cache grow with screen density. 12 MB holds the pins of a whole map
+     * screen plus one arrow per contact colour.
+     */
+    private const val CACHE_BYTES = 12 * 1024 * 1024
+    private val cache = object : LruCache<String, Bitmap>(CACHE_BYTES) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount + key.length * 2
+    }
 
     /**
-     * Creates a colored circle with initials as a marker icon. When [showDirection] is set,
-     * a small heading arrow is drawn on the ring pointing along [bearingDegrees] (0 = north,
-     * clockwise), so a moving contact's direction is visible at a glance.
+     * Creates a colored circle with initials as a marker icon.
+     *
+     * The heading arrow is deliberately not part of this bitmap: it is drawn by
+     * [directionArrow] as its own rotated symbol, so a moving contact keeps the same pin bitmap
+     * (and the map keeps the same texture) as its bearing changes.
      */
     fun create(
         context: Context,
@@ -39,26 +56,22 @@ object MarkerIconFactory {
         isSos: Boolean,
         pinColor: String = "",
         isSelected: Boolean = false,
-        bearingDegrees: Float = 0f,
-        showDirection: Boolean = false,
         isLive: Boolean = false,
         isWatchingMe: Boolean = false
     ): BitmapDrawable {
         val density = context.resources.displayMetrics.density
         val safePinColor = normalizeHexColor(pinColor)
         val showLive = isLive && !isSos && !isOverdue
-        val quantBearing = if (showDirection) (Math.round(bearingDegrees / 15f) * 15) % 360 else 0
-        val key = "$displayName-$isOverdue-$isSos-$safePinColor-$isSelected-$showDirection-$quantBearing-$showLive-$isWatchingMe"
+        val key = "pin-$density-$displayName-$isOverdue-$isSos-$safePinColor-$isSelected-$showLive-$isWatchingMe"
         cache.get(key)?.let { return it.toDrawable(context.resources) }
 
-        val sizePx = (density * if (isSelected) 60 else 48).toInt()
+        val sizePx = (density * if (isSelected) SELECTED_PIN_SIZE_DP else PIN_SIZE_DP).toInt()
         val radius = sizePx / 2f - 2f
-        val arrowReach = if (showDirection) density * 9f else 0f
         val liveReach = if (showLive) density * 4f else 0f
         // The eye badge sits on the ring's upper-right and pokes slightly past it.
         val eyeReach = if (isWatchingMe) density * 3f else 0f
-        val sideTopPad = density * 4f + maxOf(arrowReach, liveReach, eyeReach)
-        val tailDrop = maxOf(density * 9f, arrowReach + density * 2f)
+        val sideTopPad = density * 4f + maxOf(liveReach, eyeReach)
+        val tailDrop = density * TAIL_DROP_DP
         val width = (sizePx + sideTopPad * 2f).toInt().coerceAtLeast(1)
         val height = (sideTopPad + radius * 2f + tailDrop + density * 2f).toInt().coerceAtLeast(1)
         val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -66,36 +79,7 @@ object MarkerIconFactory {
             val cx = width / 2f
             val cy = sideTopPad + radius
 
-            val fillColor = when {
-                isSos -> "#D32F2F".toColorInt()
-                isOverdue -> "#9E9E9E".toColorInt()
-                safePinColor.isNotEmpty() -> safePinColor.toColorInt()
-                else -> PIN_COLORS[pinColorIndex(displayName.hashCode())].toColorInt()
-            }
-
-            if (showDirection) {
-                val rad = Math.toRadians(bearingDegrees.toDouble())
-                val ux = Math.sin(rad).toFloat()
-                val uy = -Math.cos(rad).toFloat()
-                val perpX = -uy
-                val perpY = ux
-                val baseR = radius + density * 1f
-                val tipR = radius + arrowReach
-                val halfW = density * 5f
-                val arrowPath = android.graphics.Path().apply {
-                    moveTo(cx + ux * tipR, cy + uy * tipR)
-                    lineTo(cx + ux * baseR + perpX * halfW, cy + uy * baseR + perpY * halfW)
-                    lineTo(cx + ux * baseR - perpX * halfW, cy + uy * baseR - perpY * halfW)
-                    close()
-                }
-                drawPath(arrowPath, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor })
-                drawPath(arrowPath, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = 0xFFFFFFFF.toInt()
-                    style = Paint.Style.STROKE
-                    strokeWidth = density * 1.5f
-                    strokeJoin = Paint.Join.ROUND
-                })
-            }
+            val fillColor = pinFillColor(displayName, isSos, isOverdue, safePinColor)
 
             // Shadow
             val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -152,6 +136,75 @@ object MarkerIconFactory {
 
         cache.put(key, bitmap)
         return bitmap.toDrawable(context.resources)
+    }
+
+    /** The pin's fill colour, shared by the pin and its arrow so the two always match. */
+    private fun pinFillColor(displayName: String, isSos: Boolean, isOverdue: Boolean, safePinColor: String): Int =
+        when {
+            isSos -> "#D32F2F".toColorInt()
+            isOverdue -> "#9E9E9E".toColorInt()
+            safePinColor.isNotEmpty() -> safePinColor.toColorInt()
+            else -> PIN_COLORS[pinColorIndex(displayName.hashCode())].toColorInt()
+        }
+
+    // MapLibre style pixels are density-independent. Negative Y moves the
+    // symbol up from the bottom anchor to the centre of the pin's ring.
+    internal data class ArrowGeometry(val canvasPx: Int, val translationY: Float)
+
+    internal fun arrowGeometry(density: Float): ArrowGeometry {
+        val radius = (density * PIN_SIZE_DP).toInt() / 2f - 2f
+        val canvas = (2f * (radius + density * ARROW_REACH_DP + density * 2f)).toInt().coerceAtLeast(1)
+        return ArrowGeometry(
+            canvasPx = canvas,
+            translationY = -(radius / density + TAIL_DROP_DP + 2f)
+        )
+    }
+
+    /**
+     * The heading arrow for a moving contact, drawn pointing north so the map can rotate it by
+     * the bearing. It is a separate symbol from the pin: the pin bitmap never changes as the
+     * contact turns, so neither it nor its texture is rebuilt.
+     *
+     * The square canvas is centred on the ring's centre, so rotating about the icon's anchor
+     * (its centre) swings the arrow around the ring instead of around the pin's tail.
+     */
+    fun directionArrow(
+        context: Context,
+        displayName: String,
+        pinColor: String,
+        isSos: Boolean,
+        isOverdue: Boolean
+    ): Bitmap {
+        val density = context.resources.displayMetrics.density
+        val safePinColor = normalizeHexColor(pinColor)
+        val geometry = arrowGeometry(density)
+        val fillColor = pinFillColor(displayName, isSos, isOverdue, safePinColor)
+        val key = "arrow-$density-$fillColor"
+        cache.get(key)?.let { return it }
+        val radius = (density * PIN_SIZE_DP).toInt() / 2f - 2f
+        val bitmap = createBitmap(geometry.canvasPx, geometry.canvasPx, Bitmap.Config.ARGB_8888)
+        bitmap.applyCanvas {
+            val c = geometry.canvasPx / 2f
+            val baseR = radius + density * 1f
+            val tipR = radius + density * ARROW_REACH_DP
+            val halfW = density * ARROW_HALF_WIDTH_DP
+            val path = android.graphics.Path().apply {
+                moveTo(c, c - tipR)
+                lineTo(c + halfW, c - baseR)
+                lineTo(c - halfW, c - baseR)
+                close()
+            }
+            drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor })
+            drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFFFFFFFF.toInt()
+                style = Paint.Style.STROKE
+                strokeWidth = density * 1.5f
+                strokeJoin = Paint.Join.ROUND
+            })
+        }
+
+        cache.put(key, bitmap)
+        return bitmap
     }
 
     /**
