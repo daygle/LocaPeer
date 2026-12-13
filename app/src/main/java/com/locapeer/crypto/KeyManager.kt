@@ -219,6 +219,7 @@ class KeyManager @Inject constructor(
             // key call ensureKeypair(), which derives and repairs it from the private key.
             context.keyStore.data.first()[KEY_PUBLIC_METADATA]
                 ?.takeIf(::isWellFormedPublicKeyHex)
+                ?.lowercase()
                 ?.also { _publicKeyFlow.value = it }
         } catch (e: CancellationException) {
             throw e

@@ -60,28 +60,29 @@ object MediaUtils {
         } catch (e: Exception) {
             return FileReadResult.Error
         } ?: return FileReadResult.Error
-        return stream.use { input ->
-            try {
+        return readAttachment(stream, name, mime)
+    }
+
+    internal fun readAttachment(stream: java.io.InputStream, name: String, mime: String): FileReadResult =
+        try {
+            // Keep close() inside the guard too. A provider may fail at any point.
+            stream.use { input ->
                 val buffer = ByteArrayOutputStream()
                 val chunk = ByteArray(16 * 1024)
-                var total = 0
                 while (true) {
                     val read = input.read(chunk)
-                    // A provider that reports 0 bytes (a broken custom stream) would spin here
-                    // forever, so treat "no progress" as end of input like the sibling
-                    // readCapped helper does.
-                    if (read <= 0) break
-                    total += read
-                    // One byte over the cap is enough to know it won't fit; stop before buffering more.
-                    if (total > MAX_FILE_BYTES) return@use FileReadResult.TooLarge
+                    if (read == -1) break
+                    // Zero is not EOF. Never deliver a truncated attachment as a success.
+                    if (read <= 0) return@use FileReadResult.Error
+                    if (buffer.size() + read > MAX_FILE_BYTES) return@use FileReadResult.TooLarge
                     buffer.write(chunk, 0, read)
                 }
-                FileReadResult.Ok(buffer.toByteArray(), name, mime)
-            } catch (e: Exception) {
-                FileReadResult.Error
+                if (buffer.size() == 0) FileReadResult.Error
+                else FileReadResult.Ok(buffer.toByteArray(), name, mime)
             }
+        } catch (_: Exception) {
+            FileReadResult.Error
         }
-    }
 
     /** Best-effort display name for a content Uri, falling back to a generic label. */
     private fun displayName(context: Context, uri: Uri): String {
@@ -151,9 +152,9 @@ object MediaUtils {
 
     private fun compressImageToBase64OrThrow(context: Context, uri: Uri): String? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, bounds)
-        } ?: return null
+        // A bounds-only decode returns null even for a valid image.
+        val source = context.contentResolver.openInputStream(uri) ?: return null
+        source.use { BitmapFactory.decodeStream(it, null, bounds) }
         val srcW = bounds.outWidth
         val srcH = bounds.outHeight
         if (srcW <= 0 || srcH <= 0) return null
@@ -166,41 +167,44 @@ object MediaUtils {
             BitmapFactory.decodeStream(it, null, decodeOpts)
         } ?: return null
 
-        val exifMatrix = getExifMatrix(context, uri)
-        if (!exifMatrix.isIdentity) {
-            val oriented = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, exifMatrix, true)
-            if (oriented !== bmp) bmp.recycle()
-            bmp = oriented
-        }
+        try {
+            val exifMatrix = getExifMatrix(context, uri)
+            if (!exifMatrix.isIdentity) {
+                val oriented = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, exifMatrix, true)
+                if (oriented !== bmp) bmp.recycle()
+                bmp = oriented
+            }
 
-        val longest = maxOf(bmp.width, bmp.height)
-        if (longest > MAX_IMAGE_DIM) {
-            val scale = MAX_IMAGE_DIM.toFloat() / longest
-            val scaled = bmp.scale(
-                (bmp.width * scale).toInt().coerceAtLeast(1),
-                (bmp.height * scale).toInt().coerceAtLeast(1),
-                true
-            )
-            if (scaled !== bmp) bmp.recycle()
-            bmp = scaled
-        }
+            val longest = maxOf(bmp.width, bmp.height)
+            if (longest > MAX_IMAGE_DIM) {
+                val scale = MAX_IMAGE_DIM.toFloat() / longest
+                val scaled = bmp.scale(
+                    (bmp.width * scale).toInt().coerceAtLeast(1),
+                    (bmp.height * scale).toInt().coerceAtLeast(1),
+                    true
+                )
+                if (scaled !== bmp) bmp.recycle()
+                bmp = scaled
+            }
 
-        var quality = 70
-        var bytes: ByteArray? = null
-        while (true) {
-            val out = ByteArrayOutputStream()
-            // A failed encode leaves the buffer empty; sending that would deliver a blank
-            // attachment the receiver rejects, so stop and report it instead.
-            if (!bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)) break
-            val encoded = out.toByteArray()
-            if (encoded.isEmpty()) break
-            bytes = encoded
-            if (encoded.size <= MAX_IMAGE_BYTES || quality <= 30) break
-            quality -= 10
+            var quality = 70
+            var bytes: ByteArray? = null
+            while (true) {
+                val out = ByteArrayOutputStream()
+                // A failed encode leaves the buffer empty; sending that would deliver a blank
+                // attachment the receiver rejects, so stop and report it instead.
+                if (!bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)) break
+                val encoded = out.toByteArray()
+                if (encoded.isEmpty()) break
+                bytes = encoded
+                if (encoded.size <= MAX_IMAGE_BYTES || quality <= 30) break
+                quality -= 10
+            }
+            val result = bytes ?: return null
+            return if (result.size <= MAX_IMAGE_BYTES) Base64.encodeToString(result, Base64.NO_WRAP) else null
+        } finally {
+            bmp.recycle()
         }
-        bmp.recycle()
-        val result = bytes ?: return null
-        return if (result.size <= MAX_IMAGE_BYTES) Base64.encodeToString(result, Base64.NO_WRAP) else null
     }
 
     /**

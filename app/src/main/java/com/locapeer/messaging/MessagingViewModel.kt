@@ -415,7 +415,7 @@ class MessagingViewModel @Inject constructor(
                     return@launch
                 }
                 val circle = circleDao.getCircle(circleId) ?: return@launch
-                val members = circleDao.getMemberPubkeys(circleId)
+                val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
                 val fullMembers = (members + pubHex).distinct()
@@ -428,9 +428,9 @@ class MessagingViewModel @Inject constructor(
                         gname = circle.name,
                         members = fullMembers,
                         text = content,
-                        creator = circle.creatorPubkey,
+                        creator = circle.creatorPubkey.lowercase(),
                         mid = messageId
-                    ).withControl(circle, pubHex, privBytes)
+                    ).withControl(pubHex, privBytes)
                 )
                 if (!fitsInlineTextMessage(envelope)) {
                     result = TextSendResult.TooLarge
@@ -503,30 +503,31 @@ class MessagingViewModel @Inject constructor(
      * last signature. As a member, forward the creator's latest signature, but only while it still
      * matches what this device holds; otherwise send unsigned rather than a signature that fails.
      */
-    private suspend fun GroupMessage.withControl(circle: CircleEntity, myPubHex: String, myPriv: ByteArray): GroupMessage {
+    private suspend fun GroupMessage.withControl(myPubHex: String, myPriv: ByteArray): GroupMessage {
+        val circle = checkNotNull(circleDao.matchingSendState(gid, gname, creator, members, myPubHex)) {
+            "Circle changed while preparing the message"
+        }
         if (circle.creatorPubkey.isBlank()) return this
         val matches = circle.controlSig.isNotEmpty() && GroupControl.verify(
-            crypto, circle.controlSig, gid, circle.creatorPubkey, circle.controlVersion, members, gname
+            crypto, circle.controlSig, gid, creator, circle.controlVersion, members, gname
         )
         if (matches) return copy(cver = circle.controlVersion, csig = circle.controlSig)
-        if (circle.creatorPubkey != myPubHex) return this
+        if (creator != myPubHex) return this
         // Milliseconds keep versions increasing across reinstalls; +1 covers a clock set back.
         val version = maxOf(circle.controlVersion + 1, System.currentTimeMillis())
         val sig = GroupControl.sign(crypto, myPriv, gid, myPubHex, version, members, gname)
         if (circleDao.setLocalControl(gid, circle.controlVersion, version, sig) == 1) {
             return copy(cver = version, csig = sig)
         }
-        // Another send advanced the stored version from the same snapshot (two messages sent
-        // back to back after a membership change). Reuse the stored signature when it still
-        // describes this circle; otherwise send unsigned instead of dropping the message.
-        val current = circleDao.getCircle(gid)
-        if (current != null && current.controlSig.isNotEmpty() && GroupControl.verify(
-                crypto, current.controlSig, gid, current.creatorPubkey, current.controlVersion, members, gname
-            )
-        ) {
-            return copy(cver = current.controlVersion, csig = current.controlSig)
+        // Only reuse a concurrent send's signature for exactly the same snapshot.
+        // A leave, edit or deletion must stop both text and media before fan-out.
+        val current = checkNotNull(circleDao.matchingSendState(gid, gname, creator, members, myPubHex)) {
+            "Circle changed while signing the message"
         }
-        return this
+        check(GroupControl.verify(
+            crypto, current.controlSig, gid, creator, current.controlVersion, members, gname
+        )) { "No matching signed circle state" }
+        return copy(cver = current.controlVersion, csig = current.controlSig)
     }
 
     /** Share the current location with a whole circle: a group message whose body is an OSM pin URL. */
@@ -587,7 +588,7 @@ class MessagingViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val circle = circleDao.getCircle(circleId) ?: return@launch
-                val members = circleDao.getMemberPubkeys(circleId)
+                val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
                 // Per-member list captured at send time so recipients can repair their local
@@ -602,9 +603,9 @@ class MessagingViewModel @Inject constructor(
                         gname = circle.name,
                         members = fullMembers,
                         text = innerMediaEnvelope,
-                        creator = circle.creatorPubkey,
+                        creator = circle.creatorPubkey.lowercase(),
                         mid = messageId
-                    ).withControl(circle, pubHex, privBytes)
+                    ).withControl(pubHex, privBytes)
                 )
                 // Same per-member event-id capture as [sendGroupMessage] - the map is what
                 // [deleteMessageFromRemote] reads to fan out NIP-09 deletions for media rows.
@@ -673,6 +674,7 @@ class MessagingViewModel @Inject constructor(
      * of Base64), so scrolling back over a photo doesn't re-read it from the database each time.
      * Entries for deleted messages are dropped with them; the whole cache goes with the screen.
      */
+    private val mediaReadMutex = kotlinx.coroutines.sync.Mutex()
     private val mediaCache = object : android.util.LruCache<String, String>(MEDIA_CACHE_CHARS) {
         override fun sizeOf(key: String, value: String): Int = value.length
     }
@@ -682,8 +684,9 @@ class MessagingViewModel @Inject constructor(
 
     /** A message's media bytes: from the cache, else read once from the database. */
     suspend fun loadMedia(messageId: String): String? =
-        mediaCache.get(messageId) ?: withContext(Dispatchers.IO) { messageDao.getMediaBase64(messageId) }
-            ?.also { mediaCache.put(messageId, it) }
+        mediaCache.get(messageId) ?: mediaReadMutex.withLock {
+            mediaCache.get(messageId) ?: messageDao.getMediaBase64(messageId)?.also { mediaCache.put(messageId, it) }
+        }
 
     /**
      * Set (or clear, when [emoji] is null) this user's reaction on a message. The row updates
@@ -845,10 +848,16 @@ class MessagingViewModel @Inject constructor(
 
     fun deleteConversation(peerId: String) {
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
-        // No mediaCache.evictAll() here: it dropped decoded media for every other thread. The
-        // cache is already cleared in onCleared, and stale entries are harmless.
         viewModelScope.launch {
-            messageDao.deleteAllForPeer(peerId)
+            // Keep other conversations warm without retaining deleted attachments or
+            // allowing an older read to put the deleted bytes back into the cache.
+            mediaReadMutex.withLock {
+                messageDao.deleteAllForPeer(peerId)
+                for (ids in mediaCache.snapshot().keys.chunked(500)) {
+                    val retained = messageDao.existingMessageIds(ids).toHashSet()
+                    ids.filterNot { it in retained }.forEach { mediaCache.remove(it) }
+                }
+            }
             // No reaction sweep here: `message_reactions` only ever holds circle rows, and a 1:1
             // thread's rows are not referenced by any of them.
             // Purge any decrypted attachments/voice notes staged in the cache.

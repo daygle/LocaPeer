@@ -31,6 +31,16 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
     @Synchronized
     fun acknowledged(eventId: String): InFlight? = inFlight.remove(eventId)
 
+    /** A flush retries timed-out durable rows. Live sends have no row to retry. */
+    @Synchronized
+    fun releaseTimedOutRows(nowMs: Long) {
+        val entries = inFlight.values.iterator()
+        while (entries.hasNext()) {
+            val entry = entries.next()
+            if (entry.pendingRowId != null && nowMs - entry.sentAtMs >= ackTimeoutMs) entries.remove()
+        }
+    }
+
     /** Removes and returns entries sent more than [ackTimeoutMs] ago without an answer. */
     @Synchronized
     fun expire(nowMs: Long): List<InFlight> {

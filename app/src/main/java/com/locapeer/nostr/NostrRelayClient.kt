@@ -664,9 +664,9 @@ class NostrRelayClient @Inject constructor(
     private fun flushPendingTo(relay: RelayConnection) {
         scope.launch {
             relay.flushMutex.withLock {
-                // Reap sends the relay never answered first: their rows would otherwise stay
-                // "in flight" forever, and every later flush would skip them.
-                relay.removeExpiredAcks()
+                // Release expired row reservations before reading the batch. Ordinary
+                // timeout cleanup deletes rows and would race the requested retry.
+                relay.acks.releaseTimedOutRows(android.os.SystemClock.elapsedRealtime())
                 pendingMessageDao.flushPendingBatch(
                     batch = pendingMessageDao.getForRelay(relay.url),
                     outboxMutex = outboxMutex,
@@ -902,7 +902,7 @@ class NostrRelayClient @Inject constructor(
         }
 
         /** Events unanswered past the timeout are assumed delivered: drop their outbox rows. */
-        fun removeExpiredAcks() {
+        private fun removeExpiredAcks() {
             // Same clock as the stamp in sendTracked. A wall clock set forward would expire
             // every in-flight send at once, deleting outbox rows for events no relay accepted.
             val rows = acks.expire(android.os.SystemClock.elapsedRealtime()).mapNotNull { it.pendingRowId }

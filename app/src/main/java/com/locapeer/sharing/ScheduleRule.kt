@@ -38,14 +38,22 @@ fun String.toScheduleRules(): List<ScheduleRule> =
     try {
         val decoded = scheduleJson.decodeFromString<List<ScheduleRule>>(this)
         val seenIds = HashSet<String>()
-        decoded.map { rule ->
+        val reserved = decoded.mapTo(HashSet()) { it.id.trim() }
+        decoded.mapIndexed { index, rule ->
             // The editor keys its list by id, so a blank or repeated id (a hand-edited or
-            // older backup) would crash it with "Key was already used". Give it a fresh one.
+            // older backup) would crash it with "Key was already used". Keep repairs stable across repeated reads.
             val storedId = rule.id.trim()
             val id = if (storedId.isNotEmpty() && seenIds.add(storedId)) {
                 storedId
             } else {
-                java.util.UUID.randomUUID().toString().also { seenIds.add(it) }
+                var suffix = 0
+                var candidate: String
+                do {
+                    candidate = java.util.UUID.nameUUIDFromBytes(
+                        "schedule-$index-${suffix++}".toByteArray()
+                    ).toString()
+                } while (candidate in reserved || !seenIds.add(candidate))
+                candidate
             }
             rule.copy(
                 id = id,

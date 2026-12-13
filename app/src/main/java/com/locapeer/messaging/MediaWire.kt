@@ -74,7 +74,7 @@ object MediaWire {
     }
 
     /** Longest voice-note duration a bubble can render; anything longer is a bad envelope. */
-    private const val MAX_DURATION_MS = 60 * 60 * 1000L
+    internal const val MAX_DURATION_MS = 60 * 60 * 1000L
 
     /** True when [plaintext] looks like a media envelope - the [MAGIC] tag immediately followed by
      *  the opening `{` of the JSON body - even if the body itself fails to decode. Lets callers

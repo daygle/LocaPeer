@@ -56,6 +56,17 @@ interface CircleDao {
     @Query("SELECT memberPubkey FROM circle_members WHERE circleId = :circleId")
     suspend fun getMemberPubkeys(circleId: String): List<String>
 
+    /** Take one consistent snapshot before using a prepared recipient list. */
+    @Transaction
+    suspend fun matchingSendState(
+        circleId: String, name: String, creator: String, members: List<String>, self: String
+    ): CircleEntity? {
+        val current = getCircle(circleId) ?: return null
+        if (current.name != name || !current.creatorPubkey.equals(creator, ignoreCase = true)) return null
+        val recipients = (getMemberPubkeys(circleId) + self).map { it.lowercase() }.toSet()
+        return current.takeIf { recipients == members.toSet() }
+    }
+
     @Query("SELECT admittedAtRevision FROM circle_members WHERE circleId = :circleId AND memberPubkey = :memberPubkey")
     suspend fun getAdmissionRevision(circleId: String, memberPubkey: String): Long?
 
