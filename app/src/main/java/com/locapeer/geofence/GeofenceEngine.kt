@@ -27,7 +27,6 @@ import com.locapeer.util.GeofencePolygon
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.Date
 import java.util.concurrent.ConcurrentHashMap

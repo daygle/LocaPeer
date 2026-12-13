@@ -17,7 +17,6 @@ import com.locapeer.settings.AppPreferences
 import com.locapeer.subscriber.NOTIF_ID_TRACK_REQUEST
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton

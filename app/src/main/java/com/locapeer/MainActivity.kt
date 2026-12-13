@@ -1,10 +1,11 @@
 package com.locapeer
 
-import android.util.Log
 import android.Manifest
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,33 +20,45 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.crypto.KeyManager
+import com.locapeer.data.DatabaseEncryption
+import com.locapeer.geofence.NOTIF_ID_GEOFENCE
 import com.locapeer.invite.EXTRA_SENDER_PUBKEY
 import com.locapeer.invite.MAX_INVITE_LINK_DATA_CHARS
 import com.locapeer.onboarding.OnboardingScreen
 import com.locapeer.onboarding.OnboardingViewModel
+import com.locapeer.proximity.NOTIF_ID_PROXIMITY
 import com.locapeer.settings.AppLockManager
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.ThemeMode
+import com.locapeer.subscriber.NOTIF_ID_SUPERVISED_REGISTER
+import com.locapeer.subscriber.NOTIF_ID_TRACK_REQUEST
 import com.locapeer.supervised.SupervisionApprovalManager
 import com.locapeer.ui.LocaPeerNavHost
 import com.locapeer.ui.components.AppLockScreen
 import com.locapeer.ui.theme.LocaPeerTheme
 import com.locapeer.util.AppLocale
+import com.locapeer.util.NotificationCancelToken
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlin.time.Duration.Companion.milliseconds
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Extras for intents launched from notification action buttons. Android never
@@ -55,7 +68,7 @@ import javax.inject.Inject
  */
 const val EXTRA_CANCEL_NOTIF_TAG = "cancelNotifTag"
 const val EXTRA_CANCEL_NOTIF_ID = "cancelNotifId"
-/** Proof that the cancel request came from our own notification; see [com.locapeer.util.NotificationCancelToken]. */
+/** Proof that the cancel request came from our own notification; see [NotificationCancelToken]. */
 const val EXTRA_CANCEL_NOTIF_TOKEN = "cancelNotifToken"
 
 /**
@@ -71,15 +84,15 @@ const val EXTRA_ALLOW_SCREENSHOTS = "allowScreenshots"
 /**
  * The notification ids an intent may ask MainActivity to dismiss. MainActivity is exported,
  * so any installed app can send the cancel extras. The request must also carry the install's
- * [com.locapeer.util.NotificationCancelToken], which only our own notification actions hold;
+ * [NotificationCancelToken], which only our own notification actions hold;
  * this list is a second guard that keeps other ids (such as a live SOS alert) out of reach
  * even if the token ever leaked.
  */
 private val CANCELLABLE_NOTIF_IDS = setOf(
-    com.locapeer.subscriber.NOTIF_ID_TRACK_REQUEST,
-    com.locapeer.subscriber.NOTIF_ID_SUPERVISED_REGISTER,
-    com.locapeer.geofence.NOTIF_ID_GEOFENCE,
-    com.locapeer.proximity.NOTIF_ID_PROXIMITY,
+    NOTIF_ID_TRACK_REQUEST,
+    NOTIF_ID_SUPERVISED_REGISTER,
+    NOTIF_ID_GEOFENCE,
+    NOTIF_ID_PROXIMITY,
 )
 
 @AndroidEntryPoint
@@ -191,8 +204,8 @@ class MainActivity : AppCompatActivity() {
 
                 // The one-time database encryption failed and the database is open unencrypted
                 // for this launch (it is retried on the next one). Say so once per launch.
-                val dbUnencrypted by com.locapeer.data.DatabaseEncryption.unencryptedFallback.collectAsState()
-                var dbWarningDismissed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+                val dbUnencrypted by DatabaseEncryption.unencryptedFallback.collectAsState()
+                var dbWarningDismissed by rememberSaveable { mutableStateOf(false) }
                 if (dbUnencrypted && !dbWarningDismissed) {
                     AlertDialog(
                         onDismissRequest = { dbWarningDismissed = true },
