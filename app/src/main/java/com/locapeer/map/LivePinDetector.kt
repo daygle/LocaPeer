@@ -15,7 +15,10 @@ import com.locapeer.data.entity.HeartbeatEntity
  * is still fresh relative to that gap.
  *
  * Older app versions still report the live interval directly while streaming, so a
- * fresh heartbeat claiming an interval at or below the live floor also counts.
+ * fresh heartbeat claiming a positive interval at or below the live floor also counts.
+ * A missing cadence reads as 0 (see HeartbeatReceiver, which clamps the sender's value),
+ * and 0 is not a live cadence: without the lower bound every fresh beat from a sender that
+ * omitted the field would show the badge and book a needless map refresh.
  */
 object LivePinDetector {
 
@@ -37,7 +40,9 @@ object LivePinDetector {
     fun liveUntil(previous: HeartbeatEntity?, latest: HeartbeatEntity?): Long? {
         if (latest == null || latest.isSos) return null
         // receivedAt is the receiver's own clock, so freshness is immune to sender skew.
-        if (latest.expectedIntervalSeconds * 1000L <= LIVE_VIEW_INTERVAL_MS) return latest.receivedAt + MIN_FRESH_MS
+        if (latest.expectedIntervalSeconds in 1..(LIVE_VIEW_INTERVAL_MS / 1000L)) {
+            return latest.receivedAt + MIN_FRESH_MS
+        }
         if (previous == null || previous.id == latest.id) return null
         // Both gaps must be short: arrival alone would also match a relay catch-up burst
         // replaying old cadence heartbeats together, whose send timestamps are far apart.

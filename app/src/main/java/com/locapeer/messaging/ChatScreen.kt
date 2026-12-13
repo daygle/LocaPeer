@@ -1185,7 +1185,8 @@ internal fun ImageViewerDialog(base64: String, onDismiss: () -> Unit) {
 }
 
 private fun formatDuration(ms: Long): String {
-    val totalSec = (ms / 1000).toInt()
+    // A peer-supplied duration is untrusted; clamp so the Int conversion cannot overflow.
+    val totalSec = (ms.coerceIn(0L, MediaWire.MAX_DURATION_MS) / 1000).toInt()
     return "%d:%02d".format(totalSec / 60, totalSec % 60)
 }
 

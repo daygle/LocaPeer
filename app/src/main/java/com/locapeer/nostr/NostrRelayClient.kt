@@ -664,6 +664,9 @@ class NostrRelayClient @Inject constructor(
     private fun flushPendingTo(relay: RelayConnection) {
         scope.launch {
             relay.flushMutex.withLock {
+                // Release expired row reservations before reading the batch. Ordinary
+                // timeout cleanup deletes rows and would race the requested retry.
+                relay.acks.releaseTimedOutRows(android.os.SystemClock.elapsedRealtime())
                 pendingMessageDao.flushPendingBatch(
                     batch = pendingMessageDao.getForRelay(relay.url),
                     outboxMutex = outboxMutex,

@@ -126,6 +126,9 @@ interface MessageDao {
     @Query("DELETE FROM messages")
     suspend fun deleteAll()
 
+    @Query("SELECT id FROM messages WHERE id IN (:ids)")
+    suspend fun existingMessageIds(ids: List<String>): List<String>
+
     @Query("DELETE FROM messages WHERE peerId = :peerId")
     suspend fun deleteAllForPeer(peerId: String)
 

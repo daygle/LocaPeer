@@ -21,6 +21,14 @@ class MediaWireTest {
     }
 
     @Test
+    fun durationBoundIsInclusive() {
+        val voice = MediaMessage(MediaKind.AUDIO, "YQ==", durationMs = 3_600_000L)
+        assertEquals(voice, MediaWire.decode(legacyEnvelope(voice)))
+        assertNull(MediaWire.decode(legacyEnvelope(voice.copy(durationMs = 3_600_001L))))
+        assertNull(MediaWire.decode(legacyEnvelope(voice.copy(durationMs = Long.MAX_VALUE))))
+    }
+
+    @Test
     fun invalidMediaIsRejected() {
         assertNull(MediaWire.decode(legacyEnvelope(file.copy(kind = "video"))))
         assertNull(MediaWire.decode(legacyEnvelope(file.copy(durationMs = -1))))

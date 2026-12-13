@@ -2041,8 +2041,9 @@ class HeartbeatService : LifecycleService() {
     }
 
     private fun getBatteryLevel(): Int {
-        val batteryManager = getSystemService(BATTERY_SERVICE) as BatteryManager
-        val level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        // Safe cast: a missing service must not turn a pulse into a ClassCastException.
+        val level = (getSystemService(BATTERY_SERVICE) as? BatteryManager)
+            ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
         return if (level < 0) 100 else level
     }
 

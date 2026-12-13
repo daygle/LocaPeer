@@ -7,6 +7,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OutboxAckTrackerTest {
+    @Test fun `flush can retry an expired row without scheduling it for deletion`() {
+        val tracker = OutboxAckTracker(ackTimeoutMs = 30_000)
+        tracker.sent("expired", "a", 1L, 0L)
+        tracker.sent("recent", "b", 2L, 1L)
+        tracker.sent("live", "c", null, 0L)
+        tracker.releaseTimedOutRows(30_000)
+        assertFalse(tracker.isRowInFlight(1L))
+        assertTrue(tracker.isRowInFlight(2L))
+        assertEquals(listOf("live"), tracker.expire(30_000).map { it.eventId })
+        tracker.sent("expired", "a", 1L, 30_000)
+        assertEquals(1L, tracker.acknowledged("expired")?.pendingRowId)
+    }
+
     @Test fun `an OK resolves exactly the event it names`() {
         val tracker = OutboxAckTracker(ackTimeoutMs = 30_000)
         tracker.sent("e1", "msg1", pendingRowId = 7, nowMs = 0)

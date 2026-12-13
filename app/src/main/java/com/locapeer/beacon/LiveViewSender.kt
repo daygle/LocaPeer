@@ -134,10 +134,12 @@ class LiveViewSender @Inject constructor(
         val payloadJson = json.encodeToString(
             LiveViewPayload(deviceId = pubHex, sentAtMs = System.currentTimeMillis())
         )
+        // Decode once: the same key is used for every recipient in the loop.
+        val privBytes = crypto.hexToBytes(privHex)
         recipients.forEach { recipient ->
             try {
                 val encrypted = crypto.nip44Encrypt(
-                    senderPrivKey = crypto.hexToBytes(privHex),
+                    senderPrivKey = privBytes,
                     recipientXOnlyHex = recipient.publicKeyHex,
                     plaintext = payloadJson
                 )
