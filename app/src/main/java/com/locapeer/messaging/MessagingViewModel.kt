@@ -14,7 +14,9 @@ import com.locapeer.data.entity.MessageType
 import java.io.File
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.CircleDao
@@ -176,18 +178,47 @@ class MessagingViewModel @Inject constructor(
     private val dmSubscriptionId = "lp-dm-" + java.util.UUID.randomUUID().toString().take(8)
     private var eventsJob: Job? = null
 
-    @SuppressLint("MissingPermission")
     fun sendLocation(peerId: String) {
-        LocationServices.getFusedLocationProviderClient(context)
-            .lastLocation
-            .addOnSuccessListener { loc ->
-                loc?.let {
-                    val lat = String.format(Locale.US, "%.5f", it.latitude)
-                    val lng = String.format(Locale.US, "%.5f", it.longitude)
+        shareCurrentLocation { message -> sendMessage(peerId, message) }
+    }
+
+    /**
+     * Gets a current position and hands [send] the "my location" message built from it. A recent
+     * cached fix is used at once; otherwise a fresh one is requested, so the message never shows
+     * where the phone was hours ago. With no position (location off, permission revoked, no fix
+     * in time) the user is told, instead of the button silently doing nothing.
+     */
+    @SuppressLint("MissingPermission")
+    private fun shareCurrentLocation(send: (String) -> Unit) {
+        val unavailable = {
+            _mediaError.tryEmit(context.getString(com.locapeer.R.string.contacts_no_location_yet))
+        }
+        val request = CurrentLocationRequest.Builder()
+            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+            .setMaxUpdateAgeMillis(SHARE_LOCATION_MAX_AGE_MS)
+            .setDurationMillis(SHARE_LOCATION_TIMEOUT_MS)
+            .build()
+        try {
+            LocationServices.getFusedLocationProviderClient(context)
+                .getCurrentLocation(request, null)
+                .addOnSuccessListener { loc ->
+                    if (loc == null) {
+                        unavailable()
+                        return@addOnSuccessListener
+                    }
+                    val lat = String.format(Locale.US, "%.5f", loc.latitude)
+                    val lng = String.format(Locale.US, "%.5f", loc.longitude)
                     val url = "https://www.openstreetmap.org/?mlat=$lat&mlon=$lng#map=16/$lat/$lng"
-                    sendMessage(peerId, context.getString(com.locapeer.R.string.chat_my_location_message, url))
+                    send(context.getString(com.locapeer.R.string.chat_my_location_message, url))
                 }
-            }
+                .addOnFailureListener { e ->
+                    Log.w("MessagingViewModel", "Location share failed", e)
+                    unavailable()
+                }
+        } catch (e: Exception) {
+            Log.w("MessagingViewModel", "Location share unavailable", e)
+            unavailable()
+        }
     }
 
     // ----- Circles (client-side groups) -----
@@ -531,18 +562,8 @@ class MessagingViewModel @Inject constructor(
     }
 
     /** Share the current location with a whole circle: a group message whose body is an OSM pin URL. */
-    @SuppressLint("MissingPermission")
     fun sendGroupLocation(circleId: String) {
-        LocationServices.getFusedLocationProviderClient(context)
-            .lastLocation
-            .addOnSuccessListener { loc ->
-                loc?.let {
-                    val lat = String.format(Locale.US, "%.5f", it.latitude)
-                    val lng = String.format(Locale.US, "%.5f", it.longitude)
-                    val url = "https://www.openstreetmap.org/?mlat=$lat&mlon=$lng#map=16/$lat/$lng"
-                    sendGroupMessage(circleId, context.getString(com.locapeer.R.string.chat_my_location_message, url))
-                }
-            }
+        shareCurrentLocation { message -> sendGroupMessage(circleId, message) }
     }
 
     /**
@@ -764,11 +785,13 @@ class MessagingViewModel @Inject constructor(
                         )
                         relayClient.publishEvent(event)
                     } catch (e: Exception) {
+                        if (e is CancellationException) throw e
                         Log.e("MessagingViewModel", "reaction send to $recipientPub failed", e)
                     }
                 }
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.e("MessagingViewModel", "sendReaction failed", e)
         }
     }
@@ -1349,7 +1372,11 @@ class MessagingViewModel @Inject constructor(
                 peerDao.unarchive(peerId)
                 relayClient.publishEvent(event)
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 Log.e("MessagingViewModel", "sendMediaMessage failed", e)
+                // Same as the circle path: a photo, voice note or file that was never sent must
+                // not vanish without a word.
+                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
             }
         }
     }
@@ -1485,6 +1512,12 @@ class MessagingViewModel @Inject constructor(
 
 /** Media cache bound for [MessagingViewModel], in Base64 characters (about 8 MB of memory). */
 private const val MEDIA_CACHE_CHARS = 4_000_000
+
+/** A cached fix up to this old is shared as "my location" without waiting for a new one. */
+private const val SHARE_LOCATION_MAX_AGE_MS = 2 * 60_000L
+
+/** How long a location share waits for a fresh fix before telling the user none is available. */
+private const val SHARE_LOCATION_TIMEOUT_MS = 15_000L
 
 /** How old (by the sender's clock) a typing event may be and still show the indicator. */
 private const val TYPING_FRESHNESS_S = 30L
