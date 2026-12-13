@@ -66,6 +66,14 @@ fun MapScreen(
     // closes instead of showing the position they had when they were tapped.
     val selectedPeerId = selectedPin?.peer?.deviceId
     val currentSelectedPin = selectedPeerId?.let { id -> uiState.pins.firstOrNull { it.peer.deviceId == id } }
+    // Drop the selection itself so re-adding a contact cannot silently restart
+    // following or a live-view request from an earlier selection.
+    LaunchedEffect(selectedPeerId, currentSelectedPin != null) {
+        if (selectedPeerId != null && currentSelectedPin == null && selectedPin?.peer?.deviceId == selectedPeerId) {
+            selectedPin = null
+            followSelected = false
+        }
+    }
     var showFriendList by remember { mutableStateOf(false) }
     var showSosConfirm by remember { mutableStateOf(false) }
     val isSosActive by vm.isSosActive.collectAsStateWithLifecycle()

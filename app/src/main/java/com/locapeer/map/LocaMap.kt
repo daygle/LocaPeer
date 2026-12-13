@@ -233,6 +233,15 @@ fun LocaMap(
     // after the screen is gone; touching a destroyed map crashes the native renderer.
     val disposed = remember { AtomicBoolean(false) }
 
+    // The view belongs to this composition. Replacing a lifecycle owner only
+    // detaches its observer and pauses the view, which the new owner will reuse.
+    DisposableEffect(mapView) {
+        onDispose {
+            disposed.set(true)
+            mapView.onDestroy()
+        }
+    }
+
     // Mirror the screen's lifecycle onto the MapView. addObserver replays the events up to the
     // current state, so a map created on an already-resumed screen still starts and resumes.
     DisposableEffect(lifecycleOwner, mapView) {
@@ -251,7 +260,6 @@ fun LocaMap(
             lifecycleOwner.lifecycle.removeObserver(observer)
             if (state == Lifecycle.State.RESUMED) mapView.onPause()
             if (state.isAtLeast(Lifecycle.State.STARTED)) mapView.onStop()
-            mapView.onDestroy()
         }
     }
 

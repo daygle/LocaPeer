@@ -14,6 +14,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 const val ACTION_SUPERVISED_REGISTER_ACCEPT = "com.locapeer.SUPERVISED_REGISTER_ACCEPT"
 const val ACTION_SUPERVISED_REGISTER_DECLINE = "com.locapeer.SUPERVISED_REGISTER_DECLINE"
@@ -65,12 +66,12 @@ class SupervisedRegisterReceiver : BroadcastReceiver() {
                         // configures, then publishes. A crash at any step leaves a record the
                         // next start finishes, so the device is never told about a supervision
                         // the supervisor did not commit to, and the answer is never lost.
-                        // Only claim supervision once the acceptance actually left the device:
-                        // a failed configuration or publish keeps the answer queued for a retry.
+                        // Confirm local setup only after handoff to the relay client.
+                        // A failed configuration or publish keeps the answer queued for a retry.
                         val accepted = ep.supervisionResponseSender()
                             .accept(requesterPubkey, requesterRelay, requestedAt)
                         if (accepted) {
-                            launch(Dispatchers.Main) {
+                            withContext(Dispatchers.Main) {
                                 Toast.makeText(localized, localized.getString(R.string.toast_now_supervising, requesterName), Toast.LENGTH_SHORT).show()
                             }
                         } else {
@@ -82,7 +83,7 @@ class SupervisedRegisterReceiver : BroadcastReceiver() {
                         val declined = ep.supervisionResponseSender()
                             .decline(requesterPubkey, requesterRelay, requestedAt)
                         if (declined) {
-                            launch(Dispatchers.Main) {
+                            withContext(Dispatchers.Main) {
                                 Toast.makeText(localized, localized.getString(R.string.toast_declined_supervision, requesterName), Toast.LENGTH_SHORT).show()
                             }
                         } else {

@@ -191,7 +191,11 @@ object MediaUtils {
         } catch (_: Exception) {
             ExifInterface.ORIENTATION_NORMAL
         }
-        return android.graphics.Matrix().apply {
+        return orientationMatrix(orientation)
+    }
+
+    internal fun orientationMatrix(orientation: Int): android.graphics.Matrix =
+        android.graphics.Matrix().apply {
             when (orientation) {
                 ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> postScale(-1f, 1f)
                 ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
@@ -209,7 +213,6 @@ object MediaUtils {
                 else -> Unit
             }
         }
-    }
 
     /** Longest side a received image is decoded at for the full-screen viewer. */
     const val MAX_VIEW_DIM = 2048
@@ -258,14 +261,18 @@ object MediaUtils {
         val bytes = Base64.decode(data, Base64.NO_WRAP)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+        if (maxDim <= 0 || bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             null
         } else {
             // Sub-sample until each side is at most [maxDim]. The old stop rule compared with
             // twice [maxDim], so a large photo decoded at up to 4095 px per side: four times
             // the pixels, and four times the memory, the caller asked for.
             var sample = 1
-            while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) sample *= 2
+            val longest = maxOf(bounds.outWidth, bounds.outHeight)
+            while (longest > maxDim.toLong() * sample) {
+                check(sample <= Int.MAX_VALUE / 2)
+                sample *= 2
+            }
             BitmapFactory.decodeByteArray(
                 bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }
             )

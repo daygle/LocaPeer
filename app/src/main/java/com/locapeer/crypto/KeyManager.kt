@@ -85,13 +85,7 @@ class KeyManager @Inject constructor(
     @Volatile private var cachedPrivHex: String? = null
 
     init {
-        scope.launch {
-            try {
-                _publicKeyFlow.value = context.keyStore.data.first()[KEY_PUBLIC_METADATA]
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to load public key from DataStore", e)
-            }
-        }
+        scope.launch { getPublicKeyHex() }
     }
 
     private fun getOrCreateKeystoreKey(): SecretKey {
@@ -151,8 +145,8 @@ class KeyManager @Inject constructor(
                         if (publicKeyNeedsRepair(pubHex, derived)) {
                             Log.w(TAG, "Stored public key missing or not this identity's; repaired it")
                             context.keyStore.edit { prefs -> prefs[KEY_PUBLIC_METADATA] = derived }
-                            _publicKeyFlow.value = derived
                         }
+                        _publicKeyFlow.value = derived
                         return@withContext privHex to derived
                     }
                     // Not hex, or not a scalar inside (0, curve order): nothing to derive from.
@@ -216,11 +210,17 @@ class KeyManager @Inject constructor(
         privHex to pubHex
     }
 
-    suspend fun getPublicKeyHex(): String? = withContext(Dispatchers.IO) {
-        _publicKeyFlow.value ?: (
-            try { context.keyStore.data.first()[KEY_PUBLIC_METADATA] }
-            catch (e: Exception) { Log.e(TAG, "Failed to get public key", e); null }
-            )?.also { _publicKeyFlow.value = it } // Cache it: callers before startup used to re-read every time.
+    // A cache miss must serialize with import, repair and erase. Otherwise a slow
+    // DataStore read can overwrite a newer identity after the change has completed.
+    suspend fun getPublicKeyHex(): String? = _publicKeyFlow.value ?: mutex.withLock {
+        _publicKeyFlow.value ?: try {
+            context.keyStore.data.first()[KEY_PUBLIC_METADATA]?.also { _publicKeyFlow.value = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to get public key", e)
+            null
+        }
     }
 
     /**
@@ -231,7 +231,11 @@ class KeyManager @Inject constructor(
      * Cancellation is rethrown: [decryptStoredKey] delays between attempts, and swallowing that
      * would report "no key" for a call whose caller has already stopped waiting.
      */
-    suspend fun getPrivateKeyHex(): String? = cachedPrivHex ?: withContext(Dispatchers.IO) {
+    suspend fun getPrivateKeyHex(): String? = cachedPrivHex ?: mutex.withLock {
+        cachedPrivHex ?: readPrivateKey()
+    }
+
+    private suspend fun readPrivateKey(): String? = withContext(Dispatchers.IO) {
         try {
             val enc = context.keyStore.data.first()[KEY_PRIVATE_ENCRYPTED] ?: return@withContext null
             decryptStoredKey(enc)?.also { if (it.length == 64) cachedPrivHex = it }

@@ -25,14 +25,15 @@ fun AppSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null
 ) {
+    val bounded = value.coerceIn(valueRange)
     val state = remember(steps, valueRange) {
-        SliderState(value = value, steps = steps, trackRange = valueRange)
+        SliderState(value = bounded, steps = steps, trackRange = valueRange)
     }
     // Written in an effect, not in the composition body: a state write during composition
     // schedules another recomposition every time the caller's value cannot be reached (a
     // value outside valueRange is clamped by SliderState), which spins the frame.
-    LaunchedEffect(value, steps, valueRange) {
-        if (state.value != value) state.value = value
+    LaunchedEffect(bounded, state) {
+        if (state.value != bounded) state.value = bounded
     }
     Slider(
         state = state,

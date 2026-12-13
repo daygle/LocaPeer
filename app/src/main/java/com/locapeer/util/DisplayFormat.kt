@@ -165,7 +165,7 @@ object DisplayFormat {
     fun humanizeRemaining(secsLeft: Long): String {
         if (secsLeft <= 0) return "-"
         // Round up: 30 s left read as "0m", which looked like the window had already ended.
-        val totalMin = (secsLeft + 59) / 60
+        val totalMin = 1 + (secsLeft - 1) / 60
         val days = totalMin / (24 * 60)
         val hours = (totalMin % (24 * 60)) / 60
         val mins = totalMin % 60
