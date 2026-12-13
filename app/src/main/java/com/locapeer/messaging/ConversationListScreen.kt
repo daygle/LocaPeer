@@ -510,11 +510,14 @@ fun ConversationListScreen(
                     } else {
                         // Chats: 1:1 rows. Archived: archived chats and circles as one list in the
                         // tab's sort order - they used to be two blocks, every chat above every
-                        // circle, whatever the sort said.
-                        val rows = if (tab == MessagesTab.ARCHIVED) {
-                            mergeConversationRows(tabList, safeArchivedGroups, sortOrder, unreadCounts)
-                        } else {
-                            tabList.map { ConversationRowItem.Chat(it) }
+                        // circle, whatever the sort said. Remembered on its inputs: a selection
+                        // tap recomposes this screen and must not re-sort every conversation.
+                        val rows = remember(tab, tabList, safeArchivedGroups, sortOrder, unreadCounts) {
+                            if (tab == MessagesTab.ARCHIVED) {
+                                mergeConversationRows(tabList, safeArchivedGroups, sortOrder, unreadCounts)
+                            } else {
+                                tabList.map { ConversationRowItem.Chat(it) }
+                            }
                         }
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(rows, key = { it.key }) { row ->

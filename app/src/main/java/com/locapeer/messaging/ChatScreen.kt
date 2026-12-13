@@ -74,6 +74,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
 import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
+import com.locapeer.ui.components.rememberRelativeTimeClock
 import android.content.Intent
 import android.widget.Toast
 import androidx.core.net.toUri
@@ -102,6 +103,8 @@ fun ChatScreen(
     // Latest fix from this contact, shown as "last seen" under their name in the top bar.
     val lastHeartbeat by remember(peerId) { vm.observeLastHeartbeat(peerId) }
         .collectAsStateWithLifecycle(initialValue = null)
+    // Read only by the "last seen" line, so a contact who goes quiet stops showing "just now".
+    val relativeTimeClock = rememberRelativeTimeClock()
     val appSettings by vm.appSettings.collectAsStateWithLifecycle()
     val bubbleColor = BubbleColor.fromId(appSettings?.bubbleColor)
     val messagingEnabled = peer?.messagingEnabled ?: true
@@ -269,7 +272,9 @@ fun ChatScreen(
                                     text = if (hb != null) {
                                         stringResource(
                                             R.string.contacts_last_seen,
-                                            com.locapeer.util.DisplayFormat.relativeTimestamp(hb.timestamp)
+                                            com.locapeer.util.DisplayFormat.relativeTimestamp(
+                                                hb.timestamp, relativeTimeClock.value
+                                            )
                                         )
                                     } else {
                                         stringResource(R.string.contacts_no_location_yet)

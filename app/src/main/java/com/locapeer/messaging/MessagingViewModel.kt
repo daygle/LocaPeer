@@ -29,6 +29,7 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrFilter
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.util.launchToCompletion
 import androidx.core.content.FileProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -275,7 +276,7 @@ class MessagingViewModel @Inject constructor(
      * UI never offers but which must not let a member fake a disband.
      */
     fun disbandCircle(circleId: String) {
-        viewModelScope.launch {
+        launchToCompletion {
             val circle = circleDao.getCircle(circleId)
             val creator = circle?.creatorPubkey.orEmpty()
             // Notify first: the recipients come from the membership rows the teardown below drops.
@@ -315,9 +316,9 @@ class MessagingViewModel @Inject constructor(
      * [disbandCircle] to remove it for every member).
      */
     fun leaveCircle(circleId: String, alsoDeleteRemote: Boolean) {
-        viewModelScope.launch {
+        launchToCompletion {
             try {
-                val circle = circleDao.getCircle(circleId) ?: return@launch
+                val circle = circleDao.getCircle(circleId) ?: return@launchToCompletion
                 // On a supervised device, leaving a circle is a supervision bypass when it
                 // severs the family/adult circle: the owner IS the supervisor, or the
                 // supervisor is a member. Everything else (school clubs and such) stays
@@ -335,7 +336,7 @@ class MessagingViewModel @Inject constructor(
                             context.getString(com.locapeer.R.string.circle_leave_supervised),
                             android.widget.Toast.LENGTH_LONG
                         ).show()
-                        return@launch
+                        return@launchToCompletion
                     }
                 }
                 val (privHex, pubHex) = keyManager.ensureKeypair()
@@ -350,7 +351,7 @@ class MessagingViewModel @Inject constructor(
                     circleDao.clearMembers(circleId)
                     circleDao.deleteCircle(circleId)
                     MediaCache.forgetDeletedMedia(context)
-                    return@launch
+                    return@launchToCompletion
                 }
                 // Tell the owner we left so they remove us from the circle's membership.
                 try {
@@ -847,7 +848,7 @@ class MessagingViewModel @Inject constructor(
 
     fun deleteConversation(peerId: String) {
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
-        viewModelScope.launch {
+        launchToCompletion {
             // Keep other conversations warm without retaining deleted attachments or
             // allowing an older read to put the deleted bytes back into the cache.
             mediaReadMutex.withLock {
@@ -867,7 +868,7 @@ class MessagingViewModel @Inject constructor(
     fun deleteConversationFromRemote(peerId: String) {
         // PeerManager owns the DELETE_MY_MESSAGES event (typed payload, error handling);
         // this previously duplicated it with a hand-rolled map payload.
-        viewModelScope.launch { peerManager.sendDeleteMyMessages(peerId) }
+        launchToCompletion { peerManager.sendDeleteMyMessages(peerId) }
     }
 
     fun archiveConversation(peerId: String, archived: Boolean) {

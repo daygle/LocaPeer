@@ -29,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.ui.components.EmptyState
+import com.locapeer.ui.components.rememberRelativeTimeClock
 import java.util.Locale
 
 private enum class DataAction { DELETE_MESSAGES, DELETE_LOCATION, REMOVE_SELF, REMOVE_CONTACT }
@@ -54,6 +55,12 @@ fun ContactsScreen(
     // scope, not LocalContext.getString inside the effect - lint flags the latter for
     // returning stale values across configuration changes.
     val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
+    // Held, not read, here: rows read it through the formatter, so each tick redraws only the
+    // "last updated" labels.
+    val relativeTimeClock = rememberRelativeTimeClock()
+    val formatLastSeen: (Long) -> String = remember(vm) {
+        { millis -> vm.formatLastSeen(millis, relativeTimeClock.value) }
+    }
     val supervisorLockedMsg = stringResource(R.string.contacts_supervisor_locked)
     LaunchedEffect(Unit) {
         vm.messages.collect { resId ->
@@ -241,7 +248,9 @@ fun ContactsScreen(
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Clear, null)
+                                // The generic "Clear" verb; screen readers otherwise announce
+                                // only "button".
+                                Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.geo_polygon_clear))
                             }
                         }
                     },
@@ -276,7 +285,7 @@ fun ContactsScreen(
                             item = item,
                             isSelected = isSelected,
                             isSelectionMode = isSelectionMode,
-                            formatLastSeen = vm::formatLastSeen,
+                            formatLastSeen = formatLastSeen,
                             onMessage = { onNavigateToChat(item.peer.deviceId, item.peer.displayName) },
                             onShowOnMap = { onNavigateToMap(item.peer.deviceId) },
                             onShowHistory = { onNavigateToHistory(item.peer.deviceId) },

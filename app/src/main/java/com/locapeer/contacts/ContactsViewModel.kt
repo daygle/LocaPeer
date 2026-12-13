@@ -138,5 +138,6 @@ class ContactsViewModel @Inject constructor(
         }
     }
 
-    fun formatLastSeen(timestamp: Long): String = com.locapeer.util.DisplayFormat.relativeTimestamp(timestamp)
+    fun formatLastSeen(timestamp: Long, nowMs: Long): String =
+        com.locapeer.util.DisplayFormat.relativeTimestamp(timestamp, nowMs)
 }
