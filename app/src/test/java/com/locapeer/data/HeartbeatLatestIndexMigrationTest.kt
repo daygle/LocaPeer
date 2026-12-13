@@ -77,21 +77,30 @@ class HeartbeatLatestIndexMigrationTest {
                     (1,'a','Ada',10,1.0,1.0,5.0,80,'WALKING',0,10,'',1.0,0.0,10.0,300,10,0,'gps',0,'accepted',NULL),
                     (2,'a','Ada',20,2.0,2.0,5.0,80,'WALKING',0,20,'',1.0,0.0,10.0,300,20,0,'gps',0,'accepted',NULL),
                     (3,'a','Ada',30,3.0,3.0,900.0,80,'WALKING',0,30,'',1.0,0.0,10.0,300,30,0,'gps',0,'rejected','too_imprecise'),
-                    (4,'b','Bob',15,4.0,4.0,5.0,50,'STATIONARY',0,15,'',0.0,0.0,10.0,900,15,0,'gps',0,'accepted',NULL)
+                    (4,'b','Bob',15,4.0,4.0,5.0,50,'STATIONARY',0,15,'',0.0,0.0,10.0,900,15,0,'gps',0,'accepted',NULL),
+                    (5,'a','Ada',20,4.0,4.0,5.0,80,'WALKING',0,31,'',1.0,0.0,10.0,300,20,0,'gps',0,'accepted',NULL),
+                    (6,'a','Ada',20,5.0,5.0,900.0,80,'WALKING',0,32,'',1.0,0.0,10.0,300,20,0,'gps',0,'rejected','too_imprecise')
                 """.trimIndent()
             )
         }
 
         db.query("SELECT COUNT(*) FROM heartbeats").use { cursor ->
             assertTrue(cursor.moveToFirst())
-            assertEquals(4, cursor.getInt(0))
+            assertEquals(6, cursor.getInt(0))
         }
 
         val latest = mutableMapOf<String, Long>()
         db.query(LATEST_HEARTBEAT_PER_DEVICE_SQL).use { cursor ->
             val device = cursor.getColumnIndexOrThrow("deviceId")
             val timestamp = cursor.getColumnIndexOrThrow("timestamp")
-            while (cursor.moveToNext()) latest[cursor.getString(device)] = cursor.getLong(timestamp)
+            val id = cursor.getColumnIndexOrThrow("id")
+            val status = cursor.getColumnIndexOrThrow("status")
+            assertEquals(2, cursor.count)
+            while (cursor.moveToNext()) {
+                assertEquals("accepted", cursor.getString(status))
+                if (cursor.getString(device) == "a") assertEquals(5L, cursor.getLong(id))
+                latest[cursor.getString(device)] = cursor.getLong(timestamp)
+            }
         }
         assertEquals(mapOf("a" to 20L, "b" to 15L), latest)
     }
