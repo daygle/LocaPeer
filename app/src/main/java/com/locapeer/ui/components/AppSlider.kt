@@ -3,6 +3,7 @@ package com.locapeer.ui.components
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 
@@ -24,10 +25,16 @@ fun AppSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null
 ) {
+    val bounded = value.coerceIn(valueRange)
     val state = remember(steps, valueRange) {
-        SliderState(value = value, steps = steps, trackRange = valueRange)
+        SliderState(value = bounded, steps = steps, trackRange = valueRange)
     }
-    if (state.value != value) state.value = value
+    // Written in an effect, not in the composition body: a state write during composition
+    // schedules another recomposition every time the caller's value cannot be reached (a
+    // value outside valueRange is clamped by SliderState), which spins the frame.
+    LaunchedEffect(bounded, state) {
+        if (state.value != bounded) state.value = bounded
+    }
     Slider(
         state = state,
         onValueChange = { newValue ->

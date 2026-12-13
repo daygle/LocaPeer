@@ -27,8 +27,9 @@ object QuietHours {
         zone: ZoneId = ZoneId.systemDefault(),
         nowMillis: Long = System.currentTimeMillis(),
     ): Boolean {
-        // Start never reaches 1440 (that would make the wrap branch unreachable); the end
-        // may be 1440, meaning "until midnight".
+        // Start never reaches 1440 (that would make the wrap branch unreachable). The end is
+        // accepted up to 1440 ("until midnight") as a guard, but the settings writers store at
+        // most 1439, so 23:59 is what "until midnight" actually saves.
         val start = startMinute.coerceIn(0, MINUTES_PER_DAY - 1)
         val end = endMinute.coerceIn(0, MINUTES_PER_DAY)
         // Zero-length window: nothing is defined. Using it as "always quiet" would be too

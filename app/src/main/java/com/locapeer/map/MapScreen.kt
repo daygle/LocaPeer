@@ -61,9 +61,19 @@ fun MapScreen(
     var followSelected by remember { mutableStateOf(false) }
     // selectedPin is a snapshot taken at tap time; resolve it against the latest uiState so
     // the info sheet, the live request and the follow camera all track the contact's
-    // current heartbeat rather than the one they had when tapped.
+    // current heartbeat rather than the one they had when tapped. The resolution is strict:
+    // when the contact is no longer shared with us (removed, paused, sharing off) the sheet
+    // closes instead of showing the position they had when they were tapped.
     val selectedPeerId = selectedPin?.peer?.deviceId
-    val currentSelectedPin = selectedPeerId?.let { id -> uiState.pins.firstOrNull { it.peer.deviceId == id } } ?: selectedPin
+    val currentSelectedPin = selectedPeerId?.let { id -> uiState.pins.firstOrNull { it.peer.deviceId == id } }
+    // Drop the selection itself so re-adding a contact cannot silently restart
+    // following or a live-view request from an earlier selection.
+    LaunchedEffect(selectedPeerId, currentSelectedPin != null) {
+        if (selectedPeerId != null && currentSelectedPin == null && selectedPin?.peer?.deviceId == selectedPeerId) {
+            selectedPin = null
+            followSelected = false
+        }
+    }
     var showFriendList by remember { mutableStateOf(false) }
     var showSosConfirm by remember { mutableStateOf(false) }
     val isSosActive by vm.isSosActive.collectAsStateWithLifecycle()
@@ -139,7 +149,7 @@ fun MapScreen(
             vm.stopLiveView()
         }
     }
-    val selectedPubkey = selectedPin?.peer?.publicKeyHex
+    val selectedPubkey = currentSelectedPin?.peer?.publicKeyHex
     LaunchedEffect(selectedPubkey, mapResumed) {
         if (mapResumed && selectedPubkey != null) vm.startLiveView(selectedPubkey) else vm.stopLiveView()
     }
@@ -388,7 +398,7 @@ fun MapScreen(
             }
 
             AnimatedVisibility(
-                visible = selectedPin != null,
+                visible = currentSelectedPin != null,
                 modifier = Modifier.align(Alignment.BottomCenter),
                 enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(280)) + fadeIn(tween(280)),
                 exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(220)) + fadeOut(tween(220))

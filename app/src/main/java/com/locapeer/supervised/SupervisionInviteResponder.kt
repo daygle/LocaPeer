@@ -92,8 +92,17 @@ class SupervisionInviteResponder @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // Still attempt the send: losing durability must not also lose the reply.
+            // A failed initial load leaves the queue unavailable. Attempt a direct
+            // send in that case. Persistence errors after enqueue are handled below.
             android.util.Log.w(TAG, "Failed to record supervision invite response", e)
+            try {
+                publish(PendingInviteResponse(supervisorPubkey, accepted, System.currentTimeMillis()))
+            } catch (c: CancellationException) {
+                throw c
+            } catch (publishFailure: Exception) {
+                android.util.Log.w(TAG, "Failed to publish supervision invite response", publishFailure)
+            }
+            return
         }
         deliverPending()
     }
@@ -106,7 +115,15 @@ class SupervisionInviteResponder @Inject constructor(
             pending.removeAll { it.supervisorPubkey == supervisorPubkey }
             pending.add(PendingInviteResponse(supervisorPubkey, accepted, System.currentTimeMillis()))
             while (pending.size > MAX_PENDING) pending.removeAt(0)
-            persistLocked()
+            // The answer is already queued in memory. If only persistence failed,
+            // let the normal delivery pass send it once and keep it on publish failure.
+            try {
+                persistLocked()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w(TAG, "Invite response queued in memory only", e)
+            }
         }
     }
 

@@ -44,6 +44,7 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Where a marker's icon sits relative to its coordinate. */
 enum class MarkerAnchor(internal val value: String) { BOTTOM(Property.ICON_ANCHOR_BOTTOM), CENTER(Property.ICON_ANCHOR_CENTER) }
@@ -228,6 +229,18 @@ fun LocaMap(
     var loaded by remember { mutableStateOf<Pair<LocaMapController, Style>?>(null) }
     var camera by remember { mutableStateOf<Pair<Double, Double>?>(null) } // (lat, zoom)
     val registeredImages = remember { HashSet<String>() }
+    // Set when the MapView is destroyed. getMapAsync and setStyle callbacks can still arrive
+    // after the screen is gone; touching a destroyed map crashes the native renderer.
+    val disposed = remember { AtomicBoolean(false) }
+
+    // The view belongs to this composition. Replacing a lifecycle owner only
+    // detaches its observer and pauses the view, which the new owner will reuse.
+    DisposableEffect(mapView) {
+        onDispose {
+            disposed.set(true)
+            mapView.onDestroy()
+        }
+    }
 
     // Mirror the screen's lifecycle onto the MapView. addObserver replays the events up to the
     // current state, so a map created on an already-resumed screen still starts and resumes.
@@ -247,12 +260,12 @@ fun LocaMap(
             lifecycleOwner.lifecycle.removeObserver(observer)
             if (state == Lifecycle.State.RESUMED) mapView.onPause()
             if (state.isAtLeast(Lifecycle.State.STARTED)) mapView.onStop()
-            mapView.onDestroy()
         }
     }
 
     DisposableEffect(mapView) {
         mapView.getMapAsync { map ->
+            if (disposed.get()) return@getMapAsync
             map.uiSettings.apply {
                 isRotateGesturesEnabled = false
                 isTiltGesturesEnabled = false
@@ -288,6 +301,7 @@ fun LocaMap(
             }
             map.addOnMapLongClickListener { point -> mapLongClick?.invoke(point) ?: false }
             map.setStyle(baseStyle()) { style ->
+                if (disposed.get()) return@setStyle
                 addOverlayLayers(style)
                 val controller = LocaMapController(map, mapView)
                 camera = map.cameraPosition.let { (it.target?.latitude ?: 0.0) to it.zoom }
@@ -295,7 +309,10 @@ fun LocaMap(
                 ready(controller)
             }
         }
-        onDispose { loaded = null }
+        onDispose {
+            disposed.set(true)
+            loaded = null
+        }
     }
 
     LaunchedEffect(loaded, isDark) {

@@ -10,7 +10,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
 private const val TAG = "TempShareExpiryWorker"
-private const val INPUT_PEER_DEVICE_ID = "peerDeviceId"
 
 private const val WORK_NAME_PREFIX = "tempshare-expiry-"
 
@@ -42,6 +41,9 @@ class TempShareExpiryWorker @AssistedInject constructor(
     }
 
     companion object {
+        /** Work input key. Shared with the scheduling call so the two can't drift apart. */
+        internal const val INPUT_PEER_DEVICE_ID = "peerDeviceId"
+
         /** Unique work name per peer; matches the convention used by the scheduled API. */
         fun workNameFor(peerDeviceId: String): String = WORK_NAME_PREFIX + peerDeviceId
     }

@@ -172,14 +172,17 @@ private fun GlobalGeofencesScreen(
     // Bounded read: an oversized file is refused rather than loaded whole into memory.
     fun readText(uri: Uri): String? = runCatching {
         context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
-            val buffer = CharArray(MAX_IMPORT_FILE_CHARS + 1)
-            var total = 0
-            while (total < buffer.size) {
-                val n = reader.read(buffer, total, buffer.size - total)
+            // Read in small chunks up to the same cap. The old version allocated the full
+            // 2,000,001-char array (~4 MB) for every import, however small the file.
+            val sb = StringBuilder()
+            val buffer = CharArray(8 * 1024)
+            while (true) {
+                val n = reader.read(buffer)
                 if (n < 0) break
-                total += n
+                sb.appendRange(buffer, 0, n)
+                if (sb.length > MAX_IMPORT_FILE_CHARS) return@use null
             }
-            if (total > MAX_IMPORT_FILE_CHARS) null else String(buffer, 0, total)
+            sb.toString()
         }
     }.getOrNull()
 

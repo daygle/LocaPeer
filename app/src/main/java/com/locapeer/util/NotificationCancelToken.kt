@@ -64,7 +64,11 @@ object NotificationCancelToken {
         try {
             val tmp = File(file.path + ".tmp")
             tmp.writeText(token)
-            if (!tmp.renameTo(file)) Log.w(TAG, "Could not store the notification cancel token")
+            if (!tmp.renameTo(file)) {
+                Log.w(TAG, "Could not store the notification cancel token")
+                // Do not leave a stray .tmp behind: nothing ever deletes it.
+                tmp.delete()
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to store the notification cancel token", e)
         }

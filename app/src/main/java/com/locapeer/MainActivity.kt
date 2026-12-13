@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.crypto.KeyManager
@@ -110,7 +111,7 @@ class MainActivity : AppCompatActivity() {
             // via AppCompatDelegate so the in-app language switch (AppCompatDelegate.setApplicationLocales)
             // and the dark-mode toggle stay orthogonal: AppCompatDelegate's night-mode call
             // would re-configure resources globally and trigger Activity recreation.
-            val settings by prefs.settings.collectAsState(initial = null)
+            val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
             val themeMode = settings?.themeMode
                 ?.let { runCatching { ThemeMode.valueOf(it) }.getOrDefault(ThemeMode.SYSTEM) }
                 ?: ThemeMode.SYSTEM
@@ -147,7 +148,7 @@ class MainActivity : AppCompatActivity() {
 
                 val onboardingComplete by remember(prefs) {
                     prefs.settings.map { it.onboardingComplete }
-                }.collectAsState(initial = null)
+                }.collectAsStateWithLifecycle(initialValue = null)
 
                 val navTarget by pendingNavTarget
                 val pendingApproval by approvalManager.pending.collectAsState()
