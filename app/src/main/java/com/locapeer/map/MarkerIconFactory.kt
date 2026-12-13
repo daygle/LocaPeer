@@ -25,12 +25,36 @@ internal fun pinColorIndex(hashCode: Int): Int = Math.abs(hashCode % PIN_COLORS.
 
 object MarkerIconFactory {
 
-    private val cache = LruCache<String, Bitmap>(64)
+    /**
+     * Byte-bounded, not entry-bounded: a pin bitmap is ~180 KB at 3x density, so a fixed entry
+     * count would let the cache grow with screen density. 12 MB holds the full eight-direction
+     * set of about eight moving contacts, which is the working set a map screen draws at once.
+     */
+    private const val CACHE_BYTES = 12 * 1024 * 1024
+    private val cache = object : LruCache<String, Bitmap>(CACHE_BYTES) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount + key.length * 2
+    }
+
+    /**
+     * The arrow is baked into the pin bitmap, so every distinct angle is another bitmap a moving
+     * contact needs. At 15-degree steps that was 24 bitmaps per contact, which overflowed the
+     * 64-entry cache: each bearing tick re-rasterised the pin and re-uploaded its texture. A
+     * 48 dp pin cannot show finer than 45 degrees anyway, and eight steps per contact fit the
+     * cache, so a contact's whole direction set is rasterised once and then reused.
+     */
+    private const val BEARING_STEP_DEGREES = 45
+
+    /** [bearingDegrees] snapped to the nearest [BEARING_STEP_DEGREES], in 0 until 360. */
+    internal fun bearingBucket(bearingDegrees: Float): Int {
+        val normalized = ((bearingDegrees % 360f) + 360f) % 360f
+        return (Math.round(normalized / BEARING_STEP_DEGREES) * BEARING_STEP_DEGREES) % 360
+    }
 
     /**
      * Creates a colored circle with initials as a marker icon. When [showDirection] is set,
      * a small heading arrow is drawn on the ring pointing along [bearingDegrees] (0 = north,
-     * clockwise), so a moving contact's direction is visible at a glance.
+     * clockwise), snapped to the nearest 45 degrees, so a moving contact's direction is visible
+     * at a glance.
      */
     fun create(
         context: Context,
@@ -47,7 +71,7 @@ object MarkerIconFactory {
         val density = context.resources.displayMetrics.density
         val safePinColor = normalizeHexColor(pinColor)
         val showLive = isLive && !isSos && !isOverdue
-        val quantBearing = if (showDirection) (Math.round(bearingDegrees / 15f) * 15) % 360 else 0
+        val quantBearing = if (showDirection) bearingBucket(bearingDegrees) else 0
         val key = "$displayName-$isOverdue-$isSos-$safePinColor-$isSelected-$showDirection-$quantBearing-$showLive-$isWatchingMe"
         cache.get(key)?.let { return it.toDrawable(context.resources) }
 
@@ -74,7 +98,8 @@ object MarkerIconFactory {
             }
 
             if (showDirection) {
-                val rad = Math.toRadians(bearingDegrees.toDouble())
+                // Draw at the quantised angle, so the bitmap always matches its cache key.
+                val rad = Math.toRadians(quantBearing.toDouble())
                 val ux = Math.sin(rad).toFloat()
                 val uy = -Math.cos(rad).toFloat()
                 val perpX = -uy
