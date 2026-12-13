@@ -226,6 +226,18 @@ ksp {
     arg("room.schemaLocation", "${layout.projectDirectory.dir("schemas").asFile.path}")
 }
 
+// Lint checks dependencies declared in the version catalog. A test-only version
+// bump can leave the application classpath unchanged, so include the catalog
+// itself when deciding whether to reuse analysis and report output.
+val lintVersionCatalog = rootProject.layout.projectDirectory.file("gradle/libs.versions.toml")
+tasks.configureEach {
+    if (name.startsWith("lintAnalyze") || name.startsWith("lintReport")) {
+        inputs.file(lintVersionCatalog)
+            .withPropertyName("lintVersionCatalog")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+}
+
 // Both build types export the same canonical schema JSON, because the app has no flavors and
 // the database is identical in debug and release. With org.gradle.parallel=true the two KSP
 // tasks can export a NEW version at the same time, and Room truncates <version>.json before

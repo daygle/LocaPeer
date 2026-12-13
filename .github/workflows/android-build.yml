@@ -73,7 +73,14 @@ jobs:
       # warningsAsErrors is on, so any lint warning in either variant fails the job
       # before anything is built. --warning-mode=fail also fails on Gradle deprecations.
       - name: Run Lint
-        run: ./gradlew lintDebug lintRelease --warning-mode=fail
+        run: |
+          ./gradlew lintDebug lintRelease --warning-mode=fail
+          # Informational dependency updates do not affect the exit code.
+          # Show them in the log so they can be checked without downloading HTML.
+          for report in app/build/reports/lint-results-{debug,release}.xml; do
+            echo "Dependency notices in $report"
+            awk '/message="A newer version of / { print; count++ } END { print count+0, "version notices" }' "$report"
+          done
 
       # One Gradle invocation, so configuration runs once. The bundle is unsigned here
       # (no signing secrets on PRs); it validates R8 and resource shrinking on every
