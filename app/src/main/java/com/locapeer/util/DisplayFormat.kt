@@ -132,10 +132,12 @@ object DisplayFormat {
     /**
      * Relative "last seen" label: "Just now" / "5m ago" within the hour, a clock time within
      * the last 24 hours, "d MMM, <time>" for older same-year timestamps, and "d MMM yyyy"
-     * once the year differs. Shared by the map and contacts screens.
+     * once the year differs. Shared by the map, chat and contacts screens, which pass the
+     * [nowMs] of a ticking clock (see [com.locapeer.ui.components.rememberRelativeTimeClock]) so
+     * the label keeps up while the screen stays open.
      */
-    fun relativeTimestamp(millis: Long): String {
-        val diffMs = System.currentTimeMillis() - millis
+    fun relativeTimestamp(millis: Long, nowMs: Long = System.currentTimeMillis()): String {
+        val diffMs = nowMs - millis
         return when {
             diffMs < 60_000 ->
                 appString(com.locapeer.R.string.time_just_now) ?: "Just now"
@@ -144,7 +146,7 @@ object DisplayFormat {
             diffMs < 86_400_000 -> timeFormat().format(java.util.Date(millis))
             else -> {
                 val cal = java.util.Calendar.getInstance().also { it.timeInMillis = millis }
-                val today = java.util.Calendar.getInstance()
+                val today = java.util.Calendar.getInstance().also { it.timeInMillis = nowMs }
                 val fmt = if (cal.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR))
                     SimpleDateFormat("d MMM, ${timePattern()}", locale())
                 else

@@ -41,6 +41,7 @@ import com.locapeer.util.Geocoding
 import com.locapeer.util.GeofencePolygon
 import com.locapeer.util.motionLabelResource
 import com.locapeer.ui.theme.*
+import com.locapeer.ui.components.rememberRelativeTimeClock
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 
@@ -54,6 +55,12 @@ fun MapScreen(
     vm: MapViewModel = hiltViewModel()
 ) {
     val uiState by vm.uiState.collectAsStateWithLifecycle()
+    // Held, not read, here: the formatter reads it, so only the "last seen" labels redraw on
+    // each tick instead of the whole map screen.
+    val relativeTimeClock = rememberRelativeTimeClock()
+    val formatLastSeen: (Long) -> String = remember(vm) {
+        { millis -> vm.formatTimestamp(millis, relativeTimeClock.value) }
+    }
     var selectedPin by remember { mutableStateOf<PinData?>(null) }
     // Whether the camera follows the selected contact. Selecting a pin starts following;
     // dragging the map stops it (the pin stays selected and live); tapping the pin again
@@ -393,7 +400,7 @@ fun MapScreen(
                             showFriendList = false
                         }
                     },
-                    formatTimestamp = vm::formatTimestamp
+                    formatTimestamp = formatLastSeen
                 )
             }
 
@@ -407,7 +414,7 @@ fun MapScreen(
                     PinInfoSheet(
                         pin = pin,
                         address = selectedPinAddress,
-                        formatTimestamp = vm::formatTimestamp,
+                        formatTimestamp = formatLastSeen,
                         onDismiss = { selectedPin = null },
                         onMessage = {
                             selectedPin = null

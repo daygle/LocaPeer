@@ -13,6 +13,7 @@ import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.entity.CircleEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.launchToCompletion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -72,7 +73,7 @@ class CirclesViewModel @Inject constructor(
     fun observeMembers(circleId: String): Flow<List<String>> = circleDao.observeMemberPubkeys(circleId)
 
     fun createCircle(name: String, memberPubkeys: List<String>) {
-        viewModelScope.launch {
+        launchToCompletion {
             val id = UUID.randomUUID().toString()
             val (_, myPubHex) = keyManager.ensureKeypair()
             circleDao.createCircle(
@@ -83,8 +84,8 @@ class CirclesViewModel @Inject constructor(
     }
 
     fun renameCircle(circleId: String, name: String) {
-        viewModelScope.launch {
-            if (!mayEdit(circleId)) return@launch
+        launchToCompletion {
+            if (!mayEdit(circleId)) return@launchToCompletion
             circleDao.renameCircle(circleId, name.trim().ifBlank { "Circle" })
         }
     }
@@ -97,12 +98,12 @@ class CirclesViewModel @Inject constructor(
      * message, which counts as a re-invite.
      */
     fun setMembers(circleId: String, memberPubkeys: List<String>) {
-        viewModelScope.launch {
-            if (!mayEdit(circleId)) return@launch
+        launchToCompletion {
+            if (!mayEdit(circleId)) return@launchToCompletion
             val (_, myPub) = keyManager.ensureKeypair()
             val members = capMembers(memberPubkeys, myPub)
-            val edit = circleDao.replaceOwnedMembers(circleId, members, myPub) ?: return@launch
-            if (edit.removed.isEmpty()) return@launch
+            val edit = circleDao.replaceOwnedMembers(circleId, members, myPub) ?: return@launchToCompletion
+            if (edit.removed.isEmpty()) return@launchToCompletion
             try {
                 circleDisbandSender.send(circleId, edit.removed, edit.previousVersion)
             } catch (e: Exception) {

@@ -169,7 +169,7 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.contacts).thenReturn(MutableStateFlow(fakeContactItems()))
         Mockito.`when`(vm.pendingRequestCount).thenReturn(MutableStateFlow(3))
         Mockito.`when`(vm.messages).thenReturn(MutableSharedFlow())
-        Mockito.`when`(vm.formatLastSeen(Mockito.anyLong())).thenAnswer { invocation ->
+        Mockito.`when`(vm.formatLastSeen(Mockito.anyLong(), Mockito.anyLong())).thenAnswer { invocation ->
             relative(invocation.getArgument(0))
         }
         return vm

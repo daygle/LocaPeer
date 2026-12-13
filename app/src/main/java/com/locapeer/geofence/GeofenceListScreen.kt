@@ -1528,7 +1528,7 @@ private fun AssignmentDialog(
                                         )
                                     }
                                     IconButton(onClick = { scheduleRules = scheduleRules.filter { it.id != rule.id } }) {
-                                        Icon(Icons.Default.Delete, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
+                                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.schedule_cd_delete_rule), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }

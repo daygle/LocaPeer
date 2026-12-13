@@ -2,14 +2,19 @@ package com.locapeer.util
 
 import android.content.BroadcastReceiver
 import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Process-lifetime scope for singletons' background work. A bare
@@ -49,3 +54,14 @@ fun BroadcastReceiver.launchForBroadcast(tag: String, block: suspend CoroutineSc
         }
     }
 }
+
+/**
+ * Launches [block] in [viewModelScope] but lets it run to the end even if the ViewModel is
+ * cleared meanwhile. Use it for an action whose screen navigates away right after starting it
+ * (delete, leave, save): popping the screen clears its ViewModel and cancels [viewModelScope]
+ * once the exit transition ends - at once with system animations off - which could stop a
+ * deletion or a per-member notice half-way. Only for bounded work: nothing in [block] can be
+ * cancelled once it starts.
+ */
+fun ViewModel.launchToCompletion(block: suspend CoroutineScope.() -> Unit): Job =
+    viewModelScope.launch { withContext(NonCancellable, block) }

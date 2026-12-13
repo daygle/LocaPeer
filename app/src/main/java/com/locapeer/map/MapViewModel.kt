@@ -289,8 +289,6 @@ class MapViewModel @Inject constructor(
         }
     }
 
-
-
     private val snapshotFlow = combine(
         peerDao.getReceiveContacts(),
         heartbeatDao.getLatestHeartbeatPerDevice(),
@@ -409,5 +407,6 @@ class MapViewModel @Inject constructor(
         private val KEY_ZOOM = doublePreferencesKey("map_last_zoom")
     }
 
-    fun formatTimestamp(millis: Long): String = com.locapeer.util.DisplayFormat.relativeTimestamp(millis)
+    fun formatTimestamp(millis: Long, nowMs: Long): String =
+        com.locapeer.util.DisplayFormat.relativeTimestamp(millis, nowMs)
 }
