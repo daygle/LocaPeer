@@ -46,7 +46,7 @@ object GroupWire {
      *  "LPG1". The control character is the first guard; [decode] additionally requires valid
      *  GroupMessage JSON after it, so a plain message starting with "LPG1" is not mistaken
      *  for a group message. */
-    private const val MAGIC = "LPG1"
+    private const val MAGIC = "\u0001LPG1"
 
     private val circleIdPattern = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
     private val pubkeyPattern = Regex("[0-9a-f]{64}")

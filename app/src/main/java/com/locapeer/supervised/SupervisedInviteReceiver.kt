@@ -9,14 +9,14 @@ import com.locapeer.R
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.launchForBroadcast
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 const val ACTION_SUPERVISED_INVITE_ACCEPT = "com.locapeer.SUPERVISED_INVITE_ACCEPT"
 const val ACTION_SUPERVISED_INVITE_DECLINE = "com.locapeer.SUPERVISED_INVITE_DECLINE"
@@ -35,7 +35,7 @@ interface SupervisedInviteReceiverEntryPoint {
  * supervise this device. Acceptance mirrors enableSupervisedMode (pending state +
  * role promotion + register request, which the supervisor auto-answers because it
  * already flagged the device); declining tells the supervisor in-band (kind 1062)
- * so its "Supervise" switch doesn't sit in bought state forever.
+ * so its "Supervise" switch doesn't sit in a pending state forever.
  *
  * Answers to the invite go through [SupervisionInviteResponder], which records the
  * decision before publishing and retries it on reconnect and at the next start - a
@@ -64,54 +64,51 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
         val ep = EntryPointAccessors
             .fromApplication(context.applicationContext, SupervisedInviteReceiverEntryPoint::class.java)
 
-        val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                when (intent.action) {
-                    ACTION_SUPERVISED_INVITE_ACCEPT -> {
-                        Log.d("SupervisedInviteReceiver", "Accepted supervision invite from $supervisorName")
-                        // Refuse if this device is already supervised or has a pending request:
-                        // supervision is one-to-one, and accepting a second supervisor would
-                        // silently orphan the first relationship.
-                        val settings = ep.prefs().settings.first()
-                        if (settings.supervisedModeEnabled) {
-                            launch(Dispatchers.Main) {
-                                Toast.makeText(localized, localized.getString(R.string.toast_already_supervised), Toast.LENGTH_SHORT).show()
-                            }
-                            ep.supervisionInviteResponder().respond(supervisorPubkey, accepted = false)
-                            return@launch
+        launchForBroadcast(TAG) {
+            when (intent.action) {
+                ACTION_SUPERVISED_INVITE_ACCEPT -> {
+                    Log.d(TAG, "Accepted supervision invite from $supervisorName")
+                    // Refuse if this device is already supervised or has a pending request:
+                    // supervision is one-to-one, and accepting a second supervisor would
+                    // silently orphan the first relationship.
+                    val settings = ep.prefs().settings.first()
+                    if (settings.supervisedModeEnabled) {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(localized, localized.getString(R.string.toast_already_supervised), Toast.LENGTH_SHORT).show()
                         }
-                        ep.prefs().setSupervisedMode(enabled = true, supervisorPubkey = supervisorPubkey)
-                        // Supervision only works if the supervisor receives this device's
-                        // location: promote the SEND role on their contact row (mirrors
-                        // SettingsViewModel.enableSupervisedMode).
-                        val supervisor = ep.peerDao().getPeer(supervisorPubkey)
-                        if (supervisor != null) {
-                            val promotedRole = PeerEntity.roleWithSend(supervisor.locationRole)
-                            if (promotedRole != supervisor.locationRole) {
-                                ep.peerDao().upsertPeer(supervisor.copy(locationRole = promotedRole))
-                            }
-                        }
-                        // The supervisor has already flagged this device, so its register
-                        // handler auto-answers with an accept - no extra notification there.
-                        ep.supervisedModeManager().sendRegisterRequest(supervisorPubkey)
-                        launch(Dispatchers.Main) {
-                            Toast.makeText(localized, localized.getString(R.string.toast_now_supervised, supervisorName), Toast.LENGTH_SHORT).show()
+                        ep.supervisionInviteResponder().respond(supervisorPubkey, accepted = false)
+                        return@launchForBroadcast
+                    }
+                    ep.prefs().setSupervisedMode(enabled = true, supervisorPubkey = supervisorPubkey)
+                    // Supervision only works if the supervisor receives this device's
+                    // location: promote the SEND role on their contact row (mirrors
+                    // SettingsViewModel.enableSupervisedMode).
+                    val supervisor = ep.peerDao().getPeer(supervisorPubkey)
+                    if (supervisor != null) {
+                        val promotedRole = PeerEntity.roleWithSend(supervisor.locationRole)
+                        if (promotedRole != supervisor.locationRole) {
+                            ep.peerDao().upsertPeer(supervisor.copy(locationRole = promotedRole))
                         }
                     }
-                    ACTION_SUPERVISED_INVITE_DECLINE -> {
-                        Log.d("SupervisedInviteReceiver", "Declined supervision invite from $supervisorName")
-                        ep.supervisionInviteResponder().respond(supervisorPubkey, accepted = false)
-                        launch(Dispatchers.Main) {
-                            Toast.makeText(localized, localized.getString(R.string.toast_declined_supervision_invite, supervisorName), Toast.LENGTH_SHORT).show()
-                        }
+                    // The supervisor has already flagged this device, so its register
+                    // handler auto-answers with an accept - no extra notification there.
+                    ep.supervisedModeManager().sendRegisterRequest(supervisorPubkey)
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(localized, localized.getString(R.string.toast_now_supervised, supervisorName), Toast.LENGTH_SHORT).show()
                     }
                 }
-            } catch (e: Exception) {
-                Log.e("SupervisedInviteReceiver", "Error handling supervision invite action", e)
-            } finally {
-                pendingResult.finish()
+                ACTION_SUPERVISED_INVITE_DECLINE -> {
+                    Log.d(TAG, "Declined supervision invite from $supervisorName")
+                    ep.supervisionInviteResponder().respond(supervisorPubkey, accepted = false)
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(localized, localized.getString(R.string.toast_declined_supervision_invite, supervisorName), Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
+    }
+
+    private companion object {
+        const val TAG = "SupervisedInviteReceiver"
     }
 }

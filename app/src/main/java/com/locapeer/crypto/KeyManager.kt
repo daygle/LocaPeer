@@ -9,11 +9,10 @@ import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.locapeer.util.backgroundScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -72,7 +71,7 @@ class KeyManager @Inject constructor(
     private val KEY_PUBLIC_METADATA = stringPreferencesKey("public_key_hex")
 
     private val mutex = Mutex()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope = backgroundScope(TAG)
 
     private val _publicKeyFlow = MutableStateFlow<String?>(null)
     val publicKeyHexFlow: StateFlow<String?> = _publicKeyFlow.asStateFlow()

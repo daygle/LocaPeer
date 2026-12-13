@@ -14,11 +14,10 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.toScheduleRules
 import com.locapeer.ui.DEFAULT_NAV_TAB_IDS
+import com.locapeer.util.backgroundScope
 import com.locapeer.util.normalizeHexColor
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
@@ -333,7 +332,7 @@ class AppPreferences @Inject constructor(
     // (often main) thread. At app start a dozen+ collectors - Compose, several ViewModels,
     // the Application - subscribe to `settings`; sharing keeps that off the main thread and
     // collapses the redundant work into a single upstream, cutting cold-start jank.
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = backgroundScope("AppPreferences", Dispatchers.Default)
 
     private val KEY_DISPLAY_NAME = stringPreferencesKey("display_name")
     private val KEY_HEARTBEAT_ENABLED = booleanPreferencesKey("heartbeat_enabled")

@@ -254,7 +254,7 @@ class NostrRelayClient @Inject constructor(
 
     /** Guards the size check and the insert together, so two threads cannot both take the
      *  last free slot and open one socket past [MAX_LIVE_RELAYS]. */
-    private val relaySetLock by lazy { Any() }
+    private val relaySetLock = Any()
     // Only the relay preferences / contacts collector reads and writes this snapshot.
     private var previouslyWantedRelays: Set<String> = emptySet()
 
@@ -304,7 +304,7 @@ class NostrRelayClient @Inject constructor(
     /** Emits Nostr event IDs that any relay accepted (OK true). */
     val okEvents: SharedFlow<String> by lazy { _okEvents }
 
-    private val subsLock by lazy { Any() }
+    private val subsLock = Any()
     private val activeSubscriptions = mutableMapOf<String, NostrFilter>()
     private var nextHistoryRequest = 0L
 
@@ -330,10 +330,10 @@ class NostrRelayClient @Inject constructor(
         }
     }
 
-    private val recentEventLock by lazy { Any() }
+    private val recentEventLock = Any()
     // Per-sender dedup windows: one peer's flood can only evict its own entries, never
     // another peer's (see EventIdDedupCache). All access is serialized behind recentEventLock.
-    private val dedupCache by lazy { EventIdDedupCache() }
+    private val dedupCache = EventIdDedupCache()
     private val processedEvents = EventIdDedupCache()
     private var processedSinceLastSave = 0
 
@@ -403,7 +403,16 @@ class NostrRelayClient @Inject constructor(
         scope.launch {
             for (frame in inboundEvents) {
                 if (frame is InboundFrame.EndOfPage) {
-                    frame.process()
+                    // This loop is the only consumer of the inbound queue: if one page step
+                    // threw, the loop would end, the queue would fill, and no relay event
+                    // would be delivered again until the process restarted.
+                    try {
+                        frame.process()
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "History page step failed", e)
+                    }
                     continue
                 }
                 val queued = frame as InboundFrame.Event

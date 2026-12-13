@@ -118,29 +118,10 @@ object DatabaseModule {
             // This handles both the "broken" v4 (from an upgrade missing the columns)
             // and the "intermediate" v4 (from a fresh install of the code that
             // changed entities but forgot to bump version).
-            val cursor1 = db.query("PRAGMA table_info(geofence_assignments)")
-            var hasGeofenceRules = false
-            while (cursor1.moveToNext()) {
-                if (cursor1.getString(cursor1.getColumnIndexOrThrow("name")) == "scheduleRules") {
-                    hasGeofenceRules = true
-                    break
-                }
-            }
-            cursor1.close()
-            if (!hasGeofenceRules) {
+            if (!db.hasColumn("geofence_assignments", "scheduleRules")) {
                 db.execSQL("ALTER TABLE geofence_assignments ADD COLUMN scheduleRules TEXT NOT NULL DEFAULT '[]'")
             }
-
-            val cursor2 = db.query("PRAGMA table_info(proximity_alerts)")
-            var hasProximityRules = false
-            while (cursor2.moveToNext()) {
-                if (cursor2.getString(cursor2.getColumnIndexOrThrow("name")) == "scheduleRules") {
-                    hasProximityRules = true
-                    break
-                }
-            }
-            cursor2.close()
-            if (!hasProximityRules) {
+            if (!db.hasColumn("proximity_alerts", "scheduleRules")) {
                 db.execSQL("ALTER TABLE proximity_alerts ADD COLUMN scheduleRules TEXT NOT NULL DEFAULT '[]'")
             }
         }
@@ -460,3 +441,13 @@ object DatabaseModule {
     @Provides fun provideCircleDao(db: AppDatabase): CircleDao = db.circleDao()
     @Provides fun provideContactAddReceiptDao(db: AppDatabase): ContactAddReceiptDao = db.contactAddReceiptDao()
 }
+
+/** Whether [table] already has [column]. The cursor is closed even when reading it throws. */
+private fun SupportSQLiteDatabase.hasColumn(table: String, column: String): Boolean =
+    query("PRAGMA table_info($table)").use { cursor ->
+        val nameIndex = cursor.getColumnIndexOrThrow("name")
+        while (cursor.moveToNext()) {
+            if (cursor.getString(nameIndex) == column) return@use true
+        }
+        false
+    }

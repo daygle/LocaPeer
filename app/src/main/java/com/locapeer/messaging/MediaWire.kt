@@ -42,7 +42,7 @@ object MediaWire {
     /** Envelope tag: a leading U+0001 control character that a user cannot type, followed by
      *  "LPM1". The control character is the first guard; the `{`-follows check in [isEnvelope]
      *  and the JSON parse in [decode] are the second. */
-    private const val MAGIC = "LPM1"
+    private const val MAGIC = "\u0001LPM1"
 
     /** Longest Base64 body accepted in a received envelope. The send side caps an image at
      *  150 KB and a file at 100 KB, so 400 KB of Base64 (~300 KB raw) leaves room without
