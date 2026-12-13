@@ -85,7 +85,6 @@ import kotlin.math.PI
 import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.maplibre.android.geometry.LatLng
 import com.locapeer.map.LocaMap

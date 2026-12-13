@@ -2,22 +2,37 @@ package com.locapeer
 
 import android.app.Application
 import android.content.Context
-import com.locapeer.util.AppLocale
-import com.locapeer.util.backgroundScope
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.locapeer.beacon.HeartbeatService
+import com.locapeer.invite.TrackResponseSender
+import com.locapeer.messaging.MediaCache
+import com.locapeer.settings.AppLockManager
 import com.locapeer.settings.AppPreferences
 import com.locapeer.subscriber.HeartbeatReceiver
 import com.locapeer.subscriber.MissedHeartbeatWorker
 import com.locapeer.subscriber.RetentionEnforcementWorker
+import com.locapeer.supervised.SupervisionApprovalManager
+import com.locapeer.supervised.SupervisionEndedSender
+import com.locapeer.supervised.SupervisionInviteResponder
+import com.locapeer.supervised.SupervisionInviteSender
+import com.locapeer.supervised.SupervisionResponseSender
+import com.locapeer.util.AppLocale
+import com.locapeer.util.AppNotifications
 import com.locapeer.util.DisplayFormat
+import com.locapeer.util.NotificationCancelToken
+import com.locapeer.util.backgroundScope
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 private const val TAG = "LocaPeerApplication"
@@ -28,25 +43,25 @@ class LocaPeerApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var heartbeatReceiver: HeartbeatReceiver
     @Inject lateinit var appPreferences: AppPreferences
-    @Inject lateinit var appLockManager: com.locapeer.settings.AppLockManager
+    @Inject lateinit var appLockManager: AppLockManager
     // Injected (not used here) so the singleton is constructed at app start and retries any
     // register answer whose publish failed or was interrupted by a process death.
-    @Inject lateinit var supervisionResponseSender: com.locapeer.supervised.SupervisionResponseSender
+    @Inject lateinit var supervisionResponseSender: SupervisionResponseSender
     // Injected so the singleton exists from start: it replays a supervisor answer that a
     // crash or a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var supervisionApprovalManager: com.locapeer.supervised.SupervisionApprovalManager
+    @Inject lateinit var supervisionApprovalManager: SupervisionApprovalManager
     // Injected so the singleton exists from start: it replays an invite answer that a crash
     // or a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var supervisionInviteResponder: com.locapeer.supervised.SupervisionInviteResponder
+    @Inject lateinit var supervisionInviteResponder: SupervisionInviteResponder
     // Injected so the singleton exists from start: it replays a supervision-ended notice
     // that a crash or a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var supervisionEndedSender: com.locapeer.supervised.SupervisionEndedSender
+    @Inject lateinit var supervisionEndedSender: SupervisionEndedSender
     // Injected so the singleton exists from start: it replays a TRACK_ACCEPT that a crash or
     // a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var trackResponseSender: com.locapeer.invite.TrackResponseSender
+    @Inject lateinit var trackResponseSender: TrackResponseSender
     // Injected so the singleton exists from start: it replays a supervision invite that a
     // crash or a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var supervisionInviteSender: com.locapeer.supervised.SupervisionInviteSender
+    @Inject lateinit var supervisionInviteSender: SupervisionInviteSender
 
     private val appScope = backgroundScope(TAG, Dispatchers.Default)
 
@@ -83,7 +98,7 @@ class LocaPeerApplication : Application(), Configuration.Provider {
         // Before anything can post: a worker or receiver running ahead of the background
         // start-up below would otherwise post to a channel that doesn't exist yet, which
         // Android drops silently.
-        com.locapeer.util.AppNotifications.ensureChannels(this)
+        AppNotifications.ensureChannels(this)
         // Initialise the lock state from the persisted snapshot and start the
         // ProcessLifecycleOwner observer so the foreground/background book-keeping
         // works for BiometricPrompt re-locking. Done synchronously here so the first
@@ -92,10 +107,10 @@ class LocaPeerApplication : Application(), Configuration.Provider {
         // A permission granted in system settings is only observed when the app comes back to
         // the foreground. Ask a running heartbeat service to re-check Activity Recognition so
         // a later grant starts AR-fused labels and the arrival fast path without a restart.
-        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(
-            androidx.lifecycle.LifecycleEventObserver { _, event ->
-                if (event == androidx.lifecycle.Lifecycle.Event.ON_START) {
-                    com.locapeer.beacon.HeartbeatService.requestActivityRecognitionRefresh(this)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_START) {
+                    HeartbeatService.requestActivityRecognitionRefresh(this)
                 }
             }
         )
@@ -133,13 +148,13 @@ class LocaPeerApplication : Application(), Configuration.Provider {
         appScope.launch(Dispatchers.IO) {
             // Load (or create) the notification cancel token here, so the file read never
             // runs on the main thread when a notification tap reaches MainActivity.
-            com.locapeer.util.NotificationCancelToken.get(this@LocaPeerApplication)
+            NotificationCancelToken.get(this@LocaPeerApplication)
             // Voice recordings orphaned by a process death mid-recording.
-            com.locapeer.messaging.MediaCache.sweepStaleRecordings(this@LocaPeerApplication)
+            MediaCache.sweepStaleRecordings(this@LocaPeerApplication)
             // One-time cleanup after the move from osmdroid to MapLibre: its tile cache and
             // settings are no longer read. MapLibre keeps its own cache.
             try {
-                java.io.File(filesDir, "osmdroid").takeIf { it.exists() }?.deleteRecursively()
+                File(filesDir, "osmdroid").takeIf { it.exists() }?.deleteRecursively()
                 deleteSharedPreferences("osmdroid")
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to remove the old osmdroid cache", e)
@@ -164,3 +179,4 @@ class LocaPeerApplication : Application(), Configuration.Provider {
         }
     }
 }
+
