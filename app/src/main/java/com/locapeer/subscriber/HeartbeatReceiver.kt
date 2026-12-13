@@ -1047,10 +1047,18 @@ class HeartbeatReceiver @Inject constructor(
             // A planned gap the sender announced (0 = none, also from older senders), for the
             // missed-update alert. Older catch-up heartbeats can't overwrite a newer entry.
             PeerQuietPeriods.record(context, canonicalDeviceId, payload.quietUntilMs, timestampMs)
+            // Relays don't guarantee order: a cadence pulse can land after the newer live
+            // pulses sent around it. That older fix is history, not where the contact is now,
+            // so it must not drive area or proximity alerts: placed between two newer fixes it
+            // flips the inside/outside state back and forth and reports a crossing that never
+            // happened (an "entered" right after the real "left").
+            val outOfOrder = prevHeartbeat != null && timestampMs < prevHeartbeat.timestamp
             if (isFresh) {
                 // They're updating again: a "hasn't updated" alert for them is now wrong.
                 notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
                 if (isSos) sendSosNotification(canonicalDeviceId, broadcaster.displayName, payload)
+            }
+            if (isFresh && !outOfOrder) {
                 // Alerts name the contact as saved locally, not by the payload's
                 // self-reported (peer-controlled) display name.
                 val alertEntity = entity.copy(displayName = broadcaster.displayName.ifBlank { entity.displayName })

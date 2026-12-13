@@ -24,6 +24,7 @@ import com.locapeer.invite.QrCodeGenerator
 import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.TempShareExpiryWorker
 import com.locapeer.supervised.SupervisedModeManager
+import com.locapeer.util.launchToCompletion
 import androidx.work.WorkManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -365,7 +366,10 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun exportBackup(uri: Uri, sections: Set<BackupSection>, password: String? = null) {
-        viewModelScope.launch {
+        // Runs to completion even if the user leaves the screen during the few seconds of key
+        // derivation: the file picker has already created the target file, and a cancelled
+        // export would leave an empty file there that looks like a saved backup.
+        launchToCompletion {
             try {
                 // Never write the raw private key to an unencrypted file. The export lands
                 // wherever the user's file picker points (Downloads, a cloud folder), and a
@@ -376,7 +380,7 @@ class SettingsViewModel @Inject constructor(
                         context.getString(com.locapeer.R.string.backup_key_needs_password),
                         isError = true
                     )
-                    return@launch
+                    return@launchToCompletion
                 }
                 val s = prefs.settings.first()
                 val plainBackup = LocaPeerBackup(
@@ -502,7 +506,7 @@ class SettingsViewModel @Inject constructor(
                 }
                 if (!written) {
                     _backupResult.value = BackupResult(context.getString(com.locapeer.R.string.backup_could_not_write_file), isError = true)
-                    return@launch
+                    return@launchToCompletion
                 }
                 val parts = sections.joinToString(", ") { context.getString(sectionLabelRes(it)) }
                 _backupResult.value = BackupResult(context.getString(
@@ -633,7 +637,9 @@ class SettingsViewModel @Inject constructor(
 
     fun applyRestore(sections: Set<BackupSection>) {
         val pending = _pendingRestore.value ?: return
-        viewModelScope.launch {
+        // Runs to completion: leaving the screen mid-restore must not stop it between sections,
+        // leaving some restored and others not, with no result shown.
+        launchToCompletion {
             val backup = pending.backup
             val restored = mutableListOf<String>()
             val failed = mutableListOf<String>()
