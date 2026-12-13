@@ -214,7 +214,12 @@ class KeyManager @Inject constructor(
     // DataStore read can overwrite a newer identity after the change has completed.
     suspend fun getPublicKeyHex(): String? = _publicKeyFlow.value ?: mutex.withLock {
         _publicKeyFlow.value ?: try {
-            context.keyStore.data.first()[KEY_PUBLIC_METADATA]?.also { _publicKeyFlow.value = it }
+            // Only a well-formed x-only hex key can be this device's identity. A corrupt or
+            // empty value in the column must not be published: callers that need a guaranteed
+            // key call ensureKeypair(), which derives and repairs it from the private key.
+            context.keyStore.data.first()[KEY_PUBLIC_METADATA]
+                ?.takeIf(::isWellFormedPublicKeyHex)
+                ?.also { _publicKeyFlow.value = it }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -222,6 +227,9 @@ class KeyManager @Inject constructor(
             null
         }
     }
+
+    private fun isWellFormedPublicKeyHex(value: String): Boolean =
+        value.length == 64 && value.all { it in '0'..'9' || it.lowercaseChar() in 'a'..'f' }
 
     /**
      * The stored private key, or null when this device has none. A transient Keystore failure

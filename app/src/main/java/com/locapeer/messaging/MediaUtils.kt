@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Base64
+import android.util.Log
 import android.util.LruCache
 import android.webkit.MimeTypeMap
 import java.io.ByteArrayOutputStream
@@ -20,6 +21,8 @@ import java.util.Locale
  * MediaRecorder, so it only needs Base64.
  */
 object MediaUtils {
+    private const val TAG = "MediaUtils"
+
     /** Longest-side cap in px after downscaling. */
     const val MAX_IMAGE_DIM = 1280
     /** Hard cap on compressed JPEG bytes before Base64 (~150 KB). */
@@ -64,7 +67,10 @@ object MediaUtils {
                 var total = 0
                 while (true) {
                     val read = input.read(chunk)
-                    if (read == -1) break
+                    // A provider that reports 0 bytes (a broken custom stream) would spin here
+                    // forever, so treat "no progress" as end of input like the sibling
+                    // readCapped helper does.
+                    if (read <= 0) break
                     total += read
                     // One byte over the cap is enough to know it won't fit; stop before buffering more.
                     if (total > MAX_FILE_BYTES) return@use FileReadResult.TooLarge
@@ -97,7 +103,13 @@ object MediaUtils {
 
     /** Resolves a MIME type from the resolver, or the filename extension, defaulting to octet-stream. */
     private fun mimeType(context: Context, uri: Uri, name: String): String {
-        context.contentResolver.getType(uri)?.let { if (it.isNotBlank()) return it }
+        // getType() throws for a revoked or hostile provider; fall back to the extension.
+        val resolved = try {
+            context.contentResolver.getType(uri)
+        } catch (_: Exception) {
+            null
+        }
+        resolved?.takeIf { it.isNotBlank() }?.let { return it }
         val ext = name.substringAfterLast('.', "").lowercase(Locale.US)
         if (ext.isNotEmpty()) {
             MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)?.let { return it }
@@ -127,7 +139,17 @@ object MediaUtils {
      * quality until the result is under [MAX_IMAGE_BYTES]. Returns Base64 (NO_WRAP), or null if the
      * image can't be read. Call off the main thread.
      */
-    fun compressImageToBase64(context: Context, uri: Uri): String? {
+    fun compressImageToBase64(context: Context, uri: Uri): String? = try {
+        compressImageToBase64OrThrow(context, uri)
+    } catch (e: Exception) {
+        // A picker grant can lapse (SecurityException) or a provider can throw
+        // (FileNotFoundException, remote-provider failure). Callers run in a coroutine, so an
+        // escaped exception would kill the process instead of showing "couldn't read file".
+        Log.w(TAG, "Could not read image for sending", e)
+        null
+    }
+
+    private fun compressImageToBase64OrThrow(context: Context, uri: Uri): String? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, bounds)
@@ -164,16 +186,21 @@ object MediaUtils {
         }
 
         var quality = 70
-        var bytes: ByteArray
+        var bytes: ByteArray? = null
         while (true) {
             val out = ByteArrayOutputStream()
-            bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)
-            bytes = out.toByteArray()
-            if (bytes.size <= MAX_IMAGE_BYTES || quality <= 30) break
+            // A failed encode leaves the buffer empty; sending that would deliver a blank
+            // attachment the receiver rejects, so stop and report it instead.
+            if (!bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)) break
+            val encoded = out.toByteArray()
+            if (encoded.isEmpty()) break
+            bytes = encoded
+            if (encoded.size <= MAX_IMAGE_BYTES || quality <= 30) break
             quality -= 10
         }
         bmp.recycle()
-        return if (bytes.size <= MAX_IMAGE_BYTES) Base64.encodeToString(bytes, Base64.NO_WRAP) else null
+        val result = bytes ?: return null
+        return if (result.size <= MAX_IMAGE_BYTES) Base64.encodeToString(result, Base64.NO_WRAP) else null
     }
 
     /**

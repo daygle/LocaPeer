@@ -186,7 +186,11 @@ interface CircleDao {
             )
         ) {
             GroupControl.Update.APPLY_SIGNED -> {
-                if (existing.creatorPubkey != creatorPubkey) setCreator(circleId, creatorPubkey)
+                // Case-insensitive like every other creator check in this file, so a peer that
+                // forwards the key in different case does not trigger a pointless UPDATE.
+                if (!existing.creatorPubkey.equals(creatorPubkey, ignoreCase = true)) {
+                    setCreator(circleId, creatorPubkey)
+                }
                 if (existing.name != name && name.isNotBlank()) renameCircle(circleId, name)
                 replaceMembers(circleId, memberPubkeys)
                 setControl(circleId, signedVersion, signedSig)

@@ -513,10 +513,20 @@ class MessagingViewModel @Inject constructor(
         // Milliseconds keep versions increasing across reinstalls; +1 covers a clock set back.
         val version = maxOf(circle.controlVersion + 1, System.currentTimeMillis())
         val sig = GroupControl.sign(crypto, myPriv, gid, myPubHex, version, members, gname)
-        check(circleDao.setLocalControl(gid, circle.controlVersion, version, sig) == 1) {
-            "Circle membership changed while preparing the message"
+        if (circleDao.setLocalControl(gid, circle.controlVersion, version, sig) == 1) {
+            return copy(cver = version, csig = sig)
         }
-        return copy(cver = version, csig = sig)
+        // Another send advanced the stored version from the same snapshot (two messages sent
+        // back to back after a membership change). Reuse the stored signature when it still
+        // describes this circle; otherwise send unsigned instead of dropping the message.
+        val current = circleDao.getCircle(gid)
+        if (current != null && current.controlSig.isNotEmpty() && GroupControl.verify(
+                crypto, current.controlSig, gid, current.creatorPubkey, current.controlVersion, members, gname
+            )
+        ) {
+            return copy(cver = current.controlVersion, csig = current.controlSig)
+        }
+        return this
     }
 
     /** Share the current location with a whole circle: a group message whose body is an OSM pin URL. */
@@ -835,7 +845,8 @@ class MessagingViewModel @Inject constructor(
 
     fun deleteConversation(peerId: String) {
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
-        mediaCache.evictAll()
+        // No mediaCache.evictAll() here: it dropped decoded media for every other thread. The
+        // cache is already cleared in onCleared, and stale entries are harmless.
         viewModelScope.launch {
             messageDao.deleteAllForPeer(peerId)
             // No reaction sweep here: `message_reactions` only ever holds circle rows, and a 1:1

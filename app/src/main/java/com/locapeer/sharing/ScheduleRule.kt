@@ -36,15 +36,25 @@ fun newScheduleRule() = ScheduleRule(id = java.util.UUID.randomUUID().toString()
  */
 fun String.toScheduleRules(): List<ScheduleRule> =
     try {
-        scheduleJson.decodeFromString<List<ScheduleRule>>(this)
-            .map { rule ->
-                rule.copy(
-                    label = rule.label.trim().take(MAX_RULE_LABEL_CHARS),
-                    days = rule.days and DAYS_MASK,
-                    startMinute = rule.startMinute.coerceIn(0, MAX_MINUTE_OF_DAY),
-                    endMinute = rule.endMinute.coerceIn(0, MAX_MINUTE_OF_DAY)
-                )
+        val decoded = scheduleJson.decodeFromString<List<ScheduleRule>>(this)
+        val seenIds = HashSet<String>()
+        decoded.map { rule ->
+            // The editor keys its list by id, so a blank or repeated id (a hand-edited or
+            // older backup) would crash it with "Key was already used". Give it a fresh one.
+            val storedId = rule.id.trim()
+            val id = if (storedId.isNotEmpty() && seenIds.add(storedId)) {
+                storedId
+            } else {
+                java.util.UUID.randomUUID().toString().also { seenIds.add(it) }
             }
+            rule.copy(
+                id = id,
+                label = rule.label.trim().take(MAX_RULE_LABEL_CHARS),
+                days = rule.days and DAYS_MASK,
+                startMinute = rule.startMinute.coerceIn(0, MAX_MINUTE_OF_DAY),
+                endMinute = rule.endMinute.coerceIn(0, MAX_MINUTE_OF_DAY)
+            )
+        }
     } catch (_: Exception) {
         emptyList()
     }

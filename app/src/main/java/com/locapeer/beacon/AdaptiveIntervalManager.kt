@@ -29,7 +29,8 @@ class AdaptiveIntervalManager @Inject constructor(
 
     fun getIntervalMillis(settings: AppSettings): Long {
         if (isSosMode) return 15_000L
-        if (batteryLevel < 20) return cadenceIntervalMillis(settings)
+        // Low battery is handled by cadenceIntervalMillis, and isLiveViewActive refuses the
+        // boost below 20% too, so no separate low-battery branch is needed here.
         // A contact with our pin selected pulls updates to the chosen live cadence, but only
         // while their lease is live; it lapses seconds after they deselect us.
         if (isLiveViewActive(settings.allowLiveBoost)) return liveIntervalMillis(settings)
