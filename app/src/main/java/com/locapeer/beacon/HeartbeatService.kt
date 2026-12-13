@@ -1177,6 +1177,12 @@ class HeartbeatService : LifecycleService() {
                 startupTransition = null
                 startupComplete = true
             }
+            // Sharing switched off while startup was loading: the settings collector skipped
+            // that change behind its startup gate, so apply it now (an SOS keeps running).
+            if (isStarted && !currentSettings.heartbeatEnabled && !isSos) {
+                Log.i(TAG, "Location sharing was switched off during startup: stopping")
+                stopSelf()
+            }
         }
         return true
     }

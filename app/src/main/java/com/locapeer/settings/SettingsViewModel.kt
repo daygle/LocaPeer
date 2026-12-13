@@ -320,15 +320,12 @@ class SettingsViewModel @Inject constructor(
                 peerDao.getPeersReceivingMyLocation().first().map { it.deviceId }.filter { it !in paused },
                 if (enabled) 0L else com.locapeer.sharing.SharingSchedule.QUIET_INDEFINITELY
             )
+            // Switching off needs no command: the running service sees the setting change and
+            // stops itself unless an SOS is active. ACTION_STOP would also end that SOS, and an
+            // emergency must keep reaching SOS contacts with sharing off.
             if (enabled) {
                 val intent = Intent(context, HeartbeatService::class.java)
                 context.startForegroundService(intent)
-            } else {
-                context.startService(
-                    Intent(context, HeartbeatService::class.java).apply {
-                        action = ACTION_STOP
-                    }
-                )
             }
         }
     }
