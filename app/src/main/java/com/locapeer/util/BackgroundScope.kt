@@ -1,11 +1,15 @@
 package com.locapeer.util
 
+import android.content.BroadcastReceiver
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * Process-lifetime scope for singletons' background work. A bare
@@ -19,3 +23,29 @@ fun backgroundScope(tag: String, dispatcher: CoroutineDispatcher = Dispatchers.I
         SupervisorJob() + dispatcher +
             CoroutineExceptionHandler { _, e -> Log.e(tag, "Uncaught background failure", e) }
     )
+
+/**
+ * Runs [block] off the main thread for the duration of one broadcast, via [BroadcastReceiver.goAsync].
+ *
+ * The broadcast is finished only after [block] returns, so anything user-visible (a toast) must be
+ * awaited inside it with `withContext(Dispatchers.Main)`, never launched as a child: a child still
+ * running at `finish()` belongs to a receiver the system may already have torn down. A failure is
+ * logged under [tag] rather than crashing the process, and the scope is cancelled afterwards so
+ * nothing outlives the broadcast.
+ */
+fun BroadcastReceiver.launchForBroadcast(tag: String, block: suspend CoroutineScope.() -> Unit) {
+    val pendingResult = goAsync()
+    val scope = backgroundScope(tag)
+    scope.launch {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(tag, "Broadcast handling failed", e)
+        } finally {
+            pendingResult.finish()
+            scope.cancel()
+        }
+    }
+}
