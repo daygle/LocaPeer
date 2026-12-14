@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.locapeer.util.launchToCompletion
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
@@ -49,6 +50,9 @@ class ScanViewModel @Inject constructor(
      *  withdraws it. Written on the main thread, read by the manager's decision callback. */
     @Volatile private var awaitingInvite: InviteData? = null
 
+    /** True while [confirmAdd] is running. Main thread only. */
+    private var confirming = false
+
     /**
      * Parse and validate an invite, then stage it for explicit confirmation instead of
      * adding the contact immediately. Establishing two-way location sharing must be a
@@ -57,6 +61,12 @@ class ScanViewModel @Inject constructor(
      */
     fun processQrCode(raw: String) {
         if (processed) return
+        // A QR made from a shared invite link holds the link, not the JSON the app's own QR
+        // holds; it used to be refused as an invalid invite.
+        if (raw.startsWith("locapeer://")) {
+            processInviteLink(raw)
+            return
+        }
         processed = true
         // A deep link can carry any amount of text. Refuse an oversized one before the parser
         // allocates a tree for it: a real invite is a few hundred bytes.
@@ -123,14 +133,20 @@ class ScanViewModel @Inject constructor(
      *  behind their back. */
     fun confirmAdd() {
         val invite = pendingInvite ?: return
-        viewModelScope.launch {
+        // A second tap while the first add runs would add again and send a second request.
+        if (confirming) return
+        confirming = true
+        // Runs to the end even if the user leaves the screen: cancelled between the contact row
+        // and the track request, the add left a SEND_RECEIVE contact who was never asked, and
+        // the roll-back below (which only runs on a failed send) never ran.
+        launchToCompletion {
             try {
                 // Adding yourself would make every heartbeat and message loop back to this device.
                 if (invite.publicKeyHex == keyManager.ensureKeypair().second) {
                     pendingInvite = null
                     processed = false
                     _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_own_invite))
-                    return@launch
+                    return@launchToCompletion
                 }
                 if (prefs.settings.first().supervisionActive) {
                     // Set waiting first: requestAdd may finish synchronously if supervision
@@ -172,7 +188,7 @@ class ScanViewModel @Inject constructor(
                         pendingInvite = null
                         processed = false
                         _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_unknown))
-                        return@launch
+                        return@launchToCompletion
                     }
                     pendingInvite = null
                     processed = true
@@ -182,6 +198,8 @@ class ScanViewModel @Inject constructor(
                 Log.e("ScanViewModel", "Adding the contact failed", e)
                 _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_unknown))
                 processed = false
+            } finally {
+                confirming = false
             }
         }
     }

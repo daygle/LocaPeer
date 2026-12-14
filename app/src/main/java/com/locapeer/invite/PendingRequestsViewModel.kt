@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.locapeer.util.launchToCompletion
 import javax.inject.Inject
 
 @HiltViewModel
@@ -28,11 +29,12 @@ class PendingRequestsViewModel @Inject constructor(
         .map { queue -> queue.map { it.contactPubkeyHex }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
+    // Run to the end even if the list closes: see IncomingShareRequestViewModel.
     fun accept(request: PendingRequestEntity, locationRole: String, messagingEnabled: Boolean) {
-        viewModelScope.launch { actions.accept(request, locationRole, messagingEnabled) }
+        launchToCompletion { actions.accept(request, locationRole, messagingEnabled) }
     }
 
     fun decline(request: PendingRequestEntity) {
-        viewModelScope.launch { actions.decline(request) }
+        launchToCompletion { actions.decline(request) }
     }
 }
