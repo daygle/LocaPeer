@@ -17,10 +17,14 @@ class SupervisionGateViewModel @Inject constructor(
     private val manager: SupervisedModeManager
 ) : ViewModel() {
 
-    /** Whether supervised-mode gates apply: requested AND accepted by the supervisor. */
-    val supervisedModeEnabled: StateFlow<Boolean> = prefs.settings
-        .map { it.supervisionActive }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    /**
+     * Whether supervised-mode gates apply: requested AND accepted by the supervisor. Null until
+     * the settings have loaded: starting at false drew (and ran) the locked screen for a
+     * supervised device until the stored flag arrived, so screens wait on null instead.
+     */
+    val supervisedModeEnabled: StateFlow<Boolean?> = prefs.settings
+        .map<_, Boolean?> { it.supervisionActive }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val unlockState = manager.unlockState
 
