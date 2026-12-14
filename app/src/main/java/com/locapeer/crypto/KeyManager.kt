@@ -246,7 +246,9 @@ class KeyManager @Inject constructor(
     private suspend fun readPrivateKey(): String? = withContext(Dispatchers.IO) {
         try {
             val enc = context.keyStore.data.first()[KEY_PRIVATE_ENCRYPTED] ?: return@withContext null
-            decryptStoredKey(enc)?.also { if (it.length == 64) cachedPrivHex = it }
+            // Same rule as [ensureKeypair]: only a 64-char value can be a key. Anything else
+            // is reported as no key rather than handed to signing and decryption to fail there.
+            decryptStoredKey(enc)?.takeIf { it.length == 64 }?.also { cachedPrivHex = it }
         } catch (e: CancellationException) {
             throw e
         } catch (e: KeyStoreUnavailableException) {

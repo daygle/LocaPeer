@@ -227,8 +227,8 @@ object DatabaseEncryption {
      * first (deleting a file behind an open SQLCipher handle leaves handles pointing at removed
      * inodes, and a mid-flush failure can strand a -wal that references an unrecoverable page
      * set); and MUST restart the process afterwards so the heuristics in [prepare] run against
-     * a fresh filesystem instead of a half-deleted one. The per-version Keystore alias
-     * [WRAP_KEY_ALIAS] regenerates on next launch, which is why the caller deletes it too.
+     * a fresh filesystem instead of a half-deleted one. The Keystore wrap key [WRAP_KEY_ALIAS]
+     * is deleted here too; [prepare] creates a new one on the next launch.
      */
     fun eraseAll(context: Context, dbName: String) {
         val dbFile = context.getDatabasePath(dbName)

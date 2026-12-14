@@ -962,7 +962,10 @@ class SettingsViewModel @Inject constructor(
     fun deleteIdentityAndEraseAllData() {
         if (_erasingAllData.value) return
         _erasingAllData.value = true
-        viewModelScope.launch(Dispatchers.IO) {
+        // Must run to the end even if the user leaves the screen: cancelled midway, the
+        // runCatching steps below swallowed the cancellation, so the database was deleted but
+        // the identity key and settings were not, and the process still restarted as if done.
+        launchToCompletion { withContext(Dispatchers.IO) {
             try {
                 // 0. Best-effort in-band notice to the supervisor (kind 1066) that this
                 //    identity is being erased, signed while the key still exists. This
@@ -1015,7 +1018,7 @@ class SettingsViewModel @Inject constructor(
                 Log.e(TAG, "Identity erase failed; restarting into a fresh process anyway", e)
                 Runtime.getRuntime().exit(0)
             }
-        }
+        } }
     }
 
     private val _backupResult = MutableStateFlow<BackupResult?>(null)
