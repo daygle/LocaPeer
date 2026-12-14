@@ -119,6 +119,8 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             if (elapsed > expected * 2 && alertState.getLong(alertKey, -1L) != latest.receivedAt) {
                 alertState.edit { putLong(alertKey, latest.receivedAt) }
                 val minutesAgo = elapsed / 60_000
+                // A contact with no name would make the title read "<blank> went quiet".
+                val name = peer.displayName.ifBlank { applicationContext.getString(R.string.fallback_unknown) }
                 // Unique data URI: extras don't participate in PendingIntent matching
                 // (Intent.filterEquals), so without it a requestCode hash collision
                 // between two peers would silently share one PendingIntent.
@@ -139,13 +141,13 @@ class MissedHeartbeatWorker @AssistedInject constructor(
                 // last-seen detail carried in the private text.
                 val publicVersion = NotificationCompat.Builder(applicationContext, com.locapeer.util.AppNotifications.CHANNEL_ALERTS)
                     .setSmallIcon(R.drawable.ic_notif_alert)
-                    .setContentTitle(applicationContext.getString(R.string.notif_missed_title, peer.displayName))
+                    .setContentTitle(applicationContext.getString(R.string.notif_missed_title, name))
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .build()
                 val notification = NotificationCompat.Builder(applicationContext, com.locapeer.util.AppNotifications.CHANNEL_ALERTS)
                     .setSmallIcon(R.drawable.ic_notif_alert)
-                    .setContentTitle(applicationContext.getString(R.string.notif_missed_title, peer.displayName))
+                    .setContentTitle(applicationContext.getString(R.string.notif_missed_title, name))
                     .setContentText(applicationContext.getString(R.string.notif_missed_text, minutesAgo.toString()))
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setContentIntent(pi)

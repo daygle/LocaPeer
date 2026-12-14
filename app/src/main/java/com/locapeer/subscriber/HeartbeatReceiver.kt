@@ -493,6 +493,17 @@ class HeartbeatReceiver @Inject constructor(
     private var flushJob: Job? = null
     private var flushFailures = 0
 
+    /**
+     * A notification action that only runs once the device is unlocked (Android 12+). Accepting
+     * supervision starts sending this device's location to someone, or starts receiving theirs;
+     * without this, anyone holding the locked phone could tap Accept from the lock screen
+     * whenever the system shows full notification content there.
+     */
+    private fun lockScreenProtectedAction(title: String, intent: PendingIntent): NotificationCompat.Action =
+        NotificationCompat.Action.Builder(0, title, intent)
+            .setAuthenticationRequired(true)
+            .build()
+
     // A notification opens the existing lock-gated approval UI. No decision or
     // contact information is exposed on the lock screen.
     private fun updateApprovalNotification(request: SupervisionApprovalManager.PendingRequest?) {
@@ -1762,9 +1773,11 @@ class HeartbeatReceiver @Inject constructor(
                 .bigText(context.getString(R.string.notif_supervisor_request_big, payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS))))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openAppPi)
-            .addAction(0, context.getString(R.string.notif_action_accept), acceptPi)
+            .addAction(lockScreenProtectedAction(context.getString(R.string.notif_action_accept), acceptPi))
             .addAction(0, context.getString(R.string.common_decline), declinePi)
             .setAutoCancel(false)
+            // Who is asking is hidden on a locked screen, like the other contact alerts.
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
         notificationManager.notify(event.pubkey, NOTIF_ID_SUPERVISED_REGISTER, notification)
     }
@@ -1967,8 +1980,9 @@ class HeartbeatReceiver @Inject constructor(
                 .setContentText(context.getString(R.string.notif_supervised_invite_text))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(false)
-                .addAction(0, context.getString(R.string.notif_action_accept), acceptPi)
+                .addAction(lockScreenProtectedAction(context.getString(R.string.notif_action_accept), acceptPi))
                 .addAction(0, context.getString(R.string.common_decline), declinePi)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .build()
         )
     }
