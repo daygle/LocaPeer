@@ -77,6 +77,8 @@ private const val SOS_QUEUE_MAX_AGE_MS = 60 * 60_000L // 1h
 private const val OUTBOX_ACK_TIMEOUT_MS = 30_000L
 internal const val LEGACY_CATCH_UP_LIMIT = 1000
 private const val HISTORY_SUBSCRIPTION_PREFIX = "lp-history-"
+/** How a relay's `["OK", ...]` answer starts on the wire (relays send compact JSON). */
+private const val OK_FRAME_PREFIX = "[\"OK\""
 // Keep bursts of verified relay events bounded while the ordered downstream collector is busy.
 // The count must comfortably exceed a catch-up replay (the heartbeat catch-up asks for up to
 // 1,000 events), so ordinary restore never trips the overflow path; the byte budget is the real
@@ -1001,7 +1003,13 @@ class NostrRelayClient @Inject constructor(
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                if (removed || inboundBackpressured || this@RelayConnection.webSocket !== webSocket) return
+                if (removed || this@RelayConnection.webSocket !== webSocket) return
+                // While the inbound queue is full, skip everything except a relay's OK answers.
+                // Skipped events are replayed by resubscribeAll() once the queue drains, but an
+                // OK is never resent: dropping it left an accepted message showing as sending,
+                // and its outbox row waiting out the ack timeout. OK frames are small and need
+                // no queue space, and relays send compact JSON, so the prefix check is enough.
+                if (inboundBackpressured && !text.startsWith(OK_FRAME_PREFIX)) return
                 // Bound parser/signature work before building a JSON tree. Legitimate inline
                 // media envelopes fit well below this limit.
                 if (text.length > 2 * 1024 * 1024) return
