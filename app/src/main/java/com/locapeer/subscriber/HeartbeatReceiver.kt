@@ -1366,8 +1366,8 @@ class HeartbeatReceiver @Inject constructor(
                 Log.w(TAG, "Dropping circle message for ${group.gid}: ${group.members.size} members")
                 return
             }
-            // Bound the sender-chosen name once: the stored circle and its message notification
-            // must show the same name, and neither may render an unbounded peer string.
+            // Bound the sender-chosen name before it is stored: no unbounded peer string may be
+            // rendered.
             val circleName = group.gname.take(MAX_CIRCLE_NAME_CHARS)
             circleDao.materialiseFromRemote(
                 circleId = group.gid,
@@ -1387,11 +1387,16 @@ class HeartbeatReceiver @Inject constructor(
             // Auto-unarchive on receive, mirroring the 1:1 peer path: a fresh message pulls the
             // circle back onto the Circles tab, but a late-arriving/queued message that predates
             // an explicit archive action doesn't silently undo it.
-            circleDao.getCircle(group.gid)?.let { circleRow ->
-                if (circleRow.isArchived && messageTimestampMs > circleRow.archivedAt) {
+            val circleRow = circleDao.getCircle(group.gid)
+            circleRow?.let {
+                if (it.isArchived && messageTimestampMs > it.archivedAt) {
                     circleDao.unarchive(group.gid)
                 }
             }
+            // Notify under the name the circle actually has. The envelope's name is
+            // sender-chosen, and materialiseFromRemote ignores it unless the creator sent it, so
+            // a member could otherwise title the notification with a name the circle never had.
+            val notifyName = circleRow?.name ?: circleName
             // The logical id is what circle reactions target. It is sender-chosen, so a member
             // reusing an id already held in this circle (to capture reactions meant for another
             // message) has it dropped: the first message to claim an id keeps it.
@@ -1425,7 +1430,7 @@ class HeartbeatReceiver @Inject constructor(
                         remoteMessageId = logicalId,
                     )
                 )
-                sendGroupMessageNotification(circleName, sender.displayName, preview, group.gid)
+                sendGroupMessageNotification(notifyName, sender.displayName, preview, group.gid)
                 return
             }
             // Safety net: never persist raw magic-prefixed bytes (corrupted or unsupported media
@@ -1449,7 +1454,7 @@ class HeartbeatReceiver @Inject constructor(
                     remoteMessageId = logicalId
                 )
             )
-            sendGroupMessageNotification(circleName, sender.displayName, content, group.gid)
+            sendGroupMessageNotification(notifyName, sender.displayName, content, group.gid)
             return
         }
 
