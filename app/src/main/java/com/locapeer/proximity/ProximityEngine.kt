@@ -64,6 +64,11 @@ class ProximityEngine @Inject constructor(
     // null values, and "this peer has no alert" (the common case) must be cached too.
     private class CachedAlert(val alert: com.locapeer.data.entity.ProximityAlertEntity?)
     private val alertsCache = ConcurrentHashMap<String, CachedAlert>()
+    // Bumped before every cache clear. A lookup that started before an alert was switched
+    // off, deleted or resized can finish after the clear; caching its result would keep the
+    // old alert in force until an unrelated change. Results only stay cached if no clear
+    // happened meanwhile.
+    private val alertsCacheGeneration = java.util.concurrent.atomic.AtomicLong()
 
     // Cache our own location to avoid redundant FusedLocation calls when multiple peers pulse at once.
     @Volatile private var cachedOwnLocation: android.location.Location? = null
@@ -87,6 +92,7 @@ class ProximityEngine @Inject constructor(
         scope.launch {
             var prunedStoredState = false
             proximityAlertDao.getAll().collect { alerts ->
+                alertsCacheGeneration.incrementAndGet()
                 alertsCache.clear()
                 val present = alerts.mapTo(mutableSetOf()) { it.peerDeviceId }
                 // [alertWasActive] only knows alerts seen by this process, so state persisted for
@@ -120,9 +126,15 @@ class ProximityEngine @Inject constructor(
 
     @SuppressLint("MissingPermission")
     suspend fun evaluate(peerHeartbeat: HeartbeatEntity) {
-        val alert = (alertsCache[peerHeartbeat.deviceId]
-            ?: CachedAlert(proximityAlertDao.getForPeer(peerHeartbeat.deviceId))
-                .also { alertsCache[peerHeartbeat.deviceId] = it }
+        val peerKey = peerHeartbeat.deviceId
+        val generation = alertsCacheGeneration.get()
+        val alert = (alertsCache[peerKey]
+            ?: CachedAlert(proximityAlertDao.getForPeer(peerKey)).also {
+                // Put, then re-check: a clear between a check and the put would still let
+                // the stale entry in.
+                alertsCache[peerKey] = it
+                if (alertsCacheGeneration.get() != generation) alertsCache.remove(peerKey, it)
+            }
             ).alert ?: return
         if (!alert.active) return
 
