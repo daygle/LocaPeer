@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
@@ -132,10 +131,12 @@ class CirclesViewModel @Inject constructor(
      * the members first.
      */
     fun deleteCircle(circleId: String) {
-        viewModelScope.launch {
+        // The chat screen closes as soon as the user picks this, which cancelled the deletion
+        // partway: the circle could be gone with its messages and media still on disk.
+        launchToCompletion {
             // Members leave through MessagingViewModel.leaveCircle, which tells the owner; this
             // silent local path is only for the owner (or a circle with no recorded owner).
-            if (!mayEdit(circleId)) return@launch
+            if (!mayEdit(circleId)) return@launchToCompletion
             // Record the removal before dropping the row. Circles with no recorded owner (created
             // before ownership existed) are deleted through this path too, and without the record a
             // member's straggler would re-create a circle the user deliberately removed.
