@@ -78,6 +78,11 @@ class GeofenceEngine @Inject constructor(
     // Decoded polygon rings per area id. Rings are immutable and areas are few, so this
     // avoids re-parsing the stored string on every heartbeat for every fence.
     private val ringCache = ConcurrentHashMap<String, List<Pair<Double, Double>>>()
+    // Bumped before every cache clear. A load that started before an assignment or area
+    // change can finish after the clear; caching its result would keep alerting for an
+    // assignment just switched off or deleted (or test against an area's old shape) until
+    // the next unrelated change. Loads only cache when no clear happened meanwhile.
+    private val cacheGeneration = java.util.concurrent.atomic.AtomicLong()
     // Whether each fence+person assignment was on at the last DB emission, so an
     // assignment switched back on can report the visit already in progress.
     private val wasActiveAssignment = ConcurrentHashMap<String, Boolean>()
@@ -90,6 +95,7 @@ class GeofenceEngine @Inject constructor(
             // Re-fetch everything whenever ANY assignment changes, and notice assignments
             // turned back on so their current state can be reported.
             geofenceAssignmentDao.observeAll().collect { assignments ->
+                cacheGeneration.incrementAndGet()
                 fencesCache.clear()
                 ringCache.clear()
                 val present = assignments.mapTo(mutableSetOf()) { "${it.geofenceId}:${it.trackedDeviceId}" }
@@ -109,6 +115,7 @@ class GeofenceEngine @Inject constructor(
             // Editing an area's centre or radius only touches the geofence row, so watch
             // that table too - and drop state for areas that no longer exist.
             geofenceDao.getAllGeofences().collect { fences ->
+                cacheGeneration.incrementAndGet()
                 fencesCache.clear()
                 ringCache.clear()
                 val ids = fences.mapTo(HashSet()) { it.id }
@@ -131,9 +138,14 @@ class GeofenceEngine @Inject constructor(
     }
 
     suspend fun evaluate(current: HeartbeatEntity, previous: HeartbeatEntity?) {
-        val fences = fencesCache.getOrPut(current.deviceId) {
-            geofenceAssignmentDao.getActiveGeofencesForDevice(current.deviceId)
-        }
+        val generation = cacheGeneration.get()
+        val fences = fencesCache[current.deviceId]
+            ?: geofenceAssignmentDao.getActiveGeofencesForDevice(current.deviceId).also {
+                // Put, then re-check: a clear landing between a check and the put would
+                // otherwise still let the stale list in.
+                fencesCache[current.deviceId] = it
+                if (cacheGeneration.get() != generation) fencesCache.remove(current.deviceId, it)
+            }
         fences.forEach { fence ->
             val key = "${fence.id}:${current.deviceId}"
             // A polygon's ring, or null for a circle. A malformed stored ring is cached as
@@ -142,6 +154,7 @@ class GeofenceEngine @Inject constructor(
             val cachedRing: List<Pair<Double, Double>> = ringCache[fence.id]
                 ?: (GeofencePolygon.decode(fence.polygon) ?: emptyList()).also {
                     ringCache[fence.id] = it
+                    if (cacheGeneration.get() != generation) ringCache.remove(fence.id, it)
                 }
             val ring = cachedRing.ifEmpty { null }
             // Circle fences size themselves by radius. A polygon's bounding radius badly

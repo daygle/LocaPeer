@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.w3c.dom.Element
@@ -161,7 +160,7 @@ object GeofenceExchange {
     private fun parseGeoJson(text: String, fallbackBase: String): List<ImportedArea> {
         val root = Json.parseToJsonElement(text)
         val features = when (root.objectOrNull()?.string("type")) {
-            "FeatureCollection" -> root.jsonObject["features"]?.jsonArray.orEmpty()
+            "FeatureCollection" -> root.jsonObject["features"].jsonArray().orEmpty()
             "Feature" -> listOf(root)
             else -> emptyList()
         }
@@ -194,19 +193,19 @@ object GeofenceExchange {
             ?: DEFAULT_RADIUS_M.toDouble()
         return when (geometry.string("type")) {
             "Point" -> {
-                val coords = geometry["coordinates"]?.jsonArray ?: return null
+                val coords = geometry["coordinates"].jsonArray() ?: return null
                 val lng = coords.getOrNull(0)?.numberOrNull() ?: return null
                 val lat = coords.getOrNull(1)?.numberOrNull() ?: return null
                 if (!validPoint(lat, lng)) return null
                 ImportedArea(name, lat, lng, clampRadius(radius), null)
             }
             "Polygon" -> {
-                val rings = geometry["coordinates"]?.jsonArray ?: return null
-                areaForRing(name, ringFromJson(rings.firstOrNull()?.jsonArray))
+                val rings = geometry["coordinates"].jsonArray() ?: return null
+                areaForRing(name, ringFromJson(rings.firstOrNull().jsonArray()))
             }
             "MultiPolygon" -> {
-                val first = geometry["coordinates"]?.jsonArray?.firstOrNull()?.jsonArray
-                    ?.firstOrNull()?.jsonArray
+                val first = geometry["coordinates"].jsonArray()?.firstOrNull().jsonArray()
+                    ?.firstOrNull().jsonArray()
                 areaForRing(name, ringFromJson(first))
             }
             else -> null
@@ -361,7 +360,11 @@ object GeofenceExchange {
     }
 }
 
-/** Empty JSON array when the node is absent or not an array, so callers can iterate freely. */
+/**
+ * The node as an array, or null when it is absent or not an array. The library's `jsonArray`
+ * property throws instead, so one feature with malformed coordinates failed the whole import
+ * where the KML path skips just that placemark.
+ */
 private fun JsonElement?.jsonArray(): JsonArray? = (this as? JsonArray)
 
 /** Longest area name kept, matching the backup-restore cap. */
