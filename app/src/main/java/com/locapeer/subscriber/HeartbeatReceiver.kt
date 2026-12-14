@@ -1072,7 +1072,11 @@ class HeartbeatReceiver @Inject constructor(
             if (isFresh && !outOfOrder) {
                 // Alerts name the contact as saved locally, not by the payload's
                 // self-reported (peer-controlled) display name.
-                val alertEntity = entity.copy(displayName = broadcaster.displayName.ifBlank { entity.displayName })
+                // A contact with no name at all reads "Unknown", not "  is nearby".
+                val alertEntity = entity.copy(
+                    displayName = broadcaster.displayName.ifBlank { entity.displayName }
+                        .ifBlank { context.getString(R.string.fallback_unknown) }
+                )
                 geofenceEngine.evaluate(alertEntity, prevHeartbeat)
                 // Proximity may wait up to 15s for an own-location fix; run it beside the
                 // event pipeline so it can't stall every other incoming event meanwhile.

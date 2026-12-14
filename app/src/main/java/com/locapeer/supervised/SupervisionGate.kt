@@ -133,6 +133,12 @@ fun SupervisionGate(
     }
 }
 
+/** Shown by a gated screen until it knows whether supervision applies (see SupervisionGateViewModel). */
+@Composable
+fun SupervisionGateLoading() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+}
+
 /** True when [this] state is the answer to the request [requestId] this gate made. */
 private fun SupervisedModeManager.UnlockState.belongsTo(requestId: String?): Boolean = when (this) {
     is SupervisedModeManager.UnlockState.Idle -> true

@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import com.locapeer.util.launchToCompletion
 import java.util.UUID
 import javax.inject.Inject
 
@@ -69,9 +69,11 @@ class GeofenceViewModel @Inject constructor(
         assignmentDao.observeAssignmentsForContact(deviceId)
 
     // --- Geofence areas ---
+    // Writes run to completion: an import queues one create per area and the user may leave
+    // right after, and deleting an area is two steps that must not stop halfway.
 
     fun createArea(name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String? = null) {
-        viewModelScope.launch {
+        launchToCompletion {
             geofenceDao.upsert(
                 GeofenceEntity(
                     id = UUID.randomUUID().toString(),
@@ -86,11 +88,11 @@ class GeofenceViewModel @Inject constructor(
     }
 
     fun updateArea(area: GeofenceEntity) {
-        viewModelScope.launch { geofenceDao.upsert(area.copy(name = capAreaName(area.name))) }
+        launchToCompletion { geofenceDao.upsert(area.copy(name = capAreaName(area.name))) }
     }
 
     fun deleteArea(area: GeofenceEntity) {
-        viewModelScope.launch {
+        launchToCompletion {
             assignmentDao.deleteForGeofence(area.id)
             geofenceDao.delete(area)
         }
@@ -99,7 +101,7 @@ class GeofenceViewModel @Inject constructor(
     // --- Contact assignments ---
 
     fun addAssignment(geofenceId: String, trackedDeviceId: String, triggerOn: String, scheduleRules: String = "[]") {
-        viewModelScope.launch {
+        launchToCompletion {
             assignmentDao.upsert(
                 GeofenceAssignmentEntity(
                     id = UUID.randomUUID().toString(),
@@ -119,7 +121,7 @@ class GeofenceViewModel @Inject constructor(
         triggerOn: String,
         scheduleRules: String
     ) {
-        viewModelScope.launch {
+        launchToCompletion {
             assignmentDao.upsert(
                 GeofenceAssignmentEntity(
                     id = existing.assignmentId,
@@ -134,10 +136,10 @@ class GeofenceViewModel @Inject constructor(
     }
 
     fun setAssignmentActive(assignmentId: String, active: Boolean) {
-        viewModelScope.launch { assignmentDao.setActive(assignmentId, active) }
+        launchToCompletion { assignmentDao.setActive(assignmentId, active) }
     }
 
     fun removeAssignment(assignmentId: String) {
-        viewModelScope.launch { assignmentDao.deleteById(assignmentId) }
+        launchToCompletion { assignmentDao.deleteById(assignmentId) }
     }
 }

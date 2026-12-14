@@ -192,4 +192,24 @@ class GeofenceExchangeTest {
         assertEquals("A1", parsed.first().name)
         assertEquals("A$MAX_IMPORTED_AREAS", parsed.last().name)
     }
+
+    @Test
+    fun `a geojson feature with malformed coordinates is skipped, not the whole file`() {
+        val text = """
+            {"type":"FeatureCollection","features":[
+              {"type":"Feature","properties":{"name":"Bad point"},"geometry":{"type":"Point","coordinates":5}},
+              {"type":"Feature","properties":{"name":"Bad polygon"},"geometry":{"type":"Polygon","coordinates":[7]}},
+              {"type":"Feature","properties":{"name":"Good"},"geometry":{"type":"Point","coordinates":[-0.12,51.5]}}
+            ]}
+        """.trimIndent()
+
+        val parsed = GeofenceExchange.parse(text)
+
+        assertEquals(listOf("Good"), parsed.map { it.name })
+    }
+
+    @Test
+    fun `a geojson collection whose features is not an array imports nothing`() {
+        assertTrue(GeofenceExchange.parse("""{"type":"FeatureCollection","features":{}}""").isEmpty())
+    }
 }

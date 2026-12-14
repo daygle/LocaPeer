@@ -21,6 +21,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
 import com.locapeer.supervised.SupervisionGate
+import com.locapeer.supervised.SupervisionGateLoading
 import com.locapeer.supervised.SupervisionGateViewModel
 import com.locapeer.ui.components.CardDivider
 import com.locapeer.ui.components.CategoryRow
@@ -47,7 +48,11 @@ fun PeerSharingScreen(
     val supervisedModeEnabled by gateVm.supervisedModeEnabled.collectAsStateWithLifecycle()
     val gateUnlockState by gateVm.unlockState.collectAsStateWithLifecycle()
     var sessionUnlocked by remember { mutableStateOf(false) }
-    if (supervisedModeEnabled && !sessionUnlocked) {
+    if (supervisedModeEnabled == null) {
+        SupervisionGateLoading()
+        return
+    }
+    if (supervisedModeEnabled == true && !sessionUnlocked) {
         SupervisionGate(
             unlockState = gateUnlockState,
             onRequestAccess = gateVm::requestAccess,
