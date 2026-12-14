@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.locapeer.util.launchToCompletion
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
@@ -49,12 +50,13 @@ class ScheduleViewModel @Inject constructor(
 
     fun saveRules(rules: List<ScheduleRule>) {
         if (!_loaded.value) return
-        viewModelScope.launch {
+        // Runs to completion: deleting a rule and leaving at once must not lose the save.
+        launchToCompletion {
             // While supervised, the supervisor's schedule is locked like their pause switch: a
             // schedule with no active hours would cut their location off just the same.
             if (scope != "global") {
                 val settings = prefs.settings.first()
-                if (isActiveSupervisor(settings.supervisionActive, settings.supervisorPubkey, peerId)) return@launch
+                if (isActiveSupervisor(settings.supervisionActive, settings.supervisorPubkey, peerId)) return@launchToCompletion
             }
             _rules.value = rules
             if (scope == "global") {

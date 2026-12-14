@@ -296,20 +296,20 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setHeartbeatEnabled(enabled: Boolean) {
-        viewModelScope.launch {
+        launchToCompletion {
             // While supervised, location must keep reaching the supervisor: pause, the share
             // switch, the schedule and precision toward them are locked, and this switch stops
             // location to everyone, so it is locked the same way (a restored backup included).
             if (!enabled && prefs.settings.first().supervisionActive) {
                 Log.w(TAG, "Refusing to turn location sharing off while supervised")
-                return@launch
+                return@launchToCompletion
             }
             if (enabled) {
                 val hasLocation = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
                                  context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
                 if (!hasLocation) {
                     Log.e(TAG, "Cannot enable heartbeat: location permission not granted")
-                    return@launch
+                    return@launchToCompletion
                 }
             }
 

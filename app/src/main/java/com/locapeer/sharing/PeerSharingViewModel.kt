@@ -30,6 +30,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import com.locapeer.util.launchToCompletion
 import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -125,10 +126,15 @@ class PeerSharingViewModel @Inject constructor(
 
     private fun defaultConfig() = PeerSharingConfig(peerDeviceId = currentPeerId)
 
+    // The actions below run to completion even if the screen closes mid-way: several are
+    // multi-step (store the change, then notify the contact, revoke a live view, cancel a
+    // worker), and cancelling between steps left e.g. a revoked role whose delete-my-location
+    // command was never sent, or a pause the contact was never told about.
+
     fun setSharingEnabled(enabled: Boolean) {
-        viewModelScope.launch {
+        launchToCompletion {
             // Can't stop sharing with the supervisor while supervised (see supervisorLocked).
-            if (!enabled && isSupervisorLocked()) return@launch
+            if (!enabled && isSupervisorLocked()) return@launchToCompletion
             val existing = configDao.getForPeer(currentPeerId)
             if (existing != null) configDao.setSharingEnabled(currentPeerId, enabled)
             else configDao.upsert(defaultConfig().copy(sharingEnabled = enabled))
@@ -161,8 +167,8 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setMessagingEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            peerDao.getPeer(currentPeerId) ?: return@launch
+        launchToCompletion {
+            peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
             peerDao.setMessagingEnabled(currentPeerId, enabled)
             if (enabled) messageDao.unblockMessagesFromPeer(currentPeerId)
             // Messaging is not location visibility; no summary entry.
@@ -170,9 +176,9 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setPrecisionMode(mode: PrecisionMode) {
-        viewModelScope.launch {
+        launchToCompletion {
             // The supervisor always gets the exact position while supervised (see supervisorLocked).
-            if (mode != PrecisionMode.EXACT && isSupervisorLocked()) return@launch
+            if (mode != PrecisionMode.EXACT && isSupervisorLocked()) return@launchToCompletion
             val existing = configDao.getForPeer(currentPeerId)
             if (existing != null) configDao.setPrecisionMode(currentPeerId, mode.name)
             else configDao.upsert(defaultConfig().copy(precisionMode = mode.name))
@@ -181,7 +187,7 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setSosContact(enabled: Boolean) {
-        viewModelScope.launch {
+        launchToCompletion {
             val cfg = configDao.getForPeer(currentPeerId) ?: defaultConfig()
             configDao.upsert(cfg.copy(isSosContact = enabled))
             changeReporter.report(SupervisionChangeReporter.Areas.SOS_CONTACT, peerName())
@@ -198,8 +204,8 @@ class PeerSharingViewModel @Inject constructor(
      * of being orphaned behind an unlock gate that can never be answered again.
      */
     fun setIsMySupervised(enabled: Boolean) {
-        viewModelScope.launch {
-            val peer = peerDao.getPeer(currentPeerId) ?: return@launch
+        launchToCompletion {
+            val peer = peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
             if (enabled) {
                 val existing = configDao.getForPeer(currentPeerId)
                 if (existing != null) {
@@ -260,11 +266,11 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setNotifyOnMissedHeartbeat(enabled: Boolean) {
-        viewModelScope.launch {
+        launchToCompletion {
             val existing = configDao.getForPeer(currentPeerId)
             // Missed-heartbeat alerts stay forced on for a device this user supervises -
             // it's the only reliable signal that a supervised device has gone dark.
-            if (!enabled && (existing?.isMySupervised == true)) return@launch
+            if (!enabled && (existing?.isMySupervised == true)) return@launchToCompletion
             if (existing != null) configDao.setNotifyOnMissedHeartbeat(currentPeerId, enabled)
             else configDao.upsert(defaultConfig().copy(notifyOnMissedHeartbeat = enabled))
         }
@@ -275,11 +281,11 @@ class PeerSharingViewModel @Inject constructor(
         prefs.plannedPausesNotRespected.map { peerId !in it }
 
     fun setRespectPlannedPauses(enabled: Boolean) {
-        viewModelScope.launch { prefs.setRespectPlannedPauses(currentPeerId, enabled) }
+        launchToCompletion { prefs.setRespectPlannedPauses(currentPeerId, enabled) }
     }
 
     fun setProximityAlertEnabled(enabled: Boolean) {
-        viewModelScope.launch {
+        launchToCompletion {
             val existing = proximityAlertDao.getForPeer(currentPeerId)
             if (existing != null) {
                 proximityAlertDao.setActive(currentPeerId, enabled)
@@ -290,7 +296,7 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setProximityAlertRadius(radius: Int) {
-        viewModelScope.launch {
+        launchToCompletion {
             val existing = proximityAlertDao.getForPeer(currentPeerId)
             if (existing != null) {
                 proximityAlertDao.setRadius(currentPeerId, radius)
@@ -301,7 +307,7 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setProximityAlertSchedule(rules: List<ScheduleRule>) {
-        viewModelScope.launch {
+        launchToCompletion {
             val rulesJson = Json.encodeToString(rules)
             val existing = proximityAlertDao.getForPeer(currentPeerId)
             if (existing != null) {
@@ -315,7 +321,7 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setRetentionDaysLocation(days: Int) {
-        viewModelScope.launch {
+        launchToCompletion {
             val existing = configDao.getForPeer(currentPeerId)
             if (existing != null) configDao.setRetentionDaysLocation(currentPeerId, days)
             else configDao.upsert(defaultConfig().copy(retentionDaysLocation = days))
@@ -323,7 +329,7 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setRetentionDaysMessages(days: Int) {
-        viewModelScope.launch {
+        launchToCompletion {
             val existing = configDao.getForPeer(currentPeerId)
             if (existing != null) configDao.setRetentionDaysMessages(currentPeerId, days)
             else configDao.upsert(defaultConfig().copy(retentionDaysMessages = days))
@@ -331,11 +337,11 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun setSendRole(enabled: Boolean) {
-        viewModelScope.launch {
+        launchToCompletion {
             // Dropping the SEND role toward the supervisor stops location reaching them,
             // which supervised mode must prevent (see supervisorLocked).
-            if (!enabled && isSupervisorLocked()) return@launch
-            val peer = peerDao.getPeer(currentPeerId) ?: return@launch
+            if (!enabled && isSupervisorLocked()) return@launchToCompletion
+            val peer = peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
             val wasSharing = peer.locationRole == PeerEntity.ROLE_SEND ||
                              peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE
             val newRole = when (peer.locationRole) {
@@ -364,10 +370,10 @@ class PeerSharingViewModel @Inject constructor(
     }
 
     fun sendRoleChangeRequest(requestedRole: String? = null) {
-        viewModelScope.launch {
+        launchToCompletion {
           // A key or crypto failure must surface as a log line, not crash the screen.
           try {
-            val peer = peerDao.getPeer(currentPeerId) ?: return@launch
+            val peer = peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
             val (privHex, pubHex) = keyManager.ensureKeypair()
             val settings = prefs.settings.first()
             val myRelay = relayClient.advertisedRelay()
@@ -409,12 +415,12 @@ class PeerSharingViewModel @Inject constructor(
     /** Manually command this peer to delete ALL of our location data from their device,
      *  regardless of their configured retention limit. */
     fun sendLocationPurgeNow() {
-        viewModelScope.launch {
+        launchToCompletion {
             val peer = peerDao.getPeer(currentPeerId)
             if (peer == null) {
                 _lastPurgeResult.value =
                     PurgeResult(context.getString(com.locapeer.R.string.peer_not_found), isError = true)
-                return@launch
+                return@launchToCompletion
             }
             peerManager.sendDeleteMyLocation(currentPeerId)
             _lastPurgeResult.value =
@@ -425,12 +431,12 @@ class PeerSharingViewModel @Inject constructor(
     /** Manually command this peer to delete ALL of our messages from their device,
      *  regardless of their configured retention limit. */
     fun sendMessagePurgeNow() {
-        viewModelScope.launch {
+        launchToCompletion {
             val peer = peerDao.getPeer(currentPeerId)
             if (peer == null) {
                 _lastPurgeResult.value =
                     PurgeResult(context.getString(com.locapeer.R.string.peer_not_found), isError = true)
-                return@launch
+                return@launchToCompletion
             }
             peerManager.sendDeleteMyMessages(currentPeerId)
             _lastPurgeResult.value =
@@ -445,7 +451,7 @@ class PeerSharingViewModel @Inject constructor(
      * when it elapses.
      */
     fun setTemporaryShare(durationMinutes: Int) {
-        viewModelScope.launch {
+        launchToCompletion {
             val nowSec = System.currentTimeMillis() / 1000L
             val endsAtSec = nowSec + durationMinutes.coerceAtLeast(1) * 60L
             // setTemporaryShareEndsAt is an UPDATE: for a contact that has never had a
@@ -488,7 +494,7 @@ class PeerSharingViewModel @Inject constructor(
      * half-elapsed share doesn't re-fire after the user has explicitly revoked it.
      */
     fun clearTemporaryShare() {
-        viewModelScope.launch {
+        launchToCompletion {
             configDao.setTemporaryShareEndsAt(currentPeerId, null)
             workManager.cancelUniqueWork(TempShareExpiryWorker.workNameFor(currentPeerId))
             changeReporter.report(SupervisionChangeReporter.Areas.TEMP_SHARE_END, peerName())
