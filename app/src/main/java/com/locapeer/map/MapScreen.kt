@@ -235,7 +235,9 @@ fun MapScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            if (hasSosContacts) {
+            // An SOS that is running stays switchable off even after its last SOS contact is
+            // removed (or unmarked): hiding the button then left no way to end it.
+            if (hasSosContacts || isSosActive || isSosStarting) {
                 SosButton(
                     isActive = isSosActive,
                     isStarting = isSosStarting,

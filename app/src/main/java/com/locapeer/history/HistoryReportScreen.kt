@@ -376,6 +376,7 @@ private fun HistoryListTab(
         )
     } else {
         var selectedPing by remember { mutableStateOf<HeartbeatEntity?>(null) }
+        ClearSelectionWhenGone(heartbeats, selectedPing) { selectedPing = null }
 
         Column(modifier = modifier) {
             Spacer(Modifier.height(8.dp))
@@ -458,6 +459,23 @@ private fun HistoryGapCard(gap: HistoryListEntry.Gap, timeFormat: SimpleDateForm
     }
 }
 
+/**
+ * Drops a selected reading that is no longer in the shown list: another day was picked, a
+ * display filter now hides it, or it was deleted (the contact's delete-my-location command,
+ * retention). Otherwise its detail card would keep showing a location that is gone.
+ */
+@Composable
+private fun ClearSelectionWhenGone(
+    heartbeats: List<HeartbeatEntity>,
+    selected: HeartbeatEntity?,
+    clear: () -> Unit,
+) {
+    LaunchedEffect(heartbeats, selected?.id) {
+        val id = selected?.id ?: return@LaunchedEffect
+        if (heartbeats.none { it.id == id }) clear()
+    }
+}
+
 // MapView is a library view we can't subclass to override performClick; the touch listener
 // only toggles parent interception, returns false, and calls performClick on ACTION_UP.
 @SuppressLint("ClickableViewAccessibility")
@@ -481,6 +499,7 @@ private fun HistoryMapTab(
     val context = LocalContext.current
     var map by remember { mutableStateOf<LocaMapController?>(null) }
     var selectedPing by remember { mutableStateOf<HeartbeatEntity?>(null) }
+    ClearSelectionWhenGone(heartbeats, selectedPing) { selectedPing = null }
     val timestampFormat = remember(DisplayFormat.use24HourTime) {
         SimpleDateFormat("d MMM yyyy · ${DisplayFormat.timePattern(withSeconds = true)}", DisplayFormat.locale())
     }
