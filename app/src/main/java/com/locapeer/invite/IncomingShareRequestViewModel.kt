@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.locapeer.util.launchToCompletion
 import javax.inject.Inject
 
 sealed class IncomingRequestState {
@@ -39,11 +40,13 @@ class IncomingShareRequestViewModel @Inject constructor(
     // the name and suggested role displayed in the consent screen.
     fun observeRequest(senderPubkey: String) = pendingRequestDao.observeByPubkey(senderPubkey)
 
+    // Accept and decline run to the end even if the user leaves the screen: cancelled after the
+    // request row is consumed but before the answer is recorded, the requester was never told.
     fun accept(request: PendingRequestEntity, locationRole: String, messagingEnabled: Boolean) {
-        viewModelScope.launch {
+        launchToCompletion {
             // Don't apply choices made for an older request if this peer replaced it while
             // the dialog was open.
-            if (pendingRequestDao.getByPubkey(request.senderPubkey) != request) return@launch
+            if (pendingRequestDao.getByPubkey(request.senderPubkey) != request) return@launchToCompletion
             val supervisionActive = prefs.settings.first().supervisionActive
             if (supervisionActive) {
                 // Per-action approval: the supervisor personally allows this NEW sharing
@@ -95,7 +98,7 @@ class IncomingShareRequestViewModel @Inject constructor(
     }
 
     private fun respond(senderPubkey: String, action: suspend (PendingRequestEntity) -> Unit) {
-        viewModelScope.launch {
+        launchToCompletion {
             _state.value = IncomingRequestState.Loading
             try {
                 pendingRequestDao.getByPubkey(senderPubkey)?.let { action(it) }
