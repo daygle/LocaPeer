@@ -1214,7 +1214,9 @@ class HeartbeatReceiver @Inject constructor(
         }
     }
 
-    private fun sendSosNotification(senderPubkey: String, name: String, payload: HeartbeatPayload) {
+    private fun sendSosNotification(senderPubkey: String, savedName: String, payload: HeartbeatPayload) {
+        // A contact saved with no name would otherwise read "SOS from !".
+        val name = savedName.ifBlank { context.getString(R.string.fallback_unknown) }
         // Opens the map on the person in trouble, not the app's start screen. The unique data
         // URI keeps each sender's PendingIntent separate (extras don't take part in matching).
         val intent = Intent(context, MainActivity::class.java).apply {
