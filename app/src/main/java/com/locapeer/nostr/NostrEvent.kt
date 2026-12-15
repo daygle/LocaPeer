@@ -90,6 +90,10 @@ object NostrEventKind {
      *  holds back "missed update" alerts for that contact meanwhile. Older versions don't
      *  subscribe to this kind and simply never see it. */
     const val SHARING_PAUSED = 1072
+
+    /** NIP-42 client authentication (kind 22242), sent only in an `["AUTH", ...]` frame in
+     *  answer to a relay's challenge, never published as an event. */
+    const val CLIENT_AUTH = 22242
 }
 
 @Serializable

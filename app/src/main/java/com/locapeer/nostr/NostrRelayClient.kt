@@ -6,6 +6,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.util.Log
 import com.locapeer.crypto.CryptoUtils
+import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.PendingMessageDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.entity.PendingMessageEntity
@@ -79,6 +80,20 @@ internal const val LEGACY_CATCH_UP_LIMIT = 1000
 private const val HISTORY_SUBSCRIPTION_PREFIX = "lp-history-"
 /** How a relay's `["OK", ...]` answer starts on the wire (relays send compact JSON). */
 private const val OK_FRAME_PREFIX = "[\"OK\""
+/** How a relay's NIP-42 `["AUTH", challenge]` starts on the wire. */
+private const val AUTH_FRAME_PREFIX = "[\"AUTH\""
+/** Longest NIP-42 challenge this client signs; real relays send 32-64 characters. */
+private const val MAX_AUTH_CHALLENGE_CHARS = 256
+// Outbox flush pacing. A flush keeps at most this many events awaiting the relay's OK, so a long
+// offline queue is not written to the socket in one burst: relays throttle per connection (the
+// LocaPeer relay answers "rate-limited:" past its burst and closes - and eventually bans - a
+// client that keeps sending into the limit).
+internal const val OUTBOX_FLUSH_WINDOW = 16
+private const val OUTBOX_WINDOW_POLL_MS = 50L
+// After a transient rejection (rate-limited:, error:, auth-required:) the relay's outbox flush
+// pauses and is retried on its own, instead of waiting for the next reconnect.
+private const val OUTBOX_RETRY_BASE_MS = 5_000L
+private const val OUTBOX_RETRY_MAX_MS = 300_000L
 // Keep bursts of verified relay events bounded while the ordered downstream collector is busy.
 // The count must comfortably exceed a catch-up replay (the heartbeat catch-up asks for up to
 // 1,000 events), so ordinary restore never trips the overflow path; the byte budget is the real
@@ -194,6 +209,7 @@ class NostrRelayClient @Inject constructor(
     private val peerDao: PeerDao,
     private val prefs: AppPreferences,
     private val crypto: CryptoUtils,
+    private val keyManager: KeyManager,
 ) {
     private val json by lazy { 
         Json { 
@@ -313,6 +329,9 @@ class NostrRelayClient @Inject constructor(
     private class HistoryRequest(val wireId: String, val filter: NostrFilter) {
         var received = 0
         var complete = false
+        /** The relay answered CLOSED: no history will come, but none was delivered either, so
+         *  this request never completes a catch-up on its own (see [catchUpFinishedEverywhere]). */
+        var refused = false
         /** Last time this relay sent anything for the request (monotonic ms). */
         var lastActivityMs = android.os.SystemClock.elapsedRealtime()
     }
@@ -327,7 +346,7 @@ class NostrRelayClient @Inject constructor(
         val now = android.os.SystemClock.elapsedRealtime()
         return relays.values.all { relay ->
             val request = relay.historyRequestFor(id)
-            !relay.isConnected || request?.complete == true ||
+            !relay.isConnected || request?.complete == true || request?.refused == true ||
                 (request != null && now - request.lastActivityMs >= SILENT_RELAY_TIMEOUT_MS)
         }
     }
@@ -681,7 +700,9 @@ class NostrRelayClient @Inject constructor(
                 pendingMessageDao.flushPendingBatch(
                     batch = pendingMessageDao.getForRelay(relay.url),
                     outboxMutex = outboxMutex,
-                    isInFlight = relay.acks::isRowInFlight
+                    isInFlight = relay.acks::isRowInFlight,
+                    // Outside the outbox lock: waiting for OKs must not hold up queueing.
+                    beforeSend = relay::awaitOutboxWindow
                 ) { entity ->
                     val eventId = eventIdOf(entity.content)
                     if (eventId == null) {
@@ -783,8 +804,121 @@ class NostrRelayClient @Inject constructor(
             }
         }
 
+        /**
+         * The relay refused catch-up page [wireId] with CLOSED. Nothing more will come from it, so
+         * it stops holding back relays that did deliver their history, but a refusal is not a
+         * replay: it never advances the checkpoint by itself. Catch-up completes only when some
+         * relay actually finished, so the next start still asks for the gap if none did.
+         */
+        private fun historyRefused(socket: WebSocket, wireId: String) {
+            val id = synchronized(subsLock) {
+                if (webSocket !== socket) return
+                val (id, request) = historyRequests.entries
+                    .firstOrNull { it.value.wireId == wireId }?.toPair() ?: return
+                request.refused = true
+                val delivered = relays.values.any { it.historyRequestFor(id)?.complete == true }
+                id.takeIf { delivered && catchUpFinishedEverywhere(id) }
+            } ?: return
+            scope.launch { _updates.emit(RelayUpdate.CatchUpComplete(id)) }
+        }
+
         val flushMutex = Mutex()
         val acks = OutboxAckTracker(OUTBOX_ACK_TIMEOUT_MS)
+        /** Id of the NIP-42 AUTH event last sent on the current socket, awaiting its OK. */
+        @Volatile private var pendingAuthId: String? = null
+        // Outbox retry after a transient rejection; see [scheduleOutboxRetry].
+        private val outboxRetryLock = Any()
+        private var outboxRetryJob: Job? = null
+        private var outboxRetryAttempts = 0
+        /** Monotonic time (elapsedRealtime) before which a flush must not send. */
+        @Volatile private var outboxPausedUntilMs = 0L
+
+        /**
+         * Called by a flush before each row: waits until fewer than [OUTBOX_FLUSH_WINDOW] events
+         * await the relay's OK. Returns false - ending this flush - when the socket is gone or
+         * the relay asked us to back off; [scheduleOutboxRetry] then flushes again later.
+         */
+        suspend fun awaitOutboxWindow(): Boolean {
+            while (true) {
+                if (removed || !isConnected ||
+                    android.os.SystemClock.elapsedRealtime() < outboxPausedUntilMs) return false
+                removeExpiredAcks()
+                if (acks.inFlightCount() < OUTBOX_FLUSH_WINDOW) return true
+                delay(OUTBOX_WINDOW_POLL_MS)
+            }
+        }
+
+        /**
+         * The relay refused an event for now (rate-limited:, error:, auth-required:). Pause the
+         * flush and flush again after a backoff - 5 s doubling to 5 min, reset by the next
+         * accepted event - so the refused rows go out without waiting for a reconnect, and a
+         * throttled flush stops sending into the limit instead of being disconnected for it.
+         */
+        private fun scheduleOutboxRetry() {
+            if (removed) return
+            synchronized(outboxRetryLock) {
+                // One retry at a time; refusals of rows already sent are picked up by it.
+                if (outboxRetryJob?.isActive == true) return
+                val waitMs = minOf(OUTBOX_RETRY_BASE_MS shl outboxRetryAttempts.coerceAtMost(6), OUTBOX_RETRY_MAX_MS)
+                outboxRetryAttempts++
+                outboxPausedUntilMs = android.os.SystemClock.elapsedRealtime() + waitMs
+                outboxRetryJob = scope.launch {
+                    delay(waitMs.milliseconds)
+                    synchronized(outboxRetryLock) { outboxRetryJob = null }
+                    if (!removed && isConnected) flushPendingTo(this@RelayConnection)
+                }
+            }
+        }
+
+        /** Clear any outbox pause: a new socket (fresh relay allowance) or a completed AUTH. */
+        private fun resetOutboxRetry() {
+            synchronized(outboxRetryLock) {
+                outboxRetryJob?.cancel()
+                outboxRetryJob = null
+                outboxRetryAttempts = 0
+                outboxPausedUntilMs = 0L
+            }
+        }
+
+        /**
+         * NIP-42: answer the relay's [challenge] with a signed kind-22242 event naming this relay,
+         * on [socket] only if it is still the current one. A relay in private mode (such as a
+         * LocaPeer relay with PRIVATE_RELAY_ENABLED) refuses REQ and EVENT until this succeeds.
+         */
+        private suspend fun authenticate(socket: WebSocket, challenge: String) {
+            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val event = NostrEvent.build(
+                privKeyHex = privHex,
+                pubKeyHex = pubHex,
+                kind = NostrEventKind.CLIENT_AUTH,
+                content = "",
+                tags = listOf(listOf("relay", url), listOf("challenge", challenge)),
+                crypto = crypto
+            )
+            val frame = buildJsonArray {
+                add(JsonPrimitive("AUTH"))
+                add(json.encodeToJsonElement(event))
+            }.toString()
+            synchronized(connectLock) {
+                if (removed || webSocket !== socket) return
+                pendingAuthId = event.id
+            }
+            socket.send(frame)
+        }
+
+        /** The relay answered our AUTH: once accepted, re-send what it refused before. */
+        private fun onAuthAnswer(accepted: Boolean, message: String) {
+            pendingAuthId = null
+            if (!accepted) {
+                Log.w(TAG, "Relay $logHost refused authentication: ${message.take(200)}")
+                return
+            }
+            Log.i(TAG, "Authenticated to $logHost")
+            // REQs sent before the AUTH completed were answered with CLOSED "auth-required:".
+            replaySubscriptions()
+            resetOutboxRetry()
+            flushPendingTo(this)
+        }
         @Volatile var webSocket: WebSocket? = null
         @Volatile var isConnected = false
         /** Set once this relay is dropped from the live set; its late socket callbacks and
@@ -925,9 +1059,19 @@ class NostrRelayClient @Inject constructor(
             val entry = acks.acknowledged(eventId) ?: return false
             if (accepted || OutboxAckTracker.isFinalRejection(message)) {
                 entry.pendingRowId?.let { id -> scope.launch { pendingMessageDao.deleteById(id) } }
-            } else if (entry.pendingRowId == null) {
-                // Transient rejection (e.g. rate-limited) of a live send: queue it for retry.
-                scope.launch { queuePending(url, entry.message) }
+                if (accepted) synchronized(outboxRetryLock) { outboxRetryAttempts = 0 }
+            } else {
+                // Transient rejection (e.g. rate-limited): a live send goes to the outbox, a
+                // flushed row stays there, and either is retried after a backoff.
+                if (entry.pendingRowId == null) {
+                    // Arm the retry once the row exists, so the retry's flush can find it.
+                    scope.launch {
+                        queuePending(url, entry.message)
+                        scheduleOutboxRetry()
+                    }
+                } else {
+                    scheduleOutboxRetry()
+                }
             }
             return true
         }
@@ -992,12 +1136,14 @@ class NostrRelayClient @Inject constructor(
                             return
                         }
                         historyRequests.clear()
+                        pendingAuthId = null
                         isConnected = true
                     }
                 }
                 Log.d(TAG, "Connected to $logHost")
                 synchronized(reconnectLock) { openedAtNanos = System.nanoTime() }
                 _relayStatus.update { it + (url to true) }
+                resetOutboxRetry()
                 replaySubscriptions()
                 flushPendingTo(this@RelayConnection)
             }
@@ -1009,7 +1155,10 @@ class NostrRelayClient @Inject constructor(
                 // OK is never resent: dropping it left an accepted message showing as sending,
                 // and its outbox row waiting out the ack timeout. OK frames are small and need
                 // no queue space, and relays send compact JSON, so the prefix check is enough.
-                if (inboundBackpressured && !text.startsWith(OK_FRAME_PREFIX)) return
+                // An AUTH challenge is let through too: it is never resent on this socket, and a
+                // private relay refuses everything else until it is answered.
+                if (inboundBackpressured && !text.startsWith(OK_FRAME_PREFIX) &&
+                    !text.startsWith(AUTH_FRAME_PREFIX)) return
                 // Bound parser/signature work before building a JSON tree. Legitimate inline
                 // media envelopes fit well below this limit.
                 if (text.length > 2 * 1024 * 1024) return
@@ -1088,6 +1237,34 @@ class NostrRelayClient @Inject constructor(
                             }
                             endOfPage(webSocket, subId, page)
                         }
+                        "AUTH" -> {
+                            val challenge = (arr.getOrNull(1) as? JsonPrimitive)
+                                ?.takeIf { it.isString }?.content ?: return
+                            if (challenge.isEmpty() || challenge.length > MAX_AUTH_CHALLENGE_CHARS) return
+                            scope.launch {
+                                try {
+                                    authenticate(webSocket, challenge)
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    Log.w(TAG, "Could not answer AUTH from $logHost: ${e.javaClass.simpleName}")
+                                }
+                            }
+                        }
+                        "CLOSED" -> {
+                            // NIP-01: the relay ended (or refused) a subscription and will send no
+                            // EOSE for it. "auth-required:" is answered by the AUTH flow, which
+                            // replays every subscription once it succeeds.
+                            val subId = (arr.getOrNull(1) as? JsonPrimitive)
+                                ?.takeIf { it.isString }?.content ?: return
+                            val message = (arr.getOrNull(2) as? JsonPrimitive)
+                                ?.takeIf { it.isString }?.content.orEmpty()
+                            Log.w(TAG, "CLOSED from $logHost: ${subId.take(64)} - ${message.take(200)}")
+                            if (!message.startsWith("auth-required:") &&
+                                subId.startsWith(HISTORY_SUBSCRIPTION_PREFIX)) {
+                                historyRefused(webSocket, subId)
+                            }
+                        }
                         "NOTICE" -> {
                             val notice = (arr.getOrNull(1) as? JsonPrimitive)?.takeIf { it.isString }?.content
                             if (notice != null) Log.d(TAG, "NOTICE from $logHost: ${notice.take(200)}")
@@ -1099,6 +1276,10 @@ class NostrRelayClient @Inject constructor(
                                 ?.takeUnless { it.isString }?.content?.toBooleanStrictOrNull() ?: return
                             val message = (arr.getOrNull(3) as? JsonPrimitive)
                                 ?.takeIf { it.isString }?.content.orEmpty()
+                            if (eventId == pendingAuthId) {
+                                onAuthAnswer(accepted, message)
+                                return
+                            }
                             if (!onRelayAnswer(eventId, accepted, message)) return
                             if (accepted) {
                                 scope.launch { _okEvents.emit(eventId) }
@@ -1177,10 +1358,13 @@ internal suspend fun PendingMessageDao.flushPendingBatch(
     batch: List<PendingMessageEntity>,
     outboxMutex: Mutex,
     isInFlight: (Long) -> Boolean,
+    beforeSend: suspend () -> Boolean = { true },
     send: suspend (PendingMessageEntity) -> Boolean
 ) {
     for (entity in batch) {
         if (isInFlight(entity.id)) continue
+        // Flow control, outside the lock: stop when the connection can take no more now.
+        if (!beforeSend()) break
         // A purge must be ordered against both the database check and the socket send.
         val canContinue = outboxMutex.withLock {
             !existsById(entity.id) || send(entity)

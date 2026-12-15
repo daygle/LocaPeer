@@ -131,6 +131,26 @@ class PendingMessageOutboxTest {
     }
 
     @Test
+    fun `a flush stops before the next row once the connection can take no more`() = runBlocking {
+        val dao = db.pendingMessageDao()
+        for (id in listOf("first", "second", "third")) {
+            queue("wss://a", event(id, """[["p","$other"]]"""))
+        }
+        val batch = dao.getForRelay("wss://a")
+
+        // The relay answered "rate-limited:" after the second send: the window check refuses.
+        var windowOpen = 2
+        val attempts = mutableListOf<String>()
+        dao.flushPendingBatch(batch, Mutex(), isInFlight = { false }, beforeSend = { windowOpen-- > 0 }) { row ->
+            attempts += row.id()
+            true
+        }
+
+        assertEquals(listOf("first", "second"), attempts)
+        assertEquals(3, dao.getForRelay("wss://a").size)
+    }
+
+    @Test
     fun `an unknown key leaves the whole outbox in place`() = runBlocking {
         queue("wss://a", event("1", """[["p","$other"]]"""))
 

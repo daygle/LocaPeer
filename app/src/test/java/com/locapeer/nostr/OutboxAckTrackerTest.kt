@@ -20,6 +20,17 @@ class OutboxAckTrackerTest {
         assertEquals(1L, tracker.acknowledged("expired")?.pendingRowId)
     }
 
+    @Test fun `the in-flight count bounds a paced flush`() {
+        val tracker = OutboxAckTracker(ackTimeoutMs = 30_000)
+        tracker.sent("e1", "msg1", pendingRowId = 1, nowMs = 0)
+        tracker.sent("e2", "msg2", pendingRowId = null, nowMs = 0)
+        assertEquals(2, tracker.inFlightCount())
+        tracker.acknowledged("e1")
+        assertEquals(1, tracker.inFlightCount())
+        tracker.expire(30_000)
+        assertEquals(0, tracker.inFlightCount())
+    }
+
     @Test fun `an OK resolves exactly the event it names`() {
         val tracker = OutboxAckTracker(ackTimeoutMs = 30_000)
         tracker.sent("e1", "msg1", pendingRowId = 7, nowMs = 0)

@@ -24,6 +24,10 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
         inFlight[eventId] = InFlight(eventId, message, pendingRowId, nowMs)
     }
 
+    /** Events sent and still awaiting the relay's answer. */
+    @Synchronized
+    fun inFlightCount(): Int = inFlight.size
+
     @Synchronized
     fun isRowInFlight(pendingRowId: Long): Boolean = inFlight.values.any { it.pendingRowId == pendingRowId }
 

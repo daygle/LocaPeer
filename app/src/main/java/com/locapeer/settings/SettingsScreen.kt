@@ -109,10 +109,24 @@ fun SettingsScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                         if (publicKeyHex.isNotEmpty()) {
+                            val context = androidx.compose.ui.platform.LocalContext.current
+                            val copiedMessage = stringResource(R.string.onboarding_backup_copied)
+                            // Tap to copy the full key, e.g. for a private relay's allowlist
+                            // (NIP-42). The public key is not secret, so a plain clip is fine.
                             Text(
                                 publicKeyHex.take(16) + "…",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.clickable {
+                                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                                        as android.content.ClipboardManager
+                                    clipboard.setPrimaryClip(
+                                        android.content.ClipData.newPlainText("LocaPeer public key", publicKeyHex)
+                                    )
+                                    android.widget.Toast.makeText(
+                                        context, copiedMessage, android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             )
                         }
                     }
