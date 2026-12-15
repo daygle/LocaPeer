@@ -329,6 +329,9 @@ class NostrRelayClient @Inject constructor(
     private class HistoryRequest(val wireId: String, val filter: NostrFilter) {
         var received = 0
         var complete = false
+        /** The relay answered CLOSED: no history will come, but none was delivered either, so
+         *  this request never completes a catch-up on its own (see [catchUpFinishedEverywhere]). */
+        var refused = false
         /** Last time this relay sent anything for the request (monotonic ms). */
         var lastActivityMs = android.os.SystemClock.elapsedRealtime()
     }
@@ -343,7 +346,7 @@ class NostrRelayClient @Inject constructor(
         val now = android.os.SystemClock.elapsedRealtime()
         return relays.values.all { relay ->
             val request = relay.historyRequestFor(id)
-            !relay.isConnected || request?.complete == true ||
+            !relay.isConnected || request?.complete == true || request?.refused == true ||
                 (request != null && now - request.lastActivityMs >= SILENT_RELAY_TIMEOUT_MS)
         }
     }
@@ -801,6 +804,24 @@ class NostrRelayClient @Inject constructor(
             }
         }
 
+        /**
+         * The relay refused catch-up page [wireId] with CLOSED. Nothing more will come from it, so
+         * it stops holding back relays that did deliver their history, but a refusal is not a
+         * replay: it never advances the checkpoint by itself. Catch-up completes only when some
+         * relay actually finished, so the next start still asks for the gap if none did.
+         */
+        private fun historyRefused(socket: WebSocket, wireId: String) {
+            val id = synchronized(subsLock) {
+                if (webSocket !== socket) return
+                val (id, request) = historyRequests.entries
+                    .firstOrNull { it.value.wireId == wireId }?.toPair() ?: return
+                request.refused = true
+                val delivered = relays.values.any { it.historyRequestFor(id)?.complete == true }
+                id.takeIf { delivered && catchUpFinishedEverywhere(id) }
+            } ?: return
+            scope.launch { _updates.emit(RelayUpdate.CatchUpComplete(id)) }
+        }
+
         val flushMutex = Mutex()
         val acks = OutboxAckTracker(OUTBOX_ACK_TIMEOUT_MS)
         /** Id of the NIP-42 AUTH event last sent on the current socket, awaiting its OK. */
@@ -1241,9 +1262,7 @@ class NostrRelayClient @Inject constructor(
                             Log.w(TAG, "CLOSED from $logHost: ${subId.take(64)} - ${message.take(200)}")
                             if (!message.startsWith("auth-required:") &&
                                 subId.startsWith(HISTORY_SUBSCRIPTION_PREFIX)) {
-                                // Nothing more will come for this catch-up page from this relay:
-                                // count it as finished here so it cannot hold the checkpoint.
-                                endOfPage(webSocket, subId, null)
+                                historyRefused(webSocket, subId)
                             }
                         }
                         "NOTICE" -> {
