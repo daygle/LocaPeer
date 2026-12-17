@@ -48,8 +48,6 @@ import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-// Locale.US below formats the time pickers' "%02d:%02d" as ASCII digits on purpose: it is
-// a machine-formatted value, not localized text.
 import java.util.Locale
 import java.util.SimpleTimeZone
 import java.util.TimeZone
@@ -225,12 +223,12 @@ fun HistoryReportScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 TextButton(onClick = { showStartTimePicker = true }) {
-                                    Text(clockMinute(startMinute), style = MaterialTheme.typography.labelLarge)
+                                    Text(DisplayFormat.clockMinute(startMinute), style = MaterialTheme.typography.labelLarge)
                                 }
                                 Text("-", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 TextButton(onClick = { showEndTimePicker = true }) {
                                     // The open end is the next midnight, which the picker shows as 23:59.
-                                    Text(clockMinute(endMinute.coerceAtMost(MINUTES_PER_DAY - 1)), style = MaterialTheme.typography.labelLarge)
+                                    Text(DisplayFormat.clockMinute(endMinute.coerceAtMost(MINUTES_PER_DAY - 1)), style = MaterialTheme.typography.labelLarge)
                                 }
                             }
 
@@ -354,10 +352,6 @@ private fun HistoryEmptyState(recordedCount: Int) {
         )
     }
 }
-
-/** Local wall-clock minute of day, e.g. 1320 -> "22:00". */
-private fun clockMinute(minuteOfDay: Int): String =
-    String.format(Locale.US, "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60)
 
 @Composable
 private fun HistoryListTab(
@@ -511,7 +505,8 @@ private fun HistoryMapTab(
         val ping = selectedPing ?: return@LaunchedEffect
         val mv = map ?: return@LaunchedEffect
         val latOffset = mv.map.projection.visibleRegion.latLngBounds.latitudeSpan * 0.2
-        mv.animateTo(ping.lat - latOffset, ping.lng)
+        // Recentring can shift a pole-side pin past the valid latitude range; clamp it.
+        mv.animateTo((ping.lat - latOffset).coerceIn(-90.0, 90.0), ping.lng)
     }
 
     // A no_fix / permission_denied attempt has no position of its own - its coordinates are

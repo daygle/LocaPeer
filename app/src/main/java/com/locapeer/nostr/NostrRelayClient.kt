@@ -465,6 +465,9 @@ class NostrRelayClient @Inject constructor(
         } catch (e: Exception) {
             Log.w(TAG, "Failed to register network callback", e)
         }
+        // Without a connectivity callback there is no network event to flip isOnline later;
+        // assume online so HeartbeatService's isOnline gate cannot block broadcasts forever.
+        if (!networkMonitored) isOnline = true
         scope.launch {
             val persisted = prefs.getRecentEventIds()
             if (persisted.isNotEmpty()) {
@@ -775,14 +778,26 @@ class NostrRelayClient @Inject constructor(
                         request.complete = true
                         val finished = catchUpFinishedEverywhere(id)
                         if (!finished) {
-                            // Re-check once the other relays have had time to answer, so a
-                            // relay that stays silent can't hold the checkpoint back forever.
+                            // Re-check after the silent-relay timeout, and keep re-checking while
+                            // this request is still current: one check could still see a relay
+                            // that has not been silent long enough or has no request yet, leaving
+                            // the checkpoint stuck for good.
                             scope.launch {
-                                delay(SILENT_RELAY_TIMEOUT_MS + 1_000L)
-                                val nowFinished = synchronized(subsLock) {
-                                    historyRequests[id] === request && catchUpFinishedEverywhere(id)
+                                while (true) {
+                                    delay(SILENT_RELAY_TIMEOUT_MS + 1_000L)
+                                    val done = synchronized(subsLock) {
+                                        when {
+                                            historyRequests[id] !== request -> null
+                                            catchUpFinishedEverywhere(id) -> true
+                                            else -> false
+                                        }
+                                    }
+                                    if (done == null) return@launch
+                                    if (done) {
+                                        _updates.emit(RelayUpdate.CatchUpComplete(id))
+                                        return@launch
+                                    }
                                 }
-                                if (nowFinished) _updates.emit(RelayUpdate.CatchUpComplete(id))
                             }
                         }
                         return@synchronized finished

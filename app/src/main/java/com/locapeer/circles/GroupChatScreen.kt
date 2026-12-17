@@ -391,19 +391,22 @@ fun GroupChatScreen(
                             HorizontalDivider()
                             // Owner (or a legacy circle with no recorded owner) disbands their copy
                             // via "Delete Circle"; a non-owner member "Leaves" - which notifies the
-                            // owner to drop them and removes their local copy.
-                            if (canEditCircle) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.circles_delete), color = MaterialTheme.colorScheme.error) },
-                                    leadingIcon = { Icon(Icons.Default.DeleteSweep, null, tint = MaterialTheme.colorScheme.error) },
-                                    onClick = { showMenu = false; showDeleteDialog = true }
-                                )
-                            } else {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.circles_leave), color = MaterialTheme.colorScheme.error) },
-                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, null, tint = MaterialTheme.colorScheme.error) },
-                                    onClick = { showMenu = false; showLeaveDialog = true }
-                                )
+                            // owner to drop them and removes their local copy. Wait for the circle
+                            // and our pubkey to load so the menu never offers the wrong action.
+                            if (circle != null && myPub.isNotBlank()) {
+                                if (canEditCircle) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.circles_delete), color = MaterialTheme.colorScheme.error) },
+                                        leadingIcon = { Icon(Icons.Default.DeleteSweep, null, tint = MaterialTheme.colorScheme.error) },
+                                        onClick = { showMenu = false; showDeleteDialog = true }
+                                    )
+                                } else {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.circles_leave), color = MaterialTheme.colorScheme.error) },
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, null, tint = MaterialTheme.colorScheme.error) },
+                                        onClick = { showMenu = false; showLeaveDialog = true }
+                                    )
+                                }
                             }
                         }
                     }
@@ -469,11 +472,8 @@ fun GroupChatScreen(
                     msg = msg,
                     senderName = nameByPubkey[msg.senderPublicKeyHex] ?: stringResource(R.string.fallback_unknown),
                     myPubkey = myPub,
-                    // Both the swipe gesture (caught by SwipeToDeleteGroupMessage) and the
-                    // long-press (caught by GroupMessageBubble.combinedClickable) call
-                    // onLongPressRequest to flip pendingDeleteMsg, which surfaces the same
-                    // AlertDialog ChatScreen uses for 1:1 messages. Identical UX on both
-                    // surfaces - the wrapper is intentionally a near-clone.
+                    // Both the swipe gesture and the long-press call onLongPressRequest, which
+                    // opens the message actions sheet (reactions and delete).
                     onLongPressRequest = { actionsMsg = msg },
                     onNavigateToMap = onNavigateToMap,
                     bubbleColor = bubbleColor,

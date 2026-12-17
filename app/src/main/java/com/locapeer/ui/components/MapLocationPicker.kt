@@ -28,7 +28,15 @@ fun MapLocationPicker(
 ) {
     val context = LocalContext.current
     val selectedPoint = remember { mutableStateOf(initialLat to initialLng) }
-    val pin = remember { MarkerIconFactory.create(context, "#1565C0", false, false, "").bitmap }
+    val pin = remember {
+        MarkerIconFactory.create(
+            context = context,
+            displayName = "",
+            isOverdue = false,
+            isSos = false,
+            pinColor = "#1565C0"
+        ).bitmap
+    }
     val (lat, lng) = selectedPoint.value
 
     AlertDialog(

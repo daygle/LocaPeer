@@ -310,6 +310,22 @@ class MessagingViewModel @Inject constructor(
         launchToCompletion {
             val circle = circleDao.getCircle(circleId)
             val creator = circle?.creatorPubkey.orEmpty()
+            // Disbanding a circle that involves the supervisor is a supervision bypass while
+            // supervised: refuse it, the same way leaving the circle is refused.
+            val settingsSnapshot = prefs.settings.first()
+            if (circle != null && settingsSnapshot.supervisionActive && settingsSnapshot.supervisorPubkey.isNotBlank()) {
+                val supervisor = settingsSnapshot.supervisorPubkey
+                val involvesSupervisor = creator.equals(supervisor, ignoreCase = true) ||
+                    circleDao.getMemberPubkeys(circleId).any { it.equals(supervisor, ignoreCase = true) }
+                if (involvesSupervisor) {
+                    android.widget.Toast.makeText(
+                        context,
+                        context.getString(com.locapeer.R.string.circle_leave_supervised),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                    return@launchToCompletion
+                }
+            }
             // Notify first: the recipients come from the membership rows the teardown below drops.
             if (circle != null && creator.isNotBlank()) {
                 try {
@@ -405,7 +421,7 @@ class MessagingViewModel @Inject constructor(
                 }
                 // Optionally remove the messages we sent from the other members' devices too.
                 if (alsoDeleteRemote) {
-                    messageDao.getMineForGroup(circleId).forEach { deleteMessageFromRemote(it) }
+                    messageDao.getMineForGroup(circleId).forEach { deleteMessageFromRemoteNow(it) }
                 }
                 // Remember we left so an incoming straggler can't re-materialise the circle.
                 prefs.addLeftCircle(circleId, circle.creatorPubkey)
@@ -415,6 +431,8 @@ class MessagingViewModel @Inject constructor(
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
                 MediaCache.forgetDeletedMedia(context)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "leaveCircle failed", e)
             }
@@ -438,14 +456,14 @@ class MessagingViewModel @Inject constructor(
      * ciphertext, and the envelope carries the member list so a recipient can materialise the circle.
      */
     internal fun sendGroupMessage(circleId: String, content: String, onResult: (TextSendResult) -> Unit = {}) {
-        viewModelScope.launch {
+        launchToCompletion {
             var result = TextSendResult.Failed
             try {
                 if (!fitsInlineTextMessage(content)) {
                     result = TextSendResult.TooLarge
-                    return@launch
+                    return@launchToCompletion
                 }
-                val circle = circleDao.getCircle(circleId) ?: return@launch
+                val circle = circleDao.getCircle(circleId) ?: return@launchToCompletion
                 val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
@@ -465,7 +483,7 @@ class MessagingViewModel @Inject constructor(
                 )
                 if (!fitsInlineTextMessage(envelope)) {
                     result = TextSendResult.TooLarge
-                    return@launch
+                    return@launchToCompletion
                 }
                 // Capture each successfully built event id keyed by recipient pubkey while the
                 // fanout runs. Captured BEFORE publish so a partial network failure doesn't
@@ -500,7 +518,7 @@ class MessagingViewModel @Inject constructor(
                 // client. Recording an event id alone does not mean publish returned successfully.
                 if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
                     result = TextSendResult.Failed
-                    return@launch
+                    return@launchToCompletion
                 }
                 messageDao.insert(
                     MessageEntity(
@@ -573,12 +591,12 @@ class MessagingViewModel @Inject constructor(
      * recipient side probes [MediaWire] inside [GroupWire.text] and reverses the nesting.
      */
     fun sendGroupImage(circleId: String, uri: Uri) {
-        viewModelScope.launch {
+        launchToCompletion {
             val base64 = withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
             if (base64 == null) {
                 Log.w("MessagingViewModel", "sendGroupImage: could not read/compress image")
                 _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
-                return@launch
+                return@launchToCompletion
             }
             sendGroupMedia(
                 circleId,
@@ -606,9 +624,9 @@ class MessagingViewModel @Inject constructor(
         contentType: String,
         previewText: String,
     ) {
-        viewModelScope.launch {
+        launchToCompletion {
             try {
-                val circle = circleDao.getCircle(circleId) ?: return@launch
+                val circle = circleDao.getCircle(circleId) ?: return@launchToCompletion
                 val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
@@ -657,7 +675,7 @@ class MessagingViewModel @Inject constructor(
                 // stored as sent. Tell the user instead - this path used to fail silently.
                 if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
                     _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
-                    return@launch
+                    return@launchToCompletion
                 }
                 messageDao.insert(
                     MessageEntity(
@@ -800,6 +818,8 @@ class MessagingViewModel @Inject constructor(
         val imageData = (msg.mediaBase64 ?: mediaCache.get(msg.id))
             ?.takeIf { msg.contentType == MessageType.IMAGE }
         mediaCache.remove(msg.id)
+        // Stop playback first: the player points at bytes of the row being removed.
+        if (playingMessageId.value == msg.id) stopAudio()
         viewModelScope.launch {
             messageDao.delete(msg)
             // Reactions on the deleted row would otherwise linger as orphans.
@@ -813,59 +833,65 @@ class MessagingViewModel @Inject constructor(
     }
 
     fun deleteMessageFromRemote(msg: MessageEntity) {
-        viewModelScope.launch {
-            try {
-                val (privHex, pubHex) = keyManager.ensureKeypair()
-                // Collect every relay event id we need to invalidate - either the single 1:1
-                // event id or all per-recipient fan-out ids from a circle message. Each id
-                // becomes its own NIP-09 kind-5 event so every contact gets exactly the kind-5
-                // carrying the SAME event id they observed on the relay - their
-                // processDeletionEvent match (`msg.senderPublicKeyHex == event.pubkey` + tag
-                // `e` matches the message's own nostrEventId) then succeeds. NIP-09 events
-                // without a matching recipient side are a harmless no-op.
-                // Each target pairs the event id with the recipient that holds it, or null when
-                // the recipient isn't recorded. Recipients subscribe to deletions by `p` tag, so a
-                // kind-5 without one never reaches them.
-                val targets = mutableListOf<Pair<String, String?>>()
-                if (msg.nostrEventId.isNotEmpty()) {
-                    targets.add(msg.nostrEventId to (if (msg.groupId == null) msg.peerId else null))
-                }
-                if (msg.nostrEventIdsByMember.isNotEmpty()) {
-                    // Format: `memberPubHex:eventIdHex` pairs separated by ','. Bounded split
-                    // because every entry is strict lowercase hex so substringAfter never finds
-                    // a stray `:` inside the value halves.
-                    msg.nostrEventIdsByMember.split(",").forEach { pair ->
-                        val member = pair.substringBefore(":", "")
-                        val eventId = pair.substringAfter(":", "")
-                        if (eventId.isNotEmpty()) targets.add(eventId to member.ifEmpty { null })
-                    }
-                }
-                if (targets.isEmpty()) {
-                    // Defensive no-op reached from the long-press delete menu for rows that never
-                    // recorded a relay event id: pre-v9 circle messages, a self-only circle whose
-                    // fanout had zero non-self targets, or a 1:1 row whose nostrEventId never got
-                    // stamped. There is nothing on the relay to invalidate for these. Log at DEBUG
-                    // level so it never clutters logcat but is available during investigation.
-                    Log.d(
-                        "MessagingViewModel",
-                        "deleteMessageFromRemote: no relay event ids recorded for msg ${msg.id}"
-                    )
-                    return@launch
-                }
-                targets.forEach { (targetEventId, recipient) ->
-                    val event = NostrEvent.build(
-                        privKeyHex = privHex,
-                        pubKeyHex = pubHex,
-                        kind = NostrEventKind.EVENT_DELETION,
-                        content = "Deleting message",
-                        tags = listOfNotNull(listOf("e", targetEventId), recipient?.let { listOf("p", it) }),
-                        crypto = crypto
-                    )
-                    relayClient.publishEvent(event)
-                }
-            } catch (e: Exception) {
-                Log.e("MessagingViewModel", "deleteMessageFromRemote failed", e)
+        // Runs to completion so leaving the screen (or a circle) mid-way still delivers every
+        // NIP-09 deletion event.
+        launchToCompletion { deleteMessageFromRemoteNow(msg) }
+    }
+
+    private suspend fun deleteMessageFromRemoteNow(msg: MessageEntity) {
+        try {
+            val (privHex, pubHex) = keyManager.ensureKeypair()
+            // Collect every relay event id we need to invalidate - either the single 1:1
+            // event id or all per-recipient fan-out ids from a circle message. Each id
+            // becomes its own NIP-09 kind-5 event so every contact gets exactly the kind-5
+            // carrying the SAME event id they observed on the relay - their
+            // processDeletionEvent match (`msg.senderPublicKeyHex == event.pubkey` + tag
+            // `e` matches the message's own nostrEventId) then succeeds. NIP-09 events
+            // without a matching recipient side are a harmless no-op.
+            // Each target pairs the event id with the recipient that holds it, or null when
+            // the recipient isn't recorded. Recipients subscribe to deletions by `p` tag, so a
+            // kind-5 without one never reaches them.
+            val targets = mutableListOf<Pair<String, String?>>()
+            if (msg.nostrEventId.isNotEmpty()) {
+                targets.add(msg.nostrEventId to (if (msg.groupId == null) msg.peerId else null))
             }
+            if (msg.nostrEventIdsByMember.isNotEmpty()) {
+                // Format: `memberPubHex:eventIdHex` pairs separated by ','. Bounded split
+                // because every entry is strict lowercase hex so substringAfter never finds
+                // a stray `:` inside the value halves.
+                msg.nostrEventIdsByMember.split(",").forEach { pair ->
+                    val member = pair.substringBefore(":", "")
+                    val eventId = pair.substringAfter(":", "")
+                    if (eventId.isNotEmpty()) targets.add(eventId to member.ifEmpty { null })
+                }
+            }
+            if (targets.isEmpty()) {
+                // Defensive no-op reached from the long-press delete menu for rows that never
+                // recorded a relay event id: pre-v9 circle messages, a self-only circle whose
+                // fanout had zero non-self targets, or a 1:1 row whose nostrEventId never got
+                // stamped. There is nothing on the relay to invalidate for these. Log at DEBUG
+                // level so it never clutters logcat but is available during investigation.
+                Log.d(
+                    "MessagingViewModel",
+                    "deleteMessageFromRemote: no relay event ids recorded for msg ${msg.id}"
+                )
+                return
+            }
+            targets.forEach { (targetEventId, recipient) ->
+                val event = NostrEvent.build(
+                    privKeyHex = privHex,
+                    pubKeyHex = pubHex,
+                    kind = NostrEventKind.EVENT_DELETION,
+                    content = "Deleting message",
+                    tags = listOfNotNull(listOf("e", targetEventId), recipient?.let { listOf("p", it) }),
+                    crypto = crypto
+                )
+                relayClient.publishEvent(event)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("MessagingViewModel", "deleteMessageFromRemote failed", e)
         }
     }
 
@@ -956,14 +982,14 @@ class MessagingViewModel @Inject constructor(
     }
 
     internal fun sendMessage(peerId: String, content: String, onResult: (TextSendResult) -> Unit = {}) {
-        viewModelScope.launch {
+        launchToCompletion {
             var result = TextSendResult.Failed
             try {
                 if (!fitsInlineTextMessage(content)) {
                     result = TextSendResult.TooLarge
-                    return@launch
+                    return@launchToCompletion
                 }
-                val peer = peerDao.getPeer(peerId) ?: return@launch
+                val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
 
@@ -1041,12 +1067,12 @@ class MessagingViewModel @Inject constructor(
 
     /** Compresses and sends an image picked from the gallery as an inline IMAGE message. */
     fun sendImage(peerId: String, uri: Uri) {
-        viewModelScope.launch {
+        launchToCompletion {
             val base64 = withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
             if (base64 == null) {
                 Log.w("MessagingViewModel", "sendImage: could not read/compress image")
                 _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
-                return@launch
+                return@launchToCompletion
             }
             sendMediaMessage(
                 peerId,
@@ -1063,16 +1089,16 @@ class MessagingViewModel @Inject constructor(
      * files can't be transcoded down like images, so there is no fallback but to reject them.
      */
     fun sendFile(peerId: String, uri: Uri) {
-        viewModelScope.launch {
-            val media = readFileOrEmitError(uri) ?: return@launch
+        launchToCompletion {
+            val media = readFileOrEmitError(uri) ?: return@launchToCompletion
             sendMediaMessage(peerId, media, MessageType.FILE, filePreview(media.filename))
         }
     }
 
     /** Circle counterpart of [sendFile]: fans the capped file out to every non-self member. */
     fun sendGroupFile(circleId: String, uri: Uri) {
-        viewModelScope.launch {
-            val media = readFileOrEmitError(uri) ?: return@launch
+        launchToCompletion {
+            val media = readFileOrEmitError(uri) ?: return@launchToCompletion
             sendGroupMedia(circleId, media, MessageType.FILE, filePreview(media.filename))
         }
     }
@@ -1170,10 +1196,10 @@ class MessagingViewModel @Inject constructor(
             file?.delete()
             return
         }
-        viewModelScope.launch {
+        launchToCompletion {
             val bytes = withContext(Dispatchers.IO) { runCatching { file.readBytes() }.getOrNull() }
             file.delete()
-            if (bytes == null) return@launch
+            if (bytes == null) return@launchToCompletion
             // Build the envelope once, dispatch by destination. The target snapshot prevents any
             // weirdness if stopRecordingAndSend is intercepted by a future cancel-and-restart flow.
             val media = MediaMessage(
@@ -1334,9 +1360,9 @@ class MessagingViewModel @Inject constructor(
     }
 
     private fun sendMediaMessage(peerId: String, media: MediaMessage, contentType: String, previewText: String) {
-        viewModelScope.launch {
+        launchToCompletion {
             try {
-                val peer = peerDao.getPeer(peerId) ?: return@launch
+                val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
                 val plaintext = MediaWire.encode(media)
@@ -1457,45 +1483,57 @@ class MessagingViewModel @Inject constructor(
 
     private suspend fun sendReadReceipt(peerPubkey: String, eventIds: List<String>) {
         if (eventIds.isEmpty()) return
-        val peer = peerDao.getPeer(peerPubkey) ?: return
-        val (privHex, pubHex) = keyManager.ensureKeypair()
-        val privBytes = crypto.hexToBytes(privHex)
-        // Receivers bound how many ids one receipt may carry, so a large backlog is split.
-        eventIds.chunked(ReadReceiptPayload.SEND_CHUNK).forEach { chunk ->
-            val payload = json.encodeToString(ReadReceiptPayload(chunk))
+        try {
+            val peer = peerDao.getPeer(peerPubkey) ?: return
+            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val privBytes = crypto.hexToBytes(privHex)
+            // Receivers bound how many ids one receipt may carry, so a large backlog is split.
+            eventIds.chunked(ReadReceiptPayload.SEND_CHUNK).forEach { chunk ->
+                val payload = json.encodeToString(ReadReceiptPayload(chunk))
+                val event = withContext(Dispatchers.Default) {
+                    val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, payload)
+                    NostrEvent.build(
+                        privKeyHex = privHex,
+                        pubKeyHex = pubHex,
+                        kind = NostrEventKind.READ_RECEIPT,
+                        content = encrypted,
+                        tags = listOf(listOf("p", peer.publicKeyHex)),
+                        crypto = crypto
+                    )
+                }
+                relayClient.publishEvent(event)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("MessagingViewModel", "sendReadReceipt failed", e)
+        }
+    }
+
+    private suspend fun sendTypingEvent(peerPubkey: String) {
+        try {
+            val peer = peerDao.getPeer(peerPubkey) ?: return
+            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val privBytes = crypto.hexToBytes(privHex)
+
             val event = withContext(Dispatchers.Default) {
-                val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, payload)
+                val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, "{\"typing\":true}")
                 NostrEvent.build(
                     privKeyHex = privHex,
                     pubKeyHex = pubHex,
-                    kind = NostrEventKind.READ_RECEIPT,
+                    kind = NostrEventKind.TYPING,
                     content = encrypted,
                     tags = listOf(listOf("p", peer.publicKeyHex)),
                     crypto = crypto
                 )
             }
-            relayClient.publishEvent(event)
+            // Typing is ephemeral: a queued indicator delivered after reconnect would be wrong.
+            relayClient.publishEvent(event, queueIfUndelivered = false)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("MessagingViewModel", "sendTypingEvent failed", e)
         }
-    }
-
-    private suspend fun sendTypingEvent(peerPubkey: String) {
-        val peer = peerDao.getPeer(peerPubkey) ?: return
-        val (privHex, pubHex) = keyManager.ensureKeypair()
-        val privBytes = crypto.hexToBytes(privHex)
-
-        val event = withContext(Dispatchers.Default) {
-            val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, "{\"typing\":true}")
-            NostrEvent.build(
-                privKeyHex = privHex,
-                pubKeyHex = pubHex,
-                kind = NostrEventKind.TYPING,
-                content = encrypted,
-                tags = listOf(listOf("p", peer.publicKeyHex)),
-                crypto = crypto
-            )
-        }
-        // Typing is ephemeral: a queued indicator delivered after reconnect would be wrong.
-        relayClient.publishEvent(event, queueIfUndelivered = false)
     }
 
     override fun onCleared() {

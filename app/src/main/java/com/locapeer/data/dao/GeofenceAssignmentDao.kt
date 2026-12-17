@@ -29,7 +29,9 @@ data class AssignmentWithArea(
     val active: Boolean,
     val scheduleRules: String,
     /** Encoded polygon ring; null for a circular area. */
-    val polygon: String? = null
+    val polygon: String? = null,
+    /** When the assignment was first created; preserved across edits. */
+    val createdAt: Long = 0L
 )
 
 @Dao
@@ -72,7 +74,8 @@ interface GeofenceAssignmentDao {
         SELECT a.id AS assignmentId, a.geofenceId AS geofenceId, g.name AS name,
                g.lat AS lat, g.lng AS lng, g.radiusMetres AS radiusMetres,
                a.triggerOn AS triggerOn, a.active AS active,
-               a.scheduleRules AS scheduleRules, g.polygon AS polygon
+               a.scheduleRules AS scheduleRules, g.polygon AS polygon,
+               a.createdAt AS createdAt
         FROM geofence_assignments a
         INNER JOIN geofences g ON g.id = a.geofenceId
         WHERE a.trackedDeviceId = :deviceId

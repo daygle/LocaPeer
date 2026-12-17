@@ -62,8 +62,12 @@ object GroupWire {
     /** Most other members a circle can hold: the sender is always added to the wire list. */
     const val MAX_OTHER_MEMBERS = MAX_MEMBERS - 1
 
+    /** Longest circle name the app creates; receivers truncate older, longer names when storing. */
+    const val MAX_CIRCLE_NAME_CHARS = 100
+
     internal fun isValid(message: GroupMessage): Boolean =
-        circleIdPattern.matches(message.gid) && message.members.size in 1..MAX_MEMBERS &&
+        circleIdPattern.matches(message.gid) &&
+            message.members.size in 1..MAX_MEMBERS &&
             message.members.all { pubkeyPattern.matches(it) } &&
             (message.creator.isEmpty() || pubkeyPattern.matches(message.creator)) &&
             message.cver >= 0 && (message.csig.isEmpty() || sigPattern.matches(message.csig)) &&
@@ -73,9 +77,12 @@ object GroupWire {
 
     fun encode(message: GroupMessage): String = MAGIC + json.encodeToString(GroupMessage.serializer(), message)
 
+    /** True when [plaintext] carries the group envelope tag (even if its JSON is invalid). */
+    fun isEnvelope(plaintext: String): Boolean = plaintext.startsWith(MAGIC)
+
     /** Returns the decoded group message, or null when [plaintext] is an ordinary 1:1 text message. */
     fun decode(plaintext: String): GroupMessage? {
-        if (!plaintext.startsWith(MAGIC)) return null
+        if (!isEnvelope(plaintext)) return null
         return try {
             json.decodeFromString(GroupMessage.serializer(), plaintext.substring(MAGIC.length)).takeIf { isValid(it) }
         } catch (e: Exception) {

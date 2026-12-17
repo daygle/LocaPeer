@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
+import com.locapeer.messaging.GroupWire
 
 /**
  * Create a new circle or edit an existing one's name and membership. [circleId] null = create.
@@ -132,7 +133,7 @@ fun CircleEditScreen(
             }
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { name = it.take(GroupWire.MAX_CIRCLE_NAME_CHARS) },
                 readOnly = !canEdit,
                 label = { Text(stringResource(R.string.circles_name_label)) },
                 singleLine = true,
@@ -166,7 +167,7 @@ fun CircleEditScreen(
                 items(contacts, key = { it.deviceId }) { contact ->
                     val checked = selected.contains(contact.deviceId)
                     // Unchecking is always allowed; checking stops at the circle size limit.
-                    val canToggle = checked || selected.size < com.locapeer.messaging.GroupWire.MAX_OTHER_MEMBERS
+                    val canToggle = checked || selected.size < GroupWire.MAX_OTHER_MEMBERS
                     ListItem(
                         // Tag the owner's row so it's clear who controls the circle (the owner is
                         // also a member). Only appears when the creator is one of your contacts.

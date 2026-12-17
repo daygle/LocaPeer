@@ -19,7 +19,6 @@ import org.mockito.Mockito
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
-import org.mockito.Mockito.`when`
 import org.mockito.stubbing.Answer
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -137,8 +136,9 @@ class SupervisionResponseSenderTest {
                 )
             )
         )
-        val prefs = mock(AppPreferences::class.java)
-        `when`(prefs.getPendingRegisterResponsesJson()).thenReturn(pending)
+        // In-memory prefs: the sender stamps a legacy record without a timestamp and reads it
+        // back, which a stateless stub would lose.
+        val prefs = prefsRecording(java.util.Collections.synchronizedList(mutableListOf()), pending)
         val attempts = AtomicInteger()
         val relay = fakeRelay(
             status = connected(),
@@ -184,8 +184,7 @@ class SupervisionResponseSenderTest {
                 )
             )
         )
-        val prefs = mock(AppPreferences::class.java)
-        `when`(prefs.getPendingRegisterResponsesJson()).thenReturn(pending)
+        val prefs = prefsRecording(java.util.Collections.synchronizedList(mutableListOf()), pending)
         val published = AtomicInteger()
         val relay = fakeRelay(status = connected(), onPublish = { published.incrementAndGet() })
 
@@ -213,8 +212,7 @@ class SupervisionResponseSenderTest {
                 )
             )
         )
-        val prefs = mock(AppPreferences::class.java)
-        `when`(prefs.getPendingRegisterResponsesJson()).thenReturn(pending)
+        val prefs = prefsRecording(java.util.Collections.synchronizedList(mutableListOf()), pending)
         val status = MutableStateFlow(mapOf("wss://relay.example" to false))
         val published = AtomicInteger()
         val relay = fakeRelay(status = status, onPublish = { published.incrementAndGet() })

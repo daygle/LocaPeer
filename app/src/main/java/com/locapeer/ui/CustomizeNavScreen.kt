@@ -72,6 +72,8 @@ fun CustomizeNavScreen(
             LazyColumn(modifier = Modifier.weight(1f)) {
                 itemsIndexed(items, key = { _, item -> item.first.route }) { index, (screen, visible) ->
                     val isMap = screen.route == Screen.Map.route
+                    // Map stays pinned at the top; no other tab can move above it.
+                    val canMoveUp = index > 0 && items[index - 1].first.route != Screen.Map.route
                     // Disable unchecking if it's the last visible non-Map item (need ≥2 total)
                     val canToggle = !isMap && !(visible && visibleCount <= 2)
 
@@ -85,14 +87,14 @@ fun CustomizeNavScreen(
                                 if (!isMap) {
                                     IconButton(
                                         onClick = {
-                                            if (index > 0) {
+                                            if (canMoveUp) {
                                                 val tmp = items[index]
                                                 items[index] = items[index - 1]
                                                 items[index - 1] = tmp
                                                 persist(items, prefs, scope)
                                             }
                                         },
-                                        enabled = index > 0
+                                        enabled = canMoveUp
                                     ) {
                                         Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.customize_cd_move_up), modifier = Modifier.size(20.dp))
                                     }

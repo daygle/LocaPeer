@@ -15,7 +15,7 @@ import org.mockito.Mockito.mock
  *     reversible. The bulk of the manager's logic (ProcessLifecycleOwner observer,
  *     DataStore-backed preference read, backgroundedAtMs arithmetic) is exercised
  *     by inspection rather than these tests because simulating Android Context and
- *     Preferences DataStore requires Robolectric, which isn't a dependency yet.
+ *     Preferences DataStore needs an Android test environment this unit suite does not use.
  */
 class AppLockManagerTest {
     @Test

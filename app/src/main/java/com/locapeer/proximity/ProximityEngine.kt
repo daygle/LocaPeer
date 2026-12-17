@@ -139,6 +139,9 @@ class ProximityEngine @Inject constructor(
         if (!alert.active) return
 
         val ownLocation = getFreshOwnLocation() ?: return
+        // The alert may have been switched off, resized or deleted while the own-location
+        // fetch was suspended; a stale snapshot must not raise or update an alert.
+        if (alertsCacheGeneration.get() != generation) return
 
         // A stale own position only proves where we *were*; skip rather than raise or
         // re-arm an alert against it. getFreshOwnLocation already refuses fixes past
@@ -203,8 +206,9 @@ class ProximityEngine @Inject constructor(
             }
             snapshot.takeIf { decision.notify }
         } ?: return
-        // Keep notification work outside the decision lock. Check the peer generation
-        // again after suspending so a removal invalidates pending notifications too.
+        // Keep notification work outside the decision lock. Check the alert generation again
+        // after suspending so a removal/deactivation invalidates pending notifications too.
+        if (alertsCacheGeneration.get() != generation) return
         sendNotification(peerHeartbeat.displayName, peerHeartbeat.deviceId, distanceMetres.toInt(), notificationSnapshot)
         sendTrackingAlertToPeer(peerHeartbeat.deviceId, notificationSnapshot)
     }
@@ -245,6 +249,8 @@ class ProximityEngine @Inject constructor(
                     crypto = crypto
                 )
                 if (stateCache.isCurrent(peerPubkey, snapshot)) relayClient.publishEvent(event)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 android.util.Log.e("ProximityEngine", "Failed to send tracking alert to $peerPubkey", e)
             }
@@ -372,6 +378,8 @@ class ProximityEngine @Inject constructor(
                 }
                 .addOnCanceledListener { cont.resume(null) }
         }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
     } catch (e: Exception) {
         if (isDeadObject(e)) {
             fusedLocation = LocationServices.getFusedLocationProviderClient(context)
@@ -404,6 +412,8 @@ class ProximityEngine @Inject constructor(
                 }
                 .addOnCanceledListener { cont.resume(null) }
         }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
     } catch (e: Exception) {
         if (isDeadObject(e)) {
             fusedLocation = LocationServices.getFusedLocationProviderClient(context)

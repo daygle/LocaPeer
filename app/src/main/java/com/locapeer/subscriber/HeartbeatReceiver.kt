@@ -180,7 +180,7 @@ private const val MAX_HEARTBEAT_ALTITUDE_M = 100_000.0
 private const val MAX_MOTION_STATE_CHARS = 32
 // Bounds on the sender-controlled parts of a circle envelope that get persisted.
 private const val MAX_CIRCLE_MEMBERS = 256
-private const val MAX_CIRCLE_NAME_CHARS = 100
+private const val MAX_CIRCLE_NAME_CHARS = com.locapeer.messaging.GroupWire.MAX_CIRCLE_NAME_CHARS
 // Cap on withdrawn supervision registrations remembered as already declined. Each one is a
 // decline this device has published, so a relay replay cannot publish it a second time.
 private const val MAX_ANSWERED_STRAY_ACCEPTS = 256
@@ -250,7 +250,8 @@ internal fun isCurrentSupervisionRegistrationResponse(
     pending: Boolean, requestedAt: Long, eventCreatedAt: Long, now: Long, accepted: Boolean
 ): Boolean = pending &&
     eventCreatedAt >= requestedAt - SUPERVISION_RESPONSE_SKEW_S &&
-    eventCreatedAt >= now - (if (accepted) MAX_CATCHUP_SECONDS else SUPERVISION_EVENT_MAX_AGE_S)
+    eventCreatedAt >= now - (if (accepted) MAX_CATCHUP_SECONDS else SUPERVISION_EVENT_MAX_AGE_S) &&
+    eventCreatedAt <= now + MAX_FUTURE_SKEW_S
 
 /**
  * True when a supervision accept from [senderPubkey] matches nothing on this device: it is not the
@@ -1309,6 +1310,9 @@ class HeartbeatReceiver @Inject constructor(
         // the conversation-list preview shows "📷 Photo" / "🎤 Voice" rather than the raw
         // Base64 magic blob. See `MessagingViewModel.sendGroupMedia` for the matching sender.
         val group = com.locapeer.messaging.GroupWire.decode(plaintext)
+        // A malformed group envelope must never fall through to the plain-text row: its raw
+        // magic/JSON would otherwise surface as a 1:1 message.
+        if (group == null && com.locapeer.messaging.GroupWire.isEnvelope(plaintext)) return
         if (group != null) {
             if (isBlocked) return
             val (_, myPubHex) = keyManager.ensureKeypair()
@@ -1705,14 +1709,17 @@ class HeartbeatReceiver @Inject constructor(
             // handshake after our own process death without needing the supervisor again.
             // Echo the request time when the payload is readable, so the device can match the
             // answer to the request it names; an unreadable payload still gets an answer.
-            val requestedAt = keyManager.getPrivateKeyHex()?.let { privHex ->
+            val registerPayload = keyManager.getPrivateKeyHex()?.let { privHex ->
                 runCatching {
                     json.decodeFromString<SupervisedRegisterPayload>(
                         crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-                    ).requestedAt
+                    )
                 }.getOrNull()
             }
-            autoAcceptRegistration(peer, requestedAt)
+            val requesterRelay = com.locapeer.supervised.registerAnswerRelay(
+                registerPayload?.deviceRelayUrl.orEmpty(), peer.relayUrl
+            )
+            autoAcceptRegistration(peer, registerPayload?.requestedAt, requesterRelay)
             // The device accepted our invite (its register request is that acceptance).
             prefs.setSupervisionInviteAwaiting(event.pubkey, false)
             return
@@ -1933,8 +1940,8 @@ class HeartbeatReceiver @Inject constructor(
      *  published: this path answers without the user tapping anything, so a registration
      *  that arrives while the relay is down would otherwise be lost until the device asked
      *  again. */
-    private suspend fun autoAcceptRegistration(peer: PeerEntity, requestedAt: Long?) {
-        supervisionResponseSender.accept(peer.deviceId, peer.relayUrl, requestCreatedAt = requestedAt)
+    private suspend fun autoAcceptRegistration(peer: PeerEntity, requestedAt: Long?, requesterRelay: String) {
+        supervisionResponseSender.accept(peer.deviceId, requesterRelay, requestCreatedAt = requestedAt)
         Log.d(TAG, "Auto-answered supervised registration from ${peer.deviceId}")
     }
 
@@ -2373,10 +2380,18 @@ class HeartbeatReceiver @Inject constructor(
      * genuine command sent moments after the relationship formed still applies.
      */
     private fun isStalePeerCommand(event: NostrEvent, peer: PeerEntity): Boolean {
-        val eventMs = event.createdAt * 1000L
-        if (eventMs < peer.addedAt - CONTROL_CLOCK_SKEW_MS) {
+        // Compare in seconds so an extreme timestamp cannot overflow milliseconds and wrap into
+        // the accepted range.
+        val skewSec = CONTROL_CLOCK_SKEW_MS / 1000L
+        val eventSec = event.createdAt
+        if (eventSec < peer.addedAt / 1000L - skewSec) {
             Log.w(TAG, "Ignoring stale peer command kind=${event.kind} from ${event.pubkey}: " +
-                "event=$eventMs addedAt=${peer.addedAt}")
+                "event=${eventSec}s addedAt=${peer.addedAt}")
+            return true
+        }
+        // A far-future timestamp would otherwise keep a replay valid indefinitely.
+        if (eventSec > System.currentTimeMillis() / 1000L + skewSec) {
+            Log.w(TAG, "Ignoring far-future peer command kind=${event.kind} from ${event.pubkey}")
             return true
         }
         return false
@@ -2521,6 +2536,8 @@ class HeartbeatReceiver @Inject constructor(
     }
 
     private suspend fun processTrackingAlert(event: NostrEvent) {
+        // Replayed old alerts must not re-notify; bound both age and future skew.
+        if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
         val settings = prefs.settings.first()
         if (!settings.notifyOnTrackingAlerts) return
         // Same gates as the local geofence/proximity/missed-location alerts: the global

@@ -129,7 +129,9 @@ class GeofenceViewModel @Inject constructor(
                     trackedDeviceId = trackedDeviceId,
                     triggerOn = triggerOn,
                     active = existing.active,
-                    scheduleRules = scheduleRules
+                    scheduleRules = scheduleRules,
+                    // Editing an assignment must not reset its creation time.
+                    createdAt = existing.createdAt
                 )
             )
         }

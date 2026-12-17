@@ -63,11 +63,25 @@ class SupervisionInviteSender @Inject constructor(
     init {
         // Retry whenever a relay becomes reachable, not only at process start.
         scope.launch {
-            relayClient.relayStatus
-                .map { status -> status.values.any { connected -> connected } }
-                .distinctUntilChanged()
-                .filter { connected -> connected }
-                .collect { retryPendingNow() }
+            try {
+                relayClient.relayStatus
+                    .map { status -> status.values.any { connected -> connected } }
+                    .distinctUntilChanged()
+                    .filter { connected -> connected }
+                    .collect {
+                        try {
+                            retryPendingNow()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Invite retry pass failed", e)
+                        }
+                    }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Relay status observer failed", e)
+            }
         }
     }
 
@@ -96,32 +110,34 @@ class SupervisionInviteSender @Inject constructor(
     }
 
     private suspend fun deliver(invite: PendingInvite) {
-        // A withdrawn invitation must not go out from a pass that snapshotted it a moment
-        // before the user turned the switch back off. The load above suspends on DataStore,
-        // so a cancel can land between the snapshot and this publish.
-        if (!mutex.withLock { load().any { it.peerPubkey == invite.peerPubkey && it.recordedAt == invite.recordedAt } }) {
+        // Build before taking the lock; the record check, publish and removal then happen as
+        // one step, so a withdrawn invite can never be sent by a pass that already snapshotted
+        // it.
+        val event = try {
+            buildEvent(invite)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to send supervision invite", e)
             return
         }
-        val published = try {
-            publish(invite)
-            true
+        try {
+            mutex.withLock {
+                val pending = load()
+                if (pending.none { it == invite }) return
+                if (invite.peerRelay.isNotBlank()) relayClient.connect(invite.peerRelay)
+                relayClient.publishEvent(event)
+                save(pending.filterNot { it == invite })
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // Keep the record: it is retried on the next start or reconnect.
             Log.w(TAG, "Failed to send supervision invite", e)
-            false
-        }
-        if (published) {
-            mutex.withLock {
-                save(load().filterNot {
-                    it.peerPubkey == invite.peerPubkey && it.recordedAt == invite.recordedAt
-                })
-            }
         }
     }
 
-    private suspend fun publish(invite: PendingInvite) {
+    private suspend fun buildEvent(invite: PendingInvite): NostrEvent {
         val (privHex, pubHex) = keyManager.ensureKeypair()
         val settings = prefs.settings.first()
         val myRelay = relayClient.advertisedRelay()
@@ -136,16 +152,13 @@ class SupervisionInviteSender @Inject constructor(
             invite.peerPubkey,
             payload
         )
-        if (invite.peerRelay.isNotBlank()) relayClient.connect(invite.peerRelay)
-        relayClient.publishEvent(
-            NostrEvent.build(
-                privKeyHex = privHex,
-                pubKeyHex = pubHex,
-                kind = NostrEventKind.SUPERVISED_INVITE,
-                content = encrypted,
-                tags = listOf(listOf("p", invite.peerPubkey)),
-                crypto = crypto
-            )
+        return NostrEvent.build(
+            privKeyHex = privHex,
+            pubKeyHex = pubHex,
+            kind = NostrEventKind.SUPERVISED_INVITE,
+            content = encrypted,
+            tags = listOf(listOf("p", invite.peerPubkey)),
+            crypto = crypto
         )
     }
 

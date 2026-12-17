@@ -74,11 +74,25 @@ class SupervisionResponseSender @Inject constructor(
         // Retry every time a relay becomes reachable, not only at process start: an answer
         // recorded during an outage must go out as soon as the connection returns.
         scope.launch {
-            relayClient.relayStatus
-                .map { status -> status.values.any { connected -> connected } }
-                .distinctUntilChanged()
-                .filter { connected -> connected }
-                .collect { retryPendingNow() }
+            try {
+                relayClient.relayStatus
+                    .map { status -> status.values.any { connected -> connected } }
+                    .distinctUntilChanged()
+                    .filter { connected -> connected }
+                    .collect {
+                        try {
+                            retryPendingNow()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Response retry pass failed", e)
+                        }
+                    }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Relay status observer failed", e)
+            }
         }
     }
 
@@ -156,7 +170,7 @@ class SupervisionResponseSender @Inject constructor(
         mutex.withLock {
             save(
                 load().map {
-                    if (key(it) == key(response)) it.copy(configApplied = true) else it
+                    if (sameRecord(it, response)) it.copy(configApplied = true) else it
                 }
             )
         }
@@ -192,9 +206,25 @@ class SupervisionResponseSender @Inject constructor(
     }
 
     private suspend fun deliver(response: PendingResponse): Boolean {
-        val published = try {
-            publish(response)
-            true
+        // Build the event before taking the lock; the record check, publish and removal then
+        // happen as one step, so a record replaced or removed meanwhile is never sent late.
+        val event = try {
+            buildEvent(response)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to send supervision response", e)
+            return false
+        }
+        return try {
+            mutex.withLock {
+                val pending = load()
+                if (pending.none { sameRecord(it, response) }) return@withLock false
+                if (response.requesterRelay.isNotBlank()) relayClient.connect(response.requesterRelay)
+                relayClient.publishEvent(event)
+                save(pending.filterNot { sameRecord(it, response) })
+                true
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -202,13 +232,9 @@ class SupervisionResponseSender @Inject constructor(
             Log.w(TAG, "Failed to send supervision response", e)
             false
         }
-        if (published) {
-            mutex.withLock { save(load().filterNot { key(it) == key(response) }) }
-        }
-        return published
     }
 
-    private suspend fun publish(response: PendingResponse) {
+    private suspend fun buildEvent(response: PendingResponse): NostrEvent {
         val (privHex, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(
             SupervisedRegisterResponsePayload(
@@ -222,22 +248,24 @@ class SupervisionResponseSender @Inject constructor(
             response.requesterPubkey,
             payload
         )
-        if (response.requesterRelay.isNotBlank()) relayClient.connect(response.requesterRelay)
-        relayClient.publishEvent(
-            NostrEvent.build(
-                privKeyHex = privHex,
-                pubKeyHex = pubHex,
-                kind = if (response.accepted) NostrEventKind.SUPERVISED_REGISTER_ACCEPT
-                       else NostrEventKind.SUPERVISED_REGISTER_DECLINE,
-                content = encrypted,
-                tags = listOf(listOf("p", response.requesterPubkey)),
-                crypto = crypto
-            )
+        return NostrEvent.build(
+            privKeyHex = privHex,
+            pubKeyHex = pubHex,
+            kind = if (response.accepted) NostrEventKind.SUPERVISED_REGISTER_ACCEPT
+                   else NostrEventKind.SUPERVISED_REGISTER_DECLINE,
+            content = encrypted,
+            tags = listOf(listOf("p", response.requesterPubkey)),
+            crypto = crypto
         )
     }
 
     private fun key(response: PendingResponse) =
         "${response.requesterPubkey}:${response.requestCreatedAt ?: 0L}"
+
+    /** Same queued answer, including when/where it was recorded and its decision. */
+    private fun sameRecord(a: PendingResponse, b: PendingResponse): Boolean =
+        key(a) == key(b) && a.recordedAt == b.recordedAt &&
+            a.accepted == b.accepted && a.requesterRelay == b.requesterRelay
 
     /**
      * Restore answers a previous process had not sent yet, dropping the ones past their expiry.
