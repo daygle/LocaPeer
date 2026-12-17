@@ -46,3 +46,14 @@ internal fun wireMessageId(msg: MessageEntity): String? =
 internal fun canEditMessage(msg: MessageEntity, isLocationPin: Boolean): Boolean =
     msg.isMine && msg.contentType == MessageType.TEXT && !isLocationPin &&
         !wireMessageId(msg).isNullOrBlank()
+
+/**
+ * The time an edit is ordered by, in epoch ms. Nostr event times are whole seconds, so two quick
+ * edits would tie; the author's [payloadEditedAt] breaks the tie when it lies within a second of
+ * the signed [eventCreatedAtSec] (either side, as the two are read separately), otherwise the
+ * event time alone is used.
+ */
+internal fun editOrderingTime(eventCreatedAtSec: Long, payloadEditedAt: Long): Long {
+    val signedMs = eventCreatedAtSec * 1000L
+    return if (payloadEditedAt in (signedMs - 1000L)..(signedMs + 999L)) payloadEditedAt else signedMs
+}

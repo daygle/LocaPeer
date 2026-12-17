@@ -1107,7 +1107,9 @@ class MessagingViewModel @Inject constructor(
                     return@launchToCompletion
                 }
                 val groupId = msg.groupId
-                val payload = json.encodeToString(MessageEditPayload(targetId, text, groupId))
+                // One time for the payload and the local row, so every device orders edits alike.
+                val editedAt = System.currentTimeMillis()
+                val payload = json.encodeToString(MessageEditPayload(targetId, text, groupId, editedAt))
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
                 val recipients = if (groupId != null) {
@@ -1138,7 +1140,7 @@ class MessagingViewModel @Inject constructor(
                 // Keep the old text here too unless the edit reached the relay client for at
                 // least one recipient, so the two sides don't silently disagree.
                 if (recipients.isNotEmpty() && !handedOff) return@launchToCompletion
-                messageDao.applyEdit(msg.id, text, System.currentTimeMillis())
+                messageDao.applyEdit(msg.id, text, editedAt)
                 result = TextSendResult.Sent
             } catch (e: Exception) {
                 if (e is CancellationException) throw e

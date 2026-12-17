@@ -33,6 +33,7 @@ import com.locapeer.messaging.MessageEditPayload
 import com.locapeer.messaging.isAcceptableEdit
 import com.locapeer.messaging.isEditableBySigner
 import com.locapeer.messaging.isEventIdHex
+import com.locapeer.messaging.editOrderingTime
 import com.locapeer.messaging.MessageReplyPayload
 import com.locapeer.messaging.ReactionPayload
 import com.locapeer.messaging.ReadReceiptPayload
@@ -1690,6 +1691,9 @@ class HeartbeatReceiver @Inject constructor(
      */
     private suspend fun processMessageEdit(event: NostrEvent) {
         val sender = peerDao.getPeer(event.pubkey) ?: return
+        // A contact with messaging off can't change what their earlier messages say, in a 1:1
+        // chat or a circle, just as their new messages and reactions are dropped.
+        if (!sender.messagingEnabled) return
         val privHex = keyManager.getPrivateKeyHex() ?: return
         val plaintext = try {
             crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
@@ -1702,16 +1706,15 @@ class HeartbeatReceiver @Inject constructor(
         val target = if (groupId == null) {
             messageDao.findDirectReactionTarget(payload.targetId, event.pubkey)
         } else {
-            // Circle edits come only from current members, like circle reactions; a contact with
-            // messaging off has their circle messages dropped, so their edits are too.
-            if (!sender.messagingEnabled) return
+            // Circle edits come only from current members, like circle reactions.
             if (!circleDao.getMemberPubkeys(groupId).contains(event.pubkey)) return
             messageDao.findCircleReactionTarget(payload.targetId, groupId)
         } ?: return
         if (!isEditableBySigner(target, event.pubkey)) return
-        // The signed time decides which of several edits is newest; clamped like a message's
+        // The newest edit wins. The author's millisecond time orders edits made within one
+        // second; it is only trusted near the signed event time, and clamped like a message's
         // timestamp so a fast clock can't freeze the text against later edits.
-        val editedAt = minOf(event.createdAt * 1000L, System.currentTimeMillis())
+        val editedAt = minOf(editOrderingTime(event.createdAt, payload.editedAt), System.currentTimeMillis())
         messageDao.applyEdit(target.id, payload.text, editedAt)
     }
 

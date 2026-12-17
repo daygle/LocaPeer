@@ -70,4 +70,17 @@ class MessageEditsTest {
         assertFalse(canEditMessage(mine.copy(contentType = MessageType.FILE), isLocationPin = false))
         assertFalse(canEditMessage(mine.copy(nostrEventId = ""), isLocationPin = false))
     }
+
+    @Test fun `edits within one second are ordered by the author's millisecond time`() {
+        val sec = 1_700_000_000L
+        val first = editOrderingTime(sec, sec * 1000 + 100)
+        val second = editOrderingTime(sec, sec * 1000 + 600)
+        assertTrue(second > first)
+        // Read just before the event time crossed into the next second.
+        assertEquals(sec * 1000 - 1, editOrderingTime(sec, sec * 1000 - 1))
+        // Missing or far from the signed time: the signed time alone decides.
+        assertEquals(sec * 1000, editOrderingTime(sec, 0L))
+        assertEquals(sec * 1000, editOrderingTime(sec, sec * 1000 + 5_000))
+        assertEquals(sec * 1000, editOrderingTime(sec, sec * 1000 - 5_000))
+    }
 }
