@@ -101,7 +101,13 @@ jobs:
         # compile task resolves FROM-CACHE and kotlinc/javac never actually execute.
         # CodeQL observes the compiler to build its database, sees no invocations, and
         # finalize fails with "didn't build any of it". Compilation must be real.
-        ./gradlew clean assembleDebug --no-daemon --no-build-cache
+        #
+        # CodeQL's Kotlin extractor supports compilers only up to some release behind the
+        # newest, so the scan compiles with CODEQL_KOTLIN_VERSION instead of gradle.properties'
+        # kotlinVersion. Raise it as the CodeQL bundle (tools: linked above) catches up.
+        ./gradlew clean assembleDebug --no-daemon --no-build-cache -PkotlinVersion="$CODEQL_KOTLIN_VERSION"
+      env:
+        CODEQL_KOTLIN_VERSION: "2.4.21"
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
