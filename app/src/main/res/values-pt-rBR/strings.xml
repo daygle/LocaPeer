@@ -485,6 +485,12 @@
     <!-- ── Tela de Chat ───────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Opções</string>
     <string name="chat_typing">%1$s está digitando…</string>
+    <string name="chat_reply">Responder</string>
+    <string name="chat_replying_to">Respondendo a %1$s</string>
+    <string name="chat_editing_message">Editando mensagem</string>
+    <string name="chat_quote_unavailable">Mensagem original indisponível</string>
+    <string name="chat_edited">Editada</string>
+    <string name="chat_preview_location">📍 Localização</string>
     <string name="chat_blocked_banner">Você bloqueou mensagens de %1$s. Vá em Contatos para desbloquear.</string>
     <string name="chat_delete_msg_title">Excluir mensagem?</string>
     <string name="chat_delete_msg_message">Como você deseja excluir esta mensagem?</string>

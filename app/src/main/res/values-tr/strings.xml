@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Seçenekler</string>
     <string name="chat_typing">%1$s yazıyor…</string>
+    <string name="chat_reply">Yanıtla</string>
+    <string name="chat_replying_to">%1$s kişisine yanıt</string>
+    <string name="chat_editing_message">Mesaj düzenleniyor</string>
+    <string name="chat_quote_unavailable">Orijinal mesaj kullanılamıyor</string>
+    <string name="chat_edited">Düzenlendi</string>
+    <string name="chat_preview_location">📍 Konum</string>
     <string name="chat_blocked_banner">%1$s kişisinden gelen mesajları engellediniz. Engeli kaldırmak için Kişiler\'e gidin.</string>
     <string name="chat_delete_msg_title">Mesaj silinsin mi?</string>
     <string name="chat_delete_msg_message">Bu mesajı nasıl silmek istersiniz?</string>

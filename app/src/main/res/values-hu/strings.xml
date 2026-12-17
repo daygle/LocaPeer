@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Beállítások</string>
     <string name="chat_typing">%1$s éppen ír…</string>
+    <string name="chat_reply">Válasz</string>
+    <string name="chat_replying_to">Válasz neki: %1$s</string>
+    <string name="chat_editing_message">Üzenet szerkesztése</string>
+    <string name="chat_quote_unavailable">Az eredeti üzenet nem érhető el</string>
+    <string name="chat_edited">Szerkesztve</string>
+    <string name="chat_preview_location">📍 Helyszín</string>
     <string name="chat_blocked_banner">Letiltotta %1$s üzeneteit. A feloldáshoz lépjen a Névjegyekhez.</string>
     <string name="chat_delete_msg_title">Törli az üzenetet?</string>
     <string name="chat_delete_msg_message">Hogyan szeretné törölni ezt az üzenetet?</string>

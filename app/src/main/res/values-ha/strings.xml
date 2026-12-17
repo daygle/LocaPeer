@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Zaɓuɓɓuka</string>
     <string name="chat_typing">%1$s na rubutu…</string>
+    <string name="chat_reply">Amsa</string>
+    <string name="chat_replying_to">Ana amsa wa %1$s</string>
+    <string name="chat_editing_message">Ana gyara saƙo</string>
+    <string name="chat_quote_unavailable">Ainihin saƙon babu</string>
+    <string name="chat_edited">An gyara</string>
+    <string name="chat_preview_location">📍 Wuri</string>
     <string name="chat_blocked_banner">Kun toshe saƙonni daga %1$s. Jeka Lambobi don buɗewa.</string>
     <string name="chat_delete_msg_title">Share saƙo?</string>
     <string name="chat_delete_msg_message">Kedu yadda kuke son share wannan saƙon?</string>

@@ -484,6 +484,12 @@
     <!-- ── Чат экраны ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Опциялар</string>
     <string name="chat_typing">%1$s жазып жатыр…</string>
+    <string name="chat_reply">Жауап беру</string>
+    <string name="chat_replying_to">%1$s жауап беру</string>
+    <string name="chat_editing_message">Хабарды өңдеу</string>
+    <string name="chat_quote_unavailable">Бастапқы хабар қолжетімсіз</string>
+    <string name="chat_edited">Өңделген</string>
+    <string name="chat_preview_location">📍 Орналасқан жер</string>
     <string name="chat_blocked_banner">Сіз %1$s-ден келетін хабарламаларды бұғаттадыңыз. Бұғаттан шығару үшін контактілерге өтіңіз.</string>
     <string name="chat_delete_msg_title">Хабарламаны жою керек пе?</string>
     <string name="chat_delete_msg_message">Бұл хабарламаны қалай жойғыңыз келеді?</string>

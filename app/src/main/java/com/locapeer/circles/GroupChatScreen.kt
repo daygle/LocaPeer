@@ -67,6 +67,12 @@ import com.locapeer.messaging.ReactionChip
 import com.locapeer.messaging.RecordTarget
 import com.locapeer.messaging.VoiceMessageContent
 import com.locapeer.messaging.detectLocationPin
+import com.locapeer.messaging.ComposerContext
+import com.locapeer.messaging.EditedLabel
+import com.locapeer.messaging.QuotedMessage
+import com.locapeer.messaging.canEditMessage
+import com.locapeer.messaging.rememberQuoted
+import com.locapeer.messaging.wireMessageId
 import android.widget.Toast
 
 @OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -102,6 +108,20 @@ fun GroupChatScreen(
     var inputText by remember(circleId) { mutableStateOf("") }
     var sendingText by remember(circleId) { mutableStateOf(false) }
     var textError by remember(circleId) { mutableStateOf<TextSendResult?>(null) }
+    // A reply or edit in progress; both are cleared once the message goes out.
+    var composerContext by remember(circleId) { mutableStateOf<ComposerContext?>(null) }
+    val youLabel = stringResource(R.string.circles_owner_you)
+    val unknownLabel = stringResource(R.string.fallback_unknown)
+    val quoteAuthor: (MessageEntity) -> String = {
+        if (it.isMine) youLabel else nameByPubkey[it.senderPublicKeyHex] ?: unknownLabel
+    }
+    fun startComposer(next: ComposerContext) {
+        // Leaving an edit drops its text; an edit starts from the message's current text.
+        if (composerContext is ComposerContext.Edit) inputText = ""
+        if (next is ComposerContext.Edit) inputText = next.target.content
+        textError = null
+        composerContext = next
+    }
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
@@ -120,7 +140,12 @@ fun GroupChatScreen(
                 actionsMsg = null
             },
             onDelete = { actionsMsg = null; pendingDeleteMsg = msg },
-            onDismiss = { actionsMsg = null }
+            onDismiss = { actionsMsg = null },
+            // Only a message the other members also hold can be quoted or edited.
+            onReply = if (wireMessageId(msg).isNullOrBlank()) null
+                else { { actionsMsg = null; startComposer(ComposerContext.Reply(msg)) } },
+            onEdit = if (!canEditMessage(msg, detectLocationPin(msg.content) != null)) null
+                else { { actionsMsg = null; startComposer(ComposerContext.Edit(msg)) } }
         )
     }
     // Used by the full-screen image viewer dialog below. Persists across recompositions
@@ -427,18 +452,33 @@ fun GroupChatScreen(
                     onSend = {
                         if (!sendingText && inputText.isNotBlank()) {
                             val draft = inputText
+                            val sentContext = composerContext
                             sendingText = true
-                            vm.sendGroupMessage(circleId, draft.trim()) { result ->
+                            val onResult: (TextSendResult) -> Unit = { result ->
                                 if (inputText == draft) {
-                                    if (result == TextSendResult.Sent) inputText = ""
+                                    if (result == TextSendResult.Sent) {
+                                        inputText = ""
+                                        if (composerContext == sentContext) composerContext = null
+                                    }
                                     textError = result.takeUnless { it == TextSendResult.Sent }
                                 }
                                 sendingText = false
+                            }
+                            when (sentContext) {
+                                is ComposerContext.Edit -> vm.editMessage(sentContext.target, draft, onResult)
+                                else -> vm.sendGroupMessage(circleId, draft.trim(), sentContext?.target, onResult)
                             }
                         }
                     },
                     sendEnabled = !sendingText,
                     textError = textError,
+                    composerContext = composerContext,
+                    composerAuthor = composerContext?.target?.let(quoteAuthor).orEmpty(),
+                    onCancelContext = {
+                        if (composerContext is ComposerContext.Edit) inputText = ""
+                        composerContext = null
+                        textError = null
+                    },
                     onLocationShare = { vm.sendGroupLocation(circleId) },
                     onAttachImage = {
                         imagePicker.launch(
@@ -485,6 +525,8 @@ fun GroupChatScreen(
                     onToggleAudio = { b64 -> vm.toggleAudioPlayback(msg.id, b64) },
                     onViewImage = { b64 -> fullscreenImage = b64 },
                     onOpenFile = { vm.openFile(msg) },
+                    quoted = rememberQuoted(vm, msg.replyToId),
+                    quoteAuthor = quoteAuthor,
                 )
             }
         }
@@ -517,6 +559,8 @@ private fun GroupMessageBubble(
     onToggleAudio: (String) -> Unit,
     onViewImage: (String) -> Unit,
     onOpenFile: () -> Unit,
+    quoted: List<MessageEntity>? = null,
+    quoteAuthor: (MessageEntity) -> String = { "" },
 ) {
     val alignment = if (msg.isMine) Alignment.End else Alignment.Start
     val bubbleBg = bubbleBackground(msg.isMine, bubbleColor)
@@ -559,6 +603,7 @@ private fun GroupMessageBubble(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
+                quoted?.let { QuotedMessage(it, quoteAuthor, contentColor) }
                 when (msg.contentType) {
                     MessageType.IMAGE -> {
                         msg.mediaBase64?.let { b64 ->
@@ -603,12 +648,18 @@ private fun GroupMessageBubble(
                         }
                     }
                 }
-                Text(
-                    com.locapeer.util.DisplayFormat.timeOfDay(msg.timestamp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = contentColor.copy(alpha = 0.7f),
-                    modifier = Modifier.align(Alignment.End)
-                )
+                Row(
+                    modifier = Modifier.align(Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    if (msg.editedAt != null) EditedLabel(contentColor)
+                    Text(
+                        com.locapeer.util.DisplayFormat.timeOfDay(msg.timestamp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = contentColor.copy(alpha = 0.7f)
+                    )
+                }
                 if (reactions.isNotEmpty()) {
                     CircleReactionRow(
                         reactions = reactions,
@@ -755,7 +806,9 @@ private fun SwipeToDeleteGroupMessage(
     onViewImage: (String) -> Unit = {},
     onOpenFile: () -> Unit = {},
     bubbleColor: BubbleColor = BubbleColor.DEFAULT,
-    reactions: List<MessageReactionWithName> = emptyList()
+    reactions: List<MessageReactionWithName> = emptyList(),
+    quoted: List<MessageEntity>? = null,
+    quoteAuthor: (MessageEntity) -> String = { "" }
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
         positionalThreshold = { it * 0.4f }
@@ -814,7 +867,9 @@ private fun SwipeToDeleteGroupMessage(
                 isPlaying = isPlaying,
                 onToggleAudio = onToggleAudio,
                 onViewImage = onViewImage,
-                onOpenFile = onOpenFile
+                onOpenFile = onOpenFile,
+                quoted = quoted,
+                quoteAuthor = quoteAuthor
             )
         }
     }

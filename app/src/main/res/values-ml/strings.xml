@@ -484,6 +484,12 @@
     <!-- ── ചാറ്റ് സ്ക്രീൻ ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">ഓപ്ഷനുകൾ</string>
     <string name="chat_typing">%1$s ടൈപ്പ് ചെയ്യുന്നു…</string>
+    <string name="chat_reply">മറുപടി</string>
+    <string name="chat_replying_to">%1$s-ന് മറുപടി</string>
+    <string name="chat_editing_message">സന്ദേശം എഡിറ്റ് ചെയ്യുന്നു</string>
+    <string name="chat_quote_unavailable">യഥാർത്ഥ സന്ദേശം ലഭ്യമല്ല</string>
+    <string name="chat_edited">എഡിറ്റ് ചെയ്‌തു</string>
+    <string name="chat_preview_location">📍 ലൊക്കേഷൻ</string>
     <string name="chat_blocked_banner">നിങ്ങൾ %1$s-ൽ നിന്നുള്ള സന്ദേശങ്ങൾ തടഞ്ഞു. അൺബ്ലോക്ക് ചെയ്യാൻ കോൺടാക്റ്റുകളിലേക്ക് പോകുക.</string>
     <string name="chat_delete_msg_title">സന്ദേശം ഇല്ലാതാക്കണോ?</string>
     <string name="chat_delete_msg_message">ഈ സന്ദേശം എങ്ങനെ ഇല്ലാതാക്കണം?</string>

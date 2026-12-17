@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">گزینه‌ها</string>
     <string name="chat_typing">%1$s در حال نوشتن است…</string>
+    <string name="chat_reply">پاسخ</string>
+    <string name="chat_replying_to">در حال پاسخ به %1$s</string>
+    <string name="chat_editing_message">ویرایش پیام</string>
+    <string name="chat_quote_unavailable">پیام اصلی در دسترس نیست</string>
+    <string name="chat_edited">ویرایش‌شده</string>
+    <string name="chat_preview_location">📍 موقعیت</string>
     <string name="chat_blocked_banner">شما پیام‌های %1$s را مسدود کرده‌اید. برای رفع مسدودی به «مخاطبین» بروید.</string>
     <string name="chat_delete_msg_title">پیام حذف شود؟</string>
     <string name="chat_delete_msg_message">می‌خواهید این پیام را چگونه حذف کنید؟</string>

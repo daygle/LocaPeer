@@ -475,6 +475,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">ตัวเลือก</string>
     <string name="chat_typing">%1$s กำลังพิมพ์…</string>
+    <string name="chat_reply">ตอบกลับ</string>
+    <string name="chat_replying_to">กำลังตอบกลับ %1$s</string>
+    <string name="chat_editing_message">กำลังแก้ไขข้อความ</string>
+    <string name="chat_quote_unavailable">ไม่มีข้อความต้นฉบับ</string>
+    <string name="chat_edited">แก้ไขแล้ว</string>
+    <string name="chat_preview_location">📍 ตำแหน่ง</string>
     <string name="chat_blocked_banner">คุณได้บล็อกข้อความจาก %1$s ไปที่ผู้ติดต่อเพื่อเลิกบล็อก</string>
     <string name="chat_delete_msg_title">ลบข้อความ?</string>
     <string name="chat_delete_msg_message">คุณต้องการลบข้อความนี้อย่างไร?</string>

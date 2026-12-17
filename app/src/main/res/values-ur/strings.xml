@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">اختیارات</string>
     <string name="chat_typing">%1$s ٹائپ کر رہا ہے…</string>
+    <string name="chat_reply">جواب دیں</string>
+    <string name="chat_replying_to">%1$s کو جواب</string>
+    <string name="chat_editing_message">پیغام میں ترمیم ہو رہی ہے</string>
+    <string name="chat_quote_unavailable">اصل پیغام دستیاب نہیں</string>
+    <string name="chat_edited">ترمیم شدہ</string>
+    <string name="chat_preview_location">📍 مقام</string>
     <string name="chat_blocked_banner">آپ نے %1$s کے پیغامات مسدود کر دیے ہیں۔ غیر مسدود کرنے کے لیے رابطوں میں جائیں۔</string>
     <string name="chat_delete_msg_title">پیغام حذف کریں؟</string>
     <string name="chat_delete_msg_message">آپ یہ پیغام کیسے حذف کرنا چاہتے ہیں؟</string>

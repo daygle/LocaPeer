@@ -475,6 +475,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Nhọrọ</string>
     <string name="chat_typing">%1$s na-ede ozi…</string>
+    <string name="chat_reply">Fèsì</string>
+    <string name="chat_replying_to">Ń fèsì sí %1$s</string>
+    <string name="chat_editing_message">Ń ṣàtúnṣe ìfiránṣẹ́</string>
+    <string name="chat_quote_unavailable">Ìfiránṣẹ́ àkọ́kọ́ kò sí</string>
+    <string name="chat_edited">Ti ṣàtúnṣe</string>
+    <string name="chat_preview_location">📍 Ipò</string>
     <string name="chat_blocked_banner">O ti mechi ozi láti ọ̀dọ̀ %1$s. Gaa na ojúlùmọ̀ láti ṣí i.</string>
     <string name="chat_delete_msg_title">Pa ozi rẹ́?</string>
     <string name="chat_delete_msg_message">Kedu ka ị chọrọ isi pa ozi a rẹ́?</string>

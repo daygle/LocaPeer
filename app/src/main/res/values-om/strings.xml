@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Filannoo</string>
     <string name="chat_typing">%1$s ergaa barreessaa jira…</string>
+    <string name="chat_reply">Deebii</string>
+    <string name="chat_replying_to">%1$s deebisaa jira</string>
+    <string name="chat_editing_message">Ergaa gulaalaa jira</string>
+    <string name="chat_quote_unavailable">Ergaan jalqabaa hin argamu</string>
+    <string name="chat_edited">Gulaalame</string>
+    <string name="chat_preview_location">📍 Bakka</string>
     <string name="chat_blocked_banner">Ati ergaawwan %1$s irraa dhufan cufteetta. Sajataawwan quunnamtii irraa bani.</string>
     <string name="chat_delete_msg_title">Ergaa haquu?</string>
     <string name="chat_delete_msg_message">Ergaa kana akkamitti haquu barbaadda?</string>

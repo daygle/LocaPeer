@@ -475,6 +475,12 @@
     <!-- ── チャット画面 ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">オプション</string>
     <string name="chat_typing">%1$sが入力中…</string>
+    <string name="chat_reply">返信</string>
+    <string name="chat_replying_to">%1$sに返信</string>
+    <string name="chat_editing_message">メッセージを編集中</string>
+    <string name="chat_quote_unavailable">元のメッセージは利用できません</string>
+    <string name="chat_edited">編集済み</string>
+    <string name="chat_preview_location">📍 位置情報</string>
     <string name="chat_blocked_banner">%1$sからのメッセージをブロックしています。解除するには連絡先へ移動してください。</string>
     <string name="chat_delete_msg_title">メッセージを削除しますか？</string>
     <string name="chat_delete_msg_message">このメッセージをどのように削除しますか？</string>

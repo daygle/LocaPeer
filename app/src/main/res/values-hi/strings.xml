@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">विकल्प</string>
     <string name="chat_typing">%1$s टाइप कर रहे हैं…</string>
+    <string name="chat_reply">जवाब दें</string>
+    <string name="chat_replying_to">%1$s को जवाब</string>
+    <string name="chat_editing_message">संदेश संपादित किया जा रहा है</string>
+    <string name="chat_quote_unavailable">मूल संदेश उपलब्ध नहीं है</string>
+    <string name="chat_edited">संपादित</string>
+    <string name="chat_preview_location">📍 स्थान</string>
     <string name="chat_blocked_banner">आपने %1$s के संदेश अवरुद्ध किए हैं। अनब्लॉक करने के लिए संपर्क में जाएँ।</string>
     <string name="chat_delete_msg_title">संदेश हटाएँ?</string>
     <string name="chat_delete_msg_message">यह संदेश आप कैसे हटाना चाहते हैं?</string>

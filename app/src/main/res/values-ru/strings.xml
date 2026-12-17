@@ -502,6 +502,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Параметры</string>
     <string name="chat_typing">%1$s печатает…</string>
+    <string name="chat_reply">Ответить</string>
+    <string name="chat_replying_to">Ответ для %1$s</string>
+    <string name="chat_editing_message">Редактирование сообщения</string>
+    <string name="chat_quote_unavailable">Исходное сообщение недоступно</string>
+    <string name="chat_edited">Изменено</string>
+    <string name="chat_preview_location">📍 Местоположение</string>
     <string name="chat_blocked_banner">Вы заблокировали сообщения от %1$s. Разблокировать можно в разделе «Контакты».</string>
     <string name="chat_delete_msg_title">Удалить сообщение?</string>
     <string name="chat_delete_msg_message">Как удалить это сообщение?</string>

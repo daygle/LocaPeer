@@ -484,6 +484,12 @@
     <!-- ── சாட் திரை ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">விருப்பங்கள்</string>
     <string name="chat_typing">%1$s தட்டச்சு செய்கிறார்…</string>
+    <string name="chat_reply">பதில்</string>
+    <string name="chat_replying_to">%1$s க்கு பதில்</string>
+    <string name="chat_editing_message">செய்தி திருத்தப்படுகிறது</string>
+    <string name="chat_quote_unavailable">அசல் செய்தி கிடைக்கவில்லை</string>
+    <string name="chat_edited">திருத்தப்பட்டது</string>
+    <string name="chat_preview_location">📍 இருப்பிடம்</string>
     <string name="chat_blocked_banner">%1$s இடமிருந்து வரும் செய்திகளைத் தடுத்துள்ளீர்கள். நீக்க தொடர்புகளுக்குச் செல்லவும்.</string>
     <string name="chat_delete_msg_title">செய்தியை நீக்கவா?</string>
     <string name="chat_delete_msg_message">இந்த செய்தியை எப்படி நீக்க விரும்புகிறீர்கள்?</string>

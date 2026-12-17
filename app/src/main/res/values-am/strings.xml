@@ -484,6 +484,12 @@
     <!-- ── የቻት ማያ ገጽ ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">አማራጮች</string>
     <string name="chat_typing">%1$s እየጻፈ ነው…</string>
+    <string name="chat_reply">መልስ</string>
+    <string name="chat_replying_to">ለ%1$s በመመለስ ላይ</string>
+    <string name="chat_editing_message">መልዕክት በማርትዕ ላይ</string>
+    <string name="chat_quote_unavailable">የመጀመሪያው መልዕክት አይገኝም</string>
+    <string name="chat_edited">ተስተካክሏል</string>
+    <string name="chat_preview_location">📍 አካባቢ</string>
     <string name="chat_blocked_banner">ከ%1$s የሚላኩ መልእክቶችን አግደዋል። እገዳውን ለማንሳት ወደ እውቂያዎች ይሂዱ።</string>
     <string name="chat_delete_msg_title">መልእክት ይጥፋ?</string>
     <string name="chat_delete_msg_message">ይህንን መልእክት እንዴት ማጥፋት ይፈልጋሉ?</string>

@@ -475,6 +475,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Nhọrọ</string>
     <string name="chat_typing">%1$s na-ede ozi…</string>
+    <string name="chat_reply">Zaa</string>
+    <string name="chat_replying_to">Na-aza %1$s</string>
+    <string name="chat_editing_message">Na-edezi ozi</string>
+    <string name="chat_quote_unavailable">Ozi mbụ adịghị</string>
+    <string name="chat_edited">Edeziri</string>
+    <string name="chat_preview_location">📍 Ọnọdụ</string>
     <string name="chat_blocked_banner">Ị mechiela ozi sitere na %1$s. Gaa na Kọntaktị ka ị kpọghee.</string>
     <string name="chat_delete_msg_title">Hichapụ ozi?</string>
     <string name="chat_delete_msg_message">Kedu ka ị chọrọ isi hichapụ ozi a?</string>

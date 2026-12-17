@@ -520,6 +520,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">خيارات</string>
     <string name="chat_typing">%1$s يكتب…</string>
+    <string name="chat_reply">رد</string>
+    <string name="chat_replying_to">الرد على %1$s</string>
+    <string name="chat_editing_message">تعديل الرسالة</string>
+    <string name="chat_quote_unavailable">الرسالة الأصلية غير متاحة</string>
+    <string name="chat_edited">معدّلة</string>
+    <string name="chat_preview_location">📍 الموقع</string>
     <string name="chat_blocked_banner">لقد حظرت الرسائل من %1$s. انتقل إلى جهات الاتصال لإلغاء الحظر.</string>
     <string name="chat_delete_msg_title">حذف الرسالة؟</string>
     <string name="chat_delete_msg_message">كيف تريد حذف هذه الرسالة؟</string>

@@ -475,6 +475,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Tùy chọn</string>
     <string name="chat_typing">%1$s đang nhập…</string>
+    <string name="chat_reply">Trả lời</string>
+    <string name="chat_replying_to">Đang trả lời %1$s</string>
+    <string name="chat_editing_message">Đang sửa tin nhắn</string>
+    <string name="chat_quote_unavailable">Tin nhắn gốc không khả dụng</string>
+    <string name="chat_edited">Đã sửa</string>
+    <string name="chat_preview_location">📍 Vị trí</string>
     <string name="chat_blocked_banner">Bạn đã chặn tin nhắn từ %1$s. Vào Danh bạ để bỏ chặn.</string>
     <string name="chat_delete_msg_title">Xóa tin nhắn?</string>
     <string name="chat_delete_msg_message">Bạn muốn xóa tin nhắn này như thế nào?</string>
