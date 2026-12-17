@@ -91,6 +91,18 @@ object NostrEventKind {
      *  subscribe to this kind and simply never see it. */
     const val SHARING_PAUSED = 1072
 
+    /** Author -> contact or every circle member (kind 1073): the author edited one of their text
+     *  messages. The content is a NIP-44 encrypted [com.locapeer.messaging.MessageEditPayload],
+     *  addressed like a reaction. Older versions don't subscribe to this kind and keep showing
+     *  the original text. */
+    const val MESSAGE_EDIT = 1073
+
+    /** Contact -> contact (kind 1074): links a 1:1 message to the earlier message it quotes. The
+     *  reply itself goes out as an ordinary text DM so older versions still show it; the content
+     *  here is a NIP-44 encrypted [com.locapeer.messaging.MessageReplyPayload]. Circle replies
+     *  carry the link inside the envelope instead ([com.locapeer.messaging.GroupMessage.rto]). */
+    const val MESSAGE_REPLY = 1074
+
     /** NIP-42 client authentication (kind 22242), sent only in an `["AUTH", ...]` frame in
      *  answer to a relay's challenge, never published as an event. */
     const val CLIENT_AUTH = 22242

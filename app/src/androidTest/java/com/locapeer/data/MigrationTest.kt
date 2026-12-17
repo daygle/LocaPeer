@@ -65,13 +65,13 @@ class MigrationTest {
     @Throws(IOException::class)
     fun migrateAll() {
         // Earliest committed schema is v2; run every migration forward to the current
-        // latest (v24), validating the schema after the last one. This is the chain an
+        // latest (v25), validating the schema after the last one. This is the chain an
         // installed device actually walks, so it also proves no intermediate step leaves
         // a table or index missing.
         helper.createDatabase(TEST_DB, 2).apply {
             close()
         }
-        helper.runMigrationsAndValidate(TEST_DB, 24, true, *DatabaseModule.ALL_MIGRATIONS)
+        helper.runMigrationsAndValidate(TEST_DB, 25, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
     @Test
@@ -228,6 +228,19 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(TEST_DB, 24, true, *DatabaseModule.ALL_MIGRATIONS)
+    }
+
+    /**
+     * v24 -> v25: the nullable `replyToId` and `editedAt` columns on `messages` (quoted replies
+     * and edits), validated against schemas/.../25.json.
+     */
+    @Test
+    @Throws(IOException::class)
+    fun migrate24To25() {
+        helper.createDatabase(TEST_DB, 24).apply {
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 25, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
     /** v13 -> v14: index changes only, validated against schemas/.../14.json. */

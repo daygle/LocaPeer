@@ -90,7 +90,16 @@ data class MessageEntity(
      * for a message received from another member. Rows the user authored keep their own id, so a
      * reaction can target either side by the same value.
      */
-    val remoteMessageId: String? = null
+    val remoteMessageId: String? = null,
+    /**
+     * Local [id] of the message this one quotes as a reply, or null. Set when the user replies, or
+     * from the sender's reply link (a [com.locapeer.messaging.MessageReplyPayload] for 1:1, the
+     * circle envelope's [com.locapeer.messaging.GroupMessage.rto] for circles). The quoted row
+     * may since have been deleted; the bubble then says the original is unavailable.
+     */
+    val replyToId: String? = null,
+    /** When the author last edited this text message (epoch ms), or null if never edited. */
+    val editedAt: Long? = null
 )
 
 /** Values for [MessageEntity.contentType]. Plain strings (not an enum) to keep the Room column simple. */
