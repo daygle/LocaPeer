@@ -306,13 +306,13 @@ object DatabaseEncryption {
             } catch (e: javax.crypto.AEADBadTagException) {
                 Log.e(TAG, "Stored database key failed authentication", e)
                 return null
-            } catch (e: UnrecoverableKeyException) {
-                Log.e(TAG, "Database wrap key is permanently unusable", e)
-                return null
             } catch (e: KeyPermanentlyInvalidatedException) {
                 Log.e(TAG, "Database wrap key was permanently invalidated", e)
                 return null
             } catch (e: Exception) {
+                // UnrecoverableKeyException lands here on purpose: the Keystore also throws it for
+                // transient failures (busy daemon, locked device right after boot), and treating
+                // it as permanent would delete the user's database.
                 last = e
                 Log.w(TAG, "Unwrapping the database key failed (attempt ${attempt + 1})", e)
                 Thread.sleep(UNWRAP_RETRY_MS)

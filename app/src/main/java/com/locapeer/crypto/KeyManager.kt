@@ -88,6 +88,19 @@ class KeyManager @Inject constructor(
         scope.launch { getPublicKeyHex() }
     }
 
+    /**
+     * The wrap key for reading the stored identity. Never creates, replaces or deletes the
+     * Keystore entry: a read that hits a transient Keystore error must not destroy the key the
+     * stored identity is wrapped with. A missing entry is reported as unrecoverable, which
+     * [decryptStoredKey] already treats as permanent.
+     */
+    private fun getExistingKeystoreKey(): SecretKey {
+        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
+        return ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey
+            ?: throw UnrecoverableKeyException("Identity wrap key is missing")
+    }
+
+    /** The wrap key for saving a new identity; replaces an unusable entry. Write path only. */
     private fun getOrCreateKeystoreKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
         val existing = try {
@@ -142,7 +155,7 @@ class KeyManager @Inject constructor(
         val iv = combined.copyOfRange(0, IV_LENGTH)
         val ciphertext = combined.copyOfRange(IV_LENGTH, combined.size)
         val cipher = Cipher.getInstance(AES_GCM)
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKeystoreKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
+        cipher.init(Cipher.DECRYPT_MODE, getExistingKeystoreKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
         return cipher.doFinal(ciphertext).toString(Charsets.UTF_8)
     }
 
