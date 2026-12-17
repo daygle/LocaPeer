@@ -18,7 +18,17 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_21)
         // Any Kotlin compiler warning (deprecations, unchecked casts, unused values...)
         // fails the build, matching lint's warningsAsErrors.
-        allWarningsAsErrors = true
+        //
+        // `val _ = ...` marks a deliberately ignored result for Kotlin 2.5's return-value
+        // checker and is stable from 2.5. The CodeQL scan builds with an older compiler via
+        // -PkotlinVersion, because its extractor lags Kotlin releases: there the feature is
+        // switched on with an internal flag, which itself warns, so warnings stay warnings in
+        // that build only. Every other build uses the gradle.properties version and is strict.
+        val (major, minor) = providers.gradleProperty("kotlinVersion").get()
+            .split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        val olderCompiler = major < 2 || (major == 2 && minor < 5)
+        allWarningsAsErrors = !olderCompiler
+        if (olderCompiler) freeCompilerArgs.add("-XXLanguage:+UnnamedLocalVariables")
     }
 }
 
