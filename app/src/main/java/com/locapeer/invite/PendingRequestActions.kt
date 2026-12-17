@@ -40,7 +40,7 @@ class PendingRequestActions @Inject constructor(
         request: PendingRequestEntity,
         locationRole: String,
         messagingEnabled: Boolean,
-        onSupervisorDecision: (ContactAddApprovalManager.AddResult) -> Unit = {},
+        onResult: (ContactAddApprovalManager.AddResult) -> Unit = {},
     ) {
         if (prefs.settings.first().supervisionActive) {
             contactAddApprovalManager.requestAdd(
@@ -51,11 +51,17 @@ class PendingRequestActions @Inject constructor(
                     locationRole = locationRole,
                     messagingEnabled = messagingEnabled
                 ),
-                onDecided = onSupervisorDecision,
+                onDecided = onResult,
             )
             return
         }
-        executor.completeInboundAccept(request, locationRole, messagingEnabled)
+        // Supervision may have ended between the caller's check and this one: report the
+        // immediate outcome so a caller already in its waiting state is not left there.
+        val completed = executor.completeInboundAccept(request, locationRole, messagingEnabled)
+        onResult(
+            if (completed) ContactAddApprovalManager.AddResult.COMPLETED
+            else ContactAddApprovalManager.AddResult.FAILED
+        )
     }
 
     /**

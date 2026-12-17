@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.toScheduleRules
+import com.locapeer.ui.ALL_NAV_SCREENS
 import com.locapeer.ui.DEFAULT_NAV_TAB_IDS
 import com.locapeer.util.backgroundScope
 import com.locapeer.util.normalizeHexColor
@@ -46,6 +47,28 @@ private val KEY_PAUSES_NOT_RESPECTED = stringPreferencesKey("planned_pauses_not_
 /** Preserve insertion order and nonblank values exactly as stored. */
 internal fun parsePreferenceSet(raw: String): MutableSet<String> =
     raw.splitToSequence(',').filterTo(linkedSetOf()) { it.isNotBlank() }
+
+/** Map starting-point modes the map screen understands. */
+private val VALID_MAP_STARTING_POINTS = setOf("OWN_PIN", "RESTORE_LAST", "FIT_ALL", "FIXED_LOCATION")
+
+/**
+ * Known, distinct nav tab ids with Map pinned first, or the default layout when fewer than two
+ * usable tabs remain. Shared by stored settings, restored backups and the nav customizer.
+ */
+internal fun normalizedNavTabIds(raw: List<String>): List<String> {
+    val known = ALL_NAV_SCREENS.mapTo(HashSet()) { it.route }
+    val distinct = raw.map { it.trim() }.filter { it in known }.distinct()
+    if (distinct.size < 2) return DEFAULT_NAV_TAB_IDS
+    return listOf("map") + distinct.filterNot { it == "map" }
+}
+
+/** A start route on an active tab, or Map when it is not (or is unknown). */
+internal fun normalizeStartRoute(route: String, navTabIds: List<String>): String =
+    route.takeIf { it in navTabIds } ?: "map"
+
+/** A map starting-point mode this build understands, or the default OWN_PIN. */
+internal fun normalizeMapStartingPoint(mode: String): String =
+    mode.takeIf { it in VALID_MAP_STARTING_POINTS } ?: "OWN_PIN"
 
 /** Must be called inside a DataStore edit so competing answers cannot both succeed. */
 internal fun applySupervisionRegistrationResponse(
@@ -404,6 +427,9 @@ class AppPreferences @Inject constructor(
             }
         }
         .map { prefs ->
+            val navTabIds = normalizedNavTabIds(
+                prefs[KEY_NAV_TAB_IDS]?.split(",").orEmpty()
+            )
             AppSettings(
                 displayName = prefs[KEY_DISPLAY_NAME] ?: "",
                 heartbeatEnabled = prefs[KEY_HEARTBEAT_ENABLED] ?: true,
@@ -420,12 +446,8 @@ class AppPreferences @Inject constructor(
                 supervisionPending = prefs[KEY_SUPERVISION_PENDING] ?: false,
                 supervisionRequestedAt = prefs[KEY_SUPERVISION_REQUESTED_AT] ?: 0L,
                 supervisionRequestSent = prefs[KEY_SUPERVISION_REQUEST_SENT] ?: false,
-                navTabIds = prefs[KEY_NAV_TAB_IDS]
-                    ?.split(",")
-                    ?.filter { it.isNotBlank() }
-                    ?.takeIf { it.size >= 2 }
-                    ?: DEFAULT_NAV_TAB_IDS,
-                startRoute = prefs[KEY_START_ROUTE] ?: "map",
+                navTabIds = navTabIds,
+                startRoute = normalizeStartRoute(prefs[KEY_START_ROUTE] ?: "map", navTabIds),
                 localLocationRetentionDays = prefs[KEY_LOCAL_LOCATION_RETENTION] ?: 90,
                 localMessageRetentionDays = prefs[KEY_LOCAL_MESSAGE_RETENTION] ?: 90,
                 historyMinDistanceMeters = prefs[KEY_HISTORY_MIN_DISTANCE] ?: 0,
@@ -435,7 +457,7 @@ class AppPreferences @Inject constructor(
                 pinColor = normalizeHexColor(prefs[KEY_PIN_COLOR] ?: ""),
                 sosActive = prefs[KEY_SOS_ACTIVE] ?: false,
                 mapStartZoom = prefs[KEY_MAP_START_ZOOM] ?: 16.0,
-                mapStartingPoint = prefs[KEY_MAP_STARTING_POINT] ?: "OWN_PIN",
+                mapStartingPoint = normalizeMapStartingPoint(prefs[KEY_MAP_STARTING_POINT] ?: "OWN_PIN"),
                 mapFixedLat = prefs[KEY_MAP_FIXED_LAT] ?: 0.0,
                 mapFixedLng = prefs[KEY_MAP_FIXED_LNG] ?: 0.0,
                 useImperialSpeed = prefs[KEY_USE_IMPERIAL_SPEED] ?: localeDefaultImperial(),
@@ -525,14 +547,31 @@ class AppPreferences @Inject constructor(
     }
 
     suspend fun setNavTabIds(ids: List<String>) {
-        context.settingsStore.edit { it[KEY_NAV_TAB_IDS] = ids.joinToString(",") }
+        val normalized = normalizedNavTabIds(ids)
+        context.settingsStore.edit {
+            // Normalise the stored route against the previous tab list first: a route hidden by
+            // an earlier removal must not come back when its tab is re-enabled.
+            val previousNav = normalizedNavTabIds(it[KEY_NAV_TAB_IDS]?.split(",").orEmpty())
+            val currentStart = normalizeStartRoute(it[KEY_START_ROUTE] ?: "map", previousNav)
+            it[KEY_NAV_TAB_IDS] = normalized.joinToString(",")
+            it[KEY_START_ROUTE] = normalizeStartRoute(currentStart, normalized)
+        }
     }
 
     suspend fun setStartRoute(route: String) {
         context.settingsStore.edit {
-            if (it[KEY_START_ROUTE] != route) it[KEY_START_ROUTE] = route
+            val navTabIds = normalizedNavTabIds(it[KEY_NAV_TAB_IDS]?.split(",").orEmpty())
+            val normalized = normalizeStartRoute(route, navTabIds)
+            if (it[KEY_START_ROUTE] != normalized) it[KEY_START_ROUTE] = normalized
         }
     }
+
+    /**
+     * Read just the heartbeat switch without falling back to defaults on an I/O error (the
+     * default is ON). Lets the location service fail closed when settings cannot be read.
+     */
+    suspend fun heartbeatEnabledStrict(): Boolean =
+        context.settingsStore.data.first()[KEY_HEARTBEAT_ENABLED] ?: true
 
     suspend fun setRelayEnabled(url: String, enabled: Boolean) {
         if (!enabled && !isStorableRelay(url)) return
@@ -559,6 +598,14 @@ class AppPreferences @Inject constructor(
             val current = prefs[KEY_CUSTOM_RELAYS]?.split(",")?.filter { it.isNotBlank() }.orEmpty()
             val updated = if (add) (current + url).distinct() else current - url
             prefs[KEY_CUSTOM_RELAYS] = updated.joinToString(",")
+            if (!add) {
+                // A removed custom relay must not stay disabled: re-adding it later would
+                // otherwise silently come back switched off.
+                val disabled = parsePreferenceSet(prefs[KEY_DISABLED_RELAY_URLS].orEmpty())
+                if (disabled.remove(url)) {
+                    prefs[KEY_DISABLED_RELAY_URLS] = disabled.joinToString(",")
+                }
+            }
         }
     }
 
@@ -607,8 +654,9 @@ class AppPreferences @Inject constructor(
     }
 
     suspend fun setMapStartingPoint(mode: String) {
+        val normalized = normalizeMapStartingPoint(mode)
         context.settingsStore.edit {
-            if (it[KEY_MAP_STARTING_POINT] != mode) it[KEY_MAP_STARTING_POINT] = mode
+            if (it[KEY_MAP_STARTING_POINT] != normalized) it[KEY_MAP_STARTING_POINT] = normalized
         }
     }
 
@@ -975,9 +1023,23 @@ class AppPreferences @Inject constructor(
         context.settingsStore.edit { it[KEY_SUPERVISION_RELEASE_APPROVED] = true }
     }
 
-    /** The registration request was published; a restart must not send it again. */
-    suspend fun markSupervisionRequestSent() {
-        context.settingsStore.edit { it[KEY_SUPERVISION_REQUEST_SENT] = true }
+    /**
+     * The registration request for [supervisorPubkey] / [requestedAt] was published; a restart
+     * must not send it again. Returns false without writing when the pending request has since
+     * been withdrawn or replaced, so a late publish cannot mark a newer request as sent.
+     */
+    suspend fun markSupervisionRequestSent(supervisorPubkey: String, requestedAt: Long): Boolean {
+        var marked = false
+        context.settingsStore.edit { prefs ->
+            if (prefs[KEY_SUPERVISION_PENDING] != true ||
+                prefs[KEY_SUPERVISION_REQUEST_SENT] == true ||
+                prefs[KEY_SUPERVISOR_PUBKEY] != supervisorPubkey ||
+                (prefs[KEY_SUPERVISION_REQUESTED_AT] ?: 0L) != requestedAt
+            ) return@edit
+            prefs[KEY_SUPERVISION_REQUEST_SENT] = true
+            marked = true
+        }
+        return marked
     }
 
     /**

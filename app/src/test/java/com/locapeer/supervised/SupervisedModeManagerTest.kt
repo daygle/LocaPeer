@@ -159,7 +159,9 @@ class SupervisedModeManagerTest {
 
         withTimeout(2_000) { while (attempts.get() == 0) delay(5) }
         delay(100)
-        verify(prefs, org.mockito.Mockito.never()).markSupervisionRequestSent()
+        verify(prefs, org.mockito.Mockito.never())
+            .markSupervisionRequestSent(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyLong())
+        Unit
     }
 
     @Test fun `an unpublished register request is resent at startup`() = runBlocking {
@@ -180,7 +182,7 @@ class SupervisedModeManagerTest {
         withTimeout(2_000) {
             while (true) {
                 try {
-                    verify(prefs).markSupervisionRequestSent()
+                    verify(prefs).markSupervisionRequestSent("sup", 123L)
                     break
                 } catch (_: AssertionError) {
                     delay(5)

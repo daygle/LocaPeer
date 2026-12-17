@@ -2,6 +2,7 @@ package com.locapeer.data
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.system.Os
 import android.system.OsConstants
@@ -12,8 +13,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import java.io.File
 import java.io.FileOutputStream
+import java.security.InvalidKeyException
 import java.security.KeyStore
 import java.security.SecureRandom
+import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -208,7 +211,14 @@ object DatabaseEncryption {
     internal fun isPlaintextSqlite(file: File): Boolean {
         if (file.length() < SQLITE_HEADER.size) return false
         val header = ByteArray(SQLITE_HEADER.size)
-        file.inputStream().use { if (it.read(header) != header.size) return false }
+        file.inputStream().use { input ->
+            var total = 0
+            while (total < header.size) {
+                val read = input.read(header, total, header.size - total)
+                if (read <= 0) return false
+                total += read
+            }
+        }
         return isPlaintextSqliteHeader(header)
     }
 
@@ -235,10 +245,15 @@ object DatabaseEncryption {
         deleteDatabaseFiles(dbFile)
         File(dbFile.path + ".enc-tmp").delete()
         File(context.noBackupFilesDir, KEY_FILE).delete()
+        File(context.noBackupFilesDir, KEY_FILE + ".tmp").delete()
+        deleteWrapKeyEntry()
+    }
+
+    private fun deleteWrapKeyEntry() {
         try {
             KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }.deleteEntry(WRAP_KEY_ALIAS)
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to delete the database wrap key", e)
+            Log.w(TAG, "Could not delete the database wrap key", e)
         }
     }
 
@@ -249,9 +264,15 @@ object DatabaseEncryption {
     private fun newKey(): ByteArray = ByteArray(DB_KEY_BYTES).also { SecureRandom().nextBytes(it) }
 
     private fun writeWrappedKey(keyFile: File, key: ByteArray) {
-        val cipher = Cipher.getInstance(AES_GCM)
-        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateWrapKey())
-        val blob = cipher.iv + cipher.doFinal(key)
+        val blob = try {
+            wrapKey(key)
+        } catch (e: InvalidKeyException) {
+            // A stored wrap key that can no longer encrypt must be replaced so a fresh database
+            // key can be written instead of failing every future launch.
+            Log.w(TAG, "Database wrap key rejected; replacing it", e)
+            deleteWrapKeyEntry()
+            wrapKey(key)
+        }
         // Write, flush, then rename: a crash can't leave a truncated key file behind, which would
         // make the encrypted database look unrecoverable on the next launch.
         val tmp = File(keyFile.path + ".tmp")
@@ -262,6 +283,12 @@ object DatabaseEncryption {
         }
         if (!tmp.renameTo(keyFile)) error("Could not store the database key")
         fsyncDirectory(keyFile.parentFile)
+    }
+
+    private fun wrapKey(key: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance(AES_GCM)
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateWrapKey())
+        return cipher.iv + cipher.doFinal(key)
     }
 
     /**
@@ -279,10 +306,13 @@ object DatabaseEncryption {
             } catch (e: javax.crypto.AEADBadTagException) {
                 Log.e(TAG, "Stored database key failed authentication", e)
                 return null
-            } catch (e: android.security.keystore.KeyPermanentlyInvalidatedException) {
-                Log.e(TAG, "Database wrap key permanently invalidated", e)
+            } catch (e: KeyPermanentlyInvalidatedException) {
+                Log.e(TAG, "Database wrap key was permanently invalidated", e)
                 return null
             } catch (e: Exception) {
+                // UnrecoverableKeyException lands here on purpose: the Keystore also throws it for
+                // transient failures (busy daemon, locked device right after boot), and treating
+                // it as permanent would delete the user's database.
                 last = e
                 Log.w(TAG, "Unwrapping the database key failed (attempt ${attempt + 1})", e)
                 Thread.sleep(UNWRAP_RETRY_MS)
@@ -303,7 +333,14 @@ object DatabaseEncryption {
 
     private fun getOrCreateWrapKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
-        (ks.getKey(WRAP_KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        val existing = try {
+            ks.getKey(WRAP_KEY_ALIAS, null) as? SecretKey
+        } catch (e: UnrecoverableKeyException) {
+            Log.w(TAG, "Database wrap key is unusable; replacing it", e)
+            null
+        }
+        if (existing != null) return existing
+        if (ks.containsAlias(WRAP_KEY_ALIAS)) deleteWrapKeyEntry()
         val keyGen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         keyGen.init(
             KeyGenParameterSpec.Builder(WRAP_KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)

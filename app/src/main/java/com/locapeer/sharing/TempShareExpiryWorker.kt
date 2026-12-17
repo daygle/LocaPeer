@@ -36,7 +36,14 @@ class TempShareExpiryWorker @AssistedInject constructor(
         Log.i(TAG, "Clearing temporary share for $peerDeviceId")
         // Compare against the real clock: the DAO clears a deadline that is at or before it.
         // A padded "now" cleared shares up to a minute before their deadline.
-        configDao.clearTemporaryShareIfEnded(peerDeviceId, System.currentTimeMillis() / 1000L)
+        val nowSec = System.currentTimeMillis() / 1000L
+        val cleared = configDao.clearTemporaryShareIfEnded(peerDeviceId, nowSec)
+        if (cleared == 0) {
+            // Nothing matched: either the row/share is already gone (done), or the share was
+            // extended past this run's deadline and still needs clearing later (retry).
+            val remaining = configDao.getForPeer(peerDeviceId)?.temporaryShareEndsAtEpochSeconds
+            if (remaining != null && remaining > nowSec) return Result.retry()
+        }
         return Result.success()
     }
 

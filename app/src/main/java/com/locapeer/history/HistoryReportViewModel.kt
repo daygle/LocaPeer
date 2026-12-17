@@ -109,11 +109,18 @@ class HistoryReportViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val (_, pubHex) = keyManager.ensureKeypair()
-            _selfPubkeyHex.value = pubHex
-            // Default to "Me" if no peer selected yet
-            if (_selectedPeerId.value == null) {
-                _selectedPeerId.value = pubHex
+            try {
+                val (_, pubHex) = keyManager.ensureKeypair()
+                _selfPubkeyHex.value = pubHex
+                // Default to "Me" if no peer selected yet
+                if (_selectedPeerId.value == null) {
+                    _selectedPeerId.value = pubHex
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Keep the screen usable without own history if the Keystore is unavailable.
+                android.util.Log.w("HistoryReportViewModel", "Could not load identity key", e)
             }
         }
         viewModelScope.launch {

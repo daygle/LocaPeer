@@ -1,15 +1,15 @@
 package com.locapeer.invite
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.locapeer.data.dao.PendingRequestDao
 import com.locapeer.data.entity.PendingRequestEntity
+import com.locapeer.supervised.ContactAddApprovalManager.AddResult
 import android.util.Log
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import com.locapeer.util.launchToCompletion
 import javax.inject.Inject
 
@@ -36,6 +36,12 @@ class IncomingShareRequestViewModel @Inject constructor(
     private val _state = MutableStateFlow<IncomingRequestState>(IncomingRequestState.Idle)
     val state: StateFlow<IncomingRequestState> = _state
 
+    /** Guards [awaitingAttempt] and supervisor result transitions (callbacks run off the main thread). */
+    private val attemptLock = Any()
+
+    /** Identifies the accept attempt waiting for the supervisor, or null once decided or withdrawn. */
+    private var awaitingAttempt: Any? = null
+
     // The activity is exported: only the stored request, never intent extras, may supply
     // the name and suggested role displayed in the consent screen.
     fun observeRequest(senderPubkey: String) = pendingRequestDao.observeByPubkey(senderPubkey)
@@ -47,47 +53,87 @@ class IncomingShareRequestViewModel @Inject constructor(
             // Don't apply choices made for an older request if this peer replaced it while
             // the dialog was open.
             if (pendingRequestDao.getByPubkey(request.senderPubkey) != request) return@launchToCompletion
-            val supervisionActive = prefs.settings.first().supervisionActive
-            if (supervisionActive) {
-                // Per-action approval: the supervisor personally allows this NEW sharing
-                // destination by name. Keep the screen up in a waiting state instead of
-                // treating the tap as "done" - actions.accept() only REQUESTS here; the
-                // real accept runs when the supervisor answers.
-                _state.value = IncomingRequestState.WaitingApproval
-                try {
-                    actions.accept(request, locationRole, messagingEnabled) { result ->
-                        // Only a screen still waiting on this answer reacts to it (Cancel may
-                        // already have returned it to the choices).
-                        if (_state.value == IncomingRequestState.WaitingApproval) {
-                            _state.value = when (result) {
-                                com.locapeer.supervised.ContactAddApprovalManager.AddResult.COMPLETED ->
-                                    IncomingRequestState.Done
-                                else -> IncomingRequestState.SupervisorDenied
-                            }
-                        }
+            // Per-action approval: while supervised, the supervisor personally allows this NEW
+            // sharing destination by name, so the screen stays up until their answer. Both paths
+            // share one callback: an unsupervised outcome arrives immediately.
+            val supervised = prefs.settings.first().supervisionActive
+            val attempt = Any()
+            synchronized(attemptLock) {
+                awaitingAttempt = attempt
+                _state.value = if (supervised) IncomingRequestState.WaitingApproval
+                    else IncomingRequestState.Loading
+            }
+            try {
+                actions.accept(request, locationRole, messagingEnabled) { result ->
+                    onSupervisorResult(attempt, result)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("IncomingShareRequestVM", "Contact-add request failed", e)
+                synchronized(attemptLock) {
+                    if (awaitingAttempt === attempt) {
+                        awaitingAttempt = null
+                        // Back to the choices so the user can retry instead of showing "done".
+                        _state.value = IncomingRequestState.Idle
                     }
-                } catch (e: Exception) {
-                    Log.e("IncomingShareRequestVM", "Contact-add request failed", e)
-                    _state.value = IncomingRequestState.Done
                 }
-            } else {
-                respond(request.senderPubkey) { current ->
-                    if (current == request) actions.accept(current, locationRole, messagingEnabled)
+                return@launchToCompletion
+            }
+            // PendingRequestActions reports an immediate unsupervised outcome through the
+            // callback. If this attempt is still pending after it returns, the request was
+            // queued for the supervisor: show the waiting state even if supervision began
+            // after the check above.
+            synchronized(attemptLock) {
+                if (awaitingAttempt === attempt) {
+                    _state.value = IncomingRequestState.WaitingApproval
                 }
+            }
+        }
+    }
+
+    /** Applies one supervisor outcome; ignores stale attempts and a withdrawn attempt's denial. */
+    private fun onSupervisorResult(attempt: Any, result: AddResult) {
+        synchronized(attemptLock) {
+            val current = awaitingAttempt
+            if (current !== attempt) {
+                // Withdrawing reports DENIED for the dropped request; the user cancelled, so
+                // don't show it as the supervisor's answer. A completed accept still counts
+                // when no newer attempt is waiting: the supervisor approved it before cancel.
+                if (result != AddResult.COMPLETED || current != null) return
+            }
+            awaitingAttempt = null
+            _state.value = when {
+                result == AddResult.COMPLETED -> IncomingRequestState.Done
+                _state.value == IncomingRequestState.WaitingApproval -> IncomingRequestState.SupervisorDenied
+                else -> IncomingRequestState.Done
             }
         }
     }
 
     /** Withdraws the accept sent to the supervisor and returns to the request's choices. */
     fun cancelWaiting(request: PendingRequestEntity) {
-        if (_state.value != IncomingRequestState.WaitingApproval) return
-        viewModelScope.launch {
+        // Detach the callback first: withdrawing reports DENIED for this request, which must not
+        // surface as the supervisor's answer.
+        synchronized(attemptLock) {
+            if (_state.value != IncomingRequestState.WaitingApproval) return
+            awaitingAttempt = null
+        }
+        // Run to completion so the withdrawal cannot be cut short by leaving the screen; keep
+        // a final state the supervisor's answer set while cancelling, else return to Idle.
+        launchToCompletion {
             try {
                 actions.cancelAccept(request.senderPubkey)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("IncomingShareRequestVM", "Withdrawing the contact-add request failed", e)
             }
-            _state.value = IncomingRequestState.Idle
+            synchronized(attemptLock) {
+                if (_state.value == IncomingRequestState.WaitingApproval) {
+                    _state.value = IncomingRequestState.Idle
+                }
+            }
         }
     }
 
@@ -102,6 +148,10 @@ class IncomingShareRequestViewModel @Inject constructor(
             _state.value = IncomingRequestState.Loading
             try {
                 pendingRequestDao.getByPubkey(senderPubkey)?.let { action(it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("IncomingShareRequestVM", "Incoming request action failed", e)
             } finally {
                 _state.value = IncomingRequestState.Done
             }

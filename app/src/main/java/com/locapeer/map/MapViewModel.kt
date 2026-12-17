@@ -206,7 +206,14 @@ class MapViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            keyManager.ensureKeypair()
+            try {
+                keyManager.ensureKeypair()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A transient Keystore failure must not crash the map; callers retry on demand.
+                android.util.Log.w("MapViewModel", "Could not prepare identity key", e)
+            }
         }
         // Observe navigation arguments. We use flows because if the user is already on the map
         // and taps a "show on map" button elsewhere, the same ViewModel instance may be

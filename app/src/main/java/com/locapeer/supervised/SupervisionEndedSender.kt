@@ -60,11 +60,25 @@ class SupervisionEndedSender @Inject constructor(
     init {
         // Retry whenever a relay becomes reachable, not only at process start.
         scope.launch {
-            relayClient.relayStatus
-                .map { status -> status.values.any { connected -> connected } }
-                .distinctUntilChanged()
-                .filter { connected -> connected }
-                .collect { retryPendingNow() }
+            try {
+                relayClient.relayStatus
+                    .map { status -> status.values.any { connected -> connected } }
+                    .distinctUntilChanged()
+                    .filter { connected -> connected }
+                    .collect {
+                        try {
+                            retryPendingNow()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Ended-notice retry pass failed", e)
+                        }
+                    }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Relay status observer failed", e)
+            }
         }
     }
 
@@ -102,25 +116,33 @@ class SupervisionEndedSender @Inject constructor(
     }
 
     private suspend fun deliver(notice: PendingEndNotice) {
-        // A notice the user withdrew (by turning supervision back on) must not go out from a
-        // pass that snapshotted it a moment earlier.
-        if (!mutex.withLock { load().any { key(it) == key(notice) } }) return
-        val published = try {
-            publish(notice)
-            true
+        // Build before taking the lock; the record check, publish and removal then happen as
+        // one step, so a notice withdrawn while the event was built is never sent.
+        val event = try {
+            buildEvent(notice)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to send supervision-ended notice", e)
+            return
+        }
+        try {
+            mutex.withLock {
+                val pending = load()
+                if (pending.none { it == notice }) return
+                if (notice.peerRelay.isNotBlank()) relayClient.connect(notice.peerRelay)
+                relayClient.publishEvent(event)
+                save(pending.filterNot { it == notice })
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // Keep the record: it is retried on the next start or reconnect.
             Log.w(TAG, "Failed to send supervision-ended notice", e)
-            false
-        }
-        if (published) {
-            mutex.withLock { save(load().filterNot { key(it) == key(notice) }) }
         }
     }
 
-    private suspend fun publish(notice: PendingEndNotice) {
+    private suspend fun buildEvent(notice: PendingEndNotice): NostrEvent {
         val (privHex, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(SupervisedSupervisorEndPayload(supervisorPubkeyHex = pubHex))
         val encrypted = crypto.nip44Encrypt(
@@ -128,20 +150,15 @@ class SupervisionEndedSender @Inject constructor(
             notice.peerPubkey,
             payload
         )
-        if (notice.peerRelay.isNotBlank()) relayClient.connect(notice.peerRelay)
-        relayClient.publishEvent(
-            NostrEvent.build(
-                privKeyHex = privHex,
-                pubKeyHex = pubHex,
-                kind = NostrEventKind.SUPERVISED_SUPERVISOR_END,
-                content = encrypted,
-                tags = listOf(listOf("p", notice.peerPubkey)),
-                crypto = crypto
-            )
+        return NostrEvent.build(
+            privKeyHex = privHex,
+            pubKeyHex = pubHex,
+            kind = NostrEventKind.SUPERVISED_SUPERVISOR_END,
+            content = encrypted,
+            tags = listOf(listOf("p", notice.peerPubkey)),
+            crypto = crypto
         )
     }
-
-    private fun key(notice: PendingEndNotice) = "${notice.peerPubkey}:${notice.recordedAt}"
 
     /** Restore notices a previous process had not sent yet. */
     private suspend fun load(): List<PendingEndNotice> {

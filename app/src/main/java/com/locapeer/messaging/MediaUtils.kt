@@ -148,6 +148,11 @@ object MediaUtils {
         // escaped exception would kill the process instead of showing "couldn't read file".
         Log.w(TAG, "Could not read image for sending", e)
         null
+    } catch (e: OutOfMemoryError) {
+        // A huge or hostile image can exhaust the heap during decode/scale/compress; report it
+        // as an unreadable image instead of crashing the app.
+        Log.w(TAG, "Not enough memory to compress image for sending", e)
+        null
     }
 
     private fun compressImageToBase64OrThrow(context: Context, uri: Uri): String? {

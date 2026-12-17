@@ -1027,7 +1027,11 @@ class HeartbeatService : LifecycleService() {
                 // SOS starts the service even with location sharing switched off; once it
                 // ends, the service must not keep sharing on its own.
                 lifecycleScope.launch {
-                    val sharingOn = try { prefs.settings.first().heartbeatEnabled } catch (e: Exception) {
+                    val sharingOn = try {
+                        prefs.settings.first().heartbeatEnabled
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
                         Log.e(TAG, "Failed to read settings after SOS", e); currentSettings.heartbeatEnabled
                     }
                     if (!sharingOn && !isSos) {
@@ -1128,9 +1132,21 @@ class HeartbeatService : LifecycleService() {
             // the settings collector's startup gate can never stay closed for the service's life.
             try {
                 try {
-                    currentSettings = prefs.settings.first()
+                    // Strict read: prefs.settings substitutes defaults (sharing ON) if the
+                    // DataStore read fails, so a failure here must stop the service instead.
+                    // AND both reads so a stale or defaulted ON can never override a stored OFF.
+                    val heartbeatStored = prefs.heartbeatEnabledStrict()
+                    val loaded = prefs.settings.first()
+                    currentSettings = loaded.copy(
+                        heartbeatEnabled = loaded.heartbeatEnabled && heartbeatStored
+                    )
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    Log.e(TAG, "Failed to load settings; using defaults", e)
+                    // Fail closed: starting location sharing because settings could not be read
+                    // would leak location the user had switched off.
+                    Log.e(TAG, "Failed to load settings; refusing to start location sharing", e)
+                    currentSettings = AppSettings(heartbeatEnabled = false)
                 }
                 // The service is sticky and restarts with a null intent after process
                 // death, so an active SOS must be restored from the persisted flag.

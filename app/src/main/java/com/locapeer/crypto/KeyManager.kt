@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.security.InvalidKeyException
 import java.security.KeyStore
 import java.security.UnrecoverableKeyException
 import javax.crypto.AEADBadTagException
@@ -87,9 +88,36 @@ class KeyManager @Inject constructor(
         scope.launch { getPublicKeyHex() }
     }
 
+    /**
+     * The wrap key for reading the stored identity. Never creates, replaces or deletes the
+     * Keystore entry: a read that hits a transient Keystore error must not destroy the key the
+     * stored identity is wrapped with. A missing entry is reported as unrecoverable, which
+     * [decryptStoredKey] already treats as permanent.
+     */
+    private fun getExistingKeystoreKey(): SecretKey {
+        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
+        return ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey
+            ?: throw UnrecoverableKeyException("Identity wrap key is missing")
+    }
+
+    /** The wrap key for saving a new identity; replaces an unusable entry. Write path only. */
     private fun getOrCreateKeystoreKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
-        (ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey)?.let { return it }
+        val existing = try {
+            ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey
+        } catch (e: UnrecoverableKeyException) {
+            // Permanently invalidated entry: replace it instead of failing every future write.
+            Log.w(TAG, "Identity wrap key is unusable; replacing it", e)
+            null
+        }
+        if (existing != null) return existing
+        if (ks.containsAlias(KEYSTORE_ALIAS)) {
+            try {
+                ks.deleteEntry(KEYSTORE_ALIAS)
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not delete unusable wrap key", e)
+            }
+        }
         val keyGen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         keyGen.init(
             KeyGenParameterSpec.Builder(
@@ -104,9 +132,19 @@ class KeyManager @Inject constructor(
         return keyGen.generateKey()
     }
 
-    private fun encrypt(plaintext: String): String {
+    private fun encrypt(plaintext: String): String = try {
+        encryptWithKey(plaintext, getOrCreateKeystoreKey())
+    } catch (e: InvalidKeyException) {
+        // The key was rejected between lookup and cipher init: drop it and retry once with a
+        // freshly generated one so a new identity can actually be saved.
+        Log.w(TAG, "Identity wrap key rejected; regenerating it", e)
+        deleteKeystoreEntry(KEYSTORE_ALIAS)
+        encryptWithKey(plaintext, getOrCreateKeystoreKey())
+    }
+
+    private fun encryptWithKey(plaintext: String, key: SecretKey): String {
         val cipher = Cipher.getInstance(AES_GCM)
-        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKeystoreKey())
+        cipher.init(Cipher.ENCRYPT_MODE, key)
         val iv = cipher.iv
         val ciphertext = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
         return Base64.encodeToString(iv + ciphertext, Base64.NO_WRAP)
@@ -117,7 +155,7 @@ class KeyManager @Inject constructor(
         val iv = combined.copyOfRange(0, IV_LENGTH)
         val ciphertext = combined.copyOfRange(IV_LENGTH, combined.size)
         val cipher = Cipher.getInstance(AES_GCM)
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKeystoreKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
+        cipher.init(Cipher.DECRYPT_MODE, getExistingKeystoreKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
         return cipher.doFinal(ciphertext).toString(Charsets.UTF_8)
     }
 

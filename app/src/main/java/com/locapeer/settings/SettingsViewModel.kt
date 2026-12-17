@@ -25,9 +25,13 @@ import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.TempShareExpiryWorker
 import com.locapeer.supervised.SupervisedModeManager
 import com.locapeer.util.launchToCompletion
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +47,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Locale
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 private const val TAG = "SettingsViewModel"
@@ -252,6 +258,9 @@ class SettingsViewModel @Inject constructor(
     /** The latest profile rebuild; a newer one replaces it so an older result can't land last. */
     private var profileJob: kotlinx.coroutines.Job? = null
 
+    /** Prevents a second tap on Restore from starting a concurrent restore pass. */
+    private val restoreInProgress = AtomicBoolean(false)
+
     init {
         // The QR advertises one of our enabled relays, so rebuild it whenever the relay list or
         // its enabled set changes (the first emission is the initial build).
@@ -267,25 +276,31 @@ class SettingsViewModel @Inject constructor(
     private fun refreshProfile() {
         profileJob?.cancel()
         profileJob = viewModelScope.launch {
-            val (_, pubHex) = keyManager.ensureKeypair()
-            _publicKeyHex.value = pubHex
-            val s = prefs.settings.first()
-            val json = Json.encodeToString(
-                InviteData(
-                    publicKeyHex = pubHex,
-                    displayName = s.displayName,
-                    relayUrl = relayClient.advertisedRelay(),
-                    deviceId = pubHex
+            try {
+                val (_, pubHex) = keyManager.ensureKeypair()
+                _publicKeyHex.value = pubHex
+                val s = prefs.settings.first()
+                val json = Json.encodeToString(
+                    InviteData(
+                        publicKeyHex = pubHex,
+                        displayName = s.displayName,
+                        relayUrl = relayClient.advertisedRelay(),
+                        deviceId = pubHex
+                    )
                 )
-            )
-            _profileQr.value = withContext(Dispatchers.Default) { qrGenerator.generate(json) }
+                _profileQr.value = withContext(Dispatchers.Default) { qrGenerator.generate(json) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to refresh profile", e)
+            }
         }
     }
 
     fun updateDisplayName(name: String) {
-        viewModelScope.launch {
+        launchToCompletion {
             val cleaned = name.trim().take(com.locapeer.onboarding.MAX_OWN_DISPLAY_NAME_CHARS)
-            if (cleaned.isEmpty()) return@launch
+            if (cleaned.isEmpty()) return@launchToCompletion
             prefs.updateDisplayName(cleaned)
             refreshProfile()
         }
@@ -296,39 +311,49 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setHeartbeatEnabled(enabled: Boolean) {
-        launchToCompletion {
-            // While supervised, location must keep reaching the supervisor: pause, the share
-            // switch, the schedule and precision toward them are locked, and this switch stops
-            // location to everyone, so it is locked the same way (a restored backup included).
-            if (!enabled && prefs.settings.first().supervisionActive) {
-                Log.w(TAG, "Refusing to turn location sharing off while supervised")
-                return@launchToCompletion
-            }
-            if (enabled) {
-                val hasLocation = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
-                                 context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                if (!hasLocation) {
-                    Log.e(TAG, "Cannot enable heartbeat: location permission not granted")
-                    return@launchToCompletion
-                }
-            }
+        launchToCompletion { applyHeartbeatEnabled(enabled) }
+    }
 
-            prefs.setHeartbeatEnabled(enabled)
-            // Contacts we share with (paused ones already know) can hold back their
-            // missed-update alerts while sharing is off.
-            val paused = sharingConfigDao.getAll().filter { !it.sharingEnabled }.mapTo(HashSet()) { it.peerDeviceId }
-            pauseNotifier.notify(
-                peerDao.getPeersReceivingMyLocation().first().map { it.deviceId }.filter { it !in paused },
-                if (enabled) 0L else com.locapeer.sharing.SharingSchedule.QUIET_INDEFINITELY
-            )
-            // Switching off needs no command: the running service sees the setting change and
-            // stops itself unless an SOS is active. ACTION_STOP would also end that SOS, and an
-            // emergency must keep reaching SOS contacts with sharing off.
-            if (enabled) {
-                val intent = Intent(context, HeartbeatService::class.java)
-                context.startForegroundService(intent)
+    /** Applies the location-sharing switch and waits for the service start. Returns false when
+     *  the change was refused (supervised lock or missing permission). */
+    private suspend fun applyHeartbeatEnabled(enabled: Boolean): Boolean {
+        // While supervised, location must keep reaching the supervisor: pause, the share
+        // switch, the schedule and precision toward them are locked, and this switch stops
+        // location to everyone, so it is locked the same way (a restored backup included).
+        if (!enabled && prefs.settings.first().supervisionActive) {
+            Log.w(TAG, "Refusing to turn location sharing off while supervised")
+            return false
+        }
+        if (enabled) {
+            val hasLocation = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+                             context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!hasLocation) {
+                Log.e(TAG, "Cannot enable heartbeat: location permission not granted")
+                return false
             }
         }
+
+        prefs.setHeartbeatEnabled(enabled)
+        // Contacts we share with (paused ones already know) can hold back their
+        // missed-update alerts while sharing is off.
+        val paused = sharingConfigDao.getAll().filter { !it.sharingEnabled }.mapTo(HashSet()) { it.peerDeviceId }
+        pauseNotifier.notify(
+            peerDao.getPeersReceivingMyLocation().first().map { it.deviceId }.filter { it !in paused },
+            if (enabled) 0L else com.locapeer.sharing.SharingSchedule.QUIET_INDEFINITELY
+        )
+        // Switching off needs no command: the running service sees the setting change and
+        // stops itself unless an SOS is active. ACTION_STOP would also end that SOS, and an
+        // emergency must keep reaching SOS contacts with sharing off.
+        if (enabled) {
+            try {
+                val intent = Intent(context, HeartbeatService::class.java)
+                context.startForegroundService(intent)
+            } catch (e: Exception) {
+                // An OS refusal (e.g. background FGS restriction) must not crash the screen.
+                Log.w(TAG, "Could not start heartbeat service", e)
+            }
+        }
+        return true
     }
 
     fun setMapStartZoom(zoom: Double) {
@@ -345,11 +370,11 @@ class SettingsViewModel @Inject constructor(
 
     fun clearLocationHistory() {
         // Rejected readings live in the same table, so this clears them too.
-        viewModelScope.launch { heartbeatDao.deleteAll() }
+        launchToCompletion { heartbeatDao.deleteAll() }
     }
 
     fun clearMessageHistory() {
-        viewModelScope.launch {
+        launchToCompletion {
             messageDao.deleteAll()
             // Reactions on the wiped rows would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
@@ -531,6 +556,7 @@ class SettingsViewModel @Inject constructor(
 
     /** Parse backup file and return a PendingRestore so the UI can show a section picker. */
     fun loadBackupForRestore(uri: Uri) {
+        _restorePasswordError.value = null
         viewModelScope.launch {
             try {
                 val json = withContext(Dispatchers.IO) {
@@ -637,6 +663,7 @@ class SettingsViewModel @Inject constructor(
 
     fun applyRestore(sections: Set<BackupSection>) {
         val pending = _pendingRestore.value ?: return
+        if (!restoreInProgress.compareAndSet(false, true)) return
         // Runs to completion: leaving the screen mid-restore must not stop it between sections,
         // leaving some restored and others not, with no result shown.
         launchToCompletion {
@@ -688,6 +715,7 @@ class SettingsViewModel @Inject constructor(
                         // judged against the same "now" as its retention clamp.
                         val restoreNowMs = System.currentTimeMillis()
                         val localSettings = prefs.settings.first()
+                        val restoredTempShares = mutableListOf<Pair<String, Long>>()
                         val contactCount = appDatabase.withTransaction {
                             // Supervisions this device already approved. Restore merges into the
                             // existing rows, so writing the file's (always false) claim over one
@@ -765,9 +793,30 @@ class SettingsViewModel @Inject constructor(
                                         retentionDaysMessages = sc.retentionDaysMessages,
                                         temporaryShareEndsAtEpochSeconds = sc.temporaryShareEndsAtEpochSeconds
                                     ))
+                                    sc.temporaryShareEndsAtEpochSeconds?.let { endsAt ->
+                                        restoredTempShares += c.deviceId to endsAt
+                                    }
                                 }
                             }
                             validContacts.size
+                        }
+                        // Re-arm the expiry worker for every restored temp share: without it a
+                        // restored share would stay on past its deadline until manually cleared.
+                        restoredTempShares.forEach { (peerId, endsAtSec) ->
+                            val delayMs = (endsAtSec * 1000L - restoreNowMs).coerceAtLeast(0L)
+                            val request = OneTimeWorkRequestBuilder<TempShareExpiryWorker>()
+                                .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
+                                .setInputData(
+                                    Data.Builder()
+                                        .putString(TempShareExpiryWorker.INPUT_PEER_DEVICE_ID, peerId)
+                                        .build()
+                                )
+                                .build()
+                            workManager.enqueueUniqueWork(
+                                TempShareExpiryWorker.workNameFor(peerId),
+                                ExistingWorkPolicy.REPLACE,
+                                request
+                            )
                         }
                         restored += context.resources.getQuantityString(
                             com.locapeer.R.plurals.restore_contacts_count, contactCount, contactCount
@@ -839,7 +888,7 @@ class SettingsViewModel @Inject constructor(
                         prefs.setHistoryMinDistanceMeters(s.historyMinDistanceMeters)
                         prefs.setHistoryMaxAccuracyMeters(s.historyMaxAccuracyMeters)
                         prefs.setSendMaxAccuracyMeters(s.sendMaxAccuracyMeters)
-                        setHeartbeatEnabled(s.heartbeatEnabled)
+                        applyHeartbeatEnabled(s.heartbeatEnabled)
                         // Onboarding completion belongs to this installation, never to the backup.
                         prefs.setGlobalScheduleRules(s.globalScheduleRules)
                         prefs.setUseImperialSpeed(s.useImperialSpeed)
@@ -935,11 +984,15 @@ class SettingsViewModel @Inject constructor(
                 )
             } finally {
                 _pendingRestore.value = null
+                restoreInProgress.set(false)
             }
         }
     }
 
-    fun dismissPendingRestore() { _pendingRestore.value = null }
+    fun dismissPendingRestore() {
+        _pendingRestore.value = null
+        _restorePasswordError.value = null
+    }
     fun clearBackupResult() { _backupResult.value = null }
 
     /** True while the identity erase is in its final (irreversible) stage. The erase flow
@@ -981,7 +1034,9 @@ class SettingsViewModel @Inject constructor(
 
                 // 1. Stop anything that would write after the deletions: the beacon service
                 //    (its own SOS restore path reads files), WorkManager jobs, notifications.
-                context.startService(Intent(context, HeartbeatService::class.java).apply { action = ACTION_STOP })
+                runCatching {
+                    context.startService(Intent(context, HeartbeatService::class.java).apply { action = ACTION_STOP })
+                }.onFailure { Log.w(TAG, "Could not stop heartbeat service during erase", it) }
                 runCatching { workManager.cancelAllWork() }
                 runCatching { (context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancelAll() }
 
@@ -1188,7 +1243,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun stopTemporaryShare(peerDeviceId: String) {
-        viewModelScope.launch {
+        launchToCompletion {
             sharingConfigDao.setTemporaryShareEndsAt(peerDeviceId, null)
             // Match PeerSharingViewModel.clearTemporaryShare: drop the pending expiry worker
             // too. The worker's clear is already idempotent, so this only keeps the pending

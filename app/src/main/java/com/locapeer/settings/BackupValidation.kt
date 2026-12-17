@@ -44,7 +44,7 @@ internal object BackupValidation {
     /**
      * An area that can actually be evaluated, with trimmed id/name. Returns null for anything
      * the geofence engine could not use: non-finite or out-of-range coordinates (which would
-     * make every distance meaningless) and a radius outside the editor's range (a zero or
+     * make every distance meaningless) and a circle radius outside the editor's range (a zero or
      * negative radius can never contain anyone, an enormous one contains everyone).
      */
     fun geofence(backup: GeofenceBackup): GeofenceBackup? {
@@ -52,7 +52,6 @@ internal object BackupValidation {
         if (id.isEmpty() || id.length > MAX_ID_CHARS) return null
         if (!backup.lat.isFinite() || backup.lat !in -90.0..90.0) return null
         if (!backup.lng.isFinite() || backup.lng !in -180.0..180.0) return null
-        if (backup.radiusMetres !in MIN_GEOFENCE_RADIUS_M..MAX_GEOFENCE_RADIUS_M) return null
         // A polygon must be a usable ring. An invalid one would make the engine fall
         // back to a circle around its centroid, silently changing the area the user
         // drew, so the whole fence is rejected instead.
@@ -71,6 +70,8 @@ internal object BackupValidation {
                 polygon = GeofencePolygon.encode(ring)
             )
         } else {
+            // A polygon's radius is derived from its ring; only a circle's own radius is checked.
+            if (backup.radiusMetres !in MIN_GEOFENCE_RADIUS_M..MAX_GEOFENCE_RADIUS_M) return null
             backup.copy(id = id, name = backup.name.trim().take(MAX_NAME_CHARS), polygon = null)
         }
         return normalized
@@ -249,23 +250,29 @@ internal object BackupValidation {
      * (see [com.locapeer.ui.components.RetentionSelector]). The app-lock grace period rounds
      * down, where a shorter delay is the safer default.
      */
-    fun settings(backup: SettingsBackup): SettingsBackup = backup.copy(
-        stationaryIntervalMinutes = backup.stationaryIntervalMinutes.coerceIn(STATIONARY_MINUTES),
-        walkingIntervalMinutes = backup.walkingIntervalMinutes.coerceIn(WALKING_MINUTES),
-        runningIntervalMinutes = backup.runningIntervalMinutes.coerceIn(RUNNING_MINUTES),
-        cyclingIntervalMinutes = backup.cyclingIntervalMinutes.coerceIn(CYCLING_MINUTES),
-        drivingIntervalMinutes = backup.drivingIntervalMinutes.coerceIn(DRIVING_MINUTES),
-        lowBatteryIntervalMinutes = backup.lowBatteryIntervalMinutes.coerceIn(LOW_BATTERY_MINUTES),
-        localLocationRetentionDays = localRetentionDays(backup.localLocationRetentionDays),
-        localMessageRetentionDays = localRetentionDays(backup.localMessageRetentionDays),
-        historyMinDistanceMeters = filterMetres(backup.historyMinDistanceMeters),
-        historyMaxAccuracyMeters = filterMetres(backup.historyMaxAccuracyMeters),
-        sendMaxAccuracyMeters = filterMetres(backup.sendMaxAccuracyMeters),
-        appLockTimeoutSeconds = backup.appLockTimeoutSeconds
-            ?.let { choiceAtMost(APP_LOCK_TIMEOUT_CHOICES, it) },
-        quietStartMinute = backup.quietStartMinute?.coerceIn(0, MAX_MINUTE_OF_DAY),
-        quietEndMinute = backup.quietEndMinute?.coerceIn(0, MAX_MINUTE_OF_DAY)
-    )
+    fun settings(backup: SettingsBackup): SettingsBackup {
+        val navIds = normalizedNavTabIds(backup.navTabIds)
+        return backup.copy(
+            navTabIds = navIds,
+            startRoute = normalizeStartRoute(backup.startRoute, navIds),
+            mapStartingPoint = backup.mapStartingPoint?.let(::normalizeMapStartingPoint),
+            stationaryIntervalMinutes = backup.stationaryIntervalMinutes.coerceIn(STATIONARY_MINUTES),
+            walkingIntervalMinutes = backup.walkingIntervalMinutes.coerceIn(WALKING_MINUTES),
+            runningIntervalMinutes = backup.runningIntervalMinutes.coerceIn(RUNNING_MINUTES),
+            cyclingIntervalMinutes = backup.cyclingIntervalMinutes.coerceIn(CYCLING_MINUTES),
+            drivingIntervalMinutes = backup.drivingIntervalMinutes.coerceIn(DRIVING_MINUTES),
+            lowBatteryIntervalMinutes = backup.lowBatteryIntervalMinutes.coerceIn(LOW_BATTERY_MINUTES),
+            localLocationRetentionDays = localRetentionDays(backup.localLocationRetentionDays),
+            localMessageRetentionDays = localRetentionDays(backup.localMessageRetentionDays),
+            historyMinDistanceMeters = filterMetres(backup.historyMinDistanceMeters),
+            historyMaxAccuracyMeters = filterMetres(backup.historyMaxAccuracyMeters),
+            sendMaxAccuracyMeters = filterMetres(backup.sendMaxAccuracyMeters),
+            appLockTimeoutSeconds = backup.appLockTimeoutSeconds
+                ?.let { choiceAtMost(APP_LOCK_TIMEOUT_CHOICES, it) },
+            quietStartMinute = backup.quietStartMinute?.coerceIn(0, MAX_MINUTE_OF_DAY),
+            quietEndMinute = backup.quietEndMinute?.coerceIn(0, MAX_MINUTE_OF_DAY)
+        )
+    }
 
     private fun filterMetres(raw: Int): Int = raw.coerceIn(0, MAX_FILTER_METRES)
 

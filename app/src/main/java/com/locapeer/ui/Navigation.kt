@@ -147,10 +147,9 @@ fun LocaPeerNavHost(
 
     val bottomNavItems = remember(settings?.navTabIds) {
         val ids = settings?.navTabIds ?: DEFAULT_NAV_TAB_IDS
-        // Always ensure Map is present
+        // Map is always present and pinned to the first position.
         val ordered = ids.mapNotNull { SCREEN_BY_ROUTE[it] }
-        if (ordered.none { it.route == Screen.Map.route })
-            listOf(Screen.Map) + ordered else ordered
+        listOf(Screen.Map) + ordered.filterNot { it.route == Screen.Map.route }
     }
 
     val startDestination = remember(settings?.startRoute, bottomNavItems) {
@@ -216,6 +215,8 @@ fun LocaPeerNavHost(
                     val pubkey = Uri.encode(target.peerId ?: return@LaunchedEffect)
                     navController.navigate("share-request?pubkey=$pubkey")
                 }
+                "contacts" -> navController.navigate(Screen.Contacts.route)
+                "settings" -> navController.navigate(Screen.Settings.route)
             }
         } catch (e: IllegalArgumentException) {
             android.util.Log.w("Navigation", "Ignoring unresolvable deep link to ${target.route}", e)

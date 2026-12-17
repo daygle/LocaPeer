@@ -15,7 +15,9 @@ import com.locapeer.data.entity.PeerEntity
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.launchToCompletion
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
@@ -73,21 +75,39 @@ class CirclesViewModel @Inject constructor(
 
     fun createCircle(name: String, memberPubkeys: List<String>) {
         launchToCompletion {
-            val id = UUID.randomUUID().toString()
-            val (_, myPubHex) = keyManager.ensureKeypair()
-            circleDao.createCircle(
-                CircleEntity(id = id, name = name.trim().ifBlank { "Circle" }, creatorPubkey = myPubHex),
-                capMembers(memberPubkeys, myPubHex)
-            )
+            try {
+                val id = UUID.randomUUID().toString()
+                val (_, myPubHex) = keyManager.ensureKeypair()
+                circleDao.createCircle(
+                    CircleEntity(
+                        id = id,
+                        name = capName(name).ifBlank { "Circle" },
+                        creatorPubkey = myPubHex
+                    ),
+                    capMembers(memberPubkeys, myPubHex)
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("CirclesViewModel", "createCircle failed", e)
+            }
         }
     }
 
     fun renameCircle(circleId: String, name: String) {
         launchToCompletion {
-            if (!mayEdit(circleId)) return@launchToCompletion
-            circleDao.renameCircle(circleId, name.trim().ifBlank { "Circle" })
+            try {
+                if (!mayEdit(circleId)) return@launchToCompletion
+                circleDao.renameCircle(circleId, capName(name).ifBlank { "Circle" })
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("CirclesViewModel", "renameCircle failed", e)
+            }
         }
     }
+
+    private fun capName(name: String): String = name.trim().take(GroupWire.MAX_CIRCLE_NAME_CHARS)
 
     /**
      * Replaces the circle's membership. When the owner removes someone, the removed member is
@@ -98,15 +118,40 @@ class CirclesViewModel @Inject constructor(
      */
     fun setMembers(circleId: String, memberPubkeys: List<String>) {
         launchToCompletion {
-            if (!mayEdit(circleId)) return@launchToCompletion
-            val (_, myPub) = keyManager.ensureKeypair()
-            val members = capMembers(memberPubkeys, myPub)
-            val edit = circleDao.replaceOwnedMembers(circleId, members, myPub) ?: return@launchToCompletion
-            if (edit.removed.isEmpty()) return@launchToCompletion
             try {
-                circleDisbandSender.send(circleId, edit.removed, edit.previousVersion)
+                if (!mayEdit(circleId)) return@launchToCompletion
+                val (_, myPub) = keyManager.ensureKeypair()
+                val members = capMembers(memberPubkeys, myPub)
+                // Removing the supervisor from their circle while supervised would cut the
+                // supervision relationship through the membership editor; refuse like leaving.
+                val settings = prefs.settings.first()
+                if (settings.supervisionActive && settings.supervisorPubkey.isNotBlank()) {
+                    val supervisor = settings.supervisorPubkey
+                    val supervisorWasMember = circleDao.getMemberPubkeys(circleId)
+                        .any { it.equals(supervisor, ignoreCase = true) }
+                    val supervisorStays = members.any { it.equals(supervisor, ignoreCase = true) }
+                    if (supervisorWasMember && !supervisorStays) {
+                        android.widget.Toast.makeText(
+                            context,
+                            context.getString(com.locapeer.R.string.circle_leave_supervised),
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                        return@launchToCompletion
+                    }
+                }
+                val edit = circleDao.replaceOwnedMembers(circleId, members, myPub) ?: return@launchToCompletion
+                if (edit.removed.isEmpty()) return@launchToCompletion
+                try {
+                    circleDisbandSender.send(circleId, edit.removed, edit.previousVersion)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.e("CirclesViewModel", "removed-member notice failed", e)
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                android.util.Log.e("CirclesViewModel", "removed-member notice failed", e)
+                android.util.Log.e("CirclesViewModel", "setMembers failed", e)
             }
         }
     }
@@ -118,9 +163,11 @@ class CirclesViewModel @Inject constructor(
      */
     private fun capMembers(memberPubkeys: List<String>, myPub: String): List<String> {
         val distinct = memberPubkeys.distinct()
+        // Our own key is kept when the caller passed it (an existing membership that lists us),
+        // so saving the editor never removes us and sends us our own removal notice.
+        val self = distinct.filter { it.equals(myPub, ignoreCase = true) }
         val others = distinct.filterNot { it.equals(myPub, ignoreCase = true) }
-        if (others.size <= GroupWire.MAX_OTHER_MEMBERS) return distinct
-        return distinct.filter { it.equals(myPub, ignoreCase = true) } + others.take(GroupWire.MAX_OTHER_MEMBERS)
+        return self + others.take(GroupWire.MAX_OTHER_MEMBERS)
     }
 
     /**
@@ -134,23 +181,46 @@ class CirclesViewModel @Inject constructor(
         // The chat screen closes as soon as the user picks this, which cancelled the deletion
         // partway: the circle could be gone with its messages and media still on disk.
         launchToCompletion {
-            // Members leave through MessagingViewModel.leaveCircle, which tells the owner; this
-            // silent local path is only for the owner (or a circle with no recorded owner).
-            if (!mayEdit(circleId)) return@launchToCompletion
-            // Record the removal before dropping the row. Circles with no recorded owner (created
-            // before ownership existed) are deleted through this path too, and without the record a
-            // member's straggler would re-create a circle the user deliberately removed.
-            val creator = circleDao.getCircle(circleId)?.creatorPubkey.orEmpty()
-            prefs.addLeftCircle(circleId, creator)
-            circleDao.clearMembers(circleId)
-            circleDao.deleteCircle(circleId)
-            // The thread must go with the circle: orphaned rows would be invisible in the UI
-            // (group lists join on the circles table) yet keep message content on disk.
-            messageDao.deleteAllForGroup(circleId)
-            // Reactions on the circle's rows would otherwise linger as orphans.
-            messageReactionDao.deleteOrphans()
-            // Drop any decrypted attachments/voice notes staged in the cache.
-            MediaCache.forgetDeletedMedia(context)
+            try {
+                // Members leave through MessagingViewModel.leaveCircle, which tells the owner; this
+                // silent local path is only for the owner (or a circle with no recorded owner).
+                if (!mayEdit(circleId)) return@launchToCompletion
+                val circle = circleDao.getCircle(circleId)
+                val creator = circle?.creatorPubkey.orEmpty()
+                // Deleting a circle that involves the supervisor is a supervision bypass while
+                // supervised: refuse it, like leaving the circle does.
+                val settings = prefs.settings.first()
+                if (circle != null && settings.supervisionActive && settings.supervisorPubkey.isNotBlank()) {
+                    val supervisor = settings.supervisorPubkey
+                    val involvesSupervisor = creator.equals(supervisor, ignoreCase = true) ||
+                        circleDao.getMemberPubkeys(circleId).any { it.equals(supervisor, ignoreCase = true) }
+                    if (involvesSupervisor) {
+                        android.widget.Toast.makeText(
+                            context,
+                            context.getString(com.locapeer.R.string.circle_leave_supervised),
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                        return@launchToCompletion
+                    }
+                }
+                // Record the removal before dropping the row. Circles with no recorded owner (created
+                // before ownership existed) are deleted through this path too, and without the record a
+                // member's straggler would re-create a circle the user deliberately removed.
+                prefs.addLeftCircle(circleId, creator)
+                circleDao.clearMembers(circleId)
+                circleDao.deleteCircle(circleId)
+                // The thread must go with the circle: orphaned rows would be invisible in the UI
+                // (group lists join on the circles table) yet keep message content on disk.
+                messageDao.deleteAllForGroup(circleId)
+                // Reactions on the circle's rows would otherwise linger as orphans.
+                messageReactionDao.deleteOrphans()
+                // Drop any decrypted attachments/voice notes staged in the cache.
+                MediaCache.forgetDeletedMedia(context)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("CirclesViewModel", "deleteCircle failed", e)
+            }
         }
     }
 }

@@ -57,6 +57,8 @@ class InviteViewModel @Inject constructor(
                 } else {
                     _state.value = InviteUiState(error = true)
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _state.value = InviteUiState(error = true)
             }

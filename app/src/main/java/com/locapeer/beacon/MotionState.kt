@@ -1,12 +1,12 @@
 package com.locapeer.beacon
 
-enum class MotionState(val displayName: String) {
-    STATIONARY("Stationary"),
-    WALKING("Walking"),
-    RUNNING("Running"),
-    DRIVING("Driving"),
-    CYCLING("Cycling"),
-    UNKNOWN("Unknown"),
+enum class MotionState {
+    STATIONARY,
+    WALKING,
+    RUNNING,
+    DRIVING,
+    CYCLING,
+    UNKNOWN,
 }
 
 /** True when the state means the device is travelling, rather than resting or not yet

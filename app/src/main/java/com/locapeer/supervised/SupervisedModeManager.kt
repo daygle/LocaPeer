@@ -7,6 +7,7 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -95,16 +96,28 @@ class SupervisedModeManager @Inject constructor(
         // supervisionPending set with no answer on the way. Retry whenever a relay becomes
         // reachable - at start and on every reconnect - rather than only when the app opens.
         scope.launch {
-            relayClient.relayStatus
-                .map { status -> status.values.any { connected -> connected } }
-                .distinctUntilChanged()
-                .filter { connected -> connected }
-                .collect {
-                    retryPendingSupervisionRegistration()
-                    // A request published while every relay was down is still waiting for an
-                    // answer: send it again now that delivery is possible.
-                    retryPendingRequests()
-                }
+            try {
+                relayClient.relayStatus
+                    .map { status -> status.values.any { connected -> connected } }
+                    .distinctUntilChanged()
+                    .filter { connected -> connected }
+                    .collect {
+                        try {
+                            retryPendingSupervisionRegistration()
+                            // A request published while every relay was down is still waiting for an
+                            // answer: send it again now that delivery is possible.
+                            retryPendingRequests()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            android.util.Log.w("SupervisedModeManager", "Register retry pass failed", e)
+                        }
+                    }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("SupervisedModeManager", "Relay status observer failed", e)
+            }
         }
     }
 
@@ -213,8 +226,10 @@ class SupervisedModeManager @Inject constructor(
             disableTimeoutJob?.cancel()
             disableTimeoutJob = scope.launch {
                 delay(ANSWER_TIMEOUT_MS)
-                if (_disableState.value is DisableState.Requesting) {
-                    _disableState.value = DisableState.TimedOut
+                synchronized(requestLock) {
+                    if (disableRequestId() == requestId) {
+                        _disableState.value = DisableState.TimedOut
+                    }
                 }
             }
         }
@@ -264,8 +279,10 @@ class SupervisedModeManager @Inject constructor(
     }
 
     fun cancelDisableRequest() {
-        disableTimeoutJob?.cancel()
-        _disableState.value = DisableState.Idle
+        synchronized(requestLock) {
+            disableTimeoutJob?.cancel()
+            _disableState.value = DisableState.Idle
+        }
     }
 
     /** The supervisor's answer to our disable request. Approving ends supervised mode
@@ -273,20 +290,32 @@ class SupervisedModeManager @Inject constructor(
      *  the same action); a denial keeps supervision in force, so a retry clock cannot
      *  brute-force its way out of the gate. */
     fun handleDisableResponse(requestId: String, approved: Boolean) {
-        val current = _disableState.value
-        if (current is DisableState.Requesting && current.requestId == requestId) {
-            disableTimeoutJob?.cancel()
-            if (approved) {
-                _disableState.value = DisableState.Idle
-                scope.launch {
+        var releaseApproved = false
+        synchronized(requestLock) {
+            val current = _disableState.value
+            if (current is DisableState.Requesting && current.requestId == requestId) {
+                disableTimeoutJob?.cancel()
+                if (approved) {
+                    _disableState.value = DisableState.Idle
+                    releaseApproved = true
+                } else {
+                    _disableState.value = DisableState.Denied
+                }
+            }
+        }
+        if (releaseApproved) {
+            scope.launch {
+                try {
                     // Persist the decision first: if the process dies before the flags are
                     // cleared, the marker lets the next start finish the release rather than
                     // leaving this device gated after the supervisor already released it.
                     prefs.markSupervisionReleaseApproved()
                     prefs.clearSupervisedMode()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.w("SupervisedModeManager", "Failed to persist supervision release", e)
                 }
-            } else {
-                _disableState.value = DisableState.Denied
             }
         }
     }
@@ -346,6 +375,9 @@ class SupervisedModeManager @Inject constructor(
     private suspend fun publishRegisterRequest(supervisorPubkey: String) {
         try {
             val settings = prefs.settings.first()
+            if (supervisorPubkey.isEmpty() || !settings.supervisionPending ||
+                settings.supervisionRequestSent || settings.supervisorPubkey != supervisorPubkey
+            ) return
             val (privHex, pubHex) = keyManager.ensureKeypair()
             // One of our own enabled relays (a connected one if any): a peer's relay we happen
             // to be connected to is not somewhere the supervisor can reach us later.
@@ -369,8 +401,17 @@ class SupervisedModeManager @Inject constructor(
                 tags = listOf(listOf("p", supervisorPubkey)),
                 crypto = crypto
             )
+            // Re-check right before the (non-suspending) publish: the request may have been
+            // withdrawn or replaced while the event was being built.
+            val current = prefs.settings.first()
+            if (!current.supervisionPending || current.supervisionRequestSent ||
+                current.supervisorPubkey != supervisorPubkey ||
+                current.supervisionRequestedAt != settings.supervisionRequestedAt
+            ) return
             relayClient.publishEvent(event)
-            prefs.markSupervisionRequestSent()
+            prefs.markSupervisionRequestSent(supervisorPubkey, settings.supervisionRequestedAt)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             android.util.Log.w("SupervisedModeManager", "Failed to send register request", e)
         }

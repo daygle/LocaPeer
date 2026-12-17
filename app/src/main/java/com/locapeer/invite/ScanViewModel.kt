@@ -3,15 +3,14 @@ package com.locapeer.invite
 import android.util.Log
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.locapeer.crypto.KeyManager
 import com.locapeer.settings.AppPreferences
 import com.locapeer.supervised.ContactAddApprovalManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import com.locapeer.util.launchToCompletion
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -34,21 +33,25 @@ class ScanViewModel @Inject constructor(
     private val keyManager: KeyManager,
     private val prefs: AppPreferences,
     private val contactAddApprovalManager: ContactAddApprovalManager,
-    private val executor: ContactAddExecutor,
 ) : ViewModel() {
 
     private val _scanState = MutableStateFlow(ScanState())
     val scanState: StateFlow<ScanState> = _scanState
 
-    private var processed = false
+    /** One supervised contact-add waiting for the supervisor; identity tells retries apart. */
+    private class AwaitingAdd(val invite: InviteData)
+
+    /** Guards [awaitingAdd] and supervisor result transitions (callbacks run off the main thread). */
+    private val awaitingLock = Any()
+
+    @Volatile private var processed = false
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Parsed invite held between scan/deep-link and the user's explicit confirmation. */
-    private var pendingInvite: InviteData? = null
+    @Volatile private var pendingInvite: InviteData? = null
 
-    /** The invite whose add is waiting for the supervisor, or null once it is decided or the user
-     *  withdraws it. Written on the main thread, read by the manager's decision callback. */
-    @Volatile private var awaitingInvite: InviteData? = null
+    /** The add waiting for the supervisor, or null once decided or withdrawn. */
+    private var awaitingAdd: AwaitingAdd? = null
 
     /** True while [confirmAdd] is running. Main thread only. */
     private var confirming = false
@@ -140,6 +143,7 @@ class ScanViewModel @Inject constructor(
         // and the track request, the add left a SEND_RECEIVE contact who was never asked, and
         // the roll-back below (which only runs on a failed send) never ran.
         launchToCompletion {
+            var currentAttempt: AwaitingAdd? = null
             try {
                 // Adding yourself would make every heartbeat and message loop back to this device.
                 if (invite.publicKeyHex == keyManager.ensureKeypair().second) {
@@ -148,58 +152,75 @@ class ScanViewModel @Inject constructor(
                     _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_own_invite))
                     return@launchToCompletion
                 }
-                if (prefs.settings.first().supervisionActive) {
-                    // Set waiting first: requestAdd may finish synchronously if supervision
-                    // ended since the check, or if sending the request fails.
-                    _scanState.value = ScanState(awaitingSupervisor = true)
-                    awaitingInvite = invite
-                    contactAddApprovalManager.requestAdd(
-                        contactPubkeyHex = invite.publicKeyHex,
-                        contactName = invite.displayName,
-                        action = ContactAddApprovalManager.AddAction.OutboundScan(invite),
-                    ) { result ->
-                        // Withdrawing reports DENIED for the dropped request; the user cancelled,
-                        // so don't show it as the supervisor's answer. A completed add still
-                        // counts: the supervisor approved it before the cancel landed.
-                        if (awaitingInvite !== invite && result != ContactAddApprovalManager.AddResult.COMPLETED) {
-                            return@requestAdd
-                        }
-                        awaitingInvite = null
-                        // The manager reports completion only after the physical add finishes.
-                        if (result == ContactAddApprovalManager.AddResult.COMPLETED) {
-                            pendingInvite = null
-                            processed = true
-                            _scanState.value = ScanState(success = true, addedName = invite.displayName)
-                        } else {
-                            processed = false
-                            _scanState.value = ScanState(
-                                error = context.getString(
-                                    if (result == ContactAddApprovalManager.AddResult.DENIED)
-                                        com.locapeer.R.string.scan_add_denied
-                                    else com.locapeer.R.string.scan_error_unknown
-                                )
-                            )
-                        }
-                    }
-                } else {
-                    // The self-invite case is rejected above, so false here means the track
-                    // request could not be sent and the contact was never asked.
-                    if (!executor.performOutboundAdd(invite)) {
-                        pendingInvite = null
-                        processed = false
-                        _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_unknown))
-                        return@launchToCompletion
-                    }
-                    pendingInvite = null
-                    processed = true
-                    _scanState.value = ScanState(success = true, addedName = invite.displayName)
+                // The manager runs an unsupervised add immediately and asks the supervisor while
+                // supervised; both report their outcome through the same callback.
+                val attempt = AwaitingAdd(invite)
+                currentAttempt = attempt
+                val supervised = prefs.settings.first().supervisionActive
+                synchronized(awaitingLock) {
+                    awaitingAdd = attempt
+                    if (supervised) _scanState.value = ScanState(awaitingSupervisor = true)
                 }
+                contactAddApprovalManager.requestAdd(
+                    contactPubkeyHex = invite.publicKeyHex,
+                    contactName = invite.displayName,
+                    action = ContactAddApprovalManager.AddAction.OutboundScan(invite),
+                ) { result ->
+                    onSupervisorResult(attempt, result)
+                }
+                // No outcome yet means the request was queued for the supervisor (which can
+                // happen even when supervision began after the check above).
+                synchronized(awaitingLock) {
+                    if (awaitingAdd === attempt && !_scanState.value.awaitingSupervisor) {
+                        _scanState.value = ScanState(awaitingSupervisor = true)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("ScanViewModel", "Adding the contact failed", e)
-                _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_unknown))
-                processed = false
+                synchronized(awaitingLock) {
+                    if (currentAttempt != null && awaitingAdd === currentAttempt) awaitingAdd = null
+                    _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_unknown))
+                    processed = false
+                }
             } finally {
                 confirming = false
+            }
+        }
+    }
+
+    /** Applies one supervisor outcome; ignores stale attempts and a withdrawn attempt's denial. */
+    private fun onSupervisorResult(attempt: AwaitingAdd, result: ContactAddApprovalManager.AddResult) {
+        synchronized(awaitingLock) {
+            val current = awaitingAdd
+            if (current !== attempt) {
+                // Withdrawing reports DENIED for the dropped request; the user cancelled, so
+                // don't show it as the supervisor's answer. A completed add still counts only
+                // while the same invite is still staged: a late result must not overwrite a
+                // newly scanned invite.
+                if (result != ContactAddApprovalManager.AddResult.COMPLETED ||
+                    current != null || pendingInvite != attempt.invite
+                ) {
+                    return
+                }
+            }
+            awaitingAdd = null
+            val invite = attempt.invite
+            // The manager reports completion only after the physical add finishes.
+            if (result == ContactAddApprovalManager.AddResult.COMPLETED) {
+                pendingInvite = null
+                processed = true
+                _scanState.value = ScanState(success = true, addedName = invite.displayName)
+            } else {
+                processed = false
+                _scanState.value = ScanState(
+                    error = context.getString(
+                        if (result == ContactAddApprovalManager.AddResult.DENIED)
+                            com.locapeer.R.string.scan_add_denied
+                        else com.locapeer.R.string.scan_error_unknown
+                    )
+                )
             }
         }
     }
@@ -234,17 +255,31 @@ class ScanViewModel @Inject constructor(
 
     /** Withdraws the add sent to the supervisor and returns to the confirmation step. */
     fun cancelSupervisorRequest() {
-        val invite = awaitingInvite ?: return
-        awaitingInvite = null
-        _scanState.value = ScanState(
-            pendingName = invite.displayName.ifBlank { null }
-                ?: context.getString(com.locapeer.R.string.scan_fallback_contact)
-        )
-        viewModelScope.launch {
+        val pending = synchronized(awaitingLock) {
+            val current = awaitingAdd ?: return
+            awaitingAdd = null
+            current
+        }
+        val invite = pending.invite
+        // Withdrawing runs to the end even if the screen closes: otherwise a still-pending
+        // request could complete the add behind the user's back after they cancelled it.
+        launchToCompletion {
             try {
                 contactAddApprovalManager.cancelPending(invite.publicKeyHex)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("ScanViewModel", "Withdrawing the contact-add request failed", e)
+            }
+            // A supervisor answer may have completed the add while cancelling; keep that
+            // final state instead of returning to the confirmation step over it.
+            synchronized(awaitingLock) {
+                if (_scanState.value.awaitingSupervisor) {
+                    _scanState.value = ScanState(
+                        pendingName = invite.displayName.ifBlank { null }
+                            ?: context.getString(com.locapeer.R.string.scan_fallback_contact)
+                    )
+                }
             }
         }
     }
@@ -252,6 +287,9 @@ class ScanViewModel @Inject constructor(
     fun reset() {
         processed = false
         pendingInvite = null
-        _scanState.value = ScanState()
+        synchronized(awaitingLock) {
+            awaitingAdd = null
+            _scanState.value = ScanState()
+        }
     }
 }
