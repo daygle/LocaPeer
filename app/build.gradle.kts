@@ -278,6 +278,10 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
+    // Hilt's processors read Kotlin class metadata with kotlin-metadata-jvm, which only reads
+    // metadata up to one Kotlin version past its own. Keep it at the compiler's version so a
+    // Kotlin bump does not outrun what the newest Hilt release bundles.
+    ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:${providers.gradleProperty("kotlinVersion").get()}")
 
     // Room
     implementation(libs.room.runtime)

@@ -18,7 +18,10 @@ import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Delete
@@ -114,6 +117,17 @@ fun ChatScreen(
     var inputText by remember(peerId) { mutableStateOf("") }
     var sendingText by remember(peerId) { mutableStateOf(false) }
     var textError by remember(peerId) { mutableStateOf<TextSendResult?>(null) }
+    // A reply or edit in progress; both are cleared once the message goes out.
+    var composerContext by remember(peerId) { mutableStateOf<ComposerContext?>(null) }
+    val youLabel = stringResource(R.string.circles_owner_you)
+    val quoteAuthor: (MessageEntity) -> String = { if (it.isMine) youLabel else peerName }
+    fun startComposer(next: ComposerContext) {
+        // Leaving an edit drops its text; an edit starts from the message's current text.
+        if (composerContext is ComposerContext.Edit) inputText = ""
+        if (next is ComposerContext.Edit) inputText = next.target.content
+        textError = null
+        composerContext = next
+    }
     val listState = rememberLazyListState()
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showDeleteConversationDialog by remember { mutableStateOf(false) }
@@ -378,23 +392,38 @@ fun ChatScreen(
                     onValueChange = { newText ->
                         inputText = newText
                         textError = null
-                        if (newText.isNotBlank()) vm.onTyping(peerId)
+                        if (newText.isNotBlank() && composerContext !is ComposerContext.Edit) vm.onTyping(peerId)
                     },
                     onSend = {
                         if (!sendingText && inputText.isNotBlank()) {
                             val draft = inputText
+                            val sentContext = composerContext
                             sendingText = true
-                            vm.sendMessage(peerId, draft.trim()) { result ->
+                            val onResult: (TextSendResult) -> Unit = { result ->
                                 if (inputText == draft) {
-                                    if (result == TextSendResult.Sent) inputText = ""
+                                    if (result == TextSendResult.Sent) {
+                                        inputText = ""
+                                        if (composerContext == sentContext) composerContext = null
+                                    }
                                     textError = result.takeUnless { it == TextSendResult.Sent }
                                 }
                                 sendingText = false
+                            }
+                            when (sentContext) {
+                                is ComposerContext.Edit -> vm.editMessage(sentContext.target, draft, onResult)
+                                else -> vm.sendMessage(peerId, draft.trim(), sentContext?.target, onResult)
                             }
                         }
                     },
                     sendEnabled = !sendingText,
                     textError = textError,
+                    composerContext = composerContext,
+                    composerAuthor = composerContext?.target?.let(quoteAuthor).orEmpty(),
+                    onCancelContext = {
+                        if (composerContext is ComposerContext.Edit) inputText = ""
+                        composerContext = null
+                        textError = null
+                    },
                     onLocationShare = { vm.sendLocation(peerId) },
                     onAttachImage = {
                         imagePicker.launch(
@@ -437,7 +466,14 @@ fun ChatScreen(
                     // Tapping the emoji that is already set clears the reaction.
                     onReact = { emoji ->
                         vm.setReaction(msg, if (msg.reaction == emoji) null else emoji)
-                    }
+                    },
+                    // Only a message the contact also holds can be quoted or edited.
+                    onReply = if (wireMessageId(msg).isNullOrBlank()) null
+                        else { { startComposer(ComposerContext.Reply(msg)) } },
+                    onEdit = if (!canEditMessage(msg, detectLocationPin(msg.content) != null)) null
+                        else { { startComposer(ComposerContext.Edit(msg)) } },
+                    quoted = rememberQuoted(vm, msg.replyToId),
+                    quoteAuthor = quoteAuthor
                 )
             }
         }
@@ -456,7 +492,11 @@ private fun SwipeToDeleteMessage(
     onViewImage: (String) -> Unit = {},
     onOpenFile: () -> Unit = {},
     bubbleColor: BubbleColor = BubbleColor.DEFAULT,
-    onReact: (String) -> Unit = {}
+    onReact: (String) -> Unit = {},
+    onReply: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
+    quoted: List<MessageEntity>? = null,
+    quoteAuthor: (MessageEntity) -> String = { "" }
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
         positionalThreshold = { it * 0.4f }
@@ -486,7 +526,9 @@ private fun SwipeToDeleteMessage(
             currentReaction = msg.reaction,
             onReact = { emoji -> onReact(emoji); showActions = false },
             onDelete = { showActions = false; showDeleteDialog = true },
-            onDismiss = { showActions = false }
+            onDismiss = { showActions = false },
+            onReply = onReply?.let { reply -> { showActions = false; reply() } },
+            onEdit = onEdit?.let { edit -> { showActions = false; edit() } }
         )
     }
 
@@ -530,7 +572,9 @@ private fun SwipeToDeleteMessage(
                 isPlaying = isPlaying,
                 onToggleAudio = onToggleAudio,
                 onViewImage = onViewImage,
-                onOpenFile = onOpenFile
+                onOpenFile = onOpenFile,
+                quoted = quoted,
+                quoteAuthor = quoteAuthor
             )
         }
     }
@@ -550,7 +594,9 @@ internal fun MessageActionsSheet(
     currentReaction: String?,
     onReact: (String) -> Unit,
     onDelete: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onReply: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -596,6 +642,20 @@ internal fun MessageActionsSheet(
                     modifier = Modifier.clickable { onReact(currentReaction) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 ) { Text(stringResource(R.string.chat_remove_reaction)) }
+            }
+            if (onReply != null) {
+                ListItem(
+                    modifier = Modifier.clickable(onClick = onReply),
+                    leadingContent = { Icon(Icons.AutoMirrored.Filled.Reply, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                ) { Text(stringResource(R.string.chat_reply)) }
+            }
+            if (onEdit != null) {
+                ListItem(
+                    modifier = Modifier.clickable(onClick = onEdit),
+                    leadingContent = { Icon(Icons.Default.Edit, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                ) { Text(stringResource(R.string.common_edit)) }
             }
             ListItem(
                 modifier = Modifier.clickable(onClick = onDelete),
@@ -718,7 +778,9 @@ private fun MessageBubble(
     isPlaying: Boolean = false,
     onToggleAudio: (String) -> Unit = {},
     onViewImage: (String) -> Unit = {},
-    onOpenFile: () -> Unit = {}
+    onOpenFile: () -> Unit = {},
+    quoted: List<MessageEntity>? = null,
+    quoteAuthor: (MessageEntity) -> String = { "" }
 ) {
     val alignment = if (msg.isMine) Alignment.End else Alignment.Start
     val bubbleBg = bubbleBackground(msg.isMine, bubbleColor)
@@ -751,6 +813,7 @@ private fun MessageBubble(
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             Column {
+                quoted?.let { QuotedMessage(it, quoteAuthor, contentColor) }
                 when (msg.contentType) {
                     MessageType.IMAGE -> ImageMessageContent(
                         base64 = msg.mediaBase64,
@@ -802,6 +865,7 @@ private fun MessageBubble(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
+                        if (msg.editedAt != null) EditedLabel(contentColor)
                         Text(
                             com.locapeer.util.DisplayFormat.timeOfDay(msg.timestamp),
                             style = MaterialTheme.typography.labelSmall,
@@ -840,12 +904,17 @@ private fun MessageBubble(
                         DeliveryStatusSheet(msg.deliveryState) { deliverySheetOpen = false }
                     }
                 } else {
-                    Text(
-                        com.locapeer.util.DisplayFormat.timeOfDay(msg.timestamp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = contentColor.copy(alpha = 0.75f),
-                        modifier = Modifier.align(Alignment.End)
-                    )
+                    Row(
+                        modifier = Modifier.align(Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (msg.editedAt != null) EditedLabel(contentColor)
+                        Text(
+                            com.locapeer.util.DisplayFormat.timeOfDay(msg.timestamp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = contentColor.copy(alpha = 0.75f)
+                        )
+                    }
                 }
                 // Reactions at the bubble's bottom corner: the contact's, then this device's.
                 if (msg.reaction != null || msg.peerReaction != null) {
@@ -948,10 +1017,18 @@ internal fun ChatInputBar(
     onStopSendRecording: () -> Unit,
     onCancelRecording: () -> Unit,
     sendEnabled: Boolean = true,
-    textError: TextSendResult? = null
+    textError: TextSendResult? = null,
+    composerContext: ComposerContext? = null,
+    composerAuthor: String = "",
+    onCancelContext: () -> Unit = {}
 ) {
+    // Editing replaces the text of an existing message, so attachments and voice notes are off.
+    val editing = composerContext is ComposerContext.Edit
     Surface(shadowElevation = 4.dp) {
         Column {
+            if (!isRecording && composerContext != null) {
+                ComposerContextBar(composerContext, composerAuthor, onCancelContext)
+            }
             if (isRecording) {
                 Row(
                     modifier = Modifier
@@ -994,26 +1071,28 @@ internal fun ChatInputBar(
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onLocationShare) {
-                        Icon(
-                            Icons.Default.MyLocation,
-                            contentDescription = stringResource(R.string.chat_cd_share_location),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onAttachImage) {
-                        Icon(
-                            Icons.Default.Image,
-                            contentDescription = stringResource(R.string.chat_cd_attach_image),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onAttachFile) {
-                        Icon(
-                            Icons.Default.AttachFile,
-                            contentDescription = stringResource(R.string.chat_cd_attach_file),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    if (!editing) {
+                        IconButton(onClick = onLocationShare) {
+                            Icon(
+                                Icons.Default.MyLocation,
+                                contentDescription = stringResource(R.string.chat_cd_share_location),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        IconButton(onClick = onAttachImage) {
+                            Icon(
+                                Icons.Default.Image,
+                                contentDescription = stringResource(R.string.chat_cd_attach_image),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        IconButton(onClick = onAttachFile) {
+                            Icon(
+                                Icons.Default.AttachFile,
+                                contentDescription = stringResource(R.string.chat_cd_attach_file),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                     OutlinedTextField(
                         value = value,
@@ -1024,7 +1103,11 @@ internal fun ChatInputBar(
                         isError = textError != null
                     )
                     Spacer(Modifier.width(8.dp))
-                    if (value.isBlank()) {
+                    if (editing) {
+                        IconButton(onClick = onSend, enabled = sendEnabled && value.isNotBlank()) {
+                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.common_save))
+                        }
+                    } else if (value.isBlank()) {
                         IconButton(onClick = onStartRecording) {
                             Icon(
                                 Icons.Default.Mic,

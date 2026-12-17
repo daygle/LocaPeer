@@ -38,3 +38,32 @@ data class ReactionPayload(
         const val MAX_EMOJI_CHARS = 16
     }
 }
+
+/**
+ * The author's edit of a text message, delivered as an encrypted [NostrEventKind.MESSAGE_EDIT]
+ * event. [targetId] addresses the message the same way [ReactionPayload.targetId] does: the Nostr
+ * event id for a 1:1 message, the author's logical message id for a circle message.
+ */
+@Serializable
+data class MessageEditPayload(
+    val targetId: String,
+    val text: String,
+    /** Circle id when the target belongs to a circle thread; null for a 1:1 message. */
+    val groupId: String? = null,
+    /** When the author made the edit, in epoch ms. The event's own time is whole seconds, so
+     *  this orders edits made within one second; 0 (absent) falls back to the event time. */
+    val editedAt: Long = 0L
+)
+
+/**
+ * Links a 1:1 reply to the message it quotes, delivered as an encrypted
+ * [NostrEventKind.MESSAGE_REPLY] event after the reply itself. Both ids are Nostr event ids,
+ * which both sides of a 1:1 conversation share.
+ */
+@Serializable
+data class MessageReplyPayload(
+    /** Event id of the reply. */
+    val messageId: String,
+    /** Event id of the quoted message. */
+    val targetId: String
+)

@@ -29,6 +29,12 @@ import com.locapeer.data.entity.PendingRequestEntity
 import com.locapeer.data.entity.scheduleRules
 import com.locapeer.geofence.GeofenceEngine
 import com.locapeer.messaging.DeliveryAckPayload
+import com.locapeer.messaging.MessageEditPayload
+import com.locapeer.messaging.isAcceptableEdit
+import com.locapeer.messaging.isEditableBySigner
+import com.locapeer.messaging.isEventIdHex
+import com.locapeer.messaging.editOrderingTime
+import com.locapeer.messaging.MessageReplyPayload
 import com.locapeer.messaging.ReactionPayload
 import com.locapeer.messaging.ReadReceiptPayload
 import com.locapeer.proximity.ProximityEngine
@@ -173,6 +179,8 @@ private const val LIVE_VIEW_FRESHNESS_MS = 60_000L
 // bound, a contact could store a multi-megabyte row that overflows Android's 2 MB
 // CursorWindow and crashes every screen that loads the conversation.
 private const val MAX_DM_PLAINTEXT_CHARS = 512 * 1024
+// Reply links remembered while the reply they describe is still on its way (see earlyReplyLinks).
+private const val MAX_EARLY_REPLY_LINKS = 500
 private const val MAX_HEARTBEAT_ACCURACY_M = 100_000f
 private const val MAX_HEARTBEAT_SPEED_MPS = 1_000f
 private const val MIN_HEARTBEAT_ALTITUDE_M = -1_000.0
@@ -366,6 +374,8 @@ private val MESSAGE_KINDS = listOf(
     NostrEventKind.DELIVERY_ACK,
     NostrEventKind.READ_RECEIPT,
     NostrEventKind.MESSAGE_REACTION,
+    NostrEventKind.MESSAGE_EDIT,
+    NostrEventKind.MESSAGE_REPLY,
     NostrEventKind.PURGE_REQUEST,
     NostrEventKind.MESSAGE_PURGE_REQUEST
 )
@@ -461,6 +471,14 @@ class HeartbeatReceiver @Inject constructor(
      * ordered event collector.
      */
     private val earlyDeletions = LinkedHashSet<String>()
+
+    /**
+     * 1:1 reply links ("senderPubkey:replyEventId" -> quoted event id) that arrived before the
+     * reply they describe. The link is published right after the reply, but catch-up from several
+     * relays can deliver it first; it is applied when the reply is stored. Oldest dropped first,
+     * and only the signer's own replies can be linked. Touched only from the ordered collector.
+     */
+    private val earlyReplyLinks = LinkedHashMap<String, String>()
 
     /** Withdrawn registrations already declined, as "pubkey:requestedAt", oldest first. A relay
      *  replay of the same accept must not publish a second decline. Guarded by its own monitor. */
@@ -588,6 +606,8 @@ class HeartbeatReceiver @Inject constructor(
                         NostrEventKind.READ_RECEIPT,
                         NostrEventKind.DELIVERY_ACK,
                         NostrEventKind.MESSAGE_REACTION,
+                        NostrEventKind.MESSAGE_EDIT,
+                        NostrEventKind.MESSAGE_REPLY,
                         NostrEventKind.SUPERVISED_UNLOCK_REQUEST,
                         NostrEventKind.SUPERVISED_UNLOCK_RESPONSE,
                         NostrEventKind.SUPERVISED_REGISTER,
@@ -702,6 +722,8 @@ class HeartbeatReceiver @Inject constructor(
                     NostrEventKind.READ_RECEIPT -> processReadReceiptInBackground(event)
                     NostrEventKind.DELIVERY_ACK -> processDeliveryAckInBackground(event)
                     NostrEventKind.MESSAGE_REACTION -> processReaction(event)
+                    NostrEventKind.MESSAGE_EDIT -> processMessageEdit(event)
+                    NostrEventKind.MESSAGE_REPLY -> processMessageReply(event)
                     NostrEventKind.SUPERVISED_UNLOCK_REQUEST -> processUnlockRequest(event)
                     NostrEventKind.SUPERVISED_UNLOCK_RESPONSE -> processUnlockResponse(event)
                     NostrEventKind.SUPERVISED_REGISTER -> processRegisterRequest(event)
@@ -1412,6 +1434,10 @@ class HeartbeatReceiver @Inject constructor(
             // message) has it dropped: the first message to claim an id keeps it.
             val logicalId = group.mid.ifBlank { null }
                 ?.takeIf { messageDao.findCircleReactionTarget(it, group.gid) == null }
+            // A reply quotes an earlier message of this circle by its logical id. A target this
+            // device never received (or has deleted) just shows the message without a quote.
+            val replyToId = group.rto.ifBlank { null }
+                ?.let { messageDao.findCircleReactionTarget(it, group.gid)?.id }
             val innerMedia = com.locapeer.messaging.MediaWire.decode(group.text)
             // Validate `kind` against the recognised union before consuming the media branch.
             // An unknown kind (a future type, hand-crafted garbage, etc.) returns null here and
@@ -1438,6 +1464,7 @@ class HeartbeatReceiver @Inject constructor(
                         mediaFilename = innerMedia.filename,
                         mediaMimeType = innerMedia.mimeType,
                         remoteMessageId = logicalId,
+                        replyToId = replyToId,
                     )
                 )
                 sendGroupMessageNotification(notifyName, sender.displayName, preview, group.gid)
@@ -1461,7 +1488,8 @@ class HeartbeatReceiver @Inject constructor(
                     deliveryState = DeliveryState.DELIVERED.name,
                     nostrEventId = event.id,
                     groupId = group.gid,
-                    remoteMessageId = logicalId
+                    remoteMessageId = logicalId,
+                    replyToId = replyToId
                 )
             )
             sendGroupMessageNotification(notifyName, sender.displayName, content, group.gid)
@@ -1498,6 +1526,7 @@ class HeartbeatReceiver @Inject constructor(
                 peerDao.unarchive(event.pubkey)
             }
             messageDao.insert(mediaMsg)
+            applyEarlyReplyLink(event.pubkey, event.id)
             if (!isBlocked) {
                 sendBackgroundMessageNotification(sender.displayName, preview, event.pubkey)
                 sendDeliveryAck(event.pubkey, event.id)
@@ -1525,6 +1554,7 @@ class HeartbeatReceiver @Inject constructor(
             peerDao.unarchive(event.pubkey)
         }
         messageDao.insert(msg)
+        applyEarlyReplyLink(event.pubkey, event.id)
         if (!isBlocked) {
             sendBackgroundMessageNotification(sender.displayName, plaintext, event.pubkey)
             sendDeliveryAck(event.pubkey, event.id)
@@ -1558,7 +1588,7 @@ class HeartbeatReceiver @Inject constructor(
                 // Not here (yet): remember it in case the message is still on its way. Keyed
                 // by the signer, so this can only ever suppress the signer's own messages.
                 if (earlyDeletions.size >= MAX_EARLY_DELETIONS) {
-                    earlyDeletions.iterator().let { it.next(); it.remove() }
+                    earlyDeletions.iterator().let { val _ = it.next(); it.remove() }
                 }
                 earlyDeletions.add(earlyDeletionKey(event.pubkey, eventId))
             }
@@ -1652,6 +1682,78 @@ class HeartbeatReceiver @Inject constructor(
                 )
             }
         }
+    }
+
+    /**
+     * Kind 1073: a contact edited one of their own text messages. The target is addressed like a
+     * reaction's, and only a text row that the signer sent can change, so nobody can rewrite a
+     * message they didn't write.
+     */
+    private suspend fun processMessageEdit(event: NostrEvent) {
+        val sender = peerDao.getPeer(event.pubkey) ?: return
+        // A contact with messaging off can't change what their earlier messages say, in a 1:1
+        // chat or a circle, just as their new messages and reactions are dropped.
+        if (!sender.messagingEnabled) return
+        val privHex = keyManager.getPrivateKeyHex() ?: return
+        val plaintext = try {
+            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
+        } catch (e: Exception) { return }
+        val payload = try {
+            json.decodeFromString<MessageEditPayload>(plaintext)
+        } catch (e: Exception) { return }
+        if (!isAcceptableEdit(payload.targetId, payload.text, MAX_DM_PLAINTEXT_CHARS)) return
+        val groupId = payload.groupId
+        val target = if (groupId == null) {
+            messageDao.findDirectReactionTarget(payload.targetId, event.pubkey)
+        } else {
+            // Circle edits come only from current members, like circle reactions.
+            if (!circleDao.getMemberPubkeys(groupId).contains(event.pubkey)) return
+            messageDao.findCircleReactionTarget(payload.targetId, groupId)
+        } ?: return
+        if (!isEditableBySigner(target, event.pubkey)) return
+        // The newest edit wins. The author's millisecond time orders edits made within one
+        // second; it is only trusted near the signed event time, and clamped like a message's
+        // timestamp so a fast clock can't freeze the text against later edits.
+        val editedAt = minOf(editOrderingTime(event.createdAt, payload.editedAt), System.currentTimeMillis())
+        messageDao.applyEdit(target.id, payload.text, editedAt)
+    }
+
+    /** Kind 1074: links a contact's 1:1 reply to the message it quotes. */
+    private suspend fun processMessageReply(event: NostrEvent) {
+        peerDao.getPeer(event.pubkey) ?: return
+        val privHex = keyManager.getPrivateKeyHex() ?: return
+        val plaintext = try {
+            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
+        } catch (e: Exception) { return }
+        val payload = try {
+            json.decodeFromString<MessageReplyPayload>(plaintext)
+        } catch (e: Exception) { return }
+        if (!isEventIdHex(payload.messageId) || !isEventIdHex(payload.targetId)) return
+        val reply = messageDao.findDirectReactionTarget(payload.messageId, event.pubkey)
+        if (reply == null) {
+            // The reply is still on its way: link it when it is stored.
+            if (earlyReplyLinks.size >= MAX_EARLY_REPLY_LINKS) {
+                earlyReplyLinks.iterator().let { val _ = it.next(); it.remove() }
+            }
+            earlyReplyLinks[earlyDeletionKey(event.pubkey, payload.messageId)] = payload.targetId
+            return
+        }
+        linkReply(reply, event.pubkey, payload.targetId)
+    }
+
+    /** Applies a reply link that arrived before the reply [eventId] from [senderPubkey]. */
+    private suspend fun applyEarlyReplyLink(senderPubkey: String, eventId: String) {
+        val targetId = earlyReplyLinks.remove(earlyDeletionKey(senderPubkey, eventId)) ?: return
+        val reply = messageDao.findDirectReactionTarget(eventId, senderPubkey) ?: return
+        linkReply(reply, senderPubkey, targetId)
+    }
+
+    /** Only the signer's own 1:1 reply can be linked, and only to a message in that same thread. */
+    private suspend fun linkReply(reply: MessageEntity, senderPubkey: String, targetEventId: String) {
+        if (reply.isMine || reply.senderPublicKeyHex != senderPubkey || reply.replyToId != null) return
+        val target = messageDao.findDirectReactionTarget(targetEventId, senderPubkey) ?: return
+        if (target.id == reply.id) return
+        messageDao.setReplyTo(reply.id, target.id)
     }
 
     private suspend fun processUnlockRequest(event: NostrEvent) {
@@ -1815,7 +1917,7 @@ class HeartbeatReceiver @Inject constructor(
             crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
         } catch (e: Exception) { return }
         try {
-            json.decodeFromString<SupervisedRegisterPayload>(plaintext)
+            val _ = json.decodeFromString<SupervisedRegisterPayload>(plaintext)
         } catch (e: Exception) { return }
         val nowS = Instant.now().epochSecond
         val last = unknownRegisterNotifiedAt.get()

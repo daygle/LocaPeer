@@ -493,6 +493,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Opțiuni</string>
     <string name="chat_typing">%1$s scrie…</string>
+    <string name="chat_reply">Răspunde</string>
+    <string name="chat_replying_to">Răspuns pentru %1$s</string>
+    <string name="chat_editing_message">Editare mesaj</string>
+    <string name="chat_quote_unavailable">Mesajul original nu este disponibil</string>
+    <string name="chat_edited">Editat</string>
+    <string name="chat_preview_location">📍 Locație</string>
     <string name="chat_blocked_banner">Ați blocat mesajele de la %1$s. Mergeți la Contacte pentru a debloca.</string>
     <string name="chat_delete_msg_title">Ștergeți mesajul?</string>
     <string name="chat_delete_msg_message">Cum doriți să ștergeți acest mesaj?</string>

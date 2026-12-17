@@ -484,6 +484,12 @@
     <!-- ── ચેટ સ્ક્રીન ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">વિકલ્પો</string>
     <string name="chat_typing">%1$s ટાઇપ કરી રહ્યા છે…</string>
+    <string name="chat_reply">જવાબ</string>
+    <string name="chat_replying_to">%1$s ને જવાબ</string>
+    <string name="chat_editing_message">સંદેશ સંપાદિત કરી રહ્યાં છીએ</string>
+    <string name="chat_quote_unavailable">મૂળ સંદેશ ઉપલબ્ધ નથી</string>
+    <string name="chat_edited">સંપાદિત</string>
+    <string name="chat_preview_location">📍 સ્થાન</string>
     <string name="chat_blocked_banner">તમે %1$s ના સંદેશાઓ અવરોધિત કર્યા છે. અનબ્લોક કરવા માટે સંપર્કો પર જાઓ.</string>
     <string name="chat_delete_msg_title">સંદેશ ડીલીટ કરવો છે?</string>
     <string name="chat_delete_msg_message">તમે આ સંદેશ કેવી રીતે ડીલીટ કરવા માંગો છો?</string>

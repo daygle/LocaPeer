@@ -15,7 +15,7 @@ internal const val PER_GROUP_UNREAD_COUNT_SQL =
 
 private const val MESSAGE_COLUMNS_WITHOUT_MEDIA = "id, peerId, senderPublicKeyHex, content, timestamp, isMine, deliveryState, isRead, " +
     "nostrEventId, nostrEventIdsByMember, isBlocked, groupId, contentType, NULL AS mediaBase64, " +
-    "mediaDurationMs, mediaFilename, mediaMimeType, reaction, peerReaction, remoteMessageId"
+    "mediaDurationMs, mediaFilename, mediaMimeType, reaction, peerReaction, remoteMessageId, replyToId, editedAt"
 
 @Dao
 interface MessageDao {
@@ -118,6 +118,27 @@ interface MessageDao {
             "ORDER BY (id = :targetId) DESC LIMIT 1"
     )
     suspend fun findCircleReactionTarget(targetId: String, groupId: String): MessageEntity?
+
+    /**
+     * One message without its media bytes, as a list so a deleted row reads as empty rather than
+     * as "still loading". Backs the quote shown above a reply.
+     */
+    @Query("SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages WHERE id = :id")
+    fun observeQuoted(id: String): Flow<List<MessageEntity>>
+
+    /** Link a reply to the local row it quotes. */
+    @Query("UPDATE messages SET replyToId = :replyToId WHERE id = :id")
+    suspend fun setReplyTo(id: String, replyToId: String)
+
+    /**
+     * Apply an edit to a text message. Only a newer edit wins, so edits that arrive out of order
+     * (catch-up from several relays) cannot roll the text back. Returns the rows changed.
+     */
+    @Query(
+        "UPDATE messages SET content = :content, editedAt = :editedAt " +
+            "WHERE id = :id AND (editedAt IS NULL OR editedAt < :editedAt)"
+    )
+    suspend fun applyEdit(id: String, content: String, editedAt: Long): Int
 
     @Query("DELETE FROM messages WHERE timestamp < :before")
     suspend fun deleteOlderThan(before: Long)

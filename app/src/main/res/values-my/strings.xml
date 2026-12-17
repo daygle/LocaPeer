@@ -475,6 +475,12 @@
     <!-- ── ချတ် မျက်နှာပြင် ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">ရွေးချယ်စရာများ</string>
     <string name="chat_typing">%1$s က စာရိုက်နေသည်…</string>
+    <string name="chat_reply">ပြန်စာ</string>
+    <string name="chat_replying_to">%1$s ကို ပြန်စာရေးနေသည်</string>
+    <string name="chat_editing_message">မက်ဆေ့ချ် တည်းဖြတ်နေသည်</string>
+    <string name="chat_quote_unavailable">မူရင်း မက်ဆေ့ချ် မရနိုင်ပါ</string>
+    <string name="chat_edited">တည်းဖြတ်ထားသည်</string>
+    <string name="chat_preview_location">📍 တည်နေရာ</string>
     <string name="chat_blocked_banner">%1$s ထံမှ မက်ဆေ့ဂျ်များကို သင်ပိတ်ပင်ထားသည်။ ပြန်ဖွင့်ရန် အဆက်အသွယ်များသို့ သွားပါ။</string>
     <string name="chat_delete_msg_title">မက်ဆေ့ဂျ်ကို ဖျက်မလား။</string>
     <string name="chat_delete_msg_message">ဤမက်ဆေ့ဂျ်ကို သင်ဘယ်လို ဖျက်ချင်သလဲ။</string>

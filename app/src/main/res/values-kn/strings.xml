@@ -484,6 +484,12 @@
     <!-- ── ಚಾಟ್ ಪರದೆ ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">ಆಯ್ಕೆಗಳು</string>
     <string name="chat_typing">%1$s ಟೈಪ್ ಮಾಡುತ್ತಿದ್ದಾರೆ…</string>
+    <string name="chat_reply">ಪ್ರತ್ಯುತ್ತರ</string>
+    <string name="chat_replying_to">%1$s ಅವರಿಗೆ ಪ್ರತ್ಯುತ್ತರ</string>
+    <string name="chat_editing_message">ಸಂದೇಶ ಸಂಪಾದಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="chat_quote_unavailable">ಮೂಲ ಸಂದೇಶ ಲಭ್ಯವಿಲ್ಲ</string>
+    <string name="chat_edited">ಸಂಪಾದಿಸಲಾಗಿದೆ</string>
+    <string name="chat_preview_location">📍 ಸ್ಥಳ</string>
     <string name="chat_blocked_banner">ನೀವು %1$s ರಿಂದ ಸಂದೇಶಗಳನ್ನು ನಿರ್ಬಂಧಿಸಿದ್ದೀರಿ. ಅನಿರ್ಬಂಧಿಸಲು ಸಂಪರ್ಕಗಳಿಗೆ ಹೋಗಿ.</string>
     <string name="chat_delete_msg_title">ಸಂದೇಶವನ್ನು ಅಳಿಸಬೇಕೇ?</string>
     <string name="chat_delete_msg_message">ಈ ಸಂದೇಶವನ್ನು ನೀವು ಹೇಗೆ ಅಳಿಸಲು ಬಯಸುತ್ತೀರಿ?</string>

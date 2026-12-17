@@ -190,7 +190,7 @@ class MessagingViewModel @Inject constructor(
      */
     @SuppressLint("MissingPermission")
     private fun shareCurrentLocation(send: (String) -> Unit) {
-        val unavailable = {
+        fun unavailable() {
             _mediaError.tryEmit(context.getString(com.locapeer.R.string.contacts_no_location_yet))
         }
         val request = CurrentLocationRequest.Builder()
@@ -455,7 +455,12 @@ class MessagingViewModel @Inject constructor(
      * one local row in the circle thread. There is no shared group key: each member gets their own
      * ciphertext, and the envelope carries the member list so a recipient can materialise the circle.
      */
-    internal fun sendGroupMessage(circleId: String, content: String, onResult: (TextSendResult) -> Unit = {}) {
+    internal fun sendGroupMessage(
+        circleId: String,
+        content: String,
+        replyTo: MessageEntity? = null,
+        onResult: (TextSendResult) -> Unit = {}
+    ) {
         launchToCompletion {
             var result = TextSendResult.Failed
             try {
@@ -471,6 +476,8 @@ class MessagingViewModel @Inject constructor(
                 // Generated before the envelope so every recipient stores the same logical id,
                 // which is what a later reaction targets (see [setReaction]).
                 val messageId = UUID.randomUUID().toString()
+                // Only a message of this circle can be quoted.
+                val quoted = replyTo?.takeIf { it.groupId == circleId }
                 val envelope = GroupWire.encode(
                     GroupMessage(
                         gid = circleId,
@@ -478,7 +485,10 @@ class MessagingViewModel @Inject constructor(
                         members = fullMembers,
                         text = content,
                         creator = circle.creatorPubkey.lowercase(),
-                        mid = messageId
+                        mid = messageId,
+                        // Members address the quoted message by its logical id; a message from an
+                        // older client has none, so the reply then goes out without the link.
+                        rto = quoted?.let { wireMessageId(it) }.orEmpty()
                     ).withControl(pubHex, privBytes)
                 )
                 if (!fitsInlineTextMessage(envelope)) {
@@ -532,6 +542,7 @@ class MessagingViewModel @Inject constructor(
                         nostrEventId = "",
                         groupId = circleId,
                         nostrEventIdsByMember = idsByMember.joinToString(","),
+                        replyToId = quoted?.id,
                     )
                 )
                 result = TextSendResult.Sent
@@ -772,14 +783,8 @@ class MessagingViewModel @Inject constructor(
     private suspend fun sendReaction(msg: MessageEntity, emoji: String?) {
         try {
             val groupId = msg.groupId
-            // Own circle rows keep the logical id as their own id; a received circle row carries it
-            // in remoteMessageId (null for messages sent by clients that predate reactions).
-            val targetId = if (groupId != null) {
-                msg.remoteMessageId ?: msg.id.takeIf { msg.isMine }
-            } else {
-                // Not published yet (still SENDING): the peer has no id to match, so stay local.
-                msg.nostrEventId
-            }
+            // Blank for a circle message from an older client, which has no logical id to match.
+            val targetId = wireMessageId(msg)
             if (targetId.isNullOrBlank()) return
             val payload = json.encodeToString(ReactionPayload(targetId, emoji ?: "", groupId))
             val (privHex, pubHex) = keyManager.ensureKeypair()
@@ -981,7 +986,12 @@ class MessagingViewModel @Inject constructor(
         }
     }
 
-    internal fun sendMessage(peerId: String, content: String, onResult: (TextSendResult) -> Unit = {}) {
+    internal fun sendMessage(
+        peerId: String,
+        content: String,
+        replyTo: MessageEntity? = null,
+        onResult: (TextSendResult) -> Unit = {}
+    ) {
         launchToCompletion {
             var result = TextSendResult.Failed
             try {
@@ -992,6 +1002,10 @@ class MessagingViewModel @Inject constructor(
                 val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 val privBytes = crypto.hexToBytes(privHex)
+                // Only a message of this conversation that the contact also holds can be quoted.
+                val quoted = replyTo?.takeIf {
+                    it.groupId == null && it.peerId == peerId && it.nostrEventId.isNotBlank()
+                }
 
                 val event = withContext(Dispatchers.Default) {
                     val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, content)
@@ -1017,13 +1031,19 @@ class MessagingViewModel @Inject constructor(
                         timestamp = System.currentTimeMillis(),
                         isMine = true,
                         deliveryState = DeliveryState.SENDING.name,
-                        nostrEventId = event.id
+                        nostrEventId = event.id,
+                        replyToId = quoted?.id
                     )
                 )
                 // Auto-unarchive peer on send
                 peerDao.unarchive(peerId)
                 relayClient.publishEvent(event)
                 result = TextSendResult.Sent
+                // The reply went out as ordinary text, which older versions show as is; the link
+                // to the quoted message follows as its own event for versions that understand it.
+                if (quoted != null) {
+                    sendReplyLink(peer.publicKeyHex, event.id, quoted.nostrEventId, privHex, pubHex)
+                }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.e("MessagingViewModel", "sendMessage failed", e)
@@ -1032,6 +1052,105 @@ class MessagingViewModel @Inject constructor(
             }
         }
     }
+
+    /** Publish the [NostrEventKind.MESSAGE_REPLY] link for a 1:1 reply. Best effort: without it
+     *  the contact still gets the reply, just without the quote. */
+    private suspend fun sendReplyLink(
+        recipientPub: String,
+        replyEventId: String,
+        targetEventId: String,
+        privHex: String,
+        pubHex: String
+    ) {
+        try {
+            val payload = json.encodeToString(MessageReplyPayload(replyEventId, targetEventId))
+            val event = withContext(Dispatchers.Default) {
+                NostrEvent.build(
+                    privKeyHex = privHex,
+                    pubKeyHex = pubHex,
+                    kind = NostrEventKind.MESSAGE_REPLY,
+                    content = crypto.nip44Encrypt(crypto.hexToBytes(privHex), recipientPub, payload),
+                    tags = listOf(listOf("p", recipientPub)),
+                    crypto = crypto
+                )
+            }
+            relayClient.publishEvent(event)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.e("MessagingViewModel", "reply link send failed", e)
+        }
+    }
+
+    /** The message [id] quotes, as a list that is empty once that message is gone. */
+    fun observeQuoted(id: String): Flow<List<MessageEntity>> = messageDao.observeQuoted(id)
+
+    /**
+     * Replace the text of one of the user's own text messages, here and for the contact (or every
+     * circle member) as a [NostrEventKind.MESSAGE_EDIT] event addressed like a reaction. Versions
+     * that predate edits keep showing the original text.
+     */
+    internal fun editMessage(msg: MessageEntity, newText: String, onResult: (TextSendResult) -> Unit = {}) {
+        launchToCompletion {
+            var result = TextSendResult.Failed
+            try {
+                val text = newText.trim()
+                val targetId = wireMessageId(msg)
+                if (!msg.isMine || msg.contentType != MessageType.TEXT || targetId.isNullOrBlank() ||
+                    text.isBlank()
+                ) return@launchToCompletion
+                if (text == msg.content) {
+                    result = TextSendResult.Sent
+                    return@launchToCompletion
+                }
+                if (!fitsInlineTextMessage(text) || !isAcceptableEdit(targetId, text, Int.MAX_VALUE)) {
+                    result = TextSendResult.TooLarge
+                    return@launchToCompletion
+                }
+                val groupId = msg.groupId
+                // One time for the payload and the local row, so every device orders edits alike.
+                val editedAt = System.currentTimeMillis()
+                val payload = json.encodeToString(MessageEditPayload(targetId, text, groupId, editedAt))
+                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val privBytes = crypto.hexToBytes(privHex)
+                val recipients = if (groupId != null) {
+                    circleDao.getMemberPubkeys(groupId).filter { !it.equals(pubHex, ignoreCase = true) }
+                } else {
+                    listOf(msg.peerId)
+                }
+                var handedOff = false
+                withContext(Dispatchers.Default) {
+                    recipients.forEach { recipientPub ->
+                        try {
+                            val event = NostrEvent.build(
+                                privKeyHex = privHex,
+                                pubKeyHex = pubHex,
+                                kind = NostrEventKind.MESSAGE_EDIT,
+                                content = crypto.nip44Encrypt(privBytes, recipientPub, payload),
+                                tags = listOf(listOf("p", recipientPub)),
+                                crypto = crypto
+                            )
+                            relayClient.publishEvent(event)
+                            handedOff = true
+                        } catch (e: Exception) {
+                            if (e is CancellationException) throw e
+                            Log.e("MessagingViewModel", "edit send to $recipientPub failed", e)
+                        }
+                    }
+                }
+                // Keep the old text here too unless the edit reached the relay client for at
+                // least one recipient, so the two sides don't silently disagree.
+                if (recipients.isNotEmpty() && !handedOff) return@launchToCompletion
+                messageDao.applyEdit(msg.id, text, editedAt)
+                result = TextSendResult.Sent
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e("MessagingViewModel", "editMessage failed", e)
+            } finally {
+                onResult(result)
+            }
+        }
+    }
+
 
     // ----- Inline media messages (image / voice) -----
 

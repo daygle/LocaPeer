@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Vebijark</string>
     <string name="chat_typing">%1$s dinivîse…</string>
+    <string name="chat_reply">Bersiv</string>
+    <string name="chat_replying_to">Bersiv ji bo %1$s</string>
+    <string name="chat_editing_message">Peyam tê guherandin</string>
+    <string name="chat_quote_unavailable">Peyama orîjînal ne berdest e</string>
+    <string name="chat_edited">Hate guherandin</string>
+    <string name="chat_preview_location">📍 Cih</string>
     <string name="chat_blocked_banner">We peyamên ji %1$s asteng kirine. Ji bo rakirina astengiyê herin Têkiliyan.</string>
     <string name="chat_delete_msg_title">Peyamê jê bibe?</string>
     <string name="chat_delete_msg_message">Hûn dixwazin vê peyamê çawa jê bibin?</string>

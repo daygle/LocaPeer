@@ -55,7 +55,7 @@ interface PeerSharingConfigDao {
         "UPDATE peer_sharing_config SET temporaryShareEndsAtEpochSeconds = NULL " +
             "WHERE peerDeviceId = :peerDeviceId AND temporaryShareEndsAtEpochSeconds <= :nowEpochSeconds"
     )
-    suspend fun clearTemporaryShareIfEnded(peerDeviceId: String, nowEpochSeconds: Long): Int
+    suspend fun clearTemporaryShareIfEnded(peerDeviceId: String, nowEpochSeconds: Long)
 
     @Query("SELECT * FROM peer_sharing_config")
     suspend fun getAll(): List<PeerSharingConfig>

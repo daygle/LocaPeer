@@ -485,6 +485,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Options</string>
     <string name="chat_typing">%1$s écrit…</string>
+    <string name="chat_reply">Répondre</string>
+    <string name="chat_replying_to">Réponse à %1$s</string>
+    <string name="chat_editing_message">Modification du message</string>
+    <string name="chat_quote_unavailable">Message d\'origine indisponible</string>
+    <string name="chat_edited">Modifié</string>
+    <string name="chat_preview_location">📍 Position</string>
     <string name="chat_blocked_banner">Vous avez bloqué les messages de %1$s. Allez dans Contacts pour débloquer.</string>
     <string name="chat_delete_msg_title">Supprimer le message ?</string>
     <string name="chat_delete_msg_message">Comment souhaitez-vous supprimer ce message ?</string>

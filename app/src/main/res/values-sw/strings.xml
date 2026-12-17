@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Chaguzi</string>
     <string name="chat_typing">%1$s anaandika…</string>
+    <string name="chat_reply">Jibu</string>
+    <string name="chat_replying_to">Unamjibu %1$s</string>
+    <string name="chat_editing_message">Inahariri ujumbe</string>
+    <string name="chat_quote_unavailable">Ujumbe wa asili haupatikani</string>
+    <string name="chat_edited">Imehaririwa</string>
+    <string name="chat_preview_location">📍 Mahali</string>
     <string name="chat_blocked_banner">Umeziba ujumbe kutoka kwa %1$s. Nenda kwa Anwani ili ufungue.</string>
     <string name="chat_delete_msg_title">Futa ujumbe?</string>
     <string name="chat_delete_msg_message">Je, ungependa kufuta vipi ujumbe huu?</string>

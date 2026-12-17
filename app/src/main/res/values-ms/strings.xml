@@ -475,6 +475,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Pilihan</string>
     <string name="chat_typing">%1$s sedang menaip…</string>
+    <string name="chat_reply">Balas</string>
+    <string name="chat_replying_to">Membalas %1$s</string>
+    <string name="chat_editing_message">Mengedit Mesej</string>
+    <string name="chat_quote_unavailable">Mesej asal tidak tersedia</string>
+    <string name="chat_edited">Disunting</string>
+    <string name="chat_preview_location">📍 Lokasi</string>
     <string name="chat_blocked_banner">Anda telah menyekat mesej daripada %1$s. Pergi ke Kenalan untuk menyahsekat.</string>
     <string name="chat_delete_msg_title">Padam mesej?</string>
     <string name="chat_delete_msg_message">Bagaimanakah anda mahu memadamkan mesej ini?</string>

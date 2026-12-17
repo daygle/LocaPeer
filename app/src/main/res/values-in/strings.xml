@@ -475,6 +475,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Opsi</string>
     <string name="chat_typing">%1$s sedang mengetik…</string>
+    <string name="chat_reply">Balas</string>
+    <string name="chat_replying_to">Membalas %1$s</string>
+    <string name="chat_editing_message">Mengedit Pesan</string>
+    <string name="chat_quote_unavailable">Pesan asli tidak tersedia</string>
+    <string name="chat_edited">Diedit</string>
+    <string name="chat_preview_location">📍 Lokasi</string>
     <string name="chat_blocked_banner">Anda memblokir pesan dari %1$s. Buka Kontak untuk membuka blokir.</string>
     <string name="chat_delete_msg_title">Hapus pesan?</string>
     <string name="chat_delete_msg_message">Bagaimana Anda ingin menghapus pesan ini?</string>

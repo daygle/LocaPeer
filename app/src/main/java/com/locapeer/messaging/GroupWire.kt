@@ -38,7 +38,12 @@ data class GroupMessage(
      * same message on every device even though each member receives a differently-signed copy with
      * its own event id. Empty on messages from clients that predate reactions.
      */
-    val mid: String = ""
+    val mid: String = "",
+    /**
+     * Logical id ([mid]) of the circle message this one quotes as a reply; empty when it is not a
+     * reply. Older clients ignore the unknown field and show the message without the quote.
+     */
+    val rto: String = ""
 )
 
 object GroupWire {
@@ -71,7 +76,7 @@ object GroupWire {
             message.members.all { pubkeyPattern.matches(it) } &&
             (message.creator.isEmpty() || pubkeyPattern.matches(message.creator)) &&
             message.cver >= 0 && (message.csig.isEmpty() || sigPattern.matches(message.csig)) &&
-            message.mid.length <= 64
+            message.mid.length <= 64 && message.rto.length <= 64
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 

@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Mga Opsyon</string>
     <string name="chat_typing">Nagta-type si %1$s…</string>
+    <string name="chat_reply">Sumagot</string>
+    <string name="chat_replying_to">Sumasagot kay %1$s</string>
+    <string name="chat_editing_message">Ine-edit ang mensahe</string>
+    <string name="chat_quote_unavailable">Hindi available ang orihinal na mensahe</string>
+    <string name="chat_edited">Na-edit</string>
+    <string name="chat_preview_location">📍 Lokasyon</string>
     <string name="chat_blocked_banner">Na-block mo ang mga mensahe mula kay %1$s. Pumunta sa Contacts para mag-unblock.</string>
     <string name="chat_delete_msg_title">Burahin ang mensahe?</string>
     <string name="chat_delete_msg_message">Paano mo gustong burahin ang mensaheng ito?</string>

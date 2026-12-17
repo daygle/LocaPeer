@@ -484,6 +484,12 @@
     <!-- ── د چاټ سکرین ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">انتخابونه</string>
     <string name="chat_typing">%1$s د پیغام لیکلو په حال کې دی…</string>
+    <string name="chat_reply">ځواب</string>
+    <string name="chat_replying_to">%1$s ته ځواب</string>
+    <string name="chat_editing_message">پیغام سمول کېږي</string>
+    <string name="chat_quote_unavailable">اصلي پیغام شتون نه لري</string>
+    <string name="chat_edited">سم شوی</string>
+    <string name="chat_preview_location">📍 ځای</string>
     <string name="chat_blocked_banner">تاسو له %1$s څخه پیغامونه بند کړي دي. د خلاصولو لپاره اړیکو ته لاړ شئ.</string>
     <string name="chat_delete_msg_title">پیغام پاک کړو؟</string>
     <string name="chat_delete_msg_message">تاسو څنګه غواړئ دا پیغام پاک کړئ؟</string>

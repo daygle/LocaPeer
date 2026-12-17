@@ -484,6 +484,12 @@
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Επιλογές</string>
     <string name="chat_typing">Ο/Η %1$s πληκτρολογεί…</string>
+    <string name="chat_reply">Απάντηση</string>
+    <string name="chat_replying_to">Απάντηση σε %1$s</string>
+    <string name="chat_editing_message">Επεξεργασία μηνύματος</string>
+    <string name="chat_quote_unavailable">Το αρχικό μήνυμα δεν είναι διαθέσιμο</string>
+    <string name="chat_edited">Επεξεργασμένο</string>
+    <string name="chat_preview_location">📍 Τοποθεσία</string>
     <string name="chat_blocked_banner">Έχετε αποκλείσει τα μηνύματα από τον/την %1$s. Μεταβείτε στις Επαφές για άρση αποκλεισμού.</string>
     <string name="chat_delete_msg_title">Διαγραφή μηνύματος;</string>
     <string name="chat_delete_msg_message">Πώς θέλετε να διαγράψετε αυτό το μήνυμα;</string>

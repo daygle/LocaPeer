@@ -484,6 +484,12 @@
     <!-- ── Schermata chat ──────────────────────────────────────────────────── -->
     <string name="chat_cd_options">Opzioni</string>
     <string name="chat_typing">%1$s sta scrivendo…</string>
+    <string name="chat_reply">Rispondi</string>
+    <string name="chat_replying_to">Risposta a %1$s</string>
+    <string name="chat_editing_message">Modifica messaggio</string>
+    <string name="chat_quote_unavailable">Messaggio originale non disponibile</string>
+    <string name="chat_edited">Modificato</string>
+    <string name="chat_preview_location">📍 Posizione</string>
     <string name="chat_blocked_banner">Hai bloccato i messaggi da %1$s. Vai in Contatti per sbloccare.</string>
     <string name="chat_delete_msg_title">Eliminare messaggio?</string>
     <string name="chat_delete_msg_message">In che modo desideri eliminare questo messaggio?</string>
