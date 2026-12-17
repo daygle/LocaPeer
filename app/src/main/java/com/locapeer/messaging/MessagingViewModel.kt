@@ -190,7 +190,7 @@ class MessagingViewModel @Inject constructor(
      */
     @SuppressLint("MissingPermission")
     private fun shareCurrentLocation(send: (String) -> Unit) {
-        val unavailable = {
+        fun unavailable() {
             _mediaError.tryEmit(context.getString(com.locapeer.R.string.contacts_no_location_yet))
         }
         val request = CurrentLocationRequest.Builder()
