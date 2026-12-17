@@ -161,10 +161,14 @@ class CirclesViewModel @Inject constructor(
      * [GroupWire.MAX_MEMBERS], so a larger circle would stop delivering. The editor stops
      * selection at the cap; this is the backstop.
      */
-    private fun capMembers(memberPubkeys: List<String>, myPub: String): List<String> =
-        memberPubkeys.distinct()
-            .filterNot { it.equals(myPub, ignoreCase = true) }
-            .take(GroupWire.MAX_OTHER_MEMBERS)
+    private fun capMembers(memberPubkeys: List<String>, myPub: String): List<String> {
+        val distinct = memberPubkeys.distinct()
+        // Our own key is kept when the caller passed it (an existing membership that lists us),
+        // so saving the editor never removes us and sends us our own removal notice.
+        val self = distinct.filter { it.equals(myPub, ignoreCase = true) }
+        val others = distinct.filterNot { it.equals(myPub, ignoreCase = true) }
+        return self + others.take(GroupWire.MAX_OTHER_MEMBERS)
+    }
 
     /**
      * The single local "delete circle" path: removes the circle, its membership and its message
