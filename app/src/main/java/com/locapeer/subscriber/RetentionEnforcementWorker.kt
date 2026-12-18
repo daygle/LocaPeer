@@ -111,7 +111,6 @@ class RetentionEnforcementWorker @AssistedInject constructor(
 
             // Per-peer remote purges
             for (cfg in configs) {
-                if (isStopped) throw kotlinx.coroutines.CancellationException("Worker was stopped")
                 val peer = peerMap[cfg.peerDeviceId] ?: continue
 
                 // Location purge: only meaningful for peers who actually keep our heartbeats
