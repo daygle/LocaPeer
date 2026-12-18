@@ -83,7 +83,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             !com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)
 
         for (peer in receiveContacts) {
-            if (isStopped) return Result.retry()
+            if (isStopped) throw kotlinx.coroutines.CancellationException("Worker was stopped")
             // Missed-heartbeat alerts are per-contact opt-in ("Missed Location Alert"
             // in Contact Settings); most contacts going quiet is not noteworthy.
             val config = alertConfigs[peer.deviceId]
