@@ -1,5 +1,7 @@
 package com.locapeer.beacon
 
+import com.google.android.gms.location.Priority
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,10 +10,17 @@ class ArArrivalPulseTest {
     @Test
     fun `transition token accepts fill-in results on both sides of Android 12`() {
         val update = android.app.PendingIntent.FLAG_UPDATE_CURRENT
-        org.junit.Assert.assertEquals(update, activityTransitionFlags(30))
-        org.junit.Assert.assertEquals(update or android.app.PendingIntent.FLAG_MUTABLE, activityTransitionFlags(31))
+        assertEquals(update, activityTransitionFlags(30))
+        assertEquals(update or android.app.PendingIntent.FLAG_MUTABLE, activityTransitionFlags(31))
     }
 
+    @Test
+    fun `arrival fixes respect Battery Saver except during SOS`() {
+        assertEquals(Priority.PRIORITY_BALANCED_POWER_ACCURACY, accurateFixPriority(batterySaver = true, isSos = false))
+        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = false, isSos = false))
+        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = true, isSos = true))
+        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = false, isSos = true))
+    }
 
     /** A detector with an open candidate: AR just reported STILL after driving. */
     private fun pending(): ArArrivalPulse = ArArrivalPulse().apply {

@@ -143,6 +143,10 @@ private const val ARRIVAL_FIX_MAX_AGE_MS = 0L
  *  normal GPS transition still covers the arrival at its slower pace). */
 private const val ARRIVAL_FIX_TIMEOUT_MS = 10_000L
 
+/** Use the same Battery Saver policy for the location stream and one-shot arrival fixes. */
+internal fun accurateFixPriority(batterySaver: Boolean, isSos: Boolean): Int =
+    if (batterySaver && !isSos) Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY
+
 @AndroidEntryPoint
 class HeartbeatService : LifecycleService() {
 
@@ -535,7 +539,10 @@ class HeartbeatService : LifecycleService() {
      * keep working. SOS is exempt, like the low-battery profile.
      */
     private fun isPowerSaving(): Boolean =
-        !isSos && getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+        !isSos && batterySaverEnabled()
+
+    private fun batterySaverEnabled(): Boolean =
+        getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
 
     // Low-power (network) fixes often carry no speed, so fall back to
     // displacement over time; without this a stationary device that starts
@@ -1232,15 +1239,12 @@ class HeartbeatService : LifecycleService() {
             cadenceState == MotionState.STATIONARY &&
             SystemClock.elapsedRealtime() < stationaryAnchorBoostUntilMs
         // System Battery Saver: no high-accuracy GPS outside SOS (see isPowerSaving).
-        val powerSaving = isPowerSaving()
+        val batterySaver = batterySaverEnabled()
+        val powerSaving = batterySaver && !isSos
         wasPowerSaving = powerSaving
-        val accuratePriority = if (powerSaving) {
-            Priority.PRIORITY_BALANCED_POWER_ACCURACY
-        } else {
-            Priority.PRIORITY_HIGH_ACCURACY
-        }
+        val accuratePriority = accurateFixPriority(batterySaver, isSos)
         val priority = when {
-            isSos -> Priority.PRIORITY_HIGH_ACCURACY
+            isSos -> accuratePriority
             lowBattery -> Priority.PRIORITY_LOW_POWER
             liveView -> accuratePriority
             boosting -> accuratePriority
@@ -1603,7 +1607,7 @@ class HeartbeatService : LifecycleService() {
     @SuppressLint("MissingPermission")
     private fun fetchFreshFixForArrival() {
         val request = CurrentLocationRequest.Builder()
-            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+            .setPriority(accurateFixPriority(batterySaverEnabled(), isSos))
             .setMaxUpdateAgeMillis(ARRIVAL_FIX_MAX_AGE_MS)
             .setDurationMillis(ARRIVAL_FIX_TIMEOUT_MS)
             .build()
