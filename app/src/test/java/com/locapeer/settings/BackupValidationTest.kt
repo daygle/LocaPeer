@@ -323,4 +323,22 @@ class BackupValidationTest {
         )
         assertEquals(backup, BackupValidation.settings(backup))
     }
+
+    @Test
+    fun `unreadable sharing rules never restore as unrestricted hours`() {
+        for (raw in listOf("", "not json", "[{}]")) {
+            val restored = BackupValidation.sharingConfig(sharingConfig().copy(scheduleRulesJson = raw), 0L)
+            assertEquals(0, Json.decodeFromString<List<ScheduleRule>>(restored.scheduleRulesJson).single().days)
+        }
+        assertEquals("[]", BackupValidation.sharingConfig(sharingConfig(), 0L).scheduleRulesJson)
+    }
+
+    @Test
+    fun `large valid contact schedules survive restore`() {
+        val rules = List(200) { ScheduleRule(id = "rule-$it", label = "Morning hours", days = 1, endMinute = 540) }
+        val raw = Json.encodeToString(rules)
+        assertTrue(raw.length > 8192)
+        val restored = BackupValidation.sharingConfig(sharingConfig().copy(scheduleRulesJson = raw), 0L)
+        assertEquals(rules, Json.decodeFromString<List<ScheduleRule>>(restored.scheduleRulesJson))
+    }
 }

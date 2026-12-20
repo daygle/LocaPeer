@@ -38,6 +38,26 @@ interface PeerDao {
     @Query("UPDATE peers SET locationRole = :role WHERE deviceId = :deviceId")
     suspend fun setLocationRole(deviceId: String, role: String)
 
+    /** Return the previous row so revocation side effects only run for an actual transition. */
+    @Transaction
+    suspend fun changeSendRole(deviceId: String, enabled: Boolean): PeerEntity? {
+        val peer = getPeer(deviceId) ?: return null
+        val role = if (enabled) PeerEntity.roleWithSend(peer.locationRole) else when (peer.locationRole) {
+            PeerEntity.ROLE_SEND -> PeerEntity.ROLE_NONE
+            PeerEntity.ROLE_SEND_RECEIVE -> PeerEntity.ROLE_RECEIVE
+            else -> peer.locationRole
+        }
+        if (role != peer.locationRole) setLocationRole(deviceId, role)
+        return peer
+    }
+
+    /** Promote only the receive bit of the current role, even if sending changed concurrently. */
+    @Query(
+        "UPDATE peers SET locationRole = CASE locationRole WHEN 'SEND' THEN 'SEND_RECEIVE' ELSE 'RECEIVE' END " +
+            "WHERE deviceId = :deviceId AND locationRole IN ('NONE', 'SEND')"
+    )
+    suspend fun enableReceive(deviceId: String)
+
     @Query("DELETE FROM peers WHERE deviceId = :deviceId")
     suspend fun deletePeerById(deviceId: String)
 

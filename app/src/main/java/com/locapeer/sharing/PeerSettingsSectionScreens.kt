@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PrecisionMode
+import com.locapeer.data.entity.effectivePrecision
 import com.locapeer.data.entity.scheduleRules
 import com.locapeer.proximity.ProximityScheduleDialog
 import com.locapeer.supervised.SupervisionGate
@@ -252,7 +253,7 @@ fun PeerPrivacyScreen(
     val sharingEnabled = cfg?.sharingEnabled ?: true
     val isPaused = !sharingEnabled
     val supervisorLocked = state.supervisorLocked
-    val precisionMode = cfg?.precisionMode ?: PrecisionMode.EXACT.name
+    val precisionMode = cfg.effectivePrecision().name
     val tempShareEndsAt = cfg?.temporaryShareEndsAtEpochSeconds
     // Tick the clock only while a temp share is pending; ticking unconditionally would
     // recompose the whole screen every second even when there's nothing to count down.

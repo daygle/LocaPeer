@@ -49,6 +49,7 @@ import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.data.entity.ReadingStatus
 import com.locapeer.data.entity.RejectReason
 import com.locapeer.nostr.NostrEvent
+import com.locapeer.data.entity.effectivePrecision
 import com.locapeer.data.entity.scheduleRules
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sharing.isActiveSupervisor
@@ -1967,9 +1968,10 @@ class HeartbeatService : LifecycleService() {
                         )
                         if (!globalOpen && !recipientTempShare && !toSupervisor) return@forEach
 
+                        val peerRules = if (isSos || toSupervisor) emptyList() else cfg?.scheduleRules().orEmpty()
                         if (!isSos && cfg != null && !toSupervisor &&
                             !SharingSchedule.isPeerSharingActive(
-                                cfg.scheduleRules(), dayIndex, currentMinute,
+                                peerRules, dayIndex, currentMinute,
                                 cfg.temporaryShareEndsAtEpochSeconds, nowSec
                             )
                         ) return@forEach
@@ -1979,7 +1981,7 @@ class HeartbeatService : LifecycleService() {
                         // exact altitude is a strong location discriminator, and exact speed/bearing
                         // let a recipient dead-reckon a finer track than the ~1 km grid implies.
                         // The supervisor always gets the exact position while supervised.
-                        val suburb = cfg?.precisionMode == PrecisionMode.SUBURB.name && !isSos && !toSupervisor
+                        val suburb = cfg.effectivePrecision() == PrecisionMode.SUBURB && !isSos && !toSupervisor
                         // Tell the recipient if updates stop on purpose before the next one is due
                         // (their missed-update alert fires after twice the interval), so a schedule
                         // window closing isn't mistaken for this device going dark.
@@ -1987,7 +1989,7 @@ class HeartbeatService : LifecycleService() {
                             // The supervisor is exempt from both schedules, so nothing should
                             // announce a planned pause to them.
                             globalRules = if (toSupervisor) emptyList() else settings.globalScheduleRules,
-                            peerRules = if (toSupervisor) emptyList() else cfg?.scheduleRules().orEmpty(),
+                            peerRules = peerRules,
                             tempEndsAtEpochSeconds = cfg?.temporaryShareEndsAtEpochSeconds,
                             nowMs = nowMs,
                             horizonMs = 2 * (cadenceIntervalSec * 1000L).coerceAtLeast(60_000L) + 60_000L,

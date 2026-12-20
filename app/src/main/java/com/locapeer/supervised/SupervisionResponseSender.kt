@@ -5,8 +5,6 @@ import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
-import com.locapeer.data.entity.PeerEntity
-import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
@@ -181,28 +179,10 @@ class SupervisionResponseSender @Inject constructor(
      * supervisor's peer receives the device's heartbeats - hence the role promotion.
      */
     private suspend fun applyAcceptConfiguration(requesterPubkey: String) {
-        val cfg = sharingConfigDao.getForPeer(requesterPubkey)
-        if (cfg != null) {
-            sharingConfigDao.setIsMySupervised(requesterPubkey, true)
-            sharingConfigDao.setNotifyOnMissedHeartbeat(requesterPubkey, true)
-        } else {
-            sharingConfigDao.upsert(
-                PeerSharingConfig(
-                    peerDeviceId = requesterPubkey,
-                    isMySupervised = true,
-                    notifyOnMissedHeartbeat = true
-                )
-            )
+        sharingConfigDao.edit(requesterPubkey) {
+            it.copy(isMySupervised = true, notifyOnMissedHeartbeat = true)
         }
-        // Supervising a device implies receiving its location (NONE -> RECEIVE,
-        // SEND -> SEND_RECEIVE), leaving any existing SEND capability intact.
-        val peer = peerDao.getPeer(requesterPubkey)
-        if (peer != null) {
-            val promotedRole = PeerEntity.roleWithReceive(peer.locationRole)
-            if (promotedRole != peer.locationRole) {
-                peerDao.upsertPeer(peer.copy(locationRole = promotedRole))
-            }
-        }
+        peerDao.enableReceive(requesterPubkey)
     }
 
     private suspend fun deliver(response: PendingResponse): Boolean {

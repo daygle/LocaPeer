@@ -12,7 +12,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.locapeer.sharing.ScheduleRule
-import com.locapeer.sharing.toScheduleRules
+import com.locapeer.sharing.toSharingRules
 import com.locapeer.ui.ALL_NAV_SCREENS
 import com.locapeer.ui.DEFAULT_NAV_TAB_IDS
 import com.locapeer.util.backgroundScope
@@ -440,7 +440,7 @@ class AppPreferences @Inject constructor(
                 drivingIntervalMinutes = prefs[KEY_DRIVING_INTERVAL] ?: 2,
                 lowBatteryIntervalMinutes = prefs[KEY_LOW_BATTERY_INTERVAL] ?: 30,
                 onboardingComplete = prefs[KEY_ONBOARDING_COMPLETE] ?: false,
-                globalScheduleRules = prefs[KEY_GLOBAL_SCHEDULE_RULES]?.toScheduleRules() ?: emptyList(),
+                globalScheduleRules = prefs[KEY_GLOBAL_SCHEDULE_RULES]?.toSharingRules() ?: emptyList(),
                 supervisedModeEnabled = prefs[KEY_SUPERVISED_MODE] ?: false,
                 supervisorPubkey = prefs[KEY_SUPERVISOR_PUBKEY] ?: "",
                 supervisionPending = prefs[KEY_SUPERVISION_PENDING] ?: false,

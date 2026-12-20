@@ -31,7 +31,7 @@ object GeoMath {
      * so stacked fences sharing a centre don't hide each other's labels.
      */
     fun offsetLatitude(lat: Double, metresNorth: Double): Double =
-        lat + Math.toDegrees(metresNorth / EARTH_RADIUS_M)
+        (lat + Math.toDegrees(metresNorth / EARTH_RADIUS_M)).coerceIn(-90.0, 90.0)
 
     /**
      * Hysteresis membership test for a circular zone: once inside, a point only
@@ -93,17 +93,14 @@ object GeoMath {
 
     private const val METRES_PER_DEGREE_LAT = 111_320.0
 
-    /**
-     * Ray-casting membership test for [ring]. Uses the (lat, lng) plane, which is
-     * exact enough for a street-scale fence; a ring crossing the antimeridian would
-     * need unwrapping first, which the editor prevents by drawing in view.
-     */
-    fun pointInRing(lat: Double, lng: Double, ring: List<Pair<Double, Double>>): Boolean {
-        if (ring.size < 3) return false
-        // Project to metres in a plane centred on the ring, unwrapping longitudes, so a
-        // ring drawn across the antimeridian and a high-latitude fence both ray-cast the
-        // same shape the user sees instead of jumping at +/-180 or stretching with latitude.
-        val (cLat, cLng) = ringCentroid(ring)
+    /** Ray-cast in a plane centred on the ring, including across the antimeridian. */
+    fun pointInRing(lat: Double, lng: Double, ring: List<Pair<Double, Double>>): Boolean =
+        ring.size >= 3 && pointInRing(lat, lng, ring, ringCentroid(ring))
+
+    private fun pointInRing(
+        lat: Double, lng: Double, ring: List<Pair<Double, Double>>, centre: Pair<Double, Double>
+    ): Boolean {
+        val (cLat, cLng) = centre
         val metresPerDegLng = METRES_PER_DEGREE_LAT * cos(Math.toRadians(cLat))
         fun x(lngDeg: Double) = normaliseLngDelta(lngDeg - cLng) * metresPerDegLng
         fun y(latDeg: Double) = (latDeg - cLat) * METRES_PER_DEGREE_LAT
@@ -126,8 +123,9 @@ object GeoMath {
         return inside
     }
 
-    /** Longitude delta wrapped into (-180, 180], so a ring can cross the antimeridian. */
-    private fun normaliseLngDelta(delta: Double): Double = ((delta + 540.0) % 360.0) - 180.0
+    /** Longitude delta wrapped into [-180, 180), so a ring can cross the antimeridian. */
+    private fun normaliseLngDelta(delta: Double): Double =
+        if (delta >= -180.0 && delta < 180.0) delta else ((delta + 540.0) % 360.0) - 180.0
 
     /**
      * Shortest distance in metres from ([lat], [lng]) to the ring's edges (0 when the
@@ -144,8 +142,11 @@ object GeoMath {
         for (i in ring.indices) {
             val a = ring[i]
             val b = ring[(i + 1) % ring.size]
-            // x()/y() are already relative to the query point, which is the origin.
-            best = minOf(best, originToSegmentMetres(x(a), y(a), x(b), y(b)))
+            // Unwrap the second endpoint relative to the first. Wrapping each around
+            // the query can draw a short edge through a point half a world away.
+            val ax = x(a)
+            val bx = ax + normaliseLngDelta(b.second - a.second) * metresPerDegLng
+            best = minOf(best, originToSegmentMetres(ax, y(a), bx, y(b)))
         }
         return best
     }
@@ -180,9 +181,13 @@ object GeoMath {
     fun ringCentroid(ring: List<Pair<Double, Double>>): Pair<Double, Double> {
         require(ring.isNotEmpty()) { "A ring needs at least one point" }
         val baseLng = ring.first().second
-        val lngs = ring.map { baseLng + normaliseLngDelta(it.second - baseLng) }
-        val meanLng = ((lngs.average() + 540.0) % 360.0) - 180.0
-        return ring.map { it.first }.average() to meanLng
+        var latSum = 0.0
+        var deltaSum = 0.0
+        for ((lat, lng) in ring) {
+            latSum += lat
+            deltaSum += normaliseLngDelta(lng - baseLng)
+        }
+        return latSum / ring.size to normaliseLngDelta(baseLng + deltaSum / ring.size)
     }
 
     /** Planar area in square metres, computed with the same local projection as containment. */
@@ -224,26 +229,28 @@ object GeoMath {
     }
 
     /**
-     * A point guaranteed to be inside the ring, for labels: the best of a coarse grid of
+     * A label point inside the ring when possible: the best of a coarse grid of
      * candidate interior points, maximising distance to the nearest edge. Falls back to the
      * centroid for concave rings whose centroid is outside and whose grid finds nothing.
      */
     fun ringLabelPoint(ring: List<Pair<Double, Double>>): Pair<Double, Double> {
         if (ring.size < 3) return ringCentroid(ring)
-        val (cLat, cLng) = ringCentroid(ring)
+        val centre = ringCentroid(ring)
+        val (cLat, cLng) = centre
         val lats = ring.map { it.first }
         val lngOffsets = ring.map { normaliseLngDelta(it.second - cLng) }
         val minOffset = lngOffsets.min()
         val lngSpan = (lngOffsets.max() - minOffset).coerceAtLeast(1e-9)
-        val latSpan = (lats.max() - lats.min()).coerceAtLeast(1e-9)
+        val minLat = lats.min()
+        val latSpan = (lats.max() - minLat).coerceAtLeast(1e-9)
         var best: Pair<Double, Double>? = null
         var bestDistance = -1.0
         val steps = 12
         for (row in 0..steps) {
-            val lat = lats.min() + latSpan * row / steps
+            val lat = minLat + latSpan * row / steps
             for (col in 0..steps) {
-                val lng = cLng + minOffset + lngSpan * col / steps
-                if (!pointInRing(lat, lng, ring)) continue
+                val lng = normaliseLngDelta(cLng + minOffset + lngSpan * col / steps)
+                if (!pointInRing(lat, lng, ring, centre)) continue
                 val distance = distanceToRingMetres(lat, lng, ring)
                 if (distance > bestDistance) {
                     bestDistance = distance
@@ -261,14 +268,15 @@ object GeoMath {
     fun crossingEdgeIndices(ring: List<Pair<Double, Double>>): Set<Int> {
         val n = ring.size
         if (n < 4) return emptySet()
+        val vertices = unwrapRing(ring)
         val crossing = mutableSetOf<Int>()
         for (i in 0 until n) {
-            val a1 = ring[i]
-            val a2 = ring[(i + 1) % n]
+            val a1 = vertices[i]
+            val a2 = vertices[(i + 1) % n]
             for (j in i + 1 until n) {
                 if (j == i + 1 || (i == 0 && j == n - 1)) continue
-                val b1 = ring[j]
-                val b2 = ring[(j + 1) % n]
+                val b1 = vertices[j]
+                val b2 = vertices[(j + 1) % n]
                 if (segmentsCross(a1, a2, b1, b2)) {
                     crossing += i
                     crossing += j
@@ -292,34 +300,42 @@ object GeoMath {
      */
     fun isRingSimple(ring: List<Pair<Double, Double>>): Boolean {
         if (ring.size < 3) return false
-        if (ring.any { !it.first.isFinite() || !it.second.isFinite() }) return false
-        if (ring.any { it.first !in -90.0..90.0 || it.second !in -180.0..180.0 }) return false
+        if (ring.any { !isValidCoordinate(it.first, it.second) }) return false
+        val vertices = unwrapRing(ring)
+        // A triangle has no non-adjacent edges to test below.
+        if (vertices.size == 3 && cross(vertices[0], vertices[1], vertices[2]) == 0.0) return false
         val n = ring.size
         for (i in ring.indices) {
-            if (ring[i] == ring[(i + 1) % n]) return false
+            if (vertices[i] == vertices[(i + 1) % n]) return false
         }
         for (i in 0 until n) {
-            val a1 = ring[i]
-            val a2 = ring[(i + 1) % n]
+            val a1 = vertices[i]
+            val a2 = vertices[(i + 1) % n]
             for (j in i + 1 until n) {
                 // Adjacent edges share an endpoint by construction; only distinct
                 // edges can cross.
                 if (j == i + 1 || (i == 0 && j == n - 1)) continue
-                val b1 = ring[j]
-                val b2 = ring[(j + 1) % n]
+                val b1 = vertices[j]
+                val b2 = vertices[(j + 1) % n]
                 if (segmentsCross(a1, a2, b1, b2)) return false
             }
         }
         return true
     }
 
+    private fun unwrapRing(ring: List<Pair<Double, Double>>): List<Pair<Double, Double>> {
+        val base = ring.first().second
+        if (ring.all { abs(it.second - base) < 180.0 }) return ring
+        return ring.map { (lat, lng) -> lat to normaliseLngDelta(lng - base) }
+    }
+
+    private fun cross(o: Pair<Double, Double>, p: Pair<Double, Double>, q: Pair<Double, Double>): Double =
+        (p.second - o.second) * (q.first - o.first) - (p.first - o.first) * (q.second - o.second)
+
     private fun segmentsCross(
         a1: Pair<Double, Double>, a2: Pair<Double, Double>,
         b1: Pair<Double, Double>, b2: Pair<Double, Double>
     ): Boolean {
-        fun cross(o: Pair<Double, Double>, p: Pair<Double, Double>, q: Pair<Double, Double>): Double =
-            (p.second - o.second) * (q.first - o.first) - (p.first - o.first) * (q.second - o.second)
-
         fun onSegment(p: Pair<Double, Double>, q: Pair<Double, Double>, r: Pair<Double, Double>): Boolean =
             r.first in minOf(p.first, q.first)..maxOf(p.first, q.first) &&
                 r.second in minOf(p.second, q.second)..maxOf(p.second, q.second)

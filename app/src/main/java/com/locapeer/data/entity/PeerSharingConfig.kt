@@ -3,7 +3,7 @@ package com.locapeer.data.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.locapeer.sharing.ScheduleRule
-import com.locapeer.sharing.toScheduleRules
+import com.locapeer.sharing.toSharingRules
 
 enum class PrecisionMode { EXACT, SUBURB }
 
@@ -27,13 +27,13 @@ data class PeerSharingConfig(
      * One-off temporary share expiry, expressed as Unix epoch SECONDS. While the current
      * wall-clock time is below this value, sharing is allowed for this peer regardless of
      * the recurring [scheduleRules] gate. null = no active temporary share.
-     *
-     * Epoch seconds (not millis) keep the value readable in `adb shell sqlite3`, so a
-     * support engineer can `select temporary_share_ends_at_epoch_seconds from
-     * peer_sharing_config` and immediately see a wall-clock time. The HeartbeatService
-     * and worker convert via `System.currentTimeMillis() / 1000`.
      */
     val temporaryShareEndsAtEpochSeconds: Long? = null
 )
 
-fun PeerSharingConfig.scheduleRules(): List<ScheduleRule> = scheduleRulesJson.toScheduleRules()
+/** Match the UI and restore policy for unknown values. Only an explicit EXACT
+ *  setting or a contact without a configuration uses the default exact position. */
+internal fun PeerSharingConfig?.effectivePrecision(): PrecisionMode =
+    if (this == null || precisionMode == PrecisionMode.EXACT.name) PrecisionMode.EXACT else PrecisionMode.SUBURB
+
+fun PeerSharingConfig.scheduleRules(): List<ScheduleRule> = scheduleRulesJson.toSharingRules()

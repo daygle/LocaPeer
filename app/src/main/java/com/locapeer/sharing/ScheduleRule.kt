@@ -25,6 +25,13 @@ data class ScheduleRule(
 
 fun newScheduleRule() = ScheduleRule(id = java.util.UUID.randomUUID().toString())
 
+fun String.toScheduleRules(): List<ScheduleRule> = parseScheduleRules().orEmpty()
+
+/** An empty list permits sharing at all times. A corrupt schedule must instead
+ *  remain closed and editable, without changing the fallback for local alerts. */
+internal fun String.toSharingRules(): List<ScheduleRule> =
+    parseScheduleRules() ?: listOf(ScheduleRule(id = "invalid-schedule", days = 0))
+
 /**
  * Reads a stored rule list with every field brought into the range the engine and the editors
  * work with. Stored JSON can come from a restored backup or an older build: an out-of-range
@@ -34,7 +41,7 @@ fun newScheduleRule() = ScheduleRule(id = java.util.UUID.randomUUID().toString()
  * Every rule is kept, however many there are: the editor saves what the user sees, so dropping
  * one on read would leave a rule on screen that never runs.
  */
-fun String.toScheduleRules(): List<ScheduleRule> =
+private fun String.parseScheduleRules(): List<ScheduleRule>? =
     try {
         val decoded = scheduleJson.decodeFromString<List<ScheduleRule>>(this)
         val seenIds = HashSet<String>()
@@ -64,5 +71,5 @@ fun String.toScheduleRules(): List<ScheduleRule> =
             )
         }
     } catch (_: Exception) {
-        emptyList()
+        null
     }

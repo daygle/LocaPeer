@@ -16,30 +16,22 @@ interface PeerSharingConfigDao {
     @Query("SELECT * FROM peer_sharing_config WHERE peerDeviceId = :peerDeviceId LIMIT 1")
     fun observeForPeer(peerDeviceId: String): Flow<PeerSharingConfig?>
 
-    @Query("UPDATE peer_sharing_config SET sharingEnabled = :enabled WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setSharingEnabled(peerDeviceId: String, enabled: Boolean)
-
-    @Query("UPDATE peer_sharing_config SET precisionMode = :mode WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setPrecisionMode(peerDeviceId: String, mode: String)
-
-    @Query("UPDATE peer_sharing_config SET scheduleRulesJson = :rulesJson WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setScheduleRules(peerDeviceId: String, rulesJson: String)
-
-    @Query("UPDATE peer_sharing_config SET retentionDaysLocation = :days WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setRetentionDaysLocation(peerDeviceId: String, days: Int)
-
-    @Query("UPDATE peer_sharing_config SET retentionDaysMessages = :days WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setRetentionDaysMessages(peerDeviceId: String, days: Int)
-
-    @Query("UPDATE peer_sharing_config SET isMySupervised = :supervised WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setIsMySupervised(peerDeviceId: String, supervised: Boolean)
+    /** Read and write under one Room transaction, including the first edit of a contact.
+     *  A concurrent toggle must never replace a newly stored pause or precision setting. */
+    @Transaction
+    suspend fun edit(peerDeviceId: String, change: (PeerSharingConfig) -> PeerSharingConfig): PeerSharingConfig {
+        val current = getForPeer(peerDeviceId) ?: PeerSharingConfig(peerDeviceId)
+        val requested = change(current)
+        // Pausing cancels a deadline, even when a start request races the pause.
+        val updated = if (requested.sharingEnabled) requested else requested.copy(temporaryShareEndsAtEpochSeconds = null)
+        require(updated.peerDeviceId == peerDeviceId)
+        if (updated != current) upsert(updated)
+        return updated
+    }
 
     /** Clear the supervisor claim and its forced alert together when a release is approved. */
     @Query("UPDATE peer_sharing_config SET isMySupervised = 0, notifyOnMissedHeartbeat = 0 WHERE peerDeviceId = :peerDeviceId")
     suspend fun clearSupervision(peerDeviceId: String)
-
-    @Query("UPDATE peer_sharing_config SET notifyOnMissedHeartbeat = :enabled WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setNotifyOnMissedHeartbeat(peerDeviceId: String, enabled: Boolean)
 
     /**
      * Set or clear the per-peer one-off temporary share expiry. Pass null to clear. The

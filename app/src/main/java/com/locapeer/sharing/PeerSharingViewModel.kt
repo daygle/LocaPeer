@@ -124,8 +124,6 @@ class PeerSharingViewModel @Inject constructor(
         }
     }
 
-    private fun defaultConfig() = PeerSharingConfig(peerDeviceId = currentPeerId)
-
     // The actions below run to completion even if the screen closes mid-way: several are
     // multi-step (store the change, then notify the contact, revoke a live view, cancel a
     // worker), and cancelling between steps left e.g. a revoked role whose delete-my-location
@@ -135,13 +133,9 @@ class PeerSharingViewModel @Inject constructor(
         launchToCompletion {
             // Can't stop sharing with the supervisor while supervised (see supervisorLocked).
             if (!enabled && isSupervisorLocked()) return@launchToCompletion
-            val existing = configDao.getForPeer(currentPeerId)
-            if (existing != null) configDao.setSharingEnabled(currentPeerId, enabled)
-            else configDao.upsert(defaultConfig().copy(sharingEnabled = enabled))
-            // Pausing outranks a temporary share, so end it rather than keep counting down
-            // (here and in Settings' active-shares list) while nothing is being sent.
+            configDao.edit(currentPeerId) { it.copy(sharingEnabled = enabled) }
             if (!enabled) {
-                endTemporaryShare(existing)
+                workManager.cancelUniqueWork(TempShareExpiryWorker.workNameFor(currentPeerId))
                 // Stop any live session for them now rather than when its lease lapses.
                 peerDao.getPeer(currentPeerId)?.let { liveViewRegistry.revoke(it.publicKeyHex) }
             }
@@ -179,17 +173,14 @@ class PeerSharingViewModel @Inject constructor(
         launchToCompletion {
             // The supervisor always gets the exact position while supervised (see supervisorLocked).
             if (mode != PrecisionMode.EXACT && isSupervisorLocked()) return@launchToCompletion
-            val existing = configDao.getForPeer(currentPeerId)
-            if (existing != null) configDao.setPrecisionMode(currentPeerId, mode.name)
-            else configDao.upsert(defaultConfig().copy(precisionMode = mode.name))
+            configDao.edit(currentPeerId) { it.copy(precisionMode = mode.name) }
             changeReporter.report(SupervisionChangeReporter.Areas.PRECISION, peerName())
         }
     }
 
     fun setSosContact(enabled: Boolean) {
         launchToCompletion {
-            val cfg = configDao.getForPeer(currentPeerId) ?: defaultConfig()
-            configDao.upsert(cfg.copy(isSosContact = enabled))
+            configDao.edit(currentPeerId) { it.copy(isSosContact = enabled) }
             changeReporter.report(SupervisionChangeReporter.Areas.SOS_CONTACT, peerName())
         }
     }
@@ -207,23 +198,8 @@ class PeerSharingViewModel @Inject constructor(
         launchToCompletion {
             val peer = peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
             if (enabled) {
-                val existing = configDao.getForPeer(currentPeerId)
-                if (existing != null) {
-                    configDao.setIsMySupervised(currentPeerId, true)
-                    configDao.setNotifyOnMissedHeartbeat(currentPeerId, true)
-                } else {
-                    configDao.upsert(
-                        PeerSharingConfig(
-                            peerDeviceId = currentPeerId,
-                            isMySupervised = true,
-                            notifyOnMissedHeartbeat = true
-                        )
-                    )
-                }
-                val promotedRole = PeerEntity.roleWithReceive(peer.locationRole)
-                if (promotedRole != peer.locationRole) {
-                    peerDao.setLocationRole(currentPeerId, promotedRole)
-                }
+                configDao.edit(currentPeerId) { it.copy(isMySupervised = true, notifyOnMissedHeartbeat = true) }
+                peerDao.enableReceive(currentPeerId)
                 // Turning supervision back on drops an ended notice that has not been
                 // published yet: a retry sending it after the new invite would clear the
                 // supervision the two devices just re-established.
@@ -231,13 +207,7 @@ class PeerSharingViewModel @Inject constructor(
                 prefs.setSupervisionInviteAwaiting(currentPeerId, true)
                 sendSupervisionInvite(peer)
             } else {
-                val existing = configDao.getForPeer(currentPeerId)
-                if (existing != null) {
-                    configDao.setIsMySupervised(currentPeerId, false)
-                    // Explicitly release the forced-on alert, bypassing the toggle guard
-                    // that keeps setNotifyOnMissedHeartbeat(false) blocked while supervised.
-                    configDao.setNotifyOnMissedHeartbeat(currentPeerId, false)
-                }
+                configDao.clearSupervision(currentPeerId)
                 // Drop an invitation that has not been published yet. One already handed to
                 // the relay client is followed by the ended notice below, in order.
                 inviteSender.cancel(peer.publicKeyHex)
@@ -267,12 +237,9 @@ class PeerSharingViewModel @Inject constructor(
 
     fun setNotifyOnMissedHeartbeat(enabled: Boolean) {
         launchToCompletion {
-            val existing = configDao.getForPeer(currentPeerId)
-            // Missed-heartbeat alerts stay forced on for a device this user supervises -
-            // it's the only reliable signal that a supervised device has gone dark.
-            if (!enabled && (existing?.isMySupervised == true)) return@launchToCompletion
-            if (existing != null) configDao.setNotifyOnMissedHeartbeat(currentPeerId, enabled)
-            else configDao.upsert(defaultConfig().copy(notifyOnMissedHeartbeat = enabled))
+            configDao.edit(currentPeerId) {
+                it.copy(notifyOnMissedHeartbeat = enabled || it.isMySupervised)
+            }
         }
     }
 
@@ -286,53 +253,32 @@ class PeerSharingViewModel @Inject constructor(
 
     fun setProximityAlertEnabled(enabled: Boolean) {
         launchToCompletion {
-            val existing = proximityAlertDao.getForPeer(currentPeerId)
-            if (existing != null) {
-                proximityAlertDao.setActive(currentPeerId, enabled)
-            } else if (enabled) {
-                proximityAlertDao.upsert(ProximityAlertEntity(peerDeviceId = currentPeerId, active = true))
-            }
+            proximityAlertDao.edit(currentPeerId) { it.copy(active = enabled) }
         }
     }
 
     fun setProximityAlertRadius(radius: Int) {
         launchToCompletion {
-            val existing = proximityAlertDao.getForPeer(currentPeerId)
-            if (existing != null) {
-                proximityAlertDao.setRadius(currentPeerId, radius)
-            } else {
-                proximityAlertDao.upsert(ProximityAlertEntity(peerDeviceId = currentPeerId, radiusMetres = radius))
-            }
+            proximityAlertDao.edit(currentPeerId) { it.copy(radiusMetres = radius) }
         }
     }
 
     fun setProximityAlertSchedule(rules: List<ScheduleRule>) {
         launchToCompletion {
             val rulesJson = Json.encodeToString(rules)
-            val existing = proximityAlertDao.getForPeer(currentPeerId)
-            if (existing != null) {
-                proximityAlertDao.upsert(existing.copy(scheduleRules = rulesJson))
-            } else {
-                proximityAlertDao.upsert(
-                    ProximityAlertEntity(peerDeviceId = currentPeerId, scheduleRules = rulesJson, active = false)
-                )
-            }
+            proximityAlertDao.edit(currentPeerId) { it.copy(scheduleRules = rulesJson) }
         }
     }
 
     fun setRetentionDaysLocation(days: Int) {
         launchToCompletion {
-            val existing = configDao.getForPeer(currentPeerId)
-            if (existing != null) configDao.setRetentionDaysLocation(currentPeerId, days)
-            else configDao.upsert(defaultConfig().copy(retentionDaysLocation = days))
+            configDao.edit(currentPeerId) { it.copy(retentionDaysLocation = days) }
         }
     }
 
     fun setRetentionDaysMessages(days: Int) {
         launchToCompletion {
-            val existing = configDao.getForPeer(currentPeerId)
-            if (existing != null) configDao.setRetentionDaysMessages(currentPeerId, days)
-            else configDao.upsert(defaultConfig().copy(retentionDaysMessages = days))
+            configDao.edit(currentPeerId) { it.copy(retentionDaysMessages = days) }
         }
     }
 
@@ -341,21 +287,12 @@ class PeerSharingViewModel @Inject constructor(
             // Dropping the SEND role toward the supervisor stops location reaching them,
             // which supervised mode must prevent (see supervisorLocked).
             if (!enabled && isSupervisorLocked()) return@launchToCompletion
-            val peer = peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
+            val peer = peerDao.changeSendRole(currentPeerId, enabled) ?: return@launchToCompletion
             val wasSharing = peer.locationRole == PeerEntity.ROLE_SEND ||
-                             peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE
-            val newRole = when (peer.locationRole) {
-                PeerEntity.ROLE_NONE -> if (enabled) PeerEntity.ROLE_SEND else PeerEntity.ROLE_NONE
-                PeerEntity.ROLE_SEND -> if (enabled) PeerEntity.ROLE_SEND else PeerEntity.ROLE_NONE
-                PeerEntity.ROLE_RECEIVE -> if (enabled) PeerEntity.ROLE_SEND_RECEIVE else PeerEntity.ROLE_RECEIVE
-                PeerEntity.ROLE_SEND_RECEIVE -> if (enabled) PeerEntity.ROLE_SEND_RECEIVE else PeerEntity.ROLE_RECEIVE
-                else -> peer.locationRole
-            }
-            peerDao.setLocationRole(currentPeerId, newRole)
-            val nowSharing = newRole == PeerEntity.ROLE_SEND || newRole == PeerEntity.ROLE_SEND_RECEIVE
+                peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE
             // Immediately command the peer to clear our stored location data when we revoke access,
             // so they don't continue to see a stale pin until heartbeat timeout.
-            if (wasSharing && !nowSharing) {
+            if (wasSharing && !enabled) {
                 peerManager.sendDeleteMyLocation(currentPeerId)
                 endTemporaryShare(configDao.getForPeer(currentPeerId))
                 liveViewRegistry.revoke(peer.publicKeyHex)
@@ -454,13 +391,8 @@ class PeerSharingViewModel @Inject constructor(
         launchToCompletion {
             val nowSec = System.currentTimeMillis() / 1000L
             val endsAtSec = nowSec + durationMinutes.coerceAtLeast(1) * 60L
-            // setTemporaryShareEndsAt is an UPDATE: for a contact that has never had a
-            // config row it matched nothing and the temporary share silently never started.
-            if (configDao.getForPeer(currentPeerId) != null) {
-                configDao.setTemporaryShareEndsAt(currentPeerId, endsAtSec)
-            } else {
-                configDao.upsert(defaultConfig().copy(temporaryShareEndsAtEpochSeconds = endsAtSec))
-            }
+            val config = configDao.edit(currentPeerId) { it.copy(temporaryShareEndsAtEpochSeconds = endsAtSec) }
+            if (!config.sharingEnabled) return@launchToCompletion
 
             // Cancel any previous expiry worker for this peer - the latest call wins.
             // REPLACE in enqueueUniqueWork also handles the case where the user extended

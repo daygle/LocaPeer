@@ -9,9 +9,6 @@ interface ProximityAlertDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(alert: ProximityAlertEntity)
 
-    @Delete
-    suspend fun delete(alert: ProximityAlertEntity)
-
     /** Drop a removed contact's proximity alert so it can't reactivate if they're re-added. */
     @Query("DELETE FROM proximity_alerts WHERE peerDeviceId = :peerDeviceId")
     suspend fun deleteForPeer(peerDeviceId: String)
@@ -25,9 +22,12 @@ interface ProximityAlertDao {
     @Query("SELECT * FROM proximity_alerts WHERE peerDeviceId = :peerDeviceId LIMIT 1")
     fun observeForPeer(peerDeviceId: String): Flow<ProximityAlertEntity?>
 
-    @Query("UPDATE proximity_alerts SET active = :active WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setActive(peerDeviceId: String, active: Boolean)
-
-    @Query("UPDATE proximity_alerts SET radiusMetres = :radiusMetres WHERE peerDeviceId = :peerDeviceId")
-    suspend fun setRadius(peerDeviceId: String, radiusMetres: Int)
+    /** Editing the schedule of a new alert must leave it switched off. */
+    @Transaction
+    suspend fun edit(peerDeviceId: String, change: (ProximityAlertEntity) -> ProximityAlertEntity) {
+        val current = getForPeer(peerDeviceId)
+        val updated = change(current ?: ProximityAlertEntity(peerDeviceId, active = false))
+        require(updated.peerDeviceId == peerDeviceId)
+        if (updated != current) upsert(updated)
+    }
 }
