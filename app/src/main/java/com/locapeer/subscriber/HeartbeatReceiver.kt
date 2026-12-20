@@ -2127,8 +2127,7 @@ class HeartbeatReceiver @Inject constructor(
         // above); a decline is the real state change here and releases the claim the
         // "Supervise" toggle made when it sent the invite.
         if (!payload.accepted) {
-            sharingConfigDao.setIsMySupervised(event.pubkey, false)
-            sharingConfigDao.setNotifyOnMissedHeartbeat(event.pubkey, false)
+            sharingConfigDao.clearSupervision(event.pubkey)
             prefs.setSupervisionInviteAwaiting(event.pubkey, false)
             Log.i(TAG, "Supervision invite declined by ${event.pubkey}")
         }

@@ -3,6 +3,7 @@ package com.locapeer.settings
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.sharing.ScheduleRule
+import com.locapeer.sharing.toSharingRules
 import com.locapeer.util.GeoMath
 import com.locapeer.util.GeofencePolygon
 import kotlinx.serialization.json.Json
@@ -193,15 +194,16 @@ internal object BackupValidation {
         locallySupervised: Boolean = false
     ): SharingConfigBackup = backup.copy(
         precisionMode = precisionMode(backup.precisionMode),
-        scheduleRulesJson = scheduleRules(backup.scheduleRulesJson),
+        // The backup reader already caps the file. The editor permits more rules
+        // than the local alert limit, so never discard a long sharing schedule.
+        scheduleRulesJson = json.encodeToString(backup.scheduleRulesJson.toSharingRules()),
         isMySupervised = locallySupervised,
         notifyOnMissedHeartbeat = backup.notifyOnMissedHeartbeat || locallySupervised,
         retentionDaysLocation = retentionDays(backup.retentionDaysLocation),
         retentionDaysMessages = retentionDays(backup.retentionDaysMessages),
-        temporaryShareEndsAtEpochSeconds = temporaryShareEnd(
-            backup.temporaryShareEndsAtEpochSeconds,
-            nowMs
-        )
+        temporaryShareEndsAtEpochSeconds = if (backup.sharingEnabled) {
+            temporaryShareEnd(backup.temporaryShareEndsAtEpochSeconds, nowMs)
+        } else null
     )
 
     /**

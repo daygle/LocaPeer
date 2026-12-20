@@ -91,4 +91,14 @@ class SharingScheduleQuietUntilTest {
     fun `a huge peer-supplied value does not overflow`() {
         assertTrue(isInPlannedGap(Long.MAX_VALUE - 1, at(23, 12), tenMinutes))
     }
+
+    @Test
+    fun `temporary share expires inside the final partial minute of the horizon`() {
+        val now = at(23, 17, 30) + 45_000L
+        val expiry = at(23, 17, 40) + 30_000L
+        assertEquals(
+            at(24, 9),
+            SharingSchedule.quietUntilMs(workHours, emptyList(), expiry / 1000, now, tenMinutes, utc)
+        )
+    }
 }

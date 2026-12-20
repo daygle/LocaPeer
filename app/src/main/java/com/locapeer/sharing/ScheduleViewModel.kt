@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locapeer.data.dao.PeerSharingConfigDao
-import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.data.entity.scheduleRules
 import com.locapeer.settings.AppPreferences
 import com.locapeer.supervised.SupervisionChangeReporter
@@ -63,12 +62,7 @@ class ScheduleViewModel @Inject constructor(
                 prefs.setGlobalScheduleRules(rules)
             } else {
                 val rulesJson = Json.encodeToString(rules)
-                val existing = configDao.getForPeer(peerId)
-                if (existing != null) {
-                    configDao.setScheduleRules(peerId, rulesJson)
-                } else {
-                    configDao.upsert(PeerSharingConfig(peerDeviceId = peerId, scheduleRulesJson = rulesJson))
-                }
+                configDao.edit(peerId) { it.copy(scheduleRulesJson = rulesJson) }
             }
             // Visibility: schedule changes control when location flows, so summarize them.
             if (scope == "global") {

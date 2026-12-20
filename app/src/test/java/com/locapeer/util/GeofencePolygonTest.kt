@@ -186,4 +186,26 @@ class GeofencePolygonTest {
         assertNull(GeofencePolygon.decode("0,0;1,1;1,0;0,1"))
         assertNull(GeofencePolygon.decode("0,0;0,1;0.5;1,1"))
     }
+
+    @Test
+    fun `an edge across the date line stays far from Greenwich`() {
+        val ring = listOf(0.0 to 179.99, 0.0 to -179.99, 0.01 to -179.99, 0.01 to 179.99)
+        assertTrue(GeoMath.distanceToRingMetres(0.0, 0.0, ring) > 19_000_000)
+        assertEquals(0.0, GeoMath.distanceToRingMetres(0.0, 180.0, ring), 0.01)
+        val (lat, lng) = GeoMath.ringLabelPoint(ring)
+        assertTrue(GeoMath.isValidCoordinate(lat, lng))
+        assertTrue(GeoMath.pointInRing(lat, lng, ring))
+    }
+
+    @Test
+    fun `zero area triangles and equivalent date line vertices are rejected`() {
+        assertNull(GeofencePolygon.decode("1,1;2,2;3,3"))
+        assertFalse(GeoMath.isRingSimple(listOf(1.0 to 180.0, 1.0 to -180.0, 2.0 to 179.9)))
+    }
+
+    @Test
+    fun `polar circle labels stay within map bounds`() {
+        assertEquals(90.0, GeoMath.offsetLatitude(89.99, 50000.0), 0.0)
+        assertEquals(-90.0, GeoMath.offsetLatitude(-89.99, -50000.0), 0.0)
+    }
 }

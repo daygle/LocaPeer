@@ -85,20 +85,22 @@ object SharingSchedule {
     /**
      * Minutes from (dayIndex, currentMinute) until [isActive] next returns true, or null
      * when the rules can never match (every rule's day-mask is empty). Returns 0 when the
-     * schedule is active right now. Scans minute-by-minute across the week - at most
-     * 10,080 cheap bitmask checks, and it only runs while sharing is suspended, so the
-     * obviously-correct scan beats a closed-form walk of rule boundaries (which would
-     * have to reproduce the overnight-wrap and inclusive-end subtleties of [isActive]).
+     * schedule is active right now. Once outside all windows, only
+     * a selected start minute can reopen one, including overnight windows.
      */
     fun minutesUntilNextActive(rules: List<ScheduleRule>, dayIndex: Int, currentMinute: Int): Int? {
-        if (rules.isEmpty()) return 0
+        if (isActive(rules, dayIndex, currentMinute)) return 0
         val weekMinutes = 7 * 1440
-        val nowAbs = dayIndex * 1440 + currentMinute
-        for (offset in 0 until weekMinutes) {
-            val t = (nowAbs + offset) % weekMinutes
-            if (isActive(rules, t / 1440, t % 1440)) return offset
+        var earliest = weekMinutes
+        for (rule in rules) {
+            for (daysAhead in 0..6) {
+                val day = (dayIndex + daysAhead) % 7
+                if (rule.days and (1 shl day) == 0) continue
+                val delta = daysAhead * 1440 + rule.startMinute - currentMinute
+                earliest = minOf(earliest, Math.floorMod(delta, weekMinutes))
+            }
         }
-        return null
+        return earliest.takeIf { it < weekMinutes }
     }
 
     /** [quietUntilMs] result for a stop with no resume within a week (e.g. a schedule with no days). */
@@ -142,9 +144,17 @@ object SharingSchedule {
             if (!sendingAt(t)) { stopAt = t; break }
             t += minuteMs
         }
+        // A temporary share can end between two ticks, even just before the
+        // horizon ends. Resume still occurs on a local minute boundary.
+        if (tempEndsAtEpochSeconds != null &&
+            tempEndsAtEpochSeconds > nowMs / 1000L && tempEndsAtEpochSeconds <= horizonEnd / 1000L
+        ) {
+            val expiry = tempEndsAtEpochSeconds * 1000L
+            if (!sendingAt(expiry)) stopAt = expiry
+        }
         if (stopAt < 0) return 0L
         val searchEnd = stopAt + 7 * 1440 * minuteMs
-        t = stopAt + minuteMs
+        t = (stopAt / minuteMs + 1) * minuteMs
         while (t <= searchEnd) {
             if (sendingAt(t)) return t
             t += minuteMs

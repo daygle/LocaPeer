@@ -42,13 +42,13 @@ class SupervisionResponseSenderTest {
 
     private fun sharingConfig(steps: MutableList<String>? = null): PeerSharingConfigDao =
         mock(PeerSharingConfigDao::class.java, Answer { invocation ->
-            if (steps != null && invocation.method.name == "upsert") steps.add("config")
+            if (steps != null && invocation.method.name == "edit") steps.add("config")
             Mockito.RETURNS_DEFAULTS.answer(invocation)
         })
 
     private fun peers(steps: MutableList<String>? = null): PeerDao =
         mock(PeerDao::class.java, Answer { invocation ->
-            if (steps != null && invocation.method.name == "upsertPeer") steps.add("config")
+            if (steps != null && invocation.method.name == "enableReceive") steps.add("receive")
             Mockito.RETURNS_DEFAULTS.answer(invocation)
         })
 
@@ -110,9 +110,9 @@ class SupervisionResponseSenderTest {
             prefs, keyManager(), crypto(), relay, sharingConfig(steps), peers(steps)
         ).accept("peer", "wss://relay.example", 123L)
 
-        withTimeout(2_000) { while (steps.size < 5) delay(5) }
+        withTimeout(2_000) { while (steps.size < 6) delay(5) }
         // The record comes first: a crash anywhere after it is recoverable.
-        assertEquals(listOf("record", "config", "mark", "publish", "clear"), steps.toList())
+        assertEquals(listOf("record", "config", "receive", "mark", "publish", "clear"), steps.toList())
     }
 
     @Test fun `a decline is recorded with nothing left to configure`() = runBlocking {
@@ -170,10 +170,10 @@ class SupervisionResponseSenderTest {
             prefs, keyManager(), crypto(), relay, sharingConfig(steps), peers(steps)
         )
 
-        withTimeout(2_000) { while (steps.size < 5) delay(5) }
+        withTimeout(2_000) { while (steps.size < 6) delay(5) }
         // The leading "mark" is the stamp written for a record from an older build that had no
         // timestamp (see the expiry in load): it is persisted once, before the pass runs.
-        assertEquals(listOf("mark", "config", "mark", "publish", "clear"), steps.toList())
+        assertEquals(listOf("mark", "config", "receive", "mark", "publish", "clear"), steps.toList())
     }
 
     @Test fun `a recorded answer is resent at startup and then cleared`() = runBlocking {
