@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">حرکت کا پتہ لگانا</string>
     <string name="settings_motion_detection_on">تاریخ میں آپ کی حرکت کی قسم (پیدل، ڈرائیونگ) کو بہتر بناتا ہے</string>
     <string name="settings_motion_detection_off">زیادہ درست حرکت لیبلز کے لیے جسمانی سرگرمی تک رسائی کی اجازت دیں</string>
+    <string name="settings_motion_battery_title">حرکت کی شناخت سے بیٹری بچائیں</string>
+    <string name="settings_motion_battery_subtitle">جسمانی سرگرمی تک رسائی کی اجازت دیں تاکہ آپ کے رکے ہونے یا پیدل چلنے کے دوران آپ کا مقام کم بار چیک ہو۔</string>
     <string name="settings_battery_optimization">بیٹری آپٹیمائزیشن</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer پس منظر میں آزادانہ طور پر چل سکتا ہے</string>
     <string name="settings_battery_optimization_restricted">سسٹم کی ترتیبات میں غیر محدود پر سیٹ کرنے کے لیے تھپتھپائیں</string>

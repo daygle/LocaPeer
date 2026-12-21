@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Mozgásérzékelés</string>
     <string name="settings_motion_detection_on">Pontosítja a mozgástípust (gyaloglás, vezetés) az előzményekben</string>
     <string name="settings_motion_detection_off">Engedélyezze a testmozgás-hozzáférést a pontosabb mozgáscímkékhez</string>
+    <string name="settings_motion_battery_title">Akkumulátorkímélés mozgásérzékeléssel</string>
+    <string name="settings_motion_battery_subtitle">Engedélyezd a fizikai aktivitáshoz való hozzáférést, hogy a helyzeted ritkábban legyen lekérdezve, amikor állsz vagy gyalogolsz.</string>
     <string name="settings_battery_optimization">Akkumulátor-optimalizálás</string>
     <string name="settings_battery_optimization_unrestricted">A LocaPeer szabadon futhat a háttérben</string>
     <string name="settings_battery_optimization_restricted">Érintse meg a Korlátozás nélküli beállításhoz a rendszerbeállításokban</string>

@@ -180,7 +180,7 @@ Custom application events (kinds 1040-1069) are tagged with the recipient's publ
 | **Maps** | MapLibre Native (OpenStreetMap raster tiles) |
 | **Location** | Google Play services: FusedLocationProviderClient + Activity Recognition |
 | **Motion Classification** | Custom GPS speed engine (MotionMath) fused with Activity Recognition (MotionFusion) |
-| **Background Work** | WorkManager (retention enforcement, missed-heartbeat watchdog, temporary-share expiry) + boot receiver |
+| **Background Work** | WorkManager (retention enforcement, missed-location alerts, temporary-share expiry), a self-rearming backstop alarm that revives the heartbeat service, + boot receiver |
 | **QR Codes** | ZXing core for generation and decoding, with CameraX supplying the scanner frames |
 | **Localization** | AppCompat per-app locales (`AppCompatDelegate.setApplicationLocales`) |
 

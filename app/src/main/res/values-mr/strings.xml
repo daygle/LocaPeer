@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">हालचाल ओळखणे</string>
     <string name="settings_motion_detection_on">इतिहासामध्ये तुमच्या हालचालीचा प्रकार (चालणे, ड्रायव्हिंग) अचूकपणे दाखवते</string>
     <string name="settings_motion_detection_off">अधिक अचूक हालचाल लेबलांसाठी शारीरिक क्रियाकलाप प्रवेशास अनुमती द्या</string>
+    <string name="settings_motion_battery_title">हालचाल ओळखीने बॅटरी वाचवा</string>
+    <string name="settings_motion_battery_subtitle">शारीरिक क्रियाकलाप प्रवेशाला परवानगी द्या, म्हणजे तुम्ही थांबलेले किंवा चालत असताना तुमचे स्थान कमी वेळा तपासले जाईल.</string>
     <string name="settings_battery_optimization">बॅटरी ऑप्टिमायझेशन</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer बॅकग्राउंडमध्ये मुक्तपणे चालू शकते</string>
     <string name="settings_battery_optimization_restricted">सिस्टम सेटिंग्जमध्ये अनिर्बंध सेट करण्यासाठी टॅप करा</string>

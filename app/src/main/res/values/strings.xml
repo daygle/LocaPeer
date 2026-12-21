@@ -175,6 +175,8 @@
     <string name="settings_motion_detection">Motion Detection</string>
     <string name="settings_motion_detection_on">Refines your movement type (walking, driving) in history</string>
     <string name="settings_motion_detection_off">Allow physical activity access for more accurate movement labels</string>
+    <string name="settings_motion_battery_title">Save Battery With Motion Detection</string>
+    <string name="settings_motion_battery_subtitle">Allow physical activity access so your location is checked less often while you are still or on foot.</string>
     <string name="settings_battery_optimization">Battery Optimization</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer can run freely in the background</string>
     <string name="settings_battery_optimization_restricted">Tap to set Unrestricted in system settings</string>

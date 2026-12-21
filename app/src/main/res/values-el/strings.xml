@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Ανίχνευση κίνησης</string>
     <string name="settings_motion_detection_on">Βελτιώνει τον τύπο κίνησης (περπάτημα, οδήγηση) στο ιστορικό</string>
     <string name="settings_motion_detection_off">Επιτρέψτε την πρόσβαση στη σωματική δραστηριότητα για ακριβέστερες ετικέτες κίνησης</string>
+    <string name="settings_motion_battery_title">Εξοικονόμηση μπαταρίας με ανίχνευση κίνησης</string>
+    <string name="settings_motion_battery_subtitle">Επιτρέψτε την πρόσβαση στη σωματική δραστηριότητα, ώστε η τοποθεσία σας να ελέγχεται λιγότερο συχνά όταν είστε ακίνητοι ή περπατάτε.</string>
     <string name="settings_battery_optimization">Βελτιστοποίηση μπαταρίας</string>
     <string name="settings_battery_optimization_unrestricted">Το LocaPeer μπορεί να εκτελείται ελεύθερα στο παρασκήνιο</string>
     <string name="settings_battery_optimization_restricted">Πατήστε για να ορίσετε Χωρίς περιορισμούς στις ρυθμίσεις συστήματος</string>

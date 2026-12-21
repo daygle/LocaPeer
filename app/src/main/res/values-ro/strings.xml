@@ -146,6 +146,8 @@
     <string name="settings_motion_detection">Detectarea mișcării</string>
     <string name="settings_motion_detection_on">Rafinează tipul de mișcare (mers, condus) din istoric</string>
     <string name="settings_motion_detection_off">Permiteți accesul la activitatea fizică pentru etichete de mișcare mai precise</string>
+    <string name="settings_motion_battery_title">Economisește bateria cu detectarea mișcării</string>
+    <string name="settings_motion_battery_subtitle">Permite accesul la activitatea fizică, astfel încât locația ta să fie verificată mai rar când stai pe loc sau mergi pe jos.</string>
     <string name="settings_battery_optimization">Optimizarea bateriei</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer poate rula liber în fundal</string>
     <string name="settings_battery_optimization_restricted">Atingeți pentru a seta Nerestricționat în setările sistemului</string>

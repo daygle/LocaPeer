@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Harakatni aniqlash</string>
     <string name="settings_motion_detection_on">Tarixdagi harakat turini (yurish, haydash) aniqlashtiradi</string>
     <string name="settings_motion_detection_off">Harakat belgilarini aniqroq ko‘rsatish uchun jismoniy faollikka ruxsat bering</string>
+    <string name="settings_motion_battery_title">Harakatni aniqlash bilan batareyani tejang</string>
+    <string name="settings_motion_battery_subtitle">Jismoniy faollikka ruxsat bering, shunda turganingizda yoki piyoda yurganingizda joylashuvingiz kamroq tekshiriladi.</string>
     <string name="settings_battery_optimization">Batareya optimallashtirish</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer fonda erkin ishlay oladi</string>
     <string name="settings_battery_optimization_restricted">Tizim sozlamalarida cheklovsiz deb sozlash uchun bosing</string>

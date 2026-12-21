@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">د حرکت کشف</string>
     <string name="settings_motion_detection_on">ستاسو د حرکت ډول (روان، موټر چلول) په تاریخچه کې روښانه کوي</string>
     <string name="settings_motion_detection_off">د ډیر دقیق حرکت لیبلونو لپاره فزیکي فعالیت ته د لاسرسي اجازه ورکړئ</string>
+    <string name="settings_motion_battery_title">د حرکت په موندلو بیټرۍ وسپموئ</string>
+    <string name="settings_motion_battery_subtitle">فزیکي فعالیت ته لاسرسی اجازه کړئ ترڅو کله چې ولاړ یاست یا پلی ځئ، ستاسو موقعیت لږ ځله وکتل شي.</string>
     <string name="settings_battery_optimization">د بیټرۍ اصلاح کول</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer کولی شي په شالید کې په آزاده توګه کار وکړي</string>
     <string name="settings_battery_optimization_restricted">په سیسټم ترتیباتو کې بې حده ته د ټاکلو لپاره کلیک وکړئ</string>

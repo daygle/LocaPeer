@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">ചലനം കണ്ടെത്തൽ</string>
     <string name="settings_motion_detection_on">ചരിത്രത്തിലെ നിങ്ങളുടെ ചലന തരം (നടത്തം, ഡ്രൈവിംഗ്) പരിഷ്കരിക്കുന്നു</string>
     <string name="settings_motion_detection_off">കൂടുതൽ കൃത്യമായ ചലന ലേബലുകൾക്കായി ശാരീരിക പ്രവർത്തന ആക്സസ് അനുവദിക്കുക</string>
+    <string name="settings_motion_battery_title">ചലന കണ്ടെത്തലിലൂടെ ബാറ്ററി ലാഭിക്കുക</string>
+    <string name="settings_motion_battery_subtitle">നിങ്ങൾ നിശ്ചലമായിരിക്കുമ്പോഴോ നടക്കുമ്പോഴോ ലൊക്കേഷൻ കുറച്ച് തവണ പരിശോധിക്കാൻ ശാരീരിക പ്രവർത്തന ആക്‌സസ് അനുവദിക്കുക.</string>
     <string name="settings_battery_optimization">ബാറ്ററി ഒപ്റ്റിമൈസേഷൻ</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer-ന് പശ്ചാത്തലത്തിൽ സ്വതന്ത്രമായി പ്രവർത്തിക്കാൻ കഴിയും</string>
     <string name="settings_battery_optimization_restricted">സിസ്റ്റം ക്രമീകരണങ്ങളിൽ നിയന്ത്രണമില്ലാത്തതാക്കാൻ ടാപ്പ് ചെയ്യുക</string>

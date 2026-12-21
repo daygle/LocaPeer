@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">ગતિ શોધન</string>
     <string name="settings_motion_detection_on">ઇતિહાસમાં તમારી હિલચાલનો પ્રકાર (ચાલવું, ડ્રાઇવિંગ) ચોક્કસ રીતે બતાવે છે</string>
     <string name="settings_motion_detection_off">વધુ સચોટ હિલચાલ લેબલ્સ માટે શારીરિક પ્રવૃત્તિ ઍક્સેસની મંજૂરી આપો</string>
+    <string name="settings_motion_battery_title">ગતિ શોધ વડે બૅટરી બચાવો</string>
+    <string name="settings_motion_battery_subtitle">શારીરિક પ્રવૃત્તિની ઍક્સેસ આપો, જેથી તમે સ્થિર હો કે ચાલતા હો ત્યારે તમારું સ્થાન ઓછી વાર તપાસાય.</string>
     <string name="settings_battery_optimization">બેટરી ઓપ્ટિમાઇઝેશન</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer બેકગ્રાઉન્ડમાં મુક્તપણે ચાલી શકે છે</string>
     <string name="settings_battery_optimization_restricted">સિસ્ટમ સેટિંગ્સમાં અનિયંત્રિત સેટ કરવા માટે ટેપ કરો</string>

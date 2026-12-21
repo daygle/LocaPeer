@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">Phát hiện chuyển động</string>
     <string name="settings_motion_detection_on">Tinh chỉnh loại chuyển động (đi bộ, lái xe) trong lịch sử</string>
     <string name="settings_motion_detection_off">Cho phép truy cập hoạt động thể chất để có nhãn chuyển động chính xác hơn</string>
+    <string name="settings_motion_battery_title">Tiết kiệm pin bằng tính năng phát hiện chuyển động</string>
+    <string name="settings_motion_battery_subtitle">Cho phép truy cập hoạt động thể chất để vị trí của bạn được kiểm tra ít thường xuyên hơn khi bạn đứng yên hoặc đi bộ.</string>
     <string name="settings_battery_optimization">Tối ưu hóa pin</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer có thể chạy tự do trong nền</string>
     <string name="settings_battery_optimization_restricted">Nhấn để đặt Không hạn chế trong cài đặt hệ thống</string>

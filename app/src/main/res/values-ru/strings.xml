@@ -147,6 +147,8 @@
     <string name="settings_motion_detection">Распознавание движения</string>
     <string name="settings_motion_detection_on">Уточняет тип движения (ходьба, вождение) в истории</string>
     <string name="settings_motion_detection_off">Разрешите доступ к физической активности для более точных меток движения</string>
+    <string name="settings_motion_battery_title">Экономия заряда с распознаванием движения</string>
+    <string name="settings_motion_battery_subtitle">Разрешите доступ к физической активности, чтобы местоположение проверялось реже, когда вы на месте или идёте пешком.</string>
     <string name="settings_battery_optimization">Оптимизация батареи</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer может свободно работать в фоновом режиме</string>
     <string name="settings_battery_optimization_restricted">Нажмите, чтобы установить «Не ограничено» в системных настройках</string>

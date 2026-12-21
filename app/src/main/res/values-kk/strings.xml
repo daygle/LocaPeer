@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Қозғалысты анықтау</string>
     <string name="settings_motion_detection_on">Тарихтағы қозғалыс түрін (жаяу жүру, көлік жүргізу) нақтылайды</string>
     <string name="settings_motion_detection_off">Қозғалыс белгілерін дәлірек анықтау үшін дене белсенділігіне рұқсат беріңіз</string>
+    <string name="settings_motion_battery_title">Қозғалысты анықтау арқылы батареяны үнемдеу</string>
+    <string name="settings_motion_battery_subtitle">Қозғалмай тұрғанда немесе жаяу жүргенде орныңыз сирек тексерілуі үшін физикалық белсенділікке рұқсат беріңіз.</string>
     <string name="settings_battery_optimization">Батареяны оңтайландыру</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer фонда еркін жұмыс істей алады</string>
     <string name="settings_battery_optimization_restricted">Жүйелік параметрлерде шектеусіз деп орнату үшін түртіңіз</string>

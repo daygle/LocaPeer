@@ -149,6 +149,8 @@
     <string name="settings_motion_detection">اكتشاف الحركة</string>
     <string name="settings_motion_detection_on">يحسّن نوع حركتك (مشي، قيادة) في السجل</string>
     <string name="settings_motion_detection_off">اسمح بالوصول إلى النشاط البدني لتسميات حركة أدق</string>
+    <string name="settings_motion_battery_title">وفّر البطارية باكتشاف الحركة</string>
+    <string name="settings_motion_battery_subtitle">اسمح بالوصول إلى النشاط البدني ليتم التحقق من موقعك بشكل أقل عندما تكون ثابتًا أو تمشي.</string>
     <string name="settings_battery_optimization">تحسين البطارية</string>
     <string name="settings_battery_optimization_unrestricted">يمكن لـ LocaPeer العمل بحرية في الخلفية</string>
     <string name="settings_battery_optimization_restricted">انقر لضبطه على غير مقيد في إعدادات النظام</string>

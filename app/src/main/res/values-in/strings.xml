@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">Deteksi Gerakan</string>
     <string name="settings_motion_detection_on">Menyempurnakan jenis gerakan Anda (berjalan, berkendara) di riwayat</string>
     <string name="settings_motion_detection_off">Izinkan akses aktivitas fisik untuk label gerakan yang lebih akurat</string>
+    <string name="settings_motion_battery_title">Hemat baterai dengan deteksi gerakan</string>
+    <string name="settings_motion_battery_subtitle">Izinkan akses aktivitas fisik agar lokasi Anda lebih jarang diperiksa saat Anda diam atau berjalan kaki.</string>
     <string name="settings_battery_optimization">Optimalisasi Baterai</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer dapat berjalan bebas di latar belakang</string>
     <string name="settings_battery_optimization_restricted">Ketuk untuk menyetel ke Tidak dibatasi di setelan sistem</string>

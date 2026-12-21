@@ -90,15 +90,32 @@ const val ACTION_REFRESH_ACTIVITY_RECOGNITION = "com.locapeer.REFRESH_ACTIVITY_R
 /** Slack added to the doze-backstop alarm so the handler normally fires first. */
 private const val PULSE_BACKSTOP_SLACK_MS = 90_000L
 /**
- * Only arm the doze backstop for delays at least this long. Short-interval states
- * (moving profiles) don't need it - doze doesn't engage on a moving device, the
- * watchdog worker covers service death - and arming it there costs a full exact-alarm
- * wakeup per pulse. Applied by BOTH schedulers ([reschedulePulse] and the runnable's
- * own re-post): if either armed unconditionally, one stray reschedule would start a
- * self-perpetuating alarm chain (alarm -> PULSE_CHECK -> reschedule -> alarm...) that
- * keeps exact alarms firing at short cadence indefinitely.
+ * Pulse delays at least this long arm the doze backstop for the pulse itself: the alarm
+ * catches the pulse up if Doze holds the handler back. Shorter delays (moving, live, SOS)
+ * don't need that - Doze doesn't engage on a moving device - so they arm it at
+ * [WATCHDOG_MIN_DELAY_MS] instead (see [backstopDelayMs]).
  */
 private const val DOZE_BACKSTOP_MIN_DELAY_MS = 300_000L
+/**
+ * Shortest backstop alarm. Every pulse pushes the alarm out again, so it never fires
+ * while the service is healthy; it fires only when pulses stop (the service was killed,
+ * or the handler stalled), then revives the service. That makes it the service's only
+ * watchdog - the 15-minute WorkManager check no longer duplicates it. Never shorter than
+ * this, so a stray reschedule can't start a self-perpetuating chain of exact alarms
+ * (alarm -> PULSE_CHECK -> reschedule -> alarm...) at a short cadence.
+ */
+private const val WATCHDOG_MIN_DELAY_MS = 15 * 60_000L
+/** Re-arming the backstop is skipped when the armed alarm is at most this much earlier
+ *  than wanted, so live pulses every few seconds don't re-set an exact alarm each time. */
+private const val BACKSTOP_REARM_TOLERANCE_MS = 60_000L
+
+/** How far out to arm the backstop alarm for a pulse [pulseDelayMs] away. */
+internal fun backstopDelayMs(pulseDelayMs: Long): Long =
+    if (pulseDelayMs >= DOZE_BACKSTOP_MIN_DELAY_MS) pulseDelayMs else WATCHDOG_MIN_DELAY_MS
+
+/** Whether an alarm armed for [armedAtMs] (null = none) must be re-armed for [wantedAtMs]. */
+internal fun backstopNeedsRearm(armedAtMs: Long?, wantedAtMs: Long): Boolean =
+    armedAtMs == null || armedAtMs > wantedAtMs || wantedAtMs - armedAtMs > BACKSTOP_REARM_TOLERANCE_MS
 /** A pulse due within this much of the cadence still goes out, rather than re-posting a
  *  near-instant wait for the last couple of seconds (timer and scheduling jitter). */
 private const val CADENCE_EARLY_TOLERANCE_MS = 2_000L
@@ -123,7 +140,8 @@ private const val CLASSIFY_BOOST_MS = 45_000L
  * small, bounded battery cost. Auto-expires back to the stationary profile.
  */
 private const val STATIONARY_ANCHOR_BOOST_MS = 20_000L
-/** Stationary GPS poll when only GPS can notice a departure (see [buildLocationRequest]). */
+/** Stationary GPS poll when only GPS can notice a departure, for the first minutes of a
+ *  stay (see [stationaryPollMs]). */
 private const val STATIONARY_POLL_MS = 30_000L
 /**
  * Stationary GPS poll while Activity Recognition's motion sensors confirm the device is
@@ -142,6 +160,32 @@ private const val ARRIVAL_FIX_MAX_AGE_MS = 0L
 /** How long the AR arrival fast path waits for that fresh fix before giving up (the
  *  normal GPS transition still covers the arrival at its slower pace). */
 private const val ARRIVAL_FIX_TIMEOUT_MS = 10_000L
+
+/**
+ * Stationary poll steps while only GPS can notice a departure: how long the device has
+ * been settled -> poll. A departure is most likely soon after arriving (a quick stop), so
+ * the poll starts fast and relaxes over a long stay, ending at the AR-still backstop.
+ */
+private val STATIONARY_POLL_STEPS = listOf(
+    10 * 60_000L to STATIONARY_POLL_MS,
+    30 * 60_000L to 60_000L,
+)
+
+/**
+ * Stationary GPS poll. With Activity Recognition confirming stillness (or Battery Saver
+ * on) it is the [STATIONARY_AR_STILL_POLL_MS] backstop. Without it, only GPS can notice a
+ * departure, so it follows [STATIONARY_POLL_STEPS] by how long the device has been
+ * settled ([stationaryForMs]), ending at the same backstop.
+ */
+internal fun stationaryPollMs(arConfirmsStill: Boolean, powerSaving: Boolean, stationaryForMs: Long): Long {
+    if (arConfirmsStill || powerSaving) return STATIONARY_AR_STILL_POLL_MS
+    return STATIONARY_POLL_STEPS.firstOrNull { (until, _) -> stationaryForMs < until }?.second
+        ?: STATIONARY_AR_STILL_POLL_MS
+}
+
+/** When the stationary poll next relaxes, measured from settling; null once at its slowest. */
+internal fun nextStationaryPollStepMs(stationaryForMs: Long): Long? =
+    STATIONARY_POLL_STEPS.firstOrNull { (until, _) -> stationaryForMs < until }?.first
 
 /** Moving GPS poll while only the GPS classifier can notice a change of motion. */
 private const val MOVING_POLL_MS = 30_000L
@@ -175,6 +219,17 @@ internal fun movingPollMs(cadenceState: MotionState, arFeedLive: Boolean): Long 
         if (arFeedLive) ON_FOOT_AR_POLL_MS else MOVING_POLL_MS
     else -> MOVING_POLL_MS
 }
+
+/**
+ * Max age of the first fix after a location request is rebuilt. A rebuild that raises
+ * accuracy or samples faster (or starts the stream) demands a genuinely fresh fix: the fix
+ * the old profile would carry is exactly what the change exists to improve on. A rebuild
+ * that only relaxes the profile - a boost ending, the stationary poll slowing - may reuse a
+ * fix up to one old poll old, which the old stream would have delivered anyway, instead of
+ * computing a new one on the spot. Priority constants grow as power falls.
+ */
+internal fun firstFixMaxAgeMs(oldPriority: Int, oldPollMs: Long, newPriority: Int, newPollMs: Long): Long =
+    if (oldPollMs > 0L && newPriority >= oldPriority && newPollMs >= oldPollMs) oldPollMs else 0L
 
 /** Use the same Battery Saver policy for the location stream and one-shot arrival fixes. */
 internal fun accurateFixPriority(batterySaver: Boolean, isSos: Boolean): Int =
@@ -335,6 +390,12 @@ class HeartbeatService : LifecycleService() {
     // The AR-liveness the GPS request was last built for: the on-foot poll relaxes while
     // AR is live (see movingPollMs), so the first AR reading - or losing AR - rebuilds it.
     private var appliedArFeedLive = false
+    // The power priority and poll the location request was last built with (0 = none since
+    // the stream last stopped), so a rebuild can tell a relaxation from a tightening.
+    private var appliedPriority = Priority.PRIORITY_HIGH_ACCURACY
+    private var appliedPollMs = 0L
+    /** When the backstop alarm is armed to fire (elapsedRealtime), or null if not armed. */
+    private var armedBackstopAtMs: Long? = null
     @Volatile private var lastPulseElapsedMs = 0L
     /** Set by [pulseNow]: the next pulse is a deliberate early one (first fix, confirmed
      *  departure, SOS, fresh fix after a schedule gap) and must not wait out the cadence. */
@@ -350,6 +411,9 @@ class HeartbeatService : LifecycleService() {
     /** Elapsed-time deadline until which GPS stays high-accuracy after settling, to sharpen
      *  the resting anchor before relaxing to the stationary profile (see STATIONARY_ANCHOR_BOOST_MS). */
     @Volatile private var stationaryAnchorBoostUntilMs = 0L
+    /** When the cadence state last became STATIONARY (elapsedRealtime), for the GPS-only
+     *  stationary poll that relaxes over a long stay (see stationaryPollMs). */
+    private var stationarySinceMs = 0L
     /**
      * True while location updates are stopped because the global schedule is inactive,
      * so the pulse that finds the schedule open again knows to restart GPS. Probing
@@ -403,6 +467,8 @@ class HeartbeatService : LifecycleService() {
         recoveryBoostUntilMs = now + CLASSIFY_BOOST_MS
         handler.removeCallbacks(locationBoostDowngrade)
         handler.postDelayed(locationBoostDowngrade, CLASSIFY_BOOST_MS)
+        // A stalled stream has no fix worth replaying: demand a fresh one.
+        appliedPollMs = 0L
         updateLocationRequest()
     }
 
@@ -657,6 +723,7 @@ class HeartbeatService : LifecycleService() {
     private fun refreshCadenceState(): Boolean {
         val cadence = effectiveIntervalState()
         if (cadence == appliedCadenceState) return false
+        if (cadence == MotionState.STATIONARY) stationarySinceMs = SystemClock.elapsedRealtime()
         appliedCadenceState = cadence
         intervalManager.updateMotionState(cadence)
         return true
@@ -766,6 +833,11 @@ class HeartbeatService : LifecycleService() {
         handler.postDelayed(stationaryAnchorDowngrade, STATIONARY_ANCHOR_BOOST_MS)
     }
 
+    private val stationaryPollRelax = Runnable {
+        // The device has been settled long enough for the GPS-only stationary poll to relax.
+        if (isStarted) updateLocationRequest()
+    }
+
     private val stationaryAnchorDowngrade = Runnable {
         // Anchor window elapsed; re-request so stationary GPS relaxes to low power.
         if (isStarted) updateLocationRequest()
@@ -840,7 +912,7 @@ class HeartbeatService : LifecycleService() {
                 val delay = minutesUntilOpen?.let { (it * 60_000L).coerceAtLeast(60_000L) }
                     ?: NEVER_ACTIVE_RECHECK_MS
                 handler.postDelayed(this, delay)
-                if (delay >= DOZE_BACKSTOP_MIN_DELAY_MS) armDozeBackstop(delay)
+                armDozeBackstop(delay)
                 return
             }
 
@@ -862,7 +934,7 @@ class HeartbeatService : LifecycleService() {
                 )
                 if (remaining > CADENCE_EARLY_TOLERANCE_MS) {
                     handler.postDelayed(this, remaining)
-                    if (remaining >= DOZE_BACKSTOP_MIN_DELAY_MS) armDozeBackstop(remaining)
+                    armDozeBackstop(remaining)
                     return
                 }
             }
@@ -889,7 +961,7 @@ class HeartbeatService : LifecycleService() {
             val baseInterval = intervalManager.getIntervalMillis(currentSettings).coerceAtLeast(5000L)
             val interval = AttemptCadence.nextDelayMs(baseInterval, consecutiveRejections)
             handler.postDelayed(this, interval)
-            if (interval >= DOZE_BACKSTOP_MIN_DELAY_MS) armDozeBackstop(interval)
+            armDozeBackstop(interval)
         }
     }
 
@@ -902,10 +974,11 @@ class HeartbeatService : LifecycleService() {
      * revives the service if it died: alarm delivery grants the temporary allowlist
      * that permits the foreground-service start.
      */
-    private fun armDozeBackstop(delayMs: Long) {
+    private fun armDozeBackstop(pulseDelayMs: Long) {
         try {
+            val triggerAt = SystemClock.elapsedRealtime() + backstopDelayMs(pulseDelayMs) + PULSE_BACKSTOP_SLACK_MS
+            if (!backstopNeedsRearm(armedBackstopAtMs, triggerAt)) return
             val alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager
-            val triggerAt = SystemClock.elapsedRealtime() + delayMs + PULSE_BACKSTOP_SLACK_MS
             val lowBattery = intervalManager.isLowBattery()
             // Exact when permitted: on Android 12+ only exact-alarm delivery grants the
             // temporary allowlist that allows the revive-if-died foreground-service
@@ -924,6 +997,7 @@ class HeartbeatService : LifecycleService() {
                     AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi
                 )
             }
+            armedBackstopAtMs = triggerAt
         } catch (e: Exception) {
             Log.w(TAG, "Failed to arm doze backstop alarm", e)
         }
@@ -1317,8 +1391,9 @@ class HeartbeatService : LifecycleService() {
             // poll a drive could be 5-10 minutes old before anyone was told.
             // When AR independently confirms the device is still, it covers departure
             // detection and the poll relaxes to a backstop (see STATIONARY_AR_STILL_POLL_MS).
+            // Without AR the poll relaxes over a long stay (see stationaryPollMs).
             cadenceState == MotionState.STATIONARY ->
-                if (arConfirmsStill() || powerSaving) STATIONARY_AR_STILL_POLL_MS else STATIONARY_POLL_MS
+                stationaryPollMs(arConfirmsStill(), powerSaving, now - stationarySinceMs)
             else -> movingPollMs(cadenceState, arFeedLive())
         }
         val maxDelayMs = when {
@@ -1329,11 +1404,26 @@ class HeartbeatService : LifecycleService() {
             // No extra batching on top of the relaxed AR-still poll, so a GPS-only
             // departure (AR missed the transition) is still seen within one poll.
             cadenceState == MotionState.STATIONARY && (arConfirmsStill() || powerSaving) -> pollIntervalMs
-            cadenceState == MotionState.STATIONARY -> pollIntervalMs * 2
+            // Batch the fast early polls, but never past the backstop poll, so a GPS-only
+            // departure is still seen within two minutes however long the stay.
+            cadenceState == MotionState.STATIONARY ->
+                (pollIntervalMs * 2).coerceAtMost(STATIONARY_AR_STILL_POLL_MS)
             else -> pollIntervalMs
+        }
+        // Rebuild the request when the GPS-only stationary poll is due to relax next.
+        handler.removeCallbacks(stationaryPollRelax)
+        if (cadenceState == MotionState.STATIONARY && !arConfirmsStill() && !powerSaving &&
+            !isSos && !lowBattery && !liveView && !boosting && !anchorBoosting
+        ) {
+            nextStationaryPollStepMs(now - stationarySinceMs)?.let { step ->
+                handler.postDelayed(stationaryPollRelax, stationarySinceMs + step - now)
+            }
         }
         appliedArConfirmsStill = arConfirmsStill()
         appliedArFeedLive = arFeedLive()
+        val maxFirstFixAgeMs = firstFixMaxAgeMs(appliedPriority, appliedPollMs, priority, pollIntervalMs)
+        appliedPriority = priority
+        appliedPollMs = pollIntervalMs
         return LocationRequest.Builder(priority, pollIntervalMs)
             .setMinUpdateIntervalMillis(pollIntervalMs / 2)
             .setMaxUpdateDelayMillis(maxDelayMs)
@@ -1343,13 +1433,17 @@ class HeartbeatService : LifecycleService() {
             // Match the granted precision. The service supports approximate-only grants.
             .setGranularity(Granularity.GRANULARITY_PERMISSION_LEVEL)
             // A request reboot may otherwise replay a stale cached fix as the first
-            // delivery; require a genuinely fresh one so pulses never ship an old point.
-            .setMaxUpdateAgeMillis(0)
+            // delivery; require a genuinely fresh one so pulses never ship an old point -
+            // except when the new request only relaxes the old one (see firstFixMaxAgeMs).
+            .setMaxUpdateAgeMillis(maxFirstFixAgeMs)
             .build()
     }
 
     private fun suspendLocationUpdatesForSchedule() {
         stopLocationWatchdog()
+        // The stream stops: the next request starts over and demands a fresh first fix.
+        appliedPollMs = 0L
+        handler.removeCallbacks(stationaryPollRelax)
         gpsSuspendedBySchedule = true
         try {
             fusedLocation.removeLocationUpdates(locationCallback)
@@ -1394,6 +1488,8 @@ class HeartbeatService : LifecycleService() {
 
     private fun onLocationRequestFailed(request: Long, error: Exception) {
         if (!streamHealth.failed(request, SystemClock.elapsedRealtime())) return
+        // The request never applied, so its retry must not count as a relaxation of it.
+        appliedPollMs = 0L
         Log.w(TAG, "Location subscription failed. Retry scheduled.", error)
         scheduleLocationWatchdog()
         if (isDeadObject(error)) fusedLocation = LocationServices.getFusedLocationProviderClient(this)
@@ -1763,10 +1859,9 @@ class HeartbeatService : LifecycleService() {
         val elapsed = SystemClock.elapsedRealtime() - lastPulseElapsedMs
         val delay = (interval - elapsed).coerceAtLeast(0L)
         handler.postDelayed(heartbeatRunnable, delay)
-        // Same threshold as the runnable's own re-post (see DOZE_BACKSTOP_MIN_DELAY_MS):
-        // arming unconditionally here started an alarm chain at short intervals, since
-        // each PULSE_CHECK lands back in this method and re-armed the next alarm.
-        if (delay >= DOZE_BACKSTOP_MIN_DELAY_MS) armDozeBackstop(delay)
+        // Each PULSE_CHECK lands back in this method, so the alarm is never armed closer
+        // than WATCHDOG_MIN_DELAY_MS (see backstopDelayMs): no short-interval alarm chain.
+        armDozeBackstop(delay)
     }
 
     /**
@@ -2232,6 +2327,7 @@ class HeartbeatService : LifecycleService() {
         handler.removeCallbacks(heartbeatRunnable)
         handler.removeCallbacks(locationBoostDowngrade)
         handler.removeCallbacks(stationaryAnchorDowngrade)
+        handler.removeCallbacks(stationaryPollRelax)
         try {
             unregisterReceiver(batteryEventReceiver)
         } catch (e: Exception) {

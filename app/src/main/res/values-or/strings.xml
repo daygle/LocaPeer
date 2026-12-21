@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">ଗତି ଚିହ୍ନଟ</string>
     <string name="settings_motion_detection_on">ଇତିହାସରେ ଆପଣଙ୍କର ଗତିବିଧି ପ୍ରକାର (ଚାଲିବା, ଡ୍ରାଇଭିଂ) କୁ ପରିଷ୍କାର କରେ</string>
     <string name="settings_motion_detection_off">ଅଧିକ ସଠିକ୍ ଗତିବିଧି ଲେବଲ୍ ପାଇଁ ଶାରୀରିକ କାର୍ଯ୍ୟକଳାପ ପ୍ରବେଶକୁ ଅନୁମତି ଦିଅନ୍ତୁ</string>
+    <string name="settings_motion_battery_title">ଗତି ଚିହ୍ନଟ ସହ ବ୍ୟାଟେରୀ ସଞ୍ଚୟ କରନ୍ତୁ</string>
+    <string name="settings_motion_battery_subtitle">ଆପଣ ସ୍ଥିର କିମ୍ବା ପାଦରେ ଥିବାବେଳେ ଆପଣଙ୍କ ଅବସ୍ଥାନ କମ୍ ଥର ଯାଞ୍ଚ ହେବା ପାଇଁ ଶାରୀରିକ କାର୍ଯ୍ୟକଳାପ ଆକ୍ସେସ୍ ଅନୁମତି ଦିଅନ୍ତୁ।</string>
     <string name="settings_battery_optimization">ବ୍ୟାଟେରୀ ଅପ୍ଟିମାଇଜେସନ୍</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer ପୃଷ୍ଠଭୂମିରେ ମୁକ୍ତ ଭାବରେ ଚାଲିପାରିବ</string>
     <string name="settings_battery_optimization_restricted">ସିଷ୍ଟମ୍ ସେଟିଂସମୂହରେ ଅପ୍ରତିବନ୍ଧିତ ସେଟ୍ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ</string>

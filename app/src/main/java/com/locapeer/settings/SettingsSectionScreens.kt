@@ -25,6 +25,8 @@ import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.shouldShowRationale
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.ui.components.CardDivider
 import com.locapeer.ui.components.ChoiceOption
@@ -115,6 +117,11 @@ fun LocationSettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
                 )
+            }
+            // Without Activity Recognition the app has to poll location more often to notice
+            // the user setting off, so while sharing is on, offer the permission right here.
+            if (settings.heartbeatEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                MotionDetectionBatteryRow()
             }
             CardDivider()
             SettingsRow(
@@ -1384,4 +1391,41 @@ private fun BackupSectionItem(
             }
         }
     }
+}
+
+/**
+ * Offers the Activity Recognition permission while it is missing. With it, the motion sensors
+ * notice the user setting off or getting into a vehicle, so location is checked far less often
+ * while still or on foot. Hidden once granted. Tapping asks for the permission, or opens the
+ * app's system settings once the system no longer prompts.
+ */
+@androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.Q)
+@OptIn(com.google.accompanist.permissions.ExperimentalPermissionsApi::class)
+@Composable
+private fun MotionDetectionBatteryRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val permission = com.google.accompanist.permissions.rememberPermissionState(
+        android.Manifest.permission.ACTIVITY_RECOGNITION
+    )
+    // A grant made here must reach a running heartbeat service at once (see PermissionsScreen).
+    LaunchedEffect(permission.status.isGranted) {
+        if (permission.status.isGranted) {
+            com.locapeer.beacon.HeartbeatService.requestActivityRecognitionRefresh(context)
+        }
+    }
+    if (permission.status.isGranted) return
+    var asked by remember { mutableStateOf(false) }
+    CardDivider()
+    SettingsRow(
+        title = stringResource(R.string.settings_motion_battery_title),
+        subtitle = stringResource(R.string.settings_motion_battery_subtitle),
+        onClick = {
+            if (asked && !permission.status.shouldShowRationale) {
+                com.locapeer.onboarding.PermissionManager.openAppDetailsSettings(context)
+            } else {
+                asked = true
+                permission.launchPermissionRequest()
+            }
+        }
+    )
 }

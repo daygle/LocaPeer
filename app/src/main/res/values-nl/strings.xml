@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Bewegingsdetectie</string>
     <string name="settings_motion_detection_on">Verfijnt je bewegingstype (lopen, autorijden) in de geschiedenis</string>
     <string name="settings_motion_detection_off">Sta toegang tot fysieke activiteit toe voor nauwkeurigere bewegingslabels</string>
+    <string name="settings_motion_battery_title">Bespaar batterij met bewegingsdetectie</string>
+    <string name="settings_motion_battery_subtitle">Sta toegang tot fysieke activiteit toe, zodat je locatie minder vaak wordt bepaald als je stilstaat of te voet bent.</string>
     <string name="settings_battery_optimization">Batterijoptimalisatie</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer kan vrij in de achtergrond draaien</string>
     <string name="settings_battery_optimization_restricted">Tik om dit in te stellen op Onbeperkt in de systeeminstellingen</string>

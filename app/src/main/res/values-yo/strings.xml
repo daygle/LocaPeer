@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">Ìwárí Iṣipopada</string>
     <string name="settings_motion_detection_on">Ń jẹ́ kí á mọ irú iṣẹ́ tí o ń ṣe (rìn, wakọ̀) nínú ìtàn rẹ</string>
     <string name="settings_motion_detection_off">Gba àyè fún iṣẹ́ ara fún ìsọfúnni iṣipopada tó pé</string>
+    <string name="settings_motion_battery_title">Fi bátìrì pamọ́ pẹ̀lú ìdámọ̀ ìṣípòpadà</string>
+    <string name="settings_motion_battery_subtitle">Gba àyè sí ìṣe ara láàyè kí a máa ṣàyẹ̀wò ibi tí o wà díẹ̀ nígbà tí o bá dúró tàbí tí o ń rìn ní ẹsẹ̀.</string>
     <string name="settings_battery_optimization">Ìmúgbòòrò Bátìrì</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer le ṣiṣẹ́ nínú abẹ́lẹ̀ láìsí ìdíwọ́</string>
     <string name="settings_battery_optimization_restricted">Tẹ̀ ẹ́ láti tò ó sí Kò sí ìhámọ́ nínú ètò ẹ̀rọ</string>

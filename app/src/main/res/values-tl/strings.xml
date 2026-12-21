@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Pagtukoy ng Galaw</string>
     <string name="settings_motion_detection_on">Pinipino ang uri ng iyong galaw (paglalakad, pagmamaneho) sa kasaysayan</string>
     <string name="settings_motion_detection_off">Payagan ang access sa pisikal na aktibidad para sa mas tumpak na mga label ng galaw</string>
+    <string name="settings_motion_battery_title">Makatipid ng baterya gamit ang motion detection</string>
+    <string name="settings_motion_battery_subtitle">Payagan ang access sa pisikal na aktibidad para mas madalang suriin ang iyong lokasyon habang nakatigil ka o naglalakad.</string>
     <string name="settings_battery_optimization">Optimization ng Baterya</string>
     <string name="settings_battery_optimization_unrestricted">Maaaring malayang tumakbo ang LocaPeer sa background</string>
     <string name="settings_battery_optimization_restricted">I-tap para i-set sa Walang limitasyon sa mga setting ng system</string>

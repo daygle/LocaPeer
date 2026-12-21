@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Tespîtkirina Tevgerê</string>
     <string name="settings_motion_detection_on">Cureyê tevgera we (meşîn, ajotin) di dîrokê de safî dike</string>
     <string name="settings_motion_detection_off">Ji bo etîketên tevgerê yên rasttir destûrê bide gihîştina çalakiya laşî</string>
+    <string name="settings_motion_battery_title">Bi naskirina tevgerê pîlê biparêze</string>
+    <string name="settings_motion_battery_subtitle">Destûrê bide gihîştina çalakiya laşî da ku cihê te kêmtir were kontrolkirin dema tu sekinî yan bi peyatî yî.</string>
     <string name="settings_battery_optimization">Optimîzasyona Pîlê</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer dikare di paşperdeyê de serbest bixebite</string>
     <string name="settings_battery_optimization_restricted">Li sazkirinên pergalê bitikînin da ku bêsînorkirî bikin</string>

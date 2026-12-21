@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">ਗਤੀ ਪਛਾਣ</string>
     <string name="settings_motion_detection_on">ਇਤਿਹਾਸ ਵਿੱਚ ਤੁਹਾਡੀ ਗਤੀ ਦੀ ਕਿਸਮ (ਪੈਦਲ, ਡਰਾਈਵਿੰਗ) ਨੂੰ ਸਹੀ ਕਰਦਾ ਹੈ</string>
     <string name="settings_motion_detection_off">ਵਧੇਰੇ ਸਹੀ ਗਤੀ ਲੇਬਲਾਂ ਲਈ ਸਰੀਰਕ ਗਤੀਵਿਧੀ ਪਹੁੰਚ ਦੀ ਆਗਿਆ ਦਿਓ</string>
+    <string name="settings_motion_battery_title">ਗਤੀ ਪਛਾਣ ਨਾਲ ਬੈਟਰੀ ਬਚਾਓ</string>
+    <string name="settings_motion_battery_subtitle">ਸਰੀਰਕ ਗਤੀਵਿਧੀ ਦੀ ਪਹੁੰਚ ਦਿਓ, ਤਾਂ ਜੋ ਤੁਹਾਡੇ ਰੁਕੇ ਹੋਣ ਜਾਂ ਪੈਦਲ ਹੋਣ ਸਮੇਂ ਤੁਹਾਡਾ ਟਿਕਾਣਾ ਘੱਟ ਵਾਰ ਜਾਂਚਿਆ ਜਾਵੇ।</string>
     <string name="settings_battery_optimization">ਬੈਟਰੀ ਅਨੁਕੂਲਨ</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer ਬੈਕਗਰਾਉਂਡ ਵਿੱਚ ਖੁੱਲ੍ਹ ਕੇ ਚੱਲ ਸਕਦਾ ਹੈ</string>
     <string name="settings_battery_optimization_restricted">ਸਿਸਟਮ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਿਨਾਂ ਰੋਕ-ਟੋਕ ਤੇ ਸੈੱਟ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ</string>

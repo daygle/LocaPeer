@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">การตรวจจับการเคลื่อนไหว</string>
     <string name="settings_motion_detection_on">ช่วยระบุประเภทการเคลื่อนไหว (เดิน ขับรถ) ในประวัติได้แม่นยำขึ้น</string>
     <string name="settings_motion_detection_off">อนุญาตการเข้าถึงกิจกรรมทางกายเพื่อป้ายกำกับการเคลื่อนไหวที่แม่นยำขึ้น</string>
+    <string name="settings_motion_battery_title">ประหยัดแบตเตอรี่ด้วยการตรวจจับการเคลื่อนไหว</string>
+    <string name="settings_motion_battery_subtitle">อนุญาตการเข้าถึงกิจกรรมทางกาย เพื่อให้ตรวจสอบตำแหน่งของคุณน้อยลงขณะที่คุณอยู่นิ่งหรือเดินเท้า</string>
     <string name="settings_battery_optimization">การเพิ่มประสิทธิภาพแบตเตอรี่</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer สามารถทำงานได้อย่างอิสระในเบื้องหลัง</string>
     <string name="settings_battery_optimization_restricted">แตะเพื่อตั้งเป็นไม่จำกัดในการตั้งค่าระบบ</string>

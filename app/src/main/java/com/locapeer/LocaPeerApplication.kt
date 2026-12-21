@@ -29,7 +29,9 @@ import com.locapeer.util.NotificationCancelToken
 import com.locapeer.util.backgroundScope
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.io.File
@@ -43,6 +45,7 @@ class LocaPeerApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var heartbeatReceiver: HeartbeatReceiver
     @Inject lateinit var appPreferences: AppPreferences
+    @Inject lateinit var sharingConfigDao: com.locapeer.data.dao.PeerSharingConfigDao
     @Inject lateinit var appLockManager: AppLockManager
     // Injected (not used here) so the singleton is constructed at app start and retries any
     // register answer whose publish failed or was interrupted by a process death.
@@ -170,8 +173,20 @@ class LocaPeerApplication : Application(), Configuration.Provider {
                 }
 
                 workManager?.let { wm ->
-                    MissedHeartbeatWorker.schedule(wm)
                     RetentionEnforcementWorker.schedule(wm)
+                    // The missed-heartbeat check runs only while a contact has missed-location
+                    // alerts on; the heartbeat service is watched by its own backstop alarm.
+                    sharingConfigDao.observeAll().map { configs ->
+                        MissedHeartbeatWorker.isNeeded(
+                            anyMissedAlertEnabled = configs.any { it.notifyOnMissedHeartbeat },
+                        )
+                    }.distinctUntilChanged().onEach { needed ->
+                        try {
+                            MissedHeartbeatWorker.reconcile(wm, needed)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Failed to update the missed-heartbeat check", e)
+                        }
+                    }.launchIn(appScope)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Background initialization failure", e)

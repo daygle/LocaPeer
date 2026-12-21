@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">تشخیص حرکت</string>
     <string name="settings_motion_detection_on">نوع حرکت شما (پیاده‌روی، رانندگی) را در تاریخچه دقیق‌تر می‌کند</string>
     <string name="settings_motion_detection_off">برای برچسب‌های حرکتی دقیق‌تر، دسترسی به فعالیت بدنی را مجاز کنید</string>
+    <string name="settings_motion_battery_title">صرفه‌جویی در باتری با تشخیص حرکت</string>
+    <string name="settings_motion_battery_subtitle">دسترسی به فعالیت بدنی را مجاز کنید تا وقتی ساکن هستید یا پیاده‌اید، موقعیت شما کمتر بررسی شود.</string>
     <string name="settings_battery_optimization">بهینه‌سازی باتری</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer می‌تواند آزادانه در پس‌زمینه اجرا شود</string>
     <string name="settings_battery_optimization_restricted">برای تنظیم روی بدون محدودیت در تنظیمات سیستم ضربه بزنید</string>

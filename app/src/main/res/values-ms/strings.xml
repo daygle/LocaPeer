@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">Pengesanan Gerakan</string>
     <string name="settings_motion_detection_on">Memperhalusi jenis pergerakan anda (berjalan, memandu) dalam sejarah</string>
     <string name="settings_motion_detection_off">Benarkan akses aktiviti fizikal untuk label pergerakan yang lebih tepat</string>
+    <string name="settings_motion_battery_title">Jimat bateri dengan pengesanan gerakan</string>
+    <string name="settings_motion_battery_subtitle">Benarkan akses aktiviti fizikal supaya lokasi anda kurang kerap disemak semasa anda pegun atau berjalan kaki.</string>
     <string name="settings_battery_optimization">Pengoptimuman Bateri</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer boleh berjalan bebas di latar belakang</string>
     <string name="settings_battery_optimization_restricted">Ketik untuk tetapkan Tanpa had dalam tetapan sistem</string>

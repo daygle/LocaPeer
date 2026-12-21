@@ -205,6 +205,21 @@ class MissedHeartbeatWorker @AssistedInject constructor(
     companion object {
         private const val WORK_NAME = "missed_heartbeat_check"
 
+        /**
+         * Whether the 15-minute check has a job to do: watch a contact for missed updates
+         * ([anyMissedAlertEnabled]; always on for a device we supervise). Restarting a
+         * stopped heartbeat service is the service's own backstop alarm's job (see
+         * HeartbeatService.backstopDelayMs), which never fires while the service is
+         * healthy, so this check no longer wakes the phone just to duplicate it. While it
+         * runs anyway, it still restarts the service if it finds it stopped.
+         */
+        fun isNeeded(anyMissedAlertEnabled: Boolean): Boolean = anyMissedAlertEnabled
+
+        /** Schedule the check when [needed], cancel it when not. */
+        fun reconcile(workManager: WorkManager, needed: Boolean) {
+            if (needed) schedule(workManager) else workManager.cancelUniqueWork(WORK_NAME)
+        }
+
         fun schedule(workManager: WorkManager) {
             val request = PeriodicWorkRequestBuilder<MissedHeartbeatWorker>(15, TimeUnit.MINUTES)
                 .build()

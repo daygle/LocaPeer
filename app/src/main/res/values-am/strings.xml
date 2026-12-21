@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">እንቅስቃሴን መለየት</string>
     <string name="settings_motion_detection_on">የእንቅስቃሴ አይነትዎን (መራመድ፣ መንዳት) በታሪክ ውስጥ ያጣራል</string>
     <string name="settings_motion_detection_off">ይበልጥ ትክክለኛ ለሆኑ የእንቅስቃሴ መሰየሚያዎች የአካል ብቃት እንቅስቃሴ መረጃን ይፍቀዱ</string>
+    <string name="settings_motion_battery_title">በእንቅስቃሴ ማወቂያ ባትሪ ይቆጥቡ</string>
+    <string name="settings_motion_battery_subtitle">ቆመው ወይም በእግር ሲሄዱ አካባቢዎ ባነሰ ጊዜ እንዲረጋገጥ የአካል እንቅስቃሴ መዳረሻን ይፍቀዱ።</string>
     <string name="settings_battery_optimization">የባትሪ ማመቻቸት</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer ከበስተጀርባ በነፃነት ሊሠራ ይችላል</string>
     <string name="settings_battery_optimization_restricted">በስርዓት ቅንብሮች ውስጥ ወደ ያልተገደበ ለመቀየር ይንኩ</string>
