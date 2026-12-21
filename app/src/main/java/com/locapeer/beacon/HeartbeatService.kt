@@ -1377,12 +1377,15 @@ class HeartbeatService : LifecycleService() {
             fixSelector.reset()
             gpsSuspendedBySchedule = false
         }
-        val request = streamHealth.requested(SystemClock.elapsedRealtime())
+        val locationRequest = buildLocationRequest()
+        // The watchdog's silence window follows how far apart this request delivers fixes.
+        val deliveryGapMs = maxOf(locationRequest.intervalMillis, locationRequest.maxUpdateDelayMillis)
+        val request = streamHealth.requested(SystemClock.elapsedRealtime(), deliveryGapMs)
         scheduleLocationWatchdog()
         try {
             // Re-registering the same callback replaces its request. Removing it
             // first would leave a gap if the replacement failed.
-            fusedLocation.requestLocationUpdates(buildLocationRequest(), locationCallback, Looper.getMainLooper())
+            fusedLocation.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
                 .addOnFailureListener { error -> onLocationRequestFailed(request, error) }
         } catch (e: Exception) {
             onLocationRequestFailed(request, e)

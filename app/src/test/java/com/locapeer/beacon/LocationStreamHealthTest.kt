@@ -57,4 +57,29 @@ class LocationStreamHealthTest {
         assertNull(stream.delayMs(5))
         assertFalse(stream.recoverIfDue(400_000))
     }
+
+    @Test fun aHealthyTenMinuteLowBatteryStreamIsNotRenewed() {
+        val gap = lowBatteryPollMs(30 * 60_000L)
+        stream.requested(0, gap)
+        for (i in 1..12) {
+            val now = i * gap
+            assertFalse(stream.recoverIfDue(now - 1))
+            stream.observed(now, now)
+            assertFalse(stream.recoverIfDue(now))
+        }
+    }
+
+    @Test fun aSilentTenMinuteStreamIsStillRecovered() {
+        stream.requested(0, 600_000)
+        stream.observed(0, 0)
+        assertFalse(stream.recoverIfDue(719_999))
+        assertTrue(stream.recoverIfDue(720_000))
+    }
+
+    @Test fun aShorterRequestNarrowsTheWindowAgain() {
+        stream.requested(0, 600_000)
+        stream.observed(0, 0)
+        stream.requested(60_000, 30_000)
+        assertTrue(stream.recoverIfDue(300_000))
+    }
 }
