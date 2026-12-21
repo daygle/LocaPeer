@@ -2190,10 +2190,11 @@ class HeartbeatService : LifecycleService() {
                                 tags = buildList {
                                     add(listOf("p", recipient.publicKeyHex))
                                     add(listOf("t", "locapeer-heartbeat"))
-                                    // A live-only pulse matters for seconds; let relays that
-                                    // honour NIP-40 drop it rather than keep a dense live trail
-                                    // (and replay it in catch-ups). Cadence pulses are kept.
-                                    if (!cadencePulse) add(listOf("expiration", (nowSec + LIVE_EVENT_RELAY_TTL_S).toString()))
+                                    // Let relays that honour NIP-40 drop it once it is no use:
+                                    // a live-only pulse after minutes (no dense live trail kept
+                                    // or replayed in catch-ups), a cadence pulse once it is past
+                                    // the 7-day catch-up window.
+                                    add(listOf("expiration", heartbeatExpirationSec(nowSec, cadencePulse).toString()))
                                 },
                                 crypto = crypto
                             )

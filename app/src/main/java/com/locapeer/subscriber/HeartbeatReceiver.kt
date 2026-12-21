@@ -122,7 +122,9 @@ private const val MSG_EPOCH_SAVE_INTERVAL_S = 300L
 private const val MAX_EARLY_DELETIONS = 500
 private const val MAX_CATCHUP_SECONDS = 30L * 24 * 3600  // 30 days
 // Heartbeats are far more numerous than control events, so cap their replay window tighter.
-private const val MAX_HB_CATCHUP_SECONDS = 7L * 24 * 3600  // 7 days
+// Heartbeats expire on relays after the same span (see HEARTBEAT_RELAY_TTL_S): a longer catch-up
+// would only ask for events the relay may already have dropped.
+private const val MAX_HB_CATCHUP_SECONDS = com.locapeer.beacon.HEARTBEAT_RELAY_TTL_S
 // Catch-up bursts (relays flushing stored events at once) can deliver hundreds of
 // heartbeats in a moment. Inserting them one-by-one fires a Room invalidation per row,
 // which fans out to every observing UI Flow and freezes the main thread. Instead we
