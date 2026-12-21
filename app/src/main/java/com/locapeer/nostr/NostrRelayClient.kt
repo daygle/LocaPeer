@@ -214,7 +214,6 @@ internal fun planRelayReconcile(current: Collection<String>, live: Collection<St
     )
 }
 
-/** Relays removed from configuration, including those already evicted from the live set. */
 /** What a keep-alive tick does for one relay. */
 internal enum class KeepAliveAction { NONE, PROBE, RECYCLE }
 
@@ -230,6 +229,7 @@ internal fun keepAliveAction(connected: Boolean, probeUnanswered: Boolean): Keep
     else -> KeepAliveAction.PROBE
 }
 
+/** Relays removed from configuration, including those already evicted from the live set. */
 internal fun relaysToPrune(
     previouslyWanted: Set<String>, removedLive: Collection<String>, wanted: Set<String>
 ): Set<String> = (previouslyWanted + removedLive) - wanted
@@ -751,13 +751,6 @@ class NostrRelayClient @Inject constructor(
         relays.values.forEach { relay -> if (relay.isConnected) relay.replaySubscriptions() }
     }
 
-    fun unsubscribe(subscriptionId: String) {
-        synchronized(subsLock) {
-            activeSubscriptions.remove(subscriptionId)
-            relays.values.forEach { relay -> relay.closeSubscription(subscriptionId) }
-        }
-    }
-
     /** Sends [wrap] to every connected relay. [frame] is the unwrapped event the outbox keeps
      *  for a relay that is offline or loses it; [innerId] is that event's own id. */
     private fun sendEventToAll(wrap: NostrEvent, frame: String, innerId: String, queueIfUndelivered: Boolean) {
@@ -900,12 +893,6 @@ class NostrRelayClient @Inject constructor(
             activeSubscriptions.forEach { (id, filter) ->
                 sendSubscription(id, historyRequests[id]?.filter ?: filter)
             }
-        }
-
-        fun closeSubscription(id: String) {
-            forgetLiveProgress(id)
-            val wireId = historyRequests.remove(id)?.wireId ?: id
-            send(closeFrame(wireId))
         }
 
         // Live (non-history) subscriptions: which ones this socket has replayed in full (EOSE)
