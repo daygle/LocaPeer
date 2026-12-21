@@ -45,4 +45,18 @@ class HistoryPageTest {
         assertEquals("""{"since":1}""", json.encodeToString(NostrFilter.serializer(), NostrFilter(since = 1)))
         assertEquals("""{"since":1,"until":2}""", json.encodeToString(NostrFilter.serializer(), NostrFilter(since = 1, until = 2)))
     }
+
+    @Test
+    fun liveSubscriptionResumesFromWhereTheRelayLeftOff() {
+        val live = NostrFilter(kinds = listOf(1059, 21059), pTags = listOf("a".repeat(64)), since = 1_000)
+        val resumeAt = 1_000_000L
+        assertEquals(
+            live.copy(since = resumeAt - GIFT_WRAP_MAX_BACKDATE_S - LIVE_RESUME_MARGIN_S),
+            resumedLiveFilter(live, resumeAt)
+        )
+        // Never earlier than the subscription's own start, and unchanged without a resume point.
+        assertEquals(live, resumedLiveFilter(live, 2_000L))
+        assertEquals(live, resumedLiveFilter(live, null))
+        assertEquals(NostrFilter(kinds = listOf(1)), resumedLiveFilter(NostrFilter(kinds = listOf(1)), resumeAt))
+    }
 }

@@ -100,6 +100,8 @@ private const val WRAP_BUCKET = "gift-wrap"
 private const val HISTORY_SUBSCRIPTION_PREFIX = "lp-history-"
 /** How a relay's `["OK", ...]` answer starts on the wire (relays send compact JSON). */
 private const val OK_FRAME_PREFIX = "[\"OK\""
+/** How a relay's `["EVENT", ...]` frame starts on the wire. */
+private const val EVENT_FRAME_PREFIX = "[\"EVENT\""
 /** How a relay's NIP-42 `["AUTH", challenge]` starts on the wire. */
 private const val AUTH_FRAME_PREFIX = "[\"AUTH\""
 /** Longest NIP-42 challenge this client signs; real relays send 32-64 characters. */
@@ -710,6 +712,7 @@ class NostrRelayClient @Inject constructor(
         synchronized(subsLock) {
             activeSubscriptions[subscriptionId] = filter
             relays.values.forEach { relay ->
+                relay.forgetLiveProgress(subscriptionId)
                 if (relay.isConnected) relay.sendSubscription(subscriptionId, filter)
                 else relay.ensureConnecting()
             }
@@ -867,7 +870,9 @@ class NostrRelayClient @Inject constructor(
 
         fun sendSubscription(id: String, filter: NostrFilter) {
             if (filter.historyPage == null) {
-                send(requestFrame(id, filter))
+                // Not replayed until this REQ's own EOSE, so progress stops advancing meanwhile.
+                liveSynced.remove(id)
+                send(requestFrame(id, resumedLiveFilter(filter, liveResumeAt[id])))
                 return
             }
             historyRequests[id]?.let { send(closeFrame(it.wireId)) }
@@ -883,8 +888,44 @@ class NostrRelayClient @Inject constructor(
         }
 
         fun closeSubscription(id: String) {
+            forgetLiveProgress(id)
             val wireId = historyRequests.remove(id)?.wireId ?: id
             send(closeFrame(wireId))
+        }
+
+        // Live (non-history) subscriptions: which ones this socket has replayed in full (EOSE)
+        // since their last REQ, and for each, the wall-clock second up to which this relay is known
+        // to have delivered everything. A reconnect then asks only from there (see
+        // [resumedLiveFilter]) instead of from the subscription's original start: a process that
+        // had run for a week re-downloaded a week of events on every network handover. Kept across
+        // connections; guarded by subsLock.
+        private val liveSynced = mutableSetOf<String>()
+        private val liveResumeAt = mutableMapOf<String, Long>()
+
+        /** Subscription [id] was replaced or closed: its next REQ starts from its own filter. */
+        fun forgetLiveProgress(id: String) {
+            liveSynced.remove(id)
+            liveResumeAt.remove(id)
+        }
+
+        /** Everything this socket sent before now has been handled. */
+        private fun markLiveDelivered() = synchronized(subsLock) {
+            if (liveSynced.isEmpty()) return@synchronized
+            val nowSec = System.currentTimeMillis() / 1000L
+            liveSynced.forEach { liveResumeAt[it] = nowSec }
+        }
+
+        /** An event from this socket was dropped and must be replayed: progress stops here, and
+         *  later frames on this connection can't move it past the dropped event. */
+        private fun stopLiveProgress() = synchronized(subsLock) { liveSynced.clear() }
+
+        /** The relay finished replaying [subId]; if it is a live subscription, its progress counts
+         *  from now. */
+        private fun liveSubscriptionSynced(subId: String) = synchronized(subsLock) {
+            if (activeSubscriptions[subId]?.historyPage == null && subId in activeSubscriptions) {
+                liveSynced += subId
+                liveResumeAt[subId] = System.currentTimeMillis() / 1000L
+            }
         }
 
         /** This relay's history request for subscription [id]; caller holds subsLock. */
@@ -1320,6 +1361,7 @@ class NostrRelayClient @Inject constructor(
                             return
                         }
                         historyRequests.clear()
+                        liveSynced.clear()
                         pendingAuthId = null
                         unansweredProbeSocket = null
                         isConnected = true
@@ -1346,10 +1388,16 @@ class NostrRelayClient @Inject constructor(
                 // An AUTH challenge is let through too: it is never resent on this socket, and a
                 // private relay refuses everything else until it is answered.
                 if (inboundBackpressured && !text.startsWith(OK_FRAME_PREFIX) &&
-                    !text.startsWith(AUTH_FRAME_PREFIX)) return
+                    !text.startsWith(AUTH_FRAME_PREFIX)) {
+                    stopLiveProgress()
+                    return
+                }
                 // Bound parser/signature work before building a JSON tree. Legitimate inline
                 // media envelopes fit well below this limit.
                 if (text.length > 2 * 1024 * 1024) return
+                // A relay sends in order, so any other frame means every event before it was
+                // handled; an EVENT counts once it is queued (below).
+                if (!text.startsWith(EVENT_FRAME_PREFIX)) markLiveDelivered()
                 try {
                     val arr = json.parseToJsonElement(text) as? JsonArray ?: return
                     if (arr.isEmpty()) return
@@ -1428,7 +1476,9 @@ class NostrRelayClient @Inject constructor(
                                     }
                                 }
                             }
+                            if (enqueueState != 2) markLiveDelivered()
                             if (enqueueState == 2) {
+                                stopLiveProgress()
                                 // Stop reading everywhere, then drop this socket so its active
                                 // subscriptions replay the event once there is room again.
                                 Log.w(TAG, "Inbound event queue full for $logHost; reconnecting to replay events")
@@ -1442,6 +1492,7 @@ class NostrRelayClient @Inject constructor(
                                 webSocket.send(KEEPALIVE_CLOSE_FRAME)
                                 return
                             }
+                            liveSubscriptionSynced(subId)
                             val page = arr.getOrNull(2)?.takeUnless { it == JsonNull }?.let {
                                 json.decodeFromJsonElement<HistoryPage>(it)
                             }
@@ -1598,6 +1649,23 @@ internal fun legacyNextPage(filter: NostrFilter, oldestCreatedAt: Long): NostrFi
     val previous = filter.until
     if (previous != null && oldestCreatedAt >= previous) return null
     return filter.copy(until = oldestCreatedAt)
+}
+
+/**
+ * How far before a relay's resume point a live subscription asks again: gift wraps are dated up
+ * to [GIFT_WRAP_MAX_BACKDATE_S] early, and a sender's clock may run a few minutes behind ours.
+ */
+internal const val LIVE_RESUME_MARGIN_S = 300L
+
+/**
+ * [filter] as re-sent to a relay that had delivered everything up to [resumeAtSec]: its `since`
+ * moved up to that point, less the backdating window and [LIVE_RESUME_MARGIN_S]. Unchanged when
+ * there is no resume point, or the filter has no `since` to move.
+ */
+internal fun resumedLiveFilter(filter: NostrFilter, resumeAtSec: Long?): NostrFilter {
+    val since = filter.since ?: return filter
+    resumeAtSec ?: return filter
+    return filter.copy(since = maxOf(since, resumeAtSec - GIFT_WRAP_MAX_BACKDATE_S - LIVE_RESUME_MARGIN_S))
 }
 
 /** Paths and query strings may contain private relay tokens. */
