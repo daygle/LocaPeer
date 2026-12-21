@@ -1,6 +1,6 @@
 # LocaPeer
 
-A private, peer-to-peer location sharing Android app built on the [Nostr](https://nostr.com) protocol. No accounts, no proprietary servers, and no tracking. A Nostr relay routes events between devices, but all location data, messages, and control payloads are end-to-end encrypted before they leave your device - the relay sees only opaque ciphertext for application events.
+A private, peer-to-peer location sharing Android app built on the [Nostr](https://nostr.com) protocol. No accounts, no central server, and no tracking. Nostr relays route events between devices, but all location data, messages, and control payloads are end-to-end encrypted before they leave your device - relays see only opaque ciphertext for application events.
 
 ## Closed testing on Google Play
 
@@ -13,12 +13,12 @@ Being in the group is not enough on its own, and Google sends no invitation emai
 
 ## Features
 
-- **Real-time Location Sharing** - Broadcast your location on a configurable schedule or continuously; contacts see your live position on an interactive map. "Live View" (kind 1060) automatically boosts your update cadence when a contact is actively viewing the map. A boost lasts at most 15 minutes per viewing session; the viewer deselects and reselects the pin to start another. Both sending and requesting these boosts can be toggled in Settings.
+- **Real-time Location Sharing** - Broadcast your location on a configurable schedule or continuously; contacts see your live position on an interactive map. "Live View" (kind 1060) automatically boosts your update cadence while a contact has your pin selected on their map. A boost lasts at most 15 minutes per viewing session; the viewer then sees "Live updates reached their time limit." with a **Resume** button to start another. Both sending and requesting these boosts can be toggled in Settings, and the live interval can be set to 5, 10, 15 or 30 seconds.
 - **Motion-Adaptive Heartbeats** - Update frequency scales automatically with your activity (driving/running/cycling/walking/stationary), detected by a custom GPS speed engine fused with Android Activity Recognition, saving power during low battery and while stationary without sacrificing accuracy. Per-motion intervals are user-tunable (Settings → Location → Update Cadence) with sensible defaults from the engagement table below.
 - **Sender-Side Quality Gates** - Share only fixes within a configurable accuracy radius (SOS is never gated), but keep every attempt in local history with its accuracy, fix age, provider and reject reason. A coarse fix is marked rejected instead of disappearing, so a gap in the shared trail can be explained after the fact. A separate history-only accuracy filter and a minimum-distance spacer declutter the timeline without deleting anything.
 - **Modern End-to-End Encryption** - All location data, messages, and control payloads use **NIP-44 v2** (ChaCha20-HMAC-SHA256) with full support for the standard bucketing padding scheme and extended length payloads (>64KiB). Relays store only opaque ciphertext for application events and cannot read your location or message content.
 - **Per-Contact Privacy Controls** - Choose `EXACT` or `SUBURB` precision per contact, and `SEND`, `RECEIVE`, `SEND_RECEIVE`, or `NONE` for the relationship role independently. Set independent location and message retention windows; old data is automatically purged from your contact's device via encrypted remote purge requests.
-- **Privacy & Live-Mode Settings** - Opt-in/out of "Allow Live Boost" (speed up updates when watched) and "Request Live Updates" (ask others for faster updates when the map is open) in Settings.
+- **Privacy & Live-Mode Settings** - Opt-in/out of "Allow Live Boost" (speed up updates when watched) and "Request Live Updates" (ask others for faster updates while their pin is selected) in Settings → Location.
 - **Pause Sharing Per Contact** - A per-peer toggle that overrides the role and stops you from broadcasting to one specific contact without touching the rest. Pausing ends any temporary share with that contact - the pause is the authoritative gate. The contact's app is told (kind 1072), so it doesn't raise a missed-location alert for the deliberate gap.
 - **Sharing Schedules** - Define time-of-day and day-of-week rules (global or per-contact) to control when your location is broadcast automatically.
 - **Role-Based Sharing** - Each contact relationship is independently configured as `SEND`, `RECEIVE`, `SEND_RECEIVE`, or `NONE` (messaging only). Roles can be changed at any time via in-app requests.
@@ -29,7 +29,7 @@ Being in the group is not enough on its own, and Google sends no invitation emai
 - **Missed-Location Alerts** - Opt in per contact to be notified when someone you track goes silent for noticeably longer than their expected update interval. A planned gap - the contact paused sharing with you, switched location sharing off, or is outside their sharing schedule - is announced by their app and doesn't raise an alert (except for a device you supervise).
 - **Encrypted Messaging** - Fully private direct messages with delivery receipts (SENDING → SENT → DELIVERED → READ), end-to-end encrypted read receipts via `READ_RECEIPT` (kind 1048), and real-time typing indicators. Long-press a sent message for a delivery-status sheet; long-press any message to delete locally, on the recipient's device, or both (NIP-09).
 - **Custom Relays** - Add your own private or community Nostr relays to the connection set. Custom relays can be toggled independently, allowing you to route data exclusively through infrastructure you trust or control. Relays that require [NIP-42](https://github.com/nostr-protocol/nips/blob/master/42.md) authentication (such as a [LocaPeer Relay](https://github.com/daygle/locapeer-relay) in private mode) are answered automatically with this device's key.
-- **Replies & Edits** - Long-press or swipe a message to reply with a quote of it, in 1:1 chats and circles. Long-press one of your own text messages to edit it; the change reaches the contact or every circle member and the bubble shows "Edited". Older app versions still get a reply as plain text (the quote link is a separate event, kind 1074, or an extra field in the circle message they ignore) and keep the original text of an edited message (kind 1073). Only the author can edit, and only text messages.
+- **Replies, Edits & Reactions** - Long-press or swipe a message to reply with a quote of it, in 1:1 chats and circles. Long-press any message to react with an emoji (kind 1070). Long-press one of your own text messages to edit it; the change reaches the contact or every circle member and the bubble shows "Edited". Older app versions still get a reply as plain text (the quote link is a separate event, kind 1074, or an extra field in the circle message they ignore) and keep the original text of an edited message (kind 1073). Only the author can edit, and only text messages.
 - **Rich Media Messages** - Send images from the system Photo Picker (downscaled and compressed to at most 150 KB), voice notes (auto-stopped at 10 seconds), files of any type up to 100 KB, and one-tap location pins (rendered as tappable cards that open the map). Media is compressed and base64-encoded inside a nested NIP-44 envelope so each recipient still gets their own individually encrypted copy.
 - **Temporary Sharing** - Share live location per contact for 15 min / 1 h / 3 h / 6 h / 12 h / until tomorrow 8 am. The window is enforced by a one-shot WorkManager job and stops automatically without further user action. Active temporary shares are listed at the top of Settings, where each can be stopped early. A temporary share overrides your sharing schedules (overall and per contact), but not location sharing being switched off.
 - **Leave Contact** - One-tap "Delete Contact and Data" removes you from a contact's list on their device (via `PEER_REMOVED` + `DELETE_MY_MESSAGES` + `DELETE_MY_LOCATION`), clears all of their data locally, drops them from every circle you share, and severs the location link bidirectionally - in contrast to "Remove Contact" which is unilateral.
@@ -50,7 +50,7 @@ Being in the group is not enough on its own, and Google sends no invitation emai
 
 Settings are organised into focused sub-screens reached from a category list, ordered roughly by how often each is used (most-used first). The top-level **global settings** menu lists:
 
-1. **Location** - sharing on/off, update cadence, sharing schedule, live-boost toggles, distance/accuracy filters
+1. **Location** - sharing on/off, update cadence, live update interval, sharing schedule, live-boost toggles, distance/accuracy filters, and a "Save Battery With Motion Detection" prompt when the Physical activity permission is missing
 2. **Location History** - browse your own location timeline
 3. **Geofences** - manage your own arrival/departure zones
 4. **Privacy** - tracking alerts, plus notification behaviour: message/tracking-alert switches and quiet hours
@@ -62,7 +62,7 @@ Settings are organised into focused sub-screens reached from a category list, or
 10. **Connection** - relays, their connection status, and queued messages
 11. **Retention** - how long data is kept on this device
 12. **Backup & Recovery** - export/restore identity, contacts, geofences and settings (including appearance, app lock, map, relay and notification/quiet-hours settings - anything not in an older backup keeps its current value on restore)
-13. **About** - app version, open-source attributions, map data credit
+13. **About** - app version, open-source attributions and the full Open Source Licences list, links to the app's licence, source code and privacy policy, map data credit
 
 Each contact has its own **per-contact settings** screen with the same most-used-first ordering: **Location** (share role, schedule), **Location History**, **Safety & Alerts** (SOS, missed updates, proximity alerts), **Geofences**, **Privacy** (precision, pause, temporary sharing), **Messaging**, **Retention**, and **Security** (supervised mode).
 
@@ -84,12 +84,27 @@ When sharing is enabled, the app publishes a `HEARTBEAT` event encrypted individ
 | Walking | 5 min |
 | Stationary | 15 min |
 | Low Battery (<20%) | 30 min |
-| Live View (a contact has the map open) | 5 sec |
+| Live View (a contact has your pin selected) | 5 sec |
 | SOS active | 15 sec |
 
-Priority, highest first: SOS, then low battery (which also suppresses Live View), then Live View, then motion state. The motion and low-battery intervals can be changed in Settings; SOS and Live View are fixed.
+Priority, highest first: SOS, then low battery (which also suppresses Live View), then Live View, then motion state. The motion, low-battery and Live View intervals can be changed in Settings (Live View: 5, 10, 15 or 30 s); SOS is fixed.
 
 Motion state is detected by a custom speed-based classifier and corroborated by Android Activity Recognition (sensor-based), so GPS scatter alone can't mislabel a walk as a drive. It is displayed alongside each location ping.
+
+### Battery Use
+The interval above is how often a location is *sent*. How often the phone *gets* a location is set separately, as rarely as the current state allows:
+
+| State | Location checked |
+|---|---|
+| Driving | every 30 s |
+| Walking / Running / Cycling | every 60 s with Activity Recognition, otherwise every 30 s |
+| Stationary, confirmed still by Activity Recognition (or battery saver on) | every 2 min |
+| Stationary, without Activity Recognition | every 30 s for 10 min, every 60 s until 30 min, then every 2 min |
+| Low battery | about a third of the low-battery interval, between 2 and 10 min (10 min by default) |
+| Live View / SOS | at the live interval / every 10 s |
+| Confirming a change of motion (briefly) | every 15 s |
+
+Allowing the **Physical activity** permission therefore saves the most battery; Settings → Location offers it when it is missing. A location request that only relaxes accepts a recent fix instead of waking the GPS for a new one. Relays are kept alive by one shared check every 2 minutes (a NIP-01 `REQ` for an event that cannot exist), instead of a ping per relay, and a relay that doesn't answer is reconnected. One backstop alarm, at most every 15 minutes, revives the heartbeat service if the system stops it, and the missed-location worker only runs while at least one contact has missed-location alerts on.
 
 ### Reading Quality and Retention
 
@@ -97,7 +112,7 @@ Every location attempt is stored once, at ingest, with the reading id, the captu
 
 Quality is applied per consumer, never as a capture-time discard. Contacts and live sharing receive accepted readings only; a rejected reading can never enter a sharing payload. Your own history shows all readings, with rejected ones dimmed and kept out of the solid breadcrumb; the "Hide Low-Accuracy Points" setting hides coarse ones, rejected or not. Attempts with no position (location off, permission withdrawn) are never mapped, and each run of them is shown in the list as a single gap line with its reason and attempt count. Trip/driving detection may use rejected readings but keeps its existing multi-sample hysteresis, so one reading can't flip the mode. The next attempt is scheduled from the last attempt (not the last successful share), with a bounded backoff of at most 2x the cadence, so a run of rejections can't stall collection.
 
-Accepted readings keep the retention policy configured in Settings. Rejected readings are kept for 7 days, then deleted. **Readings are stored even when they are not shared**: "not shared" and "not stored" are different promises. Settings -> Retention -> Clear All Location deletes accepted and rejected readings together; no backfill is performed for gaps that predate this behaviour.
+Accepted readings keep the retention policy configured in Settings. Rejected readings are kept for 7 days, then deleted. **Readings are stored even when they are not shared**: "not shared" and "not stored" are different promises. Settings -> Retention -> Clear All Location Data deletes accepted and rejected readings together; no backfill is performed for gaps that predate this behaviour.
 
 ### Precision Modes
 Each contact relationship can be set to one of two precision levels:
@@ -105,7 +120,9 @@ Each contact relationship can be set to one of two precision levels:
 | Mode | Behaviour |
 |---|---|
 | `EXACT` | Full GPS coordinates transmitted |
-| `SUBURB` | Coordinates rounded to ~0.01°, obscuring exact position within a ~1.1 km radius |
+| `SUBURB` | Coordinates rounded to 0.01° (a grid of about 1.1 km), obscuring the exact position |
+
+SOS alerts and location sent to a supervisor are always exact.
 
 ### Sharing Schedules
 Schedule rules specify which days of the week (Monday-Sunday bitmask) and which minutes of the day (`startMinute`-`endMinute`) sharing is active. Multiple rules are combined with OR logic. An empty rule set means always on. SOS alerts bypass schedules entirely. Rules can be set globally or overridden per contact.
@@ -165,7 +182,7 @@ Temporary shares use the same per-peer configuration the regular sharing uses, b
 | 1073 | `MESSAGE_EDIT` | Sender replaced the text of one of their own messages |
 | 1074 | `MESSAGE_REPLY` | Links a 1:1 message to the earlier message it quotes |
 
-Custom application events (kinds 1040-1069) are tagged with the recipient's public key (`p` tag) and NIP-44 encrypted so only the intended recipient can decrypt them. The exception is kind 5 (`EVENT_DELETION`), which follows the standard NIP-09 format: its content is a plaintext deletion reason and it references the target event via an `e` tag, plus the recipient via a `p` tag so their subscription receives it.
+Custom application events (kinds 1040-1074) are tagged with the recipient's public key (`p` tag) and NIP-44 encrypted so only the intended recipient can decrypt them. The exception is kind 5 (`EVENT_DELETION`), which follows the standard NIP-09 format: its content is a plaintext deletion reason and it references the target event via an `e` tag, plus the recipient via a `p` tag so their subscription receives it.
 
 ## Technical Architecture
 
@@ -180,16 +197,17 @@ Custom application events (kinds 1040-1069) are tagged with the recipient's publ
 | **Maps** | MapLibre Native (OpenStreetMap raster tiles) |
 | **Location** | Google Play services: FusedLocationProviderClient + Activity Recognition |
 | **Motion Classification** | Custom GPS speed engine (MotionMath) fused with Activity Recognition (MotionFusion) |
-| **Background Work** | WorkManager (retention enforcement, missed-location alerts, temporary-share expiry), a self-rearming backstop alarm that revives the heartbeat service, + boot receiver |
+| **Background Work** | WorkManager (retention enforcement, missed-location alerts while any are enabled, temporary-share expiry), a self-rearming backstop alarm that revives the heartbeat service, + boot receiver |
+| **Licences** | AboutLibraries Gradle plugin (licence list generated per build variant) |
 | **QR Codes** | ZXing core for generation and decoding, with CameraX supplying the scanner frames |
 | **Localization** | AppCompat per-app locales (`AppCompatDelegate.setApplicationLocales`) |
 
 ## Building
 
 **Requirements**
-- Android Studio (latest stable recommended, for `compileSdk` 37 support)
+- Android Studio (latest stable recommended, for `compileSdk` 37.1 support)
 - JDK 25+ (the build compiles to Java 21 bytecode)
-- Android SDK: `compileSdk` 37, `targetSdk` 37, `minSdk` 26 (Android 8.0)
+- Android SDK: `compileSdk` 37.1, `targetSdk` 37, `minSdk` 26 (Android 8.0)
 
 ```bash
 git clone https://github.com/daygle/LocaPeer.git
@@ -204,23 +222,23 @@ Signed release builds run on CI (`.github/workflows/android-release.yml`), so th
 manually from the Actions tab:
 
 ```bash
-git tag v1.1.46
-git push origin v1.1.46
+git tag v1.1.86
+git push origin v1.1.86
 ```
 
-A tag build derives both versions from the tag, so no file needs editing: `v1.1.46` gives
-`versionName` 1.1.46 and `versionCode` 10146 (major x 10000 + minor x 100 + patch; minor and patch
+A tag build derives both versions from the tag, so no file needs editing: `v1.1.86` gives
+`versionName` 1.1.86 and `versionCode` 10186 (major x 10000 + minor x 100 + patch; minor and patch
 must stay below 100). Both the tag workflow and the Gradle build itself validate the pair, so a
 tag with minor/patch above 99 - or an explicit `appVersionName`/`appVersionCode` override that
 disagree with each other - fails the build instead of publishing colliding version codes.
 
-The workflow runs lint first (`lintRelease`, with `warningsAsErrors` on), so any lint warning stops
-the release before anything is signed or published. It then builds a signed AAB for Google Play,
+The workflow runs lint (`lintRelease`, with `warningsAsErrors` on) and the unit tests first, so any
+lint warning or failing test stops the release before anything is signed or published. It then builds a signed AAB for Google Play,
 named `LocaPeer-<version>.aab`, attaches it to a GitHub Release and uploads it as a workflow
 artifact on its own, not wrapped in a zip. No APK is built. R8's `mapping.txt` is uploaded as the
 separate `LocaPeer-mapping` artifact; upload it in Play Console alongside the bundle so crash traces
-are deobfuscated. A manual (`workflow_dispatch`) run uses the values in
-`gradle.properties` and only uploads the artifacts.
+are deobfuscated. A manual (`workflow_dispatch`) run uses the versions in
+`gradle.properties`, names the bundle `LocaPeer-<commit>.aab` and only uploads the artifacts.
 
 Add your signing key to **Settings -> Secrets and variables -> Actions** - use the *same keystore*
 you have been signing with, so Play keeps recognising it as your upload key:
@@ -249,6 +267,20 @@ line instead, pass the same values as Gradle properties:
 
 **Public relays**: `wss://relay.daygle.net`, `wss://nos.lol`, `wss://relay.damus.io`, `wss://relay.snort.social`
 
+## Permissions
+
+| Permission | Why |
+|---|---|
+| Location (precise, approximate, all the time) | Share your location, including in the background |
+| Physical activity | Activity Recognition: tells still from moving, so location is checked less often (optional, saves battery) |
+| Notifications | Messages, alerts, SOS and the sharing notification |
+| Camera | Scan invite QR codes |
+| Microphone | Record voice notes |
+| Alarms & reminders (exact alarms) | The backstop alarm that keeps sharing running in Doze |
+| Ignore battery optimisations (offered in Settings → Security → Permissions) | Keep sharing reliable on phones that stop background apps |
+| Biometrics | App lock |
+| Foreground service, wake lock, start at boot, network | Run location sharing in the background and resume it after a restart |
+
 ## Privacy & Security
 
 - **Zero Trust Relay**: The Nostr relay is a dumb transport; all application event payloads are NIP-44 encrypted before leaving the device. The relay can see NIP-09 deletion requests (kind 5, plaintext by standard) and event metadata (kind, timestamp, pubkey), but cannot read your location data or message content.
@@ -263,7 +295,7 @@ line instead, pass the same values as Gradle properties:
 - **Deletion Honesty**: Bulk "mark read / mark unread" on the conversation list never sends read receipts or NIP-09 deletion events to the sender; only opening the chat and explicitly removing content does.
 - **On-Device Geocoding Opt-In**: All geocoding is off by default and gated behind a single "Look Up Addresses" opt-in, because it queries the OS geocoder off-device. That covers reverse geocoding (street addresses in History and on map pins, which sends tracked coordinates) and address search in the geofence editor (which sends only the text you type, when you explicitly run a search).
 - **Replay Protection**: Control events are checked for freshness (300-second window for unlock events, 24-hour window for registration); after being offline, the app catches up on up to 30 days of control events and messages (with their delivery/read receipts) and 7 days of location heartbeats.
-- **Outbox Reliability**: Failed socket sends (e.g. transient disconnect) are parked in a per-relay pending-message table and retried with exponential backoff (5 s → 10 s → ... capped at 5 min). A queued event stays queued until the relay answers `OK` (NIP-01): if the socket drops before the answer, it is resent on the next connection, and a live send that never got an answer is moved into the queue. A relay that rejects an event as `duplicate`, `invalid`, `blocked`, `pow` or `restricted` settles it for good; other rejections (e.g. `rate-limited`) are retried. Relays that never send `OK` are covered by a 30-second timeout, after which the event is assumed delivered so the queue can't grow forever. This way an event travelling across two flaky relays doesn't lose a copy just because one was down at sec 0. Queued location heartbeats are capped at 30 per relay and dropped after 6 hours, since newer positions supersede them (SOS alerts are exempt). Ephemeral signals (typing indicators, live-view requests) are never queued, since they are meaningless once the moment has passed.
+- **Outbox Reliability**: Failed socket sends (e.g. transient disconnect) are parked in a per-relay pending-message table and retried with exponential backoff (5 s → 10 s → ... capped at 5 min). A queued event stays queued until the relay answers `OK` (NIP-01): if the socket drops before the answer, it is resent on the next connection, and a live send that never got an answer is moved into the queue. A relay that rejects an event as `duplicate`, `invalid`, `blocked`, `pow` or `restricted` settles it for good; other rejections (e.g. `rate-limited`) are retried. Relays that never send `OK` are covered by a 30-second timeout, after which the event is assumed delivered so the queue can't grow forever. This way an event travelling across two flaky relays doesn't lose a copy just because one was down at sec 0. Queued location heartbeats are capped at 30 per relay and dropped after 6 hours, since newer positions supersede them. Queued SOS alerts are not capped but are dropped after 1 hour (receivers only alarm on SOS fixes under 10 minutes old). Ephemeral signals (typing indicators, live-view requests) are never queued, since they are meaningless once the moment has passed.
 - **Cross-Relay Suppression Defense**: Recent event IDs are cached only AFTER their Schnorr signature verifies, so a forged-event attack can't poison the cache and silence a genuine event that arrives later. The recent-ID cache keeps a separate window of up to 500 IDs per sender (2,000 in total), so one peer flooding events can only push out its own entries; it is persisted in DataStore every 100 events.
 - **App Lock**: Optional biometric or device-credential prompt at launch, with a user-chosen re-lock grace period. Whole-process backgrounding (via `ProcessLifecycleOwner`) - not per-Activity stop - controls re-lock, so a transient system permission dialog doesn't sign you out mid-task. No static PIN to compromise; the device's own biometrics are the only keys. On Android 11+ the unlock is bound to a per-use Android Keystore key: the app opens only after that key has actually been used, so a spoofed "success" callback isn't enough. Android 8–10 can't bind a device PIN to a key, so there the system prompt's result is trusted.
 - **UI Hardening**: `FLAG_SECURE` prevents screenshots and screen recordings across the whole app, and the private-key reveal screen warns the user to treat the key like a password.
