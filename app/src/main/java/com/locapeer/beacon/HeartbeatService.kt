@@ -90,15 +90,32 @@ const val ACTION_REFRESH_ACTIVITY_RECOGNITION = "com.locapeer.REFRESH_ACTIVITY_R
 /** Slack added to the doze-backstop alarm so the handler normally fires first. */
 private const val PULSE_BACKSTOP_SLACK_MS = 90_000L
 /**
- * Only arm the doze backstop for delays at least this long. Short-interval states
- * (moving profiles) don't need it - doze doesn't engage on a moving device, the
- * watchdog worker covers service death - and arming it there costs a full exact-alarm
- * wakeup per pulse. Applied by BOTH schedulers ([reschedulePulse] and the runnable's
- * own re-post): if either armed unconditionally, one stray reschedule would start a
- * self-perpetuating alarm chain (alarm -> PULSE_CHECK -> reschedule -> alarm...) that
- * keeps exact alarms firing at short cadence indefinitely.
+ * Pulse delays at least this long arm the doze backstop for the pulse itself: the alarm
+ * catches the pulse up if Doze holds the handler back. Shorter delays (moving, live, SOS)
+ * don't need that - Doze doesn't engage on a moving device - so they arm it at
+ * [WATCHDOG_MIN_DELAY_MS] instead (see [backstopDelayMs]).
  */
 private const val DOZE_BACKSTOP_MIN_DELAY_MS = 300_000L
+/**
+ * Shortest backstop alarm. Every pulse pushes the alarm out again, so it never fires
+ * while the service is healthy; it fires only when pulses stop (the service was killed,
+ * or the handler stalled), then revives the service. That makes it the service's only
+ * watchdog - the 15-minute WorkManager check no longer duplicates it. Never shorter than
+ * this, so a stray reschedule can't start a self-perpetuating chain of exact alarms
+ * (alarm -> PULSE_CHECK -> reschedule -> alarm...) at a short cadence.
+ */
+private const val WATCHDOG_MIN_DELAY_MS = 15 * 60_000L
+/** Re-arming the backstop is skipped when the armed alarm is at most this much earlier
+ *  than wanted, so live pulses every few seconds don't re-set an exact alarm each time. */
+private const val BACKSTOP_REARM_TOLERANCE_MS = 60_000L
+
+/** How far out to arm the backstop alarm for a pulse [pulseDelayMs] away. */
+internal fun backstopDelayMs(pulseDelayMs: Long): Long =
+    if (pulseDelayMs >= DOZE_BACKSTOP_MIN_DELAY_MS) pulseDelayMs else WATCHDOG_MIN_DELAY_MS
+
+/** Whether an alarm armed for [armedAtMs] (null = none) must be re-armed for [wantedAtMs]. */
+internal fun backstopNeedsRearm(armedAtMs: Long?, wantedAtMs: Long): Boolean =
+    armedAtMs == null || armedAtMs > wantedAtMs || wantedAtMs - armedAtMs > BACKSTOP_REARM_TOLERANCE_MS
 /** A pulse due within this much of the cadence still goes out, rather than re-posting a
  *  near-instant wait for the last couple of seconds (timer and scheduling jitter). */
 private const val CADENCE_EARLY_TOLERANCE_MS = 2_000L
@@ -377,6 +394,8 @@ class HeartbeatService : LifecycleService() {
     // the stream last stopped), so a rebuild can tell a relaxation from a tightening.
     private var appliedPriority = Priority.PRIORITY_HIGH_ACCURACY
     private var appliedPollMs = 0L
+    /** When the backstop alarm is armed to fire (elapsedRealtime), or null if not armed. */
+    private var armedBackstopAtMs: Long? = null
     @Volatile private var lastPulseElapsedMs = 0L
     /** Set by [pulseNow]: the next pulse is a deliberate early one (first fix, confirmed
      *  departure, SOS, fresh fix after a schedule gap) and must not wait out the cadence. */
@@ -893,7 +912,7 @@ class HeartbeatService : LifecycleService() {
                 val delay = minutesUntilOpen?.let { (it * 60_000L).coerceAtLeast(60_000L) }
                     ?: NEVER_ACTIVE_RECHECK_MS
                 handler.postDelayed(this, delay)
-                if (delay >= DOZE_BACKSTOP_MIN_DELAY_MS) armDozeBackstop(delay)
+                armDozeBackstop(delay)
                 return
             }
 
@@ -915,7 +934,7 @@ class HeartbeatService : LifecycleService() {
                 )
                 if (remaining > CADENCE_EARLY_TOLERANCE_MS) {
                     handler.postDelayed(this, remaining)
-                    if (remaining >= DOZE_BACKSTOP_MIN_DELAY_MS) armDozeBackstop(remaining)
+                    armDozeBackstop(remaining)
                     return
                 }
             }
@@ -942,7 +961,7 @@ class HeartbeatService : LifecycleService() {
             val baseInterval = intervalManager.getIntervalMillis(currentSettings).coerceAtLeast(5000L)
             val interval = AttemptCadence.nextDelayMs(baseInterval, consecutiveRejections)
             handler.postDelayed(this, interval)
-            if (interval >= DOZE_BACKSTOP_MIN_DELAY_MS) armDozeBackstop(interval)
+            armDozeBackstop(interval)
         }
     }
 
@@ -955,10 +974,11 @@ class HeartbeatService : LifecycleService() {
      * revives the service if it died: alarm delivery grants the temporary allowlist
      * that permits the foreground-service start.
      */
-    private fun armDozeBackstop(delayMs: Long) {
+    private fun armDozeBackstop(pulseDelayMs: Long) {
         try {
+            val triggerAt = SystemClock.elapsedRealtime() + backstopDelayMs(pulseDelayMs) + PULSE_BACKSTOP_SLACK_MS
+            if (!backstopNeedsRearm(armedBackstopAtMs, triggerAt)) return
             val alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager
-            val triggerAt = SystemClock.elapsedRealtime() + delayMs + PULSE_BACKSTOP_SLACK_MS
             val lowBattery = intervalManager.isLowBattery()
             // Exact when permitted: on Android 12+ only exact-alarm delivery grants the
             // temporary allowlist that allows the revive-if-died foreground-service
@@ -977,6 +997,7 @@ class HeartbeatService : LifecycleService() {
                     AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi
                 )
             }
+            armedBackstopAtMs = triggerAt
         } catch (e: Exception) {
             Log.w(TAG, "Failed to arm doze backstop alarm", e)
         }
@@ -1838,10 +1859,9 @@ class HeartbeatService : LifecycleService() {
         val elapsed = SystemClock.elapsedRealtime() - lastPulseElapsedMs
         val delay = (interval - elapsed).coerceAtLeast(0L)
         handler.postDelayed(heartbeatRunnable, delay)
-        // Same threshold as the runnable's own re-post (see DOZE_BACKSTOP_MIN_DELAY_MS):
-        // arming unconditionally here started an alarm chain at short intervals, since
-        // each PULSE_CHECK lands back in this method and re-armed the next alarm.
-        if (delay >= DOZE_BACKSTOP_MIN_DELAY_MS) armDozeBackstop(delay)
+        // Each PULSE_CHECK lands back in this method, so the alarm is never armed closer
+        // than WATCHDOG_MIN_DELAY_MS (see backstopDelayMs): no short-interval alarm chain.
+        armDozeBackstop(delay)
     }
 
     /**

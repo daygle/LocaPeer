@@ -31,6 +31,7 @@ import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.io.File
@@ -173,14 +174,10 @@ class LocaPeerApplication : Application(), Configuration.Provider {
 
                 workManager?.let { wm ->
                     RetentionEnforcementWorker.schedule(wm)
-                    // The missed-heartbeat check runs only while it has work: the service to
-                    // watch over, or a contact with missed-location alerts on.
-                    kotlinx.coroutines.flow.combine(
-                        appPreferences.settings,
-                        sharingConfigDao.observeAll(),
-                    ) { settings, configs ->
+                    // The missed-heartbeat check runs only while a contact has missed-location
+                    // alerts on; the heartbeat service is watched by its own backstop alarm.
+                    sharingConfigDao.observeAll().map { configs ->
                         MissedHeartbeatWorker.isNeeded(
-                            serviceWanted = settings.heartbeatEnabled || settings.sosActive,
                             anyMissedAlertEnabled = configs.any { it.notifyOnMissedHeartbeat },
                         )
                     }.distinctUntilChanged().onEach { needed ->
