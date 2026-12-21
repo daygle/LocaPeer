@@ -122,7 +122,8 @@ private const val MSG_CATCHUP_OVERLAP_S = 300L
 private const val MSG_EPOCH_SAVE_INTERVAL_S = 300L
 // Cap on remembered "delete this message" targets that have not arrived yet.
 private const val MAX_EARLY_DELETIONS = 500
-private const val MAX_CATCHUP_SECONDS = 30L * 24 * 3600  // 30 days
+// Stored gift wraps expire on relays after the same span (see STORED_EVENT_RELAY_TTL_S).
+private const val MAX_CATCHUP_SECONDS = com.locapeer.nostr.STORED_EVENT_RELAY_TTL_S  // 30 days
 // Heartbeats are far more numerous than control events, so cap their replay window tighter.
 // Heartbeats expire on relays after the same span (see HEARTBEAT_RELAY_TTL_S): a longer catch-up
 // would only ask for events the relay may already have dropped.

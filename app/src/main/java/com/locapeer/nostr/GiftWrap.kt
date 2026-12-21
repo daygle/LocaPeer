@@ -21,6 +21,14 @@ import kotlinx.serialization.json.longOrNull
 const val GIFT_WRAP_MAX_BACKDATE_S = 3600L
 
 /**
+ * NIP-40 expiry for a stored gift wrap whose event sets none of its own (messages, receipts,
+ * control events): as far back as any catch-up asks (see HeartbeatReceiver), so a relay that
+ * honours NIP-40 drops nothing a device would still fetch. NIP-44 has no forward secrecy, so
+ * bounding what relays keep bounds what a key leaked later could expose.
+ */
+const val STORED_EVENT_RELAY_TTL_S = 30L * 24 * 3600
+
+/**
  * NIP-59 gift wrap: how every LocaPeer event goes over a relay.
  *
  * The app's event is the *rumor*: built and signed as before (so its id is unchanged), then sent
@@ -28,7 +36,7 @@ const val GIFT_WRAP_MAX_BACKDATE_S = 3600L
  * encrypted to the recipient inside a *seal* (kind 13) that the sender signs, and the seal is
  * encrypted again inside the *gift wrap* (kind 1059, or 21059 for ephemeral signals) signed by a
  * key made for that one event. A relay sees only the recipient's `p` tag, a one-time pubkey, a
- * blurred time and, for events that expire, the NIP-40 `expiration` tag.
+ * blurred time and the NIP-40 `expiration` tag (ephemeral wraps, which relays never store, have none).
  */
 internal object GiftWrap {
 
@@ -66,7 +74,10 @@ internal object GiftWrap {
         val wrapPrivHex = crypto.bytesToHex(wrapPriv)
         val wrapPubHex = crypto.bytesToHex(crypto.getXOnlyPublicKey(wrapPriv))
         // NIP-40 expiry has to be visible to the relay, so it is the one inner tag copied out.
+        // An event that sets none (anything but heartbeats and live signals) gets the catch-up
+        // window: [nowSec] is at or after the wrap's backdated time, so it never expires early.
         val expiration = inner.tags.firstOrNull { it.size >= 2 && it[0] == "expiration" }
+            ?: listOf("expiration", (nowSec + STORED_EVENT_RELAY_TTL_S).toString()).takeUnless { ephemeral }
         return NostrEvent.build(
             privKeyHex = wrapPrivHex,
             pubKeyHex = wrapPubHex,
