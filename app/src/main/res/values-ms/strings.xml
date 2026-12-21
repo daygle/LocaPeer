@@ -269,6 +269,7 @@
     <string name="contacts_last_updated_paused">Kemas kini terakhir: %1$s · Perkongsian dijeda</string>
     <string name="contacts_sharing_paused">Perkongsian dijeda</string>
     <string name="contacts_needs_app_update">Perlu mengemas kini LocaPeer</string>
+    <string name="contacts_update_app_to_reach">Kemas kini LocaPeer untuk menghubunginya</string>
     <string name="contacts_view_sharing_settings">Tetapan Perkongsian</string>
     <string name="contacts_view_location_history">Sejarah Lokasi</string>
     <string name="contacts_rename_contact">Namakan Semula Kenalan</string>
@@ -486,6 +487,7 @@
     <string name="chat_preview_location">📍 Lokasi</string>
     <string name="chat_blocked_banner">Anda telah menyekat mesej daripada %1$s. Pergi ke Kenalan untuk menyahsekat.</string>
     <string name="chat_contact_needs_app_update">%1$s menggunakan versi LocaPeer yang lebih lama. Mesej dan lokasi tidak akan sampai kepada anda berdua sehingga dia mengemas kini.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s menggunakan versi LocaPeer yang lebih baharu. Kemas kini LocaPeer untuk terus bertukar mesej dan lokasi dengannya.</string>
     <string name="chat_delete_msg_title">Padam mesej?</string>
     <string name="chat_delete_msg_message">Bagaimanakah anda mahu memadamkan mesej ini?</string>
     <string name="chat_delete_from_contact">Padam daripada kenalan</string>

@@ -44,6 +44,14 @@ class GiftWrapTest {
         assertEquals(inner.copy(sig = ""), rumor)
     }
 
+    @Test fun `the protocol tag travels inside the wrap, never on it`() {
+        val wrap = GiftWrap.wrap(dm(), bob.pub, alice.priv, crypto, ephemeral = false)
+        assertTrue(wrap.tags.none { it.first() == PROTOCOL_TAG })
+        val rumor = GiftWrap.unwrap(wrap, bob.priv, bob.pub, crypto)
+        assertNotNull(rumor)
+        assertEquals(ProtocolInfo(LOCAPEER_PROTOCOL, LOCAPEER_MIN_READ_PROTOCOL), protocolOf(rumor!!))
+    }
+
     @Test fun `relays see only the recipient, a one-time key and a blurred time`() {
         val now = 1_800_000_000L
         val inner = dm()

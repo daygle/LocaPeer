@@ -39,7 +39,9 @@ data class ContactItem(
      */
     val evaluatedAtMs: Long,
     /** The contact still runs a LocaPeer release from before gift wrapping. */
-    val needsAppUpdate: Boolean = false
+    val needsAppUpdate: Boolean = false,
+    /** The contact runs a newer protocol this release can't speak to: the user must update. */
+    val mustUpdateApp: Boolean = false
 )
 
 /** String-resource id emitted on [ContactsViewModel.messages] when an action is blocked
@@ -81,9 +83,9 @@ class ContactsViewModel @Inject constructor(
         peerDao.getAllPeers().distinctUntilChanged(),
         heartbeatDao.getLatestHeartbeatPerDevice().distinctUntilChanged(),
         sharingConfigDao.observeAll().distinctUntilChanged(),
-        outdatedContacts.outdated,
+        outdatedContacts.outdated.combine(outdatedContacts.mustUpdateFor) { old, newer -> old to newer },
         minuteTicker
-    ) { peers, heartbeats, configs, outdated, _ ->
+    ) { peers, heartbeats, configs, (outdated, mustUpdateFor), _ ->
         val hbMap = heartbeats.associateBy { it.deviceId }
         val cfgMap = configs.associateBy { it.peerDeviceId }
         // A contact's announced planned gap is recorded from their SHARING_PAUSED notice or
@@ -104,6 +106,7 @@ class ContactsViewModel @Inject constructor(
                     ),
                     evaluatedAtMs = now,
                     needsAppUpdate = peer.publicKeyHex.lowercase() in outdated,
+                    mustUpdateApp = peer.publicKeyHex.lowercase() in mustUpdateFor,
                 )
             }
             sortWith(compareByDescending<ContactItem> { it.lastHeartbeat?.timestamp ?: 0L }

@@ -269,6 +269,7 @@
     <string name="contacts_last_updated_paused">Cập nhật lần cuối: %1$s · Đã tạm dừng chia sẻ</string>
     <string name="contacts_sharing_paused">Đã tạm dừng chia sẻ</string>
     <string name="contacts_needs_app_update">Cần cập nhật LocaPeer</string>
+    <string name="contacts_update_app_to_reach">Cập nhật LocaPeer để liên lạc</string>
     <string name="contacts_view_sharing_settings">Cài đặt chia sẻ</string>
     <string name="contacts_view_location_history">Lịch sử vị trí</string>
     <string name="contacts_rename_contact">Đổi tên liên hệ</string>
@@ -486,6 +487,7 @@
     <string name="chat_preview_location">📍 Vị trí</string>
     <string name="chat_blocked_banner">Bạn đã chặn tin nhắn từ %1$s. Vào Danh bạ để bỏ chặn.</string>
     <string name="chat_contact_needs_app_update">%1$s đang dùng phiên bản LocaPeer cũ. Tin nhắn và vị trí sẽ không đến được với cả hai bạn cho đến khi họ cập nhật.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s đang dùng phiên bản LocaPeer mới hơn. Hãy cập nhật LocaPeer để tiếp tục trao đổi tin nhắn và vị trí với họ.</string>
     <string name="chat_delete_msg_title">Xóa tin nhắn?</string>
     <string name="chat_delete_msg_message">Bạn muốn xóa tin nhắn này như thế nào?</string>
     <string name="chat_delete_from_contact">Xóa khỏi liên hệ</string>

@@ -269,6 +269,7 @@
     <string name="contacts_last_updated_paused">Ìmúdójúìwọ̀n tó kẹ́yìn: %1$s · A ti dá pínpín dúró</string>
     <string name="contacts_sharing_paused">A ti dá pínpín dúró</string>
     <string name="contacts_needs_app_update">Ó nílò láti ṣe ìmúdójúìwọ̀n LocaPeer</string>
+    <string name="contacts_update_app_to_reach">Ṣe ìmúdójúìwọ̀n LocaPeer láti dé ọ̀dọ̀ wọn</string>
     <string name="contacts_view_sharing_settings">Ètò Ìpínpín</string>
     <string name="contacts_view_location_history">Ìtàn Ipò</string>
     <string name="contacts_rename_contact">Nye kọntaktị aha ọzọ</string>
@@ -486,6 +487,7 @@
     <string name="chat_preview_location">📍 Ipò</string>
     <string name="chat_blocked_banner">O ti mechi ozi láti ọ̀dọ̀ %1$s. Gaa na ojúlùmọ̀ láti ṣí i.</string>
     <string name="chat_contact_needs_app_update">%1$s ń lo ẹ̀yà LocaPeer àtijọ́. Àwọn ìfiránṣẹ́ àti ibi kò ní dé ọ̀dọ̀ ẹnikẹ́ni nínú yín títí wọ́n á fi ṣe ìmúdójúìwọ̀n.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s ń lo ẹ̀yà LocaPeer tuntun. Ṣe ìmúdójúìwọ̀n LocaPeer láti máa bá wọn pín ìfiránṣẹ́ àti ibi.</string>
     <string name="chat_delete_msg_title">Pa ozi rẹ́?</string>
     <string name="chat_delete_msg_message">Kedu ka ị chọrọ isi pa ozi a rẹ́?</string>
     <string name="chat_delete_from_contact">Pa rẹ́ láti ọ̀dọ̀ ojúlùmọ̀</string>

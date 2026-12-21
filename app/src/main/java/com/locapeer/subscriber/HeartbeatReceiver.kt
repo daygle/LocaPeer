@@ -708,8 +708,20 @@ class HeartbeatReceiver @Inject constructor(
                   return@onEach
               }
               val event = (update as RelayUpdate.Event).event
-              // Any gift-wrapped event shows the sender runs a current release.
+              // Any gift-wrapped event shows the sender runs a current release, and says which
+              // protocol it speaks. Only a contact's declaration is kept.
               outdatedContacts.sawModern(event.pubkey, event.createdAt)
+              val protocol = com.locapeer.nostr.protocolOf(event)
+              if (outdatedContacts.wantsProtocol(event.pubkey, event.createdAt, protocol)) {
+                  try {
+                      if (peerDao.getPeer(event.pubkey) != null) {
+                          outdatedContacts.sawProtocol(event.pubkey, event.createdAt, protocol)
+                      }
+                  } catch (e: Exception) {
+                      if (e is kotlinx.coroutines.CancellationException) throw e
+                      Log.w(TAG, "Unable to record a contact's protocol", e)
+                  }
+              }
               // Older than its kind's catch-up window: the relay would once have filtered it out.
               if (event.createdAt < receiveFloors.floorFor(event.kind)) return@onEach
               // A single malformed/hostile event must never cancel the collector and stop

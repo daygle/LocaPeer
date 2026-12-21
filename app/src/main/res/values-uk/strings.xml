@@ -275,6 +275,7 @@
     <string name="contacts_last_updated_paused">Останнє оновлення: %1$s · Передавання призупинено</string>
     <string name="contacts_sharing_paused">Передавання призупинено</string>
     <string name="contacts_needs_app_update">Потрібно оновити LocaPeer</string>
+    <string name="contacts_update_app_to_reach">Оновіть LocaPeer, щоб зв’язатися</string>
     <string name="contacts_view_sharing_settings">Налаштування обміну</string>
     <string name="contacts_view_location_history">Історія місцезнаходжень</string>
     <string name="contacts_rename_contact">Перейменувати контакт</string>
@@ -513,6 +514,7 @@
     <string name="chat_preview_location">📍 Місцезнаходження</string>
     <string name="chat_blocked_banner">Ви заблокували повідомлення від %1$s. Розблокувати можна в розділі «Контакти».</string>
     <string name="chat_contact_needs_app_update">%1$s використовує старішу версію LocaPeer. Доки застосунок не буде оновлено, повідомлення й місцезнаходження не доходитимуть до жодного з вас.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s використовує новішу версію LocaPeer. Оновіть LocaPeer, щоб і далі обмінюватися повідомленнями й місцезнаходженнями.</string>
     <string name="chat_delete_msg_title">Видалити повідомлення?</string>
     <string name="chat_delete_msg_message">Як видалити це повідомлення?</string>
     <string name="chat_delete_from_contact">Видалити в контакту</string>
