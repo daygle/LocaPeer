@@ -17,6 +17,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -64,6 +67,14 @@ class LiveViewSender @Inject constructor(
     @Volatile private var lastAnnounceAt = 0L
     private var cappedLastAnnounceAt: Long? = null
 
+    private val _sessionEnded = MutableStateFlow(false)
+    /**
+     * True once the current viewing session reached [LIVE_VIEW_MAX_SESSION_MS] after having
+     * actually asked for live updates, so the map can say why the pin stopped updating live
+     * and offer to resume. Cleared when a new session starts or viewing stops.
+     */
+    val sessionEnded: StateFlow<Boolean> = _sessionEnded.asStateFlow()
+
     /**
      * [owner] (a screen) is now watching [targetPubkey]. A new or changed target restarts
      * the loop so the request goes out immediately instead of up to [LIVE_VIEW_RESEND_MS]
@@ -85,11 +96,21 @@ class LiveViewSender @Inject constructor(
             if (targets.isEmpty()) {
                 loopJob?.cancel()
                 loopJob = null
+                _sessionEnded.value = false
             }
         }
     }
 
+    /** Start a new session for the current targets after one reached its cap. */
+    fun resumeViewing() {
+        synchronized(lock) {
+            if (targets.isEmpty() || loopJob?.isActive == true) return
+            loopJob = scope.launch { announceLoop() }
+        }
+    }
+
     private suspend fun announceLoop() {
+        _sessionEnded.value = false
         // Cancellation (stopViewing) surfaces as a CancellationException from delay() or a
         // suspend call inside announceOnce; it must propagate to end the loop rather than
         // be swallowed as an ordinary failure.
@@ -105,14 +126,18 @@ class LiveViewSender @Inject constructor(
             if (wait > 0) delay(wait)
         }
         val sessionStart = android.os.SystemClock.elapsedRealtime()
+        var requestedAny = false
         while (true) {
             if (android.os.SystemClock.elapsedRealtime() - sessionStart >= LIVE_VIEW_MAX_SESSION_MS) {
                 Log.d(TAG, "Live-view session reached its cap; no longer requesting live updates")
                 synchronized(lock) { cappedLastAnnounceAt = lastAnnounceAt }
+                // Only a session that really asked for live updates has anything to report
+                // ending (live requests off, or a contact who doesn't share with us).
+                if (requestedAny) _sessionEnded.value = true
                 return
             }
             try {
-                announceOnce()
+                if (announceOnce()) requestedAny = true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -137,20 +162,21 @@ class LiveViewSender @Inject constructor(
         return foreground && screenOn
     }
 
-    private suspend fun announceOnce() {
+    /** Sends one round of live-view requests; returns whether any recipient was asked. */
+    private suspend fun announceOnce(): Boolean {
         if (!isUserActuallyViewing()) {
             Log.d(TAG, "Live-view announce skipped: app not in foreground or screen off")
-            return
+            return false
         }
-        if (!prefs.settings.first().requestLiveBoost) return
+        if (!prefs.settings.first().requestLiveBoost) return false
         val watched = synchronized(lock) { targets.values.toSet() }
-        if (watched.isEmpty()) return
+        if (watched.isEmpty()) return false
         val (privHex, pubHex) = keyManager.ensureKeypair()
         val recipients = peerDao.getAllPeers().first().filter {
             (it.publicKeyHex in watched || it.deviceId in watched) &&
                 (it.locationRole == PeerEntity.ROLE_RECEIVE || it.locationRole == PeerEntity.ROLE_SEND_RECEIVE)
         }
-        if (recipients.isEmpty()) return
+        if (recipients.isEmpty()) return false
 
         val payloadJson = json.encodeToString(
             LiveViewPayload(deviceId = pubHex, sentAtMs = System.currentTimeMillis())
@@ -183,5 +209,6 @@ class LiveViewSender @Inject constructor(
             }
         }
         Log.d(TAG, "Live-view request sent to ${recipients.size} contact(s)")
+        return true
     }
 }

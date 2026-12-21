@@ -936,6 +936,8 @@
     <string name="map_location_off_message">La tua posizione non può essere aggiornata o condivisa finché non attivi la posizione del dispositivo.</string>
     <string name="map_location_off_action">Apri impostazioni</string>
     <string name="map_live">● Live</string>
+    <string name="map_live_session_ended">Gli aggiornamenti in tempo reale sono terminati dopo %1$d minuti.</string>
+    <string name="map_live_resume">Riprendi</string>
     <string name="map_watching_you">👁 Ti sta guardando</string>
     <string name="map_follow_contact">Segui</string>
     <plurals name="settings_queued_message_count">

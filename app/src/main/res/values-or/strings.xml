@@ -937,6 +937,8 @@
     <string name="map_location_off_message">ଆପଣ ଡିଭାଇସ୍ ସ୍ଥାନ ଚାଲୁ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ସ୍ଥାନ ଅପଡେଟ୍ କିମ୍ବା ସେୟାର କରାଯାଇ ପାରିବ ନାହିଁ।</string>
     <string name="map_location_off_action">ସେଟିଂସମୂହ ଖୋଲନ୍ତୁ</string>
     <string name="map_live">● Live</string>
+    <string name="map_live_session_ended">%1$d ମିନିଟ ପରେ ଲାଇଭ୍ ଅପଡେଟ୍ ଶେଷ ହେଲା।</string>
+    <string name="map_live_resume">ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ</string>
     <string name="map_watching_you">👁 ଆପଣଙ୍କୁ ଦେଖୁଛନ୍ତି</string>
     <string name="map_follow_contact">ଅନୁସରଣ କରନ୍ତୁ</string>
     <plurals name="settings_queued_message_count">

@@ -161,6 +161,14 @@ class MapViewModel @Inject constructor(
         liveViewSender.startViewing(owner = this, targetPubkey = targetPubkey)
     }
 
+    /** True when the selected contact's live session reached its time limit. */
+    val liveSessionEnded: StateFlow<Boolean> = liveViewSender.sessionEnded
+
+    /** Start a new live session for the selected contact after the last one ended. */
+    fun resumeLiveView() {
+        if (liveTarget != null) liveViewSender.resumeViewing()
+    }
+
     /** Stop asking anyone for live updates from this screen, if currently doing so. */
     fun stopLiveView() {
         if (liveTarget == null) return

@@ -967,6 +967,8 @@
     <string name="map_location_off_message">Twoja pozycja nie może być aktualizowana ani udostępniana, dopóki nie włączysz lokalizacji w urządzeniu.</string>
     <string name="map_location_off_action">Otwórz ustawienia</string>
     <string name="map_live">● Na żywo</string>
+    <string name="map_live_session_ended">Aktualizacje na żywo zakończyły się po %1$d minutach.</string>
+    <string name="map_live_resume">Wznów</string>
     <string name="map_watching_you">👁 Obserwuje cię</string>
     <string name="map_follow_contact">Śledź</string>
     <plurals name="settings_queued_message_count">
