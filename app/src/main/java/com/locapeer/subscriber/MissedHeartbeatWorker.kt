@@ -205,6 +205,20 @@ class MissedHeartbeatWorker @AssistedInject constructor(
     companion object {
         private const val WORK_NAME = "missed_heartbeat_check"
 
+        /**
+         * Whether the 15-minute check has any job to do: restart the heartbeat service
+         * ([serviceWanted]: sharing on, or an SOS), or watch a contact for missed updates
+         * ([anyMissedAlertEnabled]; always on for a device we supervise). Otherwise it would
+         * only wake the phone every 15 minutes to find nothing to do.
+         */
+        fun isNeeded(serviceWanted: Boolean, anyMissedAlertEnabled: Boolean): Boolean =
+            serviceWanted || anyMissedAlertEnabled
+
+        /** Schedule the check when [needed], cancel it when not. */
+        fun reconcile(workManager: WorkManager, needed: Boolean) {
+            if (needed) schedule(workManager) else workManager.cancelUniqueWork(WORK_NAME)
+        }
+
         fun schedule(workManager: WorkManager) {
             val request = PeriodicWorkRequestBuilder<MissedHeartbeatWorker>(15, TimeUnit.MINUTES)
                 .build()

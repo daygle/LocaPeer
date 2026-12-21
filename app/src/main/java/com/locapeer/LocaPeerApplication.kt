@@ -29,6 +29,7 @@ import com.locapeer.util.NotificationCancelToken
 import com.locapeer.util.backgroundScope
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -43,6 +44,7 @@ class LocaPeerApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var heartbeatReceiver: HeartbeatReceiver
     @Inject lateinit var appPreferences: AppPreferences
+    @Inject lateinit var sharingConfigDao: com.locapeer.data.dao.PeerSharingConfigDao
     @Inject lateinit var appLockManager: AppLockManager
     // Injected (not used here) so the singleton is constructed at app start and retries any
     // register answer whose publish failed or was interrupted by a process death.
@@ -170,8 +172,24 @@ class LocaPeerApplication : Application(), Configuration.Provider {
                 }
 
                 workManager?.let { wm ->
-                    MissedHeartbeatWorker.schedule(wm)
                     RetentionEnforcementWorker.schedule(wm)
+                    // The missed-heartbeat check runs only while it has work: the service to
+                    // watch over, or a contact with missed-location alerts on.
+                    kotlinx.coroutines.flow.combine(
+                        appPreferences.settings,
+                        sharingConfigDao.observeAll(),
+                    ) { settings, configs ->
+                        MissedHeartbeatWorker.isNeeded(
+                            serviceWanted = settings.heartbeatEnabled || settings.sosActive,
+                            anyMissedAlertEnabled = configs.any { it.notifyOnMissedHeartbeat },
+                        )
+                    }.distinctUntilChanged().onEach { needed ->
+                        try {
+                            MissedHeartbeatWorker.reconcile(wm, needed)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Failed to update the missed-heartbeat check", e)
+                        }
+                    }.launchIn(appScope)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Background initialization failure", e)
