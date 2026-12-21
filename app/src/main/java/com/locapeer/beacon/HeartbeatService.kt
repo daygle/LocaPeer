@@ -123,7 +123,8 @@ private const val CLASSIFY_BOOST_MS = 45_000L
  * small, bounded battery cost. Auto-expires back to the stationary profile.
  */
 private const val STATIONARY_ANCHOR_BOOST_MS = 20_000L
-/** Stationary GPS poll when only GPS can notice a departure (see [buildLocationRequest]). */
+/** Stationary GPS poll when only GPS can notice a departure, for the first minutes of a
+ *  stay (see [stationaryPollMs]). */
 private const val STATIONARY_POLL_MS = 30_000L
 /**
  * Stationary GPS poll while Activity Recognition's motion sensors confirm the device is
@@ -142,6 +143,32 @@ private const val ARRIVAL_FIX_MAX_AGE_MS = 0L
 /** How long the AR arrival fast path waits for that fresh fix before giving up (the
  *  normal GPS transition still covers the arrival at its slower pace). */
 private const val ARRIVAL_FIX_TIMEOUT_MS = 10_000L
+
+/**
+ * Stationary poll steps while only GPS can notice a departure: how long the device has
+ * been settled -> poll. A departure is most likely soon after arriving (a quick stop), so
+ * the poll starts fast and relaxes over a long stay, ending at the AR-still backstop.
+ */
+private val STATIONARY_POLL_STEPS = listOf(
+    10 * 60_000L to STATIONARY_POLL_MS,
+    30 * 60_000L to 60_000L,
+)
+
+/**
+ * Stationary GPS poll. With Activity Recognition confirming stillness (or Battery Saver
+ * on) it is the [STATIONARY_AR_STILL_POLL_MS] backstop. Without it, only GPS can notice a
+ * departure, so it follows [STATIONARY_POLL_STEPS] by how long the device has been
+ * settled ([stationaryForMs]), ending at the same backstop.
+ */
+internal fun stationaryPollMs(arConfirmsStill: Boolean, powerSaving: Boolean, stationaryForMs: Long): Long {
+    if (arConfirmsStill || powerSaving) return STATIONARY_AR_STILL_POLL_MS
+    return STATIONARY_POLL_STEPS.firstOrNull { (until, _) -> stationaryForMs < until }?.second
+        ?: STATIONARY_AR_STILL_POLL_MS
+}
+
+/** When the stationary poll next relaxes, measured from settling; null once at its slowest. */
+internal fun nextStationaryPollStepMs(stationaryForMs: Long): Long? =
+    STATIONARY_POLL_STEPS.firstOrNull { (until, _) -> stationaryForMs < until }?.first
 
 /** Moving GPS poll while only the GPS classifier can notice a change of motion. */
 private const val MOVING_POLL_MS = 30_000L
@@ -350,6 +377,9 @@ class HeartbeatService : LifecycleService() {
     /** Elapsed-time deadline until which GPS stays high-accuracy after settling, to sharpen
      *  the resting anchor before relaxing to the stationary profile (see STATIONARY_ANCHOR_BOOST_MS). */
     @Volatile private var stationaryAnchorBoostUntilMs = 0L
+    /** When the cadence state last became STATIONARY (elapsedRealtime), for the GPS-only
+     *  stationary poll that relaxes over a long stay (see stationaryPollMs). */
+    private var stationarySinceMs = 0L
     /**
      * True while location updates are stopped because the global schedule is inactive,
      * so the pulse that finds the schedule open again knows to restart GPS. Probing
@@ -657,6 +687,7 @@ class HeartbeatService : LifecycleService() {
     private fun refreshCadenceState(): Boolean {
         val cadence = effectiveIntervalState()
         if (cadence == appliedCadenceState) return false
+        if (cadence == MotionState.STATIONARY) stationarySinceMs = SystemClock.elapsedRealtime()
         appliedCadenceState = cadence
         intervalManager.updateMotionState(cadence)
         return true
@@ -764,6 +795,11 @@ class HeartbeatService : LifecycleService() {
         diagnostics.onAnchorBoost()
         handler.removeCallbacks(stationaryAnchorDowngrade)
         handler.postDelayed(stationaryAnchorDowngrade, STATIONARY_ANCHOR_BOOST_MS)
+    }
+
+    private val stationaryPollRelax = Runnable {
+        // The device has been settled long enough for the GPS-only stationary poll to relax.
+        if (isStarted) updateLocationRequest()
     }
 
     private val stationaryAnchorDowngrade = Runnable {
@@ -1317,8 +1353,9 @@ class HeartbeatService : LifecycleService() {
             // poll a drive could be 5-10 minutes old before anyone was told.
             // When AR independently confirms the device is still, it covers departure
             // detection and the poll relaxes to a backstop (see STATIONARY_AR_STILL_POLL_MS).
+            // Without AR the poll relaxes over a long stay (see stationaryPollMs).
             cadenceState == MotionState.STATIONARY ->
-                if (arConfirmsStill() || powerSaving) STATIONARY_AR_STILL_POLL_MS else STATIONARY_POLL_MS
+                stationaryPollMs(arConfirmsStill(), powerSaving, now - stationarySinceMs)
             else -> movingPollMs(cadenceState, arFeedLive())
         }
         val maxDelayMs = when {
@@ -1329,8 +1366,20 @@ class HeartbeatService : LifecycleService() {
             // No extra batching on top of the relaxed AR-still poll, so a GPS-only
             // departure (AR missed the transition) is still seen within one poll.
             cadenceState == MotionState.STATIONARY && (arConfirmsStill() || powerSaving) -> pollIntervalMs
-            cadenceState == MotionState.STATIONARY -> pollIntervalMs * 2
+            // Batch the fast early polls, but never past the backstop poll, so a GPS-only
+            // departure is still seen within two minutes however long the stay.
+            cadenceState == MotionState.STATIONARY ->
+                (pollIntervalMs * 2).coerceAtMost(STATIONARY_AR_STILL_POLL_MS)
             else -> pollIntervalMs
+        }
+        // Rebuild the request when the GPS-only stationary poll is due to relax next.
+        handler.removeCallbacks(stationaryPollRelax)
+        if (cadenceState == MotionState.STATIONARY && !arConfirmsStill() && !powerSaving &&
+            !isSos && !lowBattery && !liveView && !boosting && !anchorBoosting
+        ) {
+            nextStationaryPollStepMs(now - stationarySinceMs)?.let { step ->
+                handler.postDelayed(stationaryPollRelax, stationarySinceMs + step - now)
+            }
         }
         appliedArConfirmsStill = arConfirmsStill()
         appliedArFeedLive = arFeedLive()
@@ -1350,6 +1399,7 @@ class HeartbeatService : LifecycleService() {
 
     private fun suspendLocationUpdatesForSchedule() {
         stopLocationWatchdog()
+        handler.removeCallbacks(stationaryPollRelax)
         gpsSuspendedBySchedule = true
         try {
             fusedLocation.removeLocationUpdates(locationCallback)
@@ -2232,6 +2282,7 @@ class HeartbeatService : LifecycleService() {
         handler.removeCallbacks(heartbeatRunnable)
         handler.removeCallbacks(locationBoostDowngrade)
         handler.removeCallbacks(stationaryAnchorDowngrade)
+        handler.removeCallbacks(stationaryPollRelax)
         try {
             unregisterReceiver(batteryEventReceiver)
         } catch (e: Exception) {
