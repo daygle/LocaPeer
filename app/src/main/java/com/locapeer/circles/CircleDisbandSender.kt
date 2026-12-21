@@ -13,7 +13,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Publishes a circle creator's [NostrEventKind.CIRCLE_DISBAND] notice, one NIP-44-encrypted copy
+ * Publishes a circle creator's [NostrEventKind.CIRCLE_DISBAND] notice, one gift-wrapped copy
  * per recipient. Used both when the creator deletes a circle for everyone and when they remove a
  * member: either way the recipient's copy of the circle must go, and recipients only honour the
  * notice from the circle's recorded creator.
@@ -29,7 +29,6 @@ class CircleDisbandSender @Inject constructor(
     /** Sends the notice to each of [recipients] (our own key is skipped). Failures are logged per recipient. */
     suspend fun send(circleId: String, recipients: Collection<String>, controlVersion: Long) {
         val (privHex, pubHex) = keyManager.ensureKeypair()
-        val privBytes = crypto.hexToBytes(privHex)
         val payload = json.encodeToString(CircleDisbandPayload(circleId, controlVersion.takeIf { it > 0 }))
         withContext(Dispatchers.Default) {
             recipients.filter { !it.equals(pubHex, ignoreCase = true) }.distinct().forEach { memberPub ->
@@ -38,7 +37,7 @@ class CircleDisbandSender @Inject constructor(
                         privKeyHex = privHex,
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.CIRCLE_DISBAND,
-                        content = crypto.nip44Encrypt(privBytes, memberPub, payload),
+                        content = payload,
                         tags = listOf(listOf("p", memberPub)),
                         crypto = crypto
                     )

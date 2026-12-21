@@ -215,16 +215,11 @@ class ContactAddExecutor @Inject constructor(
                 senderDeviceId = pubHex,
                 senderRelayUrl = myRelay,
             )
-            val encrypted = crypto.nip44Encrypt(
-                crypto.hexToBytes(privHex),
-                target.publicKeyHex,
-                json.encodeToString(payload),
-            )
             val event = NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.TRACK_REQUEST,
-                content = encrypted,
+                content = json.encodeToString(payload),
                 tags = listOf(listOf("p", target.publicKeyHex)),
                 crypto = crypto,
             )

@@ -181,20 +181,13 @@ class LiveViewSender @Inject constructor(
         val payloadJson = json.encodeToString(
             LiveViewPayload(deviceId = pubHex, sentAtMs = System.currentTimeMillis())
         )
-        // Decode once: the same key is used for every recipient in the loop.
-        val privBytes = crypto.hexToBytes(privHex)
         recipients.forEach { recipient ->
             try {
-                val encrypted = crypto.nip44Encrypt(
-                    senderPrivKey = privBytes,
-                    recipientXOnlyHex = recipient.publicKeyHex,
-                    plaintext = payloadJson
-                )
                 val event = NostrEvent.build(
                     privKeyHex = privHex,
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.LIVE_VIEW_REQUEST,
-                    content = encrypted,
+                    content = payloadJson,
                     tags = listOf(
                         listOf("p", recipient.publicKeyHex),
                         // Stale within a minute; let NIP-40 relays discard it.

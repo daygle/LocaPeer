@@ -46,9 +46,9 @@ internal class RemovedRecipients(private val exemptKinds: Set<Int>) {
         KIND.find(message)?.groupValues?.get(1)?.toIntOrNull()
 
     private companion object {
-        // The stored frame is compact JSON, so a recipient tag is exactly ["p","<64 hex>"]. A
-        // NIP-44 payload is base64 and cannot contain a quote or a bracket, so a match can only
-        // land on a tag.
+        // The stored frame is compact JSON, so a recipient tag is exactly ["p","<64 hex>"]. The
+        // content is a JSON string, so every quote inside it is escaped as \" and a match can
+        // only land on a tag.
         val PEER_TAG = Regex("""\["p","([0-9a-fA-F]{64})"\]""")
         val KIND = Regex(""""kind":(\d+)""")
     }

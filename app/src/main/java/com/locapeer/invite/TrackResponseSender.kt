@@ -188,13 +188,12 @@ class TrackResponseSender @Inject constructor(
         pubHex: String,
     ) {
         if (recipientRelay.isNotBlank()) relayClient.connect(recipientRelay)
-        val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), recipientPubkey, plaintext)
         relayClient.publishEvent(
             NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = kind,
-                content = encrypted,
+                content = plaintext,
                 tags = listOf(listOf("p", recipientPubkey)),
                 crypto = crypto
             )

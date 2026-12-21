@@ -277,6 +277,17 @@ class KeyManager @Inject constructor(
      * Cancellation is rethrown: [decryptStoredKey] delays between attempts, and swallowing that
      * would report "no key" for a call whose caller has already stopped waiting.
      */
+    /**
+     * The identity as [ensureKeypair] already loaded it, as (private, public) hex, without
+     * suspending; null until then. For relay socket threads, which open every incoming gift
+     * wrap and cannot wait on the Keystore.
+     */
+    fun loadedKeypair(): Pair<String, String>? {
+        val priv = cachedPrivHex ?: return null
+        val pub = _publicKeyFlow.value ?: return null
+        return priv to pub
+    }
+
     suspend fun getPrivateKeyHex(): String? = cachedPrivHex ?: mutex.withLock {
         cachedPrivHex ?: readPrivateKey()
     }

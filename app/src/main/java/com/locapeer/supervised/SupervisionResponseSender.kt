@@ -223,17 +223,12 @@ class SupervisionResponseSender @Inject constructor(
                 requestCreatedAt = response.requestCreatedAt
             )
         )
-        val encrypted = crypto.nip44Encrypt(
-            crypto.hexToBytes(privHex),
-            response.requesterPubkey,
-            payload
-        )
         return NostrEvent.build(
             privKeyHex = privHex,
             pubKeyHex = pubHex,
             kind = if (response.accepted) NostrEventKind.SUPERVISED_REGISTER_ACCEPT
                    else NostrEventKind.SUPERVISED_REGISTER_DECLINE,
-            content = encrypted,
+            content = payload,
             tags = listOf(listOf("p", response.requesterPubkey)),
             crypto = crypto
         )

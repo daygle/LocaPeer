@@ -29,7 +29,6 @@ import com.locapeer.data.entity.PeerEntity
 import java.util.UUID
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
-import com.locapeer.nostr.NostrFilter
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.util.launchToCompletion
 import androidx.core.content.FileProvider
@@ -172,10 +171,6 @@ class MessagingViewModel @Inject constructor(
     private val lastTypingSentAt = mutableMapOf<String, Long>()
     private var myListeningPubkey: String? = null
 
-    /** Subscription id for this ViewModel instance's TYPING REQ. It must be per instance, not
-     *  per identity: two live chat destinations share one identity, and a single shared id let a
-     *  newer instance's onCleared() close the older instance's still-needed subscription. */
-    private val dmSubscriptionId = "lp-dm-" + java.util.UUID.randomUUID().toString().take(8)
     private var eventsJob: Job? = null
 
     fun sendLocation(peerId: String) {
@@ -298,7 +293,7 @@ class MessagingViewModel @Inject constructor(
 
     /**
      * Owner's "Delete for Everyone": notify every member that the circle is disbanded, then remove
-     * our own copy. Each member gets their own NIP-44-encrypted [NostrEventKind.CIRCLE_DISBAND]
+     * our own copy. Each member gets their own gift-wrapped [NostrEventKind.CIRCLE_DISBAND]
      * control message; a recipient acts on it only when the signed sender is the circle's recorded
      * creator, so a member can't disband a circle they don't own.
      *
@@ -402,16 +397,14 @@ class MessagingViewModel @Inject constructor(
                 }
                 // Tell the owner we left so they remove us from the circle's membership.
                 try {
-                    val privBytes = crypto.hexToBytes(privHex)
                     val payload = json.encodeToString(
                         com.locapeer.circles.CircleLeavePayload(circleId, circle.controlVersion.takeIf { it > 0 })
                     )
-                    val encrypted = crypto.nip44Encrypt(privBytes, owner, payload)
                     val event = NostrEvent.build(
                         privKeyHex = privHex,
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.CIRCLE_LEAVE,
-                        content = encrypted,
+                        content = payload,
                         tags = listOf(listOf("p", owner)),
                         crypto = crypto
                     )
@@ -451,7 +444,7 @@ class MessagingViewModel @Inject constructor(
     }
 
     /**
-     * Fan a message out to every circle member as an individually NIP-44-encrypted DM, then store
+     * Fan a message out to every circle member as an individually gift-wrapped DM, then store
      * one local row in the circle thread. There is no shared group key: each member gets their own
      * ciphertext, and the envelope carries the member list so a recipient can materialise the circle.
      */
@@ -506,12 +499,11 @@ class MessagingViewModel @Inject constructor(
                 withContext(Dispatchers.Default) {
                     members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
                         try {
-                            val encrypted = crypto.nip44Encrypt(privBytes, memberPub, envelope)
                             val event = NostrEvent.build(
                                 privKeyHex = privHex,
                                 pubKeyHex = pubHex,
                                 kind = NostrEventKind.ENCRYPTED_DM,
-                                content = encrypted,
+                                content = envelope,
                                 tags = listOf(listOf("p", memberPub)),
                                 crypto = crypto
                             )
@@ -597,7 +589,7 @@ class MessagingViewModel @Inject constructor(
 
     /**
      * Compresses a picked image down to the [MediaUtils.MAX_IMAGE_BYTES] cap and fans it out to
-     * every non-self circle member as a media-in-group NIP-44 DM. The image is encrypted into
+     * every non-self circle member as a media-in-group DM. The image is encrypted into
      * EACH recipient's individually-addressed copy on the relay (no shared group key); the
      * recipient side probes [MediaWire] inside [GroupWire.text] and reverses the nesting.
      */
@@ -620,7 +612,7 @@ class MessagingViewModel @Inject constructor(
 
     /**
      * Fan out a media envelope (image or voice) to every non-self circle member as a nested
-     * group + media NIP-44 DM:
+     * group + media DM:
      *
      *   outer plaintext = GroupWire.encode(GroupMessage(text = MediaWire.encode(media)))
      *
@@ -664,12 +656,11 @@ class MessagingViewModel @Inject constructor(
                 withContext(Dispatchers.Default) {
                     members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
                         try {
-                            val encrypted = crypto.nip44Encrypt(privBytes, memberPub, outerGroupEnvelope)
                             val event = NostrEvent.build(
                                 privKeyHex = privHex,
                                 pubKeyHex = pubHex,
                                 kind = NostrEventKind.ENCRYPTED_DM,
-                                content = encrypted,
+                                content = outerGroupEnvelope,
                                 tags = listOf(listOf("p", memberPub)),
                                 crypto = crypto,
                             )
@@ -788,7 +779,6 @@ class MessagingViewModel @Inject constructor(
             if (targetId.isNullOrBlank()) return
             val payload = json.encodeToString(ReactionPayload(targetId, emoji ?: "", groupId))
             val (privHex, pubHex) = keyManager.ensureKeypair()
-            val privBytes = crypto.hexToBytes(privHex)
             val recipients = if (groupId != null) {
                 circleDao.getMemberPubkeys(groupId).filter { !it.equals(pubHex, ignoreCase = true) }
             } else {
@@ -797,12 +787,11 @@ class MessagingViewModel @Inject constructor(
             withContext(Dispatchers.Default) {
                 recipients.forEach { recipientPub ->
                     try {
-                        val encrypted = crypto.nip44Encrypt(privBytes, recipientPub, payload)
                         val event = NostrEvent.build(
                             privKeyHex = privHex,
                             pubKeyHex = pubHex,
                             kind = NostrEventKind.MESSAGE_REACTION,
-                            content = encrypted,
+                            content = payload,
                             tags = listOf(listOf("p", recipientPub)),
                             crypto = crypto
                         )
@@ -1001,20 +990,18 @@ class MessagingViewModel @Inject constructor(
                 }
                 val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
                 val (privHex, pubHex) = keyManager.ensureKeypair()
-                val privBytes = crypto.hexToBytes(privHex)
                 // Only a message of this conversation that the contact also holds can be quoted.
                 val quoted = replyTo?.takeIf {
                     it.groupId == null && it.peerId == peerId && it.nostrEventId.isNotBlank()
                 }
 
                 val event = withContext(Dispatchers.Default) {
-                    val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, content)
                     val tags = listOf(listOf("p", peer.publicKeyHex))
                     NostrEvent.build(
                         privKeyHex = privHex,
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.ENCRYPTED_DM,
-                        content = encrypted,
+                        content = content,
                         tags = tags,
                         crypto = crypto
                     )
@@ -1069,7 +1056,7 @@ class MessagingViewModel @Inject constructor(
                     privKeyHex = privHex,
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.MESSAGE_REPLY,
-                    content = crypto.nip44Encrypt(crypto.hexToBytes(privHex), recipientPub, payload),
+                    content = payload,
                     tags = listOf(listOf("p", recipientPub)),
                     crypto = crypto
                 )
@@ -1111,7 +1098,6 @@ class MessagingViewModel @Inject constructor(
                 val editedAt = System.currentTimeMillis()
                 val payload = json.encodeToString(MessageEditPayload(targetId, text, groupId, editedAt))
                 val (privHex, pubHex) = keyManager.ensureKeypair()
-                val privBytes = crypto.hexToBytes(privHex)
                 val recipients = if (groupId != null) {
                     circleDao.getMemberPubkeys(groupId).filter { !it.equals(pubHex, ignoreCase = true) }
                 } else {
@@ -1125,7 +1111,7 @@ class MessagingViewModel @Inject constructor(
                                 privKeyHex = privHex,
                                 pubKeyHex = pubHex,
                                 kind = NostrEventKind.MESSAGE_EDIT,
-                                content = crypto.nip44Encrypt(privBytes, recipientPub, payload),
+                                content = payload,
                                 tags = listOf(listOf("p", recipientPub)),
                                 crypto = crypto
                             )
@@ -1483,15 +1469,13 @@ class MessagingViewModel @Inject constructor(
             try {
                 val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
                 val (privHex, pubHex) = keyManager.ensureKeypair()
-                val privBytes = crypto.hexToBytes(privHex)
                 val plaintext = MediaWire.encode(media)
                 val event = withContext(Dispatchers.Default) {
-                    val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, plaintext)
                     NostrEvent.build(
                         privKeyHex = privHex,
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.ENCRYPTED_DM,
-                        content = encrypted,
+                        content = plaintext,
                         tags = listOf(listOf("p", peer.publicKeyHex)),
                         crypto = crypto
                     )
@@ -1539,29 +1523,12 @@ class MessagingViewModel @Inject constructor(
 
     fun startListening(myPubHex: String) {
         if (myListeningPubkey == myPubHex && eventsJob?.isActive == true) return
-        // An identity change (private-key import or restore) must close the old subscription:
-        // leaving it open kept a second REQ alive on every relay for the life of the process.
-        myListeningPubkey?.takeIf { it != myPubHex }?.let {
-            relayClient.unsubscribe(dmSubscriptionId)
-        }
         myListeningPubkey = myPubHex
-        viewModelScope.launch {
-            // Only TYPING (ephemeral, needs live UI handling) is subscribed here. Incoming DMs,
-            // receipts, acks and NIP-09 deletions are handled by the always-on HeartbeatReceiver
-            // (so they apply even while this screen is closed), and this screen reflects them
-            // through Room flows.
-            // From now on only: a typing indicator means nothing after the fact.
-            val since = System.currentTimeMillis() / 1000L
-            relayClient.subscribe(
-                dmSubscriptionId,
-                NostrFilter(
-                    kinds = listOf(NostrEventKind.TYPING),
-                    pTags = listOf(myPubHex),
-                    since = since
-                )
-            )
-        }
-
+        // Typing indicators arrive as ephemeral gift wraps on HeartbeatReceiver's always-on
+        // subscription, which carries every event addressed to us; relays can't tell a typing
+        // wrap from any other, so a REQ of this screen's own would only fetch duplicates. This
+        // screen just picks them out of the shared stream. Incoming DMs, receipts, acks and
+        // deletions are handled by HeartbeatReceiver itself and reach this screen through Room.
         eventsJob?.cancel()
         eventsJob = relayClient.events
             .onEach { event ->
@@ -1582,8 +1549,9 @@ class MessagingViewModel @Inject constructor(
     }
 
     private fun processTypingEvent(event: NostrEvent) {
-        // A relay replays stored typing events when the subscription is re-sent after a
-        // reconnect; only a recent one means the contact is typing now.
+        // Typing goes out as an ephemeral gift wrap that relays don't store, but one can still
+        // arrive late (a slow socket, a relay that holds ephemeral events briefly); only a
+        // recent one means the contact is typing now.
         if (!isFreshTypingEvent(event.createdAt, System.currentTimeMillis() / 1000L)) return
         val fromPubkey = event.pubkey
         viewModelScope.launch {
@@ -1605,17 +1573,15 @@ class MessagingViewModel @Inject constructor(
         try {
             val peer = peerDao.getPeer(peerPubkey) ?: return
             val (privHex, pubHex) = keyManager.ensureKeypair()
-            val privBytes = crypto.hexToBytes(privHex)
             // Receivers bound how many ids one receipt may carry, so a large backlog is split.
             eventIds.chunked(ReadReceiptPayload.SEND_CHUNK).forEach { chunk ->
                 val payload = json.encodeToString(ReadReceiptPayload(chunk))
                 val event = withContext(Dispatchers.Default) {
-                    val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, payload)
                     NostrEvent.build(
                         privKeyHex = privHex,
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.READ_RECEIPT,
-                        content = encrypted,
+                        content = payload,
                         tags = listOf(listOf("p", peer.publicKeyHex)),
                         crypto = crypto
                     )
@@ -1633,15 +1599,13 @@ class MessagingViewModel @Inject constructor(
         try {
             val peer = peerDao.getPeer(peerPubkey) ?: return
             val (privHex, pubHex) = keyManager.ensureKeypair()
-            val privBytes = crypto.hexToBytes(privHex)
 
             val event = withContext(Dispatchers.Default) {
-                val encrypted = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, "{\"typing\":true}")
                 NostrEvent.build(
                     privKeyHex = privHex,
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.TYPING,
-                    content = encrypted,
+                    content = "{\"typing\":true}",
                     tags = listOf(listOf("p", peer.publicKeyHex)),
                     crypto = crypto
                 )
@@ -1661,9 +1625,6 @@ class MessagingViewModel @Inject constructor(
         cancelRecording()
         releaseRecorder()
         stopAudio()
-        if (myListeningPubkey != null) {
-            relayClient.unsubscribe(dmSubscriptionId)
-        }
     }
 }
 

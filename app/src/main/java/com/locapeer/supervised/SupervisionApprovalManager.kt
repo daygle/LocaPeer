@@ -256,12 +256,11 @@ class SupervisionApprovalManager @Inject constructor(
                 kind = NostrEventKind.CONTACT_ADD_RESPONSE
             }
         }
-        val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), request.fromPubkey, payload)
         val event = NostrEvent.build(
             privKeyHex = privHex,
             pubKeyHex = pubHex,
             kind = kind,
-            content = encrypted,
+            content = payload,
             tags = listOf(listOf("p", request.fromPubkey)),
             crypto = crypto
         )

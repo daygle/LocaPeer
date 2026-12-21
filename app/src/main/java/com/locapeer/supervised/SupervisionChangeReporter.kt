@@ -182,13 +182,12 @@ class SupervisionChangeReporter @Inject constructor(
                 val payload = json.encodeToString(
                     SettingsChangeSummaryPayload(entries = entries.map { it.copy(supervisorPubkey = "") })
                 )
-                val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
                 relayClient.publishEvent(
                     NostrEvent.build(
                         privKeyHex = privHex,
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.SETTINGS_CHANGE_SUMMARY,
-                        content = encrypted,
+                        content = payload,
                         tags = listOf(listOf("p", supervisorPubkey)),
                         crypto = crypto
                     )

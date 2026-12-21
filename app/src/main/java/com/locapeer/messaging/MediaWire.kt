@@ -5,7 +5,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * Wire format for image / voice / file messages. Like [GroupWire], a media message is an ordinary
- * NIP-44 encrypted DM (kind ENCRYPTED_DM) whose decrypted plaintext is this envelope, distinguished
+ * DM (kind ENCRYPTED_DM) whose content is this envelope, distinguished
  * from plain text by a leading [MAGIC] tag immediately followed by the JSON object. Plain text
  * messages stay raw, so older clients and the location-pin detection keep working untouched.
  *

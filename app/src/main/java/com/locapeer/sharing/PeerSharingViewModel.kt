@@ -325,18 +325,13 @@ class PeerSharingViewModel @Inject constructor(
                 isRoleChange = true,
                 requestedRole = requestedRole
             )
-            val encrypted = crypto.nip44Encrypt(
-                crypto.hexToBytes(privHex),
-                peer.publicKeyHex,
-                json.encodeToString(payload)
-            )
             relayClient.connect(peer.relayUrl)
             relayClient.publishEvent(
                 NostrEvent.build(
                     privKeyHex = privHex,
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.TRACK_REQUEST,
-                    content = encrypted,
+                    content = json.encodeToString(payload),
                     tags = listOf(listOf("p", peer.publicKeyHex)),
                     crypto = crypto
                 )

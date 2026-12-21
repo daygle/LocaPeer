@@ -4,8 +4,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Wire format for circle (group) messages. A group message is an ordinary NIP-44 encrypted DM
- * (kind ENCRYPTED_DM) whose decrypted plaintext is this envelope, distinguished from a plain
+ * Wire format for circle (group) messages. A group message is an ordinary DM
+ * (kind ENCRYPTED_DM) whose content is this envelope, distinguished from a plain
  * text message by a leading [MAGIC] tag. Plain 1:1 messages stay raw text, so
  * older clients and the existing link/pin detection keep working untouched.
  *
