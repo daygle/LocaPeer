@@ -59,6 +59,10 @@ class LiveViewSender @Inject constructor(
     private var loopJob: Job? = null
     private val targets = HashMap<Any, String>()
     private val lock = Any()
+    // When the running loop last tried to announce, and - once a session hit the cap - the
+    // last announce of that session, so a quick reselect waits out the session gap.
+    @Volatile private var lastAnnounceAt = 0L
+    private var cappedLastAnnounceAt: Long? = null
 
     /**
      * [owner] (a screen) is now watching [targetPubkey]. A new or changed target restarts
@@ -89,7 +93,24 @@ class LiveViewSender @Inject constructor(
         // Cancellation (stopViewing) surfaces as a CancellationException from delay() or a
         // suspend call inside announceOnce; it must propagate to end the loop rather than
         // be swallowed as an ordinary failure.
+        // Each loop is one viewing session: it starts when a pin is selected (a changed
+        // target restarts it) and ends at LIVE_VIEW_MAX_SESSION_MS, after which the contact
+        // falls back to their normal cadence until the pin is selected again.
+        // Reselecting right after a capped session: hold the first request until the
+        // contact's device has seen a long enough pause to start a new session (see
+        // LIVE_VIEW_SESSION_GAP_MS); sooner, it would count as the capped session going on.
+        val resumeAt = synchronized(lock) { cappedLastAnnounceAt }?.plus(LIVE_VIEW_SESSION_GAP_MS + 5_000L)
+        if (resumeAt != null) {
+            val wait = resumeAt - android.os.SystemClock.elapsedRealtime()
+            if (wait > 0) delay(wait)
+        }
+        val sessionStart = android.os.SystemClock.elapsedRealtime()
         while (true) {
+            if (android.os.SystemClock.elapsedRealtime() - sessionStart >= LIVE_VIEW_MAX_SESSION_MS) {
+                Log.d(TAG, "Live-view session reached its cap; no longer requesting live updates")
+                synchronized(lock) { cappedLastAnnounceAt = lastAnnounceAt }
+                return
+            }
             try {
                 announceOnce()
             } catch (e: CancellationException) {
@@ -97,6 +118,7 @@ class LiveViewSender @Inject constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "Live-view announce failed", e)
             }
+            lastAnnounceAt = android.os.SystemClock.elapsedRealtime()
             delay(LIVE_VIEW_RESEND_MS)
         }
     }

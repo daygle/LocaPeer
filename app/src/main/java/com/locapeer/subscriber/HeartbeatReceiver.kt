@@ -894,7 +894,13 @@ class HeartbeatReceiver @Inject constructor(
         val newWatcher = !liveViewRegistry.isViewing(event.pubkey)
         // grant() reports the inactive -> active transition; only then must we wake the
         // service, since while already live it re-reads the registry every 5s on its own.
-        if (liveViewRegistry.grant(event.pubkey)) nudgeLiveView()
+        val becameActive = liveViewRegistry.grant(event.pubkey)
+        if (!liveViewRegistry.isViewing(event.pubkey)) {
+            // Refused: this viewer's session reached LIVE_VIEW_MAX_SESSION_MS.
+            Log.d(TAG, "Live-view request refused for ${event.pubkey}: session cap reached")
+            return
+        }
+        if (becameActive) nudgeLiveView()
         if (newWatcher) alertNewWatcher(peer)
         Log.d(TAG, "Live-view request granted for ${event.pubkey}")
     }
