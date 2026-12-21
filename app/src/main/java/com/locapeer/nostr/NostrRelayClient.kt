@@ -667,7 +667,17 @@ class NostrRelayClient @Inject constructor(
 
     private suspend fun publishNow(event: NostrEvent, queueIfUndelivered: Boolean) {
         val wrap = wrapForRelay(event, ephemeral = !queueIfUndelivered) ?: return
-        sendEventToAll(wrap, eventFrame(event), event.id, queueIfUndelivered)
+        val frame = eventFrame(event)
+        // An event can wait here while earlier ones are wrapped, and the user can remove its
+        // contact meanwhile. Check under the outbox lock, as [queuePending] does, so it cannot
+        // reach a relay after [purgeQueuedFor] ran; the removal notices stay exempt.
+        outboxMutex.withLock {
+            if (removedRecipients.blocks(frame) { peerDao.getPeer(it) != null }) {
+                Log.d(TAG, "Dropped an outgoing event for a removed contact")
+                return
+            }
+            sendEventToAll(wrap, frame, event.id, queueIfUndelivered)
+        }
     }
 
     /** `["EVENT", event]`. The outbox keeps the app event in this form, unwrapped, so its kind
