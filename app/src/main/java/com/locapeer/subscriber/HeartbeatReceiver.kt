@@ -84,6 +84,7 @@ import com.locapeer.supervised.UnlockResponsePayload
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrFilter
+import com.locapeer.nostr.GIFT_WRAP_MAX_BACKDATE_S
 import com.locapeer.nostr.HistoryPage
 import com.locapeer.nostr.LEGACY_CATCH_UP_LIMIT
 import com.locapeer.nostr.RelayUpdate
@@ -109,9 +110,7 @@ private const val TAG = "HeartbeatReceiver"
 private const val CHANNEL_ID_ALERTS = com.locapeer.util.AppNotifications.CHANNEL_ALERTS
 private const val CHANNEL_ID_MESSAGES = com.locapeer.util.AppNotifications.CHANNEL_MESSAGES
 private const val SUB_ID = "lp-hb"
-private const val SUB_ID_CONTROL = "lp-ctrl"
-private const val SUB_ID_HB_CATCHUP = "lp-hb-catchup"
-private const val SUB_ID_MSG_CATCHUP = "lp-msg-catchup"
+private const val SUB_ID_CATCHUP = "lp-catchup"
 // Message catch-up starts this far before the saved sync point. It absorbs sender clock
 // skew and events a relay had replayed but this device had not yet processed when the
 // sync point was saved; redelivered messages are dropped by their event id.
@@ -391,6 +390,22 @@ internal fun messageCatchUpSince(lastSyncEpoch: Long, nowEpoch: Long): Long =
     if (lastSyncEpoch <= 0L) nowEpoch
     else maxOf(lastSyncEpoch - MSG_CATCHUP_OVERLAP_S, nowEpoch - MAX_CATCHUP_SECONDS).coerceAtMost(nowEpoch)
 
+/**
+ * The oldest event, by its own time, that this session accepts in each group of kinds: the
+ * `since` each group's subscription used before relays saw only gift wraps. Live-only kinds (a
+ * live-view request) are taken from the session start, as the real-time subscription did.
+ */
+internal data class ReceiveFloors(val control: Long, val messages: Long, val heartbeats: Long, val liveOnly: Long)
+
+/** The floor for [kind]; 0 before the subscriptions are made, when nothing can arrive anyway. */
+internal fun ReceiveFloors?.floorFor(kind: Int): Long = when {
+    this == null -> 0L
+    kind == NostrEventKind.HEARTBEAT || kind == NostrEventKind.SOS_ALERT -> heartbeats
+    kind in MESSAGE_KINDS -> messages
+    kind in CONTROL_KINDS -> control
+    else -> liveOnly
+}
+
 private val CONTROL_KINDS = listOf(
     NostrEventKind.TRACK_REQUEST,
     NostrEventKind.TRACK_ACCEPT,
@@ -446,6 +461,9 @@ class HeartbeatReceiver @Inject constructor(
 ) {
     private val scope = backgroundScope(TAG)
     private val json = Json { ignoreUnknownKeys = true }
+
+    /** Oldest event of each kind this session accepts; see [ReceiveFloors]. */
+    @Volatile private var receiveFloors: ReceiveFloors? = null
 
     /** Highest heartbeat event epoch persisted as the catch-up baseline (throttled). */
     @Volatile private var lastPersistedHbEpoch = 0L
@@ -595,109 +613,56 @@ class HeartbeatReceiver @Inject constructor(
             relayClient.connect()
             val nowEpoch = Instant.now().epochSecond
 
-            // Real-time subscription: all event types from this moment forward
+            // Relays only see gift wraps (kind 1059, or 21059 for ephemeral signals), so every
+            // subscription asks for those addressed to us and the kind inside is sorted out after
+            // opening. A wrap is dated up to GIFT_WRAP_MAX_BACKDATE_S in the past, so each
+            // subscription reaches back that much further than the events it is meant to find.
+            val lastControlEpoch = prefs.getLastControlSubEpoch()
+            val controlSince = maxOf(lastControlEpoch - 5, nowEpoch - MAX_CATCHUP_SECONDS)
+            pendingControlEpoch = nowEpoch
+            val lastMsgEpoch = prefs.getLastMessageSubEpoch()
+            val msgSince = messageCatchUpSince(lastMsgEpoch, nowEpoch)
+            lastPersistedMsgEpoch = lastMsgEpoch
+            messageCatchUpEpoch = nowEpoch
+            val lastHbEpoch = prefs.getLastHeartbeatSubEpoch()
+            val hbSince = maxOf(lastHbEpoch - 5, nowEpoch - MAX_HB_CATCHUP_SECONDS)
+            heartbeatCatchUpEpoch = nowEpoch
+            lastPersistedHbEpoch = maxOf(lastHbEpoch, hbSince)
+            receiveFloors = ReceiveFloors(
+                control = controlSince, messages = msgSince, heartbeats = hbSince, liveOnly = nowEpoch
+            )
+
+            // Real-time subscription: every event from this moment forward.
             relayClient.subscribe(
                 SUB_ID,
                 NostrFilter(
-                    kinds = listOf(
-                        NostrEventKind.HEARTBEAT,
-                        NostrEventKind.SOS_ALERT,
-                        NostrEventKind.PURGE_REQUEST,
-                        NostrEventKind.MESSAGE_PURGE_REQUEST,
-                        NostrEventKind.ENCRYPTED_DM,
-                        NostrEventKind.READ_RECEIPT,
-                        NostrEventKind.DELIVERY_ACK,
-                        NostrEventKind.MESSAGE_REACTION,
-                        NostrEventKind.MESSAGE_EDIT,
-                        NostrEventKind.MESSAGE_REPLY,
-                        NostrEventKind.SUPERVISED_UNLOCK_REQUEST,
-                        NostrEventKind.SUPERVISED_UNLOCK_RESPONSE,
-                        NostrEventKind.SUPERVISED_REGISTER,
-                        NostrEventKind.SUPERVISED_REGISTER_ACCEPT,
-                        NostrEventKind.SUPERVISED_REGISTER_DECLINE,
-                        NostrEventKind.SUPERVISED_INVITE,
-                        NostrEventKind.SUPERVISED_INVITE_RESPONSE,
-                        NostrEventKind.SUPERVISED_SUPERVISOR_END,
-                        NostrEventKind.SUPERVISED_DISABLE_REQUEST,
-                        NostrEventKind.SUPERVISED_DISABLE_RESPONSE,
-                        NostrEventKind.SUPERVISED_WIPE_NOTICE,
-                        NostrEventKind.CONTACT_ADD_REQUEST,
-                        NostrEventKind.CONTACT_ADD_RESPONSE,
-                        NostrEventKind.SETTINGS_CHANGE_SUMMARY,
-                        NostrEventKind.TRACK_REQUEST,
-                        NostrEventKind.TRACK_ACCEPT,
-                        NostrEventKind.TRACK_DECLINE,
-                        NostrEventKind.PEER_REMOVED,
-                        NostrEventKind.DELETE_MY_MESSAGES,
-                        NostrEventKind.DELETE_MY_LOCATION,
-                        NostrEventKind.TRACKING_ALERT,
-                        NostrEventKind.CIRCLE_LEAVE,
-                        NostrEventKind.CIRCLE_DISBAND,
-                        NostrEventKind.LIVE_VIEW_REQUEST,
-                        NostrEventKind.SHARING_PAUSED,
-                        NostrEventKind.EVENT_DELETION
-                    ),
+                    kinds = listOf(NostrEventKind.GIFT_WRAP, NostrEventKind.EPHEMERAL_GIFT_WRAP),
                     pTags = listOf(pubHex),
-                    since = nowEpoch
+                    since = nowEpoch - GIFT_WRAP_MAX_BACKDATE_S
                 )
             )
 
-            // Catch-up subscription: contact management events only, from last known sync point.
-            // Ensures PEER_REMOVED / TRACK_DECLINE / DELETE events sent while offline are replayed.
-            // MAX_CATCHUP_SECONDS caps history so we don't request ancient events.
-            val lastControlEpoch = prefs.getLastControlSubEpoch()
-            val catchUpSince = maxOf(lastControlEpoch - 5, nowEpoch - MAX_CATCHUP_SECONDS)
-            pendingControlEpoch = nowEpoch
+            // Catch-up: everything sent while this app was not running, from the oldest of the
+            // three sync points. Control events (PEER_REMOVED, TRACK_DECLINE, deletions) and
+            // messages are capped at MAX_CATCHUP_SECONDS, location at MAX_HB_CATCHUP_SECONDS;
+            // relays can no longer tell the kinds apart, so [receiveFloors] applies each limit
+            // once the wrap is open, exactly where the relay used to.
+            val catchUpSince = minOf(controlSince, msgSince, hbSince) - GIFT_WRAP_MAX_BACKDATE_S
             relayClient.subscribe(
-                SUB_ID_CONTROL,
+                SUB_ID_CATCHUP,
                 NostrFilter(
-                    kinds = CONTROL_KINDS,
+                    kinds = listOf(NostrEventKind.GIFT_WRAP),
                     pTags = listOf(pubHex),
                     since = catchUpSince,
                     limit = LEGACY_CATCH_UP_LIMIT,
                     historyPage = HistoryPage()
                 )
             )
-
-            Log.d(TAG, "Control catch-up since epoch $catchUpSince (last sync: $lastControlEpoch)")
-
-            // Message catch-up: the real-time subscription above only covers events created
-            // after this start, so messages, receipts and purge requests sent while the app
-            // was not running would otherwise never arrive.
-            val lastMsgEpoch = prefs.getLastMessageSubEpoch()
-            val msgSince = messageCatchUpSince(lastMsgEpoch, nowEpoch)
-            lastPersistedMsgEpoch = lastMsgEpoch
-            messageCatchUpEpoch = nowEpoch
-            relayClient.subscribe(
-                SUB_ID_MSG_CATCHUP,
-                NostrFilter(
-                    kinds = MESSAGE_KINDS,
-                    pTags = listOf(pubHex),
-                    since = msgSince,
-                    limit = LEGACY_CATCH_UP_LIMIT,
-                    historyPage = HistoryPage()
-                )
+            Log.d(
+                TAG,
+                "Catch-up since epoch $catchUpSince (control $lastControlEpoch, messages $lastMsgEpoch, " +
+                    "location $lastHbEpoch)"
             )
-            Log.d(TAG, "Message catch-up since epoch $msgSince (last sync: $lastMsgEpoch)")
-
-            // Heartbeat catch-up: replay location/SOS events sent while this device was
-            // offline, so contacts' location history has no gaps. Without this, only
-            // heartbeats that arrive while the app is running are ever stored.
-            val lastHbEpoch = prefs.getLastHeartbeatSubEpoch()
-            val hbSince = maxOf(lastHbEpoch - 5, nowEpoch - MAX_HB_CATCHUP_SECONDS)
-            heartbeatCatchUpEpoch = nowEpoch
-            lastPersistedHbEpoch = maxOf(lastHbEpoch, hbSince)
-            relayClient.subscribe(
-                SUB_ID_HB_CATCHUP,
-                NostrFilter(
-                    kinds = listOf(NostrEventKind.HEARTBEAT, NostrEventKind.SOS_ALERT),
-                    pTags = listOf(pubHex),
-                    since = hbSince,
-                    limit = LEGACY_CATCH_UP_LIMIT,
-                    historyPage = HistoryPage()
-                )
-            )
-            Log.d(TAG, "Heartbeat catch-up since epoch $hbSince (last sync: $lastHbEpoch)")
         }
 
         relayClient.updates
@@ -713,6 +678,8 @@ class HeartbeatReceiver @Inject constructor(
                   return@onEach
               }
               val event = (update as RelayUpdate.Event).event
+              // Older than its kind's catch-up window: the relay would once have filtered it out.
+              if (event.createdAt < receiveFloors.floorFor(event.kind)) return@onEach
               // A single malformed/hostile event must never cancel the collector and stop
               // all future event processing - isolate every dispatch.
               try {
@@ -768,24 +735,18 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun completeCatchUp(subscriptionId: String) {
         // Completion arrives in the same ordered stream as the events. The older
         // pages must be processed before a checkpoint can move past this replay.
-        when (subscriptionId) {
-            SUB_ID_CONTROL -> {
-                if (pendingControlEpoch > 0L) {
-                    prefs.setLastControlSubEpoch(pendingControlEpoch)
-                    pendingControlEpoch = 0L
-                }
-            }
-            SUB_ID_MSG_CATCHUP -> {
-                messagesInSync = true
-                advanceMessageBaseline(messageCatchUpEpoch)
-            }
-            SUB_ID_HB_CATCHUP -> {
-                flushBatch(fromTimer = false)
-                if (batchMutex.withLock { pendingHeartbeats.isEmpty() }) {
-                    heartbeatsInSync = true
-                    advanceHeartbeatBaseline(heartbeatCatchUpEpoch)
-                }
-            }
+        // One catch-up covers all three sync points, so finishing it advances each of them.
+        if (subscriptionId != SUB_ID_CATCHUP) return
+        if (pendingControlEpoch > 0L) {
+            prefs.setLastControlSubEpoch(pendingControlEpoch)
+            pendingControlEpoch = 0L
+        }
+        messagesInSync = true
+        advanceMessageBaseline(messageCatchUpEpoch)
+        flushBatch(fromTimer = false)
+        if (batchMutex.withLock { pendingHeartbeats.isEmpty() }) {
+            heartbeatsInSync = true
+            advanceHeartbeatBaseline(heartbeatCatchUpEpoch)
         }
     }
 

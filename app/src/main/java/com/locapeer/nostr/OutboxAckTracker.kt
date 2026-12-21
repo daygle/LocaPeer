@@ -14,14 +14,22 @@ package com.locapeer.nostr
  */
 internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
 
-    /** [pendingRowId] is the outbox row the event was flushed from, or null for a live send. */
-    data class InFlight(val eventId: String, val message: String, val pendingRowId: Long?, val sentAtMs: Long)
+    /** [pendingRowId] is the outbox row the event was flushed from, or null for a live send.
+     *  [eventId] is the id the relay answers for (the gift wrap's); [innerId] is the app event's
+     *  own id inside it, and [message] the frame the outbox keeps for that event. */
+    data class InFlight(
+        val eventId: String,
+        val message: String,
+        val pendingRowId: Long?,
+        val sentAtMs: Long,
+        val innerId: String = eventId,
+    )
 
     private val inFlight = LinkedHashMap<String, InFlight>()
 
     @Synchronized
-    fun sent(eventId: String, message: String, pendingRowId: Long?, nowMs: Long) {
-        inFlight[eventId] = InFlight(eventId, message, pendingRowId, nowMs)
+    fun sent(eventId: String, message: String, pendingRowId: Long?, nowMs: Long, innerId: String = eventId) {
+        inFlight[eventId] = InFlight(eventId, message, pendingRowId, nowMs, innerId)
     }
 
     /** Events sent and still awaiting the relay's answer. */

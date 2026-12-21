@@ -26,4 +26,23 @@ class HistoryPageTest {
         assertFalse(before.isBefore(before))
         assertFalse(HistoryCursor(42, "c".repeat(64)).isBefore(before))
     }
+
+    @Test
+    fun legacyPagingStepsBackWithUntilAndStops() {
+        val first = NostrFilter(kinds = listOf(1059), since = 100, limit = 1000, historyPage = HistoryPage())
+        val second = legacyNextPage(first, oldestCreatedAt = 500)
+        assertEquals(first.copy(until = 500), second)
+        assertEquals(first.copy(until = 400), legacyNextPage(second!!, oldestCreatedAt = 400))
+        // No progress (a full page all in one second), nothing delivered, or past the start.
+        assertEquals(null, legacyNextPage(second, oldestCreatedAt = 500))
+        assertEquals(null, legacyNextPage(first, oldestCreatedAt = Long.MAX_VALUE))
+        assertEquals(null, legacyNextPage(first, oldestCreatedAt = 99))
+    }
+
+    @Test
+    fun untilIsLeftOutOfTheWireFormatUntilSet() {
+        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
+        assertEquals("""{"since":1}""", json.encodeToString(NostrFilter.serializer(), NostrFilter(since = 1)))
+        assertEquals("""{"since":1,"until":2}""", json.encodeToString(NostrFilter.serializer(), NostrFilter(since = 1, until = 2)))
+    }
 }

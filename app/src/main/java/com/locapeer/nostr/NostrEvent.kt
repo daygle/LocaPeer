@@ -11,7 +11,21 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 
 object NostrEventKind {
-    const val ENCRYPTED_DM = 44
+    /** NIP-59 seal (kind 13): the sender's signed, encrypted envelope around an unsigned rumor. */
+    const val SEAL = 13
+
+    /** NIP-59 gift wrap (kind 1059): the only kind LocaPeer publishes for stored events. Every
+     *  app event below travels as the unsigned rumor inside a seal inside one of these, signed by
+     *  a one-time key, so relays see neither the sender, the inner kind nor the real time. */
+    const val GIFT_WRAP = 1059
+
+    /** Ephemeral gift wrap (kind 21059): the same envelope for signals that are worthless once
+     *  missed (typing, live-view requests). Relays forward it to live subscribers and keep none. */
+    const val EPHEMERAL_GIFT_WRAP = 21059
+
+    // The app's own kinds below only ever appear inside a gift wrap. 1075 and 1076 replace 44
+    // and 1059, numbers other NIPs already use.
+    const val ENCRYPTED_DM = 1075
     const val EVENT_DELETION = 5
     const val HEARTBEAT = 1040
     const val SOS_ALERT = 1041
@@ -32,7 +46,7 @@ object NostrEventKind {
     const val SUPERVISED_REGISTER_ACCEPT = 1056
     const val SUPERVISED_REGISTER_DECLINE = 1057
     const val TRACKING_ALERT = 1058
-    const val CIRCLE_LEAVE = 1059
+    const val CIRCLE_LEAVE = 1076
     // Sent by a viewer while they have the recipient's pin selected, asking it to broadcast
     // location at a fast "live" cadence for a short lease. Purely a rate hint - it never
     // grants access the recipient's role/pause settings don't already allow.
@@ -127,9 +141,9 @@ data class NostrEvent(
             kind: Int,
             content: String,
             tags: List<List<String>> = emptyList(),
-            crypto: CryptoUtils
+            crypto: CryptoUtils,
+            createdAt: Long = System.currentTimeMillis() / 1000L
         ): NostrEvent {
-            val createdAt = System.currentTimeMillis() / 1000L
             val serialized = serializeForId(pubKeyHex, createdAt, kind, tags, content)
             val idBytes = crypto.sha256(serialized.toByteArray(StandardCharsets.UTF_8))
             val idHex = crypto.bytesToHex(idBytes)
@@ -146,6 +160,18 @@ data class NostrEvent(
                 sig = sigHex
             )
         }
+
+        /** NIP-01 event id of these fields, as lowercase hex. */
+        internal fun computeId(
+            pubkey: String,
+            createdAt: Long,
+            kind: Int,
+            tags: List<List<String>>,
+            content: String,
+            crypto: CryptoUtils
+        ): String = crypto.bytesToHex(
+            crypto.sha256(serializeForId(pubkey, createdAt, kind, tags, content).toByteArray(StandardCharsets.UTF_8))
+        )
 
         private fun serializeForId(
             pubkey: String,
@@ -211,6 +237,7 @@ data class HistoryPage(val before: HistoryCursor? = null)
 data class NostrFilter(
     val kinds: List<Int>? = null,
     val since: Long? = null,
+    val until: Long? = null,
     val limit: Int? = null,
     @SerialName("#p") val pTags: List<String>? = null,
     @SerialName("locapeer_page") val historyPage: HistoryPage? = null
