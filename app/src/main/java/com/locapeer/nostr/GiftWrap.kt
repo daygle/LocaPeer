@@ -139,7 +139,8 @@ internal object GiftWrap {
         if (withSig) put("sig", JsonPrimitive(event.sig))
     }.toString()
 
-    private fun backdated(nowSec: Long): Long = nowSec - random.nextInt(GIFT_WRAP_MAX_BACKDATE_S.toInt() + 1)
+    private fun backdated(nowSec: Long): Long =
+        (nowSec - random.nextInt(GIFT_WRAP_MAX_BACKDATE_S.toInt() + 1)).coerceAtLeast(0L)
 
     private fun isHex64(value: String): Boolean =
         value.length == 64 && value.all { it in '0'..'9' || it in 'a'..'f' }

@@ -59,11 +59,18 @@ class GiftWrapTest {
     }
 
     @Test fun `ephemeral signals use the ephemeral kind dated now`() {
-        val wrap = GiftWrap.wrap(dm(kind = NostrEventKind.TYPING), bob.pub, alice.priv, crypto, ephemeral = true, nowSec = 42L)
+        val wrap = GiftWrap.wrap(dm(kind = NostrEventKind.TYPING), bob.pub, alice.priv, crypto, ephemeral = true, nowSec = 1_800_000_000L)
 
         assertEquals(NostrEventKind.EPHEMERAL_GIFT_WRAP, wrap.kind)
-        assertEquals(42L, wrap.createdAt)
+        assertEquals(1_800_000_000L, wrap.createdAt)
         assertEquals(NostrEventKind.TYPING, GiftWrap.unwrap(wrap, bob.priv, bob.pub, crypto)?.kind)
+    }
+
+    @Test fun `backdating never dates an event before the epoch`() {
+        val wrap = GiftWrap.wrap(dm(), bob.pub, alice.priv, crypto, ephemeral = false, nowSec = 10L)
+
+        assertTrue(wrap.createdAt in 0L..10L)
+        assertNotNull(GiftWrap.unwrap(wrap, bob.priv, bob.pub, crypto))
     }
 
     @Test fun `expiration is copied to the wrap so relays can drop it`() {
