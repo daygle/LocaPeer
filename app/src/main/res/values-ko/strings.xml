@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">동작 감지</string>
     <string name="settings_motion_detection_on">기록에서 이동 유형(걷기, 운전)을 더 정밀하게 표시합니다</string>
     <string name="settings_motion_detection_off">더 정확한 이동 라벨을 위해 신체 활동 접근을 허용하세요</string>
+    <string name="settings_motion_battery_title">동작 감지로 배터리 절약</string>
+    <string name="settings_motion_battery_subtitle">신체 활동 접근을 허용하면 가만히 있거나 걸을 때 위치를 덜 자주 확인합니다.</string>
     <string name="settings_battery_optimization">배터리 최적화</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer가 백그라운드에서 자유롭게 실행될 수 있습니다</string>
     <string name="settings_battery_optimization_restricted">시스템 설정에서 \'제한 없음\'으로 설정하려면 탭하세요</string>

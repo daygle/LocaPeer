@@ -146,6 +146,8 @@
     <string name="settings_motion_detection">Detecção de Movimento</string>
     <string name="settings_motion_detection_on">Refina seu tipo de movimento (caminhada, condução) no histórico</string>
     <string name="settings_motion_detection_off">Permite acesso à atividade física para rótulos de movimento mais precisos</string>
+    <string name="settings_motion_battery_title">Economize bateria com a detecção de movimento</string>
+    <string name="settings_motion_battery_subtitle">Permita o acesso à atividade física para que sua localização seja verificada com menos frequência quando você estiver parado ou a pé.</string>
     <string name="settings_battery_optimization">Otimização de Bateria</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer pode rodar livremente em segundo plano</string>
     <string name="settings_battery_optimization_restricted">Toque para definir Irrestrito nas configurações do sistema</string>

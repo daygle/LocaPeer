@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Gano Motsi</string>
     <string name="settings_motion_detection_on">Yana tace nau\'in motsin ku (tafiya, tuki) a tarihi</string>
     <string name="settings_motion_detection_off">Ba da damar shiga ayyukan jiki don ingantaccen lakabin motsi</string>
+    <string name="settings_motion_battery_title">Ajiye batir da gano motsi</string>
+    <string name="settings_motion_battery_subtitle">Ba da damar samun ayyukan jiki domin a riƙa duba wurinka ƙasa da haka lokacin da kake tsaye ko a ƙafa.</string>
     <string name="settings_battery_optimization">Inganta Baturi</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer na iya yin aiki a bango kyauta</string>
     <string name="settings_battery_optimization_restricted">Danna don saita zuwa Ba shi da iyaka a saitunan tsarin</string>

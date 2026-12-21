@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Rörelsedetektering</string>
     <string name="settings_motion_detection_on">Förfinar din rörelsetyp (gång, bilkörning) i historiken</string>
     <string name="settings_motion_detection_off">Tillåt åtkomst till fysisk aktivitet för mer exakta rörelseetiketter</string>
+    <string name="settings_motion_battery_title">Spara batteri med rörelseavkänning</string>
+    <string name="settings_motion_battery_subtitle">Tillåt åtkomst till fysisk aktivitet så att din plats kontrolleras mer sällan när du står still eller går.</string>
     <string name="settings_battery_optimization">Batterioptimering</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer kan köras fritt i bakgrunden</string>
     <string name="settings_battery_optimization_restricted">Tryck för att ställa in Obegränsad i systeminställningarna</string>

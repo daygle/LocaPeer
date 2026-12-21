@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">गति पहचान</string>
     <string name="settings_motion_detection_on">इतिहास में आपकी गति के प्रकार (चलना, गाड़ी चलाना) को परिष्कृत करता है</string>
     <string name="settings_motion_detection_off">अधिक सटीक गति लेबल के लिए शारीरिक गतिविधि की अनुमति दें</string>
+    <string name="settings_motion_battery_title">गति पहचान से बैटरी बचाएँ</string>
+    <string name="settings_motion_battery_subtitle">शारीरिक गतिविधि की अनुमति दें, ताकि आपके रुके रहने या पैदल चलने पर आपकी लोकेशन कम बार जाँची जाए।</string>
     <string name="settings_battery_optimization">बैटरी अनुकूलन</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer बैकग्राउंड में स्वतंत्र रूप से चल सकता है</string>
     <string name="settings_battery_optimization_restricted">सिस्टम सेटिंग्स में अप्रतिबंधित पर सेट करने के लिए टैप करें</string>

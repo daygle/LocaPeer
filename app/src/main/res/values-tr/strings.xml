@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Hareket Algılama</string>
     <string name="settings_motion_detection_on">Geçmişteki hareket türünüzü (yürüme, sürüş) hassaslaştırır</string>
     <string name="settings_motion_detection_off">Daha doğru hareket etiketleri için fiziksel aktivite erişimine izin verin</string>
+    <string name="settings_motion_battery_title">Hareket algılamayla pil tasarrufu</string>
+    <string name="settings_motion_battery_subtitle">Fiziksel etkinlik erişimine izin verin; böylece dururken veya yürürken konumunuz daha seyrek kontrol edilir.</string>
     <string name="settings_battery_optimization">Pil Optimizasyonu</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer arka planda serbestçe çalışabilir</string>
     <string name="settings_battery_optimization_restricted">Sistem ayarlarında Kısıtlanmamış olarak ayarlamak için dokunun</string>

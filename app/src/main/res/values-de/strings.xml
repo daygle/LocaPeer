@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Bewegungserkennung</string>
     <string name="settings_motion_detection_on">Verfeinert Ihren Bewegungstyp (Gehen, Fahren) im Verlauf</string>
     <string name="settings_motion_detection_off">Zugriff auf körperliche Aktivität für genauere Bewegungsbezeichnungen erlauben</string>
+    <string name="settings_motion_battery_title">Akku sparen mit Bewegungserkennung</string>
+    <string name="settings_motion_battery_subtitle">Erlaube den Zugriff auf körperliche Aktivität, damit dein Standort seltener abgefragt wird, wenn du stillstehst oder zu Fuß unterwegs bist.</string>
     <string name="settings_battery_optimization">Akku-Optimierung</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer kann frei im Hintergrund ausgeführt werden</string>
     <string name="settings_battery_optimization_restricted">Tippen, um in den Systemeinstellungen auf Uneingeschränkt zu setzen</string>

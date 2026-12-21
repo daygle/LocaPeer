@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">运动检测</string>
     <string name="settings_motion_detection_on">优化历史记录中的运动类型 (步行, 驾车)</string>
     <string name="settings_motion_detection_off">允许访问身体活动以获得更准确的运动标签</string>
+    <string name="settings_motion_battery_title">通过动作检测节省电量</string>
+    <string name="settings_motion_battery_subtitle">允许访问身体活动，这样在你静止或步行时会减少检查位置的频率。</string>
     <string name="settings_battery_optimization">电池优化</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer 可以在后台自由运行</string>
     <string name="settings_battery_optimization_restricted">点击在系统设置中设为“无限制”</string>

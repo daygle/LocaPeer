@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">Sochii madda kiyya</string>
     <string name="settings_motion_detection_on">Gosa sochii keessanii (deemuu, oofuu) seenaa keessatti sirreessa</string>
     <string name="settings_motion_detection_off">Qindaa\'ina sochii sirrii ta\'eef hayyama sochii qaamaa kennaa</string>
+    <string name="settings_motion_battery_title">Sochii sochii hubachuun baatirii qusadhu</string>
+    <string name="settings_motion_battery_subtitle">Yeroo dhaabbattu ykn miilaan deemtu iddoon kee yeroo muraasa akka mirkanaa\'uuf hayyama sochii qaamaa kenni.</string>
     <string name="settings_battery_optimization">Optimayizeeshinii Baatiri</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer duubatti bilisaan hojjechu danda\'a</string>
     <string name="settings_battery_optimization_restricted">Gara Hin daangeffamneetti jijjiiruuf tuqi</string>

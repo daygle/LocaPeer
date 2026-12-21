@@ -146,6 +146,8 @@
     <string name="settings_motion_detection">זיהוי תנועה</string>
     <string name="settings_motion_detection_on">מדייק את סוג התנועה שלך (הליכה, נהיגה) בהיסטוריה</string>
     <string name="settings_motion_detection_off">אפשר גישה לפעילות גופנית לתוויות תנועה מדויקות יותר</string>
+    <string name="settings_motion_battery_title">חסכו בסוללה עם זיהוי תנועה</string>
+    <string name="settings_motion_battery_subtitle">אפשרו גישה לפעילות גופנית כדי שהמיקום שלכם ייבדק בתדירות נמוכה יותר כשאתם במנוחה או הולכים ברגל.</string>
     <string name="settings_battery_optimization">אופטימיזציית סוללה</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer יכולה לפעול בחופשיות ברקע</string>
     <string name="settings_battery_optimization_restricted">הקש כדי להגדיר כ"ללא הגבלה" בהגדרות המערכת</string>

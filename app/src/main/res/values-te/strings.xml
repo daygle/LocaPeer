@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">చలనాన్ని గుర్తించడం</string>
     <string name="settings_motion_detection_on">చరిత్రలో మీ కదలిక రకాన్ని (నడక, డ్రైవింగ్) మెరుగుపరుస్తుంది</string>
     <string name="settings_motion_detection_off">మరింత ఖచ్చితమైన కదలిక లేబుల్‌ల కోసం భౌతిక కార్యాచరణ ప్రాప్యతను అనుమతించండి</string>
+    <string name="settings_motion_battery_title">కదలిక గుర్తింపుతో బ్యాటరీ ఆదా చేయండి</string>
+    <string name="settings_motion_battery_subtitle">మీరు నిశ్చలంగా లేదా నడుస్తున్నప్పుడు మీ స్థానం తక్కువసార్లు తనిఖీ చేయబడేలా శారీరక కార్యకలాప యాక్సెస్‌ను అనుమతించండి.</string>
     <string name="settings_battery_optimization">బ్యాటరీ ఆప్టిమైజేషన్</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer బ్యాక్‌గ్రౌండ్‌లో స్వేచ్ఛగా రన్ చేయగలదు</string>
     <string name="settings_battery_optimization_restricted">సిస్టమ్ సెట్టింగ్‌లలో నియంత్రణ లేని విధంగా సెట్ చేయడానికి ట్యాప్ చేయండి</string>

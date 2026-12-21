@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">動作検出</string>
     <string name="settings_motion_detection_on">履歴内の移動タイプ（歩行、運転）を精緻化します</string>
     <string name="settings_motion_detection_off">より正確な移動ラベルのために身体活動へのアクセスを許可してください</string>
+    <string name="settings_motion_battery_title">動作検出でバッテリーを節約</string>
+    <string name="settings_motion_battery_subtitle">身体活動へのアクセスを許可すると、静止中や徒歩中に位置情報を確認する頻度が減ります。</string>
     <string name="settings_battery_optimization">バッテリーの最適化</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer はバックグラウンドで自由に実行できます</string>
     <string name="settings_battery_optimization_restricted">タップしてシステム設定で「制限なし」に設定してください</string>

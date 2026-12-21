@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">ಚಲನೆ ಪತ್ತೆಹಚ್ಚುವಿಕೆ</string>
     <string name="settings_motion_detection_on">ಇತಿಹಾಸದಲ್ಲಿ ನಿಮ್ಮ ಚಲನೆಯ ಪ್ರಕಾರವನ್ನು (ನಡಿಗೆ, ಚಾಲನೆ) ಪರಿಷ್ಕರಿಸುತ್ತದೆ</string>
     <string name="settings_motion_detection_off">ಹೆಚ್ಚು ನಿಖರವಾದ ಚಲನೆಯ ಲೇಬಲ್‌ಗಳಿಗಾಗಿ ದೈಹಿಕ ಚಟುವಟಿಕೆಯ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ</string>
+    <string name="settings_motion_battery_title">ಚಲನೆ ಪತ್ತೆಯಿಂದ ಬ್ಯಾಟರಿ ಉಳಿಸಿ</string>
+    <string name="settings_motion_battery_subtitle">ನೀವು ನಿಂತಿರುವಾಗ ಅಥವಾ ನಡೆಯುತ್ತಿರುವಾಗ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಕಡಿಮೆ ಬಾರಿ ಪರಿಶೀಲಿಸಲು ದೈಹಿಕ ಚಟುವಟಿಕೆ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.</string>
     <string name="settings_battery_optimization">ಬ್ಯಾಟರಿ ಆಪ್ಟಿಮೈಸೇಶನ್</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಮುಕ್ತವಾಗಿ ರನ್ ಮಾಡಬಹುದು</string>
     <string name="settings_battery_optimization_restricted">ಸಿಸ್ಟಮ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ನಿರ್ಬಂಧವಿಲ್ಲದ ಎಂದು ಹೊಂದಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>

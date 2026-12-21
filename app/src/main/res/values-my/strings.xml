@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">လှုပ်ရှားမှု ရှာဖွေတွေ့ရှိမှု</string>
     <string name="settings_motion_detection_on">မှတ်တမ်းတွင် သင့်လှုပ်ရှားမှု အမျိုးအစား (လမ်းလျှောက်ခြင်း၊ ကားမောင်းခြင်း) ကို ပိုမိုတိကျစေသည်</string>
     <string name="settings_motion_detection_off">ပိုမိုတိကျသော လှုပ်ရှားမှု အညွှန်းများအတွက် ရုပ်ပိုင်းဆိုင်ရာ လှုပ်ရှားမှု ခွင့်ပြုချက်ကို ပေးပါ</string>
+    <string name="settings_motion_battery_title">လှုပ်ရှားမှု ရှာဖွေခြင်းဖြင့် ဘက်ထရီ ချွေတာပါ</string>
+    <string name="settings_motion_battery_subtitle">ငြိမ်နေစဉ် သို့မဟုတ် လမ်းလျှောက်နေစဉ် တည်နေရာကို မကြာခဏ မစစ်ဆေးစေရန် ကိုယ်လက်လှုပ်ရှားမှု ဝင်ရောက်ခွင့် ပေးပါ။</string>
     <string name="settings_battery_optimization">ဘက်ထရီ အကောင်းဆုံးဖြစ်အောင် လုပ်ဆောင်ခြင်း</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer သည် နောက်ကွယ်တွင် လွတ်လပ်စွာ အလုပ်လုပ်နိုင်သည်</string>
     <string name="settings_battery_optimization_restricted">စနစ်ဆက်တင်များတွင် ကန့်သတ်ချက်မရှိဟု သတ်မှတ်ရန် နှိပ်ပါ</string>

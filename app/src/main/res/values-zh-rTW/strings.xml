@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">動作偵測</string>
     <string name="settings_motion_detection_on">精確判斷紀錄中的移動類型（步行、駕駛）</string>
     <string name="settings_motion_detection_off">允許身體活動存取以取得更準確的移動標籤</string>
+    <string name="settings_motion_battery_title">透過動作偵測節省電量</string>
+    <string name="settings_motion_battery_subtitle">允許存取體能活動，這樣在你靜止或步行時會減少檢查位置的頻率。</string>
     <string name="settings_battery_optimization">電池最佳化</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer 可以在背景自由執行</string>
     <string name="settings_battery_optimization_restricted">點擊以在系統設定中設為「不受限」</string>

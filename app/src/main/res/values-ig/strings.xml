@@ -144,6 +144,8 @@
     <string name="settings_motion_detection">Nchọpụta Mmegharị</string>
     <string name="settings_motion_detection_on">Na-edozi ụdị mmegharị gị (ije ije, ịkwọ ụgbọala) na akụkọ</string>
     <string name="settings_motion_detection_off">Kwe ka ịnweta ọrụ anụ ahụ maka akara mmegharị ziri ezi</string>
+    <string name="settings_motion_battery_title">Chekwaa batrị site na nchọpụta mmegharị</string>
+    <string name="settings_motion_battery_subtitle">Kwe ka ohere ịnweta mmega ahụ ka a na-enyocha ebe ị nọ obere oge mgbe ị kwụ otu ebe ma ọ bụ na-eji ụkwụ aga.</string>
     <string name="settings_battery_optimization">Nkwalite Batrị</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer nwere ike na-agba n\'azụ n\'efu</string>
     <string name="settings_battery_optimization_restricted">Pịa ka ịtọọ Enweghị mgbochi na ntọala sistemụ</string>

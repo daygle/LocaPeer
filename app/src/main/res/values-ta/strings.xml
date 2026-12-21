@@ -145,6 +145,8 @@
     <string name="settings_motion_detection">இயக்கத்தைக் கண்டறிதல்</string>
     <string name="settings_motion_detection_on">வரலாற்றில் உங்கள் இயக்க வகையை (நடத்தல், வாகனம் ஓட்டுதல்) செம்மைப்படுத்துகிறது</string>
     <string name="settings_motion_detection_off">துல்லியமான இயக்க லேபிள்களுக்கு உடல் செயல்பாட்டு அணுகலை அனுமதிக்கவும்</string>
+    <string name="settings_motion_battery_title">இயக்கக் கண்டறிதலால் பேட்டரியைச் சேமியுங்கள்</string>
+    <string name="settings_motion_battery_subtitle">நீங்கள் அசையாமல் இருக்கும்போதோ நடக்கும்போதோ உங்கள் இருப்பிடம் குறைவாகச் சரிபார்க்கப்பட, உடல் செயல்பாட்டு அணுகலை அனுமதிக்கவும்.</string>
     <string name="settings_battery_optimization">பேட்டரி மேம்படுத்தல்</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer பின்னணியில் சுதந்திரமாக இயங்க முடியும்</string>
     <string name="settings_battery_optimization_restricted">கணினி அமைப்புகளில் கட்டுப்பாடற்றதாக அமைக்க தட்டவும்</string>

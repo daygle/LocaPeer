@@ -147,6 +147,8 @@
     <string name="settings_motion_detection">Detekce pohybu</string>
     <string name="settings_motion_detection_on">Zpřesňuje typ pohybu (chůze, jízda) v historii</string>
     <string name="settings_motion_detection_off">Povolte přístup k fyzické aktivitě pro přesnější štítky pohybu</string>
+    <string name="settings_motion_battery_title">Šetřete baterii detekcí pohybu</string>
+    <string name="settings_motion_battery_subtitle">Povolte přístup k fyzické aktivitě, aby se vaše poloha zjišťovala méně často, když stojíte nebo jdete pěšky.</string>
     <string name="settings_battery_optimization">Optimalizace baterie</string>
     <string name="settings_battery_optimization_unrestricted">LocaPeer může běžet volně na pozadí</string>
     <string name="settings_battery_optimization_restricted">Klepnutím nastavte Bez omezení v nastavení systému</string>
