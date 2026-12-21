@@ -59,7 +59,10 @@ class GiftWrapTest {
         val second = GiftWrap.wrap(inner, bob.pub, alice.priv, crypto, ephemeral = false, nowSec = now)
 
         assertEquals(NostrEventKind.GIFT_WRAP, first.kind)
-        assertEquals(listOf(listOf("p", bob.pub)), first.tags)
+        assertEquals(
+            listOf(listOf("p", bob.pub), listOf("expiration", (now + STORED_EVENT_RELAY_TTL_S).toString())),
+            first.tags,
+        )
         assertNotEquals(alice.pub, first.pubkey)
         assertNotEquals(first.pubkey, second.pubkey)
         assertTrue(first.createdAt in (now - GIFT_WRAP_MAX_BACKDATE_S)..now)
@@ -87,6 +90,21 @@ class GiftWrapTest {
         val wrap = GiftWrap.wrap(inner, bob.pub, alice.priv, crypto, ephemeral = false)
 
         assertEquals(listOf(listOf("p", bob.pub), listOf("expiration", "123")), wrap.tags)
+    }
+
+    @Test fun `a stored event that sets no expiry expires with the catch-up window`() {
+        val now = 1_800_000_000L
+        val wrap = GiftWrap.wrap(dm(), bob.pub, alice.priv, crypto, ephemeral = false, nowSec = now)
+        val expiresAt = wrap.tags.single { it[0] == "expiration" }[1].toLong()
+        assertEquals(now + STORED_EVENT_RELAY_TTL_S, expiresAt)
+        // Never before a catch-up from now could still ask for it, given the backdated time.
+        assertTrue(expiresAt - wrap.createdAt >= STORED_EVENT_RELAY_TTL_S)
+        assertEquals(30L * 24 * 3600, STORED_EVENT_RELAY_TTL_S)
+    }
+
+    @Test fun `ephemeral wraps carry no expiry`() {
+        val wrap = GiftWrap.wrap(dm(kind = NostrEventKind.TYPING), bob.pub, alice.priv, crypto, ephemeral = true, nowSec = 1_800_000_000L)
+        assertEquals(listOf(listOf("p", bob.pub)), wrap.tags)
     }
 
     @Test fun `only the recipient can open a wrap`() {
