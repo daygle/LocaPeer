@@ -111,6 +111,9 @@ private const val CHANNEL_ID_ALERTS = com.locapeer.util.AppNotifications.CHANNEL
 private const val CHANNEL_ID_MESSAGES = com.locapeer.util.AppNotifications.CHANNEL_MESSAGES
 private const val SUB_ID = "lp-hb"
 private const val SUB_ID_CATCHUP = "lp-catchup"
+// The old-release probe's catch-up: enough to find each contact still on an old release among a
+// day of their small events, without downloading every heartbeat they sent.
+private const val LEGACY_PROBE_LIMIT = 200
 // Message catch-up starts this far before the saved sync point. It absorbs sender clock
 // skew and events a relay had replayed but this device had not yet processed when the
 // sync point was saved; redelivered messages are dropped by their event id.
@@ -457,7 +460,8 @@ class HeartbeatReceiver @Inject constructor(
     private val supervisionResponseSender: SupervisionResponseSender,
     private val supervisionInviteResponder: com.locapeer.supervised.SupervisionInviteResponder,
     private val peerManager: PeerManager,
-    private val liveViewRegistry: com.locapeer.beacon.LiveViewRegistry
+    private val liveViewRegistry: com.locapeer.beacon.LiveViewRegistry,
+    private val outdatedContacts: com.locapeer.peer.OutdatedContacts
 ) {
     private val scope = backgroundScope(TAG)
     private val json = Json { ignoreUnknownKeys = true }
@@ -658,12 +662,38 @@ class HeartbeatReceiver @Inject constructor(
                     historyPage = HistoryPage()
                 )
             )
+            // Contacts still on a release from before gift wrapping publish their old kinds
+            // unwrapped. Nothing from them can be read any more, but seeing one says they need to
+            // update (see OutdatedContacts).
+            relayClient.subscribe(
+                com.locapeer.nostr.LEGACY_PROBE_SUBSCRIPTION_ID,
+                NostrFilter(
+                    kinds = com.locapeer.peer.LEGACY_PROBE_KINDS,
+                    pTags = listOf(pubHex),
+                    since = nowEpoch - com.locapeer.peer.LEGACY_PROBE_LOOKBACK_S,
+                    limit = LEGACY_PROBE_LIMIT
+                )
+            )
             Log.d(
                 TAG,
                 "Catch-up since epoch $catchUpSince (control $lastControlEpoch, messages $lastMsgEpoch, " +
                     "location $lastHbEpoch)"
             )
         }
+
+        relayClient.legacySightings
+            .onEach { sighting ->
+                try {
+                    // Only a contact's own key counts, so strangers can't fill the list.
+                    if (peerDao.getPeer(sighting.pubkey) != null) {
+                        outdatedContacts.sawLegacy(sighting.pubkey, sighting.createdAt)
+                    }
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    Log.w(TAG, "Unable to record an old-release contact", e)
+                }
+            }
+            .launchIn(scope)
 
         relayClient.updates
             .onSubscription { receivingUpdates.complete(Unit) }
@@ -678,6 +708,8 @@ class HeartbeatReceiver @Inject constructor(
                   return@onEach
               }
               val event = (update as RelayUpdate.Event).event
+              // Any gift-wrapped event shows the sender runs a current release.
+              outdatedContacts.sawModern(event.pubkey, event.createdAt)
               // Older than its kind's catch-up window: the relay would once have filtered it out.
               if (event.createdAt < receiveFloors.floorFor(event.kind)) return@onEach
               // A single malformed/hostile event must never cancel the collector and stop

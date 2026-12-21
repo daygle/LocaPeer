@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">Senast uppdaterad: %1$s</string>
     <string name="contacts_last_updated_paused">Senast uppdaterad: %1$s · Delning pausad</string>
     <string name="contacts_sharing_paused">Delning pausad</string>
+    <string name="contacts_needs_app_update">Behöver uppdatera LocaPeer</string>
     <string name="contacts_view_sharing_settings">Delningsinställningar</string>
     <string name="contacts_view_location_history">Platshistorik</string>
     <string name="contacts_rename_contact">Byt namn på kontakt</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">Redigerat</string>
     <string name="chat_preview_location">📍 Plats</string>
     <string name="chat_blocked_banner">Du har blockerat meddelanden från %1$s. Gå till Kontakter för att avblockera.</string>
+    <string name="chat_contact_needs_app_update">%1$s använder en äldre version av LocaPeer. Meddelanden och platser når ingen av er förrän appen har uppdaterats.</string>
     <string name="chat_delete_msg_title">Radera meddelande?</string>
     <string name="chat_delete_msg_message">Hur vill du radera detta meddelande?</string>
     <string name="chat_delete_from_contact">Radera hos kontakten</string>

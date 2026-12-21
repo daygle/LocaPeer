@@ -62,7 +62,8 @@ class MessagingViewModel @Inject constructor(
     private val peerManager: com.locapeer.peer.PeerManager,
     private val heartbeatDao: com.locapeer.data.dao.HeartbeatDao,
     private val prefs: com.locapeer.settings.AppPreferences,
-    private val circleDisbandSender: com.locapeer.circles.CircleDisbandSender
+    private val circleDisbandSender: com.locapeer.circles.CircleDisbandSender,
+    outdatedContacts: com.locapeer.peer.OutdatedContacts
 ) : ViewModel() {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -95,6 +96,9 @@ class MessagingViewModel @Inject constructor(
 
     private val _sortOrder = MutableStateFlow(SortOrder.DATE)
     val sortOrder: StateFlow<SortOrder> = _sortOrder
+
+    /** Lower-case keys of contacts still on a release from before gift wrapping. */
+    val outdatedContacts: StateFlow<Set<String>> = outdatedContacts.outdated
 
     /** Conversation mute ids (prefixed peer:/circle: keys), shared by the list rows and both chat menus. */
     val mutedConversations: StateFlow<Set<String>> = prefs.mutedConversationIds

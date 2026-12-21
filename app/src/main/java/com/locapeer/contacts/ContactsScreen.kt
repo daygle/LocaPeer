@@ -517,11 +517,21 @@ private fun ContactRow(
                     }
                 ContactUpdateState.NO_UPDATE_YET -> stringResource(R.string.contacts_no_location_yet)
             }
-            Text(
-                label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (item.needsAppUpdate) {
+                // Nothing reaches a contact on a release from before gift wrapping, and no other
+                // sign says so.
+                Text(
+                    stringResource(R.string.contacts_needs_app_update),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            } else {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         },
         trailingContent = if (isSelectionMode) null else {
             {

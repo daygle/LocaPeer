@@ -268,6 +268,7 @@
     <string name="contacts_last_updated">上次更新：%1$s</string>
     <string name="contacts_last_updated_paused">上次更新：%1$s · 共享已暂停</string>
     <string name="contacts_sharing_paused">共享已暂停</string>
+    <string name="contacts_needs_app_update">需要更新 LocaPeer</string>
     <string name="contacts_view_sharing_settings">查看共享设置</string>
     <string name="contacts_view_location_history">查看位置历史</string>
     <string name="contacts_rename_contact">重命名联系人</string>
@@ -484,6 +485,7 @@
     <string name="chat_edited">已编辑</string>
     <string name="chat_preview_location">📍 位置</string>
     <string name="chat_blocked_banner">您已屏蔽来自 %1$s 的消息制。前往“联系人”以取消屏蔽。</string>
+    <string name="chat_contact_needs_app_update">%1$s 正在使用旧版 LocaPeer。在对方更新之前，你们之间的消息和位置都无法送达。</string>
     <string name="chat_delete_msg_title">删除消息？</string>
     <string name="chat_delete_msg_message">您想如何删除此消息？</string>
     <string name="chat_delete_from_contact">从对方处删除</string>

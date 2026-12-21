@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">ଶେଷ ଅପଡେଟ୍: %1$s</string>
     <string name="contacts_last_updated_paused">ଶେଷ ଅପଡେଟ୍: %1$s · ସେୟାରିଂ ବିରତ</string>
     <string name="contacts_sharing_paused">ସେୟାରିଂ ବିରତ</string>
+    <string name="contacts_needs_app_update">LocaPeer ଅପଡେଟ୍ କରିବା ଆବଶ୍ୟକ</string>
     <string name="contacts_view_sharing_settings">ଅଂଶୀଦାର ସେଟିଂସମୂହ</string>
     <string name="contacts_view_location_history">ସ୍ଥାନ ଇତିହାସ</string>
     <string name="contacts_rename_contact">ସମ୍ପର୍କର ନାମ ବଦଳାନ୍ତୁ</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">ସମ୍ପାଦିତ</string>
     <string name="chat_preview_location">📍 ଅବସ୍ଥାନ</string>
     <string name="chat_blocked_banner">ଆପଣ %1$s ଙ୍କ ଠାରୁ ବାର୍ତ୍ତା ବ୍ଲକ୍ କରିଛନ୍ତି । ଅନବ୍ଲକ୍ କରିବାକୁ ସମ୍ପର୍କକୁ ଯାଆନ୍ତୁ ।</string>
+    <string name="chat_contact_needs_app_update">%1$s LocaPeer ର ପୁରୁଣା ସଂସ୍କରଣ ବ୍ୟବହାର କରୁଛନ୍ତି। ସେମାନେ ଅପଡେଟ୍ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ବାର୍ତ୍ତା ଓ ଅବସ୍ଥାନ ଆପଣଙ୍କ ଦୁହିଁଙ୍କ ମଧ୍ୟରୁ କାହା ପାଖରେ ପହଞ୍ଚିବ ନାହିଁ।</string>
     <string name="chat_delete_msg_title">ବାର୍ତ୍ତା ଡିଲିଟ୍ କରିବେ କି?</string>
     <string name="chat_delete_msg_message">ଆପଣ ଏହି ବାର୍ତ୍ତା କିପରି ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି?</string>
     <string name="chat_delete_from_contact">ସମ୍ପର୍କଙ୍କ ଠାରୁ ଡିଲିଟ୍ କରନ୍ତୁ</string>

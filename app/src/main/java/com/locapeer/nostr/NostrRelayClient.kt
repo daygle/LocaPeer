@@ -234,6 +234,16 @@ internal fun relaysToPrune(
     previouslyWanted: Set<String>, removedLive: Collection<String>, wanted: Set<String>
 ): Set<String> = (previouslyWanted + removedLive) - wanted
 
+/** Subscription id of the probe for contacts still on a release from before gift wrapping. */
+internal const val LEGACY_PROBE_SUBSCRIPTION_ID = "lp-legacy"
+
+/** A contact's old-format event, seen on [LEGACY_PROBE_SUBSCRIPTION_ID]: its author and date. */
+internal data class LegacySighting(val pubkey: String, val createdAt: Long)
+
+// Room for a whole probe catch-up from several relays (200 events each) while the collector
+// looks each author up in the database.
+private const val LEGACY_SIGHTINGS_BUFFER = 1024
+
 internal sealed interface RelayUpdate {
     data class Event(val event: NostrEvent) : RelayUpdate
     data class CatchUpComplete(val subscriptionId: String) : RelayUpdate
@@ -359,6 +369,11 @@ class NostrRelayClient @Inject constructor(
         val connected = relayStatus.value.filterValues { it }.keys
         return own.firstOrNull { it in connected } ?: own.firstOrNull() ?: HARDCODED_RELAYS.first()
     }
+
+    private val _legacySightings = MutableSharedFlow<LegacySighting>(extraBufferCapacity = LEGACY_SIGHTINGS_BUFFER)
+
+    /** Signed old-format events addressed to us; only their author and date are kept. */
+    internal val legacySightings: SharedFlow<LegacySighting> = _legacySightings
 
     private val _okEvents by lazy { MutableSharedFlow<String>(extraBufferCapacity = 64) }
     /** Emits Nostr event IDs that any relay accepted (OK true). */
@@ -1432,6 +1447,23 @@ class NostrRelayClient @Inject constructor(
                             }
                             // Loaded before any subscription is made; without it nothing can be read.
                             val (privHex, pubHex) = keyManager.loadedKeypair() ?: return
+                            if (wrap.kind != NostrEventKind.GIFT_WRAP &&
+                                wrap.kind != NostrEventKind.EPHEMERAL_GIFT_WRAP) {
+                                // Only the old-release probe asks for anything else. Its events
+                                // are not opened or processed: they only show who still needs to
+                                // update.
+                                if (wireId == LEGACY_PROBE_SUBSCRIPTION_ID &&
+                                    wrap.tags.any { it.size >= 2 && it[0] == "p" && it[1].equals(pubHex, ignoreCase = true) } &&
+                                    !_legacySightings.tryEmit(LegacySighting(wrap.pubkey, wrap.createdAt))) {
+                                    // Not recorded or counted as delivered, so a resubscribe or
+                                    // another relay's copy can report it again.
+                                    stopLiveProgress()
+                                    return
+                                }
+                                synchronized(recentEventLock) { openedWraps.record(WRAP_BUCKET, wrap.id) }
+                                markLiveDelivered()
+                                return
+                            }
                             // Everything LocaPeer sends is gift-wrapped; anything else is not ours.
                             val event = GiftWrap.unwrap(wrap, privHex, pubHex, crypto)
                             if (event == null) {

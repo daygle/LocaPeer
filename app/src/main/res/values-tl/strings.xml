@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">Huling na-update: %1$s</string>
     <string name="contacts_last_updated_paused">Huling na-update: %1$s · Naka-pause ang pagbabahagi</string>
     <string name="contacts_sharing_paused">Naka-pause ang pagbabahagi</string>
+    <string name="contacts_needs_app_update">Kailangang i-update ang LocaPeer</string>
     <string name="contacts_view_sharing_settings">Mga Setting ng Pagbabahagi</string>
     <string name="contacts_view_location_history">Kasaysayan ng Lokasyon</string>
     <string name="contacts_rename_contact">Palitan ang Pangalan ng Contact</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">Na-edit</string>
     <string name="chat_preview_location">📍 Lokasyon</string>
     <string name="chat_blocked_banner">Na-block mo ang mga mensahe mula kay %1$s. Pumunta sa Contacts para mag-unblock.</string>
+    <string name="chat_contact_needs_app_update">Gumagamit si %1$s ng mas lumang bersyon ng LocaPeer. Hindi makakarating ang mga mensahe at lokasyon sa inyong dalawa hanggang mag-update siya.</string>
     <string name="chat_delete_msg_title">Burahin ang mensahe?</string>
     <string name="chat_delete_msg_message">Paano mo gustong burahin ang mensaheng ito?</string>
     <string name="chat_delete_from_contact">Burahin mula sa contact</string>

@@ -278,6 +278,7 @@
     <string name="contacts_last_updated">آخر تحديث: %1$s</string>
     <string name="contacts_last_updated_paused">آخر تحديث: %1$s · المشاركة متوقفة مؤقتًا</string>
     <string name="contacts_sharing_paused">المشاركة متوقفة مؤقتًا</string>
+    <string name="contacts_needs_app_update">يحتاج إلى تحديث LocaPeer</string>
     <string name="contacts_view_sharing_settings">إعدادات المشاركة</string>
     <string name="contacts_view_location_history">سجلّ المواقع</string>
     <string name="contacts_rename_contact">إعادة تسمية جهة الاتصال</string>
@@ -529,6 +530,7 @@
     <string name="chat_edited">معدّلة</string>
     <string name="chat_preview_location">📍 الموقع</string>
     <string name="chat_blocked_banner">لقد حظرت الرسائل من %1$s. انتقل إلى جهات الاتصال لإلغاء الحظر.</string>
+    <string name="chat_contact_needs_app_update">يستخدم %1$s إصدارًا أقدم من LocaPeer. لن تصل الرسائل والمواقع بينكما حتى يتم التحديث.</string>
     <string name="chat_delete_msg_title">حذف الرسالة؟</string>
     <string name="chat_delete_msg_message">كيف تريد حذف هذه الرسالة؟</string>
     <string name="chat_delete_from_contact">حذف من جهة الاتصال</string>

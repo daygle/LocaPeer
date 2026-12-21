@@ -274,6 +274,7 @@
     <string name="contacts_last_updated">Naposledy aktualizováno: %1$s</string>
     <string name="contacts_last_updated_paused">Naposledy aktualizováno: %1$s · Sdílení pozastaveno</string>
     <string name="contacts_sharing_paused">Sdílení pozastaveno</string>
+    <string name="contacts_needs_app_update">Musí aktualizovat LocaPeer</string>
     <string name="contacts_view_sharing_settings">Nastavení sdílení</string>
     <string name="contacts_view_location_history">Historie polohy</string>
     <string name="contacts_rename_contact">Přejmenovat kontakt</string>
@@ -511,6 +512,7 @@
     <string name="chat_edited">Upraveno</string>
     <string name="chat_preview_location">📍 Poloha</string>
     <string name="chat_blocked_banner">Zablokovali jste zprávy od %1$s. Odblokovat můžete v Kontaktech.</string>
+    <string name="chat_contact_needs_app_update">%1$s používá starší verzi LocaPeer. Dokud ji neaktualizuje, zprávy a polohy se mezi vámi nedoručí.</string>
     <string name="chat_delete_msg_title">Smazat zprávu?</string>
     <string name="chat_delete_msg_message">Jak chcete smazat tuto zprávu?</string>
     <string name="chat_delete_from_contact">Smazat u kontaktu</string>
