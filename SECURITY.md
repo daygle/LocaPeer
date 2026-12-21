@@ -28,6 +28,8 @@ Please include:
 We're especially interested in issues involving:
 
 - The end-to-end encryption implementation (NIP-44 v2, key handling, Schnorr signatures)
+- NIP-59 gift wrapping: the seal and one-time-key wrap, the check that the seal's signer is the event's author, and anything a relay can learn about who talks to whom
+- Protocol-version handling (the `lp` tag), e.g. a forged or replayed declaration that hides, or falsely raises, an update notice
 - Private key storage and the Android Keystore integration
 - Unauthorized access to location data or messages (e.g., replay, cross-contact leakage)
 - Privacy controls not being honored (precision modes, pause, retention windows, deletion)
