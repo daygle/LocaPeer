@@ -27,6 +27,7 @@ internal const val LEGACY_PROBE_LOOKBACK_S = 24 * 3600L
 internal const val OUTDATED_SIGHTING_MAX_AGE_S = 14 * 24 * 3600L
 
 private const val MAX_TRACKED_SENDERS = 2000
+private val DEFAULT_PROTOCOL = ProtocolInfo(speaks = 2, minReads = 2)
 private const val REFRESH_INTERVAL_S = 3600L
 private const val LEGACY_PREFIX = "l:"
 private const val MODERN_PREFIX = "m:"
@@ -87,17 +88,47 @@ internal class ProtocolSightings {
     private data class Seen(val at: Long, val info: ProtocolInfo)
     private val seen = HashMap<String, Seen>()
 
+    // For senders with no record: the date of their newest event on the usual protocol. Those
+    // events are not recorded (most senders never declare anything else), but an older, unusual
+    // declaration delivered after one must not become the record.
+    private val usualAt = object : LinkedHashMap<String, Long>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>) =
+            size > MAX_TRACKED_SENDERS
+    }
+
+    /** How [record] changed the stored record. */
+    enum class Change { NONE, DATE, PROTOCOL }
+
     fun restore(pubkey: String, at: Long, info: ProtocolInfo) {
         seen[pubkey.lowercase()] = Seen(at, info)
     }
 
-    /** Records [info] from an event dated [at]. True when the stored protocol changed. */
-    fun record(pubkey: String, at: Long, info: ProtocolInfo): Boolean {
+    /**
+     * Notes an event dated [at] declaring [info]. True when it needs [record]: an unusual
+     * declaration newer than the sender's usual-protocol events, or anything from a sender with
+     * a record. Everything else only moves the usual-protocol date.
+     */
+    fun wants(pubkey: String, at: Long, info: ProtocolInfo): Boolean {
+        val key = pubkey.lowercase()
+        if (key in seen) return true
+        val usual = usualAt[key]
+        if (info == DEFAULT_PROTOCOL) {
+            if (usual == null || at > usual) usualAt[key] = at
+            return false
+        }
+        return usual == null || at >= usual
+    }
+
+    /** Records [info] from an event dated [at]. */
+    fun record(pubkey: String, at: Long, info: ProtocolInfo): Change {
         val key = pubkey.lowercase()
         val current = seen[key]
-        if (current != null && at < current.at) return false
+        if (current != null && at <= current.at) return Change.NONE
+        if (current == null && at < (usualAt[key] ?: Long.MIN_VALUE)) return Change.NONE
         seen[key] = Seen(at, info)
-        return current?.info != info
+        usualAt.remove(key)
+        // The date is stored too, so a delayed older event can't override this after a restart.
+        return if (current?.info == info) Change.DATE else Change.PROTOCOL
     }
 
     fun has(pubkey: String) = pubkey.lowercase() in seen
@@ -110,8 +141,6 @@ internal class ProtocolSightings {
     /** Senders that can't read this release. */
     fun cantReadUs(): Set<String> = seen.filterValues { !it.info.readsUs }.keys.toSet()
 }
-
-private val DEFAULT_PROTOCOL = ProtocolInfo(speaks = 2, minReads = 2)
 
 /**
  * Contacts still running a LocaPeer release from before gift wrapping. Their events and ours no
@@ -181,17 +210,17 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
      * check they are a contact. Most events carry the usual protocol from someone with no record,
      * and need neither.
      */
-    fun wantsProtocol(pubkey: String, protocolSeen: ProtocolInfo): Boolean = synchronized(lock) {
-        protocolSeen != DEFAULT_PROTOCOL || protocols.has(pubkey)
-    }
+    fun wantsProtocol(pubkey: String, createdAtSec: Long, protocolSeen: ProtocolInfo): Boolean =
+        synchronized(lock) { protocols.wants(pubkey, createdAtSec, protocolSeen) }
 
     /** A known contact sent an event dated [createdAtSec] declaring [info]. */
     fun sawProtocol(pubkey: String, createdAtSec: Long, info: ProtocolInfo) = synchronized(lock) {
-        if (!protocols.record(pubkey, createdAtSec, info)) return@synchronized
+        val change = protocols.record(pubkey, createdAtSec, info)
+        if (change == ProtocolSightings.Change.NONE) return@synchronized
         prefs.edit {
             putString(PROTOCOL_PREFIX + pubkey.lowercase(), "$createdAtSec,${info.speaks},${info.minReads}")
         }
-        publish(nowSec())
+        if (change == ProtocolSightings.Change.PROTOCOL) publish(nowSec())
     }
 
     /** A known contact sent an old-format event dated [createdAtSec]. */

@@ -712,7 +712,7 @@ class HeartbeatReceiver @Inject constructor(
               // protocol it speaks. Only a contact's declaration is kept.
               outdatedContacts.sawModern(event.pubkey, event.createdAt)
               val protocol = com.locapeer.nostr.protocolOf(event)
-              if (outdatedContacts.wantsProtocol(event.pubkey, protocol)) {
+              if (outdatedContacts.wantsProtocol(event.pubkey, event.createdAt, protocol)) {
                   try {
                       if (peerDao.getPeer(event.pubkey) != null) {
                           outdatedContacts.sawProtocol(event.pubkey, event.createdAt, protocol)
