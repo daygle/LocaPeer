@@ -137,9 +137,17 @@ class CryptoUtils @Inject constructor() {
     }
 
     /** NIP-44 v2: Encrypts plaintext for a recipient. */
-    fun nip44Encrypt(senderPrivKey: ByteArray, recipientXOnlyHex: String, plaintext: String): String {
-        val conversationKey = getConversationKey(senderPrivKey, recipientXOnlyHex)
-        val nonce = ByteArray(32).also { random.nextBytes(it) }
+    fun nip44Encrypt(senderPrivKey: ByteArray, recipientXOnlyHex: String, plaintext: String): String =
+        nip44EncryptWithKey(
+            getConversationKey(senderPrivKey, recipientXOnlyHex),
+            ByteArray(32).also { random.nextBytes(it) },
+            plaintext,
+        )
+
+    /** NIP-44 v2 encryption with a given conversation key and nonce; separate so the official
+     *  test vectors, which fix both, can check it. Production callers use [nip44Encrypt]. */
+    internal fun nip44EncryptWithKey(conversationKey: ByteArray, nonce: ByteArray, plaintext: String): String {
+        require(nonce.size == 32) { "NIP-44 nonce must be 32 bytes" }
         val (chachaKey, chachaNonce, hmacKey) = deriveNip44Keys(conversationKey, nonce)
 
         val padded = nip44Pad(plaintext)
@@ -167,6 +175,17 @@ class CryptoUtils @Inject constructor() {
 
     /** NIP-44 v2: Decrypts a base64 payload. */
     fun nip44Decrypt(recipientPrivKey: ByteArray, senderXOnlyHex: String, payloadB64: String): String {
+        // The payload is checked before the conversation key is computed, so a malformed one
+        // costs no elliptic-curve work.
+        val payload = parseNip44Payload(payloadB64)
+        return openNip44(getConversationKey(recipientPrivKey, senderXOnlyHex), payload)
+    }
+
+    /** [nip44Decrypt] with a given conversation key, for the official test vectors. */
+    internal fun nip44DecryptWithKey(conversationKey: ByteArray, payloadB64: String): String =
+        openNip44(conversationKey, parseNip44Payload(payloadB64))
+
+    private fun parseNip44Payload(payloadB64: String): ByteArray {
         require(payloadB64.length in 132..MAX_NIP44_BASE64_CHARS) { "Invalid NIP-44 payload size" }
         val payload = try {
             Base64.getDecoder().decode(payloadB64)
@@ -175,12 +194,14 @@ class CryptoUtils @Inject constructor() {
         }
         require(payload.size in 99..MAX_NIP44_PAYLOAD_BYTES) { "Invalid NIP-44 payload size" }
         require(payload[0] == 0x02.toByte()) { "Unsupported NIP-44 version" }
+        return payload
+    }
 
+    private fun openNip44(conversationKey: ByteArray, payload: ByteArray): String {
         val nonce = payload.copyOfRange(1, 33)
         val mac = payload.copyOfRange(payload.size - 32, payload.size)
         val ciphertext = payload.copyOfRange(33, payload.size - 32)
 
-        val conversationKey = getConversationKey(recipientPrivKey, senderXOnlyHex)
         val (chachaKey, chachaNonce, hmacKey) = deriveNip44Keys(conversationKey, nonce)
 
         // Verify MAC: HMAC-SHA256(hmac_key, nonce + ciphertext)
@@ -200,7 +221,7 @@ class CryptoUtils @Inject constructor() {
         return nip44Unpad(padded)
     }
 
-    private fun getConversationKey(privKey: ByteArray, pubKeyHex: String): ByteArray {
+    internal fun getConversationKey(privKey: ByteArray, pubKeyHex: String): ByteArray {
         val recipientCompressed = xOnlyHexToCompressed(pubKeyHex)
         // sharedPoint = privKey * pubKey
         // We use pubKeyTweakMul(pubKey, privKey) to get the shared point P = privKey * PubKey.
@@ -218,7 +239,7 @@ class CryptoUtils @Inject constructor() {
         return conversationKey
     }
 
-    private fun deriveNip44Keys(conversationKey: ByteArray, nonce: ByteArray): Triple<ByteArray, ByteArray, ByteArray> {
+    internal fun deriveNip44Keys(conversationKey: ByteArray, nonce: ByteArray): Triple<ByteArray, ByteArray, ByteArray> {
         val hkdf = HKDFBytesGenerator(SHA256Digest())
         // HKDF-Expand(PRK=conversation_key, info=nonce, L=76)
         hkdf.init(HKDFParameters.skipExtractParameters(conversationKey, nonce))
@@ -279,7 +300,7 @@ class CryptoUtils @Inject constructor() {
 
     /** Official NIP-44 padding-bucket algorithm: rounds the plaintext length up to the
      *  spec-defined chunk boundary so ciphertext length only reveals a coarse size bucket. */
-    private fun calcNip44Padding(len: Int): Int {
+    internal fun calcNip44Padding(len: Int): Int {
         if (len <= 32) return 32
         val n = len - 1
         val floorLog2 = 31 - Integer.numberOfLeadingZeros(n)
