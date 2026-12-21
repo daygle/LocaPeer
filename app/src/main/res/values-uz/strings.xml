@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">Oxirgi yangilanish: %1$s</string>
     <string name="contacts_last_updated_paused">Oxirgi yangilanish: %1$s · Ulashish to‘xtatilgan</string>
     <string name="contacts_sharing_paused">Ulashish to‘xtatilgan</string>
+    <string name="contacts_needs_app_update">LocaPeer’ni yangilashi kerak</string>
     <string name="contacts_view_sharing_settings">Baham ko‘rish sozlamalari</string>
     <string name="contacts_view_location_history">Joylashuv tarixi</string>
     <string name="contacts_rename_contact">Kontakt nomini o‘zgartirish</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">Tahrirlangan</string>
     <string name="chat_preview_location">📍 Joylashuv</string>
     <string name="chat_blocked_banner">Siz %1$s-dan keladigan xabarlarni blokladingiz. Blokdan chiqarish uchun Kontaktlarga o‘ting.</string>
+    <string name="chat_contact_needs_app_update">%1$s LocaPeer’ning eski versiyasidan foydalanmoqda. U yangilamaguncha xabarlar va joylashuvlar hech biringizga yetib bormaydi.</string>
     <string name="chat_delete_msg_title">Xabar o‘chirilsinmi?</string>
     <string name="chat_delete_msg_message">Ushbu xabarni qanday o‘chirmoqchisiz?</string>
     <string name="chat_delete_from_contact">Kontaktdan o‘chirish</string>

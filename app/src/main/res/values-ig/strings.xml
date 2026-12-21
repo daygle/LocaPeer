@@ -268,6 +268,7 @@
     <string name="contacts_last_updated">Emelitere ikpeazụ: %1$s</string>
     <string name="contacts_last_updated_paused">Emelitere ikpeazụ: %1$s · Akwụsịtụrụ ịkekọrịta</string>
     <string name="contacts_sharing_paused">Akwụsịtụrụ ịkekọrịta</string>
+    <string name="contacts_needs_app_update">Ọ dị mkpa imelite LocaPeer</string>
     <string name="contacts_view_sharing_settings">Ntọala Nkekọrịta</string>
     <string name="contacts_view_location_history">Akụkọ Ebe</string>
     <string name="contacts_rename_contact">Nye kọntaktị aha ọzọ</string>
@@ -484,6 +485,7 @@
     <string name="chat_edited">Edeziri</string>
     <string name="chat_preview_location">📍 Ọnọdụ</string>
     <string name="chat_blocked_banner">Ị mechiela ozi sitere na %1$s. Gaa na Kọntaktị ka ị kpọghee.</string>
+    <string name="chat_contact_needs_app_update">%1$s na-eji ụdị LocaPeer ochie. Ozi na ọnọdụ agaghị eru onye ọ bụla n\'ime unu ruo mgbe ha melitere.</string>
     <string name="chat_delete_msg_title">Hichapụ ozi?</string>
     <string name="chat_delete_msg_message">Kedu ka ị chọrọ isi hichapụ ozi a?</string>
     <string name="chat_delete_from_contact">Hichapụ na kọntaktị</string>

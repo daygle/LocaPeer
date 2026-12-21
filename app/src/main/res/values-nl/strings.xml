@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">Laatst bijgewerkt: %1$s</string>
     <string name="contacts_last_updated_paused">Laatst bijgewerkt: %1$s · Delen gepauzeerd</string>
     <string name="contacts_sharing_paused">Delen gepauzeerd</string>
+    <string name="contacts_needs_app_update">Moet LocaPeer bijwerken</string>
     <string name="contacts_view_sharing_settings">Deelinstellingen</string>
     <string name="contacts_view_location_history">Locatiegeschiedenis</string>
     <string name="contacts_rename_contact">Contact hernoemen</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">Bewerkt</string>
     <string name="chat_preview_location">📍 Locatie</string>
     <string name="chat_blocked_banner">Je hebt berichten van %1$s geblokkeerd. Ga naar Contacten om te deblokkeren.</string>
+    <string name="chat_contact_needs_app_update">%1$s gebruikt een oudere versie van LocaPeer. Berichten en locaties komen bij geen van jullie aan totdat er is bijgewerkt.</string>
     <string name="chat_delete_msg_title">Bericht verwijderen?</string>
     <string name="chat_delete_msg_message">Hoe wil je dit bericht verwijderen?</string>
     <string name="chat_delete_from_contact">Bij contact verwijderen</string>

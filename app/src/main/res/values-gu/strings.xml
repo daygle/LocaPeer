@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">છેલ્લે અપડેટ: %1$s</string>
     <string name="contacts_last_updated_paused">છેલ્લે અપડેટ: %1$s · શેરિંગ થોભાવેલ</string>
     <string name="contacts_sharing_paused">શેરિંગ થોભાવેલ</string>
+    <string name="contacts_needs_app_update">LocaPeer અપડેટ કરવાની જરૂર છે</string>
     <string name="contacts_view_sharing_settings">શેરિંગ સેટિંગ્સ</string>
     <string name="contacts_view_location_history">સ્થાન ઇતિહાસ</string>
     <string name="contacts_rename_contact">સંપર્કનું નામ બદલો</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">સંપાદિત</string>
     <string name="chat_preview_location">📍 સ્થાન</string>
     <string name="chat_blocked_banner">તમે %1$s ના સંદેશાઓ અવરોધિત કર્યા છે. અનબ્લોક કરવા માટે સંપર્કો પર જાઓ.</string>
+    <string name="chat_contact_needs_app_update">%1$s LocaPeer નું જૂનું સંસ્કરણ વાપરી રહ્યા છે. તેઓ અપડેટ ન કરે ત્યાં સુધી સંદેશા અને સ્થાનો તમારા બંનેમાંથી કોઈને પહોંચશે નહીં.</string>
     <string name="chat_delete_msg_title">સંદેશ ડીલીટ કરવો છે?</string>
     <string name="chat_delete_msg_message">તમે આ સંદેશ કેવી રીતે ડીલીટ કરવા માંગો છો?</string>
     <string name="chat_delete_from_contact">સંપર્કમાંથી ડીલીટ કરો</string>

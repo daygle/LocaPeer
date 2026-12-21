@@ -272,6 +272,7 @@
     <string name="contacts_last_updated">Ultima actualizare: %1$s</string>
     <string name="contacts_last_updated_paused">Ultima actualizare: %1$s · Partajare întreruptă</string>
     <string name="contacts_sharing_paused">Partajare întreruptă</string>
+    <string name="contacts_needs_app_update">Trebuie să actualizeze LocaPeer</string>
     <string name="contacts_view_sharing_settings">Setări de partajare</string>
     <string name="contacts_view_location_history">Istoricul locațiilor</string>
     <string name="contacts_rename_contact">Redenumiți contactul</string>
@@ -502,6 +503,7 @@
     <string name="chat_edited">Editat</string>
     <string name="chat_preview_location">📍 Locație</string>
     <string name="chat_blocked_banner">Ați blocat mesajele de la %1$s. Mergeți la Contacte pentru a debloca.</string>
+    <string name="chat_contact_needs_app_update">%1$s folosește o versiune mai veche de LocaPeer. Mesajele și locațiile nu vor ajunge la niciunul dintre voi până nu actualizează.</string>
     <string name="chat_delete_msg_title">Ștergeți mesajul?</string>
     <string name="chat_delete_msg_message">Cum doriți să ștergeți acest mesaj?</string>
     <string name="chat_delete_from_contact">Ștergeți de la contact</string>

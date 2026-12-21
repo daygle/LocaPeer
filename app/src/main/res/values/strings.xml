@@ -319,6 +319,7 @@
     <string name="contacts_last_updated">Last updated %1$s</string>
     <string name="contacts_last_updated_paused">Last updated %1$s · Sharing paused</string>
     <string name="contacts_sharing_paused">Sharing paused</string>
+    <string name="contacts_needs_app_update">Needs to update LocaPeer</string>
     <string name="contacts_view_sharing_settings">Sharing Settings</string>
     <string name="contacts_view_location_history">Location History</string>
     <string name="contacts_rename_contact">Rename Contact</string>
@@ -641,6 +642,7 @@
     <string name="chat_edited">Edited</string>
     <string name="chat_preview_location">📍 Location</string>
     <string name="chat_blocked_banner">You have blocked messages from %1$s. Go to Contacts to unblock.</string>
+    <string name="chat_contact_needs_app_update">%1$s is using an older version of LocaPeer. Messages and locations won\'t reach either of you until they update.</string>
     <string name="chat_delete_msg_title">Delete message?</string>
     <string name="chat_delete_msg_message">How do you want to delete this message?</string>
     <string name="chat_delete_from_contact">Delete from Contact</string>

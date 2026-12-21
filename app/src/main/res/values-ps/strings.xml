@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">وروستی تازه‌کول: %1$s</string>
     <string name="contacts_last_updated_paused">وروستی تازه‌کول: %1$s · شریکول ودرول شوي</string>
     <string name="contacts_sharing_paused">شریکول ودرول شوي</string>
+    <string name="contacts_needs_app_update">باید LocaPeer تازه کړي</string>
     <string name="contacts_view_sharing_settings">د شریکولو ترتیبات</string>
     <string name="contacts_view_location_history">د ځای تاریخچه</string>
     <string name="contacts_rename_contact">د اړیکې نوم بدلول</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">سم شوی</string>
     <string name="chat_preview_location">📍 ځای</string>
     <string name="chat_blocked_banner">تاسو له %1$s څخه پیغامونه بند کړي دي. د خلاصولو لپاره اړیکو ته لاړ شئ.</string>
+    <string name="chat_contact_needs_app_update">%1$s د LocaPeer زوړ نسخه کاروي. تر هغه چې تازه یې نه کړي، پیغامونه او ځایونه تاسو دواړو ته نه رسېږي.</string>
     <string name="chat_delete_msg_title">پیغام پاک کړو؟</string>
     <string name="chat_delete_msg_message">تاسو څنګه غواړئ دا پیغام پاک کړئ؟</string>
     <string name="chat_delete_from_contact">له اړیکې څخه پاک کړئ</string>

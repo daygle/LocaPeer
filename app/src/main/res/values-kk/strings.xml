@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">Соңғы жаңарту: %1$s</string>
     <string name="contacts_last_updated_paused">Соңғы жаңарту: %1$s · Бөлісу кідіртілген</string>
     <string name="contacts_sharing_paused">Бөлісу кідіртілген</string>
+    <string name="contacts_needs_app_update">LocaPeer жаңартуы керек</string>
     <string name="contacts_view_sharing_settings">Бөлісу параметрлері</string>
     <string name="contacts_view_location_history">Орын тарихы</string>
     <string name="contacts_rename_contact">Контакт атын өзгерту</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">Өңделген</string>
     <string name="chat_preview_location">📍 Орналасқан жер</string>
     <string name="chat_blocked_banner">Сіз %1$s-ден келетін хабарламаларды бұғаттадыңыз. Бұғаттан шығару үшін контактілерге өтіңіз.</string>
+    <string name="chat_contact_needs_app_update">%1$s LocaPeer-дің ескі нұсқасын пайдаланып жүр. Жаңартпайынша хабарлар мен орындар екеуіңізге де жетпейді.</string>
     <string name="chat_delete_msg_title">Хабарламаны жою керек пе?</string>
     <string name="chat_delete_msg_message">Бұл хабарламаны қалай жойғыңыз келеді?</string>
     <string name="chat_delete_from_contact">Контактіден жою</string>

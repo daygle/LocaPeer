@@ -270,6 +270,7 @@
     <string name="contacts_last_updated">آخرین به‌روزرسانی: %1$s</string>
     <string name="contacts_last_updated_paused">آخرین به‌روزرسانی: %1$s · اشتراک‌گذاری متوقف شده</string>
     <string name="contacts_sharing_paused">اشتراک‌گذاری متوقف شده</string>
+    <string name="contacts_needs_app_update">باید LocaPeer را به‌روزرسانی کند</string>
     <string name="contacts_view_sharing_settings">تنظیمات اشتراک‌گذاری</string>
     <string name="contacts_view_location_history">تاریخچه موقعیت</string>
     <string name="contacts_rename_contact">تغییر نام مخاطب</string>
@@ -493,6 +494,7 @@
     <string name="chat_edited">ویرایش‌شده</string>
     <string name="chat_preview_location">📍 موقعیت</string>
     <string name="chat_blocked_banner">شما پیام‌های %1$s را مسدود کرده‌اید. برای رفع مسدودی به «مخاطبین» بروید.</string>
+    <string name="chat_contact_needs_app_update">%1$s از نسخهٔ قدیمی‌تر LocaPeer استفاده می‌کند. تا زمانی که به‌روزرسانی نکند، پیام‌ها و موقعیت‌ها به هیچ‌کدام از شما نمی‌رسد.</string>
     <string name="chat_delete_msg_title">پیام حذف شود؟</string>
     <string name="chat_delete_msg_message">می‌خواهید این پیام را چگونه حذف کنید؟</string>
     <string name="chat_delete_from_contact">حذف از مخاطب</string>

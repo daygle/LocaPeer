@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
@@ -111,6 +112,8 @@ fun ChatScreen(
     val appSettings by vm.appSettings.collectAsStateWithLifecycle()
     val bubbleColor = BubbleColor.fromId(appSettings?.bubbleColor)
     val messagingEnabled = peer?.messagingEnabled ?: true
+    val outdatedContacts by vm.outdatedContacts.collectAsStateWithLifecycle()
+    val needsAppUpdate = peerId.lowercase() in outdatedContacts
     val isArchived = peer?.isArchived ?: false
     val mutedConversations by vm.mutedConversations.collectAsStateWithLifecycle()
     val isPeerMuted = com.locapeer.settings.AppPreferences.peerMuteKey(peerId) in mutedConversations
@@ -359,6 +362,35 @@ fun ChatScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                     )
+                }
+                AnimatedVisibility(
+                    visible = needsAppUpdate,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    // Their release can't read ours (or ours theirs), and nothing else says so:
+                    // messages just never arrive.
+                    Surface(color = MaterialTheme.colorScheme.errorContainer) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.SystemUpdate,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                stringResource(R.string.chat_contact_needs_app_update, peerName),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
                 }
                 AnimatedVisibility(
                     visible = !messagingEnabled,

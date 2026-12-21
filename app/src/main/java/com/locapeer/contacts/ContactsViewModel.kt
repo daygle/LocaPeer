@@ -37,7 +37,9 @@ data class ContactItem(
      * that changes on every tick the once-a-minute refresh would never reach the UI and
      * "last updated 4 minutes ago" would freeze at whatever it said on first composition.
      */
-    val evaluatedAtMs: Long
+    val evaluatedAtMs: Long,
+    /** The contact still runs a LocaPeer release from before gift wrapping. */
+    val needsAppUpdate: Boolean = false
 )
 
 /** String-resource id emitted on [ContactsViewModel.messages] when an action is blocked
@@ -51,7 +53,8 @@ class ContactsViewModel @Inject constructor(
     heartbeatDao: HeartbeatDao,
     sharingConfigDao: PeerSharingConfigDao,
     private val peerManager: PeerManager,
-    pendingRequestDao: PendingRequestDao
+    pendingRequestDao: PendingRequestDao,
+    outdatedContacts: com.locapeer.peer.OutdatedContacts
 ) : ViewModel() {
 
     val pendingRequestCount = pendingRequestDao.observeCount()
@@ -78,8 +81,9 @@ class ContactsViewModel @Inject constructor(
         peerDao.getAllPeers().distinctUntilChanged(),
         heartbeatDao.getLatestHeartbeatPerDevice().distinctUntilChanged(),
         sharingConfigDao.observeAll().distinctUntilChanged(),
+        outdatedContacts.outdated,
         minuteTicker
-    ) { peers, heartbeats, configs, _ ->
+    ) { peers, heartbeats, configs, outdated, _ ->
         val hbMap = heartbeats.associateBy { it.deviceId }
         val cfgMap = configs.associateBy { it.peerDeviceId }
         // A contact's announced planned gap is recorded from their SHARING_PAUSED notice or
@@ -99,6 +103,7 @@ class ContactsViewModel @Inject constructor(
                         quietUntilMs = PeerQuietPeriods.quietUntil(context, peer.deviceId),
                     ),
                     evaluatedAtMs = now,
+                    needsAppUpdate = peer.publicKeyHex.lowercase() in outdated,
                 )
             }
             sortWith(compareByDescending<ContactItem> { it.lastHeartbeat?.timestamp ?: 0L }

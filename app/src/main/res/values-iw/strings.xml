@@ -272,6 +272,7 @@
     <string name="contacts_last_updated">עודכן לאחרונה: %1$s</string>
     <string name="contacts_last_updated_paused">עודכן לאחרונה: %1$s · השיתוף מושהה</string>
     <string name="contacts_sharing_paused">השיתוף מושהה</string>
+    <string name="contacts_needs_app_update">צריך לעדכן את LocaPeer</string>
     <string name="contacts_view_sharing_settings">הגדרות שיתוף</string>
     <string name="contacts_view_location_history">היסטוריית מיקום</string>
     <string name="contacts_rename_contact">שנה שם איש קשר</string>
@@ -502,6 +503,7 @@
     <string name="chat_edited">נערך</string>
     <string name="chat_preview_location">📍 מיקום</string>
     <string name="chat_blocked_banner">חסמת הודעות מ-%1$s. עבור לאנשי הקשר כדי לבטל את החסימה.</string>
+    <string name="chat_contact_needs_app_update">%1$s משתמש/ת בגרסה ישנה של LocaPeer. הודעות ומיקומים לא יגיעו לאף אחד מכם עד שיעודכן.</string>
     <string name="chat_delete_msg_title">למחוק את ההודעה?</string>
     <string name="chat_delete_msg_message">כיצד ברצונך למחוק הודעה זו?</string>
     <string name="chat_delete_from_contact">מחק אצל איש הקשר</string>
