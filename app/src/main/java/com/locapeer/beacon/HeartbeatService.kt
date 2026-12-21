@@ -203,6 +203,17 @@ internal fun movingPollMs(cadenceState: MotionState, arFeedLive: Boolean): Long 
     else -> MOVING_POLL_MS
 }
 
+/**
+ * Max age of the first fix after a location request is rebuilt. A rebuild that raises
+ * accuracy or samples faster (or starts the stream) demands a genuinely fresh fix: the fix
+ * the old profile would carry is exactly what the change exists to improve on. A rebuild
+ * that only relaxes the profile - a boost ending, the stationary poll slowing - may reuse a
+ * fix up to one old poll old, which the old stream would have delivered anyway, instead of
+ * computing a new one on the spot. Priority constants grow as power falls.
+ */
+internal fun firstFixMaxAgeMs(oldPriority: Int, oldPollMs: Long, newPriority: Int, newPollMs: Long): Long =
+    if (oldPollMs > 0L && newPriority >= oldPriority && newPollMs >= oldPollMs) oldPollMs else 0L
+
 /** Use the same Battery Saver policy for the location stream and one-shot arrival fixes. */
 internal fun accurateFixPriority(batterySaver: Boolean, isSos: Boolean): Int =
     if (batterySaver && !isSos) Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY
@@ -362,6 +373,10 @@ class HeartbeatService : LifecycleService() {
     // The AR-liveness the GPS request was last built for: the on-foot poll relaxes while
     // AR is live (see movingPollMs), so the first AR reading - or losing AR - rebuilds it.
     private var appliedArFeedLive = false
+    // The power priority and poll the location request was last built with (0 = none since
+    // the stream last stopped), so a rebuild can tell a relaxation from a tightening.
+    private var appliedPriority = Priority.PRIORITY_HIGH_ACCURACY
+    private var appliedPollMs = 0L
     @Volatile private var lastPulseElapsedMs = 0L
     /** Set by [pulseNow]: the next pulse is a deliberate early one (first fix, confirmed
      *  departure, SOS, fresh fix after a schedule gap) and must not wait out the cadence. */
@@ -433,6 +448,8 @@ class HeartbeatService : LifecycleService() {
         recoveryBoostUntilMs = now + CLASSIFY_BOOST_MS
         handler.removeCallbacks(locationBoostDowngrade)
         handler.postDelayed(locationBoostDowngrade, CLASSIFY_BOOST_MS)
+        // A stalled stream has no fix worth replaying: demand a fresh one.
+        appliedPollMs = 0L
         updateLocationRequest()
     }
 
@@ -1383,6 +1400,9 @@ class HeartbeatService : LifecycleService() {
         }
         appliedArConfirmsStill = arConfirmsStill()
         appliedArFeedLive = arFeedLive()
+        val maxFirstFixAgeMs = firstFixMaxAgeMs(appliedPriority, appliedPollMs, priority, pollIntervalMs)
+        appliedPriority = priority
+        appliedPollMs = pollIntervalMs
         return LocationRequest.Builder(priority, pollIntervalMs)
             .setMinUpdateIntervalMillis(pollIntervalMs / 2)
             .setMaxUpdateDelayMillis(maxDelayMs)
@@ -1392,13 +1412,16 @@ class HeartbeatService : LifecycleService() {
             // Match the granted precision. The service supports approximate-only grants.
             .setGranularity(Granularity.GRANULARITY_PERMISSION_LEVEL)
             // A request reboot may otherwise replay a stale cached fix as the first
-            // delivery; require a genuinely fresh one so pulses never ship an old point.
-            .setMaxUpdateAgeMillis(0)
+            // delivery; require a genuinely fresh one so pulses never ship an old point -
+            // except when the new request only relaxes the old one (see firstFixMaxAgeMs).
+            .setMaxUpdateAgeMillis(maxFirstFixAgeMs)
             .build()
     }
 
     private fun suspendLocationUpdatesForSchedule() {
         stopLocationWatchdog()
+        // The stream stops: the next request starts over and demands a fresh first fix.
+        appliedPollMs = 0L
         handler.removeCallbacks(stationaryPollRelax)
         gpsSuspendedBySchedule = true
         try {
@@ -1444,6 +1467,8 @@ class HeartbeatService : LifecycleService() {
 
     private fun onLocationRequestFailed(request: Long, error: Exception) {
         if (!streamHealth.failed(request, SystemClock.elapsedRealtime())) return
+        // The request never applied, so its retry must not count as a relaxation of it.
+        appliedPollMs = 0L
         Log.w(TAG, "Location subscription failed. Retry scheduled.", error)
         scheduleLocationWatchdog()
         if (isDeadObject(error)) fusedLocation = LocationServices.getFusedLocationProviderClient(this)
