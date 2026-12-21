@@ -173,6 +173,17 @@ const val VIEWERS_REFRESH_MS = 5_000L
  *  requests): relays that honour it drop them instead of storing a dense live trail. */
 const val LIVE_EVENT_RELAY_TTL_S = 300L
 
+/** NIP-40 expiry for regular (cadence) heartbeats and SOS fixes: as long as a contact's
+ *  catch-up reaches back (see HeartbeatReceiver), after which relays that honour NIP-40 may
+ *  drop them. NIP-44 has no forward secrecy, so a ciphertext a relay keeps can be read by
+ *  anyone who later obtains either key; bounding storage bounds what such a leak exposes. */
+const val HEARTBEAT_RELAY_TTL_S = 7L * 24 * 3600
+
+/** The NIP-40 `expiration` (epoch seconds) for a heartbeat sent at [nowSec]: a live-only pulse
+ *  matters for minutes, a cadence pulse for as long as a catch-up can still fetch it. */
+internal fun heartbeatExpirationSec(nowSec: Long, cadencePulse: Boolean): Long =
+    nowSec + if (cadencePulse) HEARTBEAT_RELAY_TTL_S else LIVE_EVENT_RELAY_TTL_S
+
 /** Fastest broadcast interval while a viewer is actively watching (the default, and the
  *  shortest of [LIVE_UPDATE_INTERVAL_OPTIONS_S]). Matches the heartbeat loop's hard minimum. */
 const val LIVE_VIEW_INTERVAL_MS = 5_000L
