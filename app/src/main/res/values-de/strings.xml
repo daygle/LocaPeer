@@ -271,6 +271,7 @@
     <string name="contacts_last_updated_paused">Zuletzt aktualisiert: %1$s · Teilen pausiert</string>
     <string name="contacts_sharing_paused">Teilen pausiert</string>
     <string name="contacts_needs_app_update">Muss LocaPeer aktualisieren</string>
+    <string name="contacts_update_app_to_reach">LocaPeer aktualisieren, um sie zu erreichen</string>
     <string name="contacts_view_sharing_settings">Freigabe-Einstellungen anzeigen</string>
     <string name="contacts_view_location_history">Standortverlauf anzeigen</string>
     <string name="contacts_rename_contact">Kontakt umbenennen</string>
@@ -495,6 +496,7 @@
     <string name="chat_preview_location">📍 Standort</string>
     <string name="chat_blocked_banner">Sie haben Nachrichten von %1$s blockiert. Gehen Sie zu Kontakte, um sie zu entsperren.</string>
     <string name="chat_contact_needs_app_update">%1$s verwendet eine ältere Version von LocaPeer. Nachrichten und Standorte erreichen keinen von euch, bis aktualisiert wurde.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s verwendet eine neuere Version von LocaPeer. Aktualisiere LocaPeer, um weiterhin Nachrichten und Standorte auszutauschen.</string>
     <string name="chat_delete_msg_title">Nachricht löschen?</string>
     <string name="chat_delete_msg_message">Wie möchten Sie diese Nachricht löschen?</string>
     <string name="chat_delete_from_contact">Beim Kontakt löschen</string>

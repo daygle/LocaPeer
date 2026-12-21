@@ -271,6 +271,7 @@
     <string name="contacts_last_updated_paused">Son güncelleme: %1$s · Paylaşım duraklatıldı</string>
     <string name="contacts_sharing_paused">Paylaşım duraklatıldı</string>
     <string name="contacts_needs_app_update">LocaPeer\'ı güncellemesi gerekiyor</string>
+    <string name="contacts_update_app_to_reach">Ulaşmak için LocaPeer\'ı güncelleyin</string>
     <string name="contacts_view_sharing_settings">Paylaşım Ayarları</string>
     <string name="contacts_view_location_history">Konum Geçmişi</string>
     <string name="contacts_rename_contact">Kişiyi Yeniden Adlandır</string>
@@ -495,6 +496,7 @@
     <string name="chat_preview_location">📍 Konum</string>
     <string name="chat_blocked_banner">%1$s kişisinden gelen mesajları engellediniz. Engeli kaldırmak için Kişiler\'e gidin.</string>
     <string name="chat_contact_needs_app_update">%1$s, LocaPeer\'ın eski bir sürümünü kullanıyor. Güncelleyene kadar mesajlar ve konumlar ikinize de ulaşmayacak.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s, LocaPeer\'ın daha yeni bir sürümünü kullanıyor. Mesaj ve konum alışverişine devam etmek için LocaPeer\'ı güncelleyin.</string>
     <string name="chat_delete_msg_title">Mesaj silinsin mi?</string>
     <string name="chat_delete_msg_message">Bu mesajı nasıl silmek istersiniz?</string>
     <string name="chat_delete_from_contact">Kişiden sil</string>

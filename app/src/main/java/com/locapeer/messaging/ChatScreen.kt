@@ -114,6 +114,8 @@ fun ChatScreen(
     val messagingEnabled = peer?.messagingEnabled ?: true
     val outdatedContacts by vm.outdatedContacts.collectAsStateWithLifecycle()
     val needsAppUpdate = peerId.lowercase() in outdatedContacts
+    val mustUpdateFor by vm.mustUpdateFor.collectAsStateWithLifecycle()
+    val weMustUpdate = peerId.lowercase() in mustUpdateFor
     val isArchived = peer?.isArchived ?: false
     val mutedConversations by vm.mutedConversations.collectAsStateWithLifecycle()
     val isPeerMuted = com.locapeer.settings.AppPreferences.peerMuteKey(peerId) in mutedConversations
@@ -364,12 +366,12 @@ fun ChatScreen(
                     )
                 }
                 AnimatedVisibility(
-                    visible = needsAppUpdate,
+                    visible = needsAppUpdate || weMustUpdate,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
                 ) {
-                    // Their release can't read ours (or ours theirs), and nothing else says so:
-                    // messages just never arrive.
+                    // One release can't read the other, and nothing else says so: messages just
+                    // never arrive. Either they need to update, or this app does.
                     Surface(color = MaterialTheme.colorScheme.errorContainer) {
                         Row(
                             modifier = Modifier
@@ -385,7 +387,11 @@ fun ChatScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                stringResource(R.string.chat_contact_needs_app_update, peerName),
+                                stringResource(
+                                    if (needsAppUpdate) R.string.chat_contact_needs_app_update
+                                    else R.string.chat_update_app_to_reach_contact,
+                                    peerName
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )

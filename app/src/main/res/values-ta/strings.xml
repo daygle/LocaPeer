@@ -271,6 +271,7 @@
     <string name="contacts_last_updated_paused">கடைசியாகப் புதுப்பிக்கப்பட்டது: %1$s · பகிர்வு இடைநிறுத்தப்பட்டது</string>
     <string name="contacts_sharing_paused">பகிர்வு இடைநிறுத்தப்பட்டது</string>
     <string name="contacts_needs_app_update">LocaPeer ஐப் புதுப்பிக்க வேண்டும்</string>
+    <string name="contacts_update_app_to_reach">அவரைத் தொடர்புகொள்ள LocaPeer ஐப் புதுப்பிக்கவும்</string>
     <string name="contacts_view_sharing_settings">பகிர்வு அமைப்புகள்</string>
     <string name="contacts_view_location_history">இருப்பிட வரலாறு</string>
     <string name="contacts_rename_contact">தொடர்புக்கு மறுபெயரிடு</string>
@@ -495,6 +496,7 @@
     <string name="chat_preview_location">📍 இருப்பிடம்</string>
     <string name="chat_blocked_banner">%1$s இடமிருந்து வரும் செய்திகளைத் தடுத்துள்ளீர்கள். நீக்க தொடர்புகளுக்குச் செல்லவும்.</string>
     <string name="chat_contact_needs_app_update">%1$s LocaPeer இன் பழைய பதிப்பைப் பயன்படுத்துகிறார். அவர் புதுப்பிக்கும் வரை செய்திகளும் இருப்பிடங்களும் உங்கள் இருவரில் யாருக்கும் சென்றடையாது.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s LocaPeer இன் புதிய பதிப்பைப் பயன்படுத்துகிறார். செய்திகளையும் இருப்பிடங்களையும் தொடர்ந்து பரிமாற LocaPeer ஐப் புதுப்பிக்கவும்.</string>
     <string name="chat_delete_msg_title">செய்தியை நீக்கவா?</string>
     <string name="chat_delete_msg_message">இந்த செய்தியை எப்படி நீக்க விரும்புகிறீர்கள்?</string>
     <string name="chat_delete_from_contact">தொடர்பிடமிருந்து நீக்கு</string>

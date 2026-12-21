@@ -271,6 +271,7 @@
     <string name="contacts_last_updated_paused">መጨረሻ የዘመነው: %1$s · ማጋራት ቆሟል</string>
     <string name="contacts_sharing_paused">ማጋራት ቆሟል</string>
     <string name="contacts_needs_app_update">LocaPeerን ማዘመን ያስፈልገዋል</string>
+    <string name="contacts_update_app_to_reach">እነሱን ለማግኘት LocaPeerን ያዘምኑ</string>
     <string name="contacts_view_sharing_settings">የማጋሪያ ቅንብሮች</string>
     <string name="contacts_view_location_history">የአካባቢ ታሪክ</string>
     <string name="contacts_rename_contact">እውቂያውን እንደገና ይሰይሙ</string>
@@ -495,6 +496,7 @@
     <string name="chat_preview_location">📍 አካባቢ</string>
     <string name="chat_blocked_banner">ከ%1$s የሚላኩ መልእክቶችን አግደዋል። እገዳውን ለማንሳት ወደ እውቂያዎች ይሂዱ።</string>
     <string name="chat_contact_needs_app_update">%1$s የቆየ የLocaPeer ስሪት እየተጠቀመ ነው። እስኪያዘምኑ ድረስ መልዕክቶች እና አካባቢዎች ለሁለታችሁም አይደርሱም።</string>
+    <string name="chat_update_app_to_reach_contact">%1$s አዲስ የLocaPeer ስሪት እየተጠቀመ ነው። ከእነሱ ጋር መልዕክቶችን እና አካባቢዎችን መለዋወጥ ለመቀጠል LocaPeerን ያዘምኑ።</string>
     <string name="chat_delete_msg_title">መልእክት ይጥፋ?</string>
     <string name="chat_delete_msg_message">ይህንን መልእክት እንዴት ማጥፋት ይፈልጋሉ?</string>
     <string name="chat_delete_from_contact">ከእውቂያው ዘንድ አጥፋ</string>

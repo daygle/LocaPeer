@@ -271,6 +271,7 @@
     <string name="contacts_last_updated_paused">Τελευταία ενημέρωση: %1$s · Η κοινοποίηση σε παύση</string>
     <string name="contacts_sharing_paused">Η κοινοποίηση σε παύση</string>
     <string name="contacts_needs_app_update">Πρέπει να ενημερώσει το LocaPeer</string>
+    <string name="contacts_update_app_to_reach">Ενημερώστε το LocaPeer για να επικοινωνήσετε</string>
     <string name="contacts_view_sharing_settings">Ρυθμίσεις κοινοποίησης</string>
     <string name="contacts_view_location_history">Ιστορικό τοποθεσίας</string>
     <string name="contacts_rename_contact">Μετονομασία επαφής</string>
@@ -495,6 +496,7 @@
     <string name="chat_preview_location">📍 Τοποθεσία</string>
     <string name="chat_blocked_banner">Έχετε αποκλείσει τα μηνύματα από τον/την %1$s. Μεταβείτε στις Επαφές για άρση αποκλεισμού.</string>
     <string name="chat_contact_needs_app_update">Ο/Η %1$s χρησιμοποιεί παλαιότερη έκδοση του LocaPeer. Μηνύματα και τοποθεσίες δεν θα φτάνουν σε κανέναν από τους δύο μέχρι να γίνει ενημέρωση.</string>
+    <string name="chat_update_app_to_reach_contact">Ο/Η %1$s χρησιμοποιεί νεότερη έκδοση του LocaPeer. Ενημερώστε το LocaPeer για να συνεχίσετε να ανταλλάσσετε μηνύματα και τοποθεσίες.</string>
     <string name="chat_delete_msg_title">Διαγραφή μηνύματος;</string>
     <string name="chat_delete_msg_message">Πώς θέλετε να διαγράψετε αυτό το μήνυμα;</string>
     <string name="chat_delete_from_contact">Διαγραφή από την επαφή</string>

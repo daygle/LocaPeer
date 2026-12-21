@@ -271,6 +271,7 @@
     <string name="contacts_last_updated_paused">Dawî nûkirin: %1$s · Parvekirin rawestiyaye</string>
     <string name="contacts_sharing_paused">Parvekirin rawestiyaye</string>
     <string name="contacts_needs_app_update">Pêdivî ye LocaPeer nûve bike</string>
+    <string name="contacts_update_app_to_reach">LocaPeer nûve bike da ku bigihîjî wan</string>
     <string name="contacts_view_sharing_settings">Sazkirinên Parvekirinê</string>
     <string name="contacts_view_location_history">Dîroka Cih</string>
     <string name="contacts_rename_contact">Têkiliyê Ji Nû Ve Nav Bike</string>
@@ -495,6 +496,7 @@
     <string name="chat_preview_location">📍 Cih</string>
     <string name="chat_blocked_banner">We peyamên ji %1$s asteng kirine. Ji bo rakirina astengiyê herin Têkiliyan.</string>
     <string name="chat_contact_needs_app_update">%1$s guhertoyeke kevntir a LocaPeer bi kar tîne. Heta ku nûve neke, peyam û cih nagihîjin tu kesî ji we.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s guhertoyeke nûtir a LocaPeer bi kar tîne. LocaPeer nûve bike da ku peyam û cihan bi wan re parve bikî.</string>
     <string name="chat_delete_msg_title">Peyamê jê bibe?</string>
     <string name="chat_delete_msg_message">Hûn dixwazin vê peyamê çawa jê bibin?</string>
     <string name="chat_delete_from_contact">Ji têkiliyê jê bibe</string>

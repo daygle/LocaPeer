@@ -517,11 +517,14 @@ private fun ContactRow(
                     }
                 ContactUpdateState.NO_UPDATE_YET -> stringResource(R.string.contacts_no_location_yet)
             }
-            if (item.needsAppUpdate) {
-                // Nothing reaches a contact on a release from before gift wrapping, and no other
-                // sign says so.
+            if (item.needsAppUpdate || item.mustUpdateApp) {
+                // Nothing reaches a contact whose release can't read ours (or whose events ours
+                // can't read), and no other sign says so.
                 Text(
-                    stringResource(R.string.contacts_needs_app_update),
+                    stringResource(
+                        if (item.needsAppUpdate) R.string.contacts_needs_app_update
+                        else R.string.contacts_update_app_to_reach
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 )

@@ -144,6 +144,8 @@ data class NostrEvent(
             crypto: CryptoUtils,
             createdAt: Long = System.currentTimeMillis() / 1000L
         ): NostrEvent {
+            // Every application event says which protocol this release speaks (see Protocol.kt).
+            val tags = withProtocolTag(kind, tags)
             val serialized = serializeForId(pubKeyHex, createdAt, kind, tags, content)
             val idBytes = crypto.sha256(serialized.toByteArray(StandardCharsets.UTF_8))
             val idHex = crypto.bytesToHex(idBytes)

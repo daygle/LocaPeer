@@ -271,6 +271,7 @@
     <string name="contacts_last_updated_paused">Utoljára frissítve: %1$s · Megosztás szüneteltetve</string>
     <string name="contacts_sharing_paused">Megosztás szüneteltetve</string>
     <string name="contacts_needs_app_update">Frissítenie kell a LocaPeert</string>
+    <string name="contacts_update_app_to_reach">Frissítsd a LocaPeert az eléréséhez</string>
     <string name="contacts_view_sharing_settings">Megosztási beállítások</string>
     <string name="contacts_view_location_history">Helyelőzmények</string>
     <string name="contacts_rename_contact">Névjegy átnevezése</string>
@@ -495,6 +496,7 @@
     <string name="chat_preview_location">📍 Helyszín</string>
     <string name="chat_blocked_banner">Letiltotta %1$s üzeneteit. A feloldáshoz lépjen a Névjegyekhez.</string>
     <string name="chat_contact_needs_app_update">%1$s a LocaPeer egy régebbi verzióját használja. Amíg nem frissít, az üzenetek és a helyadatok egyikőtökhöz sem jutnak el.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s a LocaPeer újabb verzióját használja. Frissítsd a LocaPeert, hogy továbbra is üzenetet és helyadatot válthassatok.</string>
     <string name="chat_delete_msg_title">Törli az üzenetet?</string>
     <string name="chat_delete_msg_message">Hogyan szeretné törölni ezt az üzenetet?</string>
     <string name="chat_delete_from_contact">Törlés a partnernél</string>

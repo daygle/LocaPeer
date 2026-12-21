@@ -271,6 +271,7 @@
     <string name="contacts_last_updated_paused">Sabuntawa ta ƙarshe: %1$s · An dakatar da rabawa</string>
     <string name="contacts_sharing_paused">An dakatar da rabawa</string>
     <string name="contacts_needs_app_update">Yana buƙatar sabunta LocaPeer</string>
+    <string name="contacts_update_app_to_reach">Sabunta LocaPeer don isa gare su</string>
     <string name="contacts_view_sharing_settings">Saitunan Rabawa</string>
     <string name="contacts_view_location_history">Tarihin Wuri</string>
     <string name="contacts_rename_contact">Canza Sunan Lamba</string>
@@ -495,6 +496,7 @@
     <string name="chat_preview_location">📍 Wuri</string>
     <string name="chat_blocked_banner">Kun toshe saƙonni daga %1$s. Jeka Lambobi don buɗewa.</string>
     <string name="chat_contact_needs_app_update">%1$s yana amfani da tsohon sigar LocaPeer. Saƙonni da wurare ba za su isa ga kowannenku ba har sai ya sabunta.</string>
+    <string name="chat_update_app_to_reach_contact">%1$s yana amfani da sabon sigar LocaPeer. Sabunta LocaPeer don ci gaba da musayar saƙonni da wurare da su.</string>
     <string name="chat_delete_msg_title">Share saƙo?</string>
     <string name="chat_delete_msg_message">Kedu yadda kuke son share wannan saƙon?</string>
     <string name="chat_delete_from_contact">Share daga lamba</string>

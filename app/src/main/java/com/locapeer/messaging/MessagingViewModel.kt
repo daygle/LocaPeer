@@ -100,6 +100,9 @@ class MessagingViewModel @Inject constructor(
     /** Lower-case keys of contacts still on a release from before gift wrapping. */
     val outdatedContacts: StateFlow<Set<String>> = outdatedContacts.outdated
 
+    /** Lower-case keys of contacts on a newer protocol: this release must update to reach them. */
+    val mustUpdateFor: StateFlow<Set<String>> = outdatedContacts.mustUpdateFor
+
     /** Conversation mute ids (prefixed peer:/circle: keys), shared by the list rows and both chat menus. */
     val mutedConversations: StateFlow<Set<String>> = prefs.mutedConversationIds
         .stateIn(viewModelScope, SharingStarted.Lazily, emptySet())
