@@ -314,8 +314,9 @@ object DatabaseEncryption {
                 // transient failures (busy daemon, locked device right after boot), and treating
                 // it as permanent would delete the user's database.
                 last = e
-                Log.w(TAG, "Unwrapping the database key failed (attempt ${attempt + 1})", e)
-                Thread.sleep(UNWRAP_RETRY_MS)
+                Log.w(TAG, "Unwrapping the database key failed (attempt ${attempt + 1} of $UNWRAP_ATTEMPTS)", e)
+                // No wait after the last attempt: nothing follows it but the throw.
+                if (attempt < UNWRAP_ATTEMPTS - 1) Thread.sleep(UNWRAP_RETRY_MS)
             }
         }
         throw IllegalStateException("Database key is temporarily unavailable", last)
