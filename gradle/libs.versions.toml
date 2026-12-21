@@ -117,6 +117,8 @@ zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" 
 
 # Crypto
 secp256k1 = { group = "fr.acinq.secp256k1", name = "secp256k1-kmp-jni-android", version.ref = "secp256k1" }
+# The desktop JNI build of the same library, so JVM unit tests can run the real curve code.
+secp256k1-jvm = { group = "fr.acinq.secp256k1", name = "secp256k1-kmp-jni-jvm", version.ref = "secp256k1" }
 
 # Permissions
 aboutlibraries-compose-m3 = { group = "com.mikepenz", name = "aboutlibraries-compose-m3", version.ref = "aboutLibraries" }
