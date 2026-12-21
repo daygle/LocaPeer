@@ -3,7 +3,7 @@ package com.locapeer.beacon
 import kotlinx.serialization.Serializable
 
 /**
- * Plaintext of a `LIVE_VIEW_REQUEST` (kind 1060), NIP-44 encrypted per recipient exactly
+ * Plaintext of a `LIVE_VIEW_REQUEST` (kind 1060), gift-wrapped per recipient exactly
  * like a heartbeat. Carries no location - it only tells the recipient "I'm looking at your
  * map, please broadcast live for a moment."
  *

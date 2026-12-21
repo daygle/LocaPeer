@@ -293,16 +293,11 @@ class GeofenceEngine @Inject constructor(
                     alertName = "",
                     triggerName = myName
                 )
-                val encrypted = crypto.nip44Encrypt(
-                    crypto.hexToBytes(privHex),
-                    peerPubkey,
-                    Json.encodeToString(payload)
-                )
                 val event = NostrEvent.build(
                     privKeyHex = privHex,
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.TRACKING_ALERT,
-                    content = encrypted,
+                    content = Json.encodeToString(payload),
                     tags = listOf(listOf("p", peerPubkey)),
                     crypto = crypto
                 )

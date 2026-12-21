@@ -290,13 +290,12 @@ class ContactAddApprovalManager @Inject constructor(
                     contactName = intent.contactName
                 )
             )
-            val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
             relayClient.publishEvent(
                 NostrEvent.build(
                     privKeyHex = privHex,
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.CONTACT_ADD_REQUEST,
-                    content = encrypted,
+                    content = payload,
                     tags = listOf(listOf("p", supervisorPubkey)),
                     crypto = crypto
                 )

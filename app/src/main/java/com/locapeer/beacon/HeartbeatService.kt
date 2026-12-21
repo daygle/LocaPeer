@@ -1996,7 +1996,6 @@ class HeartbeatService : LifecycleService() {
             try {
                 val (privHex, pubHex) = keyManager.ensureKeypair()
                 // Decoded once per pulse rather than once per recipient.
-                val privKeyBytes = crypto.hexToBytes(privHex)
                 val settings = prefs.settings.first()
 
                 val nowMs = attemptTimeMs
@@ -2108,7 +2107,7 @@ class HeartbeatService : LifecycleService() {
 
                 var sentCount = 0
 
-                // Move heavy crypto (NIP-44 encryption + Schnorr signing) to Default dispatcher
+                // Move heavy crypto (Schnorr signing + gift wrapping) to Default dispatcher
                 // to avoid skipping frames on the main thread.
                 val nowSec = nowMs / 1000L
                 withContext(Dispatchers.Default) {
@@ -2176,17 +2175,12 @@ class HeartbeatService : LifecycleService() {
                         try {
                             val payloadJson = Json.encodeToString(payload)
 
-                            val encrypted = crypto.nip44Encrypt(
-                                senderPrivKey = privKeyBytes,
-                                recipientXOnlyHex = recipient.publicKeyHex,
-                                plaintext = payloadJson
-                            )
                             val kind = if (isSos) NostrEventKind.SOS_ALERT else NostrEventKind.HEARTBEAT
                             val event = NostrEvent.build(
                                 privKeyHex = privHex,
                                 pubKeyHex = pubHex,
                                 kind = kind,
-                                content = encrypted,
+                                content = payloadJson,
                                 tags = buildList {
                                     add(listOf("p", recipient.publicKeyHex))
                                     add(listOf("t", "locapeer-heartbeat"))

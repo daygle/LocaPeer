@@ -44,7 +44,6 @@ class SharingPauseNotifier @Inject constructor(
         if (deviceIds.isEmpty()) return
         try {
             val (privHex, pubHex) = keyManager.ensureKeypair()
-            val privBytes = crypto.hexToBytes(privHex)
             val content = json.encodeToString(SharingPausePayload(pubHex, quietUntilMs))
             for (deviceId in deviceIds) {
                 val peer = peerDao.getPeer(deviceId) ?: continue
@@ -53,7 +52,7 @@ class SharingPauseNotifier @Inject constructor(
                     privKeyHex = privHex,
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.SHARING_PAUSED,
-                    content = crypto.nip44Encrypt(privBytes, peer.publicKeyHex, content),
+                    content = content,
                     tags = listOf(listOf("p", peer.publicKeyHex)),
                     crypto = crypto
                 )

@@ -1,6 +1,7 @@
 package com.locapeer.nostr
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -85,8 +86,19 @@ class RemovedRecipientsTest {
         assertTrue(set.matchedIn(frame(4, peerTag("zz".repeat(32)))).isEmpty())
         // Right tag shape and hex, but for someone else.
         assertTrue(set.matchedIn(frame(4, peerTag(otherKey))).isEmpty())
-        // The key inside a base64 payload is not a tag.
+        // The key inside the content is not a tag.
         assertTrue(set.matchedIn("""["EVENT",{"kind":4,"content":"$key","tags":[]}]""").isEmpty())
+    }
+
+    @Test
+    fun `a tag or kind written inside the plaintext content cannot match`() {
+        val set = recipients()
+        set.remove(key)
+        // JSON escapes every quote in the content, so text shaped like a tag or a kind marker
+        // never appears unescaped in the stored frame.
+        val content = JsonPrimitive("""{"kind":${NostrEventKind.PEER_REMOVED},"tags":[${peerTag(key)}]}""")
+        val stored = """["EVENT",{"kind":4,"content":$content,"tags":[${peerTag(otherKey)}]}]"""
+        assertTrue(set.matchedIn(stored).isEmpty())
     }
 
     @Test

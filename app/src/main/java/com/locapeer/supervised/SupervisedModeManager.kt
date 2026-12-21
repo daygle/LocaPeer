@@ -171,12 +171,11 @@ class SupervisedModeManager @Inject constructor(
                     deviceName = settings.displayName.ifBlank { pubHex.take(8) }
                 )
             )
-            val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
             val event = NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.SUPERVISED_UNLOCK_REQUEST,
-                content = encrypted,
+                content = payload,
                 tags = listOf(listOf("p", supervisorPubkey)),
                 crypto = crypto
             )
@@ -251,12 +250,11 @@ class SupervisedModeManager @Inject constructor(
                     deviceName = settings.displayName.ifBlank { pubHex.take(8) }
                 )
             )
-            val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
             val event = NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.SUPERVISED_DISABLE_REQUEST,
-                content = encrypted,
+                content = payload,
                 tags = listOf(listOf("p", supervisorPubkey)),
                 crypto = crypto
             )
@@ -392,12 +390,11 @@ class SupervisedModeManager @Inject constructor(
                     requestedAt = settings.supervisionRequestedAt.takeIf { it > 0 },
                 )
             )
-            val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
             val event = NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.SUPERVISED_REGISTER,
-                content = encrypted,
+                content = payload,
                 tags = listOf(listOf("p", supervisorPubkey)),
                 crypto = crypto
             )
@@ -429,12 +426,11 @@ class SupervisedModeManager @Inject constructor(
         if (supervisorPubkey.isEmpty()) return
         val (privHex, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(SupervisedWipePayload(devicePubkeyHex = pubHex))
-        val encrypted = crypto.nip44Encrypt(crypto.hexToBytes(privHex), supervisorPubkey, payload)
         val event = NostrEvent.build(
             privKeyHex = privHex,
             pubKeyHex = pubHex,
             kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_WIPE_NOTICE,
-            content = encrypted,
+            content = payload,
             tags = listOf(listOf("p", supervisorPubkey)),
             crypto = crypto
         )

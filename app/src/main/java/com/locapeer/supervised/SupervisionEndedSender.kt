@@ -145,16 +145,11 @@ class SupervisionEndedSender @Inject constructor(
     private suspend fun buildEvent(notice: PendingEndNotice): NostrEvent {
         val (privHex, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(SupervisedSupervisorEndPayload(supervisorPubkeyHex = pubHex))
-        val encrypted = crypto.nip44Encrypt(
-            crypto.hexToBytes(privHex),
-            notice.peerPubkey,
-            payload
-        )
         return NostrEvent.build(
             privKeyHex = privHex,
             pubKeyHex = pubHex,
             kind = NostrEventKind.SUPERVISED_SUPERVISOR_END,
-            content = encrypted,
+            content = payload,
             tags = listOf(listOf("p", notice.peerPubkey)),
             crypto = crypto
         )

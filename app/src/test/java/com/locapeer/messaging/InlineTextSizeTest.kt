@@ -5,13 +5,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InlineTextSizeTest {
+    private val limit = 216 * 1024
+
     @Test
-    fun checksUtf8BytesAtTheEncryptionBucketBoundary() {
-        val ascii = "x".repeat(320 * 1024)
-        val emoji = "🙂".repeat(80 * 1024)
+    fun countsJsonEscapedUtf8BytesIncludingTheQuotes() {
+        // JSON adds two quote characters around the content.
+        val ascii = "x".repeat(limit - 2)
         assertTrue(fitsInlineTextMessage(ascii))
-        assertTrue(fitsInlineTextMessage(emoji))
         assertFalse(fitsInlineTextMessage(ascii + "x"))
-        assertFalse(fitsInlineTextMessage(emoji + "x"))
+    }
+
+    @Test
+    fun countsMultiByteCharactersByTheirUtf8Size() {
+        // Each emoji is 4 UTF-8 bytes.
+        val emoji = "🙂".repeat((limit - 2) / 4)
+        assertTrue(fitsInlineTextMessage(emoji))
+        assertFalse(fitsInlineTextMessage(emoji + "🙂"))
+    }
+
+    @Test
+    fun escapingCanPushTextOverTheLimit() {
+        // Each quote becomes \" on the wire: twice its raw size.
+        assertTrue(fitsInlineTextMessage("\"".repeat((limit - 2) / 2)))
+        assertFalse(fitsInlineTextMessage("\"".repeat(limit / 2)))
     }
 }

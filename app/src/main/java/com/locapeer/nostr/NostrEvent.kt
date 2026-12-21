@@ -89,31 +89,31 @@ object NostrEventKind {
     const val SETTINGS_CHANGE_SUMMARY = 1069
 
     /** Contact -> contact (kind 1070): an emoji reaction to an existing message. The content is a
-     *  NIP-44 encrypted [com.locapeer.messaging.ReactionPayload]; circle reactions are fanned out
+     *  JSON [com.locapeer.messaging.ReactionPayload]; circle reactions are fanned out
      *  per member like circle messages. */
     const val MESSAGE_REACTION = 1070
 
     /** Circle creator -> every member (kind 1071): the creator deleted the circle for everyone.
-     *  The content is a NIP-44 encrypted [com.locapeer.circles.CircleDisbandPayload]; recipients
+     *  The content is a JSON [com.locapeer.circles.CircleDisbandPayload]; recipients
      *  drop their local copy and record the removal so a straggler can't re-create the circle. */
     const val CIRCLE_DISBAND = 1071
 
     /** Contact -> contact (kind 1072): this device deliberately stopped (or resumed) sending its
      *  location to the recipient - a per-contact pause or location sharing switched off. The
-     *  content is a NIP-44 encrypted [com.locapeer.sharing.SharingPausePayload]; the recipient
+     *  content is a JSON [com.locapeer.sharing.SharingPausePayload]; the recipient
      *  holds back "missed update" alerts for that contact meanwhile. Older versions don't
      *  subscribe to this kind and simply never see it. */
     const val SHARING_PAUSED = 1072
 
     /** Author -> contact or every circle member (kind 1073): the author edited one of their text
-     *  messages. The content is a NIP-44 encrypted [com.locapeer.messaging.MessageEditPayload],
+     *  messages. The content is a JSON [com.locapeer.messaging.MessageEditPayload],
      *  addressed like a reaction. Older versions don't subscribe to this kind and keep showing
      *  the original text. */
     const val MESSAGE_EDIT = 1073
 
     /** Contact -> contact (kind 1074): links a 1:1 message to the earlier message it quotes. The
      *  reply itself goes out as an ordinary text DM so older versions still show it; the content
-     *  here is a NIP-44 encrypted [com.locapeer.messaging.MessageReplyPayload]. Circle replies
+     *  here is a JSON [com.locapeer.messaging.MessageReplyPayload]. Circle replies
      *  carry the link inside the envelope instead ([com.locapeer.messaging.GroupMessage.rto]). */
     const val MESSAGE_REPLY = 1074
 

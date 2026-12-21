@@ -147,16 +147,11 @@ class SupervisionInviteSender @Inject constructor(
                 supervisorRelayUrl = myRelay
             )
         )
-        val encrypted = crypto.nip44Encrypt(
-            crypto.hexToBytes(privHex),
-            invite.peerPubkey,
-            payload
-        )
         return NostrEvent.build(
             privKeyHex = privHex,
             pubKeyHex = pubHex,
             kind = NostrEventKind.SUPERVISED_INVITE,
-            content = encrypted,
+            content = payload,
             tags = listOf(listOf("p", invite.peerPubkey)),
             crypto = crypto
         )

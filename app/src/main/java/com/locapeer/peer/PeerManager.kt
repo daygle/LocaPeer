@@ -225,16 +225,11 @@ class PeerManager @Inject constructor(
             val peer = peerDao.getPeer(deviceId) ?: return
             val (privHex, pubHex) = keyManager.ensureKeypair()
             val payload = DataDeletionPayload(senderPubKeyHex = pubHex)
-            val encrypted = crypto.nip44Encrypt(
-                crypto.hexToBytes(privHex),
-                peer.publicKeyHex,
-                json.encodeToString(payload)
-            )
             val event = NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = kind,
-                content = encrypted,
+                content = json.encodeToString(payload),
                 tags = listOf(listOf("p", peer.publicKeyHex)),
                 crypto = crypto
             )
@@ -254,16 +249,11 @@ class PeerManager @Inject constructor(
             val peer = peerDao.getPeer(deviceId) ?: return
             val (privHex, pubHex) = keyManager.ensureKeypair()
             val payload = PeerRemovedPayload(removedByDeviceId = pubHex)
-            val encrypted = crypto.nip44Encrypt(
-                crypto.hexToBytes(privHex),
-                peer.publicKeyHex,
-                json.encodeToString(payload)
-            )
             val event = NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.PEER_REMOVED,
-                content = encrypted,
+                content = json.encodeToString(payload),
                 tags = listOf(listOf("p", peer.publicKeyHex)),
                 crypto = crypto
             )

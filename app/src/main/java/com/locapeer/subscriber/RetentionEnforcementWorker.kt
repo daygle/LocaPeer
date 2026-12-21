@@ -160,17 +160,12 @@ class RetentionEnforcementWorker @AssistedInject constructor(
         val payload = Json.encodeToString(
             PurgeRequestPayload(deviceId = pubHex, deleteOlderThanMs = deleteOlderThanMs)
         )
-        val encrypted = crypto.nip44Encrypt(
-            senderPrivKey = crypto.hexToBytes(privHex),
-            recipientXOnlyHex = recipientPubKeyHex,
-            plaintext = payload
-        )
         relayClient.publishEvent(
             NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = kind,
-                content = encrypted,
+                content = payload,
                 tags = listOf(listOf("p", recipientPubKeyHex)),
                 crypto = crypto
             )

@@ -765,10 +765,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processMsgPurgeRequest(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try { json.decodeFromString<PurgeRequestPayload>(plaintext) } catch (e: Exception) { return }
         if (payload.deviceId != event.pubkey) return
         val deleted = messageDao.deleteOlderThanFromSender(payload.deviceId, payload.deleteOlderThanMs)
@@ -785,10 +782,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processPurgeRequest(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try { json.decodeFromString<PurgeRequestPayload>(plaintext) } catch (e: Exception) { return }
         if (payload.deviceId != event.pubkey) return
         discardPendingHeartbeats(payload.deviceId, payload.deleteOlderThanMs)
@@ -841,10 +835,7 @@ class HeartbeatReceiver @Inject constructor(
             if (!active) return
         }
 
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<com.locapeer.beacon.LiveViewPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -949,9 +940,7 @@ class HeartbeatReceiver @Inject constructor(
             return
         }
         try {
-            val privHex = keyManager.getPrivateKeyHex() ?: return
-            val privBytes = crypto.hexToBytes(privHex)
-            val plaintext = crypto.nip44Decrypt(privBytes, event.pubkey, event.content)
+            val plaintext = event.content
             val payload = json.decodeFromString<HeartbeatPayload>(plaintext)
             // The signed event kind is authoritative: a payload flag cannot elevate a normal
             // heartbeat to SOS, while older SOS senders may omit the optional flag.
@@ -1278,10 +1267,7 @@ class HeartbeatReceiver @Inject constructor(
         // The sender already deleted this message (their deletion was replayed first).
         if (earlyDeletions.remove(earlyDeletionKey(event.pubkey, event.id))) return
         val isBlocked = !sender.messagingEnabled
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         if (plaintext.length > MAX_DM_PLAINTEXT_CHARS) {
             Log.w(TAG, "Dropping oversized DM ${event.id.take(16)} from ${event.pubkey}: ${plaintext.length} chars")
             return
@@ -1571,10 +1557,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processReadReceiptInBackground(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val receipt = try { json.decodeFromString<ReadReceiptPayload>(plaintext) } catch (e: Exception) { return }
         // Bounded: each id is a database update, and the list is contact-controlled.
         receipt.eventIds.asSequence().distinct().take(ReadReceiptPayload.MAX_IDS).forEach { eventId ->
@@ -1584,10 +1567,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processDeliveryAckInBackground(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try { json.decodeFromString<DeliveryAckPayload>(plaintext) } catch (e: Exception) { return }
         messageDao.markDeliveredForPeer(payload.eventId, event.pubkey)
     }
@@ -1595,10 +1575,7 @@ class HeartbeatReceiver @Inject constructor(
     /** Kind 1072: the contact stopped (or resumed) sending us their location on purpose. */
     private suspend fun processSharingPaused(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<com.locapeer.sharing.SharingPausePayload>(plaintext)
         } catch (e: Exception) { return }
@@ -1618,10 +1595,7 @@ class HeartbeatReceiver @Inject constructor(
         // A contact with messaging turned off has their messages hidden and their circle
         // messages dropped; their reactions must not show up either.
         if (!sender.messagingEnabled) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<ReactionPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -1663,10 +1637,7 @@ class HeartbeatReceiver @Inject constructor(
         // A contact with messaging off can't change what their earlier messages say, in a 1:1
         // chat or a circle, just as their new messages and reactions are dropped.
         if (!sender.messagingEnabled) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<MessageEditPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -1690,10 +1661,7 @@ class HeartbeatReceiver @Inject constructor(
     /** Kind 1074: links a contact's 1:1 reply to the message it quotes. */
     private suspend fun processMessageReply(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<MessageReplyPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -1734,10 +1702,7 @@ class HeartbeatReceiver @Inject constructor(
         // any known contact can send a SUPERVISED_UNLOCK_REQUEST, so the isMySupervised flag prevents
         // social-engineering attacks from regular contacts.
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try { json.decodeFromString<UnlockRequestPayload>(plaintext) } catch (e: Exception) { return }
         if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         supervisionApprovalManager.setPending(
@@ -1757,10 +1722,7 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try { json.decodeFromString<UnlockResponsePayload>(plaintext) } catch (e: Exception) { return }
         supervisedModeManager.handleResponse(payload.requestId, payload.approved)
     }
@@ -1780,13 +1742,9 @@ class HeartbeatReceiver @Inject constructor(
             // handshake after our own process death without needing the supervisor again.
             // Echo the request time when the payload is readable, so the device can match the
             // answer to the request it names; an unreadable payload still gets an answer.
-            val registerPayload = keyManager.getPrivateKeyHex()?.let { privHex ->
-                runCatching {
-                    json.decodeFromString<SupervisedRegisterPayload>(
-                        crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-                    )
-                }.getOrNull()
-            }
+            val registerPayload = runCatching {
+                json.decodeFromString<SupervisedRegisterPayload>(event.content)
+            }.getOrNull()
             val requesterRelay = com.locapeer.supervised.registerAnswerRelay(
                 registerPayload?.deviceRelayUrl.orEmpty(), peer.relayUrl
             )
@@ -1799,10 +1757,7 @@ class HeartbeatReceiver @Inject constructor(
         if (notificationManager.activeNotifications.any {
                 it.id == NOTIF_ID_SUPERVISED_REGISTER && it.tag == event.pubkey }) return
 
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SupervisedRegisterPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -1881,10 +1836,7 @@ class HeartbeatReceiver @Inject constructor(
      * one fixed tag, so a stranger cycling keys can neither flood the shade nor grow memory.
      */
     private suspend fun notifyUnknownRegisterRequest(event: NostrEvent) {
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         try {
             val _ = json.decodeFromString<SupervisedRegisterPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -1921,10 +1873,7 @@ class HeartbeatReceiver @Inject constructor(
                 event.createdAt, Instant.now().epochSecond, accepted
             )
         ) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SupervisedRegisterResponsePayload>(plaintext)
         } catch (e: Exception) { return }
@@ -1981,10 +1930,9 @@ class HeartbeatReceiver @Inject constructor(
      */
     private suspend fun releaseStraySupervisionAccept(event: NostrEvent) {
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
         val payload = try {
             json.decodeFromString<SupervisedRegisterResponsePayload>(
-                crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
+                event.content
             )
         } catch (e: Exception) { return }
         if (payload.devicePubkeyHex != keyManager.ensureKeypair().second) return
@@ -2027,10 +1975,7 @@ class HeartbeatReceiver @Inject constructor(
         // Suppress relay retransmissions while the invite notification is still active.
         if (notificationManager.activeNotifications.any {
                 it.id == NOTIF_ID_SUPERVISED_INVITE && it.tag == event.pubkey }) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SupervisedInvitePayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2084,10 +2029,7 @@ class HeartbeatReceiver @Inject constructor(
         if (prefs.settings.first().supervisorPubkey.isNotEmpty()) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SupervisedInviteResponsePayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2108,10 +2050,7 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty()) return
         if (!settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), settings.supervisorPubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SupervisedSupervisorEndPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2150,10 +2089,7 @@ class HeartbeatReceiver @Inject constructor(
         if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SupervisedDisableRequestPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2175,10 +2111,7 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), settings.supervisorPubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SupervisedDisableResponsePayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2190,10 +2123,7 @@ class HeartbeatReceiver @Inject constructor(
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SupervisedWipePayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2227,10 +2157,7 @@ class HeartbeatReceiver @Inject constructor(
         if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<ContactAddRequestPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2253,10 +2180,7 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), settings.supervisorPubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<ContactAddResponsePayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2289,10 +2213,7 @@ class HeartbeatReceiver @Inject constructor(
         if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<SettingsChangeSummaryPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2342,14 +2263,12 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun sendDeliveryAck(toPubkey: String, deliveredEventId: String) {
         val (privHex, pubHex) = keyManager.ensureKeypair()
-        val privBytes = crypto.hexToBytes(privHex)
         val payload = json.encodeToString(DeliveryAckPayload(deliveredEventId))
-        val encrypted = crypto.nip44Encrypt(privBytes, toPubkey, payload)
         val event = NostrEvent.build(
             privKeyHex = privHex,
             pubKeyHex = pubHex,
             kind = NostrEventKind.DELIVERY_ACK,
-            content = encrypted,
+            content = payload,
             tags = listOf(listOf("p", toPubkey)),
             crypto = crypto
         )
@@ -2471,10 +2390,7 @@ class HeartbeatReceiver @Inject constructor(
         // Only act if we know this peer - ignore unknown senders
         val peer = peerDao.getPeer(event.pubkey) ?: return
         if (isStalePeerCommand(event, peer)) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<PeerRemovedPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2489,10 +2405,7 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun processDeleteMyMessages(event: NostrEvent) {
         val peer = peerDao.getPeer(event.pubkey) ?: return
         if (isStalePeerCommand(event, peer)) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<DataDeletionPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2506,10 +2419,7 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun processDeleteMyLocation(event: NostrEvent) {
         val peer = peerDao.getPeer(event.pubkey) ?: return
         if (isStalePeerCommand(event, peer)) return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        event.content
         discardPendingHeartbeats(event.pubkey)
         peerManager.handleDeleteMyLocation(event.pubkey)
     }
@@ -2522,10 +2432,7 @@ class HeartbeatReceiver @Inject constructor(
      */
     private suspend fun processCircleLeave(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return  // known contacts only
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<com.locapeer.circles.CircleLeavePayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2542,10 +2449,7 @@ class HeartbeatReceiver @Inject constructor(
      */
     private suspend fun processCircleDisband(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return  // known contacts only
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try {
             json.decodeFromString<com.locapeer.circles.CircleDisbandPayload>(plaintext)
         } catch (e: Exception) { return }
@@ -2616,10 +2520,7 @@ class HeartbeatReceiver @Inject constructor(
         if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
 
         peerDao.getPeer(event.pubkey) ?: return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
-        val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
-        } catch (e: Exception) { return }
+        val plaintext = event.content
         val payload = try { json.decodeFromString<TrackingAlertPayload>(plaintext) } catch (e: Exception) { return }
 
         val title = context.getString(R.string.notif_tracking_alert_title)
@@ -2656,9 +2557,8 @@ class HeartbeatReceiver @Inject constructor(
     }
 
     private suspend fun processTrackRequest(event: NostrEvent) {
-        val privHex = keyManager.getPrivateKeyHex() ?: return
         val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
+            event.content
         } catch (e: Exception) {
             Log.e(TAG, "Failed to decrypt track request from ${event.pubkey}", e)
             return
@@ -2786,9 +2686,8 @@ class HeartbeatReceiver @Inject constructor(
     }
 
     private suspend fun processTrackAccept(event: NostrEvent) {
-        val privHex = keyManager.getPrivateKeyHex() ?: return
         val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
+            event.content
         } catch (e: Exception) {
             Log.e(TAG, "Failed to decrypt track accept from ${event.pubkey}", e)
             return
@@ -2846,9 +2745,8 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun processTrackDecline(event: NostrEvent) {
         // Only act if we actually sent a request to this peer (peer exists optimistically)
         val peer = peerDao.getPeer(event.pubkey) ?: return
-        val privHex = keyManager.getPrivateKeyHex() ?: return
         val plaintext = try {
-            crypto.nip44Decrypt(crypto.hexToBytes(privHex), event.pubkey, event.content)
+            event.content
         } catch (e: Exception) {
             Log.e(TAG, "Failed to decrypt track decline from ${event.pubkey}", e)
             return

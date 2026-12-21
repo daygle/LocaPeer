@@ -16,8 +16,8 @@ import java.util.Locale
 
 /**
  * Image compression + Base64 helpers for inline media messages. Images are aggressively downscaled
- * and JPEG-compressed under [MAX_IMAGE_BYTES] so the Base64 payload fits comfortably inside a NIP-44
- * encrypted DM (each recipient gets their own encrypted copy). Audio arrives already compressed from
+ * and JPEG-compressed under [MAX_IMAGE_BYTES] so the Base64 payload fits comfortably inside one
+ * gift-wrapped DM (each recipient gets their own encrypted copy). Audio arrives already compressed from
  * MediaRecorder, so it only needs Base64.
  */
 object MediaUtils {
@@ -27,10 +27,10 @@ object MediaUtils {
     const val MAX_IMAGE_DIM = 1280
     /** Hard cap on compressed JPEG bytes before Base64 (~150 KB). */
     const val MAX_IMAGE_BYTES = 150 * 1024
-    /** Cap on voice-note length. Most Nostr relays hard-cap event size between 64-100 KB,
-     *  and each fan-out to a circle member ships its own NIP-44 encrypted copy. 10 s at 24 kbps
-     *  encodes to ~35 KB encrypted (~47 KB after Base64 + NIP-44 overhead), keeping the relay
-     *  happy on 5-member circles even on the tighter relays. Recording auto-stops here. */
+    /** Cap on voice-note length. Each fan-out to a circle member ships its own gift-wrapped
+     *  copy. 10 s at 24 kbps is ~35 KB of audio (~47 KB after Base64), which gift wrapping
+     *  roughly triples on the wire: still well under common relay event limits. Recording
+     *  auto-stops here. */
     const val MAX_AUDIO_MS = 10 * 1000L
 
     /** Hard cap on a raw file attachment before Base64 (~100 KB). Unlike images, files can't be

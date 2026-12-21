@@ -161,15 +161,12 @@ class SupervisionInviteResponder @Inject constructor(
                 accepted = response.accepted
             )
         )
-        val encrypted = crypto.nip44Encrypt(
-            crypto.hexToBytes(privHex), response.supervisorPubkey, payload
-        )
         relayClient.publishEvent(
             NostrEvent.build(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.SUPERVISED_INVITE_RESPONSE,
-                content = encrypted,
+                content = payload,
                 tags = listOf(listOf("p", response.supervisorPubkey)),
                 crypto = crypto
             )
