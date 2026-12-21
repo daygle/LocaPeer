@@ -48,4 +48,12 @@ class AppVersionSightingsTest {
         assertFalse(s.sawLegacy(key, now - 20))
         assertEquals(now - 10, s.legacy[key.lowercase()])
     }
+
+    @Test
+    fun `a restored current-release sighting keeps an old replayed event from marking the contact`() {
+        val s = AppVersionSightings()
+        s.restoreModern(key, now - 10)
+        assertFalse(s.sawLegacy(key, now - 3600))
+        assertTrue(s.outdated(now).isEmpty())
+    }
 }

@@ -240,6 +240,10 @@ internal const val LEGACY_PROBE_SUBSCRIPTION_ID = "lp-legacy"
 /** A contact's old-format event, seen on [LEGACY_PROBE_SUBSCRIPTION_ID]: its author and date. */
 internal data class LegacySighting(val pubkey: String, val createdAt: Long)
 
+// Room for a whole probe catch-up from several relays (200 events each) while the collector
+// looks each author up in the database.
+private const val LEGACY_SIGHTINGS_BUFFER = 1024
+
 internal sealed interface RelayUpdate {
     data class Event(val event: NostrEvent) : RelayUpdate
     data class CatchUpComplete(val subscriptionId: String) : RelayUpdate
@@ -366,7 +370,7 @@ class NostrRelayClient @Inject constructor(
         return own.firstOrNull { it in connected } ?: own.firstOrNull() ?: HARDCODED_RELAYS.first()
     }
 
-    private val _legacySightings = MutableSharedFlow<LegacySighting>(extraBufferCapacity = 64)
+    private val _legacySightings = MutableSharedFlow<LegacySighting>(extraBufferCapacity = LEGACY_SIGHTINGS_BUFFER)
 
     /** Signed old-format events addressed to us; only their author and date are kept. */
     internal val legacySightings: SharedFlow<LegacySighting> = _legacySightings
@@ -1449,8 +1453,12 @@ class NostrRelayClient @Inject constructor(
                                 // are not opened or processed: they only show who still needs to
                                 // update.
                                 if (wireId == LEGACY_PROBE_SUBSCRIPTION_ID &&
-                                    wrap.tags.any { it.size >= 2 && it[0] == "p" && it[1].equals(pubHex, ignoreCase = true) }) {
-                                    _legacySightings.tryEmit(LegacySighting(wrap.pubkey, wrap.createdAt))
+                                    wrap.tags.any { it.size >= 2 && it[0] == "p" && it[1].equals(pubHex, ignoreCase = true) } &&
+                                    !_legacySightings.tryEmit(LegacySighting(wrap.pubkey, wrap.createdAt))) {
+                                    // Not recorded or counted as delivered, so a resubscribe or
+                                    // another relay's copy can report it again.
+                                    stopLiveProgress()
+                                    return
                                 }
                                 synchronized(recentEventLock) { openedWraps.record(WRAP_BUCKET, wrap.id) }
                                 markLiveDelivered()
