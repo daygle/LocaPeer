@@ -56,4 +56,5 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") apply false
     alias(libs.plugins.hilt.android) apply false
     alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.aboutlibraries.android) apply false
 }

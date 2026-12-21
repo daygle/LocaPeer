@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Bersyon %1$s (build %2$d)</string>
-    <string name="about_tagline">Pribadong pagbabahagi ng lokasyon sa mga taong pinagkakatiwalaan mo. Walang account, walang cloud, walang pagsubaybay mula sa amin.</string>
+    <string name="about_tagline">Pribado at end-to-end encrypted na pagbabahagi ng lokasyon sa mga taong pinagkakatiwalaan mo. Walang account, walang sentral na server, at walang pagsubaybay. Binuo sa open source at bukas na mga protocol.</string>
     <string name="about_open_source">Mga Open Source Library</string>
     <string name="about_lib_osmdroid_desc">Pag-render ng mapa batay sa OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">WebSocket transport para sa Nostr relay</string>
+    <string name="about_lib_okhttp_desc">WebSocket transport para sa mga Nostr relay</string>
     <string name="about_lib_compose_desc">Framework ng UI</string>
     <string name="about_lib_hilt_desc">Pag-iniksyon ng dependency</string>
     <string name="about_lib_room_desc">Lokal na database</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Mga lagda sa elliptic curve</string>
     <string name="about_lib_zxing_desc">Pag-scan ng QR code</string>
     <string name="about_map_attribution">Data ng mapa © mga contributor ng OpenStreetMap</string>
+    <string name="about_licence">Lisensya</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_privacy_policy">Patakaran sa privacy</string>
+    <string name="about_open_source_licences">Mga lisensya ng open source</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Tanggapin</string>

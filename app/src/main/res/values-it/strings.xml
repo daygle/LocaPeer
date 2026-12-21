@@ -690,10 +690,10 @@
 
     <!-- ── Schermata informazioni ─────────────────────────────────────────── -->
     <string name="about_version">Versione %1$s (build %2$d)</string>
-    <string name="about_tagline">Condivisione privata della posizione con persone di cui ti fidi. Nessun account, nessun cloud, nessun tracciamento da parte nostra.</string>
+    <string name="about_tagline">Condivisione privata della posizione, crittografata end-to-end, con persone di cui ti fidi. Nessun account, nessun server centrale e nessun tracciamento. Basato su software open source e protocolli aperti.</string>
     <string name="about_open_source">Librerie Open Source</string>
     <string name="about_lib_osmdroid_desc">Rendering mappe basato su OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Trasporto WebSocket per relay Nostr</string>
+    <string name="about_lib_okhttp_desc">Trasporto WebSocket per i relay Nostr</string>
     <string name="about_lib_compose_desc">Framework UI</string>
     <string name="about_lib_hilt_desc">Iniezione di dipendenze</string>
     <string name="about_lib_room_desc">Database locale</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Firme a curva ellittica</string>
     <string name="about_lib_zxing_desc">Scansione di codici QR</string>
     <string name="about_map_attribution">Dati mappa © contributori di OpenStreetMap</string>
+    <string name="about_licence">Licenza</string>
+    <string name="about_source_code">Codice sorgente</string>
+    <string name="about_privacy_policy">Informativa sulla privacy</string>
+    <string name="about_open_source_licences">Licenze open source</string>
 
     <!-- ── Notifiche ──────────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Accetta</string>

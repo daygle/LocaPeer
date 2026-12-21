@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Versie %1$s (build %2$d)</string>
-    <string name="about_tagline">Privé locatie delen met mensen die je vertrouwt. Geen accounts, geen cloud, geen tracking door ons.</string>
+    <string name="about_tagline">Privé, end-to-end versleuteld locatie delen met mensen die je vertrouwt. Geen accounts, geen centrale server en geen tracking. Gebouwd op open source en open protocollen.</string>
     <string name="about_open_source">Opensourcebibliotheken</string>
     <string name="about_lib_osmdroid_desc">Kaartweergave op basis van OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">WebSocket-transport voor Nostr-relay</string>
+    <string name="about_lib_okhttp_desc">WebSocket-transport voor Nostr-relays</string>
     <string name="about_lib_compose_desc">UI-framework</string>
     <string name="about_lib_hilt_desc">Afhankelijkheidsinjectie</string>
     <string name="about_lib_room_desc">Lokale database</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Elliptische-curvehandtekeningen</string>
     <string name="about_lib_zxing_desc">QR-codes scannen</string>
     <string name="about_map_attribution">Kaartgegevens © OpenStreetMap-bijdragers</string>
+    <string name="about_licence">Licentie</string>
+    <string name="about_source_code">Broncode</string>
+    <string name="about_privacy_policy">Privacybeleid</string>
+    <string name="about_open_source_licences">Opensourcelicenties</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Accepteren</string>

@@ -690,7 +690,7 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">संस्करण %1$s (बिल्ड %2$d)</string>
-    <string name="about_tagline">जिन पर आप भरोसा करते हैं उनके साथ निजी स्थान साझाकरण। कोई खाता नहीं, कोई क्लाउड नहीं, हमारी ओर से कोई ट्रैकिंग नहीं।</string>
+    <string name="about_tagline">जिन पर आप भरोसा करते हैं उनके साथ निजी, एंड-टू-एंड एन्क्रिप्टेड स्थान साझाकरण। कोई खाता नहीं, कोई केंद्रीय सर्वर नहीं, कोई ट्रैकिंग नहीं। ओपन सोर्स और खुले प्रोटोकॉल पर आधारित।</string>
     <string name="about_open_source">ओपन सोर्स लाइब्रेरी</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap-आधारित नक्शा रेंडरिंग</string>
     <string name="about_lib_okhttp_desc">Nostr रिले के लिए WebSocket परिवहन</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">अण्डाकार वक्र हस्ताक्षर</string>
     <string name="about_lib_zxing_desc">QR कोड स्कैनिंग</string>
     <string name="about_map_attribution">नक्शा डेटा © OpenStreetMap योगदानकर्ता</string>
+    <string name="about_licence">लाइसेंस</string>
+    <string name="about_source_code">सोर्स कोड</string>
+    <string name="about_privacy_policy">गोपनीयता नीति</string>
+    <string name="about_open_source_licences">ओपन सोर्स लाइसेंस</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">स्वीकार करें</string>

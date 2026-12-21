@@ -677,10 +677,10 @@
 
     <!-- ── အကြောင်း မျက်နှာပြင် ───────────────────────────────────────────────────── -->
     <string name="about_version">ဗားရှင်း %1$s (build %2$d)</string>
-    <string name="about_tagline">သင်ယုံကြည်ရသူများနှင့် တည်နေရာကို သီးသန့်မျှဝေပါ။ အကောင့်များ၊ ကလောက်ဒ်များနှင့် ကျွန်ုပ်တို့၏ ခြေရာခံခြင်းများ မရှိပါ။</string>
+    <string name="about_tagline">သင်ယုံကြည်ရသူများနှင့် အစမှအဆုံး ကုဒ်ဝှက်ထားသော တည်နေရာကို သီးသန့်မျှဝေပါ။ အကောင့်မလို၊ ဗဟိုဆာဗာမရှိ၊ ခြေရာခံခြင်းမရှိပါ။ open source နှင့် ပွင့်လင်းသော ပရိုတိုကောများပေါ်တွင် တည်ဆောက်ထားသည်။</string>
     <string name="about_open_source">ပွင့်လင်းရင်းမြစ် လိုင်ဘရီများ</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap အခြေခံ မြေပုံ ရေးဆွဲခြင်း</string>
-    <string name="about_lib_okhttp_desc">Nostr ရီလေးအတွက် WebSocket သယ်ယူပို့ဆောင်ရေး</string>
+    <string name="about_lib_okhttp_desc">Nostr ရီလေးများအတွက် WebSocket သယ်ယူပို့ဆောင်ရေး</string>
     <string name="about_lib_compose_desc">UI ဖရိမ်ဝပ်</string>
     <string name="about_lib_hilt_desc">မှီခိုမှု ထည့်သွင်းခြင်း</string>
     <string name="about_lib_room_desc">စက်တွင်း ဒေတာဘေ့စ်</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">ဘဲဥပုံမျဉ်းကွေ့ လက်မှတ်များ</string>
     <string name="about_lib_zxing_desc">QR ကုဒ် စကင်န်ဖတ်ခြင်း</string>
     <string name="about_map_attribution">မြေပုံဒေတာ © OpenStreetMap ပါဝင်ကူညီသူများ</string>
+    <string name="about_licence">လိုင်စင်</string>
+    <string name="about_source_code">ရင်းမြစ်ကုဒ်</string>
+    <string name="about_privacy_policy">ကိုယ်ရေးကိုယ်တာမူဝါဒ</string>
+    <string name="about_open_source_licences">Open source လိုင်စင်များ</string>
 
     <!-- ── အသိပေးချက်များ ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">လက်ခံရန်</string>

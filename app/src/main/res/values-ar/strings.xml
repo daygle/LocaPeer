@@ -742,10 +742,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">الإصدار %1$s (البنية %2$d)</string>
-    <string name="about_tagline">مشاركة خاصة للموقع مع من تثق بهم. بدون حسابات، بدون سحابة، بدون تتبّع من جانبنا.</string>
+    <string name="about_tagline">مشاركة خاصة للموقع مع من تثق بهم، مشفّرة من طرف إلى طرف. بدون حسابات، وبدون خادم مركزي، وبدون تتبّع. مبنية على برمجيات مفتوحة المصدر وبروتوكولات مفتوحة.</string>
     <string name="about_open_source">مكتبات مفتوحة المصدر</string>
     <string name="about_lib_osmdroid_desc">عرض الخرائط المعتمد على OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">نقل WebSocket لمرحّل Nostr</string>
+    <string name="about_lib_okhttp_desc">نقل WebSocket لمرحّلات Nostr</string>
     <string name="about_lib_compose_desc">إطار عمل الواجهة</string>
     <string name="about_lib_hilt_desc">حقن التبعيات</string>
     <string name="about_lib_room_desc">قاعدة بيانات محلية</string>
@@ -754,6 +754,10 @@
     <string name="about_lib_secp256k1_desc">توقيعات المنحنى الإهليلجي</string>
     <string name="about_lib_zxing_desc">مسح رمز QR</string>
     <string name="about_map_attribution">بيانات الخريطة © مساهمو OpenStreetMap</string>
+    <string name="about_licence">الترخيص</string>
+    <string name="about_source_code">الشيفرة المصدرية</string>
+    <string name="about_privacy_policy">سياسة الخصوصية</string>
+    <string name="about_open_source_licences">تراخيص البرمجيات مفتوحة المصدر</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">قبول</string>

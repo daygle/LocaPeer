@@ -677,7 +677,7 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">เวอร์ชัน %1$s (บิลด์ %2$d)</string>
-    <string name="about_tagline">แชร์ตำแหน่งแบบส่วนตัวกับคนที่คุณไว้ใจ ไม่มีบัญชี ไม่มีคลาวด์ เราไม่ติดตามคุณ</string>
+    <string name="about_tagline">แชร์ตำแหน่งแบบส่วนตัวที่เข้ารหัสตั้งแต่ต้นทางถึงปลายทางกับคนที่คุณไว้ใจ ไม่มีบัญชี ไม่มีเซิร์ฟเวอร์กลาง และไม่มีการติดตาม สร้างบนโอเพนซอร์สและโปรโตคอลแบบเปิด</string>
     <string name="about_open_source">ไลบรารีโอเพนซอร์ส</string>
     <string name="about_lib_osmdroid_desc">การแสดงแผนที่บนพื้นฐาน OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">การส่งข้อมูล WebSocket สำหรับรีเลย์ Nostr</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">ลายเซ็นเส้นโค้งเชิงวงรี</string>
     <string name="about_lib_zxing_desc">การสแกนรหัส QR</string>
     <string name="about_map_attribution">ข้อมูลแผนที่ © ผู้มีส่วนร่วม OpenStreetMap</string>
+    <string name="about_licence">สัญญาอนุญาต</string>
+    <string name="about_source_code">ซอร์สโค้ด</string>
+    <string name="about_privacy_policy">นโยบายความเป็นส่วนตัว</string>
+    <string name="about_open_source_licences">สัญญาอนุญาตโอเพนซอร์ส</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ยอมรับ</string>

@@ -35,9 +35,9 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
-    // 360dp is the narrowest supported width, on a typical 360x800 phone window tall enough for the
-    // whole scrolling screen to fit in one image.
-    qualifiers = "w360dp-h800dp-xhdpi",
+    // 360dp is the narrowest supported width. The window is taller than a phone's so the whole
+    // scrolling screen, down to the map credit, fits in one image.
+    qualifiers = "w360dp-h1200dp-xhdpi",
     // The real Application opens SQLCipher in onCreate, whose native library doesn't load on the JVM.
     application = Application::class,
     sdk = [35],
@@ -77,6 +77,7 @@ class AboutScreenScreenshotTest {
                     onNavigateBack = {},
                     versionName = "1.1.45",
                     versionCode = 10145,
+                    onOpenLicences = {},
                 )
             }
         }

@@ -716,7 +716,7 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Wersja %1$s (kompilacja %2$d)</string>
-    <string name="about_tagline">Prywatne udostępnianie lokalizacji zaufanym osobom. Bez kont, bez chmury, bez śledzenia z naszej strony.</string>
+    <string name="about_tagline">Prywatne, szyfrowane end-to-end udostępnianie lokalizacji zaufanym osobom. Bez kont, bez centralnego serwera i bez śledzenia. Zbudowane na otwartym oprogramowaniu i otwartych protokołach.</string>
     <string name="about_open_source">Biblioteki open source</string>
     <string name="about_lib_osmdroid_desc">Renderowanie map na bazie OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">Transport WebSocket dla przekaźników Nostr</string>
@@ -728,6 +728,10 @@
     <string name="about_lib_secp256k1_desc">Podpisy na krzywych eliptycznych</string>
     <string name="about_lib_zxing_desc">Skanowanie kodów QR</string>
     <string name="about_map_attribution">Dane mapy © autorzy OpenStreetMap</string>
+    <string name="about_licence">Licencja</string>
+    <string name="about_source_code">Kod źródłowy</string>
+    <string name="about_privacy_policy">Polityka prywatności</string>
+    <string name="about_open_source_licences">Licencje open source</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Akceptuj</string>

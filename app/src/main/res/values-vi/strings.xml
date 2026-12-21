@@ -677,10 +677,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Phiên bản %1$s (bản dựng %2$d)</string>
-    <string name="about_tagline">Chia sẻ vị trí riêng tư với những người bạn tin tưởng. Không tài khoản, không đám mây, chúng tôi không theo dõi.</string>
+    <string name="about_tagline">Chia sẻ vị trí riêng tư, mã hóa đầu cuối, với những người bạn tin tưởng. Không tài khoản, không máy chủ trung tâm, không theo dõi. Xây dựng trên mã nguồn mở và giao thức mở.</string>
     <string name="about_open_source">Thư viện mã nguồn mở</string>
     <string name="about_lib_osmdroid_desc">Hiển thị bản đồ dựa trên OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Truyền WebSocket cho relay Nostr</string>
+    <string name="about_lib_okhttp_desc">Truyền WebSocket cho các relay Nostr</string>
     <string name="about_lib_compose_desc">Khung giao diện</string>
     <string name="about_lib_hilt_desc">Tiêm phụ thuộc</string>
     <string name="about_lib_room_desc">Cơ sở dữ liệu cục bộ</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">Chữ ký đường cong elliptic</string>
     <string name="about_lib_zxing_desc">Quét mã QR</string>
     <string name="about_map_attribution">Dữ liệu bản đồ © cộng tác viên OpenStreetMap</string>
+    <string name="about_licence">Giấy phép</string>
+    <string name="about_source_code">Mã nguồn</string>
+    <string name="about_privacy_policy">Chính sách quyền riêng tư</string>
+    <string name="about_open_source_licences">Giấy phép mã nguồn mở</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Chấp nhận</string>

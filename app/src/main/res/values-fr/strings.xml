@@ -691,10 +691,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Version %1$s (compilation %2$d)</string>
-    <string name="about_tagline">Partage de localisation privé avec les personnes de confiance. Sans comptes, sans cloud, sans suivi de notre part.</string>
+    <string name="about_tagline">Partage de localisation privé et chiffré de bout en bout avec les personnes de confiance. Sans compte, sans serveur central et sans suivi. Conçu avec des logiciels libres et des protocoles ouverts.</string>
     <string name="about_open_source">Bibliothèques open source</string>
     <string name="about_lib_osmdroid_desc">Rendu cartographique basé sur OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Transport WebSocket pour le relais Nostr</string>
+    <string name="about_lib_okhttp_desc">Transport WebSocket pour les relais Nostr</string>
     <string name="about_lib_compose_desc">Framework UI</string>
     <string name="about_lib_hilt_desc">Injection de dépendances</string>
     <string name="about_lib_room_desc">Base de données locale</string>
@@ -703,6 +703,10 @@
     <string name="about_lib_secp256k1_desc">Signatures à courbe elliptique</string>
     <string name="about_lib_zxing_desc">Scan de codes QR</string>
     <string name="about_map_attribution">Données cartographiques © les contributeurs d\'OpenStreetMap</string>
+    <string name="about_licence">Licence</string>
+    <string name="about_source_code">Code source</string>
+    <string name="about_privacy_policy">Politique de confidentialité</string>
+    <string name="about_open_source_licences">Licences open source</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Accepter</string>

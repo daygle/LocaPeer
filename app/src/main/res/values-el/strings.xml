@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Έκδοση %1$s (build %2$d)</string>
-    <string name="about_tagline">Ιδιωτική κοινοποίηση τοποθεσίας με άτομα που εμπιστεύεστε. Χωρίς λογαριασμούς, χωρίς cloud, χωρίς παρακολούθηση από εμάς.</string>
+    <string name="about_tagline">Ιδιωτική κοινοποίηση τοποθεσίας με κρυπτογράφηση από άκρο σε άκρο, με άτομα που εμπιστεύεστε. Χωρίς λογαριασμούς, χωρίς κεντρικό διακομιστή, χωρίς παρακολούθηση. Βασισμένο σε ανοιχτό λογισμικό και ανοιχτά πρωτόκολλα.</string>
     <string name="about_open_source">Βιβλιοθήκες ανοιχτού κώδικα</string>
     <string name="about_lib_osmdroid_desc">Απόδοση χαρτών βασισμένη στο OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Μεταφορά WebSocket για τον αναμεταδότη Nostr</string>
+    <string name="about_lib_okhttp_desc">Μεταφορά WebSocket για τους αναμεταδότες Nostr</string>
     <string name="about_lib_compose_desc">Πλαίσιο διεπαφής χρήστη</string>
     <string name="about_lib_hilt_desc">Έγχυση εξαρτήσεων</string>
     <string name="about_lib_room_desc">Τοπική βάση δεδομένων</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Υπογραφές ελλειπτικών καμπυλών</string>
     <string name="about_lib_zxing_desc">Σάρωση κωδικών QR</string>
     <string name="about_map_attribution">Δεδομένα χάρτη © συνεισφέροντες OpenStreetMap</string>
+    <string name="about_licence">Άδεια χρήσης</string>
+    <string name="about_source_code">Πηγαίος κώδικας</string>
+    <string name="about_privacy_policy">Πολιτική απορρήτου</string>
+    <string name="about_open_source_licences">Άδειες ανοιχτού κώδικα</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Αποδοχή</string>

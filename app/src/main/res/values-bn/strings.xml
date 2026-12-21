@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">সংস্করণ %1$s (বিল্ড %2$d)</string>
-    <string name="about_tagline">আপনি যাদের বিশ্বাস করেন তাদের সাথে ব্যক্তিগত অবস্থান শেয়ারিং। কোনো অ্যাকাউন্ট নেই, কোনো ক্লাউড নেই, আমাদের দ্বারা কোনো ট্র্যাকিং নেই।</string>
+    <string name="about_tagline">আপনি যাদের বিশ্বাস করেন তাদের সাথে ব্যক্তিগত, এন্ড-টু-এন্ড এনক্রিপ্টেড অবস্থান শেয়ারিং। কোনো অ্যাকাউন্ট নেই, কোনো কেন্দ্রীয় সার্ভার নেই, কোনো ট্র্যাকিং নেই। ওপেন সোর্স ও উন্মুক্ত প্রোটোকলের উপর নির্মিত।</string>
     <string name="about_open_source">ওপেন সোর্স লাইব্রেরি</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap-ভিত্তিক ম্যাপ রেন্ডারিং</string>
-    <string name="about_lib_okhttp_desc">Nostr রিলের জন্য WebSocket পরিবহন</string>
+    <string name="about_lib_okhttp_desc">Nostr রিলেগুলির জন্য WebSocket পরিবহন</string>
     <string name="about_lib_compose_desc">UI ফ্রেমওয়ার্ক</string>
     <string name="about_lib_hilt_desc">ডিপেন্ডেন্সি ইনজেকশন</string>
     <string name="about_lib_room_desc">স্থানীয় ডেটাবেস</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">উপবৃত্তীয় বক্ররেখার স্বাক্ষর</string>
     <string name="about_lib_zxing_desc">QR কোড স্ক্যানিং</string>
     <string name="about_map_attribution">ম্যাপ ডেটা © OpenStreetMap অবদানকারী</string>
+    <string name="about_licence">লাইসেন্স</string>
+    <string name="about_source_code">সোর্স কোড</string>
+    <string name="about_privacy_policy">গোপনীয়তা নীতি</string>
+    <string name="about_open_source_licences">ওপেন সোর্স লাইসেন্স</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">গ্রহণ করুন</string>

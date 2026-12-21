@@ -716,7 +716,7 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Verze %1$s (sestavení %2$d)</string>
-    <string name="about_tagline">Soukromé sdílení polohy s lidmi, kterým důvěřujete. Žádné účty, žádný cloud, žádné sledování z naší strany.</string>
+    <string name="about_tagline">Soukromé sdílení polohy s end-to-end šifrováním s lidmi, kterým důvěřujete. Žádné účty, žádný centrální server, žádné sledování. Postaveno na otevřeném softwaru a otevřených protokolech.</string>
     <string name="about_open_source">Open source knihovny</string>
     <string name="about_lib_osmdroid_desc">Vykreslování map založené na OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">WebSocket přenos pro relé Nostr</string>
@@ -728,6 +728,10 @@
     <string name="about_lib_secp256k1_desc">Podpisy na eliptických křivkách</string>
     <string name="about_lib_zxing_desc">Skenování QR kódů</string>
     <string name="about_map_attribution">Mapová data © přispěvatelé OpenStreetMap</string>
+    <string name="about_licence">Licence</string>
+    <string name="about_source_code">Zdrojový kód</string>
+    <string name="about_privacy_policy">Zásady ochrany osobních údajů</string>
+    <string name="about_open_source_licences">Licence open source</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Přijmout</string>

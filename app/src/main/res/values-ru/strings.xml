@@ -716,7 +716,7 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Версия %1$s (сборка %2$d)</string>
-    <string name="about_tagline">Приватный обмен местоположением с теми, кому вы доверяете. Без учётных записей, без облака, без слежки с нашей стороны.</string>
+    <string name="about_tagline">Приватный обмен местоположением со сквозным шифрованием с теми, кому вы доверяете. Без учётных записей, без центрального сервера и без слежки. Построено на открытом исходном коде и открытых протоколах.</string>
     <string name="about_open_source">Библиотеки с открытым кодом</string>
     <string name="about_lib_osmdroid_desc">Отрисовка карт на основе OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">WebSocket-транспорт для ретрансляторов Nostr</string>
@@ -728,6 +728,10 @@
     <string name="about_lib_secp256k1_desc">Подписи на эллиптических кривых</string>
     <string name="about_lib_zxing_desc">Сканирование QR-кодов</string>
     <string name="about_map_attribution">Данные карт © участники OpenStreetMap</string>
+    <string name="about_licence">Лицензия</string>
+    <string name="about_source_code">Исходный код</string>
+    <string name="about_privacy_policy">Политика конфиденциальности</string>
+    <string name="about_open_source_licences">Лицензии открытого ПО</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Принять</string>

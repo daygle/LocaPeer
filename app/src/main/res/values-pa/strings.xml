@@ -690,7 +690,7 @@
 
     <!-- ── ਬਾਰੇ ਸਕ੍ਰੀਨ ───────────────────────────────────────────────────── -->
     <string name="about_version">ਵਰਜਨ %1$s (ਬਿਲਡ %2$d)</string>
-    <string name="about_tagline">"ਉਹਨਾਂ ਲੋਕਾਂ ਨਾਲ ਨਿੱਜੀ ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰਨਾ ਜਿਨ੍ਹਾਂ \'ਤੇ ਤੁਸੀਂ ਭਰੋਸਾ ਕਰਦੇ ਹੋ। ਕੋਈ ਖਾਤਾ ਨਹੀਂ, ਕੋਈ ਕਲਾਉਡ ਨਹੀਂ, ਸਾਡੇ ਦੁਆਰਾ ਕੋਈ ਟਰੈਕਿੰਗ ਨਹੀਂ।"</string>
+    <string name="about_tagline">ਉਹਨਾਂ ਲੋਕਾਂ ਨਾਲ ਨਿੱਜੀ, ਐਂਡ-ਟੂ-ਐਂਡ ਇਨਕ੍ਰਿਪਟਡ ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰਨਾ ਜਿਨ੍ਹਾਂ \'ਤੇ ਤੁਸੀਂ ਭਰੋਸਾ ਕਰਦੇ ਹੋ। ਕੋਈ ਖਾਤਾ ਨਹੀਂ, ਕੋਈ ਕੇਂਦਰੀ ਸਰਵਰ ਨਹੀਂ, ਕੋਈ ਟਰੈਕਿੰਗ ਨਹੀਂ। ਓਪਨ ਸੋਰਸ ਅਤੇ ਖੁੱਲ੍ਹੇ ਪ੍ਰੋਟੋਕੋਲਾਂ \'ਤੇ ਬਣਿਆ।</string>
     <string name="about_open_source">ਓਪਨ ਸੋਰਸ ਲਾਇਬ੍ਰੇਰੀਆਂ</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap ਅਧਾਰਤ ਨਕਸ਼ਾ ਰੈਂਡਰਿੰਗ</string>
     <string name="about_lib_okhttp_desc">Nostr ਰੀਲੇਅ ਲਈ WebSocket ਆਵਾਜਾਈ</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">ਅੰਡਾਕਾਰ ਵਕਰ ਦਸਤਖ਼ਤ</string>
     <string name="about_lib_zxing_desc">QR ਕੋਡ ਸਕੈਨਿੰਗ</string>
     <string name="about_map_attribution">ਨਕਸ਼ਾ ਡਾਟਾ © OpenStreetMap ਯੋਗਦਾਨੀ</string>
+    <string name="about_licence">ਲਾਇਸੈਂਸ</string>
+    <string name="about_source_code">ਸੋਰਸ ਕੋਡ</string>
+    <string name="about_privacy_policy">ਪਰਦੇਦਾਰੀ ਨੀਤੀ</string>
+    <string name="about_open_source_licences">ਓਪਨ ਸੋਰਸ ਲਾਇਸੈਂਸ</string>
 
     <!-- ── ਨੋਟੀਫਿਕੇਸ਼ਨ ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ਸਵੀਕਾਰ ਕਰੋ</string>

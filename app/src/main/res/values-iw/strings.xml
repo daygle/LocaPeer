@@ -703,10 +703,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">גרסה %1$s (בנייה %2$d)</string>
-    <string name="about_tagline">שיתוף מיקום פרטי עם אנשים שאתה סומך עליהם. ללא חשבונות, ללא ענן, ללא מעקב מצדנו.</string>
+    <string name="about_tagline">שיתוף מיקום פרטי עם הצפנה מקצה לקצה, עם אנשים שאתה סומך עליהם. ללא חשבונות, ללא שרת מרכזי וללא מעקב. מבוסס על קוד פתוח ופרוטוקולים פתוחים.</string>
     <string name="about_open_source">ספריות קוד פתוח</string>
     <string name="about_lib_osmdroid_desc">עיבוד מפות מבוסס OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">העברת WebSocket עבור ממסר Nostr</string>
+    <string name="about_lib_okhttp_desc">העברת WebSocket עבור ממסרי Nostr</string>
     <string name="about_lib_compose_desc">מסגרת ממשק משתמש</string>
     <string name="about_lib_hilt_desc">הזרקת תלויות</string>
     <string name="about_lib_room_desc">מסד נתונים מקומי</string>
@@ -715,6 +715,10 @@
     <string name="about_lib_secp256k1_desc">חתימות בעקומה אליפטית</string>
     <string name="about_lib_zxing_desc">סריקת קודי QR</string>
     <string name="about_map_attribution">נתוני מפה © תורמי OpenStreetMap</string>
+    <string name="about_licence">רישיון</string>
+    <string name="about_source_code">קוד מקור</string>
+    <string name="about_privacy_policy">מדיניות פרטיות</string>
+    <string name="about_open_source_licences">רישיונות קוד פתוח</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">אשר</string>

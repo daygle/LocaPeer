@@ -690,10 +690,10 @@
 
     <!-- ── Туралы экран ───────────────────────────────────────────────────── -->
     <string name="about_version">Нұсқасы %1$s (build %2$d)</string>
-    <string name="about_tagline">Өзіңіз сенетін адамдармен жеке орын бөлісу. Аккаунтсыз, бұлтсыз, біздің тарапымыздан бақылаусыз.</string>
+    <string name="about_tagline">Өзіңіз сенетін адамдармен шеттен-шетке шифрланған жеке орын бөлісу. Аккаунтсыз, орталық серверсіз, бақылаусыз. Ашық бастапқы код пен ашық протоколдарға негізделген.</string>
     <string name="about_open_source">Ашық бастапқы кітапханалар</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap негізіндегі карта рендерингі</string>
-    <string name="about_lib_okhttp_desc">Nostr релесіне арналған WebSocket тасымалдауы</string>
+    <string name="about_lib_okhttp_desc">Nostr релелеріне арналған WebSocket тасымалдауы</string>
     <string name="about_lib_compose_desc">UI фреймворкі</string>
     <string name="about_lib_hilt_desc">Тәуелділік инъекциясы</string>
     <string name="about_lib_room_desc">Жергілікті деректер қоры</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Эллипстік қисық қолтаңбалары</string>
     <string name="about_lib_zxing_desc">QR кодтарын сканерлеу</string>
     <string name="about_map_attribution">Карта деректері © OpenStreetMap үлес қосушылары</string>
+    <string name="about_licence">Лицензия</string>
+    <string name="about_source_code">Бастапқы код</string>
+    <string name="about_privacy_policy">Құпиялық саясаты</string>
+    <string name="about_open_source_licences">Ашық бастапқы код лицензиялары</string>
 
     <!-- ── Хабарландырулар ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Қабылдау</string>

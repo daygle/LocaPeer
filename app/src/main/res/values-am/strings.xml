@@ -690,11 +690,11 @@
 
     <!-- ── ስለ ማያ ገጽ ───────────────────────────────────────────────────── -->
     <string name="about_version">ስሪት %1$s (build %2$d)</string>
-    <string name="about_tagline">የግል አካባቢን ከሚያምኗቸው ሰዎች ጋር ማጋራት። ምንም መለያ የለም፣ ምንም ክላውድ የለም፣ በእኛ ክትትል የለም።</string>
+    <string name="about_tagline">ከሚያምኗቸው ሰዎች ጋር የግል፣ ከጫፍ እስከ ጫፍ የተመሰጠረ አካባቢ ማጋራት። ምንም መለያ የለም፣ ማዕከላዊ አገልጋይ የለም፣ ክትትልም የለም። በክፍት ምንጭ እና በክፍት ፕሮቶኮሎች ላይ የተገነባ።</string>
 
     <string name="about_open_source">ክፍት ምንጭ ላይብረሪዎች</string>
     <string name="about_lib_osmdroid_desc">በOpenStreetMap ላይ የተመሰረተ የካርታ አቀራረብ</string>
-    <string name="about_lib_okhttp_desc">ለNostr ሪሌይ የWebSocket ማጓጓዣ</string>
+    <string name="about_lib_okhttp_desc">ለNostr ሪሌዮች የWebSocket ማጓጓዣ</string>
     <string name="about_lib_compose_desc">የUI መዋቅር</string>
     <string name="about_lib_hilt_desc">የጥገኝነት መርፌ</string>
     <string name="about_lib_room_desc">የአካባቢ የውሂብ ጎታ</string>
@@ -703,6 +703,10 @@
     <string name="about_lib_secp256k1_desc">የኤሊፕቲክ ኩርቭ ፊርማዎች</string>
     <string name="about_lib_zxing_desc">QR ኮድ ስካን</string>
     <string name="about_map_attribution">የካርታ ውሂብ © OpenStreetMap አስተዋጽዖ አድራጊዎች</string>
+    <string name="about_licence">ፈቃድ</string>
+    <string name="about_source_code">የምንጭ ኮድ</string>
+    <string name="about_privacy_policy">የግላዊነት መመሪያ</string>
+    <string name="about_open_source_licences">የክፍት ምንጭ ፈቃዶች</string>
 
     <!-- ── ማሳወቂያዎች ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ተቀበል</string>

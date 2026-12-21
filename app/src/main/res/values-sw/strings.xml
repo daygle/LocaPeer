@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Toleo %1$s (jengo %2$d)</string>
-    <string name="about_tagline">Ushiriki wa faragha wa mahali na watu unaowaamini. Hakuna akaunti, hakuna wingu, hakuna ufuatiliaji na sisi.</string>
+    <string name="about_tagline">Ushiriki wa faragha wa mahali, uliosimbwa kutoka mwanzo hadi mwisho, na watu unaowaamini. Hakuna akaunti, hakuna seva kuu, hakuna ufuatiliaji. Imejengwa juu ya programu huria na itifaki huria.</string>
     <string name="about_open_source">Maktaba za Chanzo Wazi</string>
     <string name="about_lib_osmdroid_desc">Utoaji wa ramani kulingana na OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Usafirishaji wa WebSocket kwa relay ya Nostr</string>
+    <string name="about_lib_okhttp_desc">Usafirishaji wa WebSocket kwa relay za Nostr</string>
     <string name="about_lib_compose_desc">Mfumo wa UI</string>
     <string name="about_lib_hilt_desc">Uingizaji wa utegemezi</string>
     <string name="about_lib_room_desc">Hifadhidata ya ndani</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Sahihi za mkunjo duara</string>
     <string name="about_lib_zxing_desc">Uchanganuzi wa nambari za QR</string>
     <string name="about_map_attribution">Data ya ramani © wachangiaji wa OpenStreetMap</string>
+    <string name="about_licence">Leseni</string>
+    <string name="about_source_code">Msimbo chanzo</string>
+    <string name="about_privacy_policy">Sera ya faragha</string>
+    <string name="about_open_source_licences">Leseni za programu huria</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Kubali</string>
