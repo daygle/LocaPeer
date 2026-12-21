@@ -678,6 +678,8 @@
     <string name="map_sos_active">⚠ SOS ACTIVE</string>
     <string name="map_away">Away</string>
     <string name="map_live">● Live</string>
+    <string name="map_live_session_ended">Live updates reached their time limit.</string>
+    <string name="map_live_resume">Resume</string>
     <string name="map_watching_you">👁 Watching You</string>
     <string name="map_follow_contact">Follow</string>
     <string name="map_no_location_yet">No Location Yet</string>

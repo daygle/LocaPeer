@@ -55,8 +55,24 @@ import javax.net.ssl.SSLPeerUnverifiedException
 
 private const val TAG = "NostrRelayClient"
 
-// WebSocket keep-alive ping interval; see the OkHttpClient builder for the trade-off.
-private const val PING_INTERVAL_S = 120L
+/**
+ * How often every connected relay is probed for liveness (see [keepAliveAction]). One shared
+ * timer probes all sockets at once, so N relays cost one radio wake-up per interval instead
+ * of the N unsynchronised wake-ups that per-socket WebSocket pings cost on cellular (each
+ * paying the full radio ramp-up and tail). Two minutes stays far inside mobile-carrier NAT
+ * idle timeouts.
+ */
+private const val KEEPALIVE_INTERVAL_MS = 120_000L
+/** Subscription id of the keep-alive probe. Reused, so a REQ replaces the previous probe. */
+private const val KEEPALIVE_SUBSCRIPTION_ID = "lp-keepalive"
+/**
+ * The keep-alive probe: a NIP-01 REQ for an event id that cannot exist. Every relay must
+ * answer a REQ with EOSE (or CLOSED, e.g. auth-required), so any answer proves the socket
+ * is alive, and the query costs the relay a single index miss.
+ */
+private val KEEPALIVE_PROBE_FRAME =
+    "[\"REQ\",\"$KEEPALIVE_SUBSCRIPTION_ID\",{\"ids\":[\"${"0".repeat(64)}\"],\"limit\":1}]"
+private const val KEEPALIVE_CLOSE_FRAME = "[\"CLOSE\",\"$KEEPALIVE_SUBSCRIPTION_ID\"]"
 // A connection must stay open this long before a close resets the reconnect backoff.
 private const val STABLE_CONNECTION_NANOS = 60_000_000_000L
 // A relay silent this long during catch-up no longer holds back the catch-up checkpoint.
@@ -193,6 +209,21 @@ internal fun planRelayReconcile(current: Collection<String>, live: Collection<St
 }
 
 /** Relays removed from configuration, including those already evicted from the live set. */
+/** What a keep-alive tick does for one relay. */
+internal enum class KeepAliveAction { NONE, PROBE, RECYCLE }
+
+/**
+ * The keep-alive decision for one relay at a tick: nothing while it has no open socket, a
+ * fresh probe when the relay has answered since the last one, and a recycle when the last
+ * probe - sent a whole interval ago - is still unanswered. That matches the detection
+ * latency of a WebSocket ping, which fails the socket when a pong is missing by the next ping.
+ */
+internal fun keepAliveAction(connected: Boolean, probeUnanswered: Boolean): KeepAliveAction = when {
+    !connected -> KeepAliveAction.NONE
+    probeUnanswered -> KeepAliveAction.RECYCLE
+    else -> KeepAliveAction.PROBE
+}
+
 internal fun relaysToPrune(
     previouslyWanted: Set<String>, removedLive: Collection<String>, wanted: Set<String>
 ): Set<String> = (previouslyWanted + removedLive) - wanted
@@ -249,13 +280,12 @@ class NostrRelayClient @Inject constructor(
 
     private val client by lazy {
         OkHttpClient.Builder()
-            // Each relay socket pings independently, so N relays cost N unsynchronised
-            // radio wake-ups per interval - on cellular every one pays the full radio
-            // ramp-up and tail. Two minutes halves that cost while staying far inside
-            // mobile-carrier NAT idle timeouts. A socket killed by a network handover is
-            // recycled straight away by [networkCallback], so the ping is only the
-            // backstop for a silently-dead connection, not the main way one is noticed.
-            .pingInterval(PING_INTERVAL_S, TimeUnit.SECONDS)
+            // No per-socket WebSocket ping: each socket would ping on its own schedule, so
+            // N relays would cost N unsynchronised radio wake-ups per interval. One shared
+            // keep-alive timer probes every socket together instead (see [startKeepAlive]).
+            // A socket killed by a network handover is recycled straight away by
+            // [networkCallback], so the probe is only the backstop for a silently-dead
+            // connection, not the main way one is noticed.
             .connectTimeout(60, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS)
@@ -552,7 +582,33 @@ class NostrRelayClient @Inject constructor(
 
     fun connect() {
         isStarted = true
+        startKeepAlive()
         relays.values.forEach { it.connect() }
+    }
+
+    private val keepAliveStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Probe every connected relay on one shared timer, so all keep-alive traffic leaves in a
+     * single burst (one radio wake-up) rather than on each socket's own schedule. The
+     * coroutine's delay, like a WebSocket ping timer, does not run while the CPU sleeps.
+     */
+    private fun startKeepAlive() {
+        if (!keepAliveStarted.compareAndSet(false, true)) return
+        scope.launch {
+            while (true) {
+                delay(KEEPALIVE_INTERVAL_MS)
+                relays.values.forEach { relay ->
+                    try {
+                        relay.keepAliveTick()
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Keep-alive tick failed for ${relayLogHost(relay.url)}", e)
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -951,6 +1007,34 @@ class NostrRelayClient @Inject constructor(
         private var reconnectAttempts = 0
         /** Monotonic time (System.nanoTime) the current socket opened, or null while closed. */
         private var openedAtNanos: Long? = null
+        /** The socket a keep-alive probe went out on and has had no frame back since, or
+         *  null. Any inbound frame proves liveness, not only the probe's own answer. */
+        @Volatile private var unansweredProbeSocket: WebSocket? = null
+
+        /** One keep-alive step for this relay; see [keepAliveAction]. */
+        fun keepAliveTick() {
+            if (removed) return
+            val socket = synchronized(connectLock) { webSocket.takeIf { isConnected } }
+            val action = keepAliveAction(
+                connected = socket != null,
+                probeUnanswered = socket != null && unansweredProbeSocket === socket,
+            )
+            when (action) {
+                KeepAliveAction.NONE -> unansweredProbeSocket = null
+                KeepAliveAction.RECYCLE -> {
+                    Log.w(TAG, "No answer from $logHost since the last keep-alive probe; reconnecting")
+                    unansweredProbeSocket = null
+                    // Runs the normal failure path (onFailure): outbox requeue and reconnect.
+                    socket?.cancel()
+                }
+                KeepAliveAction.PROBE -> {
+                    unansweredProbeSocket = socket
+                    // A refused send means the socket is already closing; its own callback
+                    // handles that, so there is nothing to wait for.
+                    if (socket?.send(KEEPALIVE_PROBE_FRAME) != true) unansweredProbeSocket = null
+                }
+            }
+        }
 
         fun connect() {
             synchronized(connectLock) {
@@ -1152,6 +1236,7 @@ class NostrRelayClient @Inject constructor(
                         }
                         historyRequests.clear()
                         pendingAuthId = null
+                        unansweredProbeSocket = null
                         isConnected = true
                     }
                 }
@@ -1165,6 +1250,9 @@ class NostrRelayClient @Inject constructor(
 
             override fun onMessage(webSocket: WebSocket, text: String) {
                 if (removed || this@RelayConnection.webSocket !== webSocket) return
+                // Any frame proves the socket is alive, so clear an outstanding keep-alive
+                // probe before anything below can drop the frame (backpressure, size).
+                if (unansweredProbeSocket === webSocket) unansweredProbeSocket = null
                 // While the inbound queue is full, skip everything except a relay's OK answers.
                 // Skipped events are replayed by resubscribeAll() once the queue drains, but an
                 // OK is never resent: dropping it left an accepted message showing as sending,
@@ -1247,6 +1335,11 @@ class NostrRelayClient @Inject constructor(
                         }
                         "EOSE" -> {
                             val subId = (arr.getOrNull(1) as? JsonPrimitive)?.content ?: return
+                            if (subId == KEEPALIVE_SUBSCRIPTION_ID) {
+                                // The probe has done its job; don't leave it open on the relay.
+                                webSocket.send(KEEPALIVE_CLOSE_FRAME)
+                                return
+                            }
                             val page = arr.getOrNull(2)?.takeUnless { it == JsonNull }?.let {
                                 json.decodeFromJsonElement<HistoryPage>(it)
                             }
@@ -1272,6 +1365,9 @@ class NostrRelayClient @Inject constructor(
                             // replays every subscription once it succeeds.
                             val subId = (arr.getOrNull(1) as? JsonPrimitive)
                                 ?.takeIf { it.isString }?.content ?: return
+                            // A refused keep-alive probe (e.g. auth-required before AUTH) is
+                            // still an answer, and needs no log line every interval.
+                            if (subId == KEEPALIVE_SUBSCRIPTION_ID) return
                             val message = (arr.getOrNull(2) as? JsonPrimitive)
                                 ?.takeIf { it.isString }?.content.orEmpty()
                             Log.w(TAG, "CLOSED from $logHost: ${subId.take(64)} - ${message.take(200)}")

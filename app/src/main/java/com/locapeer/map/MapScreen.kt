@@ -157,6 +157,7 @@ fun MapScreen(
         }
     }
     val selectedPubkey = currentSelectedPin?.peer?.publicKeyHex
+    val liveSessionEnded by vm.liveSessionEnded.collectAsStateWithLifecycle()
     LaunchedEffect(selectedPubkey, mapResumed) {
         if (mapResumed && selectedPubkey != null) vm.startLiveView(selectedPubkey) else vm.stopLiveView()
     }
@@ -430,7 +431,9 @@ fun MapScreen(
                         onFollow = {
                             followSelected = true
                             isFollowingUser = false
-                        }
+                        },
+                        liveSessionEnded = liveSessionEnded,
+                        onResumeLive = { vm.resumeLiveView() }
                     )
                 }
             }
@@ -915,7 +918,9 @@ private fun PinInfoSheet(
     onMessage: () -> Unit,
     onViewHistory: () -> Unit,
     isFollowing: Boolean = true,
-    onFollow: () -> Unit = {}
+    onFollow: () -> Unit = {},
+    liveSessionEnded: Boolean = false,
+    onResumeLive: () -> Unit = {}
 ) {
     val hb = pin.heartbeat
     Surface(
@@ -971,6 +976,20 @@ private fun PinInfoSheet(
             } else {
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.contacts_no_location_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            // The live session for this contact reached its time limit (LIVE_VIEW_MAX_SESSION_MS):
+            // say why the pin stopped updating live, and let the user start a new session.
+            if (liveSessionEnded) {
+                Spacer(Modifier.height(10.dp))
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.map_live_session_ended),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onResumeLive) { Text(stringResource(R.string.map_live_resume)) }
+                }
             }
             Spacer(Modifier.height(16.dp))
             // Offered once the user has dragged away from the contact (which stops following),

@@ -143,6 +143,39 @@ private const val ARRIVAL_FIX_MAX_AGE_MS = 0L
  *  normal GPS transition still covers the arrival at its slower pace). */
 private const val ARRIVAL_FIX_TIMEOUT_MS = 10_000L
 
+/** Moving GPS poll while only the GPS classifier can notice a change of motion. */
+private const val MOVING_POLL_MS = 30_000L
+/**
+ * On-foot and cycling GPS poll while Activity Recognition is live. AR's motion sensors
+ * report a switch into a vehicle (or to STILL) themselves, so GPS no longer has to sample
+ * at the rate the speed classifier would need to catch it alone. Still at least one fix
+ * per default walking/running/cycling interval, so every pulse carries a fresh position.
+ */
+private const val ON_FOOT_AR_POLL_MS = 60_000L
+/** Bounds of the low-battery GPS poll (see [lowBatteryPollMs]). */
+private const val LOW_BATTERY_MIN_POLL_MS = 120_000L
+private const val LOW_BATTERY_MAX_POLL_MS = 600_000L
+
+/**
+ * GPS poll below 20% battery: about three fixes per low-battery heartbeat instead of a
+ * fixed 2-minute poll (15 fixes per default 30-minute heartbeat). Capped at 10 minutes so
+ * a departure or geofence crossing is still noticed within one poll.
+ */
+internal fun lowBatteryPollMs(lowBatteryCadenceMs: Long): Long =
+    (lowBatteryCadenceMs / 3).coerceIn(LOW_BATTERY_MIN_POLL_MS, LOW_BATTERY_MAX_POLL_MS)
+
+/**
+ * GPS poll for a moving cadence state. Walking, running and cycling relax to
+ * [ON_FOOT_AR_POLL_MS] while Activity Recognition is live ([arFeedLive]). Driving keeps
+ * the fast poll for its pins and the arrival hysteresis, and UNKNOWN (no classification
+ * yet) keeps it so the classifier settles quickly.
+ */
+internal fun movingPollMs(cadenceState: MotionState, arFeedLive: Boolean): Long = when (cadenceState) {
+    MotionState.WALKING, MotionState.RUNNING, MotionState.CYCLING ->
+        if (arFeedLive) ON_FOOT_AR_POLL_MS else MOVING_POLL_MS
+    else -> MOVING_POLL_MS
+}
+
 /** Use the same Battery Saver policy for the location stream and one-shot arrival fixes. */
 internal fun accurateFixPriority(batterySaver: Boolean, isSos: Boolean): Int =
     if (batterySaver && !isSos) Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY
@@ -299,6 +332,9 @@ class HeartbeatService : LifecycleService() {
     // The AR-still state the GPS request was last built for, so an AR transition that
     // changes only the stationary poll (not the cadence) still rebuilds the request.
     private var appliedArConfirmsStill = false
+    // The AR-liveness the GPS request was last built for: the on-foot poll relaxes while
+    // AR is live (see movingPollMs), so the first AR reading - or losing AR - rebuilds it.
+    private var appliedArFeedLive = false
     @Volatile private var lastPulseElapsedMs = 0L
     /** Set by [pulseNow]: the next pulse is a deliberate early one (first fix, confirmed
      *  departure, SOS, fresh fix after a schedule gap) and must not wait out the cadence. */
@@ -601,6 +637,14 @@ class HeartbeatService : LifecycleService() {
      * proves the AR feed is alive on this device before GPS is allowed to lean on it.
      */
     private fun arConfirmsStill(): Boolean = arMotionState == MotionState.STATIONARY
+
+    /** True while Activity Recognition is registered and has delivered a reading, proving
+     *  its feed works on this device, so it can be trusted to report a change of motion. */
+    private fun arFeedLive(): Boolean = activityRecognitionRegistered && arMotionState != null
+
+    /** Whether the AR inputs to [buildLocationRequest] changed since it last ran. */
+    private fun arRequestInputsChanged(): Boolean =
+        arConfirmsStill() != appliedArConfirmsStill || arFeedLive() != appliedArFeedLive
 
     /**
      * Recompute the cadence state and, when it changed, push it into the interval
@@ -966,6 +1010,8 @@ class HeartbeatService : LifecycleService() {
                 }
                 if (intervalManager.getIntervalMillis(settings) != intervalManager.getIntervalMillis(previous)) {
                     needsReschedule = true
+                    // The low-battery GPS poll follows the low-battery interval.
+                    if (intervalManager.isLowBattery()) needsRequestUpdate = true
                 }
 
                 if (needsRequestUpdate) updateLocationRequest()
@@ -1255,7 +1301,7 @@ class HeartbeatService : LifecycleService() {
         }
         val pollIntervalMs = when {
             isSos -> 10_000L
-            lowBattery -> 120_000L
+            lowBattery -> lowBatteryPollMs(intervalManager.cadenceIntervalMillis(currentSettings))
             liveView -> intervalManager.liveIntervalMillis(currentSettings)
             // Sample fast during either boost so a usable fix actually lands inside the
             // window; both must precede the stationary branch, which otherwise waits 5
@@ -1273,11 +1319,13 @@ class HeartbeatService : LifecycleService() {
             // detection and the poll relaxes to a backstop (see STATIONARY_AR_STILL_POLL_MS).
             cadenceState == MotionState.STATIONARY ->
                 if (arConfirmsStill() || powerSaving) STATIONARY_AR_STILL_POLL_MS else STATIONARY_POLL_MS
-            else -> 30_000L
+            else -> movingPollMs(cadenceState, arFeedLive())
         }
         val maxDelayMs = when {
             isSos || liveView || boosting || anchorBoosting -> 0L
-            lowBattery -> pollIntervalMs * 2
+            // The poll is already long; batching on top would leave the fix a pulse
+            // carries up to two polls old.
+            lowBattery -> pollIntervalMs
             // No extra batching on top of the relaxed AR-still poll, so a GPS-only
             // departure (AR missed the transition) is still seen within one poll.
             cadenceState == MotionState.STATIONARY && (arConfirmsStill() || powerSaving) -> pollIntervalMs
@@ -1285,6 +1333,7 @@ class HeartbeatService : LifecycleService() {
             else -> pollIntervalMs
         }
         appliedArConfirmsStill = arConfirmsStill()
+        appliedArFeedLive = arFeedLive()
         return LocationRequest.Builder(priority, pollIntervalMs)
             .setMinUpdateIntervalMillis(pollIntervalMs / 2)
             .setMaxUpdateDelayMillis(maxDelayMs)
@@ -1328,12 +1377,15 @@ class HeartbeatService : LifecycleService() {
             fixSelector.reset()
             gpsSuspendedBySchedule = false
         }
-        val request = streamHealth.requested(SystemClock.elapsedRealtime())
+        val locationRequest = buildLocationRequest()
+        // The watchdog's silence window follows how far apart this request delivers fixes.
+        val deliveryGapMs = maxOf(locationRequest.intervalMillis, locationRequest.maxUpdateDelayMillis)
+        val request = streamHealth.requested(SystemClock.elapsedRealtime(), deliveryGapMs)
         scheduleLocationWatchdog()
         try {
             // Re-registering the same callback replaces its request. Removing it
             // first would leave a gap if the replacement failed.
-            fusedLocation.requestLocationUpdates(buildLocationRequest(), locationCallback, Looper.getMainLooper())
+            fusedLocation.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
                 .addOnFailureListener { error -> onLocationRequestFailed(request, error) }
         } catch (e: Exception) {
             onLocationRequestFailed(request, e)
@@ -1449,7 +1501,7 @@ class HeartbeatService : LifecycleService() {
         arArrivalPulse.cancel()
         if (isStarted) {
             val changed = refreshCadenceState()
-            if (changed || appliedArConfirmsStill) updateLocationRequest()
+            if (changed || appliedArConfirmsStill || appliedArFeedLive) updateLocationRequest()
             if (changed) reschedulePulse()
         }
         try {
@@ -1521,9 +1573,10 @@ class HeartbeatService : LifecycleService() {
                         if (refreshCadenceState()) {
                             updateLocationRequest()
                             reschedulePulse()
-                        } else if (arConfirmsStill() != appliedArConfirmsStill) {
+                        } else if (arRequestInputsChanged()) {
                             // Same cadence, but the stationary GPS poll depends on whether AR
-                            // confirms stillness (e.g. STILL arriving after GPS settled).
+                            // confirms stillness (e.g. STILL arriving after GPS settled), and
+                            // the on-foot poll on whether AR is live at all.
                             updateLocationRequest()
                         }
                     }

@@ -38,6 +38,14 @@ class LiveViewRegistry @Inject constructor() {
     // need a shared lock.
     private val leases = ConcurrentHashMap<String, Long>()
 
+    // Per-viewer session bookkeeping (elapsedRealtime millis), so one viewing session can be
+    // capped at [LIVE_VIEW_MAX_SESSION_MS]. A session is an unbroken run of requests: a gap
+    // longer than [LIVE_VIEW_SESSION_GAP_MS] (pin deselected, map left, screen off) ends it.
+    private val sessionStarts = ConcurrentHashMap<String, Long>()
+    private val lastRequests = ConcurrentHashMap<String, Long>()
+    // Viewers whose current session reached the cap: refused until their requests pause.
+    private val capped = ConcurrentHashMap.newKeySet<String>()
+
     // Bumped whenever a viewer starts watching (a lease appears for a pubkey that had none),
     // so observers such as the service notification can react at once instead of polling
     // while nobody is watching. Departures have no event: leases lapse silently, so an
@@ -50,10 +58,32 @@ class LiveViewRegistry @Inject constructor() {
      * Returns true when this call transitions the registry from having no active lease to
      * having one, so the caller can nudge the heartbeat service to break out of a long
      * sleep and start broadcasting immediately rather than waiting up to a full interval.
+     *
+     * A viewer's unbroken session is capped at [maxSessionMs]: live mode keeps GPS at high
+     * accuracy and pulses every few seconds, so a map left open on our pin must not hold
+     * this device there indefinitely. Past the cap the request is refused (the lease is
+     * not extended and lapses on its own), and stays refused until the viewer's requests
+     * pause for longer than [LIVE_VIEW_SESSION_GAP_MS]. Check [isViewing] afterwards to
+     * tell a refusal apart.
      */
-    fun grant(viewerPubkey: String, leaseMs: Long = LIVE_VIEW_LEASE_MS): Boolean {
-        val now = SystemClock.elapsedRealtime()
+    fun grant(
+        viewerPubkey: String,
+        leaseMs: Long = LIVE_VIEW_LEASE_MS,
+        now: Long = SystemClock.elapsedRealtime(),
+        maxSessionMs: Long = LIVE_VIEW_MAX_SESSION_MS + LIVE_VIEW_SESSION_CAP_SLACK_MS,
+    ): Boolean {
         val wasActive = isActive(now)
+        val last = lastRequests.put(viewerPubkey, now)
+        val continuing = last != null && now - last in 0..LIVE_VIEW_SESSION_GAP_MS
+        if (!continuing) capped.remove(viewerPubkey)
+        if (viewerPubkey in capped) return false
+        val sessionStart = if (continuing) sessionStarts[viewerPubkey] ?: now else now
+        if (now - sessionStart >= maxSessionMs) {
+            capped.add(viewerPubkey)
+            sessionStarts.remove(viewerPubkey)
+            return false
+        }
+        sessionStarts[viewerPubkey] = sessionStart
         // isActive() above pruned expired leases, so a null here means a genuinely new viewer.
         if (leases.put(viewerPubkey, now + leaseMs) == null) _newViewerEvents.update { it + 1 }
         return !wasActive
@@ -83,6 +113,9 @@ class LiveViewRegistry @Inject constructor() {
      */
     fun revoke(viewerPubkey: String) {
         leases.remove(viewerPubkey)
+        sessionStarts.remove(viewerPubkey)
+        lastRequests.remove(viewerPubkey)
+        capped.remove(viewerPubkey)
     }
 
     /** True when [viewerPubkey] holds an unexpired lease (is watching right now). */
@@ -111,6 +144,27 @@ class LiveViewRegistry @Inject constructor() {
  *  visibly stutter the cadence, yet short enough that live mode ends within seconds of the
  *  viewer deselecting us or leaving the map. */
 const val LIVE_VIEW_LEASE_MS = 45_000L
+
+/**
+ * Longest unbroken live-view session. Live mode runs high-accuracy GPS and pulses every few
+ * seconds, so a viewer's map left open on our pin (a phone in a car mount, say) must not
+ * hold a device there for hours. The viewer's app stops asking at this point; the watched
+ * device refuses requests past it too (plus [LIVE_VIEW_SESSION_CAP_SLACK_MS]), for viewers
+ * on app versions without the viewer-side cap. Deselecting and reselecting the pin starts
+ * a new session.
+ */
+const val LIVE_VIEW_MAX_SESSION_MS = 15 * 60_000L
+
+/**
+ * A pause in a viewer's requests longer than this ends their session. Above the viewer's
+ * [LIVE_VIEW_RESEND_MS] (plus delivery jitter), so a viewer that keeps asking - including
+ * one on an older app version without the viewer-side cap - stays in one session.
+ */
+const val LIVE_VIEW_SESSION_GAP_MS = 30_000L
+
+/** Slack on the watched side's cap, so network delay can't refuse a viewer's last requests
+ *  before the viewer's own cap has stopped them. */
+const val LIVE_VIEW_SESSION_CAP_SLACK_MS = 60_000L
 
 /** How often [LiveViewRegistry.viewersFlow] re-reads the leases while anyone is watching. */
 const val VIEWERS_REFRESH_MS = 5_000L
