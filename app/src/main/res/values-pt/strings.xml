@@ -689,10 +689,10 @@
 
     <!-- ── Tela Sobre ──────────────────────────────────────────────────────── -->
     <string name="about_version">Versão %1$s (compilação %2$d)</string>
-    <string name="about_tagline">Compartilhamento privado de localização com pessoas em quem você confia. Sem contas, sem nuvem, sem rastreamento por nossa parte.</string>
+    <string name="about_tagline">Compartilhamento privado de localização, com criptografia de ponta a ponta, com pessoas em quem você confia. Sem contas, sem servidor central e sem rastreamento. Feito com código aberto e protocolos abertos.</string>
     <string name="about_open_source">Bibliotecas de Código Aberto</string>
     <string name="about_lib_osmdroid_desc">Renderização de mapas baseada no OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Transporte WebSocket para o relay Nostr</string>
+    <string name="about_lib_okhttp_desc">Transporte WebSocket para os relays Nostr</string>
     <string name="about_lib_compose_desc">Framework de UI</string>
     <string name="about_lib_hilt_desc">Injeção de dependência</string>
     <string name="about_lib_room_desc">Banco de dados local</string>
@@ -701,6 +701,10 @@
     <string name="about_lib_secp256k1_desc">Assinaturas de curva elíptica</string>
     <string name="about_lib_zxing_desc">Escaneamento de códigos QR</string>
     <string name="about_map_attribution">Dados do mapa © colaboradores do OpenStreetMap</string>
+    <string name="about_licence">Licença</string>
+    <string name="about_source_code">Código-fonte</string>
+    <string name="about_privacy_policy">Política de privacidade</string>
+    <string name="about_open_source_licences">Licenças de código aberto</string>
 
     <!-- ── Notificações ────────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Aceitar</string>

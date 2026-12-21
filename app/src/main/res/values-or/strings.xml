@@ -690,10 +690,10 @@
 
     <!-- ── ବିଷୟରେ ସ୍କ୍ରିନ୍ ───────────────────────────────────────────────────── -->
     <string name="about_version">ସଂସ୍କରଣ %1$s (ବିଲ୍ଡ %2$d)</string>
-    <string name="about_tagline">ଆପଣ ବିଶ୍ୱାସ କରୁଥିବା ଲୋକଙ୍କ ସହିତ ବ୍ୟକ୍ତିଗତ ସ୍ଥାନ ଅଂଶୀଦାର । କୌଣସି ଆକାଉଣ୍ଟ୍ ନାହିଁ, କୌଣସି କ୍ଲାଉଡ୍ ନାହିଁ, ଆମ ଦ୍ୱାରା କୌଣସି ଟ୍ରାକିଂ ନାହିଁ ।</string>
+    <string name="about_tagline">ଆପଣ ବିଶ୍ୱାସ କରୁଥିବା ଲୋକଙ୍କ ସହିତ ବ୍ୟକ୍ତିଗତ, ଏଣ୍ଡ-ଟୁ-ଏଣ୍ଡ ଏନକ୍ରିପ୍ଟେଡ୍ ସ୍ଥାନ ଅଂଶୀଦାର । କୌଣସି ଆକାଉଣ୍ଟ୍ ନାହିଁ, କୌଣସି କେନ୍ଦ୍ରୀୟ ସର୍ଭର ନାହିଁ, କୌଣସି ଟ୍ରାକିଂ ନାହିଁ । ଓପନ୍ ସୋର୍ସ ଓ ଖୋଲା ପ୍ରୋଟୋକଲ ଉପରେ ନିର୍ମିତ ।</string>
     <string name="about_open_source">ମୁକ୍ତ ଉତ୍ସ ଲାଇବ୍ରେରୀ</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap ଆଧାରିତ ମାନଚିତ୍ର ରେଣ୍ଡରିଂ</string>
-    <string name="about_lib_okhttp_desc">Nostr ରିଲେ ପାଇଁ WebSocket ପରିବହନ</string>
+    <string name="about_lib_okhttp_desc">Nostr ରିଲେଗୁଡ଼ିକ ପାଇଁ WebSocket ପରିବହନ</string>
     <string name="about_lib_compose_desc">UI ଫ୍ରେମୱାର୍କ</string>
     <string name="about_lib_hilt_desc">ଡିପେଣ୍ଡେନ୍ସି ଇଞ୍ଜେକ୍ସନ୍</string>
     <string name="about_lib_room_desc">ସ୍ଥାନୀୟ ଡାଟାବେସ୍</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">ଉପବୃତ୍ତୀୟ ବକ୍ର ସ୍ୱାକ୍ଷର</string>
     <string name="about_lib_zxing_desc">QR କୋଡ୍ ସ୍କାନିଂ</string>
     <string name="about_map_attribution">ମାନଚିତ୍ର ଡାଟା © OpenStreetMap ଅବଦାନକାରୀ</string>
+    <string name="about_licence">ଲାଇସେନ୍ସ</string>
+    <string name="about_source_code">ସୋର୍ସ କୋଡ୍</string>
+    <string name="about_privacy_policy">ଗୋପନୀୟତା ନୀତି</string>
+    <string name="about_open_source_licences">ଓପନ୍ ସୋର୍ସ ଲାଇସେନ୍ସ</string>
 
     <!-- ── ବିଜ୍ଞପ୍ତି ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ଗ୍ରହଣ କରନ୍ତୁ</string>

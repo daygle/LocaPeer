@@ -677,7 +677,7 @@
 
     <!-- ── 关于屏幕 ───────────────────────────────────────────────────── -->
     <string name="about_version">版本 %1$s (内部版本 %2$d)</string>
-    <string name="about_tagline">与您信任的人私密共享位置。无账号，无云端，我们不进行任何追踪。</string>
+    <string name="about_tagline">与您信任的人进行端到端加密的私密位置共享。无账号，无中央服务器，无追踪。基于开源软件和开放协议构建。</string>
     <string name="about_open_source">开源库</string>
     <string name="about_lib_osmdroid_desc">基于 OpenStreetMap 的地图渲染</string>
     <string name="about_lib_okhttp_desc">用于 Nostr 中继的 WebSocket 传输</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">椭圆曲线签名</string>
     <string name="about_lib_zxing_desc">二维码扫描</string>
     <string name="about_map_attribution">地图数据 © OpenStreetMap 贡献者</string>
+    <string name="about_licence">许可证</string>
+    <string name="about_source_code">源代码</string>
+    <string name="about_privacy_policy">隐私政策</string>
+    <string name="about_open_source_licences">开源许可证</string>
 
     <!-- ── 通知 ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">接受</string>

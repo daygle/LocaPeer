@@ -690,10 +690,10 @@
 
     <!-- ── గురించి స్క్రీన్ ───────────────────────────────────────────────────── -->
     <string name="about_version">వెర్షన్ %1$s (బిల్డ్ %2$d)</string>
-    <string name="about_tagline">మీరు విశ్వసించే వ్యక్తులతో ప్రైవేట్ స్థాన షేరింగ్. ఖాతాలు లేవు, క్లౌడ్ లేదు, మా ద్వారా ట్రాకింగ్ లేదు.</string>
+    <string name="about_tagline">మీరు విశ్వసించే వ్యక్తులతో ప్రైవేట్, ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ చేసిన స్థాన షేరింగ్. ఖాతాలు లేవు, కేంద్ర సర్వర్ లేదు, ట్రాకింగ్ లేదు. ఓపెన్ సోర్స్ మరియు ఓపెన్ ప్రోటోకాల్‌లపై నిర్మించబడింది.</string>
     <string name="about_open_source">ఓపెన్ సోర్స్ లైబ్రరీలు</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap ఆధారిత మ్యాప్ రెండరింగ్</string>
-    <string name="about_lib_okhttp_desc">Nostr రిలే కోసం WebSocket రవాణా</string>
+    <string name="about_lib_okhttp_desc">Nostr రిలేల కోసం WebSocket రవాణా</string>
     <string name="about_lib_compose_desc">UI ఫ్రేమ్‌వర్క్</string>
     <string name="about_lib_hilt_desc">డిపెండెన్సీ ఇంజెక్షన్</string>
     <string name="about_lib_room_desc">స్థానిక డేటాబేస్</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">దీర్ఘవృత్తాకార వక్రరేఖ సంతకాలు</string>
     <string name="about_lib_zxing_desc">QR కోడ్ స్కానింగ్</string>
     <string name="about_map_attribution">మ్యాప్ డేటా © OpenStreetMap సహకారులు</string>
+    <string name="about_licence">లైసెన్స్</string>
+    <string name="about_source_code">సోర్స్ కోడ్</string>
+    <string name="about_privacy_policy">గోప్యతా విధానం</string>
+    <string name="about_open_source_licences">ఓపెన్ సోర్స్ లైసెన్స్‌లు</string>
 
     <!-- ── నోటిఫికేషన్లు ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ఆమోదించు</string>

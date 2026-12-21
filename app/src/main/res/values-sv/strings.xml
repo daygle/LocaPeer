@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Version %1$s (bygge %2$d)</string>
-    <string name="about_tagline">Privat platsdelning med personer du litar på. Inga konton, inget moln, ingen spårning från oss.</string>
+    <string name="about_tagline">Privat, end-to-end-krypterad platsdelning med personer du litar på. Inga konton, ingen central server och ingen spårning. Byggd på öppen källkod och öppna protokoll.</string>
     <string name="about_open_source">Bibliotek med öppen källkod</string>
     <string name="about_lib_osmdroid_desc">Kartrendering baserad på OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">WebSocket-transport för Nostr-relä</string>
+    <string name="about_lib_okhttp_desc">WebSocket-transport för Nostr-reläer</string>
     <string name="about_lib_compose_desc">UI-ramverk</string>
     <string name="about_lib_hilt_desc">Beroendeinjektion</string>
     <string name="about_lib_room_desc">Lokal databas</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Signaturer på elliptiska kurvor</string>
     <string name="about_lib_zxing_desc">Skanna QR-koder</string>
     <string name="about_map_attribution">Kartdata © OpenStreetMap-bidragsgivare</string>
+    <string name="about_licence">Licens</string>
+    <string name="about_source_code">Källkod</string>
+    <string name="about_privacy_policy">Integritetspolicy</string>
+    <string name="about_open_source_licences">Licenser för öppen källkod</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Acceptera</string>

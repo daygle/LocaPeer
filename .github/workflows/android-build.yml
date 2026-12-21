@@ -116,6 +116,20 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest/
           retention-days: 7
 
+      # Roborazzi writes the rendered image and a comparison next to each golden it fails, so an
+      # intended layout change can be reviewed (and the new goldens taken) from the run itself.
+      - name: Upload Screenshot Diffs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: screenshot-diffs
+          path: |
+            app/build/outputs/roborazzi/
+            app/src/test/screenshots/*_actual.png
+            app/src/test/screenshots/*_compare.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Publish Test Report Summary
         uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
         # Fork PRs get a read-only token, so creating the check run would fail the job.

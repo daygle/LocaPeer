@@ -690,10 +690,10 @@
 
     <!-- ── ಬಗ್ಗೆ ಪರದೆ ───────────────────────────────────────────────────── -->
     <string name="about_version">ಆವೃತ್ತಿ %1$s (ಬಿಲ್ಡ್ %2$d)</string>
-    <string name="about_tagline">ನೀವು ನಂಬುವ ಜನರೊಂದಿಗೆ ಖಾಸಗಿ ಸ್ಥಳ ಹಂಚಿಕೆ. ಯಾವುದೇ ಖಾತೆಗಳಿಲ್ಲ, ಕ್ಲೌಡ್ ಇಲ್ಲ, ನಮ್ಮಿಂದ ಯಾವುದೇ ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ.</string>
+    <string name="about_tagline">ನೀವು ನಂಬುವ ಜನರೊಂದಿಗೆ ಖಾಸಗಿ, ಎಂಡ್-ಟು-ಎಂಡ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಸ್ಥಳ ಹಂಚಿಕೆ. ಯಾವುದೇ ಖಾತೆಗಳಿಲ್ಲ, ಕೇಂದ್ರ ಸರ್ವರ್ ಇಲ್ಲ, ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ. ಓಪನ್ ಸೋರ್ಸ್ ಮತ್ತು ಮುಕ್ತ ಪ್ರೋಟೋಕಾಲ್‌ಗಳ ಮೇಲೆ ನಿರ್ಮಿಸಲಾಗಿದೆ.</string>
     <string name="about_open_source">ಮುಕ್ತ ಮೂಲ ಲೈಬ್ರರಿಗಳು</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap ಆಧಾರಿತ ನಕ್ಷೆ ರೆಂಡರಿಂಗ್</string>
-    <string name="about_lib_okhttp_desc">Nostr ರಿಲೇಗಾಗಿ WebSocket ಸಾರಿಗೆ</string>
+    <string name="about_lib_okhttp_desc">Nostr ರಿಲೇಗಳಿಗಾಗಿ WebSocket ಸಾರಿಗೆ</string>
     <string name="about_lib_compose_desc">UI ಫ್ರೇಮ್‌ವರ್ಕ್</string>
     <string name="about_lib_hilt_desc">ಡಿಪೆಂಡೆನ್ಸಿ ಇಂಜೆಕ್ಷನ್</string>
     <string name="about_lib_room_desc">ಸ್ಥಳೀಯ ಡೇಟಾಬೇಸ್</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">ಎಲಿಪ್ಟಿಕ್ ಕರ್ವ್ ಸಹಿಗಳು</string>
     <string name="about_lib_zxing_desc">QR ಕೋಡ್ ಸ್ಕ್ಯಾನಿಂಗ್</string>
     <string name="about_map_attribution">ನಕ್ಷೆ ಡೇಟಾ © OpenStreetMap ಕೊಡುಗೆದಾರರು</string>
+    <string name="about_licence">ಪರವಾನಗಿ</string>
+    <string name="about_source_code">ಮೂಲ ಕೋಡ್</string>
+    <string name="about_privacy_policy">ಗೌಪ್ಯತಾ ನೀತಿ</string>
+    <string name="about_open_source_licences">ಓಪನ್ ಸೋರ್ಸ್ ಪರವಾನಗಿಗಳು</string>
 
     <!-- ── ಅಧಿಸೂಚನೆಗಳು ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ಒಪ್ಪಿಕೊಳ್ಳಿ</string>

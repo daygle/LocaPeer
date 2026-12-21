@@ -703,10 +703,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Versiunea %1$s (build %2$d)</string>
-    <string name="about_tagline">Partajare privată a locației cu persoane de încredere. Fără conturi, fără cloud, fără urmărire din partea noastră.</string>
+    <string name="about_tagline">Partajare privată a locației, criptată end-to-end, cu persoane de încredere. Fără conturi, fără server central și fără urmărire. Construit pe software open source și protocoale deschise.</string>
     <string name="about_open_source">Biblioteci open source</string>
     <string name="about_lib_osmdroid_desc">Redare de hărți bazată pe OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Transport WebSocket pentru releul Nostr</string>
+    <string name="about_lib_okhttp_desc">Transport WebSocket pentru releele Nostr</string>
     <string name="about_lib_compose_desc">Framework de interfață</string>
     <string name="about_lib_hilt_desc">Injectare de dependențe</string>
     <string name="about_lib_room_desc">Bază de date locală</string>
@@ -715,6 +715,10 @@
     <string name="about_lib_secp256k1_desc">Semnături pe curbă eliptică</string>
     <string name="about_lib_zxing_desc">Scanarea codurilor QR</string>
     <string name="about_map_attribution">Date hartă © contribuitorii OpenStreetMap</string>
+    <string name="about_licence">Licență</string>
+    <string name="about_source_code">Cod sursă</string>
+    <string name="about_privacy_policy">Politica de confidențialitate</string>
+    <string name="about_open_source_licences">Licențe open source</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Acceptați</string>

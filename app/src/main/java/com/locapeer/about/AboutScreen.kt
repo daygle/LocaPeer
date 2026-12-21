@@ -1,5 +1,6 @@
 package com.locapeer.about
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -7,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
@@ -14,11 +16,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.locapeer.R
+
+/** The project's source repository. */
+internal const val SOURCE_CODE_URL = "https://github.com/daygle/LocaPeer"
+
+/** LocaPeer's own licence text (MIT), in the source repository. */
+internal const val LICENCE_URL = "$SOURCE_CODE_URL/blob/main/LICENSE"
+
+/** The LocaPeer section of the Daygle privacy policy. */
+internal const val PRIVACY_POLICY_URL = "https://daygle.net/privacy-policy.php#locapeer"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +38,9 @@ fun AboutScreen(
     onNavigateBack: () -> Unit,
     versionName: String,
     versionCode: Int,
+    onOpenLicences: () -> Unit,
 ) {
+    val uriHandler = LocalUriHandler.current
     Scaffold(
         topBar = {
             TopAppBar(
@@ -129,6 +143,27 @@ fun AboutScreen(
                             )
                         }
                     }
+                    TextButton(
+                        onClick = onOpenLicences,
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text(stringResource(R.string.about_open_source_licences))
+                    }
+                }
+            }
+
+            // LocaPeer's own licence, source and privacy policy
+            Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+                Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    AboutLinkRow(stringResource(R.string.about_licence), "MIT") {
+                        uriHandler.openUri(LICENCE_URL)
+                    }
+                    AboutLinkRow(stringResource(R.string.about_source_code), "GitHub") {
+                        uriHandler.openUri(SOURCE_CODE_URL)
+                    }
+                    AboutLinkRow(stringResource(R.string.about_privacy_policy), "daygle.net") {
+                        uriHandler.openUri(PRIVACY_POLICY_URL)
+                    }
                 }
             }
 
@@ -138,5 +173,30 @@ fun AboutScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+/** A tappable row with a label, the destination's short name, and a chevron. */
+@Composable
+private fun AboutLinkRow(label: String, value: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

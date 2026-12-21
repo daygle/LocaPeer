@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Guherto %1$s (build %2$d)</string>
-    <string name="about_tagline">Parvekirina cihê taybet bi kesên ku hûn pê ewle ne. Bê hesab, bê ewran, bê şopandina ji hêla me ve.</string>
+    <string name="about_tagline">Parvekirina cihê taybet a bi şîfrekirina ji serî heta serî bi kesên ku hûn pê ewle ne. Bê hesab, bê serverê navendî û bê şopandin. Li ser çavkaniya vekirî û protokolên vekirî hatiye avakirin.</string>
     <string name="about_open_source">Pirtûkxaneyên Çavkaniya Vekirî</string>
     <string name="about_lib_osmdroid_desc">Renderkirina nexşeyê ya li ser bingeha OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Veguhestina WebSocket ji bo relay Nostr</string>
+    <string name="about_lib_okhttp_desc">Veguhestina WebSocket ji bo relayên Nostr</string>
     <string name="about_lib_compose_desc">Çarçoweya UI</string>
     <string name="about_lib_hilt_desc">Derzîkirina pêwendiyan</string>
     <string name="about_lib_room_desc">Danegira herêmî</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Îmzeyên kerika elîptîk</string>
     <string name="about_lib_zxing_desc">Xwendina koda QR</string>
     <string name="about_map_attribution">Daneyên nexşeyê © Beşdarên OpenStreetMap</string>
+    <string name="about_licence">Lîsans</string>
+    <string name="about_source_code">Koda çavkaniyê</string>
+    <string name="about_privacy_policy">Siyaseta nepeniyê</string>
+    <string name="about_open_source_licences">Lîsansên çavkaniya vekirî</string>
 
     <!-- ── Agahdarkirin ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Qebûl bike</string>

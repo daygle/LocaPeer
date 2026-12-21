@@ -677,7 +677,7 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Versi %1$s (binaan %2$d)</string>
-    <string name="about_tagline">Perkongsian lokasi peribadi dengan orang yang anda percayai. Tiada akaun, tiada awan, tiada penjejakan oleh kami.</string>
+    <string name="about_tagline">Perkongsian lokasi peribadi yang disulitkan hujung ke hujung dengan orang yang anda percayai. Tiada akaun, tiada pelayan pusat dan tiada penjejakan. Dibina atas sumber terbuka dan protokol terbuka.</string>
     <string name="about_open_source">Perpustakaan Sumber Terbuka</string>
     <string name="about_lib_osmdroid_desc">Pemaparan peta berasaskan OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">Pengangkutan WebSocket untuk geganti Nostr</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">Tandatangan lengkung eliptik</string>
     <string name="about_lib_zxing_desc">Pengimbasan kod QR</string>
     <string name="about_map_attribution">Data peta © penyumbang OpenStreetMap</string>
+    <string name="about_licence">Lesen</string>
+    <string name="about_source_code">Kod sumber</string>
+    <string name="about_privacy_policy">Dasar privasi</string>
+    <string name="about_open_source_licences">Lesen sumber terbuka</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Terima</string>

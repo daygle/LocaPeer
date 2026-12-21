@@ -677,10 +677,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Ụdị %1$s (build %2$d)</string>
-    <string name="about_tagline">Pínpín ipò àṣírí pẹ̀lú àwọn tí o fọwọ́ rọ̀ tì. Enweghị akaụntụ, enweghị igwe ojii, enweghị nleba anya site n\'aka anyị.</string>
+    <string name="about_tagline">Pínpín ipò àṣírí, tí a fi àrokò pa láti òpin dé òpin, pẹ̀lú àwọn tí o fọkàn tán. Kò sí àkọọ́lẹ̀, kò sí olupin àárín, kò sí ìtọpinpin. A kọ́ ọ lórí orísun ṣíṣí àti àwọn ìlànà ṣíṣí.</string>
     <string name="about_open_source">Àwọn ibi ìpamọ́ orísun ṣíṣí</string>
     <string name="about_lib_osmdroid_desc">Máàpù OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">WebSocket fún Nostr relay</string>
+    <string name="about_lib_okhttp_desc">Ìrìnnà WebSocket fún àwọn relay Nostr</string>
     <string name="about_lib_compose_desc">Àgbékalẹ̀ UI</string>
     <string name="about_lib_hilt_desc">Ìfakọsẹ̀ ìgbára</string>
     <string name="about_lib_room_desc">Ibi ìpamọ́ data agbègbè</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">Àwọn ìfọwọ́sí elliptic curve</string>
     <string name="about_lib_zxing_desc">Ṣíṣàyẹ̀wò koodu QR</string>
     <string name="about_map_attribution">Data máàpù © ndị nyere aka na OpenStreetMap</string>
+    <string name="about_licence">Ìwé-àṣẹ</string>
+    <string name="about_source_code">Kóòdù orísun</string>
+    <string name="about_privacy_policy">Ìlànà ìpamọ́</string>
+    <string name="about_open_source_licences">Àwọn ìwé-àṣẹ orísun ṣíṣí</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Nabata</string>

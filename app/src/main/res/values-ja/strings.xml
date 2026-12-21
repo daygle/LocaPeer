@@ -677,10 +677,10 @@
 
     <!-- ── 詳細画面 ───────────────────────────────────────────────────── -->
     <string name="about_version">バージョン %1$s (ビルド %2$d)</string>
-    <string name="about_tagline">信頼できる人とのプライベートな位置共有。アカウントなし、クラウドなし、追跡なし。</string>
+    <string name="about_tagline">信頼できる人と、エンドツーエンドで暗号化されたプライベートな位置共有。アカウントなし、中央サーバーなし、追跡なし。オープンソースとオープンなプロトコルで構築されています。</string>
     <string name="about_open_source">オープンソースライブラリ</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMapベースのマップレンダリング</string>
-    <string name="about_lib_okhttp_desc">Nostrリレー用のWebSocketトランスポート</string>
+    <string name="about_lib_okhttp_desc">NostrリレーのためのWebSocketトランスポート</string>
     <string name="about_lib_compose_desc">UIフレームワーク</string>
     <string name="about_lib_hilt_desc">依存関係注入</string>
     <string name="about_lib_room_desc">ローカルデータベース</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">楕円曲線署名</string>
     <string name="about_lib_zxing_desc">QRコードのスキャン</string>
     <string name="about_map_attribution">地図データ © OpenStreetMap の貢献者</string>
+    <string name="about_licence">ライセンス</string>
+    <string name="about_source_code">ソースコード</string>
+    <string name="about_privacy_policy">プライバシーポリシー</string>
+    <string name="about_open_source_licences">オープンソースライセンス</string>
 
     <!-- ── 通知 ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">承認</string>

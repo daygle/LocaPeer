@@ -677,7 +677,7 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">버전 %1$s (빌드 %2$d)</string>
-    <string name="about_tagline">신뢰하는 사람들과의 비공개 위치 공유. 계정 없음, 클라우드 없음, 우리의 추적 없음.</string>
+    <string name="about_tagline">신뢰하는 사람들과 엔드투엔드 암호화된 비공개 위치 공유. 계정 없음, 중앙 서버 없음, 추적 없음. 오픈 소스와 개방형 프로토콜로 만들어졌습니다.</string>
     <string name="about_open_source">오픈 소스 라이브러리</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap 기반 지도 렌더링</string>
     <string name="about_lib_okhttp_desc">Nostr 릴레이용 WebSocket 전송</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">타원 곡선 서명</string>
     <string name="about_lib_zxing_desc">QR 코드 스캔</string>
     <string name="about_map_attribution">지도 데이터 © OpenStreetMap 기여자</string>
+    <string name="about_licence">라이선스</string>
+    <string name="about_source_code">소스 코드</string>
+    <string name="about_privacy_policy">개인정보처리방침</string>
+    <string name="about_open_source_licences">오픈 소스 라이선스</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">수락</string>

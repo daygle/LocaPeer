@@ -6,6 +6,9 @@ plugins {
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
     id("org.jetbrains.kotlin.plugin.serialization")
+    // Generates R.raw.aboutlibraries for each variant from the dependencies that variant ships,
+    // with their licence texts: the About screen's Open Source Licences list reads it.
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 kotlin {
@@ -313,6 +316,7 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.androidx.biometric)
     implementation(libs.accompanist.permissions)
+    implementation(libs.aboutlibraries.compose.m3)
 
     // Kotlin Utilities
     implementation(libs.kotlinx.coroutines.android)

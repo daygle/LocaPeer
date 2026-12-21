@@ -690,10 +690,10 @@
 
     <!-- ── വിവരങ്ങൾ സ്ക്രീൻ ───────────────────────────────────────────────────── -->
     <string name="about_version">പതിപ്പ് %1$s (ബിൽഡ് %2$d)</string>
-    <string name="about_tagline">നിങ്ങൾ വിശ്വസിക്കുന്ന ആളുകളുമായി സ്വകാര്യ ലൊക്കേഷൻ പങ്കിടൽ. അക്കൗണ്ടുകളില്ല, ക്ലൗഡില്ല, ഞങ്ങൾ ട്രാക്ക് ചെയ്യുന്നില്ല.</string>
+    <string name="about_tagline">നിങ്ങൾ വിശ്വസിക്കുന്ന ആളുകളുമായി സ്വകാര്യവും എൻഡ്-ടു-എൻഡ് എൻക്രിപ്റ്റ് ചെയ്തതുമായ ലൊക്കേഷൻ പങ്കിടൽ. അക്കൗണ്ടുകളില്ല, കേന്ദ്ര സെർവറില്ല, ട്രാക്കിംഗില്ല. ഓപ്പൺ സോഴ്സിലും തുറന്ന പ്രോട്ടോക്കോളുകളിലും നിർമ്മിച്ചത്.</string>
     <string name="about_open_source">ഓപ്പൺ സോഴ്സ് ലൈബ്രറികൾ</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap അധിഷ്ഠിത മാപ്പ് റെൻഡറിംഗ്</string>
-    <string name="about_lib_okhttp_desc">Nostr റിലേയ്ക്കുള്ള WebSocket ട്രാൻസ്പോർട്ട്</string>
+    <string name="about_lib_okhttp_desc">Nostr റിലേകൾക്കുള്ള WebSocket ട്രാൻസ്പോർട്ട്</string>
     <string name="about_lib_compose_desc">UI ഫ്രെയിംവർക്ക്</string>
     <string name="about_lib_hilt_desc">ഡിപെൻഡൻസി ഇഞ്ചക്ഷൻ</string>
     <string name="about_lib_room_desc">ലോക്കൽ ഡാറ്റാബേസ്</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">എലിപ്റ്റിക് കർവ് സിഗ്നേച്ചറുകൾ</string>
     <string name="about_lib_zxing_desc">QR കോഡ് സ്കാനിംഗ്</string>
     <string name="about_map_attribution">മാപ്പ് ഡാറ്റ © OpenStreetMap സംഭാവന ചെയ്തവർ</string>
+    <string name="about_licence">ലൈസൻസ്</string>
+    <string name="about_source_code">സോഴ്സ് കോഡ്</string>
+    <string name="about_privacy_policy">സ്വകാര്യതാ നയം</string>
+    <string name="about_open_source_licences">ഓപ്പൺ സോഴ്സ് ലൈസൻസുകൾ</string>
 
     <!-- ── അറിയിപ്പുകൾ ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">അംഗീകരിക്കുക</string>

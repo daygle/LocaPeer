@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Sigar %1$s (build %2$d)</string>
-    <string name="about_tagline">Raba wurin zama na sirri tare da mutanen da kuka amince da su. Babu asusu, babu girgije, babu sa ido daga gare mu.</string>
+    <string name="about_tagline">Raba wuri na sirri, mai ɓoyewa daga ƙarshe zuwa ƙarshe, tare da mutanen da kuka amince da su. Babu asusu, babu sabar tsakiya, babu sa ido. An gina shi akan buɗaɗɗen tushe da buɗaɗɗun ka\'idoji.</string>
     <string name="about_open_source">Laburaren tushe na fili</string>
     <string name="about_lib_osmdroid_desc">Nunin taswira dangane da OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Sufurin WebSocket don relay Nostr</string>
+    <string name="about_lib_okhttp_desc">Sufurin WebSocket don relays na Nostr</string>
     <string name="about_lib_compose_desc">Tsarin UI</string>
     <string name="about_lib_hilt_desc">Shigar da dogaro</string>
     <string name="about_lib_room_desc">Rumbun bayanai na gida</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">Sa hannu na elliptic curve</string>
     <string name="about_lib_zxing_desc">Duba lambar QR</string>
     <string name="about_map_attribution">Bayanin taswira © masu ba da gudummawa ga OpenStreetMap</string>
+    <string name="about_licence">Lasisi</string>
+    <string name="about_source_code">Lambar tushe</string>
+    <string name="about_privacy_policy">Manufar sirri</string>
+    <string name="about_open_source_licences">Lasisin buɗaɗɗen tushe</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Amince</string>

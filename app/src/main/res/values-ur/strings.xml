@@ -690,10 +690,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">ورژن %1$s (بلڈ %2$d)</string>
-    <string name="about_tagline">ان لوگوں کے ساتھ نجی مقام کا اشتراک جن پر آپ بھروسا کرتے ہیں۔ کوئی اکاؤنٹ نہیں، کوئی کلاؤڈ نہیں، ہماری طرف سے کوئی ٹریکنگ نہیں۔</string>
+    <string name="about_tagline">ان لوگوں کے ساتھ نجی، اینڈ ٹو اینڈ انکرپٹڈ مقام کا اشتراک جن پر آپ بھروسا کرتے ہیں۔ کوئی اکاؤنٹ نہیں، کوئی مرکزی سرور نہیں، کوئی ٹریکنگ نہیں۔ اوپن سورس اور کھلے پروٹوکولز پر مبنی۔</string>
     <string name="about_open_source">اوپن سورس لائبریریاں</string>
     <string name="about_lib_osmdroid_desc">OpenStreetMap پر مبنی نقشہ رینڈرنگ</string>
-    <string name="about_lib_okhttp_desc">Nostr ریلے کے لیے WebSocket ٹرانسپورٹ</string>
+    <string name="about_lib_okhttp_desc">Nostr ریلیز کے لیے WebSocket ٹرانسپورٹ</string>
     <string name="about_lib_compose_desc">UI فریم ورک</string>
     <string name="about_lib_hilt_desc">ڈیپینڈنسی انجیکشن</string>
     <string name="about_lib_room_desc">مقامی ڈیٹابیس</string>
@@ -702,6 +702,10 @@
     <string name="about_lib_secp256k1_desc">بیضوی منحنی دستخط</string>
     <string name="about_lib_zxing_desc">QR کوڈ اسکیننگ</string>
     <string name="about_map_attribution">نقشہ ڈیٹا © OpenStreetMap معاونین</string>
+    <string name="about_licence">لائسنس</string>
+    <string name="about_source_code">سورس کوڈ</string>
+    <string name="about_privacy_policy">رازداری کی پالیسی</string>
+    <string name="about_open_source_licences">اوپن سورس لائسنس</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">قبول کریں</string>

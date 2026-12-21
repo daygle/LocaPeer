@@ -677,10 +677,10 @@
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Ụdị %1$s (build %2$d)</string>
-    <string name="about_tagline">Ikekọrịta ebe nzuzo na ndị ị tụkwasịrị obi. Enweghị akaụntụ, enweghị igwe ojii, enweghị nleba anya site n\'aka anyị.</string>
+    <string name="about_tagline">Ikekọrịta ebe nzuzo, nke ezoro ezo site na njedebe ruo na njedebe, na ndị ị tụkwasịrị obi. Enweghị akaụntụ, enweghị sava etiti, enweghị nleba anya. E wuru ya na koodu mepere emepe na usoro mepere emepe.</string>
     <string name="about_open_source">Ọba akwụkwọ Isi mmalite</string>
     <string name="about_lib_osmdroid_desc">Ngosipụta map dabere na OpenStreetMap</string>
-    <string name="about_lib_okhttp_desc">Ụgbọ njem WebSocket maka relay Nostr</string>
+    <string name="about_lib_okhttp_desc">Ụgbọ njem WebSocket maka relay Nostr niile</string>
     <string name="about_lib_compose_desc">Usoro UI</string>
     <string name="about_lib_hilt_desc">Ntinye ndabere</string>
     <string name="about_lib_room_desc">Ebe nchekwa data mpaghara</string>
@@ -689,6 +689,10 @@
     <string name="about_lib_secp256k1_desc">Mbinye aka elliptic curve</string>
     <string name="about_lib_zxing_desc">Nyochaa koodu QR</string>
     <string name="about_map_attribution">Data map © ndị nyere aka na OpenStreetMap</string>
+    <string name="about_licence">Ikike</string>
+    <string name="about_source_code">Koodu isi mmalite</string>
+    <string name="about_privacy_policy">Iwu nzuzo</string>
+    <string name="about_open_source_licences">Ikike koodu mepere emepe</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Nabata</string>
