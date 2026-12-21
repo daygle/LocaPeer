@@ -937,7 +937,7 @@
     <string name="map_location_off_message">Η τοποθεσία σας δεν μπορεί να ενημερωθεί ή να κοινοποιηθεί έως ότου ενεργοποιήσετε την τοποθεσία της συσκευής.</string>
     <string name="map_location_off_action">Άνοιγμα ρυθμίσεων</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">Οι ζωντανές ενημερώσεις τερματίστηκαν μετά από %1$d λεπτά.</string>
+    <string name="map_live_session_ended">Οι ζωντανές ενημερώσεις έφτασαν το χρονικό τους όριο.</string>
     <string name="map_live_resume">Συνέχεια</string>
     <string name="map_watching_you">👁 Σας παρακολουθεί</string>
     <string name="map_follow_contact">Ακολούθηση</string>

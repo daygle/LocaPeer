@@ -983,10 +983,7 @@ private fun PinInfoSheet(
                 Spacer(Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(
-                            R.string.map_live_session_ended,
-                            (com.locapeer.beacon.LIVE_VIEW_MAX_SESSION_MS / 60_000L).toInt()
-                        ),
+                        stringResource(R.string.map_live_session_ended),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)

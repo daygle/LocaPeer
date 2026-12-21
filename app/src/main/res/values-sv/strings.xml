@@ -937,7 +937,7 @@
     <string name="map_location_off_message">Din position kan inte uppdateras eller delas förrän du slår på enhetens plats.</string>
     <string name="map_location_off_action">Öppna inställningar</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">Liveuppdateringarna avslutades efter %1$d minuter.</string>
+    <string name="map_live_session_ended">Liveuppdateringarna nådde sin tidsgräns.</string>
     <string name="map_live_resume">Återuppta</string>
     <string name="map_watching_you">👁 Tittar på dig</string>
     <string name="map_follow_contact">Följ</string>

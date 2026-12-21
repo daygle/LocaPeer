@@ -922,7 +922,7 @@
     <string name="map_location_off_message">在開啟設備位置之前，無法更新或共享您的位置。</string>
     <string name="map_location_off_action">開啟設定</string>
     <string name="map_live">● 實況</string>
-    <string name="map_live_session_ended">即時更新已在 %1$d 分鐘後結束。</string>
+    <string name="map_live_session_ended">即時更新已達到時間上限。</string>
     <string name="map_live_resume">繼續</string>
     <string name="map_watching_you">👁 正在查看你</string>
     <string name="map_follow_contact">跟隨</string>

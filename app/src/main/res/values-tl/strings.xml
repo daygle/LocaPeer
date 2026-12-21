@@ -937,7 +937,7 @@
     <string name="map_location_off_message">Hindi ma-update o maibahagi ang iyong posisyon hangga\'t hindi mo binubuksan ang lokasyon ng device.</string>
     <string name="map_location_off_action">Buksan ang mga setting</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">Natapos ang mga live na update pagkalipas ng %1$d minuto.</string>
+    <string name="map_live_session_ended">Naabot na ng mga live na update ang kanilang limitasyon sa oras.</string>
     <string name="map_live_resume">Ituloy</string>
     <string name="map_watching_you">👁 Tinitingnan ka</string>
     <string name="map_follow_contact">Sundan</string>

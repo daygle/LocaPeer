@@ -997,7 +997,7 @@
     <string name="map_location_off_message">لا يمكن تحديث موقعك أو مشاركته حتى تقوم بتشغيل موقع الجهاز.</string>
     <string name="map_location_off_action">افتح الإعدادات</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">انتهت التحديثات المباشرة بعد %1$d دقيقة.</string>
+    <string name="map_live_session_ended">بلغت التحديثات المباشرة حدها الزمني.</string>
     <string name="map_live_resume">استئناف</string>
     <string name="map_watching_you">👁 يشاهدك</string>
     <string name="map_follow_contact">متابعة</string>

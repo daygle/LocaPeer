@@ -952,7 +952,7 @@
     <string name="map_location_off_message">Poziția ta nu poate fi actualizată sau partajată până nu activezi locația dispozitivului.</string>
     <string name="map_location_off_action">Deschide setările</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">Actualizările live s-au încheiat după %1$d minute.</string>
+    <string name="map_live_session_ended">Actualizările live au atins limita de timp.</string>
     <string name="map_live_resume">Reia</string>
     <string name="map_watching_you">👁 Te urmărește</string>
     <string name="map_follow_contact">Urmărește</string>

@@ -937,7 +937,7 @@
     <string name="map_location_off_message">మీరు పరికర స్థానాన్ని ఆన్ చేసే వరకు మీ స్థానం అప్‌డేట్ చేయబడదు లేదా భాగస్వామ్యం చేయబడదు.</string>
     <string name="map_location_off_action">సెట్టింగ్‌లను తెరువు</string>
     <string name="map_live">● ప్రత్యక్ష ప్రసారం</string>
-    <string name="map_live_session_ended">%1$d నిమిషాల తర్వాత లైవ్ అప్‌డేట్‌లు ముగిశాయి.</string>
+    <string name="map_live_session_ended">లైవ్ అప్‌డేట్‌లు వాటి సమయ పరిమితిని చేరుకున్నాయి.</string>
     <string name="map_live_resume">కొనసాగించు</string>
     <string name="map_watching_you">👁 మిమ్మల్ని చూస్తున్నారు</string>
     <string name="map_follow_contact">అనుసరించు</string>

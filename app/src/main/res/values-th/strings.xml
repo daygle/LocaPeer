@@ -922,7 +922,7 @@
     <string name="map_location_off_message">ตำแหน่งของคุณไม่สามารถอัปเดตหรือแชร์ได้จนกว่าคุณจะเปิดตำแหน่งของอุปกรณ์</string>
     <string name="map_location_off_action">เปิดการตั้งค่า</string>
     <string name="map_live">● สด</string>
-    <string name="map_live_session_ended">การอัปเดตสดสิ้นสุดลงหลังจาก %1$d นาที</string>
+    <string name="map_live_session_ended">การอัปเดตสดถึงขีดจำกัดเวลาแล้ว</string>
     <string name="map_live_resume">ดำเนินการต่อ</string>
     <string name="map_watching_you">👁 กำลังดูคุณ</string>
     <string name="map_follow_contact">ติดตาม</string>

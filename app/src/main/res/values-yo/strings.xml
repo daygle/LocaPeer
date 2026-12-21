@@ -922,7 +922,7 @@
     <string name="map_location_off_message">Ipò rẹ kò le ṣe ìsọdọ̀tun tàbí kí o pín títí di ìgbà tí o bá tan ibùdó ẹ̀rọ rẹ.</string>
     <string name="map_location_off_action">Ṣí àwọn ètò</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">Àwọn ìmúdójúìwọ̀n láàyè ti parí lẹ́yìn ìṣẹ́jú %1$d.</string>
+    <string name="map_live_session_ended">Àwọn ìmúdójúìwọ̀n láàyè ti dé òpin àkókò wọn.</string>
     <string name="map_live_resume">Tẹ̀síwájú</string>
     <string name="map_watching_you">👁 Ń wò ọ́</string>
     <string name="map_follow_contact">Tẹ̀lé</string>

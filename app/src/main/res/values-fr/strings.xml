@@ -937,7 +937,7 @@
     <string name="map_location_off_message">Votre position ne peut pas être mise à jour ni partagée tant que vous n\'activez pas la localisation de l\'appareil.</string>
     <string name="map_location_off_action">Ouvrir les paramètres</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">Les mises à jour en direct ont pris fin après %1$d minutes.</string>
+    <string name="map_live_session_ended">Les mises à jour en direct ont atteint leur limite de temps.</string>
     <string name="map_live_resume">Reprendre</string>
     <string name="map_watching_you">👁 Vous regarde</string>
     <string name="map_follow_contact">Suivre</string>

@@ -922,7 +922,7 @@
     <string name="map_location_off_message">စက်ပစ္စည်း၏တည်နေရာကို ဖွင့်သည်အထိ သင့်တည်နေရာကို အပ်ဒိတ်လုပ်ခြင်း သို့မဟုတ် မျှဝေခြင်း မပြုလုပ်နိုင်ပါ။</string>
     <string name="map_location_off_action">ဆက်တင်များဖွင့်ပါ</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">တိုက်ရိုက် အပ်ဒိတ်များ %1$d မိနစ်အကြာတွင် ပြီးဆုံးသွားပါပြီ။</string>
+    <string name="map_live_session_ended">တိုက်ရိုက် အပ်ဒိတ်များ အချိန်ကန့်သတ်ချက်သို့ ရောက်ရှိသွားပါပြီ။</string>
     <string name="map_live_resume">ပြန်စတင်ရန်</string>
     <string name="map_watching_you">👁 သင့်ကို ကြည့်နေသည်</string>
     <string name="map_follow_contact">လိုက်ကြည့်ရန်</string>

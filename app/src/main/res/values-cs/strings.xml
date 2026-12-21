@@ -967,7 +967,7 @@
     <string name="map_location_off_message">Vaši polohu nelze aktualizovat ani sdílet, dokud nezapnete polohu zařízení.</string>
     <string name="map_location_off_action">Otevřít nastavení</string>
     <string name="map_live">● Live</string>
-    <string name="map_live_session_ended">Živé aktualizace skončily po %1$d minutách.</string>
+    <string name="map_live_session_ended">Živé aktualizace dosáhly časového limitu.</string>
     <string name="map_live_resume">Obnovit</string>
     <string name="map_watching_you">👁 Sleduje vás</string>
     <string name="map_follow_contact">Sledovat</string>
