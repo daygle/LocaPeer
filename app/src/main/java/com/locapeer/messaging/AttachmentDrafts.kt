@@ -94,8 +94,10 @@ internal fun sharedDraftOf(
         uri.scheme == ContentResolver.SCHEME_CONTENT && foreign
     }
     if (usable.isEmpty()) return null
+    // A share of several names one type for them all, and any share may name none in particular.
+    val askEach = intent.action == Intent.ACTION_SEND_MULTIPLE || intent.type == null || intent.type == "*/*"
     val attachments = usable.take(MAX_SHARED_ATTACHMENTS).map { uri ->
-        val type = (if (uris.size > 1) typeOf(uri) else null) ?: intent.type
+        val type = (if (askEach) typeOf(uri) else null) ?: intent.type
         Attachment(uri, isImage = type?.startsWith("image/") == true && type != "image/svg+xml")
     }
     return AttachmentDraft(attachments, text, isCut = usable.size > attachments.size)

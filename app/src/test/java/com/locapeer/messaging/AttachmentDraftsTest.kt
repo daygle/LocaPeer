@@ -63,6 +63,14 @@ class AttachmentDraftsTest {
         assertTrue(shareAll(listOf("content://a/1", "content://a/2"), "image/*")!!.attachments.all { it.isImage })
     }
 
+    @Test fun `one photo in a share that names no type is still a photo`() {
+        val several = shareAll(listOf("content://a/1"), "*/*") { "image/jpeg" }!!
+        assertTrue(several.attachments.single().isImage)
+        val one = Intent(Intent.ACTION_SEND).setType("*/*").putExtra(Intent.EXTRA_STREAM, Uri.parse("content://a/1"))
+        assertTrue(sharedDraftOf(one, own) { "image/jpeg" }!!.attachments.single().isImage)
+        assertEquals(false, sharedDraftOf(one, own)!!.attachments.single().isImage)
+    }
+
     @Test fun `a share of several leaves out this app's own files and says when it was cut`() {
         val mixed = shareAll(listOf("content://com.locapeer.fileprovider/camera/a.jpg", "content://a/1"), "image/*")!!
         assertEquals(listOf("content://a/1"), mixed.attachments.map { it.uri.toString() })
