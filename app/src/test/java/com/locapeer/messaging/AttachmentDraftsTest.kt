@@ -63,6 +63,18 @@ class AttachmentDraftsTest {
         assertTrue(shareAll(listOf("content://a/1", "content://a/2"), "image/*")!!.attachments.all { it.isImage })
     }
 
+    @Test fun `picked items are kept once each, up to the limit`() {
+        fun pick(vararg names: String) = attachmentDraftOf(names.map { Attachment(Uri.parse("content://a/$it"), true) })
+        val twice = pick("1", "2", "1")
+        assertEquals(listOf("1", "2"), twice.attachments.map { it.uri.lastPathSegment })
+        assertEquals(false, twice.isCut)
+        val full = Array(MAX_SHARED_ATTACHMENTS) { "$it" }
+        assertEquals(false, pick(*full).isCut)
+        val over = pick(*full, "more")
+        assertEquals(full.toList(), over.attachments.map { it.uri.lastPathSegment })
+        assertTrue(over.isCut)
+    }
+
     @Test fun `one photo in a share that names no type is still a photo`() {
         val several = shareAll(listOf("content://a/1"), "*/*") { "image/jpeg" }!!
         assertTrue(several.attachments.single().isImage)

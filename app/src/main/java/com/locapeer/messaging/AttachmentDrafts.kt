@@ -24,7 +24,13 @@ data class AttachmentDraft(
     val isCut: Boolean = false
 )
 
-/** Most attachments taken from one share. Each travels as a message of its own, per
+/** A draft of the first [MAX_SHARED_ATTACHMENTS] of [chosen], each once. */
+internal fun attachmentDraftOf(chosen: List<Attachment>, text: String = ""): AttachmentDraft {
+    val distinct = chosen.distinctBy { it.uri }
+    return AttachmentDraft(distinct.take(MAX_SHARED_ATTACHMENTS), text, isCut = distinct.size > MAX_SHARED_ATTACHMENTS)
+}
+
+/** Most attachments taken from one share or one visit to a picker. Each travels as a message of its own, per
  *  recipient. The text of chat_share_limit names this number. */
 internal const val MAX_SHARED_ATTACHMENTS = 10
 
@@ -83,7 +89,7 @@ internal fun sharedDraftOf(
             listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
         Intent.ACTION_SEND_MULTIPLE ->
             IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-                .orEmpty().filterNotNull().distinct()
+                .orEmpty().filterNotNull()
         else -> return null
     }
     val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
@@ -96,11 +102,12 @@ internal fun sharedDraftOf(
     if (usable.isEmpty()) return null
     // A share of several names one type for them all, and any share may name none in particular.
     val askEach = intent.action == Intent.ACTION_SEND_MULTIPLE || intent.type == null || intent.type == "*/*"
-    val attachments = usable.take(MAX_SHARED_ATTACHMENTS).map { uri ->
+    // One more than is kept, to tell whether any were left out.
+    val attachments = usable.distinct().take(MAX_SHARED_ATTACHMENTS + 1).map { uri ->
         val type = (if (askEach) typeOf(uri) else null) ?: intent.type
         Attachment(uri, isImage = type?.startsWith("image/") == true && type != "image/svg+xml")
     }
-    return AttachmentDraft(attachments, text, isCut = usable.size > attachments.size)
+    return attachmentDraftOf(attachments, text)
 }
 
 /** Photos taken from a chat. They live in the cache only until they are sent or dropped. */
