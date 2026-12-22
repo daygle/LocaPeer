@@ -98,7 +98,7 @@ The interval above is how often a location is *sent*. How often the phone *gets*
 
 | State | Location checked |
 |---|---|
-| Driving | every 30 s |
+| Driving | every 30 s; up to every 60 s if you chose a driving interval over 2 min and Activity Recognition says you are in a vehicle |
 | Walking / Running / Cycling | every 60 s with Activity Recognition, otherwise every 30 s |
 | Stationary, confirmed still by Activity Recognition (or battery saver on) | every 2 min |
 | Stationary, without Activity Recognition | every 30 s for 10 min, every 60 s until 30 min, then every 2 min |

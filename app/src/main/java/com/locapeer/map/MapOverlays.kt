@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +38,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.locapeer.R
 import com.locapeer.util.DisplayFormat
 
@@ -105,14 +105,16 @@ private const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
 
 /**
  * Device-heading compass in the top-right corner: the red needle points to magnetic north as the
- * phone turns (the map itself never rotates). Hidden on devices without a rotation sensor.
+ * phone turns (the map itself never rotates). Hidden on devices without a rotation sensor. The
+ * sensor is read only while the screen is visible: the composition outlives that, and the sharing
+ * service keeps the app from being idle, so Android would not cut the readings off by itself.
  */
 @Composable
 internal fun BoxScope.DeviceCompass() {
     val context = LocalContext.current
     var azimuth by remember { mutableStateOf<Float?>(null) }
 
-    DisposableEffect(context) {
+    LifecycleStartEffect(context) {
         val sensors = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val sensor = sensors?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         val listener = object : SensorEventListener {
@@ -135,7 +137,7 @@ internal fun BoxScope.DeviceCompass() {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
         if (sensor != null) sensors.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
-        onDispose { sensors?.unregisterListener(listener) }
+        onStopOrDispose { sensors?.unregisterListener(listener) }
     }
 
     val heading = azimuth ?: return

@@ -196,6 +196,9 @@ private const val MOVING_POLL_MS = 30_000L
  * per default walking/running/cycling interval, so every pulse carries a fresh position.
  */
 private const val ON_FOOT_AR_POLL_MS = 60_000L
+/** Slowest driving GPS poll, for longer driving intervals (see [drivingPollMs]). Bounds how
+ *  old the position a pulse carries can be, which matters most at driving speed. */
+private const val DRIVING_MAX_POLL_MS = 60_000L
 /** Bounds of the low-battery GPS poll (see [lowBatteryPollMs]). */
 private const val LOW_BATTERY_MIN_POLL_MS = 120_000L
 private const val LOW_BATTERY_MAX_POLL_MS = 600_000L
@@ -210,15 +213,26 @@ internal fun lowBatteryPollMs(lowBatteryCadenceMs: Long): Long =
 
 /**
  * GPS poll for a moving cadence state. Walking, running and cycling relax to
- * [ON_FOOT_AR_POLL_MS] while Activity Recognition is live ([arFeedLive]). Driving keeps
- * the fast poll for its pins and the arrival hysteresis, and UNKNOWN (no classification
- * yet) keeps it so the classifier settles quickly.
+ * [ON_FOOT_AR_POLL_MS] while Activity Recognition is live ([arFeedLive]). UNKNOWN (no
+ * classification yet) keeps the fast poll so the classifier settles quickly, and driving
+ * has its own rule (see [drivingPollMs]).
  */
 internal fun movingPollMs(cadenceState: MotionState, arFeedLive: Boolean): Long = when (cadenceState) {
     MotionState.WALKING, MotionState.RUNNING, MotionState.CYCLING ->
         if (arFeedLive) ON_FOOT_AR_POLL_MS else MOVING_POLL_MS
     else -> MOVING_POLL_MS
 }
+
+/**
+ * GPS poll while driving: about four fixes per heartbeat, so a driving interval of up to two
+ * minutes (the default) keeps [MOVING_POLL_MS] and a longer one relaxes, to
+ * [DRIVING_MAX_POLL_MS] at most. Only while Activity Recognition says the device is in a
+ * vehicle ([arConfirmsDriving]): its next transition then reports the stop. Otherwise GPS has
+ * to notice the arrival itself, over several fixes, and the fast poll stays.
+ */
+internal fun drivingPollMs(drivingCadenceMs: Long, arConfirmsDriving: Boolean): Long =
+    if (arConfirmsDriving) (drivingCadenceMs / 4).coerceIn(MOVING_POLL_MS, DRIVING_MAX_POLL_MS)
+    else MOVING_POLL_MS
 
 /**
  * Max age of the first fix after a location request is rebuilt. A rebuild that raises
@@ -390,6 +404,8 @@ class HeartbeatService : LifecycleService() {
     // The AR-liveness the GPS request was last built for: the on-foot poll relaxes while
     // AR is live (see movingPollMs), so the first AR reading - or losing AR - rebuilds it.
     private var appliedArFeedLive = false
+    // Whether AR said "in a vehicle" when the GPS request was last built (see drivingPollMs).
+    private var appliedArConfirmsDriving = false
     // The power priority and poll the location request was last built with (0 = none since
     // the stream last stopped), so a rebuild can tell a relaxation from a tightening.
     private var appliedPriority = Priority.PRIORITY_HIGH_ACCURACY
@@ -709,9 +725,14 @@ class HeartbeatService : LifecycleService() {
      *  its feed works on this device, so it can be trusted to report a change of motion. */
     private fun arFeedLive(): Boolean = activityRecognitionRegistered && arMotionState != null
 
+    /** True while Activity Recognition's latest reading is "in a vehicle", so it will report
+     *  the end of the drive itself. A STILL at a red light or on parking ends it. */
+    private fun arConfirmsDriving(): Boolean = arFeedLive() && arMotionState == MotionState.DRIVING
+
     /** Whether the AR inputs to [buildLocationRequest] changed since it last ran. */
     private fun arRequestInputsChanged(): Boolean =
-        arConfirmsStill() != appliedArConfirmsStill || arFeedLive() != appliedArFeedLive
+        arConfirmsStill() != appliedArConfirmsStill || arFeedLive() != appliedArFeedLive ||
+            arConfirmsDriving() != appliedArConfirmsDriving
 
     /**
      * Recompute the cadence state and, when it changed, push it into the interval
@@ -1088,6 +1109,8 @@ class HeartbeatService : LifecycleService() {
                     // The low-battery GPS poll follows the low-battery interval.
                     if (intervalManager.isLowBattery()) needsRequestUpdate = true
                 }
+                // The driving GPS poll follows the driving interval.
+                if (settings.drivingIntervalMinutes != previous.drivingIntervalMinutes) needsRequestUpdate = true
 
                 if (needsRequestUpdate) updateLocationRequest()
                 if (needsReschedule) reschedulePulse()
@@ -1396,6 +1419,8 @@ class HeartbeatService : LifecycleService() {
             // Without AR the poll relaxes over a long stay (see stationaryPollMs).
             cadenceState == MotionState.STATIONARY ->
                 stationaryPollMs(arConfirmsStill(), powerSaving, now - stationarySinceMs)
+            cadenceState == MotionState.DRIVING ->
+                drivingPollMs(intervalManager.cadenceIntervalMillis(currentSettings), arConfirmsDriving())
             else -> movingPollMs(cadenceState, arFeedLive())
         }
         val maxDelayMs = when {
@@ -1423,6 +1448,7 @@ class HeartbeatService : LifecycleService() {
         }
         appliedArConfirmsStill = arConfirmsStill()
         appliedArFeedLive = arFeedLive()
+        appliedArConfirmsDriving = arConfirmsDriving()
         val maxFirstFixAgeMs = firstFixMaxAgeMs(appliedPriority, appliedPollMs, priority, pollIntervalMs)
         appliedPriority = priority
         appliedPollMs = pollIntervalMs
