@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">አካባቢን አጋራ</string>
     <string name="chat_input_placeholder">መልእክት…</string>
     <string name="chat_cd_send">ላክ</string>
+    <string name="chat_cd_jump_newest">ወደ አዲሱ መልእክት ዝለል</string>
 
     <string name="common_close">ዝጋ</string>
 
@@ -853,8 +854,6 @@
     <string name="circles_title">ክቦች</string>
     <string name="geo_section_areas">የተጋሩ አካባቢዎች</string>
     <string name="geo_section_assignments">የተመደቡ ጂኦፈንሶች</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">የግል ቁልፌን ደህንነቱ በተጠበቀ ቦታ አስቀምጫለሁ</string>
     <string name="onboarding_backup_continue">ቀጥል</string>
     <string name="onboarding_backup_copied">ቁልፉ ወደ ቅንጥብ ሰሌዳ ተቀድቷል</string>

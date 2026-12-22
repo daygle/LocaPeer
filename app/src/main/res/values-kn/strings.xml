@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">ಸ್ಥಳ ಹಂಚಿಕೊಳ್ಳಿ</string>
     <string name="chat_input_placeholder">ಸಂದೇಶ…</string>
     <string name="chat_cd_send">ಕಳುಹಿಸಿ</string>
+    <string name="chat_cd_jump_newest">ಇತ್ತೀಚಿನ ಸಂದೇಶಕ್ಕೆ ಹೋಗಿ</string>
 
     <string name="common_close">ಮುಚ್ಚಿ</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">ವೃತ್ತಗಳು</string>
     <string name="geo_section_areas">ಹಂಚಿದ ಪ್ರದೇಶಗಳು</string>
     <string name="geo_section_assignments">ನಿಯೋಜಿಸಲಾದ ಜಿಯೋಫೆನ್ಸ್‌ಗಳು</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">ನನ್ನ ಖಾಸಗಿ ಕೀಲಿಯನ್ನು ಸುರಕ್ಷಿತ ಸ್ಥಳದಲ್ಲಿ ಉಳಿಸಿದ್ದೇನೆ</string>
     <string name="onboarding_backup_continue">ಮುಂದುವರಿಸಿ</string>
     <string name="onboarding_backup_copied">ಕೀ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ</string>

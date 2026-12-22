@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">స్థానాన్ని పంచుకో</string>
     <string name="chat_input_placeholder">సందేశం…</string>
     <string name="chat_cd_send">పంపు</string>
+    <string name="chat_cd_jump_newest">సరికొత్త సందేశానికి వెళ్లండి</string>
 
     <string name="common_close">మూసివేయి</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">సర్కిల్‌లు</string>
     <string name="geo_section_areas">భాగస్వామ్య ప్రాంతాలు</string>
     <string name="geo_section_assignments">కేటాయించిన జియోఫెన్స్‌లు</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">నా ప్రైవేట్ కీని సురక్షిత స్థలంలో సేవ్ చేశాను</string>
     <string name="onboarding_backup_continue">కొనసాగించండి</string>
     <string name="onboarding_backup_copied">కీ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది</string>

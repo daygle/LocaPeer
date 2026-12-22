@@ -59,6 +59,8 @@ import com.locapeer.messaging.FileMessageContent
 import com.locapeer.messaging.ImageMessageContent
 import com.locapeer.messaging.ImageViewerDialog
 import com.locapeer.messaging.DayHeading
+import com.locapeer.messaging.JumpToNewestButton
+import com.locapeer.messaging.OpenAtMessage
 import com.locapeer.messaging.TextMessageContent
 import com.locapeer.util.DisplayFormat
 import com.locapeer.messaging.rememberAttachmentActions
@@ -85,6 +87,7 @@ fun GroupChatScreen(
     onNavigateBack: () -> Unit,
     onNavigateToMap: (Double, Double) -> Unit = { _, _ -> },
     onManageMembers: (String) -> Unit = {},
+    openMessageId: String? = null,
     vm: MessagingViewModel = hiltViewModel(),
     circlesVm: CirclesViewModel = hiltViewModel()
 ) {
@@ -230,6 +233,9 @@ fun GroupChatScreen(
         previousNewestId = messages.last().id
     }
     LoadOlderMessagesAtTop(listState, page, messageLimit, ready = previousNewestId != null)
+    OpenAtMessage(openMessageId, listState, messages, messageLimit, ready = previousNewestId != null) {
+        vm.messagesBackTo(circleId, it)
+    }
 
     // Owner delete: choose between removing the circle on this device only (the original
     // behaviour) and disbanding it for every member. Non-owners never reach this dialog - they
@@ -332,6 +338,7 @@ fun GroupChatScreen(
 
     Scaffold(
         modifier = Modifier.imePadding(),
+        floatingActionButton = { JumpToNewestButton(listState, messages) },
         topBar = {
             TopAppBar(
                 colors = locaPeerTopAppBarColors(),

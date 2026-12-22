@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Standort teilen</string>
     <string name="chat_input_placeholder">Nachricht…</string>
     <string name="chat_cd_send">Senden</string>
+    <string name="chat_cd_jump_newest">Zur neuesten Nachricht springen</string>
 
     <string name="common_close">Schließen</string>
 
@@ -851,8 +852,6 @@
     <string name="circles_title">Kreise</string>
     <string name="geo_section_areas">Geteilte Bereiche</string>
     <string name="geo_section_assignments">Zugewiesene Geofences</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Ich habe meinen privaten Schlüssel sicher gespeichert</string>
     <string name="onboarding_backup_continue">Weiter</string>
     <string name="onboarding_backup_copied">Schlüssel in die Zwischenablage kopiert</string>

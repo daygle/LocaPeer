@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Hely megosztása</string>
     <string name="chat_input_placeholder">Üzenet…</string>
     <string name="chat_cd_send">Küldés</string>
+    <string name="chat_cd_jump_newest">Ugrás a legújabb üzenetre</string>
 
     <string name="common_close">Bezárás</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Körök</string>
     <string name="geo_section_areas">Megosztott területek</string>
     <string name="geo_section_assignments">Hozzárendelt geokerítések</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Biztonságos helyre mentettem a privát kulcsomat</string>
     <string name="onboarding_backup_continue">Tovább</string>
     <string name="onboarding_backup_copied">Kulcs a vágólapra másolva</string>

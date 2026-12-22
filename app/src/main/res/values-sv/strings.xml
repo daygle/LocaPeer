@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Dela plats</string>
     <string name="chat_input_placeholder">Meddelande…</string>
     <string name="chat_cd_send">Skicka</string>
+    <string name="chat_cd_jump_newest">Hoppa till senaste meddelandet</string>
 
     <string name="common_close">Stäng</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Cirklar</string>
     <string name="geo_section_areas">Delade områden</string>
     <string name="geo_section_assignments">Tilldelade geofences</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Jag har sparat min privata nyckel på ett säkert ställe</string>
     <string name="onboarding_backup_continue">Fortsätt</string>
     <string name="onboarding_backup_copied">Nyckel kopierad till urklipp</string>

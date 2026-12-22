@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Joylashuvni baham ko‘rish</string>
     <string name="chat_input_placeholder">Xabar…</string>
     <string name="chat_cd_send">Yuborish</string>
+    <string name="chat_cd_jump_newest">Eng yangi xabarga oʻtish</string>
 
     <string name="common_close">Yopish</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Doiralar</string>
     <string name="geo_section_areas">Ulashilgan hududlar</string>
     <string name="geo_section_assignments">Tayinlangan geofenceslar</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Maxfiy kalitimni xavfsiz joyga saqladim</string>
     <string name="onboarding_backup_continue">Davom etish</string>
     <string name="onboarding_backup_copied">Kalit vaqtinchalik xotiraga nusxalandi</string>

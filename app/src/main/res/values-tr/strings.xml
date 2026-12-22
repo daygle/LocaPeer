@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Konum Paylaş</string>
     <string name="chat_input_placeholder">Mesaj…</string>
     <string name="chat_cd_send">Gönder</string>
+    <string name="chat_cd_jump_newest">En yeni mesaja git</string>
 
     <string name="common_close">Kapat</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Çevreler</string>
     <string name="geo_section_areas">Paylaşılan alanlar</string>
     <string name="geo_section_assignments">Atanmış coğrafi sınırlar</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Özel anahtarımı güvenli bir yere kaydettim</string>
     <string name="onboarding_backup_continue">Devam et</string>
     <string name="onboarding_backup_copied">Anahtar panoya kopyalandı</string>

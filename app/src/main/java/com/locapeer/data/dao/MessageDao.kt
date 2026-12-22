@@ -240,6 +240,31 @@ interface MessageDao {
     )
     suspend fun markReadForPeer(nostrEventId: String, peerId: String)
 
+    /** The newest unread messages of a chat or circle, newest first, for its notification. */
+    @Query(
+        "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages " +
+            "WHERE peerId = :conversationId AND isMine = 0 AND isRead = 0 AND isBlocked = 0 " +
+            "ORDER BY timestamp DESC, id DESC LIMIT :limit"
+    )
+    suspend fun getNewestUnread(conversationId: String, limit: Int): List<MessageEntity>
+
+    /** The next [limit] visible messages older than the given one, newest first. The search reads
+     *  through these itself: SQLite ignores case for A-Z only. */
+    @Query(
+        "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages WHERE isBlocked = 0 " +
+            "AND (timestamp < :beforeTime OR (timestamp = :beforeTime AND id < :beforeId)) " +
+            "ORDER BY timestamp DESC, id DESC LIMIT :limit"
+    )
+    suspend fun getOlderThan(beforeTime: Long, beforeId: String, limit: Int): List<MessageEntity>
+
+    /** How many of a conversation's newest messages include [messageId]; 0 if it is gone. */
+    @Query(
+        "SELECT COUNT(*) FROM messages m JOIN messages t ON t.id = :messageId AND t.peerId = :conversationId " +
+            "WHERE m.peerId = :conversationId AND m.isBlocked = 0 " +
+            "AND (m.timestamp > t.timestamp OR (m.timestamp = t.timestamp AND m.id >= t.id))"
+    )
+    suspend fun countBackTo(conversationId: String, messageId: String): Int
+
     @Query("SELECT * FROM messages WHERE peerId = :peerId AND isMine = 0 AND isRead = 0 AND isBlocked = 0")
     suspend fun getUnreadFromPeer(peerId: String): List<MessageEntity>
 

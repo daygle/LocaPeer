@@ -513,6 +513,7 @@
     <string name="chat_cd_share_location">שתף מיקום</string>
     <string name="chat_input_placeholder">הודעה…</string>
     <string name="chat_cd_send">שלח</string>
+    <string name="chat_cd_jump_newest">מעבר להודעה החדשה ביותר</string>
 
     <string name="common_close">סגור</string>
 
@@ -867,8 +868,6 @@
     <string name="circles_title">מעגלים</string>
     <string name="geo_section_areas">אזורים משותפים</string>
     <string name="geo_section_assignments">גדרות גיאוגרפיות שהוקצו</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">שמרתי את המפתח הפרטי שלי במקום בטוח</string>
     <string name="onboarding_backup_continue">המשך</string>
     <string name="onboarding_backup_copied">המפתח הועתק ללוח</string>

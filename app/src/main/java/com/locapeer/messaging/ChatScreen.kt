@@ -98,6 +98,7 @@ fun ChatScreen(
     peerId: String,
     onNavigateBack: () -> Unit,
     onNavigateToMap: (Double, Double) -> Unit = { _, _ -> },
+    openMessageId: String? = null,
     vm: MessagingViewModel = hiltViewModel()
 ) {
     // The newest page first; scrolling to the top raises the limit (see LoadOlderMessagesAtTop).
@@ -215,6 +216,9 @@ fun ChatScreen(
         previousNewestId = messages.last().id
     }
     LoadOlderMessagesAtTop(listState, page, messageLimit, ready = previousNewestId != null)
+    OpenAtMessage(openMessageId, listState, messages, messageLimit, ready = previousNewestId != null) {
+        vm.messagesBackTo(peerId, it)
+    }
 
     if (showDeleteConversationDialog) {
         AlertDialog(
@@ -256,6 +260,7 @@ fun ChatScreen(
 
     Scaffold(
         modifier = Modifier.imePadding(),
+        floatingActionButton = { JumpToNewestButton(listState, messages) },
         topBar = {
             TopAppBar(
                 colors = locaPeerTopAppBarColors(),

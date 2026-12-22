@@ -495,6 +495,7 @@
     <string name="chat_cd_share_location">တည်နေရာ မျှဝေရန်</string>
     <string name="chat_input_placeholder">မက်ဆေ့ဂျ်…</string>
     <string name="chat_cd_send">ပို့ရန်</string>
+    <string name="chat_cd_jump_newest">နောက်ဆုံးမက်ဆေ့ချ်သို့ သွားရန်</string>
 
     <string name="common_close">ပိတ်ရန်</string>
 
@@ -837,8 +838,6 @@
     <string name="circles_title">စက်ဝိုင်းများ</string>
     <string name="geo_section_areas">မျှဝေထားသော ဧရိယာများ</string>
     <string name="geo_section_assignments">သတ်မှတ်ထားသော geofence များ</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">ကျွန်ုပ်၏ သီးသန့်သော့ကို လုံခြုံသောနေရာတွင် သိမ်းဆည်းပြီးပြီ</string>
     <string name="onboarding_backup_continue">ဆက်လက်လုပ်ဆောင်ရန်</string>
     <string name="onboarding_backup_copied">သော့ကို ကလစ်ဘုတ်သို့ ကူးယူပြီး</string>

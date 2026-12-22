@@ -495,6 +495,7 @@
     <string name="chat_cd_share_location">分享位置</string>
     <string name="chat_input_placeholder">訊息…</string>
     <string name="chat_cd_send">傳送</string>
+    <string name="chat_cd_jump_newest">跳至最新訊息</string>
 
     <string name="common_close">關閉</string>
 
@@ -837,8 +838,6 @@
     <string name="circles_title">圈子</string>
     <string name="geo_section_areas">共享區域</string>
     <string name="geo_section_assignments">已指派的地理圍欄</string>
-    <string name="group_notif_body">%1$s：%2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">我已將私鑰儲存在安全的地方</string>
     <string name="onboarding_backup_continue">繼續</string>
     <string name="onboarding_backup_copied">金鑰已複製到剪貼簿</string>
