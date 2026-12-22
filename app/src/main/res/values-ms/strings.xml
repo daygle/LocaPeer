@@ -910,6 +910,15 @@
     <string name="relays_status_connected">Disambungkan</string>
     <string name="relays_status_disconnected">Diputuskan</string>
     <string name="relays_status_disabled">Dilumpuhkan</string>
+    <string name="relays_down_offline">Tiada sambungan internet</string>
+    <string name="relays_down_not_found">Alamat geganti tidak ditemui</string>
+    <string name="relays_down_timed_out">Tamat masa</string>
+    <string name="relays_down_busy">Geganti sibuk atau tidak berfungsi (%1$d)</string>
+    <string name="relays_down_refused">Sambungan ditolak (%1$d)</string>
+    <string name="relays_down_tls">Sambungan selamat gagal</string>
+    <string name="relays_down_closed">Ditutup oleh geganti</string>
+    <string name="relays_down_failed">Sambungan gagal</string>
+    <string name="relays_down_retry_at">Cuba lagi pada %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Semasa mod diselia dihidupkan, menukar tetapan, mengalih keluar penyelia anda, atau mematikannya semuanya memerlukan kelulusan penyelia anda. Jika mereka tidak dapat dihubungi, anda mungkin terkunci sehingga mereka membalas.</string>
     <string name="contacts_supervisor_locked">Anda tidak boleh mengalih keluar penyelia anda semasa mod diselia dihidupkan. Matikan mod diselia dahulu.</string>
     <string name="peer_sharing_supervisor_locked">Mod diselia dihidupkan, jadi perkongsian lokasi dengan penyelia anda tidak boleh dimatikan di sini.</string>

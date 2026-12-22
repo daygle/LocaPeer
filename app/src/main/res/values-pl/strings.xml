@@ -955,6 +955,15 @@
     <string name="relays_status_connected">Połączono</string>
     <string name="relays_status_disconnected">Rozłączono</string>
     <string name="relays_status_disabled">Wyłączono</string>
+    <string name="relays_down_offline">Brak połączenia z internetem</string>
+    <string name="relays_down_not_found">Nie znaleziono adresu przekaźnika</string>
+    <string name="relays_down_timed_out">Przekroczono limit czasu</string>
+    <string name="relays_down_busy">Przekaźnik przeciążony lub niedostępny (%1$d)</string>
+    <string name="relays_down_refused">Połączenie odrzucone (%1$d)</string>
+    <string name="relays_down_tls">Bezpieczne połączenie nie powiodło się</string>
+    <string name="relays_down_closed">Zamknięte przez przekaźnik</string>
+    <string name="relays_down_failed">Połączenie nie powiodło się</string>
+    <string name="relays_down_retry_at">Ponowna próba o %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Gdy tryb nadzorowany jest włączony, zmiana ustawień, usunięcie opiekuna lub jego wyłączenie wymagają zgody Twojego opiekuna. Jeśli stanie się nieosiągalny, możesz zostać zablokowany, dopóki nie odpowie.</string>
     <string name="contacts_supervisor_locked">Nie możesz usunąć opiekuna, gdy tryb nadzorowany jest włączony. Najpierw wyłącz tryb nadzorowany.</string>
     <string name="peer_sharing_supervisor_locked">Tryb nadzorowany jest włączony, więc udostępniania lokalizacji opiekunowi nie można tutaj wyłączyć.</string>

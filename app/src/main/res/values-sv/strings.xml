@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Ansluten</string>
     <string name="relays_status_disconnected">Frånkopplad</string>
     <string name="relays_status_disabled">Inaktiverad</string>
+    <string name="relays_down_offline">Ingen internetanslutning</string>
+    <string name="relays_down_not_found">Reläadressen hittades inte</string>
+    <string name="relays_down_timed_out">Tidsgränsen överskreds</string>
+    <string name="relays_down_busy">Reläet är överbelastat eller nere (%1$d)</string>
+    <string name="relays_down_refused">Anslutningen nekades (%1$d)</string>
+    <string name="relays_down_tls">Säker anslutning misslyckades</string>
+    <string name="relays_down_closed">Stängd av reläet</string>
+    <string name="relays_down_failed">Anslutningen misslyckades</string>
+    <string name="relays_down_retry_at">Nytt försök kl. %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Medan övervakat läge är på kräver ändring av inställningar, borttagning av din handledare eller att stänga av detta alla din handledares godkännande. Om hen blir onåbar kan du bli utelåst tills hen svarar.</string>
     <string name="contacts_supervisor_locked">Du kan inte ta bort din handledare medan övervakat läge är på. Stäng av övervakat läge först.</string>
     <string name="peer_sharing_supervisor_locked">Övervakat läge är på, så platsdelning med din handledare kan inte stängas av här.</string>

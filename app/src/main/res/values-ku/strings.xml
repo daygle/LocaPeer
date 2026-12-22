@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Girêdayî</string>
     <string name="relays_status_disconnected">Girêdan qut bû</string>
     <string name="relays_status_disabled">Neçalak</string>
+    <string name="relays_down_offline">Girêdana înternetê tune</string>
+    <string name="relays_down_not_found">Navnîşana relay nehat dîtin</string>
+    <string name="relays_down_timed_out">Dem qediya</string>
+    <string name="relays_down_busy">Relay mijûl e an naxebite (%1$d)</string>
+    <string name="relays_down_refused">Girêdan hat redkirin (%1$d)</string>
+    <string name="relays_down_tls">Girêdana ewle bi ser neket</string>
+    <string name="relays_down_closed">Ji aliyê relay ve hat girtin</string>
+    <string name="relays_down_failed">Girêdan bi ser neket</string>
+    <string name="relays_down_retry_at">Dê di %1$s de dîsa were ceribandin</string>
     <string name="settings_enable_supervised_lockout_warning">Dema moda çavdêriyê vekirî be, guhertina mîhengan, rakirina çavdêrê te, an vemirandina vê hemû pejirandina çavdêrê te hewce dike. Eger ew negihîştî bibe, dibe ku tu heta ku ew bersiv bide asê bimînî.</string>
     <string name="contacts_supervisor_locked">Dema moda çavdêriyê vekirî be tu nikarî çavdêrê xwe rakî. Pêşî moda çavdêriyê bigire.</string>
     <string name="peer_sharing_supervisor_locked">Moda çavdêriyê vekirî ye, ji ber vê yekê parvekirina cih bi çavdêrê te re li vir nayê girtin.</string>

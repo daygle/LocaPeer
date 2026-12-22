@@ -925,6 +925,15 @@
     <string name="relays_status_connected">કનેક્ટેડ</string>
     <string name="relays_status_disconnected">ડિસ્કનેક્ટેડ</string>
     <string name="relays_status_disabled">અક્ષમ</string>
+    <string name="relays_down_offline">ઇન્ટરનેટ કનેક્શન નથી</string>
+    <string name="relays_down_not_found">રિલે સરનામું મળ્યું નથી</string>
+    <string name="relays_down_timed_out">સમય સમાપ્ત થયો</string>
+    <string name="relays_down_busy">રિલે વ્યસ્ત અથવા બંધ છે (%1$d)</string>
+    <string name="relays_down_refused">કનેક્શન નકારાયું (%1$d)</string>
+    <string name="relays_down_tls">સુરક્ષિત કનેક્શન નિષ્ફળ થયું</string>
+    <string name="relays_down_closed">રિલે દ્વારા બંધ કરાયું</string>
+    <string name="relays_down_failed">કનેક્શન નિષ્ફળ થયું</string>
+    <string name="relays_down_retry_at">%1$s વાગ્યે ફરી પ્રયાસ થશે</string>
     <string name="settings_enable_supervised_lockout_warning">દેખરેખ મોડ ચાલુ હોય ત્યાં સુધી, સેટિંગ્સ બદલવા, તમારા દેખરેખકારને દૂર કરવા, અથવા આને બંધ કરવા માટે તમારા દેખરેખકારની મંજૂરી જરૂરી છે. જો તેઓ સંપર્ક બહાર થઈ જાય, તો તેઓ જવાબ ન આપે ત્યાં સુધી તમે લૉક આઉટ રહી શકો છો.</string>
     <string name="contacts_supervisor_locked">દેખરેખ મોડ ચાલુ હોય ત્યાં સુધી તમે તમારા દેખરેખકારને દૂર કરી શકતા નથી. પહેલા દેખરેખ મોડ બંધ કરો.</string>
     <string name="peer_sharing_supervisor_locked">દેખરેખ મોડ ચાલુ છે, તેથી તમારા દેખરેખકાર સાથે સ્થાન શેરિંગ અહીં બંધ કરી શકાતું નથી.</string>

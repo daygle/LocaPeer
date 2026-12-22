@@ -910,6 +910,15 @@
     <string name="relays_status_connected">Ejikọrọ</string>
     <string name="relays_status_disconnected">Adọwara</string>
     <string name="relays_status_disabled">Agbanyụrụ</string>
+    <string name="relays_down_offline">Enweghị njikọ ịntanetị</string>
+    <string name="relays_down_not_found">Ahụghị adreesị relay</string>
+    <string name="relays_down_timed_out">Oge agwụla</string>
+    <string name="relays_down_busy">Relay ji ọrụ n\'aka ma ọ bụ anaghị arụ ọrụ (%1$d)</string>
+    <string name="relays_down_refused">Ajụrụ njikọ (%1$d)</string>
+    <string name="relays_down_tls">Njikọ echekwara dara</string>
+    <string name="relays_down_closed">Relay mechiri ya</string>
+    <string name="relays_down_failed">Njikọ dara</string>
+    <string name="relays_down_retry_at">A ga-anwale ọzọ na %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Mgbe ọnọdụ nlekọta gbanyere, ịgbanwe ntọala, iwepụ onye nlekọta gị, ma ọ bụ ịgbanyụ nke a niile chọrọ nkwenye nke onye nlekọta gị. Ọ bụrụ na enweghị ike iru ha, i nwere ike ịnọ na mkpọchi ruo mgbe ha zara.</string>
     <string name="contacts_supervisor_locked">Ị nweghị ike iwepụ onye nlekọta gị mgbe ọnọdụ nlekọta gbanyere. Buru ụzọ gbanyụọ ọnọdụ nlekọta.</string>
     <string name="peer_sharing_supervisor_locked">Ọnọdụ nlekọta gbanyere, ya mere enweghị ike ịgbanyụ ịkọrọ ọnọdụ gị na onye nlekọta gị ebe a.</string>

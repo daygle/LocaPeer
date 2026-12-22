@@ -924,6 +924,15 @@
     <string name="relays_status_connected">Connesso</string>
     <string name="relays_status_disconnected">Disconnesso</string>
     <string name="relays_status_disabled">Disattivato</string>
+    <string name="relays_down_offline">Nessuna connessione a Internet</string>
+    <string name="relays_down_not_found">Indirizzo del relay non trovato</string>
+    <string name="relays_down_timed_out">Tempo scaduto</string>
+    <string name="relays_down_busy">Relay occupato o non disponibile (%1$d)</string>
+    <string name="relays_down_refused">Connessione rifiutata (%1$d)</string>
+    <string name="relays_down_tls">Connessione sicura non riuscita</string>
+    <string name="relays_down_closed">Chiusa dal relay</string>
+    <string name="relays_down_failed">Connessione non riuscita</string>
+    <string name="relays_down_retry_at">Prossimo tentativo: %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Quando la modalità supervisionata è attiva, la modifica delle impostazioni, la rimozione del tuo supervisore o la sua disattivazione richiedono l\'approvazione del tuo supervisore. Se diventa irraggiungibile, potresti restare bloccato finché non risponde.</string>
     <string name="contacts_supervisor_locked">Non puoi rimuovere il tuo supervisore mentre la modalità supervisionata è attiva. Disattiva prima la modalità supervisionata.</string>
     <string name="peer_sharing_supervisor_locked">La modalità supervisionata è attiva, quindi la condivisione della posizione con il tuo supervisore non può essere disattivata qui.</string>

@@ -361,6 +361,10 @@ class NostrRelayClient @Inject constructor(
     /** Maps relay URL → connected. Updated on every connect/disconnect event. */
     val relayStatus: StateFlow<Map<String, Boolean>> by lazy { _relayStatus.asStateFlow() }
 
+    private val _relayProblems = MutableStateFlow(emptyMap<String, RelayProblem>())
+    /** Maps relay URL → why it is not connected. A connected relay, or one not tried yet, has none. */
+    val relayProblems: StateFlow<Map<String, RelayProblem>> = _relayProblems.asStateFlow()
+
     /**
      * The relay to tell a new contact to reach us on: one of our own enabled relays, preferring
      * one connected right now. The first hardcoded relay was advertised before, even when the
@@ -473,6 +477,8 @@ class NostrRelayClient @Inject constructor(
             currentNetwork = null
             isOnline = false
             Log.d(TAG, "Network lost")
+            // A relay still connected here reports its own failure once its socket dies.
+            relays.values.forEach { if (!it.isConnected) it.reportProblem(RelayProblem(RelayDownReason.OFFLINE)) }
         }
     }
 
@@ -587,6 +593,7 @@ class NostrRelayClient @Inject constructor(
             plan.remove.forEach { url ->
                 relays.remove(url)?.disconnect(keepOutbox = url in wanted)
                 _relayStatus.update { it - url }
+                _relayProblems.update { it - url }
                 removed.add(url)
             }
             plan.add.forEach { url -> addRelayLocked(url)?.let { added.add(it) } }
@@ -1152,6 +1159,21 @@ class NostrRelayClient @Inject constructor(
          *  null. Any inbound frame proves liveness, not only the probe's own answer. */
         @Volatile private var unansweredProbeSocket: WebSocket? = null
 
+        /** A socket dropped for not answering a keep-alive probe, whose failure is a timeout. */
+        @Volatile private var silentSocket: WebSocket? = null
+
+        /** Records why this relay is not connected, keeping the time of a retry already set. */
+        fun reportProblem(problem: RelayProblem) {
+            if (removed) return
+            val actual = if (canAttemptConnection()) problem else RelayProblem(RelayDownReason.OFFLINE)
+            _relayProblems.update { it + (url to actual.copy(retryAtMs = it[url]?.retryAtMs)) }
+        }
+
+        /** Sets when the next attempt is due, or null once it starts or is parked. */
+        private fun setRetryTime(atMs: Long?) = _relayProblems.update { problems ->
+            problems[url]?.let { problems + (url to it.copy(retryAtMs = atMs)) } ?: problems
+        }
+
         /** One keep-alive step for this relay; see [keepAliveAction]. */
         fun keepAliveTick() {
             if (removed) return
@@ -1165,6 +1187,7 @@ class NostrRelayClient @Inject constructor(
                 KeepAliveAction.RECYCLE -> {
                     Log.w(TAG, "No answer from $logHost since the last keep-alive probe; reconnecting")
                     unansweredProbeSocket = null
+                    silentSocket = socket
                     // Runs the normal failure path (onFailure): outbox requeue and reconnect.
                     socket?.cancel()
                 }
@@ -1181,6 +1204,7 @@ class NostrRelayClient @Inject constructor(
             synchronized(connectLock) {
                 if (removed || isConnected || (webSocket != null)) return
                 _relayStatus.update { it + (url to false) }
+                setRetryTime(null)
                 try {
                     Log.d(TAG, "Connecting to $logHost")
                     val request = Request.Builder()
@@ -1193,6 +1217,7 @@ class NostrRelayClient @Inject constructor(
                     Log.e(TAG, "Failed to connect to $logHost: ${e.javaClass.simpleName}")
                     isConnected = false
                     webSocket = null
+                    reportProblem(relayFailure(e, null))
                 }
             }
             scheduleReconnect()
@@ -1347,12 +1372,14 @@ class NostrRelayClient @Inject constructor(
                     val jitter = ((baseDelay * 0.2) * ((Math.random() * 2.0) - 1.0)).toLong()
                     val waitMs = (baseDelay + jitter).coerceAtLeast(1_000L)
                     Log.d(TAG, "Reconnecting to $logHost in ${waitMs}ms (attempt ${attempt + 1})")
+                    setRetryTime(System.currentTimeMillis() + waitMs)
                     delay(waitMs.milliseconds)
                     if (!isStarted) return@launch
                     // Offline: park the retry instead of failing it and arming the next one.
                     // The network callback reconnects (and resets the backoff) on return.
                     if (!canAttemptConnection()) {
                         synchronized(reconnectLock) { reconnectJob = null }
+                        setRetryTime(null)
                         return@launch
                     }
                     // Don't overwrite if another connection attempt started in the meantime
@@ -1386,6 +1413,7 @@ class NostrRelayClient @Inject constructor(
                 Log.d(TAG, "Connected to $logHost")
                 synchronized(reconnectLock) { openedAtNanos = System.nanoTime() }
                 _relayStatus.update { it + (url to true) }
+                _relayProblems.update { it - url }
                 resetOutboxRetry()
                 replaySubscriptions()
                 flushPendingTo(this@RelayConnection)
@@ -1628,6 +1656,10 @@ class NostrRelayClient @Inject constructor(
                 }
                 if (!markClosed(webSocket)) return
                 requeueUnacknowledged()
+                reportProblem(
+                    if (silentSocket === webSocket) RelayProblem(RelayDownReason.TIMED_OUT) else relayFailure(t, code)
+                )
+                silentSocket = null
                 _relayStatus.update { it + (url to false) }
                 scheduleReconnect()
             }
@@ -1644,6 +1676,7 @@ class NostrRelayClient @Inject constructor(
                 Log.d(TAG, "Closed $logHost: $code")
                 if (!markClosed(webSocket)) return
                 requeueUnacknowledged()
+                reportProblem(relayClosed(reason))
                 _relayStatus.update { it + (url to false) }
                 scheduleReconnect() // A relay-initiated normal close is not a request to stay offline.
             }

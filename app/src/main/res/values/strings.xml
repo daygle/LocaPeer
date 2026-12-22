@@ -231,6 +231,15 @@
     <string name="relays_status_connected">Connected</string>
     <string name="relays_status_disconnected">Disconnected</string>
     <string name="relays_status_disabled">Disabled</string>
+    <string name="relays_down_offline">No internet connection</string>
+    <string name="relays_down_not_found">Relay address not found</string>
+    <string name="relays_down_timed_out">Timed out</string>
+    <string name="relays_down_busy">Relay busy or down (%1$d)</string>
+    <string name="relays_down_refused">Connection refused (%1$d)</string>
+    <string name="relays_down_tls">Secure connection failed</string>
+    <string name="relays_down_closed">Closed by the relay</string>
+    <string name="relays_down_failed">Connection failed</string>
+    <string name="relays_down_retry_at">Retrying at %1$s</string>
     <string name="settings_start_page">Start Page</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_title">App Language</string>

@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Қосылған</string>
     <string name="relays_status_disconnected">Ажыратылған</string>
     <string name="relays_status_disabled">Өшірілген</string>
+    <string name="relays_down_offline">Интернет байланысы жоқ</string>
+    <string name="relays_down_not_found">Реле мекенжайы табылмады</string>
+    <string name="relays_down_timed_out">Күту уақыты бітті</string>
+    <string name="relays_down_busy">Реле бос емес немесе істемейді (%1$d)</string>
+    <string name="relays_down_refused">Қосылымнан бас тартылды (%1$d)</string>
+    <string name="relays_down_tls">Қауіпсіз қосылым орнатылмады</string>
+    <string name="relays_down_closed">Реле жапты</string>
+    <string name="relays_down_failed">Қосылу сәтсіз аяқталды</string>
+    <string name="relays_down_retry_at">Қайталау уақыты: %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Бақыланатын режим қосулы кезде параметрлерді өзгерту, бақылаушыны жою немесе оны өшіру бақылаушыңыздың мақұлдауын қажет етеді. Егер ол қолжетімсіз болса, ол жауап бергенше құлыпталып қалуыңыз мүмкін.</string>
     <string name="contacts_supervisor_locked">Бақыланатын режим қосулы кезде бақылаушыңызды жоя алмайсыз. Алдымен бақыланатын режимді өшіріңіз.</string>
     <string name="peer_sharing_supervisor_locked">Бақыланатын режим қосулы, сондықтан бақылаушыңызбен орынды бөлісуді мұнда өшіру мүмкін емес.</string>

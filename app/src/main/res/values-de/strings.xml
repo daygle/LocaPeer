@@ -924,6 +924,15 @@
     <string name="relays_status_connected">Verbunden</string>
     <string name="relays_status_disconnected">Getrennt</string>
     <string name="relays_status_disabled">Deaktiviert</string>
+    <string name="relays_down_offline">Keine Internetverbindung</string>
+    <string name="relays_down_not_found">Relay-Adresse nicht gefunden</string>
+    <string name="relays_down_timed_out">Zeitüberschreitung</string>
+    <string name="relays_down_busy">Relay überlastet oder nicht verfügbar (%1$d)</string>
+    <string name="relays_down_refused">Verbindung abgelehnt (%1$d)</string>
+    <string name="relays_down_tls">Sichere Verbindung fehlgeschlagen</string>
+    <string name="relays_down_closed">Vom Relay geschlossen</string>
+    <string name="relays_down_failed">Verbindung fehlgeschlagen</string>
+    <string name="relays_down_retry_at">Neuer Versuch um %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Solange der überwachte Modus aktiv ist, erfordern das Ändern von Einstellungen, das Entfernen deines Supervisors oder das Deaktivieren jeweils die Zustimmung deines Supervisors. Ist dieser nicht erreichbar, kannst du ausgesperrt bleiben, bis er antwortet.</string>
     <string name="contacts_supervisor_locked">Du kannst deinen Supervisor nicht entfernen, solange der überwachte Modus aktiv ist. Deaktiviere zuerst den überwachten Modus.</string>
     <string name="peer_sharing_supervisor_locked">Der überwachte Modus ist aktiv, daher kann die Standortfreigabe an deinen Supervisor hier nicht deaktiviert werden.</string>

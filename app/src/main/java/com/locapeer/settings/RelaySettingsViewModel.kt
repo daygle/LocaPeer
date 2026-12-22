@@ -3,6 +3,7 @@ package com.locapeer.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.nostr.RelayProblem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +25,9 @@ class RelaySettingsViewModel @Inject constructor(
 
     val relayStatus: StateFlow<Map<String, Boolean>> = relayClient.relayStatus
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** Why each relay that is not connected is down; see [NostrRelayClient.relayProblems]. */
+    val relayProblems: StateFlow<Map<String, RelayProblem>> = relayClient.relayProblems
 
     val allBuiltInRelays: List<String> = HARDCODED_RELAYS
 

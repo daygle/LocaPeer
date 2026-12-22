@@ -29,9 +29,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
+import com.locapeer.nostr.RelayDownReason
+import com.locapeer.nostr.RelayProblem
 import com.locapeer.ui.components.CardDivider
 import com.locapeer.ui.components.SettingsCard
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
+import com.locapeer.util.DisplayFormat
+import java.text.SimpleDateFormat
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +46,7 @@ fun RelaySettingsScreen(
 ) {
     val settings by vm.prefs.settings.collectAsStateWithLifecycle(initialValue = null)
     val status by vm.relayStatus.collectAsStateWithLifecycle()
+    val problems by vm.relayProblems.collectAsStateWithLifecycle()
     val customRelays = settings?.customRelays ?: emptyList()
     val disabledRelays = settings?.disabledRelayUrls ?: emptySet()
 
@@ -87,6 +93,7 @@ fun RelaySettingsScreen(
                     RelayRow(
                         url = url,
                         connected = status[url] == true,
+                        problem = problems[url],
                         isEnabled = isEnabled,
                         onToggle = { vm.setRelayEnabled(url, it) },
                         onRemove = null
@@ -115,6 +122,7 @@ fun RelaySettingsScreen(
                         RelayRow(
                             url = url,
                             connected = status[url] == true,
+                            problem = problems[url],
                             isEnabled = isEnabled,
                             onToggle = { vm.setRelayEnabled(url, it) },
                             onRemove = { vm.removeCustomRelay(url) }
@@ -191,6 +199,7 @@ private fun tryAdd(
 private fun RelayRow(
     url: String,
     connected: Boolean,
+    problem: RelayProblem?,
     isEnabled: Boolean,
     onToggle: (Boolean) -> Unit,
     onRemove: (() -> Unit)?
@@ -227,7 +236,7 @@ private fun RelayRow(
                 text = when {
                     !isEnabled -> stringResource(R.string.relays_status_disabled)
                     connected -> stringResource(R.string.relays_status_connected)
-                    else -> stringResource(R.string.relays_status_disconnected)
+                    else -> disconnectedText(problem)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -250,6 +259,29 @@ private fun RelayRow(
             }
         }
     }
+}
+
+/** "Disconnected", then why and when the next attempt is, as far as either is known. */
+@Composable
+private fun disconnectedText(problem: RelayProblem?): String {
+    val disconnected = stringResource(R.string.relays_status_disconnected)
+    if (problem == null) return disconnected
+    val reason = when (problem.reason) {
+        RelayDownReason.OFFLINE -> stringResource(R.string.relays_down_offline)
+        RelayDownReason.NOT_FOUND -> stringResource(R.string.relays_down_not_found)
+        RelayDownReason.TIMED_OUT -> stringResource(R.string.relays_down_timed_out)
+        RelayDownReason.BUSY -> stringResource(R.string.relays_down_busy, problem.httpCode ?: 0)
+        RelayDownReason.REFUSED -> stringResource(R.string.relays_down_refused, problem.httpCode ?: 0)
+        RelayDownReason.TLS -> stringResource(R.string.relays_down_tls)
+        RelayDownReason.CLOSED -> stringResource(R.string.relays_down_closed)
+        RelayDownReason.FAILED -> stringResource(R.string.relays_down_failed)
+    }
+    // Without a network nothing is retried until it returns, whatever a pending timer says.
+    val retry = problem.retryAtMs?.takeIf { problem.reason != RelayDownReason.OFFLINE }?.let {
+        val time = SimpleDateFormat(DisplayFormat.timePattern(), DisplayFormat.locale()).format(Date(it))
+        stringResource(R.string.relays_down_retry_at, time)
+    }
+    return listOfNotNull(disconnected, reason, problem.detail, retry).joinToString(" \u00B7 ")
 }
 
 // Helper to scale the switch down slightly to fit better in ListItems

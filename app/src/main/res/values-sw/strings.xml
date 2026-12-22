@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Imeunganishwa</string>
     <string name="relays_status_disconnected">Imetenganishwa</string>
     <string name="relays_status_disabled">Imezimwa</string>
+    <string name="relays_down_offline">Hakuna muunganisho wa intaneti</string>
+    <string name="relays_down_not_found">Anwani ya rele haikupatikana</string>
+    <string name="relays_down_timed_out">Muda umeisha</string>
+    <string name="relays_down_busy">Rele ina shughuli nyingi au haifanyi kazi (%1$d)</string>
+    <string name="relays_down_refused">Muunganisho umekataliwa (%1$d)</string>
+    <string name="relays_down_tls">Muunganisho salama umeshindwa</string>
+    <string name="relays_down_closed">Imefungwa na rele</string>
+    <string name="relays_down_failed">Muunganisho umeshindwa</string>
+    <string name="relays_down_retry_at">Itajaribu tena saa %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Wakati hali ya usimamizi imewashwa, kubadilisha mipangilio, kuondoa msimamizi wako, au kuizima kote kunahitaji idhini ya msimamizi wako. Iwapo hawezi kufikiwa, unaweza kufungiwa nje hadi ajibu.</string>
     <string name="contacts_supervisor_locked">Huwezi kumwondoa msimamizi wako wakati hali ya usimamizi imewashwa. Zima hali ya usimamizi kwanza.</string>
     <string name="peer_sharing_supervisor_locked">Hali ya usimamizi imewashwa, kwa hivyo kushiriki eneo na msimamizi wako hakuwezi kuzimwa hapa.</string>

@@ -910,6 +910,15 @@
     <string name="relays_status_connected">Terhubung</string>
     <string name="relays_status_disconnected">Terputus</string>
     <string name="relays_status_disabled">Dinonaktifkan</string>
+    <string name="relays_down_offline">Tidak ada koneksi internet</string>
+    <string name="relays_down_not_found">Alamat relai tidak ditemukan</string>
+    <string name="relays_down_timed_out">Waktu habis</string>
+    <string name="relays_down_busy">Relai sibuk atau tidak aktif (%1$d)</string>
+    <string name="relays_down_refused">Koneksi ditolak (%1$d)</string>
+    <string name="relays_down_tls">Koneksi aman gagal</string>
+    <string name="relays_down_closed">Ditutup oleh relai</string>
+    <string name="relays_down_failed">Koneksi gagal</string>
+    <string name="relays_down_retry_at">Mencoba lagi pukul %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Saat mode terawasi aktif, mengubah pengaturan, menghapus pengawas Anda, atau menonaktifkannya semuanya memerlukan persetujuan pengawas Anda. Jika mereka menjadi tidak dapat dihubungi, Anda mungkin terkunci sampai mereka merespons.</string>
     <string name="contacts_supervisor_locked">Anda tidak dapat menghapus pengawas Anda saat mode terawasi aktif. Nonaktifkan mode terawasi terlebih dahulu.</string>
     <string name="peer_sharing_supervisor_locked">Mode terawasi aktif, jadi berbagi lokasi dengan pengawas Anda tidak dapat dinonaktifkan di sini.</string>

@@ -985,6 +985,15 @@
     <string name="relays_status_connected">متصل</string>
     <string name="relays_status_disconnected">غير متصل</string>
     <string name="relays_status_disabled">معطّل</string>
+    <string name="relays_down_offline">لا يوجد اتصال بالإنترنت</string>
+    <string name="relays_down_not_found">لم يتم العثور على عنوان المُرحّل</string>
+    <string name="relays_down_timed_out">انتهت المهلة</string>
+    <string name="relays_down_busy">المُرحّل مشغول أو متوقف (%1$d)</string>
+    <string name="relays_down_refused">رُفض الاتصال (%1$d)</string>
+    <string name="relays_down_tls">فشل الاتصال الآمن</string>
+    <string name="relays_down_closed">أغلقه المُرحّل</string>
+    <string name="relays_down_failed">فشل الاتصال</string>
+    <string name="relays_down_retry_at">إعادة المحاولة في %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">أثناء تفعيل الوضع الخاضع للإشراف، يتطلب تغيير الإعدادات أو إزالة المشرف أو إيقاف هذا الوضع موافقة المشرف. إذا تعذّر الوصول إليه، فقد تظل مقفلًا خارج التطبيق حتى يستجيب.</string>
     <string name="contacts_supervisor_locked">لا يمكنك إزالة المشرف أثناء تفعيل الوضع الخاضع للإشراف. أوقف الوضع الخاضع للإشراف أولًا.</string>
     <string name="peer_sharing_supervisor_locked">الوضع الخاضع للإشراف مفعّل، لذا لا يمكن إيقاف مشاركة الموقع مع المشرف من هنا.</string>

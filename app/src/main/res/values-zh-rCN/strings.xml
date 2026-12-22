@@ -909,6 +909,15 @@
     <string name="relays_status_connected">已连接</string>
     <string name="relays_status_disconnected">已断开</string>
     <string name="relays_status_disabled">已禁用</string>
+    <string name="relays_down_offline">无互联网连接</string>
+    <string name="relays_down_not_found">找不到中继地址</string>
+    <string name="relays_down_timed_out">连接超时</string>
+    <string name="relays_down_busy">中继繁忙或停机 (%1$d)</string>
+    <string name="relays_down_refused">连接被拒绝 (%1$d)</string>
+    <string name="relays_down_tls">安全连接失败</string>
+    <string name="relays_down_closed">已被中继关闭</string>
+    <string name="relays_down_failed">连接失败</string>
+    <string name="relays_down_retry_at">将于 %1$s 重试</string>
     <string name="settings_enable_supervised_lockout_warning">在监督模式开启期间，更改设置、移除监督者或关闭此模式都需要你的监督者批准。如果无法联系到对方，你可能会被锁定，直到对方回应。</string>
     <string name="contacts_supervisor_locked">监督模式开启期间，你无法移除监督者。请先关闭监督模式。</string>
     <string name="peer_sharing_supervisor_locked">监督模式已开启，因此无法在此处关闭与监督者的位置共享。</string>

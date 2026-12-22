@@ -910,6 +910,15 @@
     <string name="relays_status_connected">Ti sopọ</string>
     <string name="relays_status_disconnected">Ti ge asopọ</string>
     <string name="relays_status_disabled">Ti pa</string>
+    <string name="relays_down_offline">Kò sí ìsopọ̀ íńtánẹ́ẹ̀tì</string>
+    <string name="relays_down_not_found">A kò rí àdírẹ́sì relay</string>
+    <string name="relays_down_timed_out">Àkókò ti tán</string>
+    <string name="relays_down_busy">Ọwọ́ relay dí tàbí kò ṣiṣẹ́ (%1$d)</string>
+    <string name="relays_down_refused">A kọ ìsopọ̀ náà (%1$d)</string>
+    <string name="relays_down_tls">Ìsopọ̀ tó ní ààbò kùnà</string>
+    <string name="relays_down_closed">Relay ti pa á</string>
+    <string name="relays_down_failed">Ìsopọ̀ kùnà</string>
+    <string name="relays_down_retry_at">A ó tún gbìyànjú ní %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Nigbati ipo abojuto ba wa ni ṣiṣi, yiyipada awọn eto, yiyọ alabojuto rẹ kuro, tabi pipa eyi gbogbo nilo ifọwọsi alabojuto rẹ. Ti wọn ba di ẹni ti a ko le de ọdọ rẹ, o le wa ni titiipa titi wọn yoo fi dahun.</string>
     <string name="contacts_supervisor_locked">O ko le yọ alabojuto rẹ kuro nigbati ipo abojuto ba wa ni ṣiṣi. Pa ipo abojuto ni akọkọ.</string>
     <string name="peer_sharing_supervisor_locked">Ipo abojuto wa ni ṣiṣi, nitorina pinpin ipo pẹlu alabojuto rẹ ko le paarẹ nibi.</string>

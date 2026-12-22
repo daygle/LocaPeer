@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Nakakonekta</string>
     <string name="relays_status_disconnected">Nadiskonekta</string>
     <string name="relays_status_disabled">Naka-disable</string>
+    <string name="relays_down_offline">Walang koneksyon sa internet</string>
+    <string name="relays_down_not_found">Hindi nahanap ang relay address</string>
+    <string name="relays_down_timed_out">Naubusan ng oras</string>
+    <string name="relays_down_busy">Abala o hindi gumagana ang relay (%1$d)</string>
+    <string name="relays_down_refused">Tinanggihan ang koneksyon (%1$d)</string>
+    <string name="relays_down_tls">Nabigo ang secure na koneksyon</string>
+    <string name="relays_down_closed">Isinara ng relay</string>
+    <string name="relays_down_failed">Nabigo ang koneksyon</string>
+    <string name="relays_down_retry_at">Susubukang muli sa %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Habang naka-on ang supervised mode, ang pagbabago ng mga setting, pag-alis ng iyong supervisor, o pag-off nito ay nangangailangan lahat ng pag-apruba ng iyong supervisor. Kung hindi na sila maabot, maaari kang ma-lock out hanggang sila ay tumugon.</string>
     <string name="contacts_supervisor_locked">Hindi mo maaaring alisin ang iyong supervisor habang naka-on ang supervised mode. I-off muna ang supervised mode.</string>
     <string name="peer_sharing_supervisor_locked">Naka-on ang supervised mode, kaya hindi maaaring i-off dito ang pagbabahagi ng lokasyon sa iyong supervisor.</string>

@@ -925,6 +925,15 @@
     <string name="relays_status_connected">കണക്റ്റ് ചെയ്‌തു</string>
     <string name="relays_status_disconnected">വിച്ഛേദിച്ചു</string>
     <string name="relays_status_disabled">പ്രവർത്തനരഹിതം</string>
+    <string name="relays_down_offline">ഇന്റർനെറ്റ് കണക്ഷനില്ല</string>
+    <string name="relays_down_not_found">റിലേ വിലാസം കണ്ടെത്തിയില്ല</string>
+    <string name="relays_down_timed_out">സമയം കഴിഞ്ഞു</string>
+    <string name="relays_down_busy">റിലേ തിരക്കിലോ പ്രവർത്തനരഹിതമോ ആണ് (%1$d)</string>
+    <string name="relays_down_refused">കണക്ഷൻ നിരസിച്ചു (%1$d)</string>
+    <string name="relays_down_tls">സുരക്ഷിത കണക്ഷൻ പരാജയപ്പെട്ടു</string>
+    <string name="relays_down_closed">റിലേ അടച്ചു</string>
+    <string name="relays_down_failed">കണക്ഷൻ പരാജയപ്പെട്ടു</string>
+    <string name="relays_down_retry_at">%1$s-ന് വീണ്ടും ശ്രമിക്കും</string>
     <string name="settings_enable_supervised_lockout_warning">മേൽനോട്ട മോഡ് ഓണായിരിക്കുമ്പോൾ, ക്രമീകരണങ്ങൾ മാറ്റുന്നതിനും നിങ്ങളുടെ മേൽനോട്ടക്കാരനെ നീക്കം ചെയ്യുന്നതിനും ഇത് ഓഫാക്കുന്നതിനും എല്ലാം നിങ്ങളുടെ മേൽനോട്ടക്കാരന്റെ അംഗീകാരം ആവശ്യമാണ്. അവരെ ബന്ധപ്പെടാൻ കഴിയാതെ വന്നാൽ, അവർ പ്രതികരിക്കുന്നത് വരെ നിങ്ങൾ ലോക്ക് ഔട്ട് ആയി തുടരാം.</string>
     <string name="contacts_supervisor_locked">മേൽനോട്ട മോഡ് ഓണായിരിക്കുമ്പോൾ നിങ്ങളുടെ മേൽനോട്ടക്കാരനെ നീക്കം ചെയ്യാൻ കഴിയില്ല. ആദ്യം മേൽനോട്ട മോഡ് ഓഫാക്കുക.</string>
     <string name="peer_sharing_supervisor_locked">മേൽനോട്ട മോഡ് ഓണാണ്, അതിനാൽ നിങ്ങളുടെ മേൽനോട്ടക്കാരനുമായുള്ള ലൊക്കേഷൻ പങ്കിടൽ ഇവിടെ ഓഫാക്കാൻ കഴിയില്ല.</string>

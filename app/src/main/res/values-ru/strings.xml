@@ -955,6 +955,15 @@
     <string name="relays_status_connected">Подключено</string>
     <string name="relays_status_disconnected">Отключено</string>
     <string name="relays_status_disabled">Отключено</string>
+    <string name="relays_down_offline">Нет подключения к интернету</string>
+    <string name="relays_down_not_found">Адрес реле не найден</string>
+    <string name="relays_down_timed_out">Время ожидания истекло</string>
+    <string name="relays_down_busy">Реле перегружено или недоступно (%1$d)</string>
+    <string name="relays_down_refused">В подключении отказано (%1$d)</string>
+    <string name="relays_down_tls">Не удалось установить безопасное соединение</string>
+    <string name="relays_down_closed">Закрыто реле</string>
+    <string name="relays_down_failed">Не удалось подключиться</string>
+    <string name="relays_down_retry_at">Повтор в %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Пока включён контролируемый режим, изменение настроек, удаление супервайзера или отключение этого режима требуют одобрения вашего супервайзера. Если он станет недоступен, вы можете оказаться заблокированы, пока он не ответит.</string>
     <string name="contacts_supervisor_locked">Вы не можете удалить супервайзера, пока включён контролируемый режим. Сначала отключите контролируемый режим.</string>
     <string name="peer_sharing_supervisor_locked">Контролируемый режим включён, поэтому здесь нельзя отключить передачу местоположения вашему супервайзеру.</string>

@@ -910,6 +910,15 @@
     <string name="relays_status_connected">ချိတ်ဆက်ထားသည်</string>
     <string name="relays_status_disconnected">ချိတ်ဆက်မှုပြတ်တောက်သည်</string>
     <string name="relays_status_disabled">ပိတ်ထားသည်</string>
+    <string name="relays_down_offline">အင်တာနက်ချိတ်ဆက်မှု မရှိပါ</string>
+    <string name="relays_down_not_found">ရီလေးလိပ်စာ မတွေ့ပါ</string>
+    <string name="relays_down_timed_out">အချိန်ကုန်သွားသည်</string>
+    <string name="relays_down_busy">ရီလေး အလုပ်များနေသည် သို့မဟုတ် ရပ်နေသည် (%1$d)</string>
+    <string name="relays_down_refused">ချိတ်ဆက်မှု ငြင်းပယ်ခံရသည် (%1$d)</string>
+    <string name="relays_down_tls">လုံခြုံသောချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
+    <string name="relays_down_closed">ရီလေးက ပိတ်လိုက်သည်</string>
+    <string name="relays_down_failed">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
+    <string name="relays_down_retry_at">%1$s တွင် ထပ်စမ်းမည်</string>
     <string name="settings_enable_supervised_lockout_warning">ကြီးကြပ်မှုမုဒ် ဖွင့်ထားစဉ်တွင် ဆက်တင်များပြောင်းလဲခြင်း၊ သင့်ကြီးကြပ်သူကို ဖယ်ရှားခြင်း သို့မဟုတ် ၎င်းကို ပိတ်ခြင်းအားလုံးသည် သင့်ကြီးကြပ်သူ၏ အတည်ပြုချက်လိုအပ်သည်။ ၎င်းတို့ကို ဆက်သွယ်၍မရတော့ပါက ၎င်းတို့ ပြန်ဖြေကြားသည်အထိ သင် လော့ခ်ချခံရနိုင်သည်။</string>
     <string name="contacts_supervisor_locked">ကြီးကြပ်မှုမုဒ် ဖွင့်ထားစဉ်တွင် သင့်ကြီးကြပ်သူကို ဖယ်ရှား၍မရပါ။ ကြီးကြပ်မှုမုဒ်ကို ဦးစွာ ပိတ်ပါ။</string>
     <string name="peer_sharing_supervisor_locked">ကြီးကြပ်မှုမုဒ် ဖွင့်ထားသဖြင့် သင့်ကြီးကြပ်သူနှင့် တည်နေရာမျှဝေခြင်းကို ဤနေရာတွင် ပိတ်၍မရပါ။</string>

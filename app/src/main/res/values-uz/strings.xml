@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Ulangan</string>
     <string name="relays_status_disconnected">Uzilgan</string>
     <string name="relays_status_disabled">O\'chirilgan</string>
+    <string name="relays_down_offline">Internet aloqasi yo\'q</string>
+    <string name="relays_down_not_found">Rele manzili topilmadi</string>
+    <string name="relays_down_timed_out">Kutish vaqti tugadi</string>
+    <string name="relays_down_busy">Rele band yoki ishlamayapti (%1$d)</string>
+    <string name="relays_down_refused">Ulanish rad etildi (%1$d)</string>
+    <string name="relays_down_tls">Xavfsiz ulanish amalga oshmadi</string>
+    <string name="relays_down_closed">Rele tomonidan yopildi</string>
+    <string name="relays_down_failed">Ulanish amalga oshmadi</string>
+    <string name="relays_down_retry_at">Qayta urinish: %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Nazorat rejimi yoqilganda sozlamalarni o\'zgartirish, nazoratchingizni olib tashlash yoki uni o\'chirish uchun nazoratchingizning tasdig\'i talab qilinadi. Agar u bog\'lanib bo\'lmaydigan bo\'lib qolsa, u javob bergunicha bloklanib qolishingiz mumkin.</string>
     <string name="contacts_supervisor_locked">Nazorat rejimi yoqilganda nazoratchingizni olib tashlay olmaysiz. Avval nazorat rejimini o\'chiring.</string>
     <string name="peer_sharing_supervisor_locked">Nazorat rejimi yoqilgan, shuning uchun nazoratchingiz bilan joylashuvni ulashishni bu yerda o\'chirib bo\'lmaydi.</string>

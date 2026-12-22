@@ -910,6 +910,15 @@
     <string name="relays_status_connected">Đã kết nối</string>
     <string name="relays_status_disconnected">Đã ngắt kết nối</string>
     <string name="relays_status_disabled">Đã tắt</string>
+    <string name="relays_down_offline">Không có kết nối internet</string>
+    <string name="relays_down_not_found">Không tìm thấy địa chỉ relay</string>
+    <string name="relays_down_timed_out">Hết thời gian chờ</string>
+    <string name="relays_down_busy">Relay đang bận hoặc ngừng hoạt động (%1$d)</string>
+    <string name="relays_down_refused">Kết nối bị từ chối (%1$d)</string>
+    <string name="relays_down_tls">Kết nối bảo mật thất bại</string>
+    <string name="relays_down_closed">Relay đã đóng kết nối</string>
+    <string name="relays_down_failed">Kết nối thất bại</string>
+    <string name="relays_down_retry_at">Thử lại lúc %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Khi chế độ giám sát đang bật, việc thay đổi cài đặt, xóa người giám sát hoặc tắt chế độ này đều cần sự chấp thuận của người giám sát của bạn. Nếu họ trở nên không thể liên lạc, bạn có thể bị khóa cho đến khi họ phản hồi.</string>
     <string name="contacts_supervisor_locked">Bạn không thể xóa người giám sát khi chế độ giám sát đang bật. Hãy tắt chế độ giám sát trước.</string>
     <string name="peer_sharing_supervisor_locked">Chế độ giám sát đang bật nên không thể tắt việc chia sẻ vị trí với người giám sát của bạn ở đây.</string>
