@@ -94,7 +94,7 @@
     <!-- Settings landing category subtitles -->
     <string name="settings_category_location_subtitle">Sharing, schedule, history, and accuracy</string>
     <string name="settings_category_privacy_subtitle">Tracking alerts</string>
-    <string name="settings_category_security_subtitle">App lock, permissions, supervised mode</string>
+    <string name="settings_category_security_subtitle">Application lock, permissions, supervised mode</string>
     <string name="settings_category_map_subtitle">Starting point, zoom, pin colour</string>
     <string name="settings_category_units_subtitle">Speed, distance, elevation, time</string>
     <string name="settings_category_retention_subtitle">How long data is kept on this device</string>
@@ -547,7 +547,7 @@
     <string name="chat_delivery_details_title">Message Status</string>
 
     <!-- App lock -->
-    <string name="settings_app_lock">App Lock</string>
+    <string name="settings_app_lock">Application Lock</string>
     <string name="settings_app_lock_subtitle">Require biometric or device PIN to open LocaPeer</string>
     <string name="settings_app_lock_timeout">Re-lock After</string>
     <string name="settings_app_lock_timeout_immediate">Immediately</string>
@@ -559,7 +559,7 @@
     <string name="app_lock_unlock">Unlock</string>
     <string name="app_lock_prompt_title">Unlock LocaPeer</string>
     <string name="app_lock_prompt_subtitle">Use biometric or device PIN</string>
-    <string name="app_lock_activity_unsupported">App lock requires a host that supports the system prompt. Update the app.</string>
+    <string name="app_lock_activity_unsupported">Application lock requires a host that supports the system prompt. Update the app.</string>
     <string name="app_lock_no_credential">No screen lock is set on this device, so there\'s nothing to unlock with. Set a PIN, pattern, password, or biometric in your device settings, then reopen LocaPeer.</string>
     <string name="app_lock_crypto_failed">Failed to initialize secure authentication key.</string>
 
