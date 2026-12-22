@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Walang app na makakapagbukas ng link na ito</string>
     <string name="chat_take_photo">Kumuha ng larawan</string>
     <string name="chat_caption_hint">Magdagdag ng caption</string>
+    <string name="chat_share_limit">10 item lang ang maibabahagi sa isang pagkakataon. Hindi isinama ang iba.</string>
     <string name="share_to_title">Ipadala kay</string>
     <string name="share_to_empty">Wala pang contact na mapapadalhan</string>
     <string name="chat_no_camera">Walang nakitang camera app</string>

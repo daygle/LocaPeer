@@ -892,6 +892,7 @@
     <string name="chat_link_no_app">Tidak ada aplikasi yang dapat membuka tautan ini</string>
     <string name="chat_take_photo">Ambil foto</string>
     <string name="chat_caption_hint">Tambahkan keterangan</string>
+    <string name="chat_share_limit">Hanya 10 item yang dapat dibagikan sekaligus. Sisanya tidak disertakan.</string>
     <string name="share_to_title">Kirim ke</string>
     <string name="share_to_empty">Belum ada kontak untuk dikirimi</string>
     <string name="chat_no_camera">Aplikasi kamera tidak ditemukan</string>

@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Бұл сілтемені ешбір қолданба аша алмайды</string>
     <string name="chat_take_photo">Фотоға түсіру</string>
     <string name="chat_caption_hint">Сипаттама қосу</string>
+    <string name="chat_share_limit">Бір уақытта тек 10 элемент бөлісуге болады. Қалғандары қосылмады.</string>
     <string name="share_to_title">Кімге жіберу</string>
     <string name="share_to_empty">Жіберетін контакт әлі жоқ</string>
     <string name="chat_no_camera">Камера қолданбасы табылмады</string>

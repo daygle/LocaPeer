@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">কোনো অ্যাপ এই লিংকটি খুলতে পারে না</string>
     <string name="chat_take_photo">ছবি তুলুন</string>
     <string name="chat_caption_hint">ক্যাপশন যোগ করুন</string>
+    <string name="chat_share_limit">একবারে শুধু 10টি আইটেম শেয়ার করা যায়। বাকিগুলো বাদ দেওয়া হয়েছে।</string>
     <string name="share_to_title">যাকে পাঠাবেন</string>
     <string name="share_to_empty">পাঠানোর মতো কোনো পরিচিতি এখনও নেই</string>
     <string name="chat_no_camera">কোনো ক্যামেরা অ্যাপ পাওয়া যায়নি</string>

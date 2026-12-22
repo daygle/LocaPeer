@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">କୌଣସି ଆପ୍ ଏହି ଲିଙ୍କ୍ ଖୋଲିପାରିବ ନାହିଁ</string>
     <string name="chat_take_photo">ଫଟୋ ଉଠାନ୍ତୁ</string>
     <string name="chat_caption_hint">କ୍ୟାପସନ୍ ଯୋଡ଼ନ୍ତୁ</string>
+    <string name="chat_share_limit">ଥରକେ କେବଳ 10ଟି ଆଇଟମ୍ ସେୟାର୍ କରାଯାଇପାରିବ। ବାକିଗୁଡ଼ିକ ଛାଡ଼ି ଦିଆଗଲା।</string>
     <string name="share_to_title">ଏମାନଙ୍କୁ ପଠାନ୍ତୁ</string>
     <string name="share_to_empty">ପଠାଇବା ପାଇଁ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଯୋଗାଯୋଗ ନାହିଁ</string>
     <string name="chat_no_camera">କୌଣସି କ୍ୟାମେରା ଆପ୍ ମିଳିଲା ନାହିଁ</string>

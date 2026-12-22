@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">هېڅ اپلېکېشن دا لینک نه شي پرانیستلی</string>
     <string name="chat_take_photo">انځور واخلئ</string>
     <string name="chat_caption_hint">سرلیک ورزیات کړئ</string>
+    <string name="chat_share_limit">په یو وخت کې یوازې 10 توکي شریکېدای شي. پاتې پرېښودل شول.</string>
     <string name="share_to_title">ورته ولېږئ</string>
     <string name="share_to_empty">د لېږلو لپاره لا اړیکې نشته</string>
     <string name="chat_no_camera">د کامرې اپلېکېشن ونه موندل شو</string>

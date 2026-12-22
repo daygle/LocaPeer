@@ -892,6 +892,7 @@
     <string name="chat_link_no_app">沒有應用程式可以開啟此連結</string>
     <string name="chat_take_photo">拍照</string>
     <string name="chat_caption_hint">新增說明</string>
+    <string name="chat_share_limit">一次只能分享 10 個項目。其餘項目未加入。</string>
     <string name="share_to_title">傳送給</string>
     <string name="share_to_empty">還沒有可傳送的聯絡人</string>
     <string name="chat_no_camera">找不到相機應用程式</string>

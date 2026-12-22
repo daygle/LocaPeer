@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">कोणतेही अ‍ॅप ही लिंक उघडू शकत नाही</string>
     <string name="chat_take_photo">फोटो काढा</string>
     <string name="chat_caption_hint">मथळा जोडा</string>
+    <string name="chat_share_limit">एका वेळी फक्त 10 आयटम शेअर करता येतात. बाकीचे वगळले आहेत.</string>
     <string name="share_to_title">यांना पाठवा</string>
     <string name="share_to_empty">पाठवण्यासाठी अद्याप संपर्क नाहीत</string>
     <string name="chat_no_camera">कॅमेरा अ‍ॅप सापडले नाही</string>

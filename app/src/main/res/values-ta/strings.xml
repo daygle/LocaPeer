@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">எந்த ஆப்ஸாலும் இந்த இணைப்பைத் திறக்க முடியாது</string>
     <string name="chat_take_photo">படம் எடு</string>
     <string name="chat_caption_hint">தலைப்பைச் சேர்</string>
+    <string name="chat_share_limit">ஒரே நேரத்தில் 10 உருப்படிகளை மட்டுமே பகிர முடியும். மீதமுள்ளவை சேர்க்கப்படவில்லை.</string>
     <string name="share_to_title">இவருக்கு அனுப்பு</string>
     <string name="share_to_empty">அனுப்ப இன்னும் தொடர்புகள் இல்லை</string>
     <string name="chat_no_camera">கேமரா ஆப்ஸ் கிடைக்கவில்லை</string>

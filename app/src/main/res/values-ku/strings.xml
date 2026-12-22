@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Tu sepan nikare vê girêdanê veke</string>
     <string name="chat_take_photo">Wêne bikişîne</string>
     <string name="chat_caption_hint">Binnivîsê lê zêde bike</string>
+    <string name="chat_share_limit">Di carekê de tenê 10 hêman dikarin werin parvekirin. Yên mayî nehatin zêdekirin.</string>
     <string name="share_to_title">Bişîne bo</string>
     <string name="share_to_empty">Hîn kes tune ku jê re were şandin</string>
     <string name="chat_no_camera">Sepana kamerayê nehat dîtin</string>

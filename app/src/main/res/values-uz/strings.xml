@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Bu havolani hech qaysi ilova ocha olmaydi</string>
     <string name="chat_take_photo">Suratga olish</string>
     <string name="chat_caption_hint">Izoh qoʻshish</string>
+    <string name="chat_share_limit">Bir vaqtda faqat 10 ta element ulashish mumkin. Qolganlari qoʻshilmadi.</string>
     <string name="share_to_title">Kimga yuborish</string>
     <string name="share_to_empty">Hali yuborish uchun kontakt yoʻq</string>
     <string name="chat_no_camera">Kamera ilovasi topilmadi</string>

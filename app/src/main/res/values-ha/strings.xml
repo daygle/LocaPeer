@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Babu manhajar da za ta iya buɗe wannan hanyar haɗi</string>
     <string name="chat_take_photo">Ɗauki hoto</string>
     <string name="chat_caption_hint">Ƙara bayani</string>
+    <string name="chat_share_limit">Abubuwa 10 kawai za a iya rabawa a lokaci guda. An bar sauran.</string>
     <string name="share_to_title">Aika zuwa</string>
     <string name="share_to_empty">Babu lambobin da za a aika wa tukuna</string>
     <string name="chat_no_camera">Ba a sami manhajar kyamara ba</string>

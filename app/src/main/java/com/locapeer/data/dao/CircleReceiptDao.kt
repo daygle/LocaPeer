@@ -17,7 +17,13 @@ interface CircleReceiptDao {
     @Query("SELECT * FROM circle_receipts WHERE messageId = :messageId")
     suspend fun getForMessage(messageId: String): List<CircleReceiptEntity>
 
-    @Query("SELECT * FROM circle_receipts WHERE messageId IN (SELECT id FROM messages WHERE peerId = :circleId)")
+    /** The copies that count for a circle's messages. One that never reached someone who has since
+     *  left the circle is left out: nobody can send it any more. If they come back, so does it. */
+    @Query(
+        "SELECT * FROM circle_receipts WHERE messageId IN (SELECT id FROM messages WHERE peerId = :circleId) " +
+            "AND (state IN ('DELIVERED', 'READ') OR memberPubkey IN " +
+            "(SELECT LOWER(memberPubkey) FROM circle_members WHERE circleId = :circleId))"
+    )
     fun observeForCircle(circleId: String): Flow<List<CircleReceiptEntity>>
 
     /** Puts [retries] in place of the failed copies of the same members. A failed copy that is not

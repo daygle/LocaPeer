@@ -6,10 +6,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.locapeer.data.entity.CircleEntity
 import com.locapeer.data.entity.CircleReceiptEntity
 import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
+import com.locapeer.data.entity.overallState
 import com.locapeer.di.DatabaseModule
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -117,6 +120,22 @@ class CircleReceiptTest {
         assertEquals("SENDING", state())
         dao.markFailedOlderThan(101)
         assertEquals("FAILED", state())
+    }
+
+    @Test fun `a copy that never reached someone who left no longer counts`() = runBlocking {
+        val dao = db.circleReceiptDao()
+        db.circleDao().createCircle(CircleEntity(id = "g", name = "Family"), listOf("ALICE", "bob"))
+        dao.markRead("e1", "alice")
+        dao.markFailed("e2")
+        suspend fun counted() = dao.observeForCircle("g").first()
+        assertEquals("FAILED", counted().overallState())
+        db.circleDao().removeMember("g", "bob")
+        assertEquals(listOf("e1"), counted().map { it.eventId })
+        assertEquals("READ", counted().overallState())
+        // What did arrive stays, also after its member left.
+        db.circleDao().clearMembers("g")
+        assertEquals("READ", counted().overallState())
+        assertEquals(null, emptyList<CircleReceiptEntity>().overallState())
     }
 
     @Test fun `the migration creates the table the exported schema declares`() {

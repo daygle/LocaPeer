@@ -922,6 +922,7 @@
     <string name="chat_link_no_app">Nicio aplicație nu poate deschide acest link</string>
     <string name="chat_take_photo">Fă o fotografie</string>
     <string name="chat_caption_hint">Adaugă o descriere</string>
+    <string name="chat_share_limit">Poți distribui doar 10 elemente odată. Restul au fost omise.</string>
     <string name="share_to_title">Trimite către</string>
     <string name="share_to_empty">Încă nu ai contacte cărora să le trimiți</string>
     <string name="chat_no_camera">Nu s-a găsit nicio aplicație pentru cameră</string>

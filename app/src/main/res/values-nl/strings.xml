@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Geen app kan deze link openen</string>
     <string name="chat_take_photo">Foto maken</string>
     <string name="chat_caption_hint">Bijschrift toevoegen</string>
+    <string name="chat_share_limit">Je kunt maar 10 items tegelijk delen. De rest is weggelaten.</string>
     <string name="share_to_title">Verzenden naar</string>
     <string name="share_to_empty">Nog geen contacten om naar te verzenden</string>
     <string name="chat_no_camera">Geen camera-app gevonden</string>

@@ -891,6 +891,7 @@
     <string name="chat_link_no_app">このリンクを開けるアプリがありません</string>
     <string name="chat_take_photo">写真を撮る</string>
     <string name="chat_caption_hint">キャプションを追加</string>
+    <string name="chat_share_limit">一度に共有できるのは 10 件までです。残りは含まれていません。</string>
     <string name="share_to_title">送信先</string>
     <string name="share_to_empty">送信できる連絡先がまだありません</string>
     <string name="chat_no_camera">カメラアプリが見つかりません</string>

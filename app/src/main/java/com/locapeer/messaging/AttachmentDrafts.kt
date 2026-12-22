@@ -14,8 +14,19 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Something about to be sent: an attachment at [uri] with [text] as its caption, or only text. */
-data class AttachmentDraft(val uri: Uri?, val isImage: Boolean, val text: String = "")
+data class Attachment(val uri: Uri, val isImage: Boolean)
+
+/** Something about to be sent: [attachments] with [text] as their caption, or only text. */
+data class AttachmentDraft(
+    val attachments: List<Attachment>,
+    val text: String = "",
+    /** More was shared than [MAX_SHARED_ATTACHMENTS]; the rest is not in [attachments]. */
+    val isCut: Boolean = false
+)
+
+/** Most attachments taken from one share. Each travels as a message of its own, per
+ *  recipient. The text of chat_share_limit names this number. */
+internal const val MAX_SHARED_ATTACHMENTS = 10
 
 /**
  * Unsent text, attachments waiting for the user to confirm them, one per conversation, and content another app
@@ -57,22 +68,37 @@ class AttachmentDrafts @Inject constructor() {
 }
 
 /**
- * What an ACTION_SEND [intent] carries, or null when there is nothing usable. Any app can send
- * one, so only content links are followed, and never one to this app's own files: that would let
- * another app name a private file for the user to send.
+ * What an ACTION_SEND or ACTION_SEND_MULTIPLE [intent] carries, or null when there is nothing
+ * usable. Any app can send one, so only content links are followed, and never one to this app's
+ * own files: that would let another app name a private file for the user to send. [typeOf] gives
+ * the type of one item, for a share that mixes photos and files.
  */
-internal fun sharedDraftOf(intent: Intent, ownPackage: String): AttachmentDraft? {
-    if (intent.action != Intent.ACTION_SEND) return null
+internal fun sharedDraftOf(
+    intent: Intent,
+    ownPackage: String,
+    typeOf: (Uri) -> String? = { null }
+): AttachmentDraft? {
+    val uris = when (intent.action) {
+        Intent.ACTION_SEND ->
+            listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
+        Intent.ACTION_SEND_MULTIPLE ->
+            IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                .orEmpty().filterNotNull().distinct()
+        else -> return null
+    }
     val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
-    val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-    if (uri != null) {
+    if (uris.isEmpty()) return if (text.isBlank()) null else AttachmentDraft(emptyList(), text)
+    val usable = uris.filter { uri ->
         val authority = uri.authority.orEmpty().substringAfterLast('@')
         val foreign = authority.isNotEmpty() && authority != ownPackage && !authority.startsWith("$ownPackage.")
-        if (uri.scheme != ContentResolver.SCHEME_CONTENT || !foreign) return null
-        val isImage = intent.type?.startsWith("image/") == true && intent.type != "image/svg+xml"
-        return AttachmentDraft(uri, isImage, text)
+        uri.scheme == ContentResolver.SCHEME_CONTENT && foreign
     }
-    return if (text.isBlank()) null else AttachmentDraft(null, false, text)
+    if (usable.isEmpty()) return null
+    val attachments = usable.take(MAX_SHARED_ATTACHMENTS).map { uri ->
+        val type = (if (uris.size > 1) typeOf(uri) else null) ?: intent.type
+        Attachment(uri, isImage = type?.startsWith("image/") == true && type != "image/svg+xml")
+    }
+    return AttachmentDraft(attachments, text, isCut = usable.size > attachments.size)
 }
 
 /** Photos taken from a chat. They live in the cache only until they are sent or dropped. */

@@ -908,6 +908,7 @@
     <string name="chat_link_no_app">ይህን አገናኝ የሚከፍት መተግበሪያ የለም</string>
     <string name="chat_take_photo">ፎቶ አንሳ</string>
     <string name="chat_caption_hint">መግለጫ ያክሉ</string>
+    <string name="chat_share_limit">በአንድ ጊዜ 10 ንጥሎችን ብቻ ማጋራት ይቻላል። የተቀሩት አልተካተቱም።</string>
     <string name="share_to_title">ላክ ወደ</string>
     <string name="share_to_empty">የሚላክላቸው እውቂያዎች ገና የሉም</string>
     <string name="chat_no_camera">የካሜራ መተግበሪያ አልተገኘም</string>

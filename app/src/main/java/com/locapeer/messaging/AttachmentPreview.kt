@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -30,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,6 +43,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,7 +73,7 @@ internal fun rememberAttachmentActions(
     val context = LocalContext.current
     val noCamera = stringResource(R.string.chat_no_camera)
     val currentOnText by rememberUpdatedState(onText)
-    fun hold(uri: Uri, isImage: Boolean) = vm.drafts.put(conversationId, AttachmentDraft(uri, isImage))
+    fun hold(uri: Uri, isImage: Boolean) = vm.drafts.put(conversationId, AttachmentDraft(listOf(Attachment(uri, isImage))))
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) hold(uri, isImage = true)
@@ -104,25 +109,23 @@ internal fun rememberAttachmentActions(
 
     val drafts by vm.drafts.drafts.collectAsStateWithLifecycle()
     val draft = drafts[conversationId]
-    val uri = draft?.uri
-    if (draft != null && uri == null) {
+    if (draft != null && draft.attachments.isEmpty()) {
         LaunchedEffect(draft) {
             vm.drafts.remove(conversationId)
             currentOnText(draft.text)
         }
     }
-    if (draft != null && uri != null) {
+    if (draft != null && draft.attachments.isNotEmpty()) {
         AttachmentPreviewDialog(
-            uri = uri,
-            isImage = draft.isImage,
-            initialCaption = draft.text,
+            draft = draft,
+            onRemove = { vm.drafts.put(conversationId, draft.copy(attachments = draft.attachments - it)) },
             onSend = { caption ->
                 vm.drafts.remove(conversationId)
-                vm.sendAttachment(target, uri, draft.isImage, caption)
+                vm.sendAttachments(target, draft.attachments, caption)
             },
             onDismiss = {
                 vm.drafts.remove(conversationId)
-                CameraCaptures.delete(context, uri)
+                draft.attachments.forEach { CameraCaptures.delete(context, it.uri) }
             }
         )
     }
@@ -162,20 +165,19 @@ private suspend fun loadPreview(context: Context, uri: Uri, isImage: Boolean): P
         }
     }
 
-/** Shows an attachment before it goes out, with an optional caption. */
+/** Shows what is about to go out, with an optional caption. One of several can be left out. */
 @Composable
 private fun AttachmentPreviewDialog(
-    uri: Uri,
-    isImage: Boolean,
-    initialCaption: String,
+    draft: AttachmentDraft,
+    onRemove: (Attachment) -> Unit,
     onSend: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
-    var caption by rememberSaveable(uri) { mutableStateOf(initialCaption) }
-    val preview by produceState<Preview>(Preview.Loading, uri) {
-        value = loadPreview(context, uri, isImage)
-    }
+    // Not keyed by the attachments, so leaving one out keeps what was typed.
+    var caption by rememberSaveable(draft.text) { mutableStateOf(draft.text) }
+    val single = draft.attachments.singleOrNull()
+    // Whether a single attachment can be sent. Of several, one that can't says so when it is sent.
+    var singleReady by remember(single) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         text = {
@@ -184,21 +186,28 @@ private fun AttachmentPreviewDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                when (val shown = preview) {
-                    Preview.Loading -> CircularProgressIndicator()
-                    is Preview.Photo -> Image(
-                        bitmap = shown.bitmap.asImageBitmap(),
-                        contentDescription = stringResource(R.string.chat_preview_photo),
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.heightIn(max = 320.dp)
-                    )
-                    is Preview.Document -> Text(
-                        "${shown.name} (${MediaUtils.formatSize(shown.size)})",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    is Preview.Problem -> Text(
-                        stringResource(shown.message),
-                        color = MaterialTheme.colorScheme.error
+                if (single != null) {
+                    AttachmentPreview(single, maxHeight = 320.dp) { singleReady = it }
+                } else {
+                    // Lazy: only the photos on screen are read and held in memory.
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(draft.attachments, key = { it.uri.toString() }) { attachment ->
+                            Column(
+                                modifier = Modifier.width(140.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                AttachmentPreview(attachment, maxHeight = 160.dp)
+                                TextButton(onClick = { onRemove(attachment) }) {
+                                    Text(stringResource(R.string.common_remove))
+                                }
+                            }
+                        }
+                    }
+                }
+                if (draft.isCut) {
+                    Text(
+                        stringResource(R.string.chat_share_limit),
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
                 OutlinedTextField(
@@ -213,11 +222,40 @@ private fun AttachmentPreviewDialog(
         confirmButton = {
             Button(
                 onClick = { onSend(caption.trim()) },
-                enabled = preview is Preview.Photo || preview is Preview.Document
+                enabled = single == null || singleReady
             ) { Text(stringResource(R.string.chat_cd_send)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         }
     )
+}
+
+/** One attachment as it would be sent. [onLoaded] says whether it can be. */
+@Composable
+private fun AttachmentPreview(attachment: Attachment, maxHeight: Dp, onLoaded: (Boolean) -> Unit = {}) {
+    val context = LocalContext.current
+    val currentOnLoaded by rememberUpdatedState(onLoaded)
+    val preview by produceState<Preview>(Preview.Loading, attachment) {
+        val loaded = loadPreview(context, attachment.uri, attachment.isImage)
+        value = loaded
+        currentOnLoaded(loaded is Preview.Photo || loaded is Preview.Document)
+    }
+    when (val shown = preview) {
+        Preview.Loading -> CircularProgressIndicator()
+        is Preview.Photo -> Image(
+            bitmap = shown.bitmap.asImageBitmap(),
+            contentDescription = stringResource(R.string.chat_preview_photo),
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.heightIn(max = maxHeight)
+        )
+        is Preview.Document -> Text(
+            "${shown.name} (${MediaUtils.formatSize(shown.size)})",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        is Preview.Problem -> Text(
+            stringResource(shown.message),
+            color = MaterialTheme.colorScheme.error
+        )
+    }
 }

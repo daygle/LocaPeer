@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Hakuna programu inayoweza kufungua kiungo hiki</string>
     <string name="chat_take_photo">Piga picha</string>
     <string name="chat_caption_hint">Ongeza maelezo</string>
+    <string name="chat_share_limit">Unaweza kushiriki vipengee 10 pekee kwa wakati mmoja. Vilivyobaki vimeachwa.</string>
     <string name="share_to_title">Tuma kwa</string>
     <string name="share_to_empty">Bado hakuna anwani za kutumia</string>
     <string name="chat_no_camera">Hakuna programu ya kamera iliyopatikana</string>
