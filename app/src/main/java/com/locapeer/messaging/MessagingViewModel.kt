@@ -1053,6 +1053,10 @@ class MessagingViewModel @Inject constructor(
             if (!msg.isMine || msg.groupId != null || messageDao.claimFailed(msg.id) == 0) return@launchToCompletion
             var sent = false
             try {
+                // Event times are whole seconds, so the same content sent again within one second
+                // would get the same id, and removing the failed row would remove the new one.
+                val now = System.currentTimeMillis()
+                if (now / 1000 == msg.timestamp / 1000) delay(1000 - now % 1000)
                 if (msg.contentType == MessageType.TEXT) {
                     val quoted = msg.replyToId?.let { messageDao.observeQuoted(it).first().firstOrNull() }
                     deliverMessage(msg.peerId, msg.content, quoted) { sent = it == TextSendResult.Sent }

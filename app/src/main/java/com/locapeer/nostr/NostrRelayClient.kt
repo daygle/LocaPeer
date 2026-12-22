@@ -1340,7 +1340,13 @@ class NostrRelayClient @Inject constructor(
         fun onRelayAnswer(eventId: String, accepted: Boolean, message: String): String? {
             val entry = acks.acknowledged(eventId) ?: return null
             if (accepted || OutboxAckTracker.isFinalRejection(message)) {
-                entry.pendingRowId?.let { id -> scope.launch { pendingMessageDao.deleteById(id) } }
+                val refused = !accepted && !OutboxAckTracker.isDuplicate(message)
+                if (entry.pendingRowId != null || refused) scope.launch {
+                    // Before the check below: when several relays refuse at about the same time,
+                    // the last one must no longer see the others' rows as still waiting.
+                    entry.pendingRowId?.let { pendingMessageDao.deleteById(it) }
+                    if (refused) reportRefused(entry.innerId, url)
+                }
                 if (accepted) synchronized(outboxRetryLock) { outboxRetryAttempts = 0 }
             } else {
                 // Transient rejection (e.g. rate-limited): a live send goes to the outbox, a
@@ -1626,9 +1632,6 @@ class NostrRelayClient @Inject constructor(
                                 scope.launch { _okEvents.emit(innerId) }
                                 Log.i(TAG, "OK from $logHost: accepted ${eventId.take(64)}")
                             } else {
-                                if (OutboxAckTracker.isFinalRejection(message)) {
-                                    scope.launch { reportRefused(innerId, url) }
-                                }
                                 // Both strings are relay-supplied and unbounded.
                                 Log.w(TAG, "OK from $logHost: rejected ${eventId.take(64)} - ${message.take(200)}")
                             }
