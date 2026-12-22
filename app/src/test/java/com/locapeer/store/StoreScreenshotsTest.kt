@@ -191,6 +191,8 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.searchQuery).thenReturn(MutableStateFlow(""))
         Mockito.`when`(vm.sortOrder).thenReturn(MutableStateFlow(SortOrder.DATE))
         Mockito.`when`(vm.mutedConversations).thenReturn(MutableStateFlow(emptySet()))
+        Mockito.`when`(vm.outdatedContacts).thenReturn(MutableStateFlow(emptySet()))
+        Mockito.`when`(vm.mustUpdateFor).thenReturn(MutableStateFlow(emptySet()))
         Mockito.`when`(vm.typingPeers).thenReturn(MutableStateFlow(emptyMap()))
         Mockito.`when`(vm.isRecording).thenReturn(MutableStateFlow(false))
         Mockito.`when`(vm.playingMessageId).thenReturn(MutableStateFlow<String?>(null))
@@ -210,9 +212,9 @@ class StoreScreenshotsTest {
 
     private fun settingsViewModel(): SettingsViewModel {
         val vm = Mockito.mock(SettingsViewModel::class.java)
-        Mockito.`when`(vm.settings).thenReturn(
-            MutableStateFlow(AppSettings(displayName = "Alex Rivera", onboardingComplete = true)),
-        )
+        val settings = AppSettings(displayName = "Alex Rivera", onboardingComplete = true)
+        Mockito.`when`(vm.settings).thenReturn(MutableStateFlow(settings))
+        Mockito.`when`(vm.supervisionSettings).thenReturn(MutableStateFlow(settings))
         Mockito.`when`(vm.publicKeyHex).thenReturn(
             MutableStateFlow("7d4c1f9b2e5a8c3d6f0b9e2a5c8d1f4b7e0a3c6d9f2b5e8a1c4d7f0b3e6a9c2d"),
         )
