@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -46,6 +47,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,6 +80,7 @@ fun ConversationListScreen(
     onOpenChat: (peerId: String, peerName: String) -> Unit,
     onOpenGroup: (circleId: String) -> Unit = {},
     onCreateCircle: () -> Unit = {},
+    onOpenMessage: (MessageHit) -> Unit = {},
     vm: MessagingViewModel = hiltViewModel()
 ) {
     val conversations by vm.conversations.collectAsStateWithLifecycle()
@@ -102,6 +106,15 @@ fun ConversationListScreen(
     var showBulkDeleteDialog by remember { mutableStateOf(false) }
 
     val currentTab = MessagesTab.fromOrdinal(selectedTab)
+    val messageHits by vm.messageHits.collectAsStateWithLifecycle()
+    fun hitsFor(tab: MessagesTab): List<MessageHit> = messageHits.filter { hit ->
+        when (tab) {
+            MessagesTab.CHATS -> !hit.isCircle && !hit.isArchived
+            MessagesTab.CIRCLES -> hit.isCircle && !hit.isArchived
+            MessagesTab.ARCHIVED -> hit.isArchived
+        }
+    }
+    val hasHits = hitsFor(currentTab).isNotEmpty()
 
     // Capture delegated properties to local vals to allow smart casting and ensure
     // consistency within this recomposition frame.
@@ -130,17 +143,17 @@ fun ConversationListScreen(
     val loadState = when (currentTab) {
         MessagesTab.CIRCLES -> when {
             currentGroups == null -> LoadState.LOADING
-            currentGroups.isEmpty() -> LoadState.EMPTY
+            currentGroups.isEmpty() && !hasHits -> LoadState.EMPTY
             else -> LoadState.CONTENT
         }
         MessagesTab.ARCHIVED -> when {
             displayList == null || currentArchivedGroups == null -> LoadState.LOADING
-            displayList.isEmpty() && currentArchivedGroups.isEmpty() -> LoadState.EMPTY
+            displayList.isEmpty() && currentArchivedGroups.isEmpty() && !hasHits -> LoadState.EMPTY
             else -> LoadState.CONTENT
         }
         else -> when {
             displayList == null -> LoadState.LOADING
-            displayList.isEmpty() -> LoadState.EMPTY
+            displayList.isEmpty() && !hasHits -> LoadState.EMPTY
             else -> LoadState.CONTENT
         }
     }
@@ -455,10 +468,14 @@ fun ConversationListScreen(
                 LoadState.EMPTY -> {
                     when (tab) {
                         MessagesTab.CIRCLES -> {
+                            val searching = searchQuery.isNotBlank()
                             EmptyState(
                                 icon = Icons.Default.Group,
-                                title = stringResource(R.string.circles_empty_title),
-                                subtitle = stringResource(R.string.circles_empty_body)
+                                title = if (searching) stringResource(R.string.conv_empty_no_results, searchQuery)
+                                    else stringResource(R.string.circles_empty_title),
+                                subtitle = stringResource(
+                                    if (searching) R.string.conv_empty_no_results_sub else R.string.circles_empty_body
+                                )
                             )
                         }
                         else -> {
@@ -506,6 +523,7 @@ fun ConversationListScreen(
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                 )
                             }
+                            messageHitRows(hitsFor(tab), searchQuery.trim(), onOpenMessage)
                         }
                     } else {
                         // Chats: 1:1 rows. Archived: archived chats and circles as one list in the
@@ -572,10 +590,49 @@ fun ConversationListScreen(
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                 )
                             }
+                            messageHitRows(hitsFor(tab), searchQuery.trim(), onOpenMessage)
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/** The messages a search found, below the conversations whose name matches. */
+private fun LazyListScope.messageHitRows(hits: List<MessageHit>, query: String, onOpen: (MessageHit) -> Unit) {
+    if (hits.isEmpty()) return
+    item(key = "message-hits") {
+        Text(
+            stringResource(R.string.tab_messages),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() }
+        )
+    }
+    items(hits, key = { "hit-" + it.message.id }) { hit ->
+        val text = snippetAround(hit.message.content, query)
+        ListItem(
+            supportingContent = {
+                Text(
+                    if (hit.message.isMine) stringResource(R.string.conv_preview_mine, text) else text,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            trailingContent = {
+                Text(
+                    com.locapeer.util.DisplayFormat.conversationTimestamp(hit.message.timestamp),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            },
+            modifier = Modifier.clickable { onOpen(hit) }
+        ) {
+            Text(
+                hit.conversationName.ifBlank { stringResource(R.string.fallback_unknown) },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

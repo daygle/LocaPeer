@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">સ્થાન શેર કરો</string>
     <string name="chat_input_placeholder">સંદેશ…</string>
     <string name="chat_cd_send">મોકલો</string>
+    <string name="chat_cd_jump_newest">સૌથી નવા સંદેશ પર જાઓ</string>
 
     <string name="common_close">બંધ કરો</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">વર્તુળો</string>
     <string name="geo_section_areas">શેર કરેલા વિસ્તારો</string>
     <string name="geo_section_assignments">સોંપેલ જિયોફેન્સ</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">મેં મારી ખાનગી કી સુરક્ષિત જગ્યાએ સાચવી છે</string>
     <string name="onboarding_backup_continue">ચાલુ રાખો</string>
     <string name="onboarding_backup_copied">કી ક્લિપબોર્ડ પર કૉપિ થઈ</string>

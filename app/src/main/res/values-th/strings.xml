@@ -495,6 +495,7 @@
     <string name="chat_cd_share_location">แชร์ตำแหน่ง</string>
     <string name="chat_input_placeholder">ข้อความ…</string>
     <string name="chat_cd_send">ส่ง</string>
+    <string name="chat_cd_jump_newest">ข้ามไปยังข้อความล่าสุด</string>
 
     <string name="common_close">ปิด</string>
 
@@ -837,8 +838,6 @@
     <string name="circles_title">วงกลม</string>
     <string name="geo_section_areas">พื้นที่ที่แชร์</string>
     <string name="geo_section_assignments">รั้วพิกัดที่กำหนด</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">ฉันได้บันทึกกุญแจส่วนตัวไว้ในที่ปลอดภัยแล้ว</string>
     <string name="onboarding_backup_continue">ดำเนินการต่อ</string>
     <string name="onboarding_backup_copied">คัดลอกกุญแจไปยังคลิปบอร์ดแล้ว</string>

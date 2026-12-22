@@ -659,6 +659,7 @@
     <string name="chat_cd_share_location">Share Location</string>
     <string name="chat_input_placeholder">Message…</string>
     <string name="chat_cd_send">Send</string>
+    <string name="chat_cd_jump_newest">Jump to newest message</string>
     <string name="chat_react_title">React</string>
     <string name="chat_react_with">React with %1$s</string>
     <string name="chat_remove_reaction">Remove Reaction</string>
@@ -1015,8 +1016,6 @@
     <string name="circles_leave_local_sub">Removes the circle and its messages from this device. Messages you sent stay on other members\' devices.</string>
     <string name="circles_leave_remote">Leave and Delete Everywhere</string>
     <string name="circles_leave_remote_sub">Also deletes the messages you sent from the other members\' devices.</string>
-    <string name="group_notif_title">%1$s</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
     <string name="scan_error_bad_pubkey">Invalid invite: bad public key</string>
     <string name="scan_error_key_mismatch">Invalid invite: key mismatch</string>
     <string name="scan_error_unknown">Unknown error</string>

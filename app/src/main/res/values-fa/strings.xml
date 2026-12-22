@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">اشتراک‌گذاری موقعیت</string>
     <string name="chat_input_placeholder">پیام…</string>
     <string name="chat_cd_send">ارسال</string>
+    <string name="chat_cd_jump_newest">رفتن به جدیدترین پیام</string>
 
     <string name="common_close">بستن</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">حلقه‌ها</string>
     <string name="geo_section_areas">مناطق مشترک</string>
     <string name="geo_section_assignments">حصارهای جغرافیایی تخصیص‌یافته</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">کلید خصوصی‌ام را در جایی امن ذخیره کردم</string>
     <string name="onboarding_backup_continue">ادامه</string>
     <string name="onboarding_backup_copied">کلید در کلیپ‌بورد کپی شد</string>

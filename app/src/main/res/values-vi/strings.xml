@@ -495,6 +495,7 @@
     <string name="chat_cd_share_location">Chia sẻ vị trí</string>
     <string name="chat_input_placeholder">Tin nhắn…</string>
     <string name="chat_cd_send">Gửi</string>
+    <string name="chat_cd_jump_newest">Chuyển đến tin nhắn mới nhất</string>
 
     <string name="common_close">Đóng</string>
 
@@ -837,8 +838,6 @@
     <string name="circles_title">Vòng kết nối</string>
     <string name="geo_section_areas">Khu vực đã chia sẻ</string>
     <string name="geo_section_assignments">Hàng rào địa lý đã gán</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Tôi đã lưu khóa riêng tư của mình ở nơi an toàn</string>
     <string name="onboarding_backup_continue">Tiếp tục</string>
     <string name="onboarding_backup_copied">Đã sao chép khóa vào bộ nhớ tạm</string>

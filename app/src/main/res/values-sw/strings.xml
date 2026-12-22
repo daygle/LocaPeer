@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Shiriki Mahali</string>
     <string name="chat_input_placeholder">Ujumbe…</string>
     <string name="chat_cd_send">Tuma</string>
+    <string name="chat_cd_jump_newest">Nenda kwenye ujumbe mpya zaidi</string>
 
     <string name="common_close">Funga</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Maduara</string>
     <string name="geo_section_areas">Maeneo yaliyoshirikiwa</string>
     <string name="geo_section_assignments">Geofence zilizokabidhiwa</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Nimehifadhi ufunguo wangu wa faragha mahali salama</string>
     <string name="onboarding_backup_continue">Endelea</string>
     <string name="onboarding_backup_copied">Ufunguo umenakiliwa kwenye ubao wa kunakili</string>

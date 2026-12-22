@@ -540,6 +540,7 @@
     <string name="chat_cd_share_location">مشاركة الموقع</string>
     <string name="chat_input_placeholder">رسالة…</string>
     <string name="chat_cd_send">إرسال</string>
+    <string name="chat_cd_jump_newest">الانتقال إلى أحدث رسالة</string>
 
     <string name="common_close">إغلاق</string>
 
@@ -912,8 +913,6 @@
     <string name="circles_title">الدوائر</string>
     <string name="geo_section_areas">المناطق المشتركة</string>
     <string name="geo_section_assignments">الأسيجة الجغرافية المعيّنة</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">لقد حفظت مفتاحي الخاص في مكان آمن</string>
     <string name="onboarding_backup_continue">متابعة</string>
     <string name="onboarding_backup_copied">تم نسخ المفتاح إلى الحافظة</string>

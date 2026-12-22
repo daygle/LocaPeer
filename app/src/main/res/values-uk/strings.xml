@@ -522,6 +522,7 @@
     <string name="chat_cd_share_location">Поділитися місцезнаходженням</string>
     <string name="chat_input_placeholder">Повідомлення…</string>
     <string name="chat_cd_send">Надіслати</string>
+    <string name="chat_cd_jump_newest">Перейти до найновішого повідомлення</string>
 
     <string name="common_close">Закрити</string>
 
@@ -882,8 +883,6 @@
     <string name="circles_title">Кола</string>
     <string name="geo_section_areas">Спільні зони</string>
     <string name="geo_section_assignments">Призначені геозони</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Я зберіг свій приватний ключ у безпечному місці</string>
     <string name="onboarding_backup_continue">Продовжити</string>
     <string name="onboarding_backup_copied">Ключ скопійовано до буфера обміну</string>

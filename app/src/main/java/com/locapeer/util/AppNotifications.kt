@@ -64,17 +64,13 @@ object AppNotifications {
         context.getSystemService(NotificationManager::class.java)?.cancel(conversationId, ID_MESSAGE)
     }
 
-    /** Extra naming the message a conversation's notification shows. */
-    const val EXTRA_MESSAGE_ID = "com.locapeer.messageId"
-
-    /** Id of the message that [conversationId]'s notification currently shows, or null. */
-    fun shownMessageId(context: Context, conversationId: String): String? = try {
+    /** Whether [conversationId]'s message notification is showing. */
+    fun isShown(context: Context, conversationId: String): Boolean = try {
         context.getSystemService(NotificationManager::class.java)?.activeNotifications
-            ?.firstOrNull { it.tag == conversationId && it.id == ID_MESSAGE }
-            ?.notification?.extras?.getString(EXTRA_MESSAGE_ID)
+            ?.any { it.tag == conversationId && it.id == ID_MESSAGE } == true
     } catch (e: Exception) {
         Log.w("AppNotifications", "Failed to read the shown notifications", e)
-        null
+        false
     }
 
     /**

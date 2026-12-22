@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">ସ୍ଥାନ ଅଂଶୀଦାର କରନ୍ତୁ</string>
     <string name="chat_input_placeholder">ବାର୍ତ୍ତା…</string>
     <string name="chat_cd_send">ପଠାନ୍ତୁ</string>
+    <string name="chat_cd_jump_newest">ସବୁଠାରୁ ନୂଆ ବାର୍ତ୍ତାକୁ ଯାଆନ୍ତୁ</string>
 
     <string name="common_close">ବନ୍ଦ କରନ୍ତୁ</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">ବୃତ୍ତ</string>
     <string name="geo_section_areas">ସେୟାର୍ କରାଯାଇଥିବା କ୍ଷେତ୍ର</string>
     <string name="geo_section_assignments">ନ୍ୟସ୍ତ ଜିଓଫେନ୍ସ</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">ମୁଁ ମୋର ବ୍ୟକ୍ତିଗତ କି ଏକ ସୁରକ୍ଷିତ ସ୍ଥାନରେ ସଞ୍ଚୟ କରିଛି</string>
     <string name="onboarding_backup_continue">ଜାରି ରଖନ୍ତୁ</string>
     <string name="onboarding_backup_copied">କି କ୍ଲିପବୋର୍ଡକୁ କପି ହେଲା</string>

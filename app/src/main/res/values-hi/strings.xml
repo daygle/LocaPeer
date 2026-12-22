@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">स्थान साझा करें</string>
     <string name="chat_input_placeholder">संदेश…</string>
     <string name="chat_cd_send">भेजें</string>
+    <string name="chat_cd_jump_newest">सबसे नए संदेश पर जाएँ</string>
 
     <string name="common_close">बंद करें</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">मंडलियाँ</string>
     <string name="geo_section_areas">साझा क्षेत्र</string>
     <string name="geo_section_assignments">निर्दिष्ट जियोफेंस</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">मैंने अपनी निजी कुंजी सुरक्षित जगह पर सहेज ली है</string>
     <string name="onboarding_backup_continue">जारी रखें</string>
     <string name="onboarding_backup_copied">कुंजी क्लिपबोर्ड पर कॉपी की गई</string>

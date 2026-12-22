@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Κοινοποίηση τοποθεσίας</string>
     <string name="chat_input_placeholder">Μήνυμα…</string>
     <string name="chat_cd_send">Αποστολή</string>
+    <string name="chat_cd_jump_newest">Μετάβαση στο πιο πρόσφατο μήνυμα</string>
 
     <string name="common_close">Κλείσιμο</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Κύκλοι</string>
     <string name="geo_section_areas">Κοινές περιοχές</string>
     <string name="geo_section_assignments">Αντιστοιχισμένα geofence</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Αποθήκευσα το ιδιωτικό μου κλειδί σε ασφαλές μέρος</string>
     <string name="onboarding_backup_continue">Συνέχεια</string>
     <string name="onboarding_backup_copied">Το κλειδί αντιγράφηκε στο πρόχειρο</string>

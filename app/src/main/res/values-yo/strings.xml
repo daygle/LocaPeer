@@ -495,6 +495,7 @@
     <string name="chat_cd_share_location">Pín Ipò</string>
     <string name="chat_input_placeholder">Ifiranṣẹ…</string>
     <string name="chat_cd_send">Zipụ</string>
+    <string name="chat_cd_jump_newest">Lọ sí ìránṣẹ́ tuntun jùlọ</string>
 
     <string name="common_close">Mechie</string>
 
@@ -837,8 +838,6 @@
     <string name="circles_title">Àwọn àyíká</string>
     <string name="geo_section_areas">Àwọn agbègbè tí a pín</string>
     <string name="geo_section_assignments">Àwọn geofence tí a yàn</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Mo ti fi kọ́kọ́rọ́ àṣírí mi pamọ́ sí ibi tó ní ààbò</string>
     <string name="onboarding_backup_continue">Tẹ̀síwájú</string>
     <string name="onboarding_backup_copied">A ti da kọ́kọ́rọ́ kọ sí àwọ̀n</string>

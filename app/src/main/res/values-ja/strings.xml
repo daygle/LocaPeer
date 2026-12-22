@@ -495,6 +495,7 @@
     <string name="chat_cd_share_location">位置情報を共有</string>
     <string name="chat_input_placeholder">メッセージ…</string>
     <string name="chat_cd_send">送信</string>
+    <string name="chat_cd_jump_newest">最新のメッセージへ移動</string>
 
     <string name="common_close">閉じる</string>
 
@@ -836,8 +837,6 @@
     <string name="circles_title">サークル</string>
     <string name="geo_section_areas">共有エリア</string>
     <string name="geo_section_assignments">割り当て済みジオフェンス</string>
-    <string name="group_notif_body">%1$s：%2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">秘密鍵を安全な場所に保存しました</string>
     <string name="onboarding_backup_continue">続行</string>
     <string name="onboarding_backup_copied">鍵をクリップボードにコピーしました</string>

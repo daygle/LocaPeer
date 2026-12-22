@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">مقام شیئر کریں</string>
     <string name="chat_input_placeholder">پیغام…</string>
     <string name="chat_cd_send">بھیجیں</string>
+    <string name="chat_cd_jump_newest">تازہ ترین پیغام پر جائیں</string>
 
     <string name="common_close">بند کریں</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">حلقے</string>
     <string name="geo_section_areas">مشترکہ علاقے</string>
     <string name="geo_section_assignments">تفویض کردہ جیو فینس</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">میں نے اپنی نجی کلید کو محفوظ جگہ پر محفوظ کر لیا ہے</string>
     <string name="onboarding_backup_continue">جاری رکھیں</string>
     <string name="onboarding_backup_copied">کلید کلپ بورڈ پر کاپی ہو گئی</string>

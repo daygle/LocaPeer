@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Cih Parve Bike</string>
     <string name="chat_input_placeholder">Peyam…</string>
     <string name="chat_cd_send">Bişîne</string>
+    <string name="chat_cd_jump_newest">Here peyama herî nû</string>
 
     <string name="common_close">Bigire</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Xelek</string>
     <string name="geo_section_areas">Deverên parvekirî</string>
     <string name="geo_section_assignments">Geofenceyên tayînkirî</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Min mifteya xwe ya taybet li cîhek ewle tomar kir</string>
     <string name="onboarding_backup_continue">Bidomîne</string>
     <string name="onboarding_backup_copied">Mifte li panoyê hate kopîkirin</string>

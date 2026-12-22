@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">অবস্থান শেয়ার করুন</string>
     <string name="chat_input_placeholder">বার্তা…</string>
     <string name="chat_cd_send">পাঠান</string>
+    <string name="chat_cd_jump_newest">সবচেয়ে নতুন বার্তায় যান</string>
 
     <string name="common_close">বন্ধ করুন</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">বৃত্ত</string>
     <string name="geo_section_areas">শেয়ার করা এলাকা</string>
     <string name="geo_section_assignments">বরাদ্দকৃত জিওফেন্স</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">আমি আমার ব্যক্তিগত কী নিরাপদ জায়গায় সংরক্ষণ করেছি</string>
     <string name="onboarding_backup_continue">চালিয়ে যান</string>
     <string name="onboarding_backup_copied">কী ক্লিপবোর্ডে কপি হয়েছে</string>

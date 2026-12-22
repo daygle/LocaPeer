@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Орынды бөлісу</string>
     <string name="chat_input_placeholder">Хабарлама…</string>
     <string name="chat_cd_send">Жіберу</string>
+    <string name="chat_cd_jump_newest">Ең жаңа хабарға өту</string>
 
     <string name="common_close">Жабу</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Шеңберлер</string>
     <string name="geo_section_areas">Ортақ аймақтар</string>
     <string name="geo_section_assignments">Тағайындалған геоаймақтар</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Жеке кілтімді қауіпсіз жерге сақтадым</string>
     <string name="onboarding_backup_continue">Жалғастыру</string>
     <string name="onboarding_backup_copied">Кілт аралық сақтағышқа көшірілді</string>

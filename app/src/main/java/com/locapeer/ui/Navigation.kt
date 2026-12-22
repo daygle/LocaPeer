@@ -293,7 +293,13 @@ fun LocaPeerNavHost(
                         navController.navigate("chat/${Uri.encode(peerId)}")
                     },
                     onOpenGroup = { circleId -> navController.navigate("groupchat/${Uri.encode(circleId)}") },
-                    onCreateCircle = { navController.navigate("circle-edit") }
+                    onCreateCircle = { navController.navigate("circle-edit") },
+                    onOpenMessage = { hit ->
+                        val route = if (hit.isCircle) "groupchat" else "chat"
+                        navController.navigate(
+                            "$route/${Uri.encode(hit.message.peerId)}?messageId=${Uri.encode(hit.message.id)}"
+                        )
+                    }
                 )
             }
             composable(Screen.Contacts.route) {
@@ -522,8 +528,11 @@ fun LocaPeerNavHost(
                 PermissionsScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable(
-                route = "chat/{peerId}",
-                arguments = listOf(navArgument("peerId") { type = NavType.StringType }),
+                route = "chat/{peerId}?messageId={messageId}",
+                arguments = listOf(
+                    navArgument("peerId") { type = NavType.StringType },
+                    navArgument("messageId") { type = NavType.StringType; nullable = true; defaultValue = null }
+                ),
                 enterTransition = { slideEnter },
                 exitTransition = { slideExit },
                 popEnterTransition = { slidePopEnter },
@@ -531,6 +540,7 @@ fun LocaPeerNavHost(
             ) { entry ->
                 ChatScreen(
                     peerId = entry.arguments?.getString("peerId") ?: "",
+                    openMessageId = entry.arguments?.getString("messageId"),
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToMap = { lat, lng ->
                         // New map entry so the target is delivered: a launchSingleTop reuse keeps
@@ -556,8 +566,11 @@ fun LocaPeerNavHost(
                 )
             }
             composable(
-                route = "groupchat/{circleId}",
-                arguments = listOf(navArgument("circleId") { type = NavType.StringType }),
+                route = "groupchat/{circleId}?messageId={messageId}",
+                arguments = listOf(
+                    navArgument("circleId") { type = NavType.StringType },
+                    navArgument("messageId") { type = NavType.StringType; nullable = true; defaultValue = null }
+                ),
                 enterTransition = { slideEnter },
                 exitTransition = { slideExit },
                 popEnterTransition = { slidePopEnter },
@@ -565,6 +578,7 @@ fun LocaPeerNavHost(
             ) { entry ->
                 GroupChatScreen(
                     circleId = entry.arguments?.getString("circleId") ?: "",
+                    openMessageId = entry.arguments?.getString("messageId"),
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToMap = { lat, lng ->
                         // New map entry so the target is delivered: a launchSingleTop reuse keeps

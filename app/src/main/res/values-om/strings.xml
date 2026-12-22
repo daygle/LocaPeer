@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Bakka Qoodi</string>
     <string name="chat_input_placeholder">Ergaa…</string>
     <string name="chat_cd_send">Ergi</string>
+    <string name="chat_cd_jump_newest">Gara ergaa haaraa deemi</string>
 
     <string name="common_close">Cufi</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Geengoowwan</string>
     <string name="geo_section_areas">Naannoowwan qoodaman</string>
     <string name="geo_section_assignments">Geofence ramadaman</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Furtuu dhuunfaa koo bakka nagaa ta\'etti kaa\'eera</string>
     <string name="onboarding_backup_continue">Itti fufi</string>
     <string name="onboarding_backup_copied">Furtuun gabatee waraabbiitti garagalfameera</string>

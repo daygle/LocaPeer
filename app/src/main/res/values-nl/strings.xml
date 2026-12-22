@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Locatie delen</string>
     <string name="chat_input_placeholder">Bericht…</string>
     <string name="chat_cd_send">Versturen</string>
+    <string name="chat_cd_jump_newest">Naar nieuwste bericht gaan</string>
 
     <string name="common_close">Sluiten</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Kringen</string>
     <string name="geo_section_areas">Gedeelde gebieden</string>
     <string name="geo_section_assignments">Toegewezen geofences</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Ik heb mijn privésleutel op een veilige plek bewaard</string>
     <string name="onboarding_backup_continue">Doorgaan</string>
     <string name="onboarding_backup_copied">Sleutel gekopieerd naar klembord</string>

@@ -1,17 +1,31 @@
 package com.locapeer.messaging
 
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.locapeer.R
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.MessageType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * How many messages a chat loads at a time. A chat opens on the newest page and loads the next
@@ -66,4 +80,71 @@ internal fun withMedia(
         if (needsMedia && value == null) value = load(msg.id)
     }
     return remember(msg, media) { if (media == null) msg else msg.copy(mediaBase64 = media) }
+}
+
+/** Rows from the end within which a chat counts as being at its newest message. */
+private const val NEAR_BOTTOM_ROWS = 3
+
+/** Messages from others that arrived after [seenId], the newest one the reader has reached. */
+internal fun newSince(messages: List<MessageEntity>, seenId: String?): Int {
+    if (seenId == null) return 0
+    val at = messages.indexOfLast { it.id == seenId }
+    return if (at < 0) 0 else messages.subList(at + 1, messages.size).count { !it.isMine }
+}
+
+/** Button back to the newest message, shown while the reader is further up. Its badge counts the
+ *  messages that arrived meanwhile. */
+@Composable
+internal fun JumpToNewestButton(listState: LazyListState, messages: List<MessageEntity>) {
+    val scope = rememberCoroutineScope()
+    val nearBottom by remember(listState) {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull()
+            last == null || last.index >= info.totalItemsCount - NEAR_BOTTOM_ROWS
+        }
+    }
+    var seenId by remember(listState) { mutableStateOf<String?>(null) }
+    val newestId = messages.lastOrNull()?.id
+    LaunchedEffect(nearBottom, newestId) { if (nearBottom) seenId = newestId }
+    if (nearBottom) return
+    val arrived = newSince(messages, seenId)
+    BadgedBox(badge = { if (arrived > 0) Badge { Text("$arrived") } }) {
+        SmallFloatingActionButton(
+            onClick = { scope.launch { if (messages.isNotEmpty()) listState.scrollToItem(messages.size - 1) } }
+        ) {
+            Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.chat_cd_jump_newest))
+        }
+    }
+}
+
+/**
+ * Opens a chat at [messageId], a search result: loads far enough back, then scrolls there once.
+ * [ready] is true after the screen's own jump to the newest message, which this must follow.
+ */
+@Composable
+internal fun OpenAtMessage(
+    messageId: String?,
+    listState: LazyListState,
+    messages: List<MessageEntity>,
+    limit: MutableStateFlow<Int>,
+    ready: Boolean,
+    messagesBackTo: suspend (String) -> Int,
+) {
+    if (messageId == null) return
+    var done by rememberSaveable(messageId) { mutableStateOf(false) }
+    if (done) return
+    LaunchedEffect(messageId) {
+        val needed = messagesBackTo(messageId)
+        // Deleted since the search.
+        if (needed == 0) done = true
+        if (needed > limit.value) limit.value = needed + CHAT_PAGE_SIZE
+    }
+    val index = messages.indexOfFirst { it.id == messageId }
+    LaunchedEffect(ready, index >= 0) {
+        if (ready && index >= 0) {
+            listState.scrollToItem(index)
+            done = true
+        }
+    }
 }

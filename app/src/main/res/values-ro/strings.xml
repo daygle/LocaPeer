@@ -513,6 +513,7 @@
     <string name="chat_cd_share_location">Partajați locația</string>
     <string name="chat_input_placeholder">Mesaj…</string>
     <string name="chat_cd_send">Trimiteți</string>
+    <string name="chat_cd_jump_newest">Salt la cel mai nou mesaj</string>
 
     <string name="common_close">Închideți</string>
 
@@ -867,8 +868,6 @@
     <string name="circles_title">Cercuri</string>
     <string name="geo_section_areas">Zone partajate</string>
     <string name="geo_section_assignments">Geofence atribuite</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Mi-am salvat cheia privată într-un loc sigur</string>
     <string name="onboarding_backup_continue">Continuă</string>
     <string name="onboarding_backup_copied">Cheie copiată în clipboard</string>

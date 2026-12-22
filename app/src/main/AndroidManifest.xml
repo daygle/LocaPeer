@@ -154,6 +154,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- Reply and Mark Read on message notifications -->
+        <receiver
+            android:name=".messaging.MessageActionReceiver"
+            android:exported="false" />
+
         <!-- Notification action receiver for supervised mode registration -->
         <receiver
             android:name=".supervised.SupervisedRegisterReceiver"

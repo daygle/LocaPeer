@@ -495,6 +495,7 @@
     <string name="chat_cd_share_location">Kongsi Lokasi</string>
     <string name="chat_input_placeholder">Mesej…</string>
     <string name="chat_cd_send">Hantar</string>
+    <string name="chat_cd_jump_newest">Pergi ke mesej terbaharu</string>
 
     <string name="common_close">Tutup</string>
 
@@ -837,8 +838,6 @@
     <string name="circles_title">Bulatan</string>
     <string name="geo_section_areas">Kawasan dikongsi</string>
     <string name="geo_section_assignments">Geofence yang diperuntukkan</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Saya telah menyimpan kunci peribadi saya di tempat selamat</string>
     <string name="onboarding_backup_continue">Lanjutkan</string>
     <string name="onboarding_backup_copied">Kunci disalin ke papan keratan</string>

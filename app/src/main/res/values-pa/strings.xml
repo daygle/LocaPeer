@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰੋ</string>
     <string name="chat_input_placeholder">ਸੁਨੇਹਾ…</string>
     <string name="chat_cd_send">ਭੇਜੋ</string>
+    <string name="chat_cd_jump_newest">ਸਭ ਤੋਂ ਨਵੇਂ ਸੁਨੇਹੇ \'ਤੇ ਜਾਓ</string>
 
     <string name="common_close">ਬੰਦ ਕਰੋ</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">ਸਰਕਲ</string>
     <string name="geo_section_areas">ਸਾਂਝੇ ਖੇਤਰ</string>
     <string name="geo_section_assignments">ਨਿਯੁਕਤ ਜੀਓਫੈਂਸ</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">ਮੈਂ ਆਪਣੀ ਨਿੱਜੀ ਕੁੰਜੀ ਸੁਰੱਖਿਅਤ ਥਾਂ \'ਤੇ ਸੰਭਾਲ ਲਈ ਹੈ</string>
     <string name="onboarding_backup_continue">ਜਾਰੀ ਰੱਖੋ</string>
     <string name="onboarding_backup_copied">ਕੁੰਜੀ ਕਲਿੱਪਬੋਰਡ \'ਤੇ ਕਾਪੀ ਹੋਈ</string>

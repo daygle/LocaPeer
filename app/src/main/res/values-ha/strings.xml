@@ -504,6 +504,7 @@
     <string name="chat_cd_share_location">Raba Wuri</string>
     <string name="chat_input_placeholder">Saƙo…</string>
     <string name="chat_cd_send">Aika</string>
+    <string name="chat_cd_jump_newest">Je zuwa sabon saƙo</string>
 
     <string name="common_close">Rufe</string>
 
@@ -852,8 +853,6 @@
     <string name="circles_title">Da\'iru</string>
     <string name="geo_section_areas">Wuraren da aka raba</string>
     <string name="geo_section_assignments">Geofence da aka ba da</string>
-    <string name="group_notif_body">%1$s: %2$s</string>
-    <string name="group_notif_title">%1$s</string>
     <string name="onboarding_backup_confirm">Na ajiye maɓallin sirri na a wuri mai aminci</string>
     <string name="onboarding_backup_continue">Ci gaba</string>
     <string name="onboarding_backup_copied">An kwafi maɓalli zuwa allo</string>
