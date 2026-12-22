@@ -91,7 +91,34 @@ class AdaptiveIntervalManagerTest {
         assertEquals(15 * 60_000L, manager.getIntervalMillis(settings))
         liveViewRegistry.grant("viewer-pubkey")
         assertTrue(manager.isLiveViewActive(allowBoost = true))
+        assertEquals(LIVE_VIEW_RELAXED_INTERVAL_MS, manager.getIntervalMillis(settings))
+        manager.updateMotionState(MotionState.WALKING)
         assertEquals(LIVE_VIEW_INTERVAL_MS, manager.getIntervalMillis(settings))
+    }
+
+    @Test
+    fun `a possible departure lifts the stationary live limit`() {
+        manager.updateMotionState(MotionState.STATIONARY)
+        assertEquals(LIVE_VIEW_INTERVAL_MS, manager.liveIntervalMillis(settings, maybeDeparting = true))
+    }
+
+    @Test
+    fun `battery saver slows live view but not the regular cadence or sos`() {
+        manager.updateMotionState(MotionState.DRIVING)
+        manager.updatePowerSaving(true)
+        assertEquals(2 * 60_000L, manager.getIntervalMillis(settings))
+        liveViewRegistry.grant("viewer")
+        assertEquals(LIVE_VIEW_RELAXED_INTERVAL_MS, manager.getIntervalMillis(settings))
+        assertEquals(LIVE_VIEW_RELAXED_INTERVAL_MS, manager.liveIntervalMillis(settings, maybeDeparting = true))
+        manager.setSosMode(enabled = true)
+        assertEquals(15_000L, manager.getIntervalMillis(settings))
+    }
+
+    @Test
+    fun `a slower chosen live interval is kept while still`() {
+        manager.updateMotionState(MotionState.STATIONARY)
+        liveViewRegistry.grant("viewer")
+        assertEquals(30_000L, manager.getIntervalMillis(settings.copy(liveUpdateIntervalSeconds = 30)))
     }
 
     @Test

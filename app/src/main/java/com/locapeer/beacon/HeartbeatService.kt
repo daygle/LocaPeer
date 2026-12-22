@@ -231,9 +231,9 @@ internal fun movingPollMs(cadenceState: MotionState, arFeedLive: Boolean): Long 
 internal fun firstFixMaxAgeMs(oldPriority: Int, oldPollMs: Long, newPriority: Int, newPollMs: Long): Long =
     if (oldPollMs > 0L && newPriority >= oldPriority && newPollMs >= oldPollMs) oldPollMs else 0L
 
-/** Use the same Battery Saver policy for the location stream and one-shot arrival fixes. */
-internal fun accurateFixPriority(batterySaver: Boolean, isSos: Boolean): Int =
-    if (batterySaver && !isSos) Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY
+/** One power policy for the location stream and one-shot arrival fixes. */
+internal fun accurateFixPriority(batterySaver: Boolean, lowBattery: Boolean, isSos: Boolean): Int =
+    if ((batterySaver || lowBattery) && !isSos) Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY
 
 @AndroidEntryPoint
 class HeartbeatService : LifecycleService() {
@@ -629,7 +629,8 @@ class HeartbeatService : LifecycleService() {
                 updateLocationRequest()
                 reschedulePulse()
             }
-            // Battery Saver only changes the GPS power profile, never the pulse cadence.
+            // Battery Saver changes the GPS power profile and slows live updates; the regular
+            // cadence is never changed. The next live pulse picks the new interval up by itself.
             if (isPowerSaving() != wasPowerSaving) updateLocationRequest()
         }
     }
@@ -637,8 +638,8 @@ class HeartbeatService : LifecycleService() {
     /**
      * True while the system Battery Saver is on. The user has asked the whole device to
      * save power, so GPS gives up its high-accuracy modes and the stationary poll relaxes
-     * to its backstop interval - but the heartbeat cadence, live view and every feature
-     * keep working. SOS is exempt, like the low-battery profile.
+     * to its backstop interval and live view slows down - but the heartbeat cadence and
+     * every feature keep working. SOS is exempt, like the low-battery profile.
      */
     private fun isPowerSaving(): Boolean =
         !isSos && batterySaverEnabled()
@@ -1362,7 +1363,8 @@ class HeartbeatService : LifecycleService() {
         val batterySaver = batterySaverEnabled()
         val powerSaving = batterySaver && !isSos
         wasPowerSaving = powerSaving
-        val accuratePriority = accurateFixPriority(batterySaver, isSos)
+        intervalManager.updatePowerSaving(powerSaving)
+        val accuratePriority = accurateFixPriority(batterySaver, lowBattery, isSos)
         val priority = when {
             isSos -> accuratePriority
             lowBattery -> Priority.PRIORITY_LOW_POWER
@@ -1376,7 +1378,7 @@ class HeartbeatService : LifecycleService() {
         val pollIntervalMs = when {
             isSos -> 10_000L
             lowBattery -> lowBatteryPollMs(intervalManager.cadenceIntervalMillis(currentSettings))
-            liveView -> intervalManager.liveIntervalMillis(currentSettings)
+            liveView -> intervalManager.liveIntervalMillis(currentSettings, maybeDeparting = boosting)
             // Sample fast during either boost so a usable fix actually lands inside the
             // window; both must precede the stationary branch, which otherwise waits 5
             // minutes - the classification boost can now be live WHILE stationary, when
@@ -1756,7 +1758,7 @@ class HeartbeatService : LifecycleService() {
     @SuppressLint("MissingPermission")
     private fun fetchFreshFixForArrival() {
         val request = CurrentLocationRequest.Builder()
-            .setPriority(accurateFixPriority(batterySaverEnabled(), isSos))
+            .setPriority(accurateFixPriority(batterySaverEnabled(), intervalManager.isLowBattery(), isSos))
             .setMaxUpdateAgeMillis(ARRIVAL_FIX_MAX_AGE_MS)
             .setDurationMillis(ARRIVAL_FIX_TIMEOUT_MS)
             .build()
@@ -2192,7 +2194,10 @@ class HeartbeatService : LifecycleService() {
                                 },
                                 crypto = crypto
                             )
-                            relayClient.publishEvent(event)
+                            // A live-only pulse is replaced seconds later, so it is sent now or
+                            // dropped. Queued for an offline relay, a watched drive would push
+                            // the regular heartbeats out of that relay's capped queue.
+                            relayClient.publishEvent(event, queueIfUndelivered = cadencePulse)
                             sentCount++
                         } catch (e: kotlinx.coroutines.CancellationException) {
                             throw e
