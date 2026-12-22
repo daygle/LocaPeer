@@ -772,7 +772,7 @@ class NostrRelayClient @Inject constructor(
                     relay.send(wire)
                 }
                 if (!success) {
-                    if (queueIfUndelivered) scope.launch { queuePending(relay.url, frame) }
+                    if (queueIfUndelivered) scope.launch { queueForRetry(relay.url, listOf(frame)) }
                     relay.scheduleReconnect()
                 }
             } else {
@@ -785,10 +785,20 @@ class NostrRelayClient @Inject constructor(
 
         if (disconnectedRelays.isNotEmpty()) {
             scope.launch {
-                disconnectedRelays.forEach { relay -> queuePending(relay.url, frame) }
+                disconnectedRelays.forEach { relay -> queueForRetry(relay.url, listOf(frame)) }
             }
         }
     }
+
+    /** Queue events that did not reach [relayUrl], and flush again if it is connected by then:
+     *  the flush made on connecting may have read the outbox before these rows were in it. */
+    private suspend fun queueForRetry(relayUrl: String, frames: List<String>) = queueThenFlush(
+        frames = frames,
+        queue = { queuePending(relayUrl, it) },
+        // Looked up after queueing, so a connection that replaced the old one is found too.
+        isConnected = { relays[relayUrl]?.isConnected == true },
+        flush = { relays[relayUrl]?.let(::flushPendingTo) }
+    )
 
     /** Persist a failed/offline event for later flush, then bound the heartbeat backlog
      *  (age + count) so self-superseding location beats can't grow the table without end
@@ -1315,9 +1325,7 @@ class NostrRelayClient @Inject constructor(
             removeExpiredAcks()
             val live = acks.drainOnClose().filter { it.pendingRowId == null }
             if (live.isNotEmpty()) scope.launch {
-                live.forEach { queuePending(url, it.message) }
-                // The replacement may have connected and flushed before these inserts finished.
-                relays[url]?.takeIf { it !== this@RelayConnection && it.isConnected }?.let(::flushPendingTo)
+                queueForRetry(url, live.map { it.message })
             }
         }
 
@@ -1641,6 +1649,21 @@ class NostrRelayClient @Inject constructor(
             }
         }
     }
+}
+
+/**
+ * Queue [frames], then [flush] if the relay is connected. The connection must be checked after the
+ * inserts: a relay marks itself connected before it flushes, so either that flush reads the new
+ * rows or this check sees the connection. Checked earlier, a row could miss both and stay queued.
+ */
+internal suspend fun queueThenFlush(
+    frames: List<String>,
+    queue: suspend (String) -> Unit,
+    isConnected: () -> Boolean,
+    flush: () -> Unit
+) {
+    frames.forEach { queue(it) }
+    if (isConnected()) flush()
 }
 
 /** Send rows in order, skipping any purged since the batch was read. */
