@@ -60,4 +60,13 @@ class AttachmentDraftsTest {
         drafts.assignShared("alice")
         assertTrue(drafts.drafts.value.isEmpty())
     }
+
+    @Test fun `unsent text is kept per conversation until it is sent`() {
+        val drafts = AttachmentDrafts()
+        drafts.setTypedText("alice", "half a mess")
+        assertEquals("half a mess", drafts.typedText("alice"))
+        assertEquals("", drafts.typedText("bob"))
+        drafts.setTypedText("alice", "")
+        assertEquals("", drafts.typedText("alice"))
+    }
 }

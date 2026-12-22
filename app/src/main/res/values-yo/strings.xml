@@ -805,7 +805,7 @@
     <string name="chat_cd_view_image">Wo fọ́tò</string>
     <string name="chat_delivery_details_title">Ipò ìránṣẹ́</string>
     <string name="chat_delivery_state_delivered">Ti dé ẹ̀rọ olùgbà</string>
-    <string name="chat_delivery_state_failed">Kùnà - ìránṣẹ́ dì ní ìlà</string>
+    <string name="chat_delivery_state_failed">Kùnà</string>
     <string name="chat_delivery_state_read">Olùgbà ti kà á</string>
     <string name="chat_delivery_state_sending">Ń fi ránṣẹ́…</string>
     <string name="chat_delivery_state_sent">A ti firánṣẹ́ (relay gbà)</string>

@@ -388,6 +388,20 @@ class NostrRelayClient @Inject constructor(
     /** Emits Nostr event IDs that any relay accepted (OK true). */
     val okEvents: SharedFlow<String> by lazy { _okEvents }
 
+    private val _refusedEvents = MutableSharedFlow<String>(extraBufferCapacity = 64)
+    /** Emits Nostr event IDs that a relay refused for good while no other relay still has them
+     *  queued or unanswered. */
+    val refusedEvents: SharedFlow<String> = _refusedEvents
+
+    /** [relayUrl] will never take [eventId]: report it unless another relay still might. */
+    private suspend fun reportRefused(eventId: String, relayUrl: String) {
+        val stillTrying = outboxMutex.withLock {
+            relays.values.any { it.acks.isAwaiting(eventId) } ||
+                pendingMessageDao.isQueuedElsewhere(eventId, relayUrl)
+        }
+        if (!stillTrying) _refusedEvents.emit(eventId)
+    }
+
     private val subsLock = Any()
     private val activeSubscriptions = mutableMapOf<String, NostrFilter>()
     private var nextHistoryRequest = 0L
@@ -1606,11 +1620,15 @@ class NostrRelayClient @Inject constructor(
                                 return
                             }
                             val innerId = onRelayAnswer(eventId, accepted, message) ?: return
-                            if (accepted) {
+                            // "duplicate" means the relay already has it, so it was sent.
+                            if (accepted || OutboxAckTracker.isDuplicate(message)) {
                                 // Listeners know the app event's id, not the wrap's.
                                 scope.launch { _okEvents.emit(innerId) }
                                 Log.i(TAG, "OK from $logHost: accepted ${eventId.take(64)}")
                             } else {
+                                if (OutboxAckTracker.isFinalRejection(message)) {
+                                    scope.launch { reportRefused(innerId, url) }
+                                }
                                 // Both strings are relay-supplied and unbounded.
                                 Log.w(TAG, "OK from $logHost: rejected ${eventId.take(64)} - ${message.take(200)}")
                             }

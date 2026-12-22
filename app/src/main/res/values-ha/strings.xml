@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">Duba hoto</string>
     <string name="chat_delivery_details_title">Matsayin saƙo</string>
     <string name="chat_delivery_state_delivered">An kai wa na\'urar mai karɓa</string>
-    <string name="chat_delivery_state_failed">Ya kasa - saƙo ya makale a layi</string>
+    <string name="chat_delivery_state_failed">Ya kasa</string>
     <string name="chat_delivery_state_read">Mai karɓa ya karanta</string>
     <string name="chat_delivery_state_sending">Ana aikawa…</string>
     <string name="chat_delivery_state_sent">An aika (relay ya karɓa)</string>

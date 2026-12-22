@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">Visa foto</string>
     <string name="chat_delivery_details_title">Meddelandestatus</string>
     <string name="chat_delivery_state_delivered">Levererat till mottagarens enhet</string>
-    <string name="chat_delivery_state_failed">Misslyckades - meddelandet fastnade i kön</string>
+    <string name="chat_delivery_state_failed">Misslyckades</string>
     <string name="chat_delivery_state_read">Läst av mottagaren</string>
     <string name="chat_delivery_state_sending">Skickar…</string>
     <string name="chat_delivery_state_sent">Skickat (accepterat av relä)</string>

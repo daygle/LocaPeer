@@ -73,9 +73,10 @@ class RetentionEnforcementWorker @AssistedInject constructor(
             }
             val peerMap = peers.associateBy { it.deviceId }
 
-            pendingMessageDao.deleteOlderThan(
-                System.currentTimeMillis() - OUTBOX_TTL_DAYS * 24 * 3600 * 1000L
-            )
+            val outboxCutoff = System.currentTimeMillis() - OUTBOX_TTL_DAYS * 24 * 3600 * 1000L
+            pendingMessageDao.deleteOlderThan(outboxCutoff)
+            // Nothing will send these any more, so stop showing them as "sending".
+            messageDao.markFailedOlderThan(outboxCutoff)
             // Age out stale incoming track requests (never actioned) regardless of retention
             // settings, so the table and its notifications can't grow without bound from a
             // stranger cycling keys. Runs before the no-retention early-out below.

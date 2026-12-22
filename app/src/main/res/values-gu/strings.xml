@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">ફોટો જુઓ</string>
     <string name="chat_delivery_details_title">સંદેશ સ્થિતિ</string>
     <string name="chat_delivery_state_delivered">પ્રાપ્તકર્તાના ડિવાઇસ પર પહોંચ્યો</string>
-    <string name="chat_delivery_state_failed">નિષ્ફળ - સંદેશ કતારમાં અટવાયો</string>
+    <string name="chat_delivery_state_failed">નિષ્ફળ</string>
     <string name="chat_delivery_state_read">પ્રાપ્તકર્તાએ વાંચ્યો</string>
     <string name="chat_delivery_state_sending">મોકલી રહ્યું છે…</string>
     <string name="chat_delivery_state_sent">મોકલ્યો (રિલેએ સ્વીકાર્યો)</string>

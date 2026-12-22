@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">ಫೋಟೋ ವೀಕ್ಷಿಸಿ</string>
     <string name="chat_delivery_details_title">ಸಂದೇಶ ಸ್ಥಿತಿ</string>
     <string name="chat_delivery_state_delivered">ಸ್ವೀಕರಿಸುವವರ ಸಾಧನಕ್ಕೆ ತಲುಪಿದೆ</string>
-    <string name="chat_delivery_state_failed">ವಿಫಲವಾಗಿದೆ - ಸಂದೇಶ ಸಾಲಿನಲ್ಲಿ ಸಿಲುಕಿದೆ</string>
+    <string name="chat_delivery_state_failed">ವಿಫಲವಾಗಿದೆ</string>
     <string name="chat_delivery_state_read">ಸ್ವೀಕರಿಸುವವರು ಓದಿದ್ದಾರೆ</string>
     <string name="chat_delivery_state_sending">ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="chat_delivery_state_sent">ಕಳುಹಿಸಲಾಗಿದೆ (ರಿಲೇ ಸ್ವೀಕರಿಸಿದೆ)</string>

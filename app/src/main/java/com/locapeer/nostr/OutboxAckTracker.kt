@@ -36,6 +36,10 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
     @Synchronized
     fun inFlightCount(): Int = inFlight.size
 
+    /** Whether the app event [innerId] was sent and still awaits an answer. */
+    @Synchronized
+    fun isAwaiting(innerId: String): Boolean = inFlight.values.any { it.innerId == innerId }
+
     @Synchronized
     fun isRowInFlight(pendingRowId: Long): Boolean = inFlight.values.any { it.pendingRowId == pendingRowId }
 
@@ -80,6 +84,10 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
             val prefix = message.substringBefore(':', missingDelimiterValue = "").trim().lowercase()
             return prefix in FINAL_REJECTION_PREFIXES
         }
+
+        /** Whether an `OK false` [message] says the relay already stores the event. */
+        fun isDuplicate(message: String): Boolean =
+            message.substringBefore(':', missingDelimiterValue = "").trim().lowercase() == "duplicate"
 
         /** NIP-01 `OK false` prefixes that mean the relay will never accept this event. */
         private val FINAL_REJECTION_PREFIXES =

@@ -819,7 +819,7 @@
     <string name="chat_cd_view_image">Ver foto</string>
     <string name="chat_delivery_details_title">Estado del mensaje</string>
     <string name="chat_delivery_state_delivered">Entregado al dispositivo del destinatario</string>
-    <string name="chat_delivery_state_failed">Error: el mensaje se quedó en la cola</string>
+    <string name="chat_delivery_state_failed">Error</string>
     <string name="chat_delivery_state_read">Leído por el destinatario</string>
     <string name="chat_delivery_state_sending">Enviando…</string>
     <string name="chat_delivery_state_sent">Enviado (aceptado por el relé)</string>

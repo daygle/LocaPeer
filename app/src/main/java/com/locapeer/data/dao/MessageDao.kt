@@ -190,15 +190,35 @@ interface MessageDao {
     suspend fun getMineForGroup(groupId: String): List<MessageEntity>
 
     /**
-     * Relay acknowledgement (OK true): SENDING -> SENT only. Every relay that accepts the event
+     * Relay acknowledgement (OK true): SENDING or FAILED -> SENT only (another relay may still
+     * take a message that one refused). Every relay that accepts the event
      * sends its own OK, often after the recipient's delivery ack or read receipt has already
      * landed, so an unconditional update would regress DELIVERED/READ back to SENT.
      */
     @Query(
         "UPDATE messages SET deliveryState = 'SENT' " +
-            "WHERE nostrEventId = :nostrEventId AND nostrEventId != '' AND deliveryState = 'SENDING'"
+            "WHERE nostrEventId = :nostrEventId AND nostrEventId != '' AND deliveryState IN ('SENDING', 'FAILED')"
     )
     suspend fun markSentByNostrEventId(nostrEventId: String)
+
+    /** No relay will take this message: SENDING -> FAILED only. */
+    @Query(
+        "UPDATE messages SET deliveryState = 'FAILED' " +
+            "WHERE nostrEventId = :nostrEventId AND nostrEventId != '' AND deliveryState = 'SENDING'"
+    )
+    suspend fun markFailedByNostrEventId(nostrEventId: String)
+
+    /** Messages still unsent when the outbox gave up on everything queued before [before]. */
+    @Query("UPDATE messages SET deliveryState = 'FAILED' WHERE isMine = 1 AND deliveryState = 'SENDING' AND timestamp < :before")
+    suspend fun markFailedOlderThan(before: Long)
+
+    /** A retry didn't go out: the message can be retried again. */
+    @Query("UPDATE messages SET deliveryState = 'FAILED' WHERE id = :id AND deliveryState = 'SENDING'")
+    suspend fun releaseFailed(id: String)
+
+    /** Claims a failed message for a retry. Returns 0 if another tap already did. */
+    @Query("UPDATE messages SET deliveryState = 'SENDING' WHERE id = :id AND deliveryState = 'FAILED'")
+    suspend fun claimFailed(id: String): Int
 
     /**
      * Scoped variant used when a peer reports delivery/read state (DELIVERY_ACK / READ_RECEIPT).

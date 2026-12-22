@@ -805,7 +805,7 @@
     <string name="chat_cd_view_image">Lihat foto</string>
     <string name="chat_delivery_details_title">Status pesan</string>
     <string name="chat_delivery_state_delivered">Dihantar ke peranti penerima</string>
-    <string name="chat_delivery_state_failed">Gagal - mesej tersekat dalam baris gilir</string>
+    <string name="chat_delivery_state_failed">Gagal</string>
     <string name="chat_delivery_state_read">Dibaca oleh penerima</string>
     <string name="chat_delivery_state_sending">Menghantar…</string>
     <string name="chat_delivery_state_sent">Dihantar (geganti menerima)</string>

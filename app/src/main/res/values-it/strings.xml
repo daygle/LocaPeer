@@ -819,7 +819,7 @@
     <string name="chat_cd_view_image">Vedi foto</string>
     <string name="chat_delivery_details_title">Stato del messaggio</string>
     <string name="chat_delivery_state_delivered">Consegnato al dispositivo del destinatario</string>
-    <string name="chat_delivery_state_failed">Errore: messaggio bloccato in coda</string>
+    <string name="chat_delivery_state_failed">Errore</string>
     <string name="chat_delivery_state_read">Letto dal destinatario</string>
     <string name="chat_delivery_state_sending">Invio…</string>
     <string name="chat_delivery_state_sent">Inviato (accettato dal relay)</string>

@@ -27,6 +27,14 @@ interface PendingMessageDao {
     @Query("SELECT id, relayUrl, createdAt, substr(content, 1, 400) AS head FROM pending_messages ORDER BY id ASC")
     fun getAll(): Flow<List<QueuedMessage>>
 
+    /** Whether event [eventId] waits for a relay other than [relayUrl]. The id is near the start of
+     *  the stored frame, so the media further in is not searched. */
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM pending_messages WHERE relayUrl != :relayUrl " +
+            "AND instr(substr(content, 1, 400), :eventId) > 0)"
+    )
+    suspend fun isQueuedElsewhere(eventId: String, relayUrl: String): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(msg: PendingMessageEntity)
 

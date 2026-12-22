@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">Προβολή φωτογραφίας</string>
     <string name="chat_delivery_details_title">Κατάσταση μηνύματος</string>
     <string name="chat_delivery_state_delivered">Παραδόθηκε στη συσκευή του παραλήπτη</string>
-    <string name="chat_delivery_state_failed">Απέτυχε - το μήνυμα κόλλησε στην ουρά</string>
+    <string name="chat_delivery_state_failed">Απέτυχε</string>
     <string name="chat_delivery_state_read">Διαβάστηκε από τον παραλήπτη</string>
     <string name="chat_delivery_state_sending">Αποστολή…</string>
     <string name="chat_delivery_state_sent">Στάλθηκε (έγινε αποδεκτό από τον αναμεταδότη)</string>

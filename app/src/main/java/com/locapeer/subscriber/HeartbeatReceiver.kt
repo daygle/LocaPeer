@@ -599,6 +599,15 @@ class HeartbeatReceiver @Inject constructor(
                 }
             }
             .launchIn(scope)
+        relayClient.refusedEvents
+            .onEach { eventId ->
+                try {
+                    messageDao.markFailedByNostrEventId(eventId)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to mark message as not sent", e)
+                }
+            }
+            .launchIn(scope)
         // Channel names are user-visible: rebuild them when the app language changes.
         com.locapeer.util.AppLocale.changes.drop(1)
             .onEach { com.locapeer.util.AppNotifications.ensureChannels(context) }
@@ -818,6 +827,7 @@ class HeartbeatReceiver @Inject constructor(
         // already gone would otherwise clear every decoded thumbnail - making every image bubble
         // in every chat decode again - whenever the sender chooses to resend this request.
         if (deleted > 0) {
+            clearNotificationOfDeleted(event.pubkey)
             // Reactions on the rows the peer asked us to purge would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
             com.locapeer.messaging.MediaCache.forgetDeletedMedia(context)
@@ -1467,7 +1477,7 @@ class HeartbeatReceiver @Inject constructor(
                         replyToId = replyToId,
                     )
                 )
-                sendGroupMessageNotification(notifyName, sender.displayName, preview, group.gid)
+                sendGroupMessageNotification(notifyName, sender.displayName, preview, group.gid, event.id)
                 return
             }
             // Safety net: never persist raw magic-prefixed bytes (corrupted or unsupported media
@@ -1492,7 +1502,7 @@ class HeartbeatReceiver @Inject constructor(
                     replyToId = replyToId
                 )
             )
-            sendGroupMessageNotification(notifyName, sender.displayName, content, group.gid)
+            sendGroupMessageNotification(notifyName, sender.displayName, content, group.gid, event.id)
             return
         }
 
@@ -1528,7 +1538,7 @@ class HeartbeatReceiver @Inject constructor(
             messageDao.insert(mediaMsg)
             applyEarlyReplyLink(event.pubkey, event.id)
             if (!isBlocked) {
-                sendBackgroundMessageNotification(sender.displayName, preview, event.pubkey)
+                sendBackgroundMessageNotification(sender.displayName, preview, event.pubkey, event.id)
                 sendDeliveryAck(event.pubkey, event.id)
             }
             return
@@ -1556,9 +1566,16 @@ class HeartbeatReceiver @Inject constructor(
         messageDao.insert(msg)
         applyEarlyReplyLink(event.pubkey, event.id)
         if (!isBlocked) {
-            sendBackgroundMessageNotification(sender.displayName, plaintext, event.pubkey)
+            sendBackgroundMessageNotification(sender.displayName, plaintext, event.pubkey, event.id)
             sendDeliveryAck(event.pubkey, event.id)
         }
+    }
+
+    /** Clears a conversation's notification if the message it shows was deleted. One that shows a
+     *  later message stays. */
+    private suspend fun clearNotificationOfDeleted(conversationId: String) {
+        val shown = com.locapeer.util.AppNotifications.shownMessageId(context, conversationId) ?: return
+        if (!messageDao.existsById(shown)) com.locapeer.util.AppNotifications.cancelConversation(context, conversationId)
     }
 
     /**
@@ -1583,6 +1600,7 @@ class HeartbeatReceiver @Inject constructor(
             if (msg != null && msg.senderPublicKeyHex == event.pubkey) {
                 messageDao.delete(msg)
                 deleted = true
+                clearNotificationOfDeleted(msg.groupId ?: msg.peerId)
                 if (msg.groupId != null) deletedCircleRow = true
             } else if (msg == null && eventId.length == 64) {
                 // Not here (yet): remember it in case the message is still on its way. Keyed
@@ -2331,7 +2349,7 @@ class HeartbeatReceiver @Inject constructor(
         return true
     }
 
-    private suspend fun sendGroupMessageNotification(circleName: String, senderName: String, preview: String, circleId: String) {
+    private suspend fun sendGroupMessageNotification(circleName: String, senderName: String, preview: String, circleId: String, messageId: String) {
         if (!shouldSendAnyMessageNotification()) return
         if (prefs.mutedConversationIds.first().contains(AppPreferences.circleMuteKey(circleId))) return
         // The circle's chat is on screen: the message is already visible (and marked read).
@@ -2356,6 +2374,7 @@ class HeartbeatReceiver @Inject constructor(
         // A member with no name keeps none on the wire; name them here, in the reader's language.
         val senderLabel = senderName.ifBlank { context.getString(R.string.fallback_unknown) }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_MESSAGES)
+            .addExtras(android.os.Bundle().apply { putString(com.locapeer.util.AppNotifications.EXTRA_MESSAGE_ID, messageId) })
             .setSmallIcon(R.drawable.ic_notif_message)
             .setContentTitle(context.getString(R.string.group_notif_title, circleName))
             .setContentText(context.getString(R.string.group_notif_body, senderLabel, preview.take(80)))
@@ -2371,7 +2390,7 @@ class HeartbeatReceiver @Inject constructor(
         notificationManager.notify(circleId, NOTIF_ID_MESSAGE, notification)
     }
 
-    private suspend fun sendBackgroundMessageNotification(senderName: String, preview: String, peerId: String) {
+    private suspend fun sendBackgroundMessageNotification(senderName: String, preview: String, peerId: String, messageId: String) {
         if (!shouldSendAnyMessageNotification()) return
         if (prefs.mutedConversationIds.first().contains(AppPreferences.peerMuteKey(peerId))) return
         // The chat is on screen: the message is already visible (and marked read).
@@ -2390,6 +2409,7 @@ class HeartbeatReceiver @Inject constructor(
         }
         val pi = PendingIntent.getActivity(context, peerId.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_MESSAGES)
+            .addExtras(android.os.Bundle().apply { putString(com.locapeer.util.AppNotifications.EXTRA_MESSAGE_ID, messageId) })
             .setSmallIcon(R.drawable.ic_notif_message)
             .setContentTitle(senderLabel)
             .setContentText(preview.take(80))

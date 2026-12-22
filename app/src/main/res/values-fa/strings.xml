@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">مشاهده عکس</string>
     <string name="chat_delivery_details_title">وضعیت پیام</string>
     <string name="chat_delivery_state_delivered">به دستگاه گیرنده تحویل شد</string>
-    <string name="chat_delivery_state_failed">ناموفق - پیام در صف گیر کرده است</string>
+    <string name="chat_delivery_state_failed">ناموفق</string>
     <string name="chat_delivery_state_read">توسط گیرنده خوانده شد</string>
     <string name="chat_delivery_state_sending">در حال ارسال…</string>
     <string name="chat_delivery_state_sent">ارسال شد (رله پذیرفت)</string>

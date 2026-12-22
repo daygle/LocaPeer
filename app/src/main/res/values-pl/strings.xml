@@ -850,7 +850,7 @@
     <string name="chat_cd_view_image">Zobacz zdjęcie</string>
     <string name="chat_delivery_details_title">Status wiadomości</string>
     <string name="chat_delivery_state_delivered">Dostarczono na urządzenie odbiorcy</string>
-    <string name="chat_delivery_state_failed">Błąd - wiadomość utknęła w kolejce</string>
+    <string name="chat_delivery_state_failed">Błąd</string>
     <string name="chat_delivery_state_read">Przeczytane przez odbiorcę</string>
     <string name="chat_delivery_state_sending">Wysyłanie…</string>
     <string name="chat_delivery_state_sent">Wysłano (zaakceptowane przez przekaźnik)</string>

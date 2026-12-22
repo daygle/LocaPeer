@@ -880,7 +880,7 @@
     <string name="chat_cd_view_image">عرض الصورة</string>
     <string name="chat_delivery_details_title">حالة الرسالة</string>
     <string name="chat_delivery_state_delivered">تم التسليم إلى جهاز المستلم</string>
-    <string name="chat_delivery_state_failed">فشل - الرسالة عالقة في قائمة الانتظار</string>
+    <string name="chat_delivery_state_failed">فشل</string>
     <string name="chat_delivery_state_read">قرأها المستلم</string>
     <string name="chat_delivery_state_sending">جارٍ الإرسال…</string>
     <string name="chat_delivery_state_sent">تم الإرسال (قبله المُرحِّل)</string>

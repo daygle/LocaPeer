@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">Fotoğrafı görüntüle</string>
     <string name="chat_delivery_details_title">Mesaj durumu</string>
     <string name="chat_delivery_state_delivered">Alıcının cihazına iletildi</string>
-    <string name="chat_delivery_state_failed">Başarısız - mesaj sırada takıldı</string>
+    <string name="chat_delivery_state_failed">Başarısız</string>
     <string name="chat_delivery_state_read">Alıcı tarafından okundu</string>
     <string name="chat_delivery_state_sending">Gönderiliyor…</string>
     <string name="chat_delivery_state_sent">Gönderildi (röle kabul etti)</string>

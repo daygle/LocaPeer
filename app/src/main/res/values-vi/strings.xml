@@ -805,7 +805,7 @@
     <string name="chat_cd_view_image">Xem ảnh</string>
     <string name="chat_delivery_details_title">Trạng thái tin nhắn</string>
     <string name="chat_delivery_state_delivered">Đã gửi đến thiết bị của người nhận</string>
-    <string name="chat_delivery_state_failed">Thất bại - tin nhắn bị kẹt trong hàng đợi</string>
+    <string name="chat_delivery_state_failed">Thất bại</string>
     <string name="chat_delivery_state_read">Người nhận đã đọc</string>
     <string name="chat_delivery_state_sending">Đang gửi…</string>
     <string name="chat_delivery_state_sent">Đã gửi (relay đã chấp nhận)</string>

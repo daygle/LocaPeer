@@ -18,7 +18,7 @@ import javax.inject.Singleton
 data class AttachmentDraft(val uri: Uri?, val isImage: Boolean, val text: String = "")
 
 /**
- * Attachments waiting for the user to confirm them, one per conversation, and content another app
+ * Unsent text, attachments waiting for the user to confirm them, one per conversation, and content another app
  * shared that has no conversation yet. Held for the process, not by the screen: the app lock takes
  * the whole screen away when the user returns from the camera or a picker, and the draft must
  * still be there after unlocking.
@@ -29,6 +29,16 @@ class AttachmentDrafts @Inject constructor() {
     val drafts: StateFlow<Map<String, AttachmentDraft>> = _drafts.asStateFlow()
 
     private var shared: AttachmentDraft? = null
+
+    // Typed but unsent text, kept so that leaving the chat or turning the phone doesn't lose it.
+    // In memory only: unsent words are never written to disk.
+    private val typed = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    fun typedText(conversationId: String): String = typed[conversationId].orEmpty()
+
+    fun setTypedText(conversationId: String, text: String) {
+        if (text.isEmpty()) typed.remove(conversationId) else typed[conversationId] = text
+    }
 
     fun put(conversationId: String, draft: AttachmentDraft) = _drafts.update { it + (conversationId to draft) }
 

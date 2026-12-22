@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">Фотоны көру</string>
     <string name="chat_delivery_details_title">Хабар күйі</string>
     <string name="chat_delivery_state_delivered">Алушының құрылғысына жеткізілді</string>
-    <string name="chat_delivery_state_failed">Сәтсіз - хабар кезекте тұрып қалды</string>
+    <string name="chat_delivery_state_failed">Сәтсіз</string>
     <string name="chat_delivery_state_read">Алушы оқыды</string>
     <string name="chat_delivery_state_sending">Жіберілуде…</string>
     <string name="chat_delivery_state_sent">Жіберілді (реле қабылдады)</string>

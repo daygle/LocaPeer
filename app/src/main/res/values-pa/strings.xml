@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">ਫੋਟੋ ਵੇਖੋ</string>
     <string name="chat_delivery_details_title">ਸੁਨੇਹਾ ਸਥਿਤੀ</string>
     <string name="chat_delivery_state_delivered">ਪ੍ਰਾਪਤਕਰਤਾ ਦੇ ਡਿਵਾਈਸ \'ਤੇ ਪਹੁੰਚਿਆ</string>
-    <string name="chat_delivery_state_failed">ਅਸਫਲ - ਸੁਨੇਹਾ ਕਤਾਰ ਵਿੱਚ ਫਸ ਗਿਆ</string>
+    <string name="chat_delivery_state_failed">ਅਸਫਲ</string>
     <string name="chat_delivery_state_read">ਪ੍ਰਾਪਤਕਰਤਾ ਨੇ ਪੜ੍ਹਿਆ</string>
     <string name="chat_delivery_state_sending">ਭੇਜ ਰਿਹਾ ਹੈ…</string>
     <string name="chat_delivery_state_sent">ਭੇਜਿਆ (ਰਿਲੇ ਨੇ ਸਵੀਕਾਰ ਕੀਤਾ)</string>

@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">Wêne bibîne</string>
     <string name="chat_delivery_details_title">Rewşa peyamê</string>
     <string name="chat_delivery_state_delivered">Gihişt cîhaza wergir</string>
-    <string name="chat_delivery_state_failed">Bi ser neket - peyam di rêzê de asê ma</string>
+    <string name="chat_delivery_state_failed">Bi ser neket</string>
     <string name="chat_delivery_state_read">Ji hêla wergir ve hate xwendin</string>
     <string name="chat_delivery_state_sending">Tê şandin…</string>
     <string name="chat_delivery_state_sent">Hate şandin (releyê qebûl kir)</string>

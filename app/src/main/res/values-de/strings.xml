@@ -819,7 +819,7 @@
     <string name="chat_cd_view_image">Foto ansehen</string>
     <string name="chat_delivery_details_title">Nachrichtenstatus</string>
     <string name="chat_delivery_state_delivered">An das Gerät des Empfängers zugestellt</string>
-    <string name="chat_delivery_state_failed">Fehlgeschlagen - Nachricht hängt in der Warteschlange</string>
+    <string name="chat_delivery_state_failed">Fehlgeschlagen</string>
     <string name="chat_delivery_state_read">Vom Empfänger gelesen</string>
     <string name="chat_delivery_state_sending">Wird gesendet…</string>
     <string name="chat_delivery_state_sent">Gesendet (vom Relay angenommen)</string>

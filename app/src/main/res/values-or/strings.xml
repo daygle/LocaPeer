@@ -820,7 +820,7 @@
     <string name="chat_cd_view_image">ଫଟୋ ଦେଖନ୍ତୁ</string>
     <string name="chat_delivery_details_title">ବାର୍ତ୍ତା ସ୍ଥିତି</string>
     <string name="chat_delivery_state_delivered">ପ୍ରାପକଙ୍କ ଡିଭାଇସକୁ ପହଞ୍ଚିଲା</string>
-    <string name="chat_delivery_state_failed">ବିଫଳ - ବାର୍ତ୍ତା ଧାଡ଼ିରେ ଅଟକି ଯାଇଛି</string>
+    <string name="chat_delivery_state_failed">ବିଫଳ</string>
     <string name="chat_delivery_state_read">ପ୍ରାପକ ପଢ଼ିଲେ</string>
     <string name="chat_delivery_state_sending">ପଠାଉଛି…</string>
     <string name="chat_delivery_state_sent">ପଠାଗଲା (ରିଲେ ଗ୍ରହଣ କଲା)</string>

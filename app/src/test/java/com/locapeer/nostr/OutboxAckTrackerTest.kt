@@ -66,4 +66,17 @@ class OutboxAckTrackerTest {
             assertFalse(m, OutboxAckTracker.isFinalRejection(m))
         }
     }
+
+    @Test fun `an event is awaited until its relay answers`() {
+        val tracker = OutboxAckTracker(ackTimeoutMs = 1_000)
+        tracker.sent("wrap", "m", pendingRowId = null, nowMs = 0, innerId = "event")
+        assertTrue(tracker.isAwaiting("event"))
+        tracker.acknowledged("wrap")
+        assertFalse(tracker.isAwaiting("event"))
+    }
+
+    @Test fun `a duplicate answer counts as sent`() {
+        assertTrue(OutboxAckTracker.isDuplicate("duplicate: have it"))
+        assertFalse(OutboxAckTracker.isDuplicate("blocked: duplicate"))
+    }
 }

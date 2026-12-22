@@ -850,7 +850,7 @@
     <string name="chat_cd_view_image">Переглянути фото</string>
     <string name="chat_delivery_details_title">Статус повідомлення</string>
     <string name="chat_delivery_state_delivered">Доставлено на пристрій отримувача</string>
-    <string name="chat_delivery_state_failed">Помилка - повідомлення застрягло в черзі</string>
+    <string name="chat_delivery_state_failed">Помилка</string>
     <string name="chat_delivery_state_read">Прочитано отримувачем</string>
     <string name="chat_delivery_state_sending">Надсилання…</string>
     <string name="chat_delivery_state_sent">Надіслано (прийнято реле)</string>

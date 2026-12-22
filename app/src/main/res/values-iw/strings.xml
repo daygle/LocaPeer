@@ -835,7 +835,7 @@
     <string name="chat_cd_view_image">הצג תמונה</string>
     <string name="chat_delivery_details_title">סטטוס ההודעה</string>
     <string name="chat_delivery_state_delivered">נמסר למכשיר הנמען</string>
-    <string name="chat_delivery_state_failed">נכשל - ההודעה נתקעה בתור</string>
+    <string name="chat_delivery_state_failed">נכשל</string>
     <string name="chat_delivery_state_read">נקרא על ידי הנמען</string>
     <string name="chat_delivery_state_sending">שולח…</string>
     <string name="chat_delivery_state_sent">נשלח (הממסר קיבל)</string>
