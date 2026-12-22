@@ -51,7 +51,7 @@
     <string name="motion_walking">Ń rìn</string>
     <string name="motion_running">Ń sáré</string>
     <string name="motion_cycling">Ń gun kẹ̀kẹ́</string>
-    <string name="motion_driving">Ń wakọ̀</string>
+    <string name="motion_driving">Ọkọ̀</string>
 
     <!-- ── Awọn apakan afẹyinti ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Kókó Ìkọ̀kọ̀</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">Bátìrì Kéré (&lt; 20%)</string>
     <string name="settings_minutes_short">Ìṣẹ́jú %1$d</string>
     <string name="settings_motion_detection">Ìwárí Iṣipopada</string>
-    <string name="settings_motion_detection_on">Ń jẹ́ kí á mọ irú iṣẹ́ tí o ń ṣe (rìn, wakọ̀) nínú ìtàn rẹ</string>
+    <string name="settings_motion_detection_on">Ń jẹ́ kí á mọ irú iṣẹ́ tí o ń ṣe (rìn, ọkọ̀) nínú ìtàn rẹ</string>
     <string name="settings_motion_detection_off">Gba àyè fún iṣẹ́ ara fún ìsọfúnni iṣipopada tó pé</string>
     <string name="settings_motion_battery_title">Fi bátìrì pamọ́ pẹ̀lú ìdámọ̀ ìṣípòpadà</string>
     <string name="settings_motion_battery_subtitle">Gba àyè sí ìṣe ara láàyè kí a máa ṣàyẹ̀wò ibi tí o wà díẹ̀ nígbà tí o bá dúró tàbí tí o ń rìn ní ẹsẹ̀.</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">Mú Padà Láti Inú Afẹyinti</string>
     <string name="onboarding_key_note">Kókó ìkọ̀kọ̀ rẹ ni a óò ṣe sínú ẹ̀rọ rẹ, kò sì ní kúrò lórí ẹ̀rọ yìí.</string>
     <string name="onboarding_permissions_title">Ìgbàníláyè</string>
-    <string name="onboarding_permissions_desc">LocaPeer nílò àyè fún ipò láti pín ipò rẹ, àyè fún kámẹ́rà láti ṣàyẹ̀wò koodu òkù, àti àyè fún ìsọfúnni fún iṣẹ́ abẹ́lẹ̀. Àyè fún iṣẹ́ ara jẹ́ àyànfẹ́ - ó ń jẹ́ kí á mọ irú iṣẹ́ tí o ń ṣe (rìn, wakọ̀) dunjú.</string>
+    <string name="onboarding_permissions_desc">LocaPeer nílò àyè fún ipò láti pín ipò rẹ, àyè fún kámẹ́rà láti ṣàyẹ̀wò koodu òkù, àti àyè fún ìsọfúnni fún iṣẹ́ abẹ́lẹ̀. Àyè fún iṣẹ́ ara jẹ́ àyànfẹ́ - ó ń jẹ́ kí á mọ irú iṣẹ́ tí o ń ṣe (rìn, ọkọ̀) dunjú.</string>
     <string name="onboarding_before_ask_title">Tupu á béèrè</string>
     <string name="onboarding_before_ask_intro">Wàá rí àwọn ìbéèrè wọ̀nyí nínú ẹ̀rọ rẹ:</string>
     <string name="onboarding_before_ask_location">• Ipò - ó pọn dandan, láti pín ipò rẹ.</string>
     <string name="onboarding_before_ask_camera">• Kámẹ́rà - láti ṣàyẹ̀wò koodu òkù.</string>
     <string name="onboarding_before_ask_notifications">• Ìsọfúnni - fún iṣẹ́ abẹ́lẹ̀.</string>
-    <string name="onboarding_before_ask_activity">• Iṣẹ́ ara - àyànfẹ́. Ó ń jẹ́ kí LocaPeer mọ ìyàtọ̀ láàárín rìn, wakọ̀ àti dídúró jẹ́ẹ́ dunjú. O le fo ó kí o sì mú ṣiṣẹ́ padà nínú Ètò.</string>
+    <string name="onboarding_before_ask_activity">• Iṣẹ́ ara - àyànfẹ́. Ó ń jẹ́ kí LocaPeer mọ ìyàtọ̀ láàárín rìn, wíwọ ọkọ̀ àti dídúró jẹ́ẹ́ dunjú. O le fo ó kí o sì mú ṣiṣẹ́ padà nínú Ètò.</string>
     <string name="onboarding_grant_permissions">Gba Ìgbàníláyè</string>
     <string name="onboarding_bg_location_title">Ipò Abẹ́lẹ̀</string>
     <string name="onboarding_bg_location_desc">Láti mú kí àwọn ojúlùmọ̀ rẹ mọ̀ nígbà tí o kò bá lo ngwa náà, biko họrọ \'Gba ní gbogbo ìgbà\' nínú ihuenyo tó kàn.</string>

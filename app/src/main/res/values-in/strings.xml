@@ -51,7 +51,7 @@
     <string name="motion_walking">Berjalan</string>
     <string name="motion_running">Berlari</string>
     <string name="motion_cycling">Bersepeda</string>
-    <string name="motion_driving">Mengemudi</string>
+    <string name="motion_driving">Kendaraan</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Kunci Privat</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">Baterai Lemah (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d mnt</string>
     <string name="settings_motion_detection">Deteksi Gerakan</string>
-    <string name="settings_motion_detection_on">Menyempurnakan jenis gerakan Anda (berjalan, berkendara) di riwayat</string>
+    <string name="settings_motion_detection_on">Menyempurnakan jenis gerakan Anda (berjalan, kendaraan) di riwayat</string>
     <string name="settings_motion_detection_off">Izinkan akses aktivitas fisik untuk label gerakan yang lebih akurat</string>
     <string name="settings_motion_battery_title">Hemat baterai dengan deteksi gerakan</string>
     <string name="settings_motion_battery_subtitle">Izinkan akses aktivitas fisik agar lokasi Anda lebih jarang diperiksa saat Anda diam atau berjalan kaki.</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">Pulihkan Dari Cadangan</string>
     <string name="onboarding_key_note">Kunci privat Anda dibuat secara lokal dan tidak pernah meninggalkan perangkat ini.</string>
     <string name="onboarding_permissions_title">Izin</string>
-    <string name="onboarding_permissions_desc">LocaPeer memerlukan akses lokasi untuk membagikan posisi Anda, akses kamera untuk memindai kode undangan, dan akses notifikasi untuk status latar belakang. Akses aktivitas fisik bersifat opsional - membantu melabeli gerakan Anda (berjalan, berkendara) dengan lebih akurat.</string>
+    <string name="onboarding_permissions_desc">LocaPeer memerlukan akses lokasi untuk membagikan posisi Anda, akses kamera untuk memindai kode undangan, dan akses notifikasi untuk status latar belakang. Akses aktivitas fisik bersifat opsional - membantu melabeli gerakan Anda (berjalan, kendaraan) dengan lebih akurat.</string>
     <string name="onboarding_before_ask_title">Sebelum kami meminta</string>
     <string name="onboarding_before_ask_intro">Anda akan melihat beberapa permintaan sistem berikut:</string>
     <string name="onboarding_before_ask_location">• Lokasi - wajib, untuk membagikan posisi Anda.</string>
     <string name="onboarding_before_ask_camera">• Kamera - untuk memindai kode undangan.</string>
     <string name="onboarding_before_ask_notifications">• Notifikasi - untuk status latar belakang.</string>
-    <string name="onboarding_before_ask_activity">• Aktivitas fisik - opsional. Membantu LocaPeer membedakan berjalan, berkendara, dan diam dengan lebih akurat. Anda bisa melewatinya dan mengaktifkannya nanti di Setelan.</string>
+    <string name="onboarding_before_ask_activity">• Aktivitas fisik - opsional. Membantu LocaPeer membedakan berjalan, naik kendaraan, dan diam dengan lebih akurat. Anda bisa melewatinya dan mengaktifkannya nanti di Setelan.</string>
     <string name="onboarding_grant_permissions">Berikan Izin</string>
     <string name="onboarding_bg_location_title">Lokasi Latar Belakang</string>
     <string name="onboarding_bg_location_desc">Agar kontak Anda tetap mendapat pembaruan saat aplikasi ditutup, pilih \"Izinkan sepanjang waktu\" di layar berikutnya.</string>

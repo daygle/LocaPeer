@@ -51,7 +51,7 @@
     <string name="motion_walking">Chůze</string>
     <string name="motion_running">Běh</string>
     <string name="motion_cycling">Cyklistika</string>
-    <string name="motion_driving">Řízení</string>
+    <string name="motion_driving">Vozidlo</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Soukromý klíč</string>
@@ -146,7 +146,7 @@
     <string name="settings_low_battery" formatted="false">Slabá baterie (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d min</string>
     <string name="settings_motion_detection">Detekce pohybu</string>
-    <string name="settings_motion_detection_on">Zpřesňuje typ pohybu (chůze, jízda) v historii</string>
+    <string name="settings_motion_detection_on">Zpřesňuje typ pohybu (chůze, vozidlo) v historii</string>
     <string name="settings_motion_detection_off">Povolte přístup k fyzické aktivitě pro přesnější štítky pohybu</string>
     <string name="settings_motion_battery_title">Šetřete baterii detekcí pohybu</string>
     <string name="settings_motion_battery_subtitle">Povolte přístup k fyzické aktivitě, aby se vaše poloha zjišťovala méně často, když stojíte nebo jdete pěšky.</string>
@@ -329,13 +329,13 @@
     <string name="onboarding_restore_from_backup">Obnovit ze zálohy</string>
     <string name="onboarding_key_note">Soukromý klíč se generuje lokálně a nikdy neopustí toto zařízení.</string>
     <string name="onboarding_permissions_title">Oprávnění</string>
-    <string name="onboarding_permissions_desc">LocaPeer potřebuje přístup k poloze pro sdílení vaší pozice, ke kameře pro skenování zvacích kódů a k oznámením pro stav na pozadí. Přístup k fyzické aktivitě je volitelný - pomáhá přesněji označovat váš pohyb (chůze, jízda).</string>
+    <string name="onboarding_permissions_desc">LocaPeer potřebuje přístup k poloze pro sdílení vaší pozice, ke kameře pro skenování zvacích kódů a k oznámením pro stav na pozadí. Přístup k fyzické aktivitě je volitelný - pomáhá přesněji označovat váš pohyb (chůze, vozidlo).</string>
     <string name="onboarding_before_ask_title">Než se zeptáme</string>
     <string name="onboarding_before_ask_intro">Nyní se zobrazí několik systémových dotazů:</string>
     <string name="onboarding_before_ask_location">• Poloha - povinná, pro sdílení vaší pozice.</string>
     <string name="onboarding_before_ask_camera">• Kamera - pro skenování zvacích kódů.</string>
     <string name="onboarding_before_ask_notifications">• Oznámení - pro stav na pozadí.</string>
-    <string name="onboarding_before_ask_activity">• Fyzická aktivita - volitelné. Umožňuje aplikaci LocaPeer přesněji rozlišovat chůzi, jízdu a stání. Můžete přeskočit a povolit později v Nastavení.</string>
+    <string name="onboarding_before_ask_activity">• Fyzická aktivita - volitelné. Umožňuje aplikaci LocaPeer přesněji rozlišovat chůzi, jízdu vozidlem a stání. Můžete přeskočit a povolit později v Nastavení.</string>
     <string name="onboarding_grant_permissions">Udělit oprávnění</string>
     <string name="onboarding_bg_location_title">Poloha na pozadí</string>
     <string name="onboarding_bg_location_desc">Aby vaše kontakty dostávaly aktualizace i při zavřené aplikaci, vyberte na další obrazovce „Povolit vždy“.</string>

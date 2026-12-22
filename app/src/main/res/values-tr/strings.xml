@@ -51,7 +51,7 @@
     <string name="motion_walking">Yürüme</string>
     <string name="motion_running">Koşma</string>
     <string name="motion_cycling">Bisiklet</string>
-    <string name="motion_driving">Sürüş</string>
+    <string name="motion_driving">Araç</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Özel Anahtar</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Düşük Pil (&lt; %20)</string>
     <string name="settings_minutes_short">%1$d dk</string>
     <string name="settings_motion_detection">Hareket Algılama</string>
-    <string name="settings_motion_detection_on">Geçmişteki hareket türünüzü (yürüme, sürüş) hassaslaştırır</string>
+    <string name="settings_motion_detection_on">Geçmişteki hareket türünüzü (yürüme, araç) hassaslaştırır</string>
     <string name="settings_motion_detection_off">Daha doğru hareket etiketleri için fiziksel aktivite erişimine izin verin</string>
     <string name="settings_motion_battery_title">Hareket algılamayla pil tasarrufu</string>
     <string name="settings_motion_battery_subtitle">Fiziksel etkinlik erişimine izin verin; böylece dururken veya yürürken konumunuz daha seyrek kontrol edilir.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Yedekten Geri Yükle</string>
     <string name="onboarding_key_note">Özel anahtarınız yerel olarak üretilir ve bu cihazdan asla çıkmaz.</string>
     <string name="onboarding_permissions_title">İzinler</string>
-    <string name="onboarding_permissions_desc">LocaPeer\'in konumunuzu paylaşmak için konum erişimine, davet kodlarını taramak için kamera erişimine ve arka plan durumu için bildirim erişimine ihtiyacı var. Fiziksel aktivite erişimi isteğe bağlıdır - hareketinizi (yürüme, sürüş) daha doğru etiketlemeye yardımcı olur.</string>
+    <string name="onboarding_permissions_desc">LocaPeer\'in konumunuzu paylaşmak için konum erişimine, davet kodlarını taramak için kamera erişimine ve arka plan durumu için bildirim erişimine ihtiyacı var. Fiziksel aktivite erişimi isteğe bağlıdır - hareketinizi (yürüme, araç) daha doğru etiketlemeye yardımcı olur.</string>
     <string name="onboarding_before_ask_title">Sormadan önce</string>
     <string name="onboarding_before_ask_intro">Şimdi birkaç sistem istemi göreceksiniz:</string>
     <string name="onboarding_before_ask_location">• Konum - konumunuzu paylaşmak için gereklidir.</string>
     <string name="onboarding_before_ask_camera">• Kamera - davet kodlarını taramak için.</string>
     <string name="onboarding_before_ask_notifications">• Bildirimler - arka plan durumu için.</string>
-    <string name="onboarding_before_ask_activity">• Fiziksel aktivite - isteğe bağlı. LocaPeer\'in yürüme, sürüş ve hareketsizliği daha doğru ayırt etmesini sağlar. Atlayıp daha sonra Ayarlar\'dan etkinleştirebilirsiniz.</string>
+    <string name="onboarding_before_ask_activity">• Fiziksel aktivite - isteğe bağlı. LocaPeer\'in yürüme, araçla yolculuk ve hareketsizliği daha doğru ayırt etmesini sağlar. Atlayıp daha sonra Ayarlar\'dan etkinleştirebilirsiniz.</string>
     <string name="onboarding_grant_permissions">İzinleri Ver</string>
     <string name="onboarding_bg_location_title">Arka Plan Konumu</string>
     <string name="onboarding_bg_location_desc">Uygulama kapalıyken kişilerinizin güncel kalması için sonraki ekranda \"Her zaman izin ver\"i seçin.</string>

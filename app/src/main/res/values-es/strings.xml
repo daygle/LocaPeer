@@ -51,7 +51,7 @@
     <string name="motion_walking">Caminando</string>
     <string name="motion_running">Corriendo</string>
     <string name="motion_cycling">Ciclismo</string>
-    <string name="motion_driving">Conduciendo</string>
+    <string name="motion_driving">Vehículo</string>
 
     <!-- ── Secciones de respaldo ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Clave privada</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Batería baja (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d min</string>
     <string name="settings_motion_detection">Detección de movimiento</string>
-    <string name="settings_motion_detection_on">Refina su tipo de movimiento (caminar, conducir) en el historial</string>
+    <string name="settings_motion_detection_on">Refina su tipo de movimiento (caminar, vehículo) en el historial</string>
     <string name="settings_motion_detection_off">Permitir acceso a la actividad física para etiquetas de movimiento más precisas</string>
     <string name="settings_motion_battery_title">Ahorra batería con la detección de movimiento</string>
     <string name="settings_motion_battery_subtitle">Permite el acceso a la actividad física para que tu ubicación se compruebe con menos frecuencia cuando estés quieto o a pie.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Restaurar desde respaldo</string>
     <string name="onboarding_key_note">Su clave privada se genera localmente y nunca sale de este dispositivo.</string>
     <string name="onboarding_permissions_title">Permisos</string>
-    <string name="onboarding_permissions_desc">LocaPeer necesita acceso a la ubicación para compartir su posición, acceso a la cámara para escanear códigos de invitación y acceso a las notificaciones para el estado en segundo plano. El acceso a la actividad física es opcional: ayuda a etiquetar su movimiento (caminar, conducir) con mayor precisión.</string>
+    <string name="onboarding_permissions_desc">LocaPeer necesita acceso a la ubicación para compartir su posición, acceso a la cámara para escanear códigos de invitación y acceso a las notificaciones para el estado en segundo plano. El acceso a la actividad física es opcional: ayuda a etiquetar su movimiento (caminar, vehículo) con mayor precisión.</string>
     <string name="onboarding_before_ask_title">Antes de preguntar</string>
     <string name="onboarding_before_ask_intro">A continuación verá algunas solicitudes del sistema:</string>
     <string name="onboarding_before_ask_location">• Ubicación: obligatoria, para compartir su posición.</string>
     <string name="onboarding_before_ask_camera">• Cámara: para escanear códigos de invitación.</string>
     <string name="onboarding_before_ask_notifications">• Notificaciones: para el estado en segundo plano.</string>
-    <string name="onboarding_before_ask_activity">• Actividad física: opcional. Permite a LocaPeer distinguir mejor entre caminar, conducir y estar parado. Puede omitirlo y activarlo más tarde en Ajustes.</string>
+    <string name="onboarding_before_ask_activity">• Actividad física: opcional. Permite a LocaPeer distinguir mejor entre caminar, ir en un vehículo y estar parado. Puede omitirlo y activarlo más tarde en Ajustes.</string>
     <string name="onboarding_grant_permissions">Conceder permisos</string>
     <string name="onboarding_bg_location_title">Ubicación en segundo plano</string>
     <string name="onboarding_bg_location_desc">Para mantener informados a sus contactos mientras la aplicación está cerrada, seleccione \"Permitir siempre\" en la siguiente pantalla.</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">Περπάτημα</string>
     <string name="motion_running">Τρέξιμο</string>
     <string name="motion_cycling">Ποδηλασία</string>
-    <string name="motion_driving">Οδήγηση</string>
+    <string name="motion_driving">Όχημα</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Ιδιωτικό κλειδί</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Χαμηλή μπαταρία (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d λεπ.</string>
     <string name="settings_motion_detection">Ανίχνευση κίνησης</string>
-    <string name="settings_motion_detection_on">Βελτιώνει τον τύπο κίνησης (περπάτημα, οδήγηση) στο ιστορικό</string>
+    <string name="settings_motion_detection_on">Βελτιώνει τον τύπο κίνησης (περπάτημα, όχημα) στο ιστορικό</string>
     <string name="settings_motion_detection_off">Επιτρέψτε την πρόσβαση στη σωματική δραστηριότητα για ακριβέστερες ετικέτες κίνησης</string>
     <string name="settings_motion_battery_title">Εξοικονόμηση μπαταρίας με ανίχνευση κίνησης</string>
     <string name="settings_motion_battery_subtitle">Επιτρέψτε την πρόσβαση στη σωματική δραστηριότητα, ώστε η τοποθεσία σας να ελέγχεται λιγότερο συχνά όταν είστε ακίνητοι ή περπατάτε.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Επαναφορά από αντίγραφο ασφαλείας</string>
     <string name="onboarding_key_note">Το ιδιωτικό σας κλειδί δημιουργείται τοπικά και δεν φεύγει ποτέ από αυτή τη συσκευή.</string>
     <string name="onboarding_permissions_title">Άδειες</string>
-    <string name="onboarding_permissions_desc">Το LocaPeer χρειάζεται πρόσβαση στην τοποθεσία για να κοινοποιεί τη θέση σας, στην κάμερα για σάρωση κωδικών πρόσκλησης και στις ειδοποιήσεις για την κατάσταση στο παρασκήνιο. Η πρόσβαση στη σωματική δραστηριότητα είναι προαιρετική - βοηθά στην ακριβέστερη επισήμανση της κίνησής σας (περπάτημα, οδήγηση).</string>
+    <string name="onboarding_permissions_desc">Το LocaPeer χρειάζεται πρόσβαση στην τοποθεσία για να κοινοποιεί τη θέση σας, στην κάμερα για σάρωση κωδικών πρόσκλησης και στις ειδοποιήσεις για την κατάσταση στο παρασκήνιο. Η πρόσβαση στη σωματική δραστηριότητα είναι προαιρετική - βοηθά στην ακριβέστερη επισήμανση της κίνησής σας (περπάτημα, όχημα).</string>
     <string name="onboarding_before_ask_title">Πριν ρωτήσουμε</string>
     <string name="onboarding_before_ask_intro">Θα δείτε στη συνέχεια μερικά μηνύματα του συστήματος:</string>
     <string name="onboarding_before_ask_location">• Τοποθεσία - απαραίτητη, για την κοινοποίηση της θέσης σας.</string>
     <string name="onboarding_before_ask_camera">• Κάμερα - για σάρωση κωδικών πρόσκλησης.</string>
     <string name="onboarding_before_ask_notifications">• Ειδοποιήσεις - για την κατάσταση στο παρασκήνιο.</string>
-    <string name="onboarding_before_ask_activity">• Σωματική δραστηριότητα - προαιρετική. Επιτρέπει στο LocaPeer να ξεχωρίζει ακριβέστερα το περπάτημα, την οδήγηση και τη στάση. Μπορείτε να την παραλείψετε και να την ενεργοποιήσετε αργότερα στις Ρυθμίσεις.</string>
+    <string name="onboarding_before_ask_activity">• Σωματική δραστηριότητα - προαιρετική. Επιτρέπει στο LocaPeer να ξεχωρίζει ακριβέστερα το περπάτημα, τη μετακίνηση με όχημα και τη στάση. Μπορείτε να την παραλείψετε και να την ενεργοποιήσετε αργότερα στις Ρυθμίσεις.</string>
     <string name="onboarding_grant_permissions">Παραχώρηση αδειών</string>
     <string name="onboarding_bg_location_title">Τοποθεσία στο παρασκήνιο</string>
     <string name="onboarding_bg_location_desc">Για να ενημερώνονται οι επαφές σας όταν η εφαρμογή είναι κλειστή, επιλέξτε «Να επιτρέπεται πάντα» στην επόμενη οθόνη.</string>

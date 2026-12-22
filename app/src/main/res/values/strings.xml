@@ -64,7 +64,7 @@
     <string name="motion_walking">Walking</string>
     <string name="motion_running">Running</string>
     <string name="motion_cycling">Cycling</string>
-    <string name="motion_driving">Driving</string>
+    <string name="motion_driving">Vehicle</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Identity Key</string>
@@ -172,7 +172,7 @@
     <string name="settings_low_battery" formatted="false">Low Battery (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d min</string>
     <string name="settings_motion_detection">Motion Detection</string>
-    <string name="settings_motion_detection_on">Refines your movement type (walking, driving) in history</string>
+    <string name="settings_motion_detection_on">Refines your movement type (walking, vehicle) in history</string>
     <string name="settings_motion_detection_off">Allow physical activity access for more accurate movement labels</string>
     <string name="settings_motion_battery_title">Save Battery With Motion Detection</string>
     <string name="settings_motion_battery_subtitle">Allow physical activity access so your location is checked less often while you are still or on foot.</string>
@@ -384,13 +384,13 @@
     <string name="onboarding_backup_later">I\'ll back up later</string>
     <string name="onboarding_backup_note">You can export an encrypted backup any time in Settings → Backup &amp; Keys.</string>
     <string name="onboarding_permissions_title">Permissions</string>
-    <string name="onboarding_permissions_desc">LocaPeer needs location access to share your position, camera access to scan invite codes, and notification access for background status. Physical activity access is optional - it helps label your movement (walking, driving) more accurately.</string>
+    <string name="onboarding_permissions_desc">LocaPeer needs location access to share your position, camera access to scan invite codes, and notification access for background status. Physical activity access is optional - it helps label your movement (walking, vehicle) more accurately.</string>
     <string name="onboarding_before_ask_title">Before We Ask</string>
     <string name="onboarding_before_ask_intro">You\'ll see a few system prompts next:</string>
     <string name="onboarding_before_ask_location">• Location - required, to share your position.</string>
     <string name="onboarding_before_ask_camera">• Camera - to scan invite codes.</string>
     <string name="onboarding_before_ask_notifications">• Notifications - for background status.</string>
-    <string name="onboarding_before_ask_activity">• Physical activity - optional. It lets LocaPeer tell walking, driving and standing still apart more accurately. You can skip it and enable it later in Settings.</string>
+    <string name="onboarding_before_ask_activity">• Physical activity - optional. It lets LocaPeer tell walking, riding in a vehicle and standing still apart more accurately. You can skip it and enable it later in Settings.</string>
     <string name="onboarding_grant_permissions">Grant Permissions</string>
     <string name="onboarding_bg_location_title">Background Location</string>
     <string name="onboarding_bg_location_desc">To keep your contacts updated while the app is closed, please select \'Allow all the time\' in the next screen.</string>

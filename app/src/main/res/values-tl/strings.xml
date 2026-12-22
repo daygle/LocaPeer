@@ -51,7 +51,7 @@
     <string name="motion_walking">Naglalakad</string>
     <string name="motion_running">Tumatakbo</string>
     <string name="motion_cycling">Nagbibisikleta</string>
-    <string name="motion_driving">Nagmamaneho</string>
+    <string name="motion_driving">Sasakyan</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Pribadong Susi</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Mababang Baterya (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d min</string>
     <string name="settings_motion_detection">Pagtukoy ng Galaw</string>
-    <string name="settings_motion_detection_on">Pinipino ang uri ng iyong galaw (paglalakad, pagmamaneho) sa kasaysayan</string>
+    <string name="settings_motion_detection_on">Pinipino ang uri ng iyong galaw (paglalakad, sasakyan) sa kasaysayan</string>
     <string name="settings_motion_detection_off">Payagan ang access sa pisikal na aktibidad para sa mas tumpak na mga label ng galaw</string>
     <string name="settings_motion_battery_title">Makatipid ng baterya gamit ang motion detection</string>
     <string name="settings_motion_battery_subtitle">Payagan ang access sa pisikal na aktibidad para mas madalang suriin ang iyong lokasyon habang nakatigil ka o naglalakad.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">I-restore Mula sa Backup</string>
     <string name="onboarding_key_note">Ang iyong pribadong susi ay ginagawa nang lokal at hindi kailanman umaalis sa device na ito.</string>
     <string name="onboarding_permissions_title">Mga Pahintulot</string>
-    <string name="onboarding_permissions_desc">Kailangan ng LocaPeer ng access sa lokasyon para ibahagi ang iyong posisyon, access sa camera para mag-scan ng invite code, at access sa notification para sa background status. Opsyonal ang access sa pisikal na aktibidad - tumutulong itong mas tumpak na ma-label ang iyong galaw (paglalakad, pagmamaneho).</string>
+    <string name="onboarding_permissions_desc">Kailangan ng LocaPeer ng access sa lokasyon para ibahagi ang iyong posisyon, access sa camera para mag-scan ng invite code, at access sa notification para sa background status. Opsyonal ang access sa pisikal na aktibidad - tumutulong itong mas tumpak na ma-label ang iyong galaw (paglalakad, sasakyan).</string>
     <string name="onboarding_before_ask_title">Bago kami magtanong</string>
     <string name="onboarding_before_ask_intro">May makikita kang ilang system prompt sa susunod:</string>
     <string name="onboarding_before_ask_location">• Lokasyon - kailangan, para ibahagi ang iyong posisyon.</string>
     <string name="onboarding_before_ask_camera">• Camera - para mag-scan ng invite code.</string>
     <string name="onboarding_before_ask_notifications">• Mga Notification - para sa background status.</string>
-    <string name="onboarding_before_ask_activity">• Pisikal na aktibidad - opsyonal. Nagbibigay-daan ito sa LocaPeer na mas tumpak na matukoy ang paglalakad, pagmamaneho at pananatiling nakatigil. Maaari mong laktawan at i-enable mamaya sa mga Setting.</string>
+    <string name="onboarding_before_ask_activity">• Pisikal na aktibidad - opsyonal. Nagbibigay-daan ito sa LocaPeer na mas tumpak na matukoy ang paglalakad, pagsakay sa sasakyan at pananatiling nakatigil. Maaari mong laktawan at i-enable mamaya sa mga Setting.</string>
     <string name="onboarding_grant_permissions">Ibigay ang mga Pahintulot</string>
     <string name="onboarding_bg_location_title">Lokasyon sa Background</string>
     <string name="onboarding_bg_location_desc">Para manatiling updated ang iyong mga contact habang sarado ang app, piliin ang \"Payagan sa lahat ng oras\" sa susunod na screen.</string>

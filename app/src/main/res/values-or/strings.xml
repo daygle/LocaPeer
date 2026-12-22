@@ -51,7 +51,7 @@
     <string name="motion_walking">ଚାଲୁଛି</string>
     <string name="motion_running">ଦୌଡ଼ୁଛି</string>
     <string name="motion_cycling">ସାଇକେଲ ଚଳାଉଛି</string>
-    <string name="motion_driving">ଡ୍ରାଇଭିଂ କରୁଛି</string>
+    <string name="motion_driving">ଯାନବାହନ</string>
 
     <!-- ── ବ୍ୟାକଅପ୍ ବିଭାଗ ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">ବ୍ୟକ୍ତିଗତ କି</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">କମ୍ ବ୍ୟାଟେରୀ (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d ମିନିଟ୍</string>
     <string name="settings_motion_detection">ଗତି ଚିହ୍ନଟ</string>
-    <string name="settings_motion_detection_on">ଇତିହାସରେ ଆପଣଙ୍କର ଗତିବିଧି ପ୍ରକାର (ଚାଲିବା, ଡ୍ରାଇଭିଂ) କୁ ପରିଷ୍କାର କରେ</string>
+    <string name="settings_motion_detection_on">ଇତିହାସରେ ଆପଣଙ୍କର ଗତିବିଧି ପ୍ରକାର (ଚାଲିବା, ଯାନବାହନ) କୁ ପରିଷ୍କାର କରେ</string>
     <string name="settings_motion_detection_off">ଅଧିକ ସଠିକ୍ ଗତିବିଧି ଲେବଲ୍ ପାଇଁ ଶାରୀରିକ କାର୍ଯ୍ୟକଳାପ ପ୍ରବେଶକୁ ଅନୁମତି ଦିଅନ୍ତୁ</string>
     <string name="settings_motion_battery_title">ଗତି ଚିହ୍ନଟ ସହ ବ୍ୟାଟେରୀ ସଞ୍ଚୟ କରନ୍ତୁ</string>
     <string name="settings_motion_battery_subtitle">ଆପଣ ସ୍ଥିର କିମ୍ବା ପାଦରେ ଥିବାବେଳେ ଆପଣଙ୍କ ଅବସ୍ଥାନ କମ୍ ଥର ଯାଞ୍ଚ ହେବା ପାଇଁ ଶାରୀରିକ କାର୍ଯ୍ୟକଳାପ ଆକ୍ସେସ୍ ଅନୁମତି ଦିଅନ୍ତୁ।</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">ବ୍ୟାକଅପ୍ ରୁ ପୁନରୁଦ୍ଧାର କରନ୍ତୁ</string>
     <string name="onboarding_key_note">ଆପଣଙ୍କର ବ୍ୟକ୍ତିଗତ କି ସ୍ଥାନୀୟ ଭାବରେ ପ୍ରସ୍ତୁତ କରାଯାଇଛି ଏବଂ ଏହା କେବେ ବି ଏହି ଡିଭାଇସରୁ ବାହାରକୁ ଯାଏ ନାହିଁ ।</string>
     <string name="onboarding_permissions_title">ଅନୁମତି</string>
-    <string name="onboarding_permissions_desc">ଆପଣଙ୍କର ସ୍ଥିତି ଅଂଶୀଦାର କରିବା ପାଇଁ LocaPeer କୁ ସ୍ଥାନ ପ୍ରବେଶ, ନିମନ୍ତ୍ରଣ କୋଡ୍ ସ୍କାନ କରିବା ପାଇଁ କ୍ୟାମେରା ପ୍ରବେଶ ଏବଂ ପୃଷ୍ଠଭୂମି ସ୍ଥିତି ପାଇଁ ବିଜ୍ଞପ୍ତି ପ୍ରବେଶ ଆବଶ୍ୟକ । ଶାରୀରିକ କାର୍ଯ୍ୟକଳାପ ପ୍ରବେଶ ଇଚ୍ଛାଧୀନ - ଏହା ଆପଣଙ୍କର ଗତିବିଧି (ଚାଲିବା, ଡ୍ରାଇଭିଂ) କୁ ଅଧିକ ସଠିକ୍ ଭାବରେ ଲେବଲ୍ କରିବାରେ ସାହାଯ୍ୟ କରେ ।</string>
+    <string name="onboarding_permissions_desc">ଆପଣଙ୍କର ସ୍ଥିତି ଅଂଶୀଦାର କରିବା ପାଇଁ LocaPeer କୁ ସ୍ଥାନ ପ୍ରବେଶ, ନିମନ୍ତ୍ରଣ କୋଡ୍ ସ୍କାନ କରିବା ପାଇଁ କ୍ୟାମେରା ପ୍ରବେଶ ଏବଂ ପୃଷ୍ଠଭୂମି ସ୍ଥିତି ପାଇଁ ବିଜ୍ଞପ୍ତି ପ୍ରବେଶ ଆବଶ୍ୟକ । ଶାରୀରିକ କାର୍ଯ୍ୟକଳାପ ପ୍ରବେଶ ଇଚ୍ଛାଧୀନ - ଏହା ଆପଣଙ୍କର ଗତିବିଧି (ଚାଲିବା, ଯାନବାହନ) କୁ ଅଧିକ ସଠିକ୍ ଭାବରେ ଲେବଲ୍ କରିବାରେ ସାହାଯ୍ୟ କରେ ।</string>
     <string name="onboarding_before_ask_title">ଆମେ ପଚାରିବା ପୂର୍ବରୁ</string>
     <string name="onboarding_before_ask_intro">ଆପଣ ଆଗକୁ କିଛି ସିଷ୍ଟମ୍ ପ୍ରମ୍ପ୍ଟ୍ ଦେଖିବେ:</string>
     <string name="onboarding_before_ask_location">• ସ୍ଥାନ - ଆବଶ୍ୟକ, ଆପଣଙ୍କର ସ୍ଥିତି ଅଂଶୀଦାର କରିବାକୁ ।</string>
     <string name="onboarding_before_ask_camera">• କ୍ୟାମେରା - ନିମନ୍ତ୍ରଣ କୋଡ୍ ସ୍କାନ କରିବାକୁ ।</string>
     <string name="onboarding_before_ask_notifications">• ବିଜ୍ଞପ୍ତି - ପୃଷ୍ଠଭୂମି ସ୍ଥିତି ପାଇଁ ।</string>
-    <string name="onboarding_before_ask_activity">• ଶାରୀରିକ କାର୍ଯ୍ୟକଳାପ - ଇଚ୍ଛାଧୀନ । ଏହା LocaPeer କୁ ଆପଣଙ୍କ ଇତିହାସରେ ଚାଲିବା, ଡ୍ରାଇଭିଂ ଏବଂ ସ୍ଥିର ରହିବାକୁ ଅଧିକ ସଠିକ୍ ଭାବରେ ପୃଥକ କରିବାକୁ ଦିଏ । ଆପଣ ଏହାକୁ ଛାଡିପାରିବେ ଏବଂ ପରେ ସେଟିଂସମୂହରେ ସକ୍ଷମ କରିପାରିବେ ।</string>
+    <string name="onboarding_before_ask_activity">• ଶାରୀରିକ କାର୍ଯ୍ୟକଳାପ - ଇଚ୍ଛାଧୀନ । ଏହା LocaPeer କୁ ଆପଣଙ୍କ ଇତିହାସରେ ଚାଲିବା, ଯାନବାହନରେ ଯାତ୍ରା ଏବଂ ସ୍ଥିର ରହିବାକୁ ଅଧିକ ସଠିକ୍ ଭାବରେ ପୃଥକ କରିବାକୁ ଦିଏ । ଆପଣ ଏହାକୁ ଛାଡିପାରିବେ ଏବଂ ପରେ ସେଟିଂସମୂହରେ ସକ୍ଷମ କରିପାରିବେ ।</string>
     <string name="onboarding_grant_permissions">ଅନୁମତି ପ୍ରଦାନ କରନ୍ତୁ</string>
     <string name="onboarding_bg_location_title">ପୃଷ୍ଠଭୂମି ସ୍ଥାନ</string>
     <string name="onboarding_bg_location_desc">ଆପ୍ ବନ୍ଦ ଥିବା ସମୟରେ ମଧ୍ୟ ଆପଣଙ୍କ ସମ୍ପର୍କଗୁଡ଼ିକୁ ଅପଡେଟ୍ ରଖିବା ପାଇଁ, ଦୟାକରି ପରବର୍ତ୍ତୀ ସ୍କ୍ରିନରେ \'ସବୁବେଳେ ଅନୁମତି ଦିଅନ୍ତୁ\' ଚୟନ କରନ୍ତୁ ।</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">നടക്കുന്നു</string>
     <string name="motion_running">ഓടുന്നു</string>
     <string name="motion_cycling">സൈക്ലിംഗ്</string>
-    <string name="motion_driving">വാഹനം ഓടിക്കുന്നു</string>
+    <string name="motion_driving">വാഹനം</string>
 
     <!-- ── ബാക്കപ്പ് വിഭാഗങ്ങൾ ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">സ്വകാര്യ കീ</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">കുറഞ്ഞ ബാറ്ററി (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d മിനിറ്റ്</string>
     <string name="settings_motion_detection">ചലനം കണ്ടെത്തൽ</string>
-    <string name="settings_motion_detection_on">ചരിത്രത്തിലെ നിങ്ങളുടെ ചലന തരം (നടത്തം, ഡ്രൈവിംഗ്) പരിഷ്കരിക്കുന്നു</string>
+    <string name="settings_motion_detection_on">ചരിത്രത്തിലെ നിങ്ങളുടെ ചലന തരം (നടത്തം, വാഹനം) പരിഷ്കരിക്കുന്നു</string>
     <string name="settings_motion_detection_off">കൂടുതൽ കൃത്യമായ ചലന ലേബലുകൾക്കായി ശാരീരിക പ്രവർത്തന ആക്സസ് അനുവദിക്കുക</string>
     <string name="settings_motion_battery_title">ചലന കണ്ടെത്തലിലൂടെ ബാറ്ററി ലാഭിക്കുക</string>
     <string name="settings_motion_battery_subtitle">നിങ്ങൾ നിശ്ചലമായിരിക്കുമ്പോഴോ നടക്കുമ്പോഴോ ലൊക്കേഷൻ കുറച്ച് തവണ പരിശോധിക്കാൻ ശാരീരിക പ്രവർത്തന ആക്‌സസ് അനുവദിക്കുക.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">ബാക്കപ്പിൽ നിന്ന് വീണ്ടെടുക്കുക</string>
     <string name="onboarding_key_note">നിങ്ങളുടെ സ്വകാര്യ കീ ലോക്കലായി സൃഷ്ടിച്ചതാണ്, അത് ഈ ഉപകരണത്തിൽ നിന്ന് പുറത്തുപോകില്ല.</string>
     <string name="onboarding_permissions_title">അനുമതികൾ</string>
-    <string name="onboarding_permissions_desc">നിങ്ങളുടെ സ്ഥാനം പങ്കിടാൻ ലൊക്കേഷൻ ആക്സസ്, ക്ഷണം കോഡുകൾ സ്കാൻ ചെയ്യാൻ ക്യാമറ ആക്സസ്, പശ്ചാത്തല നിലയ്ക്കായി അറിയിപ്പ് ആക്സസ് എന്നിവ LocaPeer-ന് ആവശ്യമാണ്. ശാരീരിക പ്രവർത്തന ആക്സസ് ഐച്ഛികമാണ് - ഇത് നിങ്ങളുടെ ചലനങ്ങളെ (നടത്തം, ഡ്രൈവിംഗ്) കൂടുതൽ കൃത്യമായി ലേബൽ ചെയ്യാൻ സഹായിക്കുന്നു.</string>
+    <string name="onboarding_permissions_desc">നിങ്ങളുടെ സ്ഥാനം പങ്കിടാൻ ലൊക്കേഷൻ ആക്സസ്, ക്ഷണം കോഡുകൾ സ്കാൻ ചെയ്യാൻ ക്യാമറ ആക്സസ്, പശ്ചാത്തല നിലയ്ക്കായി അറിയിപ്പ് ആക്സസ് എന്നിവ LocaPeer-ന് ആവശ്യമാണ്. ശാരീരിക പ്രവർത്തന ആക്സസ് ഐച്ഛികമാണ് - ഇത് നിങ്ങളുടെ ചലനങ്ങളെ (നടത്തം, വാഹനം) കൂടുതൽ കൃത്യമായി ലേബൽ ചെയ്യാൻ സഹായിക്കുന്നു.</string>
     <string name="onboarding_before_ask_title">ഞങ്ങൾ ചോദിക്കുന്നതിന് മുമ്പ്</string>
     <string name="onboarding_before_ask_intro">അടുത്തതായി ചില സിസ്റ്റം നിർദ്ദേശങ്ങൾ നിങ്ങൾ കാണും:</string>
     <string name="onboarding_before_ask_location">• ലൊക്കേഷൻ - ആവശ്യമാണ്, നിങ്ങളുടെ സ്ഥാനം പങ്കിടാൻ.</string>
     <string name="onboarding_before_ask_camera">• ക്യാമറ - ക്ഷണം കോഡുകൾ സ്കാൻ ചെയ്യാൻ.</string>
     <string name="onboarding_before_ask_notifications">• അറിയിപ്പുകൾ - പശ്ചാത്തല നിലയ്ക്കായി.</string>
-    <string name="onboarding_before_ask_activity">• ശാരീരിക പ്രവർത്തനം - ഐച്ഛികം. ഇത് LocaPeer-നെ നിങ്ങളുടെ ചരിത്രത്തിൽ നടത്തം, ഡ്രൈവിംഗ്, നിശ്ചലമായി നിൽക്കൽ എന്നിവ കൂടുതൽ കൃത്യമായി വേർതിരിച്ചറിയാൻ അനുവദിക്കുന്നു. നിങ്ങൾക്ക് ഇത് ഒഴിവാക്കി പിന്നീട് ക്രമീകരണങ്ങളിൽ പ്രവർത്തനക്ഷമമാക്കാം.</string>
+    <string name="onboarding_before_ask_activity">• ശാരീരിക പ്രവർത്തനം - ഐച്ഛികം. ഇത് LocaPeer-നെ നിങ്ങളുടെ ചരിത്രത്തിൽ നടത്തം, വാഹന യാത്ര, നിശ്ചലമായി നിൽക്കൽ എന്നിവ കൂടുതൽ കൃത്യമായി വേർതിരിച്ചറിയാൻ അനുവദിക്കുന്നു. നിങ്ങൾക്ക് ഇത് ഒഴിവാക്കി പിന്നീട് ക്രമീകരണങ്ങളിൽ പ്രവർത്തനക്ഷമമാക്കാം.</string>
     <string name="onboarding_grant_permissions">അനുമതികൾ നൽകുക</string>
     <string name="onboarding_bg_location_title">പശ്ചാത്തല ലൊക്കേഷൻ</string>
     <string name="onboarding_bg_location_desc">ആപ്പ് അടച്ചിരിക്കുമ്പോഴും നിങ്ങളുടെ കോൺടാക്റ്റുകളെ അപ്‌ഡേറ്റ് ചെയ്യാൻ, അടുത്ത സ്ക്രീനിൽ \'എല്ലായ്പ്പോഴും അനുവദിക്കുക\' എന്നത് തിരഞ്ഞെടുക്കുക.</string>

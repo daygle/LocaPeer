@@ -51,7 +51,7 @@
     <string name="motion_walking">پیدل چلنا</string>
     <string name="motion_running">دوڑنا</string>
     <string name="motion_cycling">سائیکل چلانا</string>
-    <string name="motion_driving">ڈرائیونگ</string>
+    <string name="motion_driving">گاڑی</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">نجی کلید</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">کم بیٹری (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d منٹ</string>
     <string name="settings_motion_detection">حرکت کا پتہ لگانا</string>
-    <string name="settings_motion_detection_on">تاریخ میں آپ کی حرکت کی قسم (پیدل، ڈرائیونگ) کو بہتر بناتا ہے</string>
+    <string name="settings_motion_detection_on">تاریخ میں آپ کی حرکت کی قسم (پیدل، گاڑی) کو بہتر بناتا ہے</string>
     <string name="settings_motion_detection_off">زیادہ درست حرکت لیبلز کے لیے جسمانی سرگرمی تک رسائی کی اجازت دیں</string>
     <string name="settings_motion_battery_title">حرکت کی شناخت سے بیٹری بچائیں</string>
     <string name="settings_motion_battery_subtitle">جسمانی سرگرمی تک رسائی کی اجازت دیں تاکہ آپ کے رکے ہونے یا پیدل چلنے کے دوران آپ کا مقام کم بار چیک ہو۔</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">بیک اپ سے بحال کریں</string>
     <string name="onboarding_key_note">آپ کی نجی کلید مقامی طور پر بنتی ہے اور کبھی اس آلے سے باہر نہیں جاتی۔</string>
     <string name="onboarding_permissions_title">اجازتیں</string>
-    <string name="onboarding_permissions_desc">LocaPeer کو آپ کا مقام شیئر کرنے کے لیے مقام کی رسائی، دعوتی کوڈز اسکین کرنے کے لیے کیمرے کی رسائی، اور پس منظر کی حالت کے لیے اطلاعات کی رسائی درکار ہے۔ جسمانی سرگرمی کی رسائی اختیاری ہے - یہ آپ کی حرکت (پیدل، ڈرائیونگ) کو زیادہ درست لیبل کرنے میں مدد دیتی ہے۔</string>
+    <string name="onboarding_permissions_desc">LocaPeer کو آپ کا مقام شیئر کرنے کے لیے مقام کی رسائی، دعوتی کوڈز اسکین کرنے کے لیے کیمرے کی رسائی، اور پس منظر کی حالت کے لیے اطلاعات کی رسائی درکار ہے۔ جسمانی سرگرمی کی رسائی اختیاری ہے - یہ آپ کی حرکت (پیدل، گاڑی) کو زیادہ درست لیبل کرنے میں مدد دیتی ہے۔</string>
     <string name="onboarding_before_ask_title">پوچھنے سے پہلے</string>
     <string name="onboarding_before_ask_intro">اگلے مرحلے میں آپ کو چند سسٹم پرامپٹس نظر آئیں گے:</string>
     <string name="onboarding_before_ask_location">• مقام - لازمی، آپ کا مقام شیئر کرنے کے لیے۔</string>
     <string name="onboarding_before_ask_camera">• کیمرہ - دعوتی کوڈز اسکین کرنے کے لیے۔</string>
     <string name="onboarding_before_ask_notifications">• اطلاعات - پس منظر کی حالت کے لیے۔</string>
-    <string name="onboarding_before_ask_activity">• جسمانی سرگرمی - اختیاری۔ یہ LocaPeer کو پیدل چلنے، ڈرائیونگ اور ساکن رہنے میں زیادہ درست فرق کرنے دیتی ہے۔ آپ اسے چھوڑ سکتے ہیں اور بعد میں ترتیبات میں آن کر سکتے ہیں۔</string>
+    <string name="onboarding_before_ask_activity">• جسمانی سرگرمی - اختیاری۔ یہ LocaPeer کو پیدل چلنے، گاڑی میں سفر کرنے اور ساکن رہنے میں زیادہ درست فرق کرنے دیتی ہے۔ آپ اسے چھوڑ سکتے ہیں اور بعد میں ترتیبات میں آن کر سکتے ہیں۔</string>
     <string name="onboarding_grant_permissions">اجازتیں دیں</string>
     <string name="onboarding_bg_location_title">پس منظر کا مقام</string>
     <string name="onboarding_bg_location_desc">ایپ بند ہونے پر بھی آپ کے رابطوں کو اپ ڈیٹ رکھنے کے لیے، اگلی اسکرین پر \"ہمیشہ اجازت دیں\" منتخب کریں۔</string>

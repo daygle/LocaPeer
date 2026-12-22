@@ -51,7 +51,7 @@
     <string name="motion_walking">ਪੈਦਲ ਚੱਲ ਰਿਹਾ ਹੈ</string>
     <string name="motion_running">ਦੌੜ ਰਿਹਾ ਹੈ</string>
     <string name="motion_cycling">ਸਾਈਕਲ ਚਲਾ ਰਿਹਾ ਹੈ</string>
-    <string name="motion_driving">ਗੱਡੀ ਚਲਾ ਰਿਹਾ ਹੈ</string>
+    <string name="motion_driving">ਵਾਹਨ</string>
 
     <!-- ── ਬੈਕਅੱਪ ਸੈਕਸ਼ਨ ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">ਪ੍ਰਾਈਵੇਟ ਕੀ</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">ਬੈਟਰੀ ਘੱਟ ਹੈ (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d ਮਿੰਟ</string>
     <string name="settings_motion_detection">ਗਤੀ ਪਛਾਣ</string>
-    <string name="settings_motion_detection_on">ਇਤਿਹਾਸ ਵਿੱਚ ਤੁਹਾਡੀ ਗਤੀ ਦੀ ਕਿਸਮ (ਪੈਦਲ, ਡਰਾਈਵਿੰਗ) ਨੂੰ ਸਹੀ ਕਰਦਾ ਹੈ</string>
+    <string name="settings_motion_detection_on">ਇਤਿਹਾਸ ਵਿੱਚ ਤੁਹਾਡੀ ਗਤੀ ਦੀ ਕਿਸਮ (ਪੈਦਲ, ਵਾਹਨ) ਨੂੰ ਸਹੀ ਕਰਦਾ ਹੈ</string>
     <string name="settings_motion_detection_off">ਵਧੇਰੇ ਸਹੀ ਗਤੀ ਲੇਬਲਾਂ ਲਈ ਸਰੀਰਕ ਗਤੀਵਿਧੀ ਪਹੁੰਚ ਦੀ ਆਗਿਆ ਦਿਓ</string>
     <string name="settings_motion_battery_title">ਗਤੀ ਪਛਾਣ ਨਾਲ ਬੈਟਰੀ ਬਚਾਓ</string>
     <string name="settings_motion_battery_subtitle">ਸਰੀਰਕ ਗਤੀਵਿਧੀ ਦੀ ਪਹੁੰਚ ਦਿਓ, ਤਾਂ ਜੋ ਤੁਹਾਡੇ ਰੁਕੇ ਹੋਣ ਜਾਂ ਪੈਦਲ ਹੋਣ ਸਮੇਂ ਤੁਹਾਡਾ ਟਿਕਾਣਾ ਘੱਟ ਵਾਰ ਜਾਂਚਿਆ ਜਾਵੇ।</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">ਬੈਕਅੱਪ ਤੋਂ ਬਹਾਲ ਕਰੋ</string>
     <string name="onboarding_key_note">ਤੁਹਾਡੀ ਪ੍ਰਾਈਵੇਟ ਕੀ ਸਥਾਨਕ ਤੌਰ ਤੇ ਤਿਆਰ ਕੀਤੀ ਗਈ ਹੈ ਅਤੇ ਇਹ ਕਦੇ ਵੀ ਇਸ ਡਿਵਾਈਸ ਨੂੰ ਨਹੀਂ ਛੱਡਦੀ।</string>
     <string name="onboarding_permissions_title">ਪਰਮਿਸ਼ਨਾਂ</string>
-    <string name="onboarding_permissions_desc">ਆਪਣੀ ਸਥਿਤੀ ਸਾਂਝੀ ਕਰਨ ਲਈ LocaPeer ਨੂੰ ਟਿਕਾਣਾ ਪਹੁੰਚ, ਸੱਦਾ ਕੋਡ ਸਕੈਨ ਕਰਨ ਲਈ ਕੈਮਰਾ ਪਹੁੰਚ ਅਤੇ ਬੈਕਗਰਾਉਂਡ ਸਥਿਤੀ ਲਈ ਨੋਟੀਫਿਕੇਸ਼ਨ ਪਹੁੰਚ ਦੀ ਲੋੜ ਹੈ। ਸਰੀਰਕ ਗਤੀਵਿਧੀ ਪਹੁੰਚ ਵਿਕਲਪਿਕ ਹੈ - ਇਹ ਤੁਹਾਡੀ ਗਤੀ (ਪੈਦਲ ਚੱਲਣਾ, ਡਰਾਈਵਿੰਗ) ਨੂੰ ਵਧੇਰੇ ਸਹੀ ਢੰਗ ਨਾਲ ਲੇਬਲ ਕਰਨ ਵਿੱਚ ਮਦਦ ਕਰਦੀ ਹੈ।</string>
+    <string name="onboarding_permissions_desc">ਆਪਣੀ ਸਥਿਤੀ ਸਾਂਝੀ ਕਰਨ ਲਈ LocaPeer ਨੂੰ ਟਿਕਾਣਾ ਪਹੁੰਚ, ਸੱਦਾ ਕੋਡ ਸਕੈਨ ਕਰਨ ਲਈ ਕੈਮਰਾ ਪਹੁੰਚ ਅਤੇ ਬੈਕਗਰਾਉਂਡ ਸਥਿਤੀ ਲਈ ਨੋਟੀਫਿਕੇਸ਼ਨ ਪਹੁੰਚ ਦੀ ਲੋੜ ਹੈ। ਸਰੀਰਕ ਗਤੀਵਿਧੀ ਪਹੁੰਚ ਵਿਕਲਪਿਕ ਹੈ - ਇਹ ਤੁਹਾਡੀ ਗਤੀ (ਪੈਦਲ ਚੱਲਣਾ, ਵਾਹਨ) ਨੂੰ ਵਧੇਰੇ ਸਹੀ ਢੰਗ ਨਾਲ ਲੇਬਲ ਕਰਨ ਵਿੱਚ ਮਦਦ ਕਰਦੀ ਹੈ।</string>
     <string name="onboarding_before_ask_title">ਪੁੱਛਣ ਤੋਂ ਪਹਿਲਾਂ</string>
     <string name="onboarding_before_ask_intro">ਤੁਸੀਂ ਅੱਗੇ ਕੁਝ ਸਿਸਟਮ ਪ੍ਰੋਂਪਟ ਦੇਖੋਗੇ:</string>
     <string name="onboarding_before_ask_location">• ਟਿਕਾਣਾ - ਲੋੜੀਂਦਾ ਹੈ, ਤੁਹਾਡੀ ਸਥਿਤੀ ਸਾਂਝੀ ਕਰਨ ਲਈ।</string>
     <string name="onboarding_before_ask_camera">• ਕੈਮਰਾ - ਸੱਦਾ ਕੋਡ ਸਕੈਨ ਕਰਨ ਲਈ।</string>
     <string name="onboarding_before_ask_notifications">• ਨੋਟੀਫਿਕੇਸ਼ਨ - ਬੈਕਗਰਾਉਂਡ ਸਥਿਤੀ ਲਈ।</string>
-    <string name="onboarding_before_ask_activity">• ਸਰੀਰਕ ਗਤੀਵਿਧੀ - ਵਿਕਲਪਿਕ। ਇਹ LocaPeer ਨੂੰ ਤੁਹਾਡੇ ਇਤਿਹਾਸ ਵਿੱਚ ਪੈਦਲ ਚੱਲਣ, ਡਰਾਈਵਿੰਗ ਕਰਨ ਅਤੇ ਸਥਿਰ ਰਹਿਣ ਦੇ ਵਿਚਕਾਰ ਵਧੇਰੇ ਸਹੀ ਢੰਗ ਨਾਲ ਫਰਕ ਕਰਨ ਦਿੰਦੀ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਛੱਡ ਸਕਦੇ ਹੋ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਚਾਲੂ ਕਰ ਸਕਦੇ ਹੋ।</string>
+    <string name="onboarding_before_ask_activity">• ਸਰੀਰਕ ਗਤੀਵਿਧੀ - ਵਿਕਲਪਿਕ। ਇਹ LocaPeer ਨੂੰ ਤੁਹਾਡੇ ਇਤਿਹਾਸ ਵਿੱਚ ਪੈਦਲ ਚੱਲਣ, ਵਾਹਨ ਵਿੱਚ ਸਫ਼ਰ ਕਰਨ ਅਤੇ ਸਥਿਰ ਰਹਿਣ ਦੇ ਵਿਚਕਾਰ ਵਧੇਰੇ ਸਹੀ ਢੰਗ ਨਾਲ ਫਰਕ ਕਰਨ ਦਿੰਦੀ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਛੱਡ ਸਕਦੇ ਹੋ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਚਾਲੂ ਕਰ ਸਕਦੇ ਹੋ।</string>
     <string name="onboarding_grant_permissions">ਪਰਮਿਸ਼ਨਾਂ ਦਿਓ</string>
     <string name="onboarding_bg_location_title">ਬੈਕਗਰਾਉਂਡ ਟਿਕਾਣਾ</string>
     <string name="onboarding_bg_location_desc">ਐਪ ਬੰਦ ਹੋਣ \'ਤੇ ਵੀ ਆਪਣੇ ਸੰਪਰਕਾਂ ਨੂੰ ਅੱਪਡੇਟ ਰੱਖਣ ਲਈ, ਕਿਰਪਾ ਕਰਕੇ ਅਗਲੀ ਸਕ੍ਰੀਨ \'ਤੇ \'ਹਮੇਸ਼ਾ ਇਜਾਜ਼ਤ ਦਿਓ\' ਚੁਣੋ।</string>

@@ -10,6 +10,7 @@ internal fun motionLabelResource(motionState: String): Int =
         MotionState.WALKING -> R.string.motion_walking
         MotionState.RUNNING -> R.string.motion_running
         MotionState.CYCLING -> R.string.motion_cycling
+        // Android only reports "in a vehicle": a car, bus, train or ferry.
         MotionState.DRIVING -> R.string.motion_driving
         MotionState.UNKNOWN, null -> R.string.fallback_unknown
     }

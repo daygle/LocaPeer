@@ -51,7 +51,7 @@
     <string name="motion_walking">Gyaloglás</string>
     <string name="motion_running">Futás</string>
     <string name="motion_cycling">Kerékpározás</string>
-    <string name="motion_driving">Vezetés</string>
+    <string name="motion_driving">Jármű</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Privát kulcs</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Alacsony töltöttség (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d perc</string>
     <string name="settings_motion_detection">Mozgásérzékelés</string>
-    <string name="settings_motion_detection_on">Pontosítja a mozgástípust (gyaloglás, vezetés) az előzményekben</string>
+    <string name="settings_motion_detection_on">Pontosítja a mozgástípust (gyaloglás, jármű) az előzményekben</string>
     <string name="settings_motion_detection_off">Engedélyezze a testmozgás-hozzáférést a pontosabb mozgáscímkékhez</string>
     <string name="settings_motion_battery_title">Akkumulátorkímélés mozgásérzékeléssel</string>
     <string name="settings_motion_battery_subtitle">Engedélyezd a fizikai aktivitáshoz való hozzáférést, hogy a helyzeted ritkábban legyen lekérdezve, amikor állsz vagy gyalogolsz.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Visszaállítás mentésből</string>
     <string name="onboarding_key_note">Privát kulcsa helyben jön létre, és soha nem hagyja el ezt az eszközt.</string>
     <string name="onboarding_permissions_title">Engedélyek</string>
-    <string name="onboarding_permissions_desc">A LocaPeer-nek helyhozzáférés kell a pozíció megosztásához, kamerahozzáférés a meghívókódok beolvasásához és értesítési hozzáférés a háttérállapothoz. A testmozgás-hozzáférés nem kötelező - segít pontosabban címkézni a mozgását (gyaloglás, vezetés).</string>
+    <string name="onboarding_permissions_desc">A LocaPeer-nek helyhozzáférés kell a pozíció megosztásához, kamerahozzáférés a meghívókódok beolvasásához és értesítési hozzáférés a háttérállapothoz. A testmozgás-hozzáférés nem kötelező - segít pontosabban címkézni a mozgását (gyaloglás, jármű).</string>
     <string name="onboarding_before_ask_title">Mielőtt megkérdezzük</string>
     <string name="onboarding_before_ask_intro">Hamarosan néhány rendszerkérdést lát majd:</string>
     <string name="onboarding_before_ask_location">• Hely - kötelező, a pozíció megosztásához.</string>
     <string name="onboarding_before_ask_camera">• Kamera - a meghívókódok beolvasásához.</string>
     <string name="onboarding_before_ask_notifications">• Értesítések - a háttérállapothoz.</string>
-    <string name="onboarding_before_ask_activity">• Testmozgás - nem kötelező. Segít a LocaPeer-nek pontosabban megkülönböztetni a gyaloglást, a vezetést és az állást. Kihagyhatja, és később a Beállításokban engedélyezheti.</string>
+    <string name="onboarding_before_ask_activity">• Testmozgás - nem kötelező. Segít a LocaPeer-nek pontosabban megkülönböztetni a gyaloglást, a járművön utazást és az állást. Kihagyhatja, és később a Beállításokban engedélyezheti.</string>
     <string name="onboarding_grant_permissions">Engedélyek megadása</string>
     <string name="onboarding_bg_location_title">Háttérbeli helymeghatározás</string>
     <string name="onboarding_bg_location_desc">Ahhoz, hogy a névjegyei az alkalmazás bezárása után is frissüljenek, válassza a következő képernyőn a „Mindig engedélyezés” lehetőséget.</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">걷기</string>
     <string name="motion_running">달리기</string>
     <string name="motion_cycling">자전거</string>
-    <string name="motion_driving">운전</string>
+    <string name="motion_driving">차량</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">개인 키</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">배터리 부족 (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d분</string>
     <string name="settings_motion_detection">동작 감지</string>
-    <string name="settings_motion_detection_on">기록에서 이동 유형(걷기, 운전)을 더 정밀하게 표시합니다</string>
+    <string name="settings_motion_detection_on">기록에서 이동 유형(걷기, 차량)을 더 정밀하게 표시합니다</string>
     <string name="settings_motion_detection_off">더 정확한 이동 라벨을 위해 신체 활동 접근을 허용하세요</string>
     <string name="settings_motion_battery_title">동작 감지로 배터리 절약</string>
     <string name="settings_motion_battery_subtitle">신체 활동 접근을 허용하면 가만히 있거나 걸을 때 위치를 덜 자주 확인합니다.</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">백업에서 복원</string>
     <string name="onboarding_key_note">개인 키는 로컬에서 생성되며 이 기기를 절대 벗어나지 않습니다.</string>
     <string name="onboarding_permissions_title">권한</string>
-    <string name="onboarding_permissions_desc">LocaPeer는 위치 공유를 위한 위치 접근, 초대 코드 스캔을 위한 카메라 접근, 백그라운드 상태를 위한 알림 접근이 필요합니다. 신체 활동 접근은 선택 사항이며 이동(걷기, 운전)을 더 정확하게 라벨링하는 데 도움이 됩니다.</string>
+    <string name="onboarding_permissions_desc">LocaPeer는 위치 공유를 위한 위치 접근, 초대 코드 스캔을 위한 카메라 접근, 백그라운드 상태를 위한 알림 접근이 필요합니다. 신체 활동 접근은 선택 사항이며 이동(걷기, 차량)을 더 정확하게 라벨링하는 데 도움이 됩니다.</string>
     <string name="onboarding_before_ask_title">요청하기 전에</string>
     <string name="onboarding_before_ask_intro">곧 몇 가지 시스템 알림이 표시됩니다:</string>
     <string name="onboarding_before_ask_location">• 위치 - 필수, 내 위치를 공유하기 위해.</string>
     <string name="onboarding_before_ask_camera">• 카메라 - 초대 코드 스캔용.</string>
     <string name="onboarding_before_ask_notifications">• 알림 - 백그라운드 상태용.</string>
-    <string name="onboarding_before_ask_activity">• 신체 활동 - 선택 사항. LocaPeer가 걷기, 운전, 정지 상태를 더 정확하게 구분할 수 있습니다. 건너뛰고 나중에 설정에서 켤 수 있습니다.</string>
+    <string name="onboarding_before_ask_activity">• 신체 활동 - 선택 사항. LocaPeer가 걷기, 차량 이동, 정지 상태를 더 정확하게 구분할 수 있습니다. 건너뛰고 나중에 설정에서 켤 수 있습니다.</string>
     <string name="onboarding_grant_permissions">권한 부여</string>
     <string name="onboarding_bg_location_title">백그라운드 위치</string>
     <string name="onboarding_bg_location_desc">앱이 닫혀 있는 동안에도 연락처에 최신 위치를 알리려면 다음 화면에서 \"항상 허용\"을 선택하세요.</string>

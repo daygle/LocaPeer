@@ -51,7 +51,7 @@
     <string name="motion_walking">步行</string>
     <string name="motion_running">跑步</string>
     <string name="motion_cycling">騎自行車</string>
-    <string name="motion_driving">開車</string>
+    <string name="motion_driving">交通工具</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">私鑰</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">低電量 (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d 分鐘</string>
     <string name="settings_motion_detection">動作偵測</string>
-    <string name="settings_motion_detection_on">精確判斷紀錄中的移動類型（步行、駕駛）</string>
+    <string name="settings_motion_detection_on">精確判斷紀錄中的移動類型（步行、交通工具）</string>
     <string name="settings_motion_detection_off">允許身體活動存取以取得更準確的移動標籤</string>
     <string name="settings_motion_battery_title">透過動作偵測節省電量</string>
     <string name="settings_motion_battery_subtitle">允許存取體能活動，這樣在你靜止或步行時會減少檢查位置的頻率。</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">從備份還原</string>
     <string name="onboarding_key_note">您的私鑰在本機產生，絕不會離開此裝置。</string>
     <string name="onboarding_permissions_title">權限</string>
-    <string name="onboarding_permissions_desc">LocaPeer 需要位置存取以分享您的位置、相機存取以掃描邀請碼，以及通知存取以顯示背景狀態。身體活動存取為選用 - 可協助更準確地標記您的移動方式（步行、駕駛）。</string>
+    <string name="onboarding_permissions_desc">LocaPeer 需要位置存取以分享您的位置、相機存取以掃描邀請碼，以及通知存取以顯示背景狀態。身體活動存取為選用 - 可協助更準確地標記您的移動方式（步行、交通工具）。</string>
     <string name="onboarding_before_ask_title">在詢問之前</string>
     <string name="onboarding_before_ask_intro">接下來您會看到幾個系統提示：</string>
     <string name="onboarding_before_ask_location">• 位置 - 必要，用於分享您的位置。</string>
     <string name="onboarding_before_ask_camera">• 相機 - 用於掃描邀請碼。</string>
     <string name="onboarding_before_ask_notifications">• 通知 - 用於背景狀態。</string>
-    <string name="onboarding_before_ask_activity">• 身體活動 - 選用。可讓 LocaPeer 更準確地區分步行、駕駛與靜止。您可以略過，之後在設定中啟用。</string>
+    <string name="onboarding_before_ask_activity">• 身體活動 - 選用。可讓 LocaPeer 更準確地區分步行、搭乘交通工具與靜止。您可以略過，之後在設定中啟用。</string>
     <string name="onboarding_grant_permissions">授予權限</string>
     <string name="onboarding_bg_location_title">背景位置</string>
     <string name="onboarding_bg_location_desc">為了在應用程式關閉時持續更新您的聯絡人，請在下一個畫面選擇「一律允許」。</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">ચાલી રહ્યા છે</string>
     <string name="motion_running">દોડી રહ્યા છે</string>
     <string name="motion_cycling">સાયકલિંગ</string>
-    <string name="motion_driving">ડ્રાઇવિંગ</string>
+    <string name="motion_driving">વાહન</string>
 
     <!-- ── બેકઅપ વિભાગો ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">ખાનગી કી</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">ઓછી બેટરી (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d મિનિટ</string>
     <string name="settings_motion_detection">ગતિ શોધન</string>
-    <string name="settings_motion_detection_on">ઇતિહાસમાં તમારી હિલચાલનો પ્રકાર (ચાલવું, ડ્રાઇવિંગ) ચોક્કસ રીતે બતાવે છે</string>
+    <string name="settings_motion_detection_on">ઇતિહાસમાં તમારી હિલચાલનો પ્રકાર (ચાલવું, વાહન) ચોક્કસ રીતે બતાવે છે</string>
     <string name="settings_motion_detection_off">વધુ સચોટ હિલચાલ લેબલ્સ માટે શારીરિક પ્રવૃત્તિ ઍક્સેસની મંજૂરી આપો</string>
     <string name="settings_motion_battery_title">ગતિ શોધ વડે બૅટરી બચાવો</string>
     <string name="settings_motion_battery_subtitle">શારીરિક પ્રવૃત્તિની ઍક્સેસ આપો, જેથી તમે સ્થિર હો કે ચાલતા હો ત્યારે તમારું સ્થાન ઓછી વાર તપાસાય.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">બેકઅપમાંથી પુનઃસ્થાપિત કરો</string>
     <string name="onboarding_key_note">તમારી ખાનગી કી સ્થાનિક રીતે જનરેટ થાય છે અને તે આ ઉપકરણને છોડીને ક્યારેય જતી નથી.</string>
     <string name="onboarding_permissions_title">પરવાનગીઓ</string>
-    <string name="onboarding_permissions_desc">તમારી સ્થિતિ શેર કરવા માટે LocaPeer ને સ્થાન ઍક્સેસ, આમંત્રણ કોડ સ્કેન કરવા માટે કેમેરા ઍક્સેસ અને બેકગ્રાઉન્ડ સ્થિતિ માટે સૂચના ઍક્સેસની જરૂર છે. શારીરિક પ્રવૃત્તિ ઍક્સેસ વૈકલ્પિક છે - તે તમારી હિલચાલ (ચાલવું, ડ્રાઇવિંગ) ને વધુ ચોક્કસ રીતે લેબલ કરવામાં મદદ કરે છે.</string>
+    <string name="onboarding_permissions_desc">તમારી સ્થિતિ શેર કરવા માટે LocaPeer ને સ્થાન ઍક્સેસ, આમંત્રણ કોડ સ્કેન કરવા માટે કેમેરા ઍક્સેસ અને બેકગ્રાઉન્ડ સ્થિતિ માટે સૂચના ઍક્સેસની જરૂર છે. શારીરિક પ્રવૃત્તિ ઍક્સેસ વૈકલ્પિક છે - તે તમારી હિલચાલ (ચાલવું, વાહન) ને વધુ ચોક્કસ રીતે લેબલ કરવામાં મદદ કરે છે.</string>
     <string name="onboarding_before_ask_title">અમે પૂછીએ તે પહેલાં</string>
     <string name="onboarding_before_ask_intro">તમને આગળ કેટલીક સિસ્ટમ પ્રોમ્પ્ટ્સ દેખાશે:</string>
     <string name="onboarding_before_ask_location">• સ્થાન - જરૂરી, તમારી સ્થિતિ શેર કરવા માટે.</string>
     <string name="onboarding_before_ask_camera">• કેમેરા - આમંત્રણ કોડ સ્કેન કરવા માટે.</string>
     <string name="onboarding_before_ask_notifications">• સૂચનાઓ - બેકગ્રાઉન્ડ સ્થિતિ માટે.</string>
-    <string name="onboarding_before_ask_activity">• શારીરિક પ્રવૃત્તિ - વૈકલ્પિક. તે LocaPeer ને તમારા ઇતિહાસમાં ચાલવા, ડ્રાઇવિંગ અને ઉભા રહેવા વચ્ચે વધુ સચોટ રીતે તફાવત કરવા દે છે. તમે તેને છોડી શકો છો અને પછીથી સેટિંગ્સમાં સક્ષમ કરી શકો છો.</string>
+    <string name="onboarding_before_ask_activity">• શારીરિક પ્રવૃત્તિ - વૈકલ્પિક. તે LocaPeer ને તમારા ઇતિહાસમાં ચાલવા, વાહનમાં મુસાફરી અને ઉભા રહેવા વચ્ચે વધુ સચોટ રીતે તફાવત કરવા દે છે. તમે તેને છોડી શકો છો અને પછીથી સેટિંગ્સમાં સક્ષમ કરી શકો છો.</string>
     <string name="onboarding_grant_permissions">પરવાનગી આપો</string>
     <string name="onboarding_bg_location_title">બેકગ્રાઉન્ડ સ્થાન</string>
     <string name="onboarding_bg_location_desc">જ્યારે ઍપ બંધ હોય ત્યારે તમારા સંપર્કોને અપડેટ રાખવા માટે, કૃપા કરીને આગલી સ્ક્રીન પર \'હંમેશા મંજૂરી આપો\' પસંદ કરો.</string>

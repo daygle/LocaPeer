@@ -51,7 +51,7 @@
     <string name="motion_walking">Meşîn</string>
     <string name="motion_running">Bezîn</string>
     <string name="motion_cycling">Bisiklêt</string>
-    <string name="motion_driving">Ajotin</string>
+    <string name="motion_driving">Wesayît</string>
 
     <!-- ── Beşên backupê ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Mifteya Taybet</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Pîla Kêm (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d deqe</string>
     <string name="settings_motion_detection">Tespîtkirina Tevgerê</string>
-    <string name="settings_motion_detection_on">Cureyê tevgera we (meşîn, ajotin) di dîrokê de safî dike</string>
+    <string name="settings_motion_detection_on">Cureyê tevgera we (meşîn, wesayît) di dîrokê de safî dike</string>
     <string name="settings_motion_detection_off">Ji bo etîketên tevgerê yên rasttir destûrê bide gihîştina çalakiya laşî</string>
     <string name="settings_motion_battery_title">Bi naskirina tevgerê pîlê biparêze</string>
     <string name="settings_motion_battery_subtitle">Destûrê bide gihîştina çalakiya laşî da ku cihê te kêmtir were kontrolkirin dema tu sekinî yan bi peyatî yî.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Ji Backupê Vegere</string>
     <string name="onboarding_key_note">Mifteya weya taybet bi herêmî tê hilberandin û qet ji vê amûrê dernakeve.</string>
     <string name="onboarding_permissions_title">Destûr</string>
-    <string name="onboarding_permissions_desc">LocaPeer ji bo parvekirina pozîsyona we hewceyî gihîştina cih, ji bo xwendina kodên vexwendinê gihîştina kêmereyê, û ji bo rewşa paşperdeyê hewceyî gihîştina agahdarkirinê ye. Gihîştina çalakiya laşî dilxwazî ye - ew alîkarî dike ku tevgera we (meşîn, ajotin) rasttir were nîşankirin.</string>
+    <string name="onboarding_permissions_desc">LocaPeer ji bo parvekirina pozîsyona we hewceyî gihîştina cih, ji bo xwendina kodên vexwendinê gihîştina kêmereyê, û ji bo rewşa paşperdeyê hewceyî gihîştina agahdarkirinê ye. Gihîştina çalakiya laşî dilxwazî ye - ew alîkarî dike ku tevgera we (meşîn, wesayît) rasttir were nîşankirin.</string>
     <string name="onboarding_before_ask_title">Beriya ku em bipirsin</string>
     <string name="onboarding_before_ask_intro">Hûn ê li jêr çend hişyariyên pergalê bibînin:</string>
     <string name="onboarding_before_ask_location">• Cih - hewce ye, ji bo parvekirina pozîsyona we.</string>
     <string name="onboarding_before_ask_camera">• Kêmere - ji bo xwendina kodên vexwendinê.</string>
     <string name="onboarding_before_ask_notifications">• Agahdarkirin - ji bo rewşa paşperdeyê.</string>
-    <string name="onboarding_before_ask_activity">• Çalakiya laşî - dilxwazî. Ew dihêle ku LocaPeer di dîroka we de meşîn, ajotin û sekinînê rasttir ji hev cuda bike. Hûn dikarin wê derbas bikin û paşê di Sazkirinan de çalak bikin.</string>
+    <string name="onboarding_before_ask_activity">• Çalakiya laşî - dilxwazî. Ew dihêle ku LocaPeer di dîroka we de meşîn, rêwîtiya bi wesayîtê û sekinînê rasttir ji hev cuda bike. Hûn dikarin wê derbas bikin û paşê di Sazkirinan de çalak bikin.</string>
     <string name="onboarding_grant_permissions">Destûran Bide</string>
     <string name="onboarding_bg_location_title">Cihê Paşperdeyê</string>
     <string name="onboarding_bg_location_desc">Ji bo ku dema sepan girtî be jî têkiliyên we werin nûvekirin, ji kerema xwe di ekrana din de \'Her tim destûr bide\' hilbijêrin.</string>

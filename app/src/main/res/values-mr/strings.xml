@@ -51,7 +51,7 @@
     <string name="motion_walking">चालत आहे</string>
     <string name="motion_running">धावत आहे</string>
     <string name="motion_cycling">सायकलिंग</string>
-    <string name="motion_driving">ड्रायव्हिंग</string>
+    <string name="motion_driving">वाहन</string>
 
     <!-- ── बॅकअप विभाग ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">खाजगी की</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">कमी बॅटरी (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d मिनिटे</string>
     <string name="settings_motion_detection">हालचाल ओळखणे</string>
-    <string name="settings_motion_detection_on">इतिहासामध्ये तुमच्या हालचालीचा प्रकार (चालणे, ड्रायव्हिंग) अचूकपणे दाखवते</string>
+    <string name="settings_motion_detection_on">इतिहासामध्ये तुमच्या हालचालीचा प्रकार (चालणे, वाहन) अचूकपणे दाखवते</string>
     <string name="settings_motion_detection_off">अधिक अचूक हालचाल लेबलांसाठी शारीरिक क्रियाकलाप प्रवेशास अनुमती द्या</string>
     <string name="settings_motion_battery_title">हालचाल ओळखीने बॅटरी वाचवा</string>
     <string name="settings_motion_battery_subtitle">शारीरिक क्रियाकलाप प्रवेशाला परवानगी द्या, म्हणजे तुम्ही थांबलेले किंवा चालत असताना तुमचे स्थान कमी वेळा तपासले जाईल.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">बॅकअप मधून पुनर्संचयित करा</string>
     <string name="onboarding_key_note">तुमची खाजगी की स्थानिक पातळीवर तयार केली जाते आणि ती या डिव्हाइसला सोडून कधीही जात नाही.</string>
     <string name="onboarding_permissions_title">परवानग्या</string>
-    <string name="onboarding_permissions_desc">तुमची स्थिती शेअर करण्यासाठी LocaPeer ला स्थान प्रवेश, आमंत्रण कोड स्कॅन करण्यासाठी कॅमेरा प्रवेश आणि बॅकग्राउंड स्थितीसाठी सूचना प्रवेशाची आवश्यकता आहे. शारीरिक क्रियाकलाप प्रवेश पर्यायी आहे - तो तुमच्या हालचाली (चालणे, ड्रायव्हिंग) अधिक अचूकपणे ओळखण्यास मदत करतो.</string>
+    <string name="onboarding_permissions_desc">तुमची स्थिती शेअर करण्यासाठी LocaPeer ला स्थान प्रवेश, आमंत्रण कोड स्कॅन करण्यासाठी कॅमेरा प्रवेश आणि बॅकग्राउंड स्थितीसाठी सूचना प्रवेशाची आवश्यकता आहे. शारीरिक क्रियाकलाप प्रवेश पर्यायी आहे - तो तुमच्या हालचाली (चालणे, वाहन) अधिक अचूकपणे ओळखण्यास मदत करतो.</string>
     <string name="onboarding_before_ask_title">आम्ही विचारण्यापूर्वी</string>
     <string name="onboarding_before_ask_intro">तुम्हाला पुढे काही सिस्टम प्रॉम्प्ट्स दिसतील:</string>
     <string name="onboarding_before_ask_location">• स्थान - आवश्यक, तुमची स्थिती शेअर करण्यासाठी.</string>
     <string name="onboarding_before_ask_camera">• कॅमेरा - आमंत्रण कोड स्कॅन करण्यासाठी.</string>
     <string name="onboarding_before_ask_notifications">• सूचना - बॅकग्राउंड स्थितीसाठी.</string>
-    <string name="onboarding_before_ask_activity">• शारीरिक क्रियाकलाप - पर्यायी. हे LocaPeer ला तुमच्या इतिहासामध्ये चालणे, ड्रायव्हिंग आणि उभे राहणे यामधील फरक अधिक अचूकपणे ओळखू देते. तुम्ही हे वगळू शकता आणि नंतर सेटिंग्जमध्ये सक्षम करू शकता.</string>
+    <string name="onboarding_before_ask_activity">• शारीरिक क्रियाकलाप - पर्यायी. हे LocaPeer ला तुमच्या इतिहासामध्ये चालणे, वाहनातील प्रवास आणि उभे राहणे यामधील फरक अधिक अचूकपणे ओळखू देते. तुम्ही हे वगळू शकता आणि नंतर सेटिंग्जमध्ये सक्षम करू शकता.</string>
     <string name="onboarding_grant_permissions">परवानग्या द्या</string>
     <string name="onboarding_bg_location_title">बॅकग्राउंड स्थान</string>
     <string name="onboarding_bg_location_desc">ॲप बंद असतानाही तुमचे संपर्क अपडेट ठेवण्यासाठी, कृपया पुढील स्क्रीनवर \'नेहमी अनुमती द्या\' निवडा.</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">กำลังเดิน</string>
     <string name="motion_running">กำลังวิ่ง</string>
     <string name="motion_cycling">ปั่นจักรยาน</string>
-    <string name="motion_driving">กำลังขับรถ</string>
+    <string name="motion_driving">ยานพาหนะ</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">กุญแจส่วนตัว</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">แบตเตอรี่ต่ำ (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d นาที</string>
     <string name="settings_motion_detection">การตรวจจับการเคลื่อนไหว</string>
-    <string name="settings_motion_detection_on">ช่วยระบุประเภทการเคลื่อนไหว (เดิน ขับรถ) ในประวัติได้แม่นยำขึ้น</string>
+    <string name="settings_motion_detection_on">ช่วยระบุประเภทการเคลื่อนไหว (เดิน ยานพาหนะ) ในประวัติได้แม่นยำขึ้น</string>
     <string name="settings_motion_detection_off">อนุญาตการเข้าถึงกิจกรรมทางกายเพื่อป้ายกำกับการเคลื่อนไหวที่แม่นยำขึ้น</string>
     <string name="settings_motion_battery_title">ประหยัดแบตเตอรี่ด้วยการตรวจจับการเคลื่อนไหว</string>
     <string name="settings_motion_battery_subtitle">อนุญาตการเข้าถึงกิจกรรมทางกาย เพื่อให้ตรวจสอบตำแหน่งของคุณน้อยลงขณะที่คุณอยู่นิ่งหรือเดินเท้า</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">กู้คืนจากข้อมูลสำรอง</string>
     <string name="onboarding_key_note">กุญแจส่วนตัวของคุณถูกสร้างในเครื่องและจะไม่ออกจากอุปกรณ์นี้</string>
     <string name="onboarding_permissions_title">สิทธิ์</string>
-    <string name="onboarding_permissions_desc">LocaPeer ต้องการสิทธิ์ตำแหน่งเพื่อแชร์ตำแหน่งของคุณ สิทธิ์กล้องเพื่อสแกนรหัสคำเชิญ และสิทธิ์การแจ้งเตือนสำหรับสถานะเบื้องหลัง สิทธิ์กิจกรรมทางกายเป็นตัวเลือก - ช่วยป้ายกำกับการเคลื่อนไหว (เดิน ขับรถ) ได้แม่นยำขึ้น</string>
+    <string name="onboarding_permissions_desc">LocaPeer ต้องการสิทธิ์ตำแหน่งเพื่อแชร์ตำแหน่งของคุณ สิทธิ์กล้องเพื่อสแกนรหัสคำเชิญ และสิทธิ์การแจ้งเตือนสำหรับสถานะเบื้องหลัง สิทธิ์กิจกรรมทางกายเป็นตัวเลือก - ช่วยป้ายกำกับการเคลื่อนไหว (เดิน ยานพาหนะ) ได้แม่นยำขึ้น</string>
     <string name="onboarding_before_ask_title">ก่อนที่เราจะขอ</string>
     <string name="onboarding_before_ask_intro">คุณจะเห็นข้อความจากระบบสองสามรายการต่อจากนี้:</string>
     <string name="onboarding_before_ask_location">• ตำแหน่ง - จำเป็น เพื่อแชร์ตำแหน่งของคุณ</string>
     <string name="onboarding_before_ask_camera">• กล้อง - เพื่อสแกนรหัสคำเชิญ</string>
     <string name="onboarding_before_ask_notifications">• การแจ้งเตือน - สำหรับสถานะเบื้องหลัง</string>
-    <string name="onboarding_before_ask_activity">• กิจกรรมทางกาย - ไม่บังคับ ช่วยให้ LocaPeer แยกแยะการเดิน การขับรถ และการอยู่นิ่งได้แม่นยำขึ้น ข้ามได้และเปิดภายหลังในการตั้งค่า</string>
+    <string name="onboarding_before_ask_activity">• กิจกรรมทางกาย - ไม่บังคับ ช่วยให้ LocaPeer แยกแยะการเดิน การเดินทางด้วยยานพาหนะ และการอยู่นิ่งได้แม่นยำขึ้น ข้ามได้และเปิดภายหลังในการตั้งค่า</string>
     <string name="onboarding_grant_permissions">ให้สิทธิ์</string>
     <string name="onboarding_bg_location_title">ตำแหน่งเบื้องหลัง</string>
     <string name="onboarding_bg_location_desc">เพื่อให้ผู้ติดต่อได้รับข้อมูลอัปเดตขณะปิดแอป กรุณาเลือก \"อนุญาตตลอดเวลา\" ในหน้าจอถัดไป</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">Deemaa jira</string>
     <string name="motion_running">Fiigaa jira</string>
     <string name="motion_cycling">Biskileetii oofaa jira</string>
-    <string name="motion_driving">Konkolaataa oofaa jira</string>
+    <string name="motion_driving">Geejjiba</string>
 
     <!-- ── Kutaa backup ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Kiyya dhuunfaa</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Baatirii Diqqaa (&lt; 20%)</string>
     <string name="settings_minutes_short">Daq %1$d</string>
     <string name="settings_motion_detection">Sochii madda kiyya</string>
-    <string name="settings_motion_detection_on">Gosa sochii keessanii (deemuu, oofuu) seenaa keessatti sirreessa</string>
+    <string name="settings_motion_detection_on">Gosa sochii keessanii (deemuu, geejjiba) seenaa keessatti sirreessa</string>
     <string name="settings_motion_detection_off">Qindaa\'ina sochii sirrii ta\'eef hayyama sochii qaamaa kennaa</string>
     <string name="settings_motion_battery_title">Sochii sochii hubachuun baatirii qusadhu</string>
     <string name="settings_motion_battery_subtitle">Yeroo dhaabbattu ykn miilaan deemtu iddoon kee yeroo muraasa akka mirkanaa\'uuf hayyama sochii qaamaa kenni.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Backup Irraa Deebisi</string>
     <string name="onboarding_key_note">Kiin dhuunfaa keessanii meeshaa keessanirratti uumama, meeshaa kana gadi dhiisee hin deemu.</string>
     <string name="onboarding_permissions_title">Hayyamawwan</string>
-    <string name="onboarding_permissions_desc">LocaPeer bakka keessan qooduuf hayyama bakkaa, koodii afeerraa sakatta\'uuf hayyama kämeree, fi haala duubaa beeksisuuf hayyama beeksisaa barbaada. Hayyamni sochii qaamaa filannoo keeti - sochii keessan (deemuu, oofuu) dunjú madda kiyya beekuuf si gargaara.</string>
+    <string name="onboarding_permissions_desc">LocaPeer bakka keessan qooduuf hayyama bakkaa, koodii afeerraa sakatta\'uuf hayyama kämeree, fi haala duubaa beeksisuuf hayyama beeksisaa barbaada. Hayyamni sochii qaamaa filannoo keeti - sochii keessan (deemuu, geejjiba) dunjú madda kiyya beekuuf si gargaara.</string>
     <string name="onboarding_before_ask_title">Beriya nuyi gaafannu</string>
     <string name="onboarding_before_ask_intro">Gaaffiiwwan sirnaa kanneen ni argitu:</string>
     <string name="onboarding_before_ask_location">• Bakka - pardan danda, bakka keessan qooduuf.</string>
     <string name="onboarding_before_ask_camera">• Kämeree - koodii afeerraa sakatta\'uuf.</string>
     <string name="onboarding_before_ask_notifications">• Beeksisa - hojii duubaatiif.</string>
-    <string name="onboarding_before_ask_activity">• Sochii qaamaa - filannoo dha. LocaPeer seenaa keessan keessatti deemuu, oofuu fi dhaabbachuu gidduu adda baasee akka beeku taasisa. Otoo hin kennin bira darbuu ni dandeessu, boodas Sajataawwan keessatti banuu dandeessu.</string>
+    <string name="onboarding_before_ask_activity">• Sochii qaamaa - filannoo dha. LocaPeer seenaa keessan keessatti deemuu, geejjibaan deemuu fi dhaabbachuu gidduu adda baasee akka beeku taasisa. Otoo hin kennin bira darbuu ni dandeessu, boodas Sajataawwan keessatti banuu dandeessu.</string>
     <string name="onboarding_grant_permissions">Hayyama Kenni</string>
     <string name="onboarding_bg_location_title">Bakka Duubaa</string>
     <string name="onboarding_bg_location_desc">Yeroo sephanichi cufameeyyuu quunnamtiiwwan keessan akka haaromsamaniif, fuula itti aanu irratti \'Yeroo hunda hayyami\' filadhaa.</string>

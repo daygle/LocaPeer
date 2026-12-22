@@ -51,7 +51,7 @@
     <string name="motion_walking">Kutembea</string>
     <string name="motion_running">Kukimbia</string>
     <string name="motion_cycling">Kuendesha baiskeli</string>
-    <string name="motion_driving">Kuendesha gari</string>
+    <string name="motion_driving">Chombo cha usafiri</string>
 
     <!-- ── Sehemu za Hifadhi Nakala ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Ufunguo wa Kibinafsi</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Betri ya Chini (&lt; 20%)</string>
     <string name="settings_minutes_short">Dak %1$d</string>
     <string name="settings_motion_detection">Ugunduzi wa Mwendo</string>
-    <string name="settings_motion_detection_on">Inaboresha aina ya harakati zako (kutembea, kuendesha gari) katika historia</string>
+    <string name="settings_motion_detection_on">Inaboresha aina ya harakati zako (kutembea, chombo cha usafiri) katika historia</string>
     <string name="settings_motion_detection_off">Ruhusu ufikiaji wa shughuli za kimwili kwa lebo sahihi zaidi za mwendo</string>
     <string name="settings_motion_battery_title">Okoa betri kwa kutambua mwendo</string>
     <string name="settings_motion_battery_subtitle">Ruhusu ufikiaji wa shughuli za mwili ili mahali ulipo pakaguliwe mara chache ukiwa umetulia au unatembea.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Rejesha Kutoka kwa Hifadhi Nakala</string>
     <string name="onboarding_key_note">Ufunguo wako wa kibinafsi hutolewa ndani ya kifaa na hauachi kifaa hiki.</string>
     <string name="onboarding_permissions_title">Ruhusa</string>
-    <string name="onboarding_permissions_desc">LocaPeer inahitaji ufikiaji wa mahali ili kushiriki nafasi yako, ufikiaji wa kamera ili kuchanganua nambari za mwaliko, na ufikiaji wa arifa kwa hali ya chinichini. Ufikiaji wa shughuli za kimwili ni hiari - inasaidia kuweka lebo kwenye harakati zako (kutembea, kuendesha gari) kwa usahihi zaidi.</string>
+    <string name="onboarding_permissions_desc">LocaPeer inahitaji ufikiaji wa mahali ili kushiriki nafasi yako, ufikiaji wa kamera ili kuchanganua nambari za mwaliko, na ufikiaji wa arifa kwa hali ya chinichini. Ufikiaji wa shughuli za kimwili ni hiari - inasaidia kuweka lebo kwenye harakati zako (kutembea, chombo cha usafiri) kwa usahihi zaidi.</string>
     <string name="onboarding_before_ask_title">Kabla hatujauliza</string>
     <string name="onboarding_before_ask_intro">Utaona madokezo machache ya mfumo yafuatayo:</string>
     <string name="onboarding_before_ask_location">• Mahali - inahitajika, kushiriki nafasi yako.</string>
     <string name="onboarding_before_ask_camera">• Kamera - kuchanganua nambari za mwaliko.</string>
     <string name="onboarding_before_ask_notifications">• Arifa - kwa hali ya chinichini.</string>
-    <string name="onboarding_before_ask_activity">• Shughuli za kimwili - hiari. Inaruhusu LocaPeer kutofautisha kutembea, kuendesha gari na kusimama tuli kwa usahihi zaidi. Unaweza kuruka na kuiwasha baadaye katika Mipangilio.</string>
+    <string name="onboarding_before_ask_activity">• Shughuli za kimwili - hiari. Inaruhusu LocaPeer kutofautisha kutembea, kuwa ndani ya chombo cha usafiri na kusimama tuli kwa usahihi zaidi. Unaweza kuruka na kuiwasha baadaye katika Mipangilio.</string>
     <string name="onboarding_grant_permissions">Toa Ruhusa</string>
     <string name="onboarding_bg_location_title">Mahali pa Chinichini</string>
     <string name="onboarding_bg_location_desc">Ili kuweka anwani zako zikiwa zimesasishwa wakati programu imefungwa, tafadhali chagua \'Ruhusu wakati wote\' katika skrini inayofuata.</string>
