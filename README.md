@@ -51,18 +51,19 @@ Being in the group is not enough on its own, and Google sends no invitation emai
 Settings are organised into focused sub-screens reached from a category list, ordered roughly by how often each is used (most-used first). The top-level **global settings** menu lists:
 
 1. **Location** - sharing on/off, update cadence, live update interval, sharing schedule, live-boost toggles, distance/accuracy filters, and a "Save Battery With Motion Detection" prompt when the Physical activity permission is missing
-2. **Location History** - browse your own location timeline
-3. **Geofences** - manage your own arrival/departure zones
-4. **Privacy** - tracking alerts, plus notification behaviour: message/tracking-alert switches and quiet hours
-5. **Map** - starting point, zoom level, pin colour
-6. **Security** - app lock, permissions, supervised mode, and "Delete Identity & Erase All Data" (a full local wipe that regenerates the keypair and restarts in onboarding; peers are not notified)
-7. **Appearance** - theme, dynamic colour, navigation, start page
-8. **Language** - in-app language picker
-9. **Units & Display** - speed/distance/elevation units and clock format
-10. **Connection** - relays, their connection status, and queued messages
-11. **Retention** - how long data is kept on this device
-12. **Backup & Recovery** - export/restore identity, contacts, geofences and settings (including appearance, app lock, map, relay and notification/quiet-hours settings - anything not in an older backup keeps its current value on restore)
-13. **About** - app version, open-source attributions and the full Open Source Licences list, links to the app's licence, source code and privacy policy, map data credit
+2. **Geofences** - manage your own arrival/departure zones
+3. **Privacy** - tracking alerts, plus notification behaviour: message/tracking-alert switches and quiet hours
+4. **Map** - starting point, zoom level, pin colour
+5. **Security** - app lock, permissions, supervised mode, and "Delete Identity & Erase All Data" (a full local wipe that regenerates the keypair and restarts in onboarding; peers are not notified)
+6. **Appearance** - theme, dynamic colour, navigation, start page
+7. **Language** - in-app language picker
+8. **Units & Display** - speed/distance/elevation units and clock format
+9. **Connection** - relays, their connection status, and queued messages
+10. **Retention** - how long data is kept on this device
+11. **Backup & Recovery** - export/restore identity, contacts, geofences and settings (including appearance, app lock, map, relay and notification/quiet-hours settings - anything not in an older backup keeps its current value on restore)
+12. **About** - app version, open-source attributions and the full Open Source Licences list, links to the app's licence, source code and privacy policy, map data credit
+
+Your own **Location History** lives in the History tab of the bottom bar. If you hide that tab, a Location History entry appears in this menu instead.
 
 Each contact has its own **per-contact settings** screen with the same most-used-first ordering: **Location** (share role, schedule), **Location History**, **Safety & Alerts** (SOS, missed updates, proximity alerts), **Geofences**, **Privacy** (precision, pause, temporary sharing), **Messaging**, **Retention**, and **Security** (supervised mode).
 
