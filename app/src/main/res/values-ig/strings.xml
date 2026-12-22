@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Nzuzo</string>
     <string name="settings_section_connection">Njikọ</string>
     <string name="settings_section_language">Asụsụ</string>
-    <string name="settings_category_location_subtitle">Nkekọrịta, oge, akụkọ na izi ezi</string>
-    <string name="settings_category_privacy_subtitle">Ọhụụ nleba anya</string>
+    <string name="settings_category_location_subtitle">Nkekọrịta, oge na izi ezi</string>
+    <string name="settings_category_privacy_subtitle">Gwa m Mgbe a na-achọ m, chọọ adreesị</string>
+    <string name="settings_category_notifications_subtitle">Ọkwa ozi, ịdọ aka ná ntị ọnọdụ, oge jụụ</string>
     <string name="settings_category_connection_subtitle">Relays na mbufe netwọk</string>
     <string name="settings_category_language_subtitle">Họrọ asụsụ ngwa</string>
     <string name="settings_section_security">Nchebe</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">Pịa ka ị kwe ka ọkwa</string>
 
     <!-- Nkeji &amp; Ngosipụta -->
-    <string name="settings_speed_units">Nkeji Ọsọ</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metric (km/h)</string>
-    <string name="settings_elevation_units">Nkeji Elu</string>
-    <string name="settings_elevation_imperial">Imperial (feet)</string>
-    <string name="settings_elevation_metric">Metric (metres)</string>
-    <string name="settings_distance_units">Nkeji Anya</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metric (m/km)</string>
+    <string name="settings_units">Nkeji</string>
+    <string name="settings_units_metric">Metric</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">United Kingdom</string>
     <string name="settings_time_format">Usoro Oge</string>
     <string name="settings_time_24h">24 awa (13:30)</string>
     <string name="settings_time_12h">12 awa (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Akụkọ: %1$s</string>
+    <string name="history_filters">Ihe nzacha</string>
     <string name="history_select_person">Họrọ Mmadụ</string>
     <string name="history_person_label">Mmadụ</string>
     <string name="history_cd_prev_day">Ụbọchị Gara Aga</string>
@@ -895,8 +892,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Kwe ka Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Mee ka mmelite gị dị ngwa mgbe onye kọntaktị họpụtara pin gị na maapụ ya.</string>
-    <string name="settings_request_live_boost">Rịọ maka mmelite ozugbo</string>
-    <string name="settings_request_live_boost_subtitle">Rịọ onye kọntaktị maka mmelite ngwa ngwa mgbe ị họpụtara pin ya na maapụ.</string>
     <string name="settings_live_update_interval">Oge n\'etiti mmelite ndụ</string>
     <string name="settings_live_update_interval_subtitle">Ugboro ole a na-eziga ọnọdụ gị nye onye kọntaktị na-ele gị ndụ.</string>
     <string name="settings_seconds_short">Sekọnd %1$d</string>

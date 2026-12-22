@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Àṣírí</string>
     <string name="settings_section_connection">Ìsopọ̀</string>
     <string name="settings_section_language">Èdè</string>
-    <string name="settings_category_location_subtitle">Pínpín, ìtòlẹ́sẹẹsẹ, ìtàn àti ìpele pípé</string>
-    <string name="settings_category_privacy_subtitle">Àwọn ìkìlọ̀ ìtọpasẹ̀</string>
+    <string name="settings_category_location_subtitle">Pínpín, ìtòlẹ́sẹẹsẹ àti ìpele pípé</string>
+    <string name="settings_category_privacy_subtitle">Sọ fún mi nígbà tí wọ́n bá ń tẹ̀lé mi, wá àdírẹ́sì</string>
+    <string name="settings_category_notifications_subtitle">Ìfitónilétí ìfiránṣẹ́, ìkìlọ̀ ipò, àwọn wákàtí ìdákẹ́</string>
     <string name="settings_category_connection_subtitle">Awọn relay àti gbigbe nẹtiwọọki</string>
     <string name="settings_category_language_subtitle">Yan èdè app náà</string>
     <string name="settings_section_security">Ààbò</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">Tẹ̀ ẹ́ láti gba àyè fún ìsọfúnni</string>
 
     <!-- Ìwọ̀n &amp; Ìfarahàn -->
-    <string name="settings_speed_units">Ìwọ̀n Ọsọ</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metric (km/h)</string>
-    <string name="settings_elevation_units">Ìwọ̀n Gíga</string>
-    <string name="settings_elevation_imperial">Imperial (feet)</string>
-    <string name="settings_elevation_metric">Metric (metres)</string>
-    <string name="settings_distance_units">Ìwọ̀n Ìjìnnà</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metric (m/km)</string>
+    <string name="settings_units">Ìwọ̀n</string>
+    <string name="settings_units_metric">Metric</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">United Kingdom</string>
     <string name="settings_time_format">Usoro Oge</string>
     <string name="settings_time_24h">Sáà 24 (13:30)</string>
     <string name="settings_time_12h">Sáà 12 (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Akụkọ: %1$s</string>
+    <string name="history_filters">Àwọn àsẹ́</string>
     <string name="history_select_person">Họrọ Mmadụ</string>
     <string name="history_person_label">Mmadụ</string>
     <string name="history_cd_prev_day">Ụbọchị Gara Aga</string>
@@ -895,8 +892,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Gba Live Boost laaye</string>
     <string name="settings_allow_live_boost_subtitle">Mú àwọn ìmúdójúìwọ̀n rẹ yára nígbà tí olùbásọ̀rọ̀ kan bá yan pin rẹ lórí máàpù wọn.</string>
-    <string name="settings_request_live_boost">Beere fun awọn imudojuiwọn taara</string>
-    <string name="settings_request_live_boost_subtitle">Béèrè fún ìmúdójúìwọ̀n yíyára lọ́wọ́ olùbásọ̀rọ̀ nígbà tí o bá yan pin wọn lórí máàpù.</string>
     <string name="settings_live_update_interval">Àlàfo Ìsọfúnni Láàyè</string>
     <string name="settings_live_update_interval_subtitle">Ìgbà mélòó ni a ń fi ibi tí o wà ránṣẹ́ sí olùbásọ̀rọ̀ tí ń wò ọ́ láàyè.</string>
     <string name="settings_seconds_short">Ìṣẹ́jú-àáyá %1$d</string>

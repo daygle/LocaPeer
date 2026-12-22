@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">గోప్యత</string>
     <string name="settings_section_connection">కనెక్షన్</string>
     <string name="settings_section_language">భాష</string>
-    <string name="settings_category_location_subtitle">భాగస్వామ్యం, షెడ్యూల్, చరిత్ర మరియు ఖచ్చితత్వం</string>
-    <string name="settings_category_privacy_subtitle">ట్రాకింగ్ హెచ్చరికలు</string>
+    <string name="settings_category_location_subtitle">భాగస్వామ్యం, షెడ్యూల్ మరియు ఖచ్చితత్వం</string>
+    <string name="settings_category_privacy_subtitle">ట్రాక్ చేసినప్పుడు తెలియజేయండి, చిరునామాలను వెతుకు</string>
+    <string name="settings_category_notifications_subtitle">సందేశ నోటిఫికేషన్‌లు, లొకేషన్ హెచ్చరికలు, నిశ్శబ్ద సమయాలు</string>
     <string name="settings_category_connection_subtitle">రిలేలు మరియు నెట్‌వర్క్ రవాణా</string>
     <string name="settings_category_language_subtitle">యాప్ భాషను ఎంచుకోండి</string>
     <string name="settings_section_security">భద్రత</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">నోటిఫికేషన్లను అనుమతించడానికి ట్యాప్ చేయండి</string>
 
     <!-- యూనిట్లు &amp; ప్రదర్శన -->
-    <string name="settings_speed_units">వేగ యూనిట్లు</string>
-    <string name="settings_speed_imperial">ఇంపీరియల్ (mph)</string>
-    <string name="settings_speed_metric">మెట్రిక్ (km/h)</string>
-    <string name="settings_elevation_units">ఎత్తు యూనిట్లు</string>
-    <string name="settings_elevation_imperial">ఇంపీరియల్ (అడుగులు)</string>
-    <string name="settings_elevation_metric">మెట్రిక్ (మీటర్లు)</string>
-    <string name="settings_distance_units">దూర యూనిట్లు</string>
-    <string name="settings_distance_imperial">ఇంపీరియల్ (ft/mi)</string>
-    <string name="settings_distance_metric">మెట్రిక్ (m/km)</string>
+    <string name="settings_units">యూనిట్లు</string>
+    <string name="settings_units_metric">మెట్రిక్</string>
+    <string name="settings_units_imperial">ఇంపీరియల్</string>
+    <string name="settings_units_uk">యునైటెడ్ కింగ్‌డమ్</string>
     <string name="settings_time_format">సమయ ఆకృతి</string>
     <string name="settings_time_24h">24-గంటలు (13:30)</string>
     <string name="settings_time_12h">12-గంటలు (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── చరిత్ర నివేదిక స్క్రీన్ ──────────────────────────────────────────── -->
     <string name="history_title_peer">చరిత్ర: %1$s</string>
+    <string name="history_filters">ఫిల్టర్‌లు</string>
     <string name="history_select_person">వ్యక్తిని ఎంచుకోండి</string>
     <string name="history_person_label">వ్యక్తి</string>
     <string name="history_cd_prev_day">మునుపటి రోజు</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost ను అనుమతించు</string>
     <string name="settings_allow_live_boost_subtitle">ఒక పరిచయం తమ మ్యాప్‌లో మీ పిన్‌ను ఎంచుకున్నప్పుడు మీ నవీకరణలను వేగవంతం చేయండి.</string>
-    <string name="settings_request_live_boost">ప్రత్యక్ష నవీకరణలను అభ్యర్థించండి</string>
-    <string name="settings_request_live_boost_subtitle">మ్యాప్‌లో ఒక పరిచయం పిన్‌ను ఎంచుకున్నప్పుడు వారిని వేగవంతమైన నవీకరణల కోసం అభ్యర్థించండి.</string>
     <string name="settings_live_update_interval">ప్రత్యక్ష నవీకరణ విరామం</string>
     <string name="settings_live_update_interval_subtitle">మిమ్మల్ని ప్రత్యక్షంగా చూస్తున్న పరిచయానికి మీ స్థానం ఎంత తరచుగా పంపబడుతుంది.</string>
     <string name="settings_seconds_short">%1$d సె</string>

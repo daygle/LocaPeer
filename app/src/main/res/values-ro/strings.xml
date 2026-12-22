@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Confidențialitate</string>
     <string name="settings_section_connection">Conexiune</string>
     <string name="settings_section_language">Limbă</string>
-    <string name="settings_category_location_subtitle">Partajare, program, istoric și precizie</string>
-    <string name="settings_category_privacy_subtitle">Alerte de urmărire</string>
+    <string name="settings_category_location_subtitle">Partajare, program și precizie</string>
+    <string name="settings_category_privacy_subtitle">Notificare la urmărire, căutare adrese</string>
+    <string name="settings_category_notifications_subtitle">Notificări de mesaje, alerte de locație, ore de liniște</string>
     <string name="settings_category_connection_subtitle">Relee și transport de rețea</string>
     <string name="settings_category_language_subtitle">Alegeți limba aplicației</string>
     <string name="settings_section_security">Securitate</string>
@@ -170,15 +171,10 @@
     <string name="perm_notifications_denied">Atingeți pentru a permite notificările</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Unități de viteză</string>
-    <string name="settings_speed_imperial">Imperiale (mph)</string>
-    <string name="settings_speed_metric">Metrice (km/h)</string>
-    <string name="settings_elevation_units">Unități de altitudine</string>
-    <string name="settings_elevation_imperial">Imperiale (picioare)</string>
-    <string name="settings_elevation_metric">Metrice (metri)</string>
-    <string name="settings_distance_units">Unități de distanță</string>
-    <string name="settings_distance_imperial">Imperiale (ft/mi)</string>
-    <string name="settings_distance_metric">Metrice (m/km)</string>
+    <string name="settings_units">Unități</string>
+    <string name="settings_units_metric">Metrice</string>
+    <string name="settings_units_imperial">Imperiale</string>
+    <string name="settings_units_uk">Regatul Unit</string>
     <string name="settings_time_format">Format oră</string>
     <string name="settings_time_24h">24 de ore (13:30)</string>
     <string name="settings_time_12h">12 ore (1:30 PM)</string>
@@ -553,6 +549,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Istoric: %1$s</string>
+    <string name="history_filters">Filtre</string>
     <string name="history_select_person">Selectați persoana</string>
     <string name="history_person_label">Persoană</string>
     <string name="history_cd_prev_day">Ziua precedentă</string>
@@ -925,8 +922,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Permite Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Accelerează-ți actualizările când un contact are pinul tău selectat pe harta sa.</string>
-    <string name="settings_request_live_boost">Solicită actualizări în timp real</string>
-    <string name="settings_request_live_boost_subtitle">Cere unui contact actualizări mai rapide când ai pinul său selectat pe hartă.</string>
     <string name="settings_live_update_interval">Intervalul actualizărilor live</string>
     <string name="settings_live_update_interval_subtitle">Cât de des este trimisă locația ta unui contact care te urmărește live.</string>
     <string name="settings_seconds_short">%1$d s</string>

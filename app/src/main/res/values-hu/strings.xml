@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Adatvédelem</string>
     <string name="settings_section_connection">Kapcsolat</string>
     <string name="settings_section_language">Nyelv</string>
-    <string name="settings_category_location_subtitle">Megosztás, ütemezés, előzmények és pontosság</string>
-    <string name="settings_category_privacy_subtitle">Nyomkövetési értesítések</string>
+    <string name="settings_category_location_subtitle">Megosztás, ütemezés és pontosság</string>
+    <string name="settings_category_privacy_subtitle">Értesítés követéskor, címek keresése</string>
+    <string name="settings_category_notifications_subtitle">Üzenetértesítések, helyfigyelmeztetések, csendes órák</string>
     <string name="settings_category_connection_subtitle">Relék és hálózati átvitel</string>
     <string name="settings_category_language_subtitle">Válassza ki az alkalmazás nyelvét</string>
     <string name="settings_section_security">Biztonság</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Érintse meg az értesítések engedélyezéséhez</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Sebesség mértékegysége</string>
-    <string name="settings_speed_imperial">Angolszász (mph)</string>
-    <string name="settings_speed_metric">Metrikus (km/h)</string>
-    <string name="settings_elevation_units">Magasság mértékegysége</string>
-    <string name="settings_elevation_imperial">Angolszász (láb)</string>
-    <string name="settings_elevation_metric">Metrikus (méter)</string>
-    <string name="settings_distance_units">Távolság mértékegysége</string>
-    <string name="settings_distance_imperial">Angolszász (ft/mi)</string>
-    <string name="settings_distance_metric">Metrikus (m/km)</string>
+    <string name="settings_units">Egységek</string>
+    <string name="settings_units_metric">Metrikus</string>
+    <string name="settings_units_imperial">Angolszász</string>
+    <string name="settings_units_uk">Egyesült Királyság</string>
     <string name="settings_time_format">Időformátum</string>
     <string name="settings_time_24h">24 órás (13:30)</string>
     <string name="settings_time_12h">12 órás (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Előzmények: %1$s</string>
+    <string name="history_filters">Szűrők</string>
     <string name="history_select_person">Személy kiválasztása</string>
     <string name="history_person_label">Személy</string>
     <string name="history_cd_prev_day">Előző nap</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost engedélyezése</string>
     <string name="settings_allow_live_boost_subtitle">Gyorsítsd fel a frissítéseidet, amikor egy partner kiválasztotta a tűdet a térképén.</string>
-    <string name="settings_request_live_boost">Élő frissítések kérése</string>
-    <string name="settings_request_live_boost_subtitle">Kérj gyorsabb frissítéseket egy partnertől, amikor kiválasztottad a tűjét a térképen.</string>
     <string name="settings_live_update_interval">Élő frissítési időköz</string>
     <string name="settings_live_update_interval_subtitle">Milyen gyakran küldi el az alkalmazás a helyzetedet egy téged élőben figyelő partnernek.</string>
     <string name="settings_seconds_short">%1$d mp</string>

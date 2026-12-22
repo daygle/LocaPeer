@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">ความเป็นส่วนตัว</string>
     <string name="settings_section_connection">การเชื่อมต่อ</string>
     <string name="settings_section_language">ภาษา</string>
-    <string name="settings_category_location_subtitle">การแชร์ กำหนดการ ประวัติ และความแม่นยำ</string>
-    <string name="settings_category_privacy_subtitle">การแจ้งเตือนการติดตาม</string>
+    <string name="settings_category_location_subtitle">การแชร์ กำหนดการ และความแม่นยำ</string>
+    <string name="settings_category_privacy_subtitle">แจ้งเตือนเมื่อถูกติดตาม, ค้นหาที่อยู่</string>
+    <string name="settings_category_notifications_subtitle">การแจ้งเตือนข้อความ, การแจ้งเตือนตำแหน่ง, ชั่วโมงเงียบ</string>
     <string name="settings_category_connection_subtitle">รีเลย์และการส่งผ่านเครือข่าย</string>
     <string name="settings_category_language_subtitle">เลือกภาษาของแอป</string>
     <string name="settings_section_security">ความปลอดภัย</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">แตะเพื่ออนุญาตการแจ้งเตือน</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">หน่วยความเร็ว</string>
-    <string name="settings_speed_imperial">อิมพีเรียล (mph)</string>
-    <string name="settings_speed_metric">เมตริก (km/h)</string>
-    <string name="settings_elevation_units">หน่วยความสูง</string>
-    <string name="settings_elevation_imperial">อิมพีเรียล (ฟุต)</string>
-    <string name="settings_elevation_metric">เมตริก (เมตร)</string>
-    <string name="settings_distance_units">หน่วยระยะทาง</string>
-    <string name="settings_distance_imperial">อิมพีเรียล (ft/mi)</string>
-    <string name="settings_distance_metric">เมตริก (m/km)</string>
+    <string name="settings_units">หน่วย</string>
+    <string name="settings_units_metric">เมตริก</string>
+    <string name="settings_units_imperial">อิมพีเรียล</string>
+    <string name="settings_units_uk">สหราชอาณาจักร</string>
     <string name="settings_time_format">รูปแบบเวลา</string>
     <string name="settings_time_24h">24 ชั่วโมง (13:30)</string>
     <string name="settings_time_12h">12 ชั่วโมง (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">ประวัติ: %1$s</string>
+    <string name="history_filters">ตัวกรอง</string>
     <string name="history_select_person">เลือกบุคคล</string>
     <string name="history_person_label">บุคคล</string>
     <string name="history_cd_prev_day">วันก่อนหน้า</string>
@@ -895,8 +892,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">อนุญาต Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">เร่งการอัปเดตของคุณเมื่อผู้ติดต่อเลือกหมุดของคุณบนแผนที่ของพวกเขา</string>
-    <string name="settings_request_live_boost">ขอการอัปเดตแบบสด</string>
-    <string name="settings_request_live_boost_subtitle">ขอให้ผู้ติดต่ออัปเดตเร็วขึ้นเมื่อคุณเลือกหมุดของพวกเขาบนแผนที่</string>
     <string name="settings_live_update_interval">ช่วงเวลาอัปเดตสด</string>
     <string name="settings_live_update_interval_subtitle">ความถี่ในการส่งตำแหน่งของคุณไปยังผู้ติดต่อที่กำลังดูคุณแบบสด</string>
     <string name="settings_seconds_short">%1$d วินาที</string>

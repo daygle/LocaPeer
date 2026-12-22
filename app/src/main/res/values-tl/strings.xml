@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_connection">Koneksyon</string>
     <string name="settings_section_language">Wika</string>
-    <string name="settings_category_location_subtitle">Pagbabahagi, iskedyul, kasaysayan at katumpakan</string>
-    <string name="settings_category_privacy_subtitle">Mga alerto sa pagsubaybay</string>
+    <string name="settings_category_location_subtitle">Pagbabahagi, iskedyul at katumpakan</string>
+    <string name="settings_category_privacy_subtitle">Abisuhan Kapag Tinutunton, hanapin ang mga address</string>
+    <string name="settings_category_notifications_subtitle">Mga notification sa mensahe, babala sa lokasyon, tahimik na mga oras</string>
     <string name="settings_category_connection_subtitle">Mga relay at transportasyon ng network</string>
     <string name="settings_category_language_subtitle">Piliin ang wika ng app</string>
     <string name="settings_section_security">Seguridad</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">I-tap para payagan ang mga notification</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Mga Yunit ng Bilis</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metric (km/h)</string>
-    <string name="settings_elevation_units">Mga Yunit ng Elevation</string>
-    <string name="settings_elevation_imperial">Imperial (feet)</string>
-    <string name="settings_elevation_metric">Metric (metro)</string>
-    <string name="settings_distance_units">Mga Yunit ng Distansya</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metric (m/km)</string>
+    <string name="settings_units">Mga Unit</string>
+    <string name="settings_units_metric">Metric</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">United Kingdom</string>
     <string name="settings_time_format">Format ng Oras</string>
     <string name="settings_time_24h">24-Oras (13:30)</string>
     <string name="settings_time_12h">12-Oras (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Kasaysayan: %1$s</string>
+    <string name="history_filters">Mga Filter</string>
     <string name="history_select_person">Pumili ng Tao</string>
     <string name="history_person_label">Tao</string>
     <string name="history_cd_prev_day">Nakaraang Araw</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Payagan ang Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Pabilisin ang iyong mga update kapag pinili ng isang contact ang iyong pin sa kanilang mapa.</string>
-    <string name="settings_request_live_boost">Humiling ng mga live na update</string>
-    <string name="settings_request_live_boost_subtitle">Humiling sa isang contact ng mas mabilis na update kapag pinili mo ang kanilang pin sa mapa.</string>
     <string name="settings_live_update_interval">Pagitan ng Live na Update</string>
     <string name="settings_live_update_interval_subtitle">Gaano kadalas ipinapadala ang iyong lokasyon sa isang contact na nanonood sa iyo nang live.</string>
     <string name="settings_seconds_short">%1$d seg</string>

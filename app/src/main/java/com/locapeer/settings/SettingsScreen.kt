@@ -44,6 +44,7 @@ fun SettingsScreen(
     onNavigateToLocationHistory: (pubkeyHex: String) -> Unit = {},
     onNavigateToGeofences: () -> Unit = {},
     onNavigateToPrivacy: () -> Unit = {},
+    onNavigateToNotifications: () -> Unit = {},
     onNavigateToSecurity: () -> Unit = {},
     onNavigateToMap: () -> Unit = {},
     onNavigateToUnits: () -> Unit = {},
@@ -267,6 +268,13 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_section_privacy),
                             subtitle = stringResource(R.string.settings_category_privacy_subtitle),
                             onClick = onNavigateToPrivacy
+                        )
+                        CardDivider()
+                        CategoryRow(
+                            icon = Icons.Default.Notifications,
+                            title = stringResource(R.string.settings_notifications_title),
+                            subtitle = stringResource(R.string.settings_category_notifications_subtitle),
+                            onClick = onNavigateToNotifications
                         )
                         CardDivider()
                         CategoryRow(

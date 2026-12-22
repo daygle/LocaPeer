@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">개인정보</string>
     <string name="settings_section_connection">연결</string>
     <string name="settings_section_language">언어</string>
-    <string name="settings_category_location_subtitle">공유, 일정, 기록 및 정확도</string>
-    <string name="settings_category_privacy_subtitle">추적 알림</string>
+    <string name="settings_category_location_subtitle">공유, 일정 및 정확도</string>
+    <string name="settings_category_privacy_subtitle">추적 시 알림, 주소 조회</string>
+    <string name="settings_category_notifications_subtitle">메시지 알림, 위치 경고, 조용한 시간</string>
     <string name="settings_category_connection_subtitle">릴레이 및 네트워크 전송</string>
     <string name="settings_category_language_subtitle">앱 언어 선택</string>
     <string name="settings_section_security">보안</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">알림을 허용하려면 탭하세요</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">속도 단위</string>
-    <string name="settings_speed_imperial">야드파운드법 (mph)</string>
-    <string name="settings_speed_metric">미터법 (km/h)</string>
-    <string name="settings_elevation_units">고도 단위</string>
-    <string name="settings_elevation_imperial">야드파운드법 (피트)</string>
-    <string name="settings_elevation_metric">미터법 (미터)</string>
-    <string name="settings_distance_units">거리 단위</string>
-    <string name="settings_distance_imperial">야드파운드법 (ft/mi)</string>
-    <string name="settings_distance_metric">미터법 (m/km)</string>
+    <string name="settings_units">단위</string>
+    <string name="settings_units_metric">미터법</string>
+    <string name="settings_units_imperial">야드파운드법</string>
+    <string name="settings_units_uk">영국</string>
     <string name="settings_time_format">시간 형식</string>
     <string name="settings_time_24h">24시간 (13:30)</string>
     <string name="settings_time_12h">12시간 (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">기록: %1$s</string>
+    <string name="history_filters">필터</string>
     <string name="history_select_person">사람 선택</string>
     <string name="history_person_label">사람</string>
     <string name="history_cd_prev_day">이전 날</string>
@@ -895,8 +892,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost 허용</string>
     <string name="settings_allow_live_boost_subtitle">연락처가 지도에서 내 핀을 선택하면 업데이트 속도를 높입니다.</string>
-    <string name="settings_request_live_boost">실시간 업데이트 요청</string>
-    <string name="settings_request_live_boost_subtitle">지도에서 연락처의 핀을 선택하면 해당 연락처에 더 빠른 업데이트를 요청합니다.</string>
     <string name="settings_live_update_interval">실시간 업데이트 간격</string>
     <string name="settings_live_update_interval_subtitle">나를 실시간으로 보고 있는 연락처에 내 위치를 보내는 빈도입니다.</string>
     <string name="settings_seconds_short">%1$d초</string>

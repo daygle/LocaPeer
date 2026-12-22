@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Faragha</string>
     <string name="settings_section_connection">Muunganisho</string>
     <string name="settings_section_language">Lugha</string>
-    <string name="settings_category_location_subtitle">Kushiriki, ratiba, historia na usahihi</string>
-    <string name="settings_category_privacy_subtitle">Arifa za ufuatiliaji</string>
+    <string name="settings_category_location_subtitle">Kushiriki, ratiba na usahihi</string>
+    <string name="settings_category_privacy_subtitle">Arifu Unapofuatiliwa, tafuta anwani</string>
+    <string name="settings_category_notifications_subtitle">Arifa za ujumbe, taarifa za mahali, saa tulivu</string>
     <string name="settings_category_connection_subtitle">Rele na usafirishaji wa mtandao</string>
     <string name="settings_category_language_subtitle">Chagua lugha ya programu</string>
     <string name="settings_section_security">Usalama</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Gusa ili uruhusu arifa</string>
 
     <!-- Vitengo &amp; Maonyesho -->
-    <string name="settings_speed_units">Vitengo vya Kasi</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metriki (km/h)</string>
-    <string name="settings_elevation_units">Vitengo vya Kuinuka</string>
-    <string name="settings_elevation_imperial">Imperial (futi)</string>
-    <string name="settings_elevation_metric">Metriki (mita)</string>
-    <string name="settings_distance_units">Vitengo vya Umbali</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metriki (m/km)</string>
+    <string name="settings_units">Vitengo</string>
+    <string name="settings_units_metric">Metriki</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">Uingereza</string>
     <string name="settings_time_format">Muundo wa Saa</string>
     <string name="settings_time_24h">Saa 24 (13:30)</string>
     <string name="settings_time_12h">Saa 12 (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Historia: %1$s</string>
+    <string name="history_filters">Vichujio</string>
     <string name="history_select_person">Chagua Mtu</string>
     <string name="history_person_label">Mtu</string>
     <string name="history_cd_prev_day">Siku Iliyotangulia</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Ruhusu Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Harakisha masasisho yako wakati mwasiliani amechagua pini yako kwenye ramani yake.</string>
-    <string name="settings_request_live_boost">Omba masasisho ya moja kwa moja</string>
-    <string name="settings_request_live_boost_subtitle">Omba mwasiliani masasisho ya haraka zaidi unapokuwa umechagua pini yake kwenye ramani.</string>
     <string name="settings_live_update_interval">Muda Kati ya Masasisho ya Moja kwa Moja</string>
     <string name="settings_live_update_interval_subtitle">Mara ngapi eneo lako hutumwa kwa mwasiliani anayekutazama moja kwa moja.</string>
     <string name="settings_seconds_short">Sek %1$d</string>

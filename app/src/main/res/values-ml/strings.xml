@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">സ്വകാര്യത</string>
     <string name="settings_section_connection">കണക്ഷൻ</string>
     <string name="settings_section_language">ഭാഷ</string>
-    <string name="settings_category_location_subtitle">പങ്കിടൽ, ഷെഡ്യൂൾ, ചരിത്രം, കൃത്യത</string>
-    <string name="settings_category_privacy_subtitle">ട്രാക്കിംഗ് അലേർട്ടുകൾ</string>
+    <string name="settings_category_location_subtitle">പങ്കിടൽ, ഷെഡ്യൂൾ, കൃത്യത</string>
+    <string name="settings_category_privacy_subtitle">ട്രാക്ക് ചെയ്യപ്പെടുമ്പോൾ അറിയിക്കുക, വിലാസങ്ങൾ തിരയുക</string>
+    <string name="settings_category_notifications_subtitle">സന്ദേശ അറിയിപ്പുകൾ, ലൊക്കേഷൻ മുന്നറിയിപ്പുകൾ, ശാന്ത മണിക്കൂറുകൾ</string>
     <string name="settings_category_connection_subtitle">റിലേകളും നെറ്റ്‌വർക്ക് ട്രാൻസ്പോർട്ടും</string>
     <string name="settings_category_language_subtitle">ആപ്പിന്റെ ഭാഷ തിരഞ്ഞെടുക്കുക</string>
     <string name="settings_section_security">സുരക്ഷ</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">അറിയിപ്പുകൾ അനുവദിക്കാൻ ടാപ്പ് ചെയ്യുക</string>
 
     <!-- യൂണിറ്റുകളും പ്രദർശനവും -->
-    <string name="settings_speed_units">വേഗതയുടെ യൂണിറ്റുകൾ</string>
-    <string name="settings_speed_imperial">ഇമ്പീരിയൽ (mph)</string>
-    <string name="settings_speed_metric">മെട്രിക് (km/h)</string>
-    <string name="settings_elevation_units">ഉയരത്തിന്റെ യൂണിറ്റുകൾ</string>
-    <string name="settings_elevation_imperial">ഇമ്പീരിയൽ (അടി)</string>
-    <string name="settings_elevation_metric">മെട്രിക് (മീറ്റർ)</string>
-    <string name="settings_distance_units">ദൂരത്തിന്റെ യൂണിറ്റുകൾ</string>
-    <string name="settings_distance_imperial">ഇമ്പീരിയൽ (ft/mi)</string>
-    <string name="settings_distance_metric">മെട്രിക് (m/km)</string>
+    <string name="settings_units">യൂണിറ്റുകൾ</string>
+    <string name="settings_units_metric">മെട്രിക്</string>
+    <string name="settings_units_imperial">ഇമ്പീരിയൽ</string>
+    <string name="settings_units_uk">യുണൈറ്റഡ് കിംഗ്ഡം</string>
     <string name="settings_time_format">സമയ ഫോർമാറ്റ്</string>
     <string name="settings_time_24h">24-മണിക്കൂർ (13:30)</string>
     <string name="settings_time_12h">12-മണിക്കൂർ (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── ചരിത്ര റിപ്പോർട്ട് സ്ക്രീൻ ──────────────────────────────────────────── -->
     <string name="history_title_peer">ചരിത്രം: %1$s</string>
+    <string name="history_filters">ഫിൽട്ടറുകൾ</string>
     <string name="history_select_person">ആളെ തിരഞ്ഞെടുക്കുക</string>
     <string name="history_person_label">ആൾ</string>
     <string name="history_cd_prev_day">മുമ്പത്തെ ദിവസം</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost അനുവദിക്കുക</string>
     <string name="settings_allow_live_boost_subtitle">ഒരു കോൺടാക്റ്റ് അവരുടെ മാപ്പിൽ നിങ്ങളുടെ പിൻ തിരഞ്ഞെടുക്കുമ്പോൾ നിങ്ങളുടെ അപ്‌ഡേറ്റുകൾ വേഗത്തിലാക്കുക.</string>
-    <string name="settings_request_live_boost">തത്സമയ അപ്‌ഡേറ്റുകൾ അഭ്യർത്ഥിക്കുക</string>
-    <string name="settings_request_live_boost_subtitle">മാപ്പിൽ ഒരു കോൺടാക്റ്റിന്റെ പിൻ തിരഞ്ഞെടുക്കുമ്പോൾ അവരോട് വേഗതയേറിയ അപ്‌ഡേറ്റുകൾ അഭ്യർത്ഥിക്കുക.</string>
     <string name="settings_live_update_interval">ലൈവ് അപ്‌ഡേറ്റ് ഇടവേള</string>
     <string name="settings_live_update_interval_subtitle">നിങ്ങളെ തത്സമയം കാണുന്ന കോൺടാക്റ്റിന് നിങ്ങളുടെ ലൊക്കേഷൻ എത്ര തവണ അയയ്ക്കുന്നു.</string>
     <string name="settings_seconds_short">%1$d സെക്കൻഡ്</string>

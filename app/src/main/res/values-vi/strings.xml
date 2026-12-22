@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Quyền riêng tư</string>
     <string name="settings_section_connection">Kết nối</string>
     <string name="settings_section_language">Ngôn ngữ</string>
-    <string name="settings_category_location_subtitle">Chia sẻ, lịch trình, lịch sử và độ chính xác</string>
-    <string name="settings_category_privacy_subtitle">Cảnh báo theo dõi</string>
+    <string name="settings_category_location_subtitle">Chia sẻ, lịch trình và độ chính xác</string>
+    <string name="settings_category_privacy_subtitle">Thông báo khi bị theo dõi, tra cứu địa chỉ</string>
+    <string name="settings_category_notifications_subtitle">Thông báo tin nhắn, cảnh báo vị trí, giờ yên tĩnh</string>
     <string name="settings_category_connection_subtitle">Relay và truyền tải mạng</string>
     <string name="settings_category_language_subtitle">Chọn ngôn ngữ của ứng dụng</string>
     <string name="settings_section_security">Bảo mật</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">Nhấn để cho phép thông báo</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Đơn vị tốc độ</string>
-    <string name="settings_speed_imperial">Hệ Anh (mph)</string>
-    <string name="settings_speed_metric">Hệ mét (km/h)</string>
-    <string name="settings_elevation_units">Đơn vị độ cao</string>
-    <string name="settings_elevation_imperial">Hệ Anh (feet)</string>
-    <string name="settings_elevation_metric">Hệ mét (mét)</string>
-    <string name="settings_distance_units">Đơn vị khoảng cách</string>
-    <string name="settings_distance_imperial">Hệ Anh (ft/mi)</string>
-    <string name="settings_distance_metric">Hệ mét (m/km)</string>
+    <string name="settings_units">Đơn vị</string>
+    <string name="settings_units_metric">Hệ mét</string>
+    <string name="settings_units_imperial">Hệ Anh</string>
+    <string name="settings_units_uk">Vương quốc Anh</string>
     <string name="settings_time_format">Định dạng giờ</string>
     <string name="settings_time_24h">24 giờ (13:30)</string>
     <string name="settings_time_12h">12 giờ (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Lịch sử: %1$s</string>
+    <string name="history_filters">Bộ lọc</string>
     <string name="history_select_person">Chọn người</string>
     <string name="history_person_label">Người</string>
     <string name="history_cd_prev_day">Ngày trước</string>
@@ -895,8 +892,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Cho phép Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Tăng tốc cập nhật của bạn khi một liên hệ chọn ghim của bạn trên bản đồ của họ.</string>
-    <string name="settings_request_live_boost">Yêu cầu cập nhật trực tiếp</string>
-    <string name="settings_request_live_boost_subtitle">Yêu cầu một liên hệ cập nhật nhanh hơn khi bạn chọn ghim của họ trên bản đồ.</string>
     <string name="settings_live_update_interval">Khoảng thời gian cập nhật trực tiếp</string>
     <string name="settings_live_update_interval_subtitle">Tần suất gửi vị trí của bạn cho liên hệ đang xem bạn trực tiếp.</string>
     <string name="settings_seconds_short">%1$d giây</string>

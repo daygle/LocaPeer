@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Приватность</string>
     <string name="settings_section_connection">Подключение</string>
     <string name="settings_section_language">Язык</string>
-    <string name="settings_category_location_subtitle">Общий доступ, расписание, история и точность</string>
-    <string name="settings_category_privacy_subtitle">Оповещения об отслеживании</string>
+    <string name="settings_category_location_subtitle">Общий доступ, расписание и точность</string>
+    <string name="settings_category_privacy_subtitle">Уведомлять об отслеживании, определять адреса</string>
+    <string name="settings_category_notifications_subtitle">Уведомления сообщений, предупреждения локации, тихие часы</string>
     <string name="settings_category_connection_subtitle">Реле и сетевая передача</string>
     <string name="settings_category_language_subtitle">Выберите язык приложения</string>
     <string name="settings_section_security">Безопасность</string>
@@ -171,15 +172,10 @@
     <string name="perm_notifications_denied">Нажмите, чтобы разрешить уведомления</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Единицы скорости</string>
-    <string name="settings_speed_imperial">Имперские (мили/ч)</string>
-    <string name="settings_speed_metric">Метрические (км/ч)</string>
-    <string name="settings_elevation_units">Единицы высоты</string>
-    <string name="settings_elevation_imperial">Имперские (футы)</string>
-    <string name="settings_elevation_metric">Метрические (метры)</string>
-    <string name="settings_distance_units">Единицы расстояния</string>
-    <string name="settings_distance_imperial">Имперские (футы/мили)</string>
-    <string name="settings_distance_metric">Метрические (м/км)</string>
+    <string name="settings_units">Единицы</string>
+    <string name="settings_units_metric">Метрические</string>
+    <string name="settings_units_imperial">Имперские</string>
+    <string name="settings_units_uk">Великобритания</string>
     <string name="settings_time_format">Формат времени</string>
     <string name="settings_time_24h">24-часовой (13:30)</string>
     <string name="settings_time_12h">12-часовой (1:30 PM)</string>
@@ -562,6 +558,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">История: %1$s</string>
+    <string name="history_filters">Фильтры</string>
     <string name="history_select_person">Выбрать человека</string>
     <string name="history_person_label">Человек</string>
     <string name="history_cd_prev_day">Предыдущий день</string>
@@ -940,8 +937,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Разрешить Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Ускоряйте свои обновления, когда контакт выбрал вашу метку на своей карте.</string>
-    <string name="settings_request_live_boost">Запросить обновления в реальном времени</string>
-    <string name="settings_request_live_boost_subtitle">Просите контакт о более быстрых обновлениях, когда у вас выбрана его метка на карте.</string>
     <string name="settings_live_update_interval">Интервал обновлений в эфире</string>
     <string name="settings_live_update_interval_subtitle">Как часто ваше местоположение отправляется контакту, который смотрит на вас в реальном времени.</string>
     <string name="settings_seconds_short">%1$d с</string>

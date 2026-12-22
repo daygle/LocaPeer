@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Gizlilik</string>
     <string name="settings_section_connection">Bağlantı</string>
     <string name="settings_section_language">Dil</string>
-    <string name="settings_category_location_subtitle">Paylaşım, program, geçmiş ve doğruluk</string>
-    <string name="settings_category_privacy_subtitle">Takip bildirimleri</string>
+    <string name="settings_category_location_subtitle">Paylaşım, program ve doğruluk</string>
+    <string name="settings_category_privacy_subtitle">Takip Edildiğinde Bildir, adresleri ara</string>
+    <string name="settings_category_notifications_subtitle">Mesaj bildirimleri, konum uyarıları, sessiz saatler</string>
     <string name="settings_category_connection_subtitle">Röleler ve ağ aktarımı</string>
     <string name="settings_category_language_subtitle">Uygulama dilini seçin</string>
     <string name="settings_section_security">Güvenlik</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Bildirimlere izin vermek için dokunun</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Hız Birimleri</string>
-    <string name="settings_speed_imperial">İmparatorluk (mil/sa)</string>
-    <string name="settings_speed_metric">Metrik (km/sa)</string>
-    <string name="settings_elevation_units">Yükseklik Birimleri</string>
-    <string name="settings_elevation_imperial">İmparatorluk (fit)</string>
-    <string name="settings_elevation_metric">Metrik (metre)</string>
-    <string name="settings_distance_units">Mesafe Birimleri</string>
-    <string name="settings_distance_imperial">İmparatorluk (ft/mi)</string>
-    <string name="settings_distance_metric">Metrik (m/km)</string>
+    <string name="settings_units">Birimler</string>
+    <string name="settings_units_metric">Metrik</string>
+    <string name="settings_units_imperial">İmparatorluk</string>
+    <string name="settings_units_uk">Birleşik Krallık</string>
     <string name="settings_time_format">Saat Biçimi</string>
     <string name="settings_time_24h">24 saat (13:30)</string>
     <string name="settings_time_12h">12 saat (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Geçmiş: %1$s</string>
+    <string name="history_filters">Filtreler</string>
     <string name="history_select_person">Kişi Seç</string>
     <string name="history_person_label">Kişi</string>
     <string name="history_cd_prev_day">Önceki Gün</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost\'a izin ver</string>
     <string name="settings_allow_live_boost_subtitle">Bir kişi haritasında iğnenizi seçtiğinde güncellemelerinizi hızlandırın.</string>
-    <string name="settings_request_live_boost">Canlı güncelleme iste</string>
-    <string name="settings_request_live_boost_subtitle">Haritada bir kişinin iğnesini seçtiğinizde ondan daha hızlı güncellemeler isteyin.</string>
     <string name="settings_live_update_interval">Canlı Güncelleme Aralığı</string>
     <string name="settings_live_update_interval_subtitle">Konumunuzun sizi canlı izleyen bir kişiye ne sıklıkla gönderildiği.</string>
     <string name="settings_seconds_short">%1$d sn</string>
@@ -1008,7 +1003,7 @@
     <string name="settings_message_notifications_subtitle">Sohbet veya çember mesajı geldiğinde bildirim göster</string>
     <string name="settings_alert_notifications">Konum uyarıları</string>
     <string name="settings_alert_notifications_subtitle">Geofence\'den çıkış, yakınlık ve konum kaybı uyarıları. SOS uyarıları aktif kalır.</string>
-    <string name="settings_quiet_hours">Sessizliksiz saatler</string>
+    <string name="settings_quiet_hours">Sessiz saatler</string>
     <string name="settings_quiet_hours_subtitle">Belirtilen aralıkta mesaj ve uyarı bildirimlerini sessize alır. SOS çalışmaya devam eder.</string>
     <string name="settings_quiet_hours_start">Sessizliksiz başlangıcı</string>
     <string name="settings_quiet_hours_end">Bitiş</string>

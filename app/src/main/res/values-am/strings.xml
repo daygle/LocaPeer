@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">ግላዊነት</string>
     <string name="settings_section_connection">ግንኙነት</string>
     <string name="settings_section_language">ቋንቋ</string>
-    <string name="settings_category_location_subtitle">ማጋራት፣ መርሃ ግብር፣ ታሪክ እና ትክክለኛነት</string>
-    <string name="settings_category_privacy_subtitle">የክትትል ማንቂያዎች</string>
+    <string name="settings_category_location_subtitle">ማጋራት፣ መርሃ ግብር እና ትክክለኛነት</string>
+    <string name="settings_category_privacy_subtitle">ክትትል ሲደረግብኝ አሳውቀኝ፣ አድራሻዎችን ፈልግ</string>
+    <string name="settings_category_notifications_subtitle">የመልእክት ማሳወቂያዎች፣ የቦታ ማስጠንቀቂያዎች፣ ጸጥ ያሉ ሰዓቶች</string>
     <string name="settings_category_connection_subtitle">ማስተላለፊያዎች እና የአውታረ መረብ ትራንስፖርት</string>
     <string name="settings_category_language_subtitle">የመተግበሪያውን ቋንቋ ይምረጡ</string>
     <string name="settings_section_security">ደህንነት</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">ማሳወቂያዎችን ለመፍቀድ ይንኩ</string>
 
     <!-- ዩኒቶች እና ማሳያ -->
-    <string name="settings_speed_units">የፍጥነት ዩኒቶች</string>
-    <string name="settings_speed_imperial">ኢምፔሪያል (mph)</string>
-    <string name="settings_speed_metric">ሜትሪክ (km/h)</string>
-    <string name="settings_elevation_units">የከፍታ ዩኒቶች</string>
-    <string name="settings_elevation_imperial">ኢምፔሪያል (feet)</string>
-    <string name="settings_elevation_metric">ሜትሪክ (metres)</string>
-    <string name="settings_distance_units">የርቀት ዩኒቶች</string>
-    <string name="settings_distance_imperial">ኢምፔሪያል (ft/mi)</string>
-    <string name="settings_distance_metric">ሜትሪክ (m/km)</string>
+    <string name="settings_units">ዩኒቶች</string>
+    <string name="settings_units_metric">ሜትሪክ</string>
+    <string name="settings_units_imperial">ኢምፔሪያል</string>
+    <string name="settings_units_uk">ዩናይትድ ኪንግደም</string>
     <string name="settings_time_format">የጊዜ ቅርጸት</string>
     <string name="settings_time_24h">24-ሰዓት (13:30)</string>
     <string name="settings_time_12h">12-ሰዓት (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── የታሪክ ሪፖርት ማያ ገጽ ──────────────────────────────────────────── -->
     <string name="history_title_peer">ታሪክ፡ %1$s</string>
+    <string name="history_filters">ማጣሪያዎች</string>
     <string name="history_select_person">ሰው ይምረጡ</string>
     <string name="history_person_label">ሰው</string>
     <string name="history_cd_prev_day">ያለፈው ቀን</string>
@@ -911,8 +908,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost ን ፍቀድ</string>
     <string name="settings_allow_live_boost_subtitle">አንድ እውቂያ በካርታው ላይ የእርስዎን ፒን ሲመርጥ ዝማኔዎችዎን ያፍጥኑ።</string>
-    <string name="settings_request_live_boost">የቀጥታ ዝማኔዎችን ይጠይቁ</string>
-    <string name="settings_request_live_boost_subtitle">በካርታው ላይ የአንድ እውቂያን ፒን ሲመርጡ ከእሱ ፈጣን ዝማኔዎችን ይጠይቁ።</string>
     <string name="settings_live_update_interval">የቀጥታ ዝመና ክፍተት</string>
     <string name="settings_live_update_interval_subtitle">አካባቢዎ በቀጥታ ለሚመለከትዎት እውቂያ ምን ያህል ጊዜ እንደሚላክ።</string>
     <string name="settings_seconds_short">%1$d ሰከንድ</string>

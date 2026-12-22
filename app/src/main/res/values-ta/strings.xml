@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">தனியுரிமை</string>
     <string name="settings_section_connection">இணைப்பு</string>
     <string name="settings_section_language">மொழி</string>
-    <string name="settings_category_location_subtitle">பகிர்வு, அட்டவணை, வரலாறு மற்றும் துல்லியம்</string>
-    <string name="settings_category_privacy_subtitle">கண்காணிப்பு எச்சரிக்கைகள்</string>
+    <string name="settings_category_location_subtitle">பகிர்வு, அட்டவணை மற்றும் துல்லியம்</string>
+    <string name="settings_category_privacy_subtitle">கண்காணிக்கப்படும் போது அறிவிக்கவும், முகவரிகளைத் தேடு</string>
+    <string name="settings_category_notifications_subtitle">செய்தி அறிவிப்புகள், இருப்பிட எச்சரிக்கைகள், அமைதியான நேரங்கள்</string>
     <string name="settings_category_connection_subtitle">ரிலேக்கள் மற்றும் நெட்வொர்க் போக்குவரத்து</string>
     <string name="settings_category_language_subtitle">ஆப் மொழியைத் தேர்ந்தெடுக்கவும்</string>
     <string name="settings_section_security">பாதுகாப்பு</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">அறிவிப்புகளை அனுமதிக்க தட்டவும்</string>
 
     <!-- அலகுகள் &amp; காட்சி -->
-    <string name="settings_speed_units">வேக அலகுகள்</string>
-    <string name="settings_speed_imperial">இம்பீரியல் (mph)</string>
-    <string name="settings_speed_metric">மெட்ரிக் (km/h)</string>
-    <string name="settings_elevation_units">உயர அலகுகள்</string>
-    <string name="settings_elevation_imperial">இம்பீரியல் (அடி)</string>
-    <string name="settings_elevation_metric">மெட்ரிக் (மீட்டர்)</string>
-    <string name="settings_distance_units">தூர அலகுகள்</string>
-    <string name="settings_distance_imperial">இம்பீரியல் (ft/mi)</string>
-    <string name="settings_distance_metric">மெட்ரிக் (m/km)</string>
+    <string name="settings_units">அலகுகள்</string>
+    <string name="settings_units_metric">மெட்ரிக்</string>
+    <string name="settings_units_imperial">இம்பீரியல்</string>
+    <string name="settings_units_uk">ஐக்கிய இராச்சியம்</string>
     <string name="settings_time_format">நேர வடிவம்</string>
     <string name="settings_time_24h">24-மணிநேரம் (13:30)</string>
     <string name="settings_time_12h">12-மணிநேரம் (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── வரலாற்று அறிக்கை திரை ──────────────────────────────────────────── -->
     <string name="history_title_peer">வரலாறு: %1$s</string>
+    <string name="history_filters">வடிப்பான்கள்</string>
     <string name="history_select_person">நபரைத் தேர்ந்தெடு</string>
     <string name="history_person_label">நபர்</string>
     <string name="history_cd_prev_day">முந்தைய நாள்</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost ஐ அனுமதி</string>
     <string name="settings_allow_live_boost_subtitle">ஒரு தொடர்பு தங்கள் வரைபடத்தில் உங்கள் ஊசியைத் தேர்ந்தெடுத்திருக்கும்போது உங்கள் புதுப்பிப்புகளை வேகப்படுத்துங்கள்.</string>
-    <string name="settings_request_live_boost">நேரடி புதுப்பிப்புகளைக் கோருங்கள்</string>
-    <string name="settings_request_live_boost_subtitle">வரைபடத்தில் ஒரு தொடர்பின் ஊசியைத் தேர்ந்தெடுத்திருக்கும்போது அவரிடம் வேகமான புதுப்பிப்புகளைக் கோருங்கள்.</string>
     <string name="settings_live_update_interval">நேரலை புதுப்பிப்பு இடைவெளி</string>
     <string name="settings_live_update_interval_subtitle">உங்களை நேரலையில் பார்க்கும் தொடர்புக்கு உங்கள் இருப்பிடம் எவ்வளவு அடிக்கடி அனுப்பப்படுகிறது.</string>
     <string name="settings_seconds_short">%1$d வி</string>

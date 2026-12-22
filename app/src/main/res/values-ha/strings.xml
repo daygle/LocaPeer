@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Sirri</string>
     <string name="settings_section_connection">Haɗi</string>
     <string name="settings_section_language">Harshe</string>
-    <string name="settings_category_location_subtitle">Raba, jadawali, tarihi da daidaito</string>
-    <string name="settings_category_privacy_subtitle">Faɗakarwar bin diddigi</string>
+    <string name="settings_category_location_subtitle">Raba, jadawali da daidaito</string>
+    <string name="settings_category_privacy_subtitle">Sanar da ni lokacin da ake bibiyata, nemo adireshi</string>
+    <string name="settings_category_notifications_subtitle">Sanarwar saƙonni, sanarwar wuri, sa\'o\'in shiru</string>
     <string name="settings_category_connection_subtitle">Relays da jigilar hanyar sadarwa</string>
     <string name="settings_category_language_subtitle">Zaɓi harshen app</string>
     <string name="settings_section_security">Tsaro</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Danna don ba da damar sanarwa</string>
 
     <!-- Raka'a &amp; Nunawa -->
-    <string name="settings_speed_units">Raka\'ar Sauri</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metric (km/h)</string>
-    <string name="settings_elevation_units">Raka\'ar Tsawo</string>
-    <string name="settings_elevation_imperial">Imperial (feet)</string>
-    <string name="settings_elevation_metric">Metric (metres)</string>
-    <string name="settings_distance_units">Raka\'ar Nisa</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metric (m/km)</string>
+    <string name="settings_units">Raka\'a</string>
+    <string name="settings_units_metric">Metric</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">Birtaniya</string>
     <string name="settings_time_format">Tsarin Lokaci</string>
     <string name="settings_time_24h">Saa 24 (13:30)</string>
     <string name="settings_time_12h">Saa 12 (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Tarihi: %1$s</string>
+    <string name="history_filters">Matattara</string>
     <string name="history_select_person">Zaɓi Mutum</string>
     <string name="history_person_label">Mutum</string>
     <string name="history_cd_prev_day">Ranar Baya</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Bar da Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Hanzarta sabuntawarka lokacin da wani lamba ya zaɓi pin ɗinka a taswirarsa.</string>
-    <string name="settings_request_live_boost">Nemi sabuntawa kai tsaye</string>
-    <string name="settings_request_live_boost_subtitle">Nemi wani lamba ya ba da sabuntawa cikin sauri lokacin da ka zaɓi pin ɗinsa a taswira.</string>
     <string name="settings_live_update_interval">Tazarar Sabuntawa Kai Tsaye</string>
     <string name="settings_live_update_interval_subtitle">Sau nawa ake aika wurinka ga lambar da ke kallonka kai tsaye.</string>
     <string name="settings_seconds_short">Daƙiƙa %1$d</string>

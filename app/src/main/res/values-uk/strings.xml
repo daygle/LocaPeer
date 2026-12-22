@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Приватність</string>
     <string name="settings_section_connection">Підключення</string>
     <string name="settings_section_language">Мова</string>
-    <string name="settings_category_location_subtitle">Спільний доступ, розклад, історія та точність</string>
-    <string name="settings_category_privacy_subtitle">Сповіщення про відстеження</string>
+    <string name="settings_category_location_subtitle">Спільний доступ, розклад та точність</string>
+    <string name="settings_category_privacy_subtitle">Сповіщати про стеження, визначати адреси</string>
+    <string name="settings_category_notifications_subtitle">Сповіщення повідомлень, попередження локації, тихі години</string>
     <string name="settings_category_connection_subtitle">Реле та мережева передача</string>
     <string name="settings_category_language_subtitle">Виберіть мову застосунку</string>
     <string name="settings_section_security">Безпека</string>
@@ -171,15 +172,10 @@
     <string name="perm_notifications_denied">Натисніть, щоб дозволити сповіщення</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Одиниці швидкості</string>
-    <string name="settings_speed_imperial">Імперські (милі/год)</string>
-    <string name="settings_speed_metric">Метричні (км/год)</string>
-    <string name="settings_elevation_units">Одиниці висоти</string>
-    <string name="settings_elevation_imperial">Імперські (фути)</string>
-    <string name="settings_elevation_metric">Метричні (метри)</string>
-    <string name="settings_distance_units">Одиниці відстані</string>
-    <string name="settings_distance_imperial">Імперські (фути/милі)</string>
-    <string name="settings_distance_metric">Метричні (м/км)</string>
+    <string name="settings_units">Одиниці</string>
+    <string name="settings_units_metric">Метричні</string>
+    <string name="settings_units_imperial">Імперські</string>
+    <string name="settings_units_uk">Велика Британія</string>
     <string name="settings_time_format">Формат часу</string>
     <string name="settings_time_24h">24-годинний (13:30)</string>
     <string name="settings_time_12h">12-годинний (1:30 PM)</string>
@@ -562,6 +558,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Історія: %1$s</string>
+    <string name="history_filters">Фільтри</string>
     <string name="history_select_person">Вибрати людину</string>
     <string name="history_person_label">Людина</string>
     <string name="history_cd_prev_day">Попередній день</string>
@@ -940,8 +937,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Дозволити Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Пришвидшуйте свої оновлення, коли контакт вибрав вашу позначку на своїй мапі.</string>
-    <string name="settings_request_live_boost">Запитати оновлення в реальному часі</string>
-    <string name="settings_request_live_boost_subtitle">Просіть контакт про швидші оновлення, коли у вас вибрана його позначка на мапі.</string>
     <string name="settings_live_update_interval">Інтервал оновлень наживо</string>
     <string name="settings_live_update_interval_subtitle">Як часто ваше місцезнаходження надсилається контакту, який дивиться на вас наживо.</string>
     <string name="settings_seconds_short">%1$d с</string>

@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">ગોપનીયતા</string>
     <string name="settings_section_connection">કનેક્શન</string>
     <string name="settings_section_language">ભાષા</string>
-    <string name="settings_category_location_subtitle">શેરિંગ, શેડ્યૂલ, ઇતિહાસ અને ચોકસાઈ</string>
-    <string name="settings_category_privacy_subtitle">ટ્રેકિંગ ચેતવણીઓ</string>
+    <string name="settings_category_location_subtitle">શેરિંગ, શેડ્યૂલ અને ચોકસાઈ</string>
+    <string name="settings_category_privacy_subtitle">જ્યારે ટ્રેક કરવામાં આવે ત્યારે જાણ કરો, સરનામાં શોધો</string>
+    <string name="settings_category_notifications_subtitle">સંદેશ સૂચનાઓ, સ્થાન ચેતવણીઓ, શાંત કલાકો</string>
     <string name="settings_category_connection_subtitle">રિલે અને નેટવર્ક ટ્રાન્સપોર્ટ</string>
     <string name="settings_category_language_subtitle">ઍપની ભાષા પસંદ કરો</string>
     <string name="settings_section_security">સુરક્ષા</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">સૂચનાઓની મંજૂરી આપવા માટે ટેપ કરો</string>
 
     <!-- એકમો અને પ્રદર્શન -->
-    <string name="settings_speed_units">ઝડપના એકમો</string>
-    <string name="settings_speed_imperial">ઇમ્પિરિયલ (mph)</string>
-    <string name="settings_speed_metric">મેટ્રિક (km/h)</string>
-    <string name="settings_elevation_units">ઊંચાઈના એકમો</string>
-    <string name="settings_elevation_imperial">ઇમ્પિરિયલ (ફૂટ)</string>
-    <string name="settings_elevation_metric">મેટ્રિક (મીટર)</string>
-    <string name="settings_distance_units">અંતરના એકમો</string>
-    <string name="settings_distance_imperial">ઇમ્પિરિયલ (ft/mi)</string>
-    <string name="settings_distance_metric">મેટ્રિક (m/km)</string>
+    <string name="settings_units">એકમો</string>
+    <string name="settings_units_metric">મેટ્રિક</string>
+    <string name="settings_units_imperial">ઇમ્પિરિયલ</string>
+    <string name="settings_units_uk">યુનાઇટેડ કિંગડમ</string>
     <string name="settings_time_format">સમય ફોર્મેટ</string>
     <string name="settings_time_24h">24-કલાક (13:30)</string>
     <string name="settings_time_12h">12-કલાક (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── ઇતિહાસ અહેવાલ સ્ક્રીન ──────────────────────────────────────────── -->
     <string name="history_title_peer">ઇતિહાસ: %1$s</string>
+    <string name="history_filters">ફિલ્ટર</string>
     <string name="history_select_person">વ્યક્તિ પસંદ કરો</string>
     <string name="history_person_label">વ્યક્તિ</string>
     <string name="history_cd_prev_day">અગાઉનો દિવસ</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost ને મંજૂરી આપો</string>
     <string name="settings_allow_live_boost_subtitle">જ્યારે કોઈ સંપર્ક તેમના નકશા પર તમારી પિન પસંદ કરે ત્યારે તમારા અપડેટ ઝડપી બનાવો.</string>
-    <string name="settings_request_live_boost">લાઇવ અપડેટની વિનંતી કરો</string>
-    <string name="settings_request_live_boost_subtitle">જ્યારે તમે નકશા પર કોઈ સંપર્કની પિન પસંદ કરો ત્યારે તેમની પાસેથી ઝડપી અપડેટની વિનંતી કરો.</string>
     <string name="settings_live_update_interval">લાઇવ અપડેટ અંતરાલ</string>
     <string name="settings_live_update_interval_subtitle">તમને લાઇવ જોઈ રહેલા સંપર્કને તમારું સ્થાન કેટલી વાર મોકલવામાં આવે છે.</string>
     <string name="settings_seconds_short">%1$d સેકન્ડ</string>

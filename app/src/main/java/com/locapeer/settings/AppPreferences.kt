@@ -321,10 +321,6 @@ data class AppSettings(
     /** Seconds between broadcasts while a contact is watching live (one of
      *  [com.locapeer.beacon.LIVE_UPDATE_INTERVAL_OPTIONS_S]). */
     val liveUpdateIntervalSeconds: Int = 5,
-    /**
-     * If true, ask contacts for faster updates when viewing them on the map.
-     */
-    val requestLiveBoost: Boolean = true,
     /** Show a system notification for incoming chat / circle messages. */
     val messageNotificationsEnabled: Boolean = true,
     /** Show geofence / proximity / missed-location alerts. SOS alerts are always shown. */
@@ -402,7 +398,6 @@ class AppPreferences @Inject constructor(
     private val KEY_DISABLED_RELAY_URLS = stringPreferencesKey("disabled_relay_urls")
     private val KEY_CUSTOM_RELAYS = stringPreferencesKey("custom_relays")
     private val KEY_ALLOW_LIVE_BOOST = booleanPreferencesKey("allow_live_boost")
-    private val KEY_REQUEST_LIVE_BOOST = booleanPreferencesKey("request_live_boost")
     private val KEY_LIVE_UPDATE_INTERVAL_SECONDS = intPreferencesKey("live_update_interval_seconds")
     private val KEY_MESSAGE_NOTIFICATIONS = booleanPreferencesKey("message_notifications_enabled")
     private val KEY_ALERT_NOTIFICATIONS = booleanPreferencesKey("alert_notifications_enabled")
@@ -481,7 +476,6 @@ class AppPreferences @Inject constructor(
                     ?.filter { it.isNotBlank() }
                     ?: emptyList(),
                 allowLiveBoost = prefs[KEY_ALLOW_LIVE_BOOST] ?: true,
-                requestLiveBoost = prefs[KEY_REQUEST_LIVE_BOOST] ?: true,
                 liveUpdateIntervalSeconds = com.locapeer.beacon.normalizeLiveUpdateIntervalSeconds(
                     prefs[KEY_LIVE_UPDATE_INTERVAL_SECONDS]
                 ),
@@ -660,6 +654,15 @@ class AppPreferences @Inject constructor(
         }
     }
 
+    /** Applies all three units of [system] in one write, so no half-applied mix is ever shown. */
+    suspend fun setUnitSystem(system: UnitSystem) {
+        context.settingsStore.edit {
+            it[KEY_USE_IMPERIAL_SPEED] = system.imperialSpeed
+            it[KEY_USE_IMPERIAL_DISTANCE] = system.imperialDistance
+            it[KEY_USE_IMPERIAL_ELEVATION] = system.imperialElevation
+        }
+    }
+
     suspend fun setUseImperialSpeed(imperial: Boolean) {
         context.settingsStore.edit { it[KEY_USE_IMPERIAL_SPEED] = imperial }
     }
@@ -732,10 +735,6 @@ class AppPreferences @Inject constructor(
     suspend fun setLiveUpdateIntervalSeconds(seconds: Int) {
         val value = com.locapeer.beacon.normalizeLiveUpdateIntervalSeconds(seconds)
         context.settingsStore.edit { it[KEY_LIVE_UPDATE_INTERVAL_SECONDS] = value }
-    }
-
-    suspend fun setRequestLiveBoost(enabled: Boolean) {
-        context.settingsStore.edit { it[KEY_REQUEST_LIVE_BOOST] = enabled }
     }
 
     suspend fun setMessageNotificationsEnabled(enabled: Boolean) {

@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Iccitii</string>
     <string name="settings_section_connection">Qunnamtii</string>
     <string name="settings_section_language">Afaan</string>
-    <string name="settings_category_location_subtitle">Qooduu, sagantaa, seenaa fi sirrummaa</string>
-    <string name="settings_category_privacy_subtitle">Akeekkachiisa hordoffii</string>
+    <string name="settings_category_location_subtitle">Qooduu, sagantaa fi sirrummaa</string>
+    <string name="settings_category_privacy_subtitle">Yeroo hordofame na beeksisi, teessoo barbaaduu</string>
+    <string name="settings_category_notifications_subtitle">Beeksisa ergaa, akeekkachiisa bakkaa, sa\'aatii callee</string>
     <string name="settings_category_connection_subtitle">Riileyoota fi geejjiba neetworkii</string>
     <string name="settings_category_language_subtitle">Afaan appii filadhu</string>
     <string name="settings_section_security">Nageenya</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Beeksisawwan hayyamuuf tuqi</string>
 
     <!-- Yuunitiiwwan &amp; Mul\'ata -->
-    <string name="settings_speed_units">Yuunitii Saffisaa</string>
-    <string name="settings_speed_imperial">Impeeriyaal (mph)</string>
-    <string name="settings_speed_metric">Meetriik (km/h)</string>
-    <string name="settings_elevation_units">Yuunitii Olka\'iinsaa</string>
-    <string name="settings_elevation_imperial">Impeeriyaal (feet)</string>
-    <string name="settings_elevation_metric">Meetriik (metres)</string>
-    <string name="settings_distance_units">Yuunitii Fageenyaa</string>
-    <string name="settings_distance_imperial">Impeeriyaal (ft/mi)</string>
-    <string name="settings_distance_metric">Meetriik (m/km)</string>
+    <string name="settings_units">Yuunitiiwwan</string>
+    <string name="settings_units_metric">Meetriik</string>
+    <string name="settings_units_imperial">Impeeriyaal</string>
+    <string name="settings_units_uk">United Kingdom</string>
     <string name="settings_time_format">Bifa Yeroo</string>
     <string name="settings_time_24h">Saa\'atii 24 (13:30)</string>
     <string name="settings_time_12h">Saa\'atii 12 (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Seenaa: %1$s</string>
+    <string name="history_filters">Calaltuuwwan</string>
     <string name="history_select_person">Nama Filadhaa</string>
     <string name="history_person_label">Nama</string>
     <string name="history_cd_prev_day">Guyyaa Berê</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost hayyami</string>
     <string name="settings_allow_live_boost_subtitle">Yeroo namni quunnamtii piinii kee kaartaa isaa irratti filatu haaromsa kee saffisiisi.</string>
-    <string name="settings_request_live_boost">Haaromsa kallattii gaafadhu</string>
-    <string name="settings_request_live_boost_subtitle">Yeroo piinii nama quunnamtii kaartaa irratti filattu haaromsa saffisaa isa gaafadhu.</string>
     <string name="settings_live_update_interval">Yeroo Gidduu Haaromsa Kallattii</string>
     <string name="settings_live_update_interval_subtitle">Iddoon kee hammam irra deddeebiin nama quunnamtii kallattiin si ilaalaa jiruuf akka ergamu.</string>
     <string name="settings_seconds_short">Sek %1$d</string>

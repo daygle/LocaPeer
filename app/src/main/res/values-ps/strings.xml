@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">محرمیت</string>
     <string name="settings_section_connection">اړیکه</string>
     <string name="settings_section_language">ژبه</string>
-    <string name="settings_category_location_subtitle">شریکول، مهالویش، تاریخچه او دقت</string>
-    <string name="settings_category_privacy_subtitle">د تعقیب خبرتیاوې</string>
+    <string name="settings_category_location_subtitle">شریکول، مهالویش او دقت</string>
+    <string name="settings_category_privacy_subtitle">کله چې تعقیب شي خبر ورکړئ، پتې ولټوئ</string>
+    <string name="settings_category_notifications_subtitle">د پیغام خبرتیاوې، د ځای خبرتیاوې، غلې ساعتونه</string>
     <string name="settings_category_connection_subtitle">ریلې ګانې او د شبکې لېږد</string>
     <string name="settings_category_language_subtitle">د اپلیکیشن ژبه غوره کړئ</string>
     <string name="settings_section_security">امنیت</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">خبرتیاو ته د اجازې ورکولو لپاره کلیک وکړئ</string>
 
     <!-- واحدونه او ښودنه -->
-    <string name="settings_speed_units">د سرعت واحدونه</string>
-    <string name="settings_speed_imperial">امپیریل (mph)</string>
-    <string name="settings_speed_metric">میټریک (km/h)</string>
-    <string name="settings_elevation_units">د لوړوالي واحدونه</string>
-    <string name="settings_elevation_imperial">امپیریل (فټ)</string>
-    <string name="settings_elevation_metric">میټریک (میټر)</string>
-    <string name="settings_distance_units">د واټن واحدونه</string>
-    <string name="settings_distance_imperial">امپیریل (ft/mi)</string>
-    <string name="settings_distance_metric">میټریک (m/km)</string>
+    <string name="settings_units">واحدونه</string>
+    <string name="settings_units_metric">میټریک</string>
+    <string name="settings_units_imperial">امپیریل</string>
+    <string name="settings_units_uk">بریتانیا</string>
     <string name="settings_time_format">د وخت بڼه</string>
     <string name="settings_time_24h">۲۴ ساعته (13:30)</string>
     <string name="settings_time_12h">۱۲ ساعته (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── د تاریخچې راپور سکرین ──────────────────────────────────────────── -->
     <string name="history_title_peer">تاریخچه: %1$s</string>
+    <string name="history_filters">فلټرونه</string>
     <string name="history_select_person">یو کس وټاکئ</string>
     <string name="history_person_label">کس</string>
     <string name="history_cd_prev_day">مخکینۍ ورځ</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost ته اجازه ورکړئ</string>
     <string name="settings_allow_live_boost_subtitle">کله چې یوه اړیکه په خپله نقشه کې ستاسو پین وټاکي، خپل تازه معلومات چټک کړئ.</string>
-    <string name="settings_request_live_boost">د ژوندي تازه معلوماتو غوښتنه وکړئ</string>
-    <string name="settings_request_live_boost_subtitle">کله چې تاسو په نقشه کې د یوې اړیکې پین وټاکئ، له هغې څخه د چټکو تازه معلوماتو غوښتنه وکړئ.</string>
     <string name="settings_live_update_interval">د ژوندي تازه کولو واټن</string>
     <string name="settings_live_update_interval_subtitle">ستاسو موقعیت څو ځله هغې اړیکې ته لیږل کېږي چې تاسو ژوندی ګوري.</string>
     <string name="settings_seconds_short">%1$d ثانیې</string>

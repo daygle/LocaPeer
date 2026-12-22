@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">গোপনীয়তা</string>
     <string name="settings_section_connection">সংযোগ</string>
     <string name="settings_section_language">ভাষা</string>
-    <string name="settings_category_location_subtitle">শেয়ারিং, সময়সূচি, ইতিহাস এবং নির্ভুলতা</string>
-    <string name="settings_category_privacy_subtitle">ট্র্যাকিং সতর্কতা</string>
+    <string name="settings_category_location_subtitle">শেয়ারিং, সময়সূচি এবং নির্ভুলতা</string>
+    <string name="settings_category_privacy_subtitle">ট্র্যাক করা হলে জানান, ঠিকানা খুঁজুন</string>
+    <string name="settings_category_notifications_subtitle">বার্তার বিজ্ঞপ্তি, অবস্থান সতর্কতা, শান্ত সময়</string>
     <string name="settings_category_connection_subtitle">রিলে এবং নেটওয়ার্ক পরিবহন</string>
     <string name="settings_category_language_subtitle">অ্যাপের ভাষা বেছে নিন</string>
     <string name="settings_section_security">নিরাপত্তা</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">বিজ্ঞপ্তির অনুমতি দিতে ট্যাপ করুন</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">গতির একক</string>
-    <string name="settings_speed_imperial">ইম্পেরিয়াল (mph)</string>
-    <string name="settings_speed_metric">মেট্রিক (km/h)</string>
-    <string name="settings_elevation_units">উচ্চতার একক</string>
-    <string name="settings_elevation_imperial">ইম্পেরিয়াল (ফুট)</string>
-    <string name="settings_elevation_metric">মেট্রিক (মিটার)</string>
-    <string name="settings_distance_units">দূরত্বের একক</string>
-    <string name="settings_distance_imperial">ইম্পেরিয়াল (ft/mi)</string>
-    <string name="settings_distance_metric">মেট্রিক (m/km)</string>
+    <string name="settings_units">ইউনিট</string>
+    <string name="settings_units_metric">মেট্রিক</string>
+    <string name="settings_units_imperial">ইম্পেরিয়াল</string>
+    <string name="settings_units_uk">যুক্তরাজ্য</string>
     <string name="settings_time_format">সময়ের বিন্যাস</string>
     <string name="settings_time_24h">২৪-ঘণ্টা (13:30)</string>
     <string name="settings_time_12h">১২-ঘণ্টা (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">ইতিহাস: %1$s</string>
+    <string name="history_filters">ফিল্টার</string>
     <string name="history_select_person">ব্যক্তি বাছুন</string>
     <string name="history_person_label">ব্যক্তি</string>
     <string name="history_cd_prev_day">আগের দিন</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost অনুমতি দিন</string>
     <string name="settings_allow_live_boost_subtitle">কোনো পরিচিতি তাদের মানচিত্রে আপনার পিন নির্বাচন করলে আপনার আপডেট দ্রুত করুন।</string>
-    <string name="settings_request_live_boost">লাইভ আপডেটের অনুরোধ করুন</string>
-    <string name="settings_request_live_boost_subtitle">মানচিত্রে কোনো পরিচিতির পিন নির্বাচন করলে তার কাছে দ্রুত আপডেটের অনুরোধ করুন।</string>
     <string name="settings_live_update_interval">লাইভ আপডেটের ব্যবধান</string>
     <string name="settings_live_update_interval_subtitle">আপনাকে লাইভ দেখছে এমন পরিচিতির কাছে কত ঘন ঘন আপনার অবস্থান পাঠানো হয়।</string>
     <string name="settings_seconds_short">%1$d সেকেন্ড</string>

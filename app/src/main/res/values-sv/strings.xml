@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Integritet</string>
     <string name="settings_section_connection">Anslutning</string>
     <string name="settings_section_language">Språk</string>
-    <string name="settings_category_location_subtitle">Delning, schema, historik och noggrannhet</string>
-    <string name="settings_category_privacy_subtitle">Spårningsvarningar</string>
+    <string name="settings_category_location_subtitle">Delning, schema och noggrannhet</string>
+    <string name="settings_category_privacy_subtitle">Meddela vid spårning, slå upp adresser</string>
+    <string name="settings_category_notifications_subtitle">Meddelandeaviseringar, platsvarningar, tysta timmar</string>
     <string name="settings_category_connection_subtitle">Reläer och nätverkstransport</string>
     <string name="settings_category_language_subtitle">Välj appens språk</string>
     <string name="settings_section_security">Säkerhet</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Tryck för att tillåta aviseringar</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Hastighetsenheter</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metrisk (km/h)</string>
-    <string name="settings_elevation_units">Höjdenheter</string>
-    <string name="settings_elevation_imperial">Imperial (fot)</string>
-    <string name="settings_elevation_metric">Metrisk (meter)</string>
-    <string name="settings_distance_units">Avståndsenheter</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metrisk (m/km)</string>
+    <string name="settings_units">Enheter</string>
+    <string name="settings_units_metric">Metrisk</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">Storbritannien</string>
     <string name="settings_time_format">Tidsformat</string>
     <string name="settings_time_24h">24-timmars (13:30)</string>
     <string name="settings_time_12h">12-timmars (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Historik: %1$s</string>
+    <string name="history_filters">Filter</string>
     <string name="history_select_person">Välj person</string>
     <string name="history_person_label">Person</string>
     <string name="history_cd_prev_day">Föregående dag</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Tillåt Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Snabba upp dina uppdateringar när en kontakt har valt din nål på sin karta.</string>
-    <string name="settings_request_live_boost">Begär liveuppdateringar</string>
-    <string name="settings_request_live_boost_subtitle">Be en kontakt om snabbare uppdateringar när du har valt dennes nål på kartan.</string>
     <string name="settings_live_update_interval">Intervall för liveuppdateringar</string>
     <string name="settings_live_update_interval_subtitle">Hur ofta din plats skickas till en kontakt som tittar på dig live.</string>
     <string name="settings_seconds_short">%1$d s</string>

@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_connection">Verbinding</string>
     <string name="settings_section_language">Taal</string>
-    <string name="settings_category_location_subtitle">Delen, planning, geschiedenis en nauwkeurigheid</string>
-    <string name="settings_category_privacy_subtitle">Volgalerts</string>
+    <string name="settings_category_location_subtitle">Delen, planning en nauwkeurigheid</string>
+    <string name="settings_category_privacy_subtitle">Melden bij volgen, adressen opzoeken</string>
+    <string name="settings_category_notifications_subtitle">Berichtmeldingen, locatiewaarschuwingen, stille uren</string>
     <string name="settings_category_connection_subtitle">Relays en netwerktransport</string>
     <string name="settings_category_language_subtitle">Kies de taal van de app</string>
     <string name="settings_section_security">Beveiliging</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Tik om meldingen toe te staan</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Snelheidseenheden</string>
-    <string name="settings_speed_imperial">Imperiaal (mph)</string>
-    <string name="settings_speed_metric">Metrisch (km/u)</string>
-    <string name="settings_elevation_units">Hoogte-eenheden</string>
-    <string name="settings_elevation_imperial">Imperiaal (voet)</string>
-    <string name="settings_elevation_metric">Metrisch (meters)</string>
-    <string name="settings_distance_units">Afstandseenheden</string>
-    <string name="settings_distance_imperial">Imperiaal (ft/mi)</string>
-    <string name="settings_distance_metric">Metrisch (m/km)</string>
+    <string name="settings_units">Eenheden</string>
+    <string name="settings_units_metric">Metrisch</string>
+    <string name="settings_units_imperial">Imperiaal</string>
+    <string name="settings_units_uk">Verenigd Koninkrijk</string>
     <string name="settings_time_format">Tijdnotatie</string>
     <string name="settings_time_24h">24-uurs (13:30)</string>
     <string name="settings_time_12h">12-uurs (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Geschiedenis: %1$s</string>
+    <string name="history_filters">Filters</string>
     <string name="history_select_person">Persoon selecteren</string>
     <string name="history_person_label">Persoon</string>
     <string name="history_cd_prev_day">Vorige dag</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost toestaan</string>
     <string name="settings_allow_live_boost_subtitle">Versnel je updates wanneer een contact jouw speld op zijn kaart heeft geselecteerd.</string>
-    <string name="settings_request_live_boost">Live-updates aanvragen</string>
-    <string name="settings_request_live_boost_subtitle">Vraag een contact om snellere updates wanneer je zijn speld op de kaart hebt geselecteerd.</string>
     <string name="settings_live_update_interval">Interval live-updates</string>
     <string name="settings_live_update_interval_subtitle">Hoe vaak je locatie wordt verzonden naar een contact dat je live bekijkt.</string>
     <string name="settings_seconds_short">%1$d s</string>

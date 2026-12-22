@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">ଗୋପନୀୟତା</string>
     <string name="settings_section_connection">ସଂଯୋଗ</string>
     <string name="settings_section_language">ଭାଷା</string>
-    <string name="settings_category_location_subtitle">ଅଂଶୀଦାର, କାର୍ଯ୍ୟସୂଚୀ, ଇତିହାସ ଏବଂ ସଠିକତା</string>
-    <string name="settings_category_privacy_subtitle">ଟ୍ରାକିଂ ଆଲର୍ଟ</string>
+    <string name="settings_category_location_subtitle">ଅଂଶୀଦାର, କାର୍ଯ୍ୟସୂଚୀ ଏବଂ ସଠିକତା</string>
+    <string name="settings_category_privacy_subtitle">ଟ୍ରାକ ହେବା ପରେ ଜଣାନ୍ତୁ, ଠିକଣା ଖୋଜନ୍ତୁ</string>
+    <string name="settings_category_notifications_subtitle">ସନ୍ଦେଶ ବିଜ୍ଞପ୍ତି, ସ୍ଥାନ ସତର୍କତା, ଶାନ୍ତ ସମୟ</string>
     <string name="settings_category_connection_subtitle">ରିଲେ ଏବଂ ନେଟ୍‌ୱର୍କ ପରିବହନ</string>
     <string name="settings_category_language_subtitle">ଆପ୍‌ର ଭାଷା ଚୟନ କରନ୍ତୁ</string>
     <string name="settings_section_security">ସୁରକ୍ଷା</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">ବିଜ୍ଞପ୍ତିକୁ ଅନୁମତି ଦେବା ପାଇଁ ଟ୍ୟାପ୍ କରନ୍ତୁ</string>
 
     <!-- ୟୁନିଟ୍ ଏବଂ ପ୍ରଦର୍ଶନ -->
-    <string name="settings_speed_units">ଗତି ୟୁନିଟ୍</string>
-    <string name="settings_speed_imperial">ଇମ୍ପେରିଆଲ୍ (mph)</string>
-    <string name="settings_speed_metric">ମେଟ୍ରିକ୍ (km/h)</string>
-    <string name="settings_elevation_units">ଉଚ୍ଚତା ୟୁନିଟ୍</string>
-    <string name="settings_elevation_imperial">ଇମ୍ପେରିଆଲ୍ (ଫୁଟ୍)</string>
-    <string name="settings_elevation_metric">ମେଟ୍ରିକ୍ (ମିଟର)</string>
-    <string name="settings_distance_units">ଦୂରତା ୟୁନିଟ୍</string>
-    <string name="settings_distance_imperial">ଇମ୍ପେରିଆଲ୍ (ft/mi)</string>
-    <string name="settings_distance_metric">ମେଟ୍ରିକ୍ (m/km)</string>
+    <string name="settings_units">ୟୁନିଟ୍</string>
+    <string name="settings_units_metric">ମେଟ୍ରିକ୍</string>
+    <string name="settings_units_imperial">ଇମ୍ପେରିଆଲ୍</string>
+    <string name="settings_units_uk">ଯୁକ୍ତରାଜ୍ୟ</string>
     <string name="settings_time_format">ସମୟ ଫର୍ମାଟ୍</string>
     <string name="settings_time_24h">୨୪-ଘଣ୍ଟା (13:30)</string>
     <string name="settings_time_12h">୧୨-ଘଣ୍ଟା (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── ଇତିହାସ ରିପୋର୍ଟ ସ୍କ୍ରିନ୍ ──────────────────────────────────────────── -->
     <string name="history_title_peer">ଇତିହାସ: %1$s</string>
+    <string name="history_filters">ଫିଲ୍ଟର</string>
     <string name="history_select_person">ଜଣେ ବ୍ୟକ୍ତିଙ୍କୁ ବାଛନ୍ତୁ</string>
     <string name="history_person_label">ବ୍ୟକ୍ତି</string>
     <string name="history_cd_prev_day">ପୂର୍ବ ଦିନ</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost କୁ ଅନୁମତି ଦିଅନ୍ତୁ</string>
     <string name="settings_allow_live_boost_subtitle">ଜଣେ ସମ୍ପର୍କ ସେମାନଙ୍କ ମାନଚିତ୍ରରେ ଆପଣଙ୍କ ପିନ୍ ଚୟନ କଲେ ଆପଣଙ୍କ ଅପଡେଟ୍ ଦ୍ରୁତ କରନ୍ତୁ।</string>
-    <string name="settings_request_live_boost">ଲାଇଭ୍ ଅପଡେଟ୍ ଅନୁରୋଧ କରନ୍ତୁ</string>
-    <string name="settings_request_live_boost_subtitle">ମାନଚିତ୍ରରେ ଜଣେ ସମ୍ପର୍କଙ୍କ ପିନ୍ ଚୟନ କଲେ ସେମାନଙ୍କଠାରୁ ଦ୍ରୁତ ଅପଡେଟ୍ ଅନୁରୋଧ କରନ୍ତୁ।</string>
     <string name="settings_live_update_interval">ଲାଇଭ୍ ଅପଡେଟ୍ ବ୍ୟବଧାନ</string>
     <string name="settings_live_update_interval_subtitle">ଆପଣଙ୍କୁ ଲାଇଭ୍ ଦେଖୁଥିବା ସମ୍ପର୍କଙ୍କୁ ଆପଣଙ୍କ ଅବସ୍ଥାନ କେତେ ଥର ପଠାଯାଏ।</string>
     <string name="settings_seconds_short">%1$d ସେକେଣ୍ଡ</string>

@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Құпиялылық</string>
     <string name="settings_section_connection">Қосылым</string>
     <string name="settings_section_language">Тіл</string>
-    <string name="settings_category_location_subtitle">Бөлісу, кесте, тарих және дәлдік</string>
-    <string name="settings_category_privacy_subtitle">Бақылау хабарламалары</string>
+    <string name="settings_category_location_subtitle">Бөлісу, кесте және дәлдік</string>
+    <string name="settings_category_privacy_subtitle">Бақыланған кезде хабарлау, мекенжайларды іздеу</string>
+    <string name="settings_category_notifications_subtitle">Хабарлама хабарландырулары, орналасу ескертулері, тыныш сағаттар</string>
     <string name="settings_category_connection_subtitle">Реле және желілік тасымалдау</string>
     <string name="settings_category_language_subtitle">Қолданба тілін таңдаңыз</string>
     <string name="settings_section_security">Қауіпсіздік</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Хабарландыруларға рұқсат беру үшін түртіңіз</string>
 
     <!-- Бірліктер және дисплей -->
-    <string name="settings_speed_units">Жылдамдық бірліктері</string>
-    <string name="settings_speed_imperial">Империялық (миль/сағ)</string>
-    <string name="settings_speed_metric">Метрикалық (км/сағ)</string>
-    <string name="settings_elevation_units">Биіктік бірліктері</string>
-    <string name="settings_elevation_imperial">Империялық (фут)</string>
-    <string name="settings_elevation_metric">Метрикалық (метр)</string>
-    <string name="settings_distance_units">Қашықтық бірліктері</string>
-    <string name="settings_distance_imperial">Империялық (фут/миль)</string>
-    <string name="settings_distance_metric">Метрикалық (м/км)</string>
+    <string name="settings_units">Бірліктер</string>
+    <string name="settings_units_metric">Метрикалық</string>
+    <string name="settings_units_imperial">Империялық</string>
+    <string name="settings_units_uk">Ұлыбритания</string>
     <string name="settings_time_format">Уақыт форматы</string>
     <string name="settings_time_24h">24-сағаттық (13:30)</string>
     <string name="settings_time_12h">12-сағаттық (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── Тарих есебі экраны ──────────────────────────────────────────── -->
     <string name="history_title_peer">Тарих: %1$s</string>
+    <string name="history_filters">Сүзгілер</string>
     <string name="history_select_person">Адамды таңдау</string>
     <string name="history_person_label">Адам</string>
     <string name="history_cd_prev_day">Алдыңғы күн</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost рұқсат ету</string>
     <string name="settings_allow_live_boost_subtitle">Контакт өз картасында сіздің пиніңізді таңдағанда жаңартуларыңызды жылдамдатыңыз.</string>
-    <string name="settings_request_live_boost">Тікелей жаңартуларды сұрау</string>
-    <string name="settings_request_live_boost_subtitle">Картада контактінің пинін таңдағанда одан жылдамырақ жаңартуларды сұраңыз.</string>
     <string name="settings_live_update_interval">Тікелей жаңарту аралығы</string>
     <string name="settings_live_update_interval_subtitle">Сізді тікелей көріп отырған контактіге орныңыз қаншалықты жиі жіберіледі.</string>
     <string name="settings_seconds_short">%1$d сек</string>

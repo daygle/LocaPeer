@@ -18,7 +18,7 @@ Being in the group is not enough on its own, and Google sends no invitation emai
 - **Sender-Side Quality Gates** - Share only fixes within a configurable accuracy radius (SOS is never gated), but keep every attempt in local history with its accuracy, fix age, provider and reject reason. A coarse fix is marked rejected instead of disappearing, so a gap in the shared trail can be explained after the fact. A separate history-only accuracy filter and a minimum-distance spacer declutter the timeline without deleting anything.
 - **Modern End-to-End Encryption** - Every event is sealed and gift-wrapped (**NIP-59**) for its one recipient, using **NIP-44 v2** (ChaCha20-HMAC-SHA256) with full support for the standard bucketing padding scheme and extended length payloads (>64KiB, a LocaPeer extension so an image fits in one event), checked against the official NIP-44 test vectors, so relays store only opaque ciphertext and cannot read your location or message content, or even tell who sent an event or what kind it is.
 - **Per-Contact Privacy Controls** - Choose `EXACT` or `SUBURB` precision per contact, and `SEND`, `RECEIVE`, `SEND_RECEIVE`, or `NONE` for the relationship role independently. Set independent location and message retention windows; old data is automatically purged from your contact's device via encrypted remote purge requests.
-- **Privacy & Live-Mode Settings** - Opt-in/out of "Allow Live Boost" (speed up updates when watched) and "Request Live Updates" (ask others for faster updates while their pin is selected) in Settings → Location.
+- **Privacy & Live-Mode Settings** - Opt-in/out of "Allow Live Boost" (speed up updates when watched) in Settings → Location. Viewing a contact always asks for faster updates; whether they are sent is the contact's own "Allow Live Boost" choice.
 - **Pause Sharing Per Contact** - A per-peer toggle that overrides the role and stops you from broadcasting to one specific contact without touching the rest. Pausing ends any temporary share with that contact - the pause is the authoritative gate. The contact's app is told (kind 1072), so it doesn't raise a missed-location alert for the deliberate gap.
 - **Sharing Schedules** - Define time-of-day and day-of-week rules (global or per-contact) to control when your location is broadcast automatically.
 - **Role-Based Sharing** - Each contact relationship is independently configured as `SEND`, `RECEIVE`, `SEND_RECEIVE`, or `NONE` (messaging only). Roles can be changed at any time via in-app requests.
@@ -50,20 +50,21 @@ Being in the group is not enough on its own, and Google sends no invitation emai
 
 Settings are organised into focused sub-screens reached from a category list, ordered roughly by how often each is used (most-used first). The top-level **global settings** menu lists:
 
-1. **Location** - sharing on/off, update cadence, live update interval, sharing schedule, live-boost toggles, distance/accuracy filters, and a "Save Battery With Motion Detection" prompt when the Physical activity permission is missing
+1. **Location** - sharing on/off, update cadence, live update interval, sharing schedule, live-boost toggle, a sharing accuracy limit, and a "Save Battery With Motion Detection" prompt when the Physical activity permission is missing
 2. **Geofences** - manage your own arrival/departure zones
-3. **Privacy** - tracking alerts, plus notification behaviour: message/tracking-alert switches and quiet hours
-4. **Map** - starting point, zoom level, pin colour
-5. **Security** - application lock, permissions, supervised mode, and "Delete Identity & Erase All Data" (a full local wipe that regenerates the keypair and restarts in onboarding; peers are not notified)
-6. **Appearance** - theme, dynamic colour, navigation, start page
-7. **Language** - in-app language picker
-8. **Units & Display** - speed/distance/elevation units and clock format
-9. **Connection** - relays, their connection status, and queued messages
-10. **Retention** - how long data is kept on this device
-11. **Backup & Recovery** - export/restore identity, contacts, geofences and settings (including appearance, application lock, map, relay and notification/quiet-hours settings - anything not in an older backup keeps its current value on restore)
-12. **About** - app version, open-source attributions and the full Open Source Licences list, links to the app's licence, source code and privacy policy, map data credit
+3. **Privacy** - notify when tracked or watched, and the address look-up opt-in
+4. **Notifications** - message/tracking-alert switches and quiet hours
+5. **Map** - starting point, zoom level, pin colour
+6. **Security** - application lock, permissions, supervised mode, and "Delete Identity & Erase All Data" (a full local wipe that regenerates the keypair and restarts in onboarding; peers are not notified)
+7. **Appearance** - theme, dynamic colour, navigation, start page
+8. **Language** - in-app language picker
+9. **Units & Display** - units (Metric, Imperial, or UK: mph with metres) and clock format
+10. **Connection** - relays, their connection status, and queued messages
+11. **Retention** - how long data is kept on this device
+12. **Backup & Recovery** - export/restore identity, contacts, geofences and settings (including appearance, application lock, map, relay and notification/quiet-hours settings - anything not in an older backup keeps its current value on restore)
+13. **About** - app version, open-source attributions and the full Open Source Licences list, links to the app's licence, source code and privacy policy, map data credit
 
-Your own **Location History** lives in the History tab of the bottom bar. If you hide that tab, a Location History entry appears in this menu instead.
+Your own **Location History** lives in the History tab of the bottom bar. If you hide that tab, a Location History entry appears in this menu instead. Its filter button holds the display-only minimum-distance and low-accuracy filters.
 
 Each contact has its own **per-contact settings** screen with the same most-used-first ordering: **Location** (share role, schedule), **Location History**, **Safety & Alerts** (SOS, missed updates, proximity alerts), **Geofences**, **Privacy** (precision, pause, temporary sharing), **Messaging**, **Retention**, and **Security** (supervised mode).
 

@@ -5,12 +5,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.Warning
@@ -40,6 +43,7 @@ import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.RejectReason
 import com.locapeer.map.MarkerIconFactory
 import com.locapeer.ui.components.EmptyState
+import com.locapeer.ui.components.MetresFilterSliderRow
 import com.locapeer.ui.components.TimePickerDialog
 import com.locapeer.util.DisplayFormat
 import com.locapeer.util.motionLabelResource
@@ -79,6 +83,7 @@ fun HistoryReportScreen(
     val page by vm.page.collectAsStateWithLifecycle()
     val heartbeats = page.shown
     val recordedCount = page.recorded
+    val filters by vm.filters.collectAsStateWithLifecycle()
     val addresses by vm.addresses.collectAsStateWithLifecycle()
     val selfDisplayName by vm.selfDisplayName.collectAsStateWithLifecycle()
 
@@ -86,6 +91,7 @@ fun HistoryReportScreen(
 
     val selectedPeer = broadcasters.find { it.deviceId == selectedPeerId }
 
+    var showFilters by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showStartTimePicker by remember { mutableStateOf(false) }
     var showEndTimePicker by remember { mutableStateOf(false) }
@@ -112,6 +118,14 @@ fun HistoryReportScreen(
                     if (onNavigateBack != null) {
                         IconButton(onClick = onNavigateBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                        }
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showFilters = true }) {
+                        // The dot says points may be hidden, so a thinned trail isn't a mystery.
+                        BadgedBox(badge = { if (filters.active) Badge() }) {
+                            Icon(Icons.Default.FilterList, contentDescription = stringResource(R.string.history_filters))
                         }
                     }
                 }
@@ -291,6 +305,32 @@ fun HistoryReportScreen(
                 }
             }
         }
+    }
+
+    if (showFilters) {
+        AlertDialog(
+            onDismissRequest = { showFilters = false },
+            title = { Text(stringResource(R.string.history_filters)) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    MetresFilterSliderRow(
+                        title = stringResource(R.string.settings_min_distance_filtering),
+                        subtitle = stringResource(R.string.settings_min_distance_filtering_subtitle),
+                        valueMeters = filters.minDistanceMeters,
+                        onCommit = vm::setMinDistanceMeters,
+                        horizontalPadding = 0.dp
+                    )
+                    MetresFilterSliderRow(
+                        title = stringResource(R.string.settings_hide_low_accuracy),
+                        subtitle = stringResource(R.string.settings_hide_low_accuracy_subtitle),
+                        valueMeters = filters.maxAccuracyMeters,
+                        onCommit = vm::setMaxAccuracyMeters,
+                        horizontalPadding = 0.dp
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { showFilters = false }) { Text(stringResource(R.string.common_done)) } }
+        )
     }
 
     if (showDatePicker) {
