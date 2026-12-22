@@ -63,7 +63,9 @@ class MessagingViewModel @Inject constructor(
     private val heartbeatDao: com.locapeer.data.dao.HeartbeatDao,
     private val prefs: com.locapeer.settings.AppPreferences,
     private val circleDisbandSender: com.locapeer.circles.CircleDisbandSender,
-    outdatedContacts: com.locapeer.peer.OutdatedContacts
+    outdatedContacts: com.locapeer.peer.OutdatedContacts,
+    /** Attachments waiting to be confirmed; see [AttachmentDrafts]. */
+    val drafts: AttachmentDrafts
 ) : ViewModel() {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -222,6 +224,12 @@ class MessagingViewModel @Inject constructor(
             unavailable()
         }
     }
+
+    /** Contacts and circles that shared content can be sent to; null until loaded. */
+    internal val shareTargets: StateFlow<Pair<List<PeerEntity>, List<com.locapeer.data.entity.CircleEntity>>?> =
+        combine(allPeers, circleDao.observeCircles()) { peers, circles ->
+            peers.filter { it.messagingEnabled } to circles
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // ----- Circles (client-side groups) -----
 
@@ -461,96 +469,106 @@ class MessagingViewModel @Inject constructor(
         onResult: (TextSendResult) -> Unit = {}
     ) {
         launchToCompletion {
-            var result = TextSendResult.Failed
-            try {
-                if (!fitsInlineTextMessage(content)) {
-                    result = TextSendResult.TooLarge
-                    return@launchToCompletion
-                }
-                val circle = circleDao.getCircle(circleId) ?: return@launchToCompletion
-                val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
-                val (privHex, pubHex) = keyManager.ensureKeypair()
-                val privBytes = crypto.hexToBytes(privHex)
-                val fullMembers = (members + pubHex).distinct()
-                // Generated before the envelope so every recipient stores the same logical id,
-                // which is what a later reaction targets (see [setReaction]).
-                val messageId = UUID.randomUUID().toString()
-                // Only a message of this circle can be quoted.
-                val quoted = replyTo?.takeIf { it.groupId == circleId }
-                val envelope = GroupWire.encode(
-                    GroupMessage(
-                        gid = circleId,
-                        gname = circle.name,
-                        members = fullMembers,
-                        text = content,
-                        creator = circle.creatorPubkey.lowercase(),
-                        mid = messageId,
-                        // Members address the quoted message by its logical id; a message from an
-                        // older client has none, so the reply then goes out without the link.
-                        rto = quoted?.let { wireMessageId(it) }.orEmpty()
-                    ).withControl(pubHex, privBytes)
-                )
-                if (!fitsInlineTextMessage(envelope)) {
-                    result = TextSendResult.TooLarge
-                    return@launchToCompletion
-                }
-                // Capture each successfully built event id keyed by recipient pubkey while the
-                // fanout runs. Captured BEFORE publish so a partial network failure doesn't
-                // strand an unsent event id in the map - we only record what NostrEvent.build
-                // actually produced. Consumed later by [deleteMessageFromRemote] to fan out N
-                // separate NIP-09 kind-5 events. CSV format because both halves are strict
-                // 64-char lowercase hex so `:`/`,` can never collide with payload bytes.
-                val idsByMember = mutableListOf<String>()
-                var handedOff = false
-                withContext(Dispatchers.Default) {
-                    members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
-                        try {
-                            val event = NostrEvent.rumor(
-                                pubKeyHex = pubHex,
-                                kind = NostrEventKind.ENCRYPTED_DM,
-                                content = envelope,
-                                tags = listOf(listOf("p", memberPub)),
-                                crypto = crypto
-                            )
-                            idsByMember.add("$memberPub:${event.id}")
-                            relayClient.publishEvent(event)
-                            handedOff = true
-                        } catch (e: Exception) {
-                            if (e is kotlinx.coroutines.CancellationException) throw e
-                            Log.e("MessagingViewModel", "group send to $memberPub failed", e)
-                        }
+            deliverGroupMessage(circleId, content, replyTo, onResult)
+        }
+    }
+
+    /** The work of [sendGroupMessage], for callers already in a job that runs to the end. */
+    private suspend fun deliverGroupMessage(
+        circleId: String,
+        content: String,
+        replyTo: MessageEntity?,
+        onResult: (TextSendResult) -> Unit
+    ) {
+        var result = TextSendResult.Failed
+        try {
+            if (!fitsInlineTextMessage(content)) {
+                result = TextSendResult.TooLarge
+                return
+            }
+            val circle = circleDao.getCircle(circleId) ?: return
+            val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
+            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val privBytes = crypto.hexToBytes(privHex)
+            val fullMembers = (members + pubHex).distinct()
+            // Generated before the envelope so every recipient stores the same logical id,
+            // which is what a later reaction targets (see [setReaction]).
+            val messageId = UUID.randomUUID().toString()
+            // Only a message of this circle can be quoted.
+            val quoted = replyTo?.takeIf { it.groupId == circleId }
+            val envelope = GroupWire.encode(
+                GroupMessage(
+                    gid = circleId,
+                    gname = circle.name,
+                    members = fullMembers,
+                    text = content,
+                    creator = circle.creatorPubkey.lowercase(),
+                    mid = messageId,
+                    // Members address the quoted message by its logical id; a message from an
+                    // older client has none, so the reply then goes out without the link.
+                    rto = quoted?.let { wireMessageId(it) }.orEmpty()
+                ).withControl(pubHex, privBytes)
+            )
+            if (!fitsInlineTextMessage(envelope)) {
+                result = TextSendResult.TooLarge
+                return
+            }
+            // Capture each successfully built event id keyed by recipient pubkey while the
+            // fanout runs. Captured BEFORE publish so a partial network failure doesn't
+            // strand an unsent event id in the map - we only record what NostrEvent.build
+            // actually produced. Consumed later by [deleteMessageFromRemote] to fan out N
+            // separate NIP-09 kind-5 events. CSV format because both halves are strict
+            // 64-char lowercase hex so `:`/`,` can never collide with payload bytes.
+            val idsByMember = mutableListOf<String>()
+            var handedOff = false
+            withContext(Dispatchers.Default) {
+                members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
+                    try {
+                        val event = NostrEvent.rumor(
+                            pubKeyHex = pubHex,
+                            kind = NostrEventKind.ENCRYPTED_DM,
+                            content = envelope,
+                            tags = listOf(listOf("p", memberPub)),
+                            crypto = crypto
+                        )
+                        idsByMember.add("$memberPub:${event.id}")
+                        relayClient.publishEvent(event)
+                        handedOff = true
+                    } catch (e: Exception) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        Log.e("MessagingViewModel", "group send to $memberPub failed", e)
                     }
                 }
-                // Keep the draft unless at least one recipient's event was handed to the relay
-                // client. Recording an event id alone does not mean publish returned successfully.
-                if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
-                    result = TextSendResult.Failed
-                    return@launchToCompletion
-                }
-                messageDao.insert(
-                    MessageEntity(
-                        id = messageId,
-                        peerId = circleId,
-                        senderPublicKeyHex = pubHex,
-                        content = content,
-                        timestamp = System.currentTimeMillis(),
-                        isMine = true,
-                        deliveryState = DeliveryState.SENT.name,
-                        nostrEventId = "",
-                        groupId = circleId,
-                        nostrEventIdsByMember = idsByMember.joinToString(","),
-                        replyToId = quoted?.id,
-                    )
-                )
-                result = TextSendResult.Sent
-                // Posting into an archived circle brings it back, as sending does for a 1:1 chat.
-                circleDao.unarchive(circleId)
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.e("MessagingViewModel", "sendGroupMessage failed", e)
-            } finally {
-                onResult(result)
             }
+            // Keep the draft unless at least one recipient's event was handed to the relay
+            // client. Recording an event id alone does not mean publish returned successfully.
+            if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
+                result = TextSendResult.Failed
+                return
+            }
+            messageDao.insert(
+                MessageEntity(
+                    id = messageId,
+                    peerId = circleId,
+                    senderPublicKeyHex = pubHex,
+                    content = content,
+                    timestamp = System.currentTimeMillis(),
+                    isMine = true,
+                    deliveryState = DeliveryState.SENT.name,
+                    nostrEventId = "",
+                    groupId = circleId,
+                    nostrEventIdsByMember = idsByMember.joinToString(","),
+                    replyToId = quoted?.id,
+                )
+            )
+            result = TextSendResult.Sent
+            // Posting into an archived circle brings it back, as sending does for a 1:1 chat.
+            circleDao.unarchive(circleId)
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.e("MessagingViewModel", "sendGroupMessage failed", e)
+        } finally {
+            onResult(result)
         }
     }
 
@@ -593,29 +611,6 @@ class MessagingViewModel @Inject constructor(
     }
 
     /**
-     * Compresses a picked image down to the [MediaUtils.MAX_IMAGE_BYTES] cap and fans it out to
-     * every non-self circle member as a media-in-group DM. The image is encrypted into
-     * EACH recipient's individually-addressed copy on the relay (no shared group key); the
-     * recipient side probes [MediaWire] inside [GroupWire.text] and reverses the nesting.
-     */
-    fun sendGroupImage(circleId: String, uri: Uri) {
-        launchToCompletion {
-            val base64 = withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
-            if (base64 == null) {
-                Log.w("MessagingViewModel", "sendGroupImage: could not read/compress image")
-                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
-                return@launchToCompletion
-            }
-            sendGroupMedia(
-                circleId,
-                MediaMessage(kind = MediaKind.IMAGE, data = base64),
-                MessageType.IMAGE,
-                context.getString(com.locapeer.R.string.chat_preview_photo),
-            )
-        }
-    }
-
-    /**
      * Fan out a media envelope (image or voice) to every non-self circle member as a nested
      * group + media DM:
      *
@@ -626,88 +621,88 @@ class MessagingViewModel @Inject constructor(
      * "🎤 Voice message") - never the raw Base64 / magic-prefixed text. See
      * [HeartbeatReceiver.processDmInBackground] for the matching receive path.
      */
-    private fun sendGroupMedia(
+    private suspend fun sendGroupMedia(
         circleId: String,
         media: MediaMessage,
         contentType: String,
         previewText: String,
-    ) {
-        launchToCompletion {
-            try {
-                val circle = circleDao.getCircle(circleId) ?: return@launchToCompletion
-                val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
-                val (privHex, pubHex) = keyManager.ensureKeypair()
-                val privBytes = crypto.hexToBytes(privHex)
-                // Per-member list captured at send time so recipients can repair their local
-                // circle after membership churn.
-                val fullMembers = (members + pubHex).distinct()
-                val innerMediaEnvelope = MediaWire.encode(media)
-                // Same logical-id scheme as [sendGroupMessage], so media rows are reactable too.
-                val messageId = UUID.randomUUID().toString()
-                val outerGroupEnvelope = GroupWire.encode(
-                    GroupMessage(
-                        gid = circleId,
-                        gname = circle.name,
-                        members = fullMembers,
-                        text = innerMediaEnvelope,
-                        creator = circle.creatorPubkey.lowercase(),
-                        mid = messageId
-                    ).withControl(pubHex, privBytes)
-                )
-                // Same per-member event-id capture as [sendGroupMessage] - the map is what
-                // [deleteMessageFromRemote] reads to fan out NIP-09 deletions for media rows.
-                val idsByMember = mutableListOf<String>()
-                var handedOff = false
-                withContext(Dispatchers.Default) {
-                    members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
-                        try {
-                            val event = NostrEvent.rumor(
-                                pubKeyHex = pubHex,
-                                kind = NostrEventKind.ENCRYPTED_DM,
-                                content = outerGroupEnvelope,
-                                tags = listOf(listOf("p", memberPub)),
-                                crypto = crypto,
-                            )
-                            idsByMember.add("$memberPub:${event.id}")
-                            relayClient.publishEvent(event)
-                            handedOff = true
-                        } catch (e: Exception) {
-                            if (e is kotlinx.coroutines.CancellationException) throw e
-                            Log.e("MessagingViewModel", "group media send to $memberPub failed", e)
-                        }
+    ): Boolean {
+        try {
+            val circle = circleDao.getCircle(circleId) ?: return false
+            val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
+            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val privBytes = crypto.hexToBytes(privHex)
+            // Per-member list captured at send time so recipients can repair their local
+            // circle after membership churn.
+            val fullMembers = (members + pubHex).distinct()
+            val innerMediaEnvelope = MediaWire.encode(media)
+            // Same logical-id scheme as [sendGroupMessage], so media rows are reactable too.
+            val messageId = UUID.randomUUID().toString()
+            val outerGroupEnvelope = GroupWire.encode(
+                GroupMessage(
+                    gid = circleId,
+                    gname = circle.name,
+                    members = fullMembers,
+                    text = innerMediaEnvelope,
+                    creator = circle.creatorPubkey.lowercase(),
+                    mid = messageId
+                ).withControl(pubHex, privBytes)
+            )
+            // Same per-member event-id capture as [sendGroupMessage] - the map is what
+            // [deleteMessageFromRemote] reads to fan out NIP-09 deletions for media rows.
+            val idsByMember = mutableListOf<String>()
+            var handedOff = false
+            withContext(Dispatchers.Default) {
+                members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
+                    try {
+                        val event = NostrEvent.rumor(
+                            pubKeyHex = pubHex,
+                            kind = NostrEventKind.ENCRYPTED_DM,
+                            content = outerGroupEnvelope,
+                            tags = listOf(listOf("p", memberPub)),
+                            crypto = crypto,
+                        )
+                        idsByMember.add("$memberPub:${event.id}")
+                        relayClient.publishEvent(event)
+                        handedOff = true
+                    } catch (e: Exception) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        Log.e("MessagingViewModel", "group media send to $memberPub failed", e)
                     }
                 }
-                // Same rule as sendGroupMessage: a media message that reached no member is not
-                // stored as sent. Tell the user instead - this path used to fail silently.
-                if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
-                    _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
-                    return@launchToCompletion
-                }
-                messageDao.insert(
-                    MessageEntity(
-                        id = messageId,
-                        peerId = circleId,
-                        senderPublicKeyHex = pubHex,
-                        content = previewText,
-                        timestamp = System.currentTimeMillis(),
-                        isMine = true,
-                        deliveryState = DeliveryState.SENT.name,
-                        nostrEventId = "",
-                        groupId = circleId,
-                        contentType = contentType,
-                        mediaBase64 = media.data,
-                        mediaDurationMs = media.durationMs,
-                        mediaFilename = media.filename,
-                        mediaMimeType = media.mimeType,
-                        nostrEventIdsByMember = idsByMember.joinToString(","),
-                    )
-                )
-                circleDao.unarchive(circleId)
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.e("MessagingViewModel", "sendGroupMedia failed", e)
-                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
             }
+            // Same rule as sendGroupMessage: a media message that reached no member is not
+            // stored as sent. Tell the user instead - this path used to fail silently.
+            if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
+                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
+                return false
+            }
+            messageDao.insert(
+                MessageEntity(
+                    id = messageId,
+                    peerId = circleId,
+                    senderPublicKeyHex = pubHex,
+                    content = previewText,
+                    timestamp = System.currentTimeMillis(),
+                    isMine = true,
+                    deliveryState = DeliveryState.SENT.name,
+                    nostrEventId = "",
+                    groupId = circleId,
+                    contentType = contentType,
+                    mediaBase64 = media.data,
+                    mediaDurationMs = media.durationMs,
+                    mediaFilename = media.filename,
+                    mediaMimeType = media.mimeType,
+                    nostrEventIdsByMember = idsByMember.joinToString(","),
+                )
+            )
+            circleDao.unarchive(circleId)
+            return true
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.e("MessagingViewModel", "sendGroupMedia failed", e)
+            _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
+            return false
         }
     }
 
@@ -984,60 +979,70 @@ class MessagingViewModel @Inject constructor(
         onResult: (TextSendResult) -> Unit = {}
     ) {
         launchToCompletion {
-            var result = TextSendResult.Failed
-            try {
-                if (!fitsInlineTextMessage(content)) {
-                    result = TextSendResult.TooLarge
-                    return@launchToCompletion
-                }
-                val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
-                val (_, pubHex) = keyManager.ensureKeypair()
-                // Only a message of this conversation that the contact also holds can be quoted.
-                val quoted = replyTo?.takeIf {
-                    it.groupId == null && it.peerId == peerId && it.nostrEventId.isNotBlank()
-                }
+            deliverMessage(peerId, content, replyTo, onResult)
+        }
+    }
 
-                val event = withContext(Dispatchers.Default) {
-                    val tags = listOf(listOf("p", peer.publicKeyHex))
-                    NostrEvent.rumor(
-                        pubKeyHex = pubHex,
-                        kind = NostrEventKind.ENCRYPTED_DM,
-                        content = content,
-                        tags = tags,
-                        crypto = crypto
-                    )
-                }
-                // Store the row BEFORE publishing: a relay's OK can arrive within milliseconds,
-                // and if it lands before the insert the SENDING -> SENT update matches nothing
-                // and the message shows "sending" forever.
-                messageDao.insert(
-                    MessageEntity(
-                        id = event.id,
-                        peerId = peerId,
-                        senderPublicKeyHex = pubHex,
-                        content = content,
-                        timestamp = System.currentTimeMillis(),
-                        isMine = true,
-                        deliveryState = DeliveryState.SENDING.name,
-                        nostrEventId = event.id,
-                        replyToId = quoted?.id
-                    )
-                )
-                // Auto-unarchive peer on send
-                peerDao.unarchive(peerId)
-                relayClient.publishEvent(event)
-                result = TextSendResult.Sent
-                // The reply went out as ordinary text, which older versions show as is; the link
-                // to the quoted message follows as its own event for versions that understand it.
-                if (quoted != null) {
-                    sendReplyLink(peer.publicKeyHex, event.id, quoted.nostrEventId, pubHex)
-                }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.e("MessagingViewModel", "sendMessage failed", e)
-            } finally {
-                onResult(result)
+    /** The work of [sendMessage], for callers already in a job that runs to the end. */
+    private suspend fun deliverMessage(
+        peerId: String,
+        content: String,
+        replyTo: MessageEntity?,
+        onResult: (TextSendResult) -> Unit
+    ) {
+        var result = TextSendResult.Failed
+        try {
+            if (!fitsInlineTextMessage(content)) {
+                result = TextSendResult.TooLarge
+                return
             }
+            val peer = peerDao.getPeer(peerId) ?: return
+            val (_, pubHex) = keyManager.ensureKeypair()
+            // Only a message of this conversation that the contact also holds can be quoted.
+            val quoted = replyTo?.takeIf {
+                it.groupId == null && it.peerId == peerId && it.nostrEventId.isNotBlank()
+            }
+
+            val event = withContext(Dispatchers.Default) {
+                val tags = listOf(listOf("p", peer.publicKeyHex))
+                NostrEvent.rumor(
+                    pubKeyHex = pubHex,
+                    kind = NostrEventKind.ENCRYPTED_DM,
+                    content = content,
+                    tags = tags,
+                    crypto = crypto
+                )
+            }
+            // Store the row BEFORE publishing: a relay's OK can arrive within milliseconds,
+            // and if it lands before the insert the SENDING -> SENT update matches nothing
+            // and the message shows "sending" forever.
+            messageDao.insert(
+                MessageEntity(
+                    id = event.id,
+                    peerId = peerId,
+                    senderPublicKeyHex = pubHex,
+                    content = content,
+                    timestamp = System.currentTimeMillis(),
+                    isMine = true,
+                    deliveryState = DeliveryState.SENDING.name,
+                    nostrEventId = event.id,
+                    replyToId = quoted?.id
+                )
+            )
+            // Auto-unarchive peer on send
+            peerDao.unarchive(peerId)
+            relayClient.publishEvent(event)
+            result = TextSendResult.Sent
+            // The reply went out as ordinary text, which older versions show as is; the link
+            // to the quoted message follows as its own event for versions that understand it.
+            if (quoted != null) {
+                sendReplyLink(peer.publicKeyHex, event.id, quoted.nostrEventId, pubHex)
+            }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.e("MessagingViewModel", "sendMessage failed", e)
+        } finally {
+            onResult(result)
         }
     }
 
@@ -1171,42 +1176,52 @@ class MessagingViewModel @Inject constructor(
     private var playbackJob: Job? = null
     private var player: MediaPlayer? = null
 
-    /** Compresses and sends an image picked from the gallery as an inline IMAGE message. */
-    fun sendImage(peerId: String, uri: Uri) {
+    /**
+     * Sends the photo or file at [uri] to [target], followed by [caption] as an ordinary message:
+     * every version shows that, where a caption inside the media envelope would be dropped by
+     * older ones. A caption that didn't go out returns to the chat's message box.
+     */
+    internal fun sendAttachment(
+        target: RecordTarget,
+        uri: Uri,
+        isImage: Boolean,
+        caption: String
+    ) {
+        val conversationId = when (target) {
+            is RecordTarget.Peer -> target.id
+            is RecordTarget.Circle -> target.id
+        }
+        fun keepCaption() = drafts.put(conversationId, AttachmentDraft(null, false, caption))
         launchToCompletion {
-            val base64 = withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
-            if (base64 == null) {
-                Log.w("MessagingViewModel", "sendImage: could not read/compress image")
-                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
+            val media = if (isImage) readImageOrEmitError(uri) else readFileOrEmitError(uri)
+            CameraCaptures.delete(context, uri)
+            val type = if (isImage) MessageType.IMAGE else MessageType.FILE
+            val preview = if (isImage) context.getString(com.locapeer.R.string.chat_preview_photo)
+                else filePreview(media?.filename)
+            val sent = media != null && when (target) {
+                is RecordTarget.Peer -> sendMediaMessage(target.id, media, type, preview)
+                is RecordTarget.Circle -> sendGroupMedia(target.id, media, type, preview)
+            }
+            if (caption.isBlank()) return@launchToCompletion
+            if (!sent) {
+                keepCaption()
                 return@launchToCompletion
             }
-            sendMediaMessage(
-                peerId,
-                MediaMessage(kind = MediaKind.IMAGE, data = base64),
-                MessageType.IMAGE,
-                context.getString(com.locapeer.R.string.chat_preview_photo)
-            )
+            // Event times are whole seconds, so the caption needs a later one to be listed after
+            // the photo on the other side.
+            delay(1_100)
+            val onResult: (TextSendResult) -> Unit = { if (it != TextSendResult.Sent) keepCaption() }
+            when (target) {
+                is RecordTarget.Peer -> deliverMessage(target.id, caption, null, onResult)
+                is RecordTarget.Circle -> deliverGroupMessage(target.id, caption, null, onResult)
+            }
         }
     }
 
-    /**
-     * Reads a picked file, enforces the [MediaUtils.MAX_FILE_BYTES] cap, and sends it inline as a
-     * FILE message to a 1:1 peer. Oversize/unreadable files emit a [mediaError] instead of sending -
-     * files can't be transcoded down like images, so there is no fallback but to reject them.
-     */
-    fun sendFile(peerId: String, uri: Uri) {
-        launchToCompletion {
-            val media = readFileOrEmitError(uri) ?: return@launchToCompletion
-            sendMediaMessage(peerId, media, MessageType.FILE, filePreview(media.filename))
-        }
-    }
-
-    /** Circle counterpart of [sendFile]: fans the capped file out to every non-self member. */
-    fun sendGroupFile(circleId: String, uri: Uri) {
-        launchToCompletion {
-            val media = readFileOrEmitError(uri) ?: return@launchToCompletion
-            sendGroupMedia(circleId, media, MessageType.FILE, filePreview(media.filename))
-        }
+    private suspend fun readImageOrEmitError(uri: Uri): MediaMessage? {
+        val base64 = withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
+        if (base64 == null) _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
+        return base64?.let { MediaMessage(kind = MediaKind.IMAGE, data = it) }
     }
 
     /**
@@ -1482,48 +1497,54 @@ class MessagingViewModel @Inject constructor(
         }
     }
 
-    private fun sendMediaMessage(peerId: String, media: MediaMessage, contentType: String, previewText: String) {
-        launchToCompletion {
-            try {
-                val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
-                val (_, pubHex) = keyManager.ensureKeypair()
-                val plaintext = MediaWire.encode(media)
-                val event = withContext(Dispatchers.Default) {
-                    NostrEvent.rumor(
-                        pubKeyHex = pubHex,
-                        kind = NostrEventKind.ENCRYPTED_DM,
-                        content = plaintext,
-                        tags = listOf(listOf("p", peer.publicKeyHex)),
-                        crypto = crypto
-                    )
-                }
-                // Insert before publishing so the relay OK always finds the row (see sendMessage).
-                messageDao.insert(
-                    MessageEntity(
-                        id = event.id,
-                        peerId = peerId,
-                        senderPublicKeyHex = pubHex,
-                        content = previewText,
-                        timestamp = System.currentTimeMillis(),
-                        isMine = true,
-                        deliveryState = DeliveryState.SENDING.name,
-                        nostrEventId = event.id,
-                        contentType = contentType,
-                        mediaBase64 = media.data,
-                        mediaDurationMs = media.durationMs,
-                        mediaFilename = media.filename,
-                        mediaMimeType = media.mimeType
-                    )
+    /** Sends [media] to a contact. Returns whether it was handed to the relays. */
+    private suspend fun sendMediaMessage(
+        peerId: String,
+        media: MediaMessage,
+        contentType: String,
+        previewText: String
+    ): Boolean {
+        try {
+            val peer = peerDao.getPeer(peerId) ?: return false
+            val (_, pubHex) = keyManager.ensureKeypair()
+            val plaintext = MediaWire.encode(media)
+            val event = withContext(Dispatchers.Default) {
+                NostrEvent.rumor(
+                    pubKeyHex = pubHex,
+                    kind = NostrEventKind.ENCRYPTED_DM,
+                    content = plaintext,
+                    tags = listOf(listOf("p", peer.publicKeyHex)),
+                    crypto = crypto
                 )
-                peerDao.unarchive(peerId)
-                relayClient.publishEvent(event)
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                Log.e("MessagingViewModel", "sendMediaMessage failed", e)
-                // Same as the circle path: a photo, voice note or file that was never sent must
-                // not vanish without a word.
-                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
             }
+            // Insert before publishing so the relay OK always finds the row (see sendMessage).
+            messageDao.insert(
+                MessageEntity(
+                    id = event.id,
+                    peerId = peerId,
+                    senderPublicKeyHex = pubHex,
+                    content = previewText,
+                    timestamp = System.currentTimeMillis(),
+                    isMine = true,
+                    deliveryState = DeliveryState.SENDING.name,
+                    nostrEventId = event.id,
+                    contentType = contentType,
+                    mediaBase64 = media.data,
+                    mediaDurationMs = media.durationMs,
+                    mediaFilename = media.filename,
+                    mediaMimeType = media.mimeType
+                )
+            )
+            peerDao.unarchive(peerId)
+            relayClient.publishEvent(event)
+            return true
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.e("MessagingViewModel", "sendMediaMessage failed", e)
+            // Same as the circle path: a photo, voice note or file that was never sent must
+            // not vanish without a word.
+            _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
+            return false
         }
     }
 

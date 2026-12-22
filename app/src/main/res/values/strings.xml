@@ -958,6 +958,11 @@
     <string name="chat_save_failed">Couldn\'t save it</string>
     <string name="chat_attach_file_photo_note">Photos keep hidden details, such as where they were taken</string>
     <string name="chat_link_no_app">No app can open this link</string>
+    <string name="chat_take_photo">Take photo</string>
+    <string name="chat_caption_hint">Add a caption</string>
+    <string name="share_to_title">Send to</string>
+    <string name="share_to_empty">No contacts to send to yet</string>
+    <string name="chat_no_camera">No camera app found</string>
     <string name="chat_attach_photo_note">Reduced in size before sending</string>
     <string name="chat_message_too_large">This message is too large to send. Shorten it or send it in parts.</string>
     <string name="chat_message_send_failed">Couldn’t send the message. Try again.</string>

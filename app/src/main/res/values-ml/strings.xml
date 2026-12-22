@@ -894,6 +894,11 @@
     <string name="chat_save_failed">സംരക്ഷിക്കാനായില്ല</string>
     <string name="chat_attach_file_photo_note">എടുത്ത സ്ഥലം പോലുള്ള മറഞ്ഞിരിക്കുന്ന വിവരങ്ങൾ ഫോട്ടോകളിൽ നിലനിൽക്കും</string>
     <string name="chat_link_no_app">ഈ ലിങ്ക് തുറക്കാൻ ഒരു ആപ്പിനും കഴിയില്ല</string>
+    <string name="chat_take_photo">ഫോട്ടോ എടുക്കുക</string>
+    <string name="chat_caption_hint">അടിക്കുറിപ്പ് ചേർക്കുക</string>
+    <string name="share_to_title">ഇവർക്ക് അയയ്ക്കുക</string>
+    <string name="share_to_empty">അയയ്ക്കാൻ ഇതുവരെ കോൺടാക്റ്റുകളില്ല</string>
+    <string name="chat_no_camera">ക്യാമറ ആപ്പ് കണ്ടെത്തിയില്ല</string>
     <string name="chat_attach_photo_note">അയയ്ക്കുന്നതിന് മുമ്പ് വലുപ്പം കുറയ്ക്കും</string>
     <string name="chat_message_too_large">ഈ സന്ദേശം അയയ്ക്കാൻ കഴിയാത്തത്ര ദൈർഘ്യമുള്ളതാണ്. ഇത് ചുരുക്കുകയോ ഭാഗങ്ങളായി അയയ്ക്കുകയോ ചെയ്യുക.</string>
     <string name="chat_message_send_failed">സന്ദേശം അയയ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>

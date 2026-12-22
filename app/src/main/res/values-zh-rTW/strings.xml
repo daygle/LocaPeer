@@ -879,6 +879,11 @@
     <string name="chat_save_failed">無法儲存</string>
     <string name="chat_attach_file_photo_note">相片會保留拍攝地點等隱藏資訊</string>
     <string name="chat_link_no_app">沒有應用程式可以開啟此連結</string>
+    <string name="chat_take_photo">拍照</string>
+    <string name="chat_caption_hint">新增說明</string>
+    <string name="share_to_title">傳送給</string>
+    <string name="share_to_empty">還沒有可傳送的聯絡人</string>
+    <string name="chat_no_camera">找不到相機應用程式</string>
     <string name="chat_attach_photo_note">傳送前會縮小</string>
     <string name="chat_message_too_large">這則訊息太長，無法傳送。請縮短訊息或分段傳送。</string>
     <string name="chat_message_send_failed">無法傳送訊息。請再試一次。</string>

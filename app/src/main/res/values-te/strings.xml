@@ -894,6 +894,11 @@
     <string name="chat_save_failed">సేవ్ చేయడం సాధ్యపడలేదు</string>
     <string name="chat_attach_file_photo_note">ఫోటోలలో తీసిన ప్రదేశం వంటి దాగిన వివరాలు ఉంటాయి</string>
     <string name="chat_link_no_app">ఏ యాప్ ఈ లింక్‌ను తెరవలేదు</string>
+    <string name="chat_take_photo">ఫోటో తీయండి</string>
+    <string name="chat_caption_hint">శీర్షిక జోడించండి</string>
+    <string name="share_to_title">వీరికి పంపండి</string>
+    <string name="share_to_empty">పంపడానికి ఇంకా కాంటాక్ట్‌లు లేవు</string>
+    <string name="chat_no_camera">కెమెరా యాప్ కనుగొనబడలేదు</string>
     <string name="chat_attach_photo_note">పంపే ముందు పరిమాణం తగ్గించబడుతుంది</string>
     <string name="chat_message_too_large">ఈ సందేశం పంపడానికి చాలా పొడవుగా ఉంది. దాన్ని కుదించండి లేదా భాగాలుగా పంపండి.</string>
     <string name="chat_message_send_failed">సందేశాన్ని పంపలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>

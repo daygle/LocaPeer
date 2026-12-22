@@ -894,6 +894,11 @@
     <string name="chat_save_failed">Imeshindwa kuhifadhi</string>
     <string name="chat_attach_file_photo_note">Picha hubaki na maelezo yaliyofichwa, kama vile mahali zilipopigwa</string>
     <string name="chat_link_no_app">Hakuna programu inayoweza kufungua kiungo hiki</string>
+    <string name="chat_take_photo">Piga picha</string>
+    <string name="chat_caption_hint">Ongeza maelezo</string>
+    <string name="share_to_title">Tuma kwa</string>
+    <string name="share_to_empty">Bado hakuna anwani za kutumia</string>
+    <string name="chat_no_camera">Hakuna programu ya kamera iliyopatikana</string>
     <string name="chat_attach_photo_note">Hupunguzwa ukubwa kabla ya kutumwa</string>
     <string name="chat_message_too_large">Ujumbe huu ni mrefu sana kutumwa. Ufupishe au utume kwa sehemu.</string>
     <string name="chat_message_send_failed">Imeshindikana kutuma ujumbe. Jaribu tena.</string>

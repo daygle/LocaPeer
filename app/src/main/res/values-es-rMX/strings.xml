@@ -893,6 +893,11 @@
     <string name="chat_save_failed">No se pudo guardar</string>
     <string name="chat_attach_file_photo_note">Las fotos conservan datos ocultos, como dónde se tomaron</string>
     <string name="chat_link_no_app">Ninguna app puede abrir este enlace</string>
+    <string name="chat_take_photo">Tomar foto</string>
+    <string name="chat_caption_hint">Agrega un texto</string>
+    <string name="share_to_title">Enviar a</string>
+    <string name="share_to_empty">Aún no hay contactos a quienes enviar</string>
+    <string name="chat_no_camera">No se encontró una app de cámara</string>
     <string name="chat_attach_photo_note">Se reduce su tamaño antes de enviarla</string>
     <string name="chat_message_too_large">Este mensaje es demasiado largo para enviarlo. Acórtalo o envíalo por partes.</string>
     <string name="chat_message_send_failed">No se pudo enviar el mensaje. Inténtalo de nuevo.</string>

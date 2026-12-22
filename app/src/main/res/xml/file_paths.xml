@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Paths exposed through the app's FileProvider. Only the decoded-attachment cache
-     subdirectory is shared, so opening a received file hands out a scoped content:// Uri
+<!-- Paths exposed through the app's FileProvider. Only the decoded-attachment and
+     camera cache subdirectories are shared, so opening a received file hands out a scoped content:// Uri
      for that single file and nothing else in the app's storage is reachable. -->
 <paths>
     <cache-path name="attachments" path="attachments/" />
+    <!-- Where the camera app writes a photo taken from a chat. -->
+    <cache-path name="camera" path="camera/" />
 </paths>

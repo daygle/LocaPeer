@@ -894,6 +894,11 @@
     <string name="chat_save_failed">An kasa adanawa</string>
     <string name="chat_attach_file_photo_note">Hotuna suna riƙe ɓoyayyun bayanai, kamar inda aka ɗauke su</string>
     <string name="chat_link_no_app">Babu manhajar da za ta iya buɗe wannan hanyar haɗi</string>
+    <string name="chat_take_photo">Ɗauki hoto</string>
+    <string name="chat_caption_hint">Ƙara bayani</string>
+    <string name="share_to_title">Aika zuwa</string>
+    <string name="share_to_empty">Babu lambobin da za a aika wa tukuna</string>
+    <string name="chat_no_camera">Ba a sami manhajar kyamara ba</string>
     <string name="chat_attach_photo_note">Ana rage girmansa kafin aikawa</string>
     <string name="chat_message_too_large">Wannan saƙon ya yi tsawo fiye da yadda za a iya aikawa. Rage shi ko aika shi kashi-kashi.</string>
     <string name="chat_message_send_failed">An kasa aika saƙon. Sake gwadawa.</string>

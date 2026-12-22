@@ -87,6 +87,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="locapeer" android:host="invite" />
             </intent-filter>
+
+            <!-- Text, links, photos and files shared from other apps. The user picks who gets
+                 them and confirms before anything is sent (see MainActivity.handleIntent). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
         </activity>
 
         <!-- Heartbeat foreground service -->

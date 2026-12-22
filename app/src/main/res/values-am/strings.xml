@@ -895,6 +895,11 @@
     <string name="chat_save_failed">ማስቀመጥ አልተቻለም</string>
     <string name="chat_attach_file_photo_note">ፎቶዎች እንደ የተነሱበት ቦታ ያሉ የተደበቁ ዝርዝሮችን ይይዛሉ</string>
     <string name="chat_link_no_app">ይህን አገናኝ የሚከፍት መተግበሪያ የለም</string>
+    <string name="chat_take_photo">ፎቶ አንሳ</string>
+    <string name="chat_caption_hint">መግለጫ ያክሉ</string>
+    <string name="share_to_title">ላክ ወደ</string>
+    <string name="share_to_empty">የሚላክላቸው እውቂያዎች ገና የሉም</string>
+    <string name="chat_no_camera">የካሜራ መተግበሪያ አልተገኘም</string>
     <string name="chat_attach_photo_note">ከመላኩ በፊት መጠኑ ይቀንሳል</string>
     <string name="chat_message_too_large">መልዕክቱ ለመላክ በጣም ረጅም ነው። ያሳጥሩት ወይም ከፋፍለው ይላኩት።</string>
     <string name="chat_message_send_failed">መልዕክቱን መላክ አልተቻለም። እንደገና ይሞክሩ።</string>

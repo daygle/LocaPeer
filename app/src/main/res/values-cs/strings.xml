@@ -924,6 +924,11 @@
     <string name="chat_save_failed">Uložení se nezdařilo</string>
     <string name="chat_attach_file_photo_note">Fotky si ponechají skryté údaje, například místo pořízení</string>
     <string name="chat_link_no_app">Tento odkaz nedokáže otevřít žádná aplikace</string>
+    <string name="chat_take_photo">Vyfotit</string>
+    <string name="chat_caption_hint">Přidat popisek</string>
+    <string name="share_to_title">Odeslat komu</string>
+    <string name="share_to_empty">Zatím nemáte komu odesílat</string>
+    <string name="chat_no_camera">Nebyla nalezena aplikace fotoaparátu</string>
     <string name="chat_attach_photo_note">Před odesláním se zmenší</string>
     <string name="chat_message_too_large">Tato zpráva je příliš dlouhá na odeslání. Zkraťte ji nebo ji odešlete po částech.</string>
     <string name="chat_message_send_failed">Zprávu se nepodařilo odeslat. Zkuste to znovu.</string>

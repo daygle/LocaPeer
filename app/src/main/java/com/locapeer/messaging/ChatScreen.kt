@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Unarchive
@@ -148,15 +149,9 @@ fun ChatScreen(
     val playingMessageId by vm.playingMessageId.collectAsStateWithLifecycle()
     var fullscreenImage by remember { mutableStateOf<MessageEntity?>(null) }
 
-    val imagePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri -> if (uri != null) vm.sendImage(peerId, uri) }
-
-    // Any-type document picker for file attachments. OpenDocument gives a persistable read grant
-    // and the system file UI; the ViewModel enforces the size cap and rejects anything too large.
-    val filePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri -> if (uri != null) vm.sendFile(peerId, uri) }
+    val attachments = rememberAttachmentActions(vm, peerId, RecordTarget.Peer(peerId)) { text ->
+        inputText = if (inputText.isBlank()) text else "$inputText\n$text"
+    }
 
     // Surface attachment errors as a Toast. The
     // message is already localized by the ViewModel, so no LocalContext resource read happens here.
@@ -474,14 +469,9 @@ fun ChatScreen(
                         textError = null
                     },
                     onLocationShare = { vm.sendLocation(peerId) },
-                    onAttachImage = {
-                        imagePicker.launch(
-                            androidx.activity.result.PickVisualMediaRequest(
-                                ActivityResultContracts.PickVisualMedia.ImageOnly
-                            )
-                        )
-                    },
-                    onAttachFile = { filePicker.launch(arrayOf("*/*")) },
+                    onAttachImage = attachments.pickPhoto,
+                    onTakePhoto = attachments.takePhoto,
+                    onAttachFile = attachments.pickFile,
                     isRecording = isRecording,
                     recordStartMs = vm.recordStartMs,
                     onStartRecording = onStartRecording,
@@ -1067,6 +1057,7 @@ internal fun ChatInputBar(
     onSend: () -> Unit,
     onLocationShare: () -> Unit,
     onAttachImage: () -> Unit,
+    onTakePhoto: () -> Unit,
     onAttachFile: () -> Unit,
     isRecording: Boolean,
     recordStartMs: Long,
@@ -1137,7 +1128,7 @@ internal fun ChatInputBar(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                        AttachButton(onAttachImage, onAttachFile)
+                        AttachButton(onAttachImage, onTakePhoto, onAttachFile)
                     }
                     OutlinedTextField(
                         value = value,
@@ -1185,7 +1176,7 @@ internal fun ChatInputBar(
 
 /** Opens a menu to attach a photo or a file, each with what happens to its size. */
 @Composable
-private fun AttachButton(onAttachImage: () -> Unit, onAttachFile: () -> Unit) {
+private fun AttachButton(onAttachImage: () -> Unit, onTakePhoto: () -> Unit, onAttachFile: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -1200,6 +1191,11 @@ private fun AttachButton(onAttachImage: () -> Unit, onAttachFile: () -> Unit) {
                 text = { AttachLabel(R.string.chat_cd_attach_image, R.string.chat_attach_photo_note) },
                 leadingIcon = { Icon(Icons.Default.Image, contentDescription = null) },
                 onClick = { expanded = false; onAttachImage() }
+            )
+            DropdownMenuItem(
+                text = { AttachLabel(R.string.chat_take_photo, R.string.chat_attach_photo_note) },
+                leadingIcon = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
+                onClick = { expanded = false; onTakePhoto() }
             )
             DropdownMenuItem(
                 text = {

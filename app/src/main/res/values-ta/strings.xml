@@ -894,6 +894,11 @@
     <string name="chat_save_failed">சேமிக்க முடியவில்லை</string>
     <string name="chat_attach_file_photo_note">எடுக்கப்பட்ட இடம் போன்ற மறைந்த விவரங்கள் படங்களில் இருக்கும்</string>
     <string name="chat_link_no_app">எந்த ஆப்ஸாலும் இந்த இணைப்பைத் திறக்க முடியாது</string>
+    <string name="chat_take_photo">படம் எடு</string>
+    <string name="chat_caption_hint">தலைப்பைச் சேர்</string>
+    <string name="share_to_title">இவருக்கு அனுப்பு</string>
+    <string name="share_to_empty">அனுப்ப இன்னும் தொடர்புகள் இல்லை</string>
+    <string name="chat_no_camera">கேமரா ஆப்ஸ் கிடைக்கவில்லை</string>
     <string name="chat_attach_photo_note">அனுப்பும் முன் அளவு குறைக்கப்படும்</string>
     <string name="chat_message_too_large">இந்தச் செய்தி அனுப்புவதற்கு மிகவும் நீளமாக உள்ளது. இதைச் சுருக்கவும் அல்லது பகுதிகளாக அனுப்பவும்.</string>
     <string name="chat_message_send_failed">செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>

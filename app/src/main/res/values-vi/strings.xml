@@ -879,6 +879,11 @@
     <string name="chat_save_failed">Không lưu được</string>
     <string name="chat_attach_file_photo_note">Ảnh giữ lại các chi tiết ẩn, chẳng hạn như nơi chụp</string>
     <string name="chat_link_no_app">Không có ứng dụng nào mở được liên kết này</string>
+    <string name="chat_take_photo">Chụp ảnh</string>
+    <string name="chat_caption_hint">Thêm chú thích</string>
+    <string name="share_to_title">Gửi đến</string>
+    <string name="share_to_empty">Chưa có liên hệ nào để gửi</string>
+    <string name="chat_no_camera">Không tìm thấy ứng dụng máy ảnh</string>
     <string name="chat_attach_photo_note">Được giảm kích thước trước khi gửi</string>
     <string name="chat_message_too_large">Tin nhắn này quá dài để gửi. Hãy rút ngắn hoặc chia thành nhiều phần để gửi.</string>
     <string name="chat_message_send_failed">Không gửi được tin nhắn. Vui lòng thử lại.</string>

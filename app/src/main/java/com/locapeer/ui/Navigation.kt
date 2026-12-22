@@ -36,6 +36,7 @@ import com.locapeer.invite.InviteScreen
 import com.locapeer.invite.PendingRequestsScreen
 import com.locapeer.map.MapScreen
 import com.locapeer.messaging.ChatScreen
+import com.locapeer.messaging.ShareTargetScreen
 import com.locapeer.messaging.ConversationListScreen
 import com.locapeer.history.HistoryReportScreen
 import com.locapeer.settings.AppPreferences
@@ -218,6 +219,7 @@ fun LocaPeerNavHost(
                     val pubkey = Uri.encode(target.peerId ?: return@LaunchedEffect)
                     navController.navigate("share-request?pubkey=$pubkey")
                 }
+                "share-to" -> navController.navigate("share-to") { launchSingleTop = true }
                 "contacts" -> navController.navigate(Screen.Contacts.route)
                 "settings" -> navController.navigate(Screen.Settings.route)
             }
@@ -841,6 +843,23 @@ fun LocaPeerNavHost(
                     onOpenRequest = { pubkey ->
                         navController.navigate("share-request?pubkey=${Uri.encode(pubkey)}")
                     }
+                )
+            }
+            composable(
+                route = "share-to",
+                enterTransition = { slideEnter },
+                exitTransition = { slideExit },
+                popEnterTransition = { slidePopEnter },
+                popExitTransition = { slidePopExit }
+            ) {
+                // The chosen chat replaces this screen, so Back doesn't return to the question.
+                fun open(route: String) = navController.navigate(route) {
+                    popUpTo("share-to") { inclusive = true }
+                }
+                ShareTargetScreen(
+                    onOpenChat = { open("chat/${Uri.encode(it)}") },
+                    onOpenCircle = { open("groupchat/${Uri.encode(it)}") },
+                    onCancel = { navController.popBackStack() }
                 )
             }
             composable(

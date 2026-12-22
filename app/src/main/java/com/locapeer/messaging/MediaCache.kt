@@ -69,7 +69,7 @@ object MediaCache {
         }
 
     /**
-     * Deletes voice-note recordings ("voice_*.m4a") left in the cache when the process died
+     * Deletes old chat photos and voice-note recordings ("voice_*.m4a") left in the cache when the process died
      * mid-recording or before the send read the file. Recordings are capped at
      * [MediaUtils.MAX_AUDIO_MS], so anything older than [STALE_RECORDING_AGE_MS] can't belong to
      * one still in progress.
@@ -80,6 +80,7 @@ object MediaCache {
             context.cacheDir
                 .listFiles { f -> f.isFile && f.name.startsWith("voice_") && f.name.endsWith(".m4a") && f.lastModified() < cutoff }
                 ?.forEach { it.delete() }
+            CameraCaptures.sweepStale(context)
         } catch (e: Exception) {
             Log.w("MediaCache", "Failed to sweep stale voice recordings", e)
         }

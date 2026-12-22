@@ -879,6 +879,11 @@
     <string name="chat_save_failed">บันทึกไม่ได้</string>
     <string name="chat_attach_file_photo_note">รูปภาพยังมีรายละเอียดที่ซ่อนอยู่ เช่น สถานที่ถ่าย</string>
     <string name="chat_link_no_app">ไม่มีแอปที่เปิดลิงก์นี้ได้</string>
+    <string name="chat_take_photo">ถ่ายรูป</string>
+    <string name="chat_caption_hint">เพิ่มคำบรรยาย</string>
+    <string name="share_to_title">ส่งถึง</string>
+    <string name="share_to_empty">ยังไม่มีรายชื่อติดต่อให้ส่ง</string>
+    <string name="chat_no_camera">ไม่พบแอปกล้อง</string>
     <string name="chat_attach_photo_note">ลดขนาดก่อนส่ง</string>
     <string name="chat_message_too_large">ข้อความนี้ยาวเกินกว่าจะส่งได้ โปรดย่อข้อความหรือแบ่งส่งเป็นส่วน ๆ</string>
     <string name="chat_message_send_failed">ส่งข้อความไม่ได้ โปรดลองอีกครั้ง</string>

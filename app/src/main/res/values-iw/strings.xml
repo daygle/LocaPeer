@@ -909,6 +909,11 @@
     <string name="chat_save_failed">לא ניתן לשמור</string>
     <string name="chat_attach_file_photo_note">תמונות שומרות פרטים מוסתרים, כמו המקום שבו צולמו</string>
     <string name="chat_link_no_app">אין אפליקציה שיכולה לפתוח את הקישור הזה</string>
+    <string name="chat_take_photo">צילום תמונה</string>
+    <string name="chat_caption_hint">הוספת כיתוב</string>
+    <string name="share_to_title">שליחה אל</string>
+    <string name="share_to_empty">אין עדיין אנשי קשר לשליחה</string>
+    <string name="chat_no_camera">לא נמצאה אפליקציית מצלמה</string>
     <string name="chat_attach_photo_note">מוקטנת לפני השליחה</string>
     <string name="chat_message_too_large">ההודעה ארוכה מדי לשליחה. אפשר לקצר אותה או לשלוח אותה בכמה חלקים.</string>
     <string name="chat_message_send_failed">לא ניתן היה לשלוח את ההודעה. כדאי לנסות שוב.</string>

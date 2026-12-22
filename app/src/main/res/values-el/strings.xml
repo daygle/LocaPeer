@@ -894,6 +894,11 @@
     <string name="chat_save_failed">Δεν ήταν δυνατή η αποθήκευση</string>
     <string name="chat_attach_file_photo_note">Οι φωτογραφίες διατηρούν κρυφά στοιχεία, όπως το πού τραβήχτηκαν</string>
     <string name="chat_link_no_app">Καμία εφαρμογή δεν μπορεί να ανοίξει αυτόν τον σύνδεσμο</string>
+    <string name="chat_take_photo">Λήψη φωτογραφίας</string>
+    <string name="chat_caption_hint">Προσθήκη λεζάντας</string>
+    <string name="share_to_title">Αποστολή σε</string>
+    <string name="share_to_empty">Δεν υπάρχουν ακόμη επαφές για αποστολή</string>
+    <string name="chat_no_camera">Δεν βρέθηκε εφαρμογή κάμερας</string>
     <string name="chat_attach_photo_note">Μειώνεται το μέγεθος πριν από την αποστολή</string>
     <string name="chat_message_too_large">Το μήνυμα είναι πολύ μεγάλο για να σταλεί. Συντομεύστε το ή στείλτε το τμηματικά.</string>
     <string name="chat_message_send_failed">Δεν ήταν δυνατή η αποστολή του μηνύματος. Δοκιμάστε ξανά.</string>
