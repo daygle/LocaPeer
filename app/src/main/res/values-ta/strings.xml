@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">இன்னும் ஜியோஃபென்ஸ்கள் இல்லை</string>
     <string name="geo_no_areas_msg">முதலில் ஜியோஃபென்ஸ் திரையில் இருந்து ஒரு ஜியோஃபென்ஸ் பகுதியை உருவாக்கவும், பின்னர் இங்கே ஒதுக்கவும்.</string>
     <string name="geo_radius_label">%1$s ஆரம்</string>
-    <string name="geo_contacts_label">தொடர்புகள்: %1$s</string>
+    <string name="geo_contacts_label">இவர்களைப் பற்றிய எச்சரிக்கைகள்: %1$s</string>
+    <string name="geo_tell_title">தொடர்புகளுக்குத் தெரிவி</string>
+    <string name="geo_tell_desc">நீங்கள் வரும்போது அல்லது புறப்படும்போது நீங்கள் தேர்ந்தெடுத்த தொடர்புகளுக்குத் தெரிவிக்கப்படும். அவர்கள் \"%1$s\" என்ற பெயரையும் நேரத்தையும் பார்ப்பார்கள், வரைபடத்தில் அதன் இடத்தை அல்ல.</string>
+    <string name="geo_tell_contacts">தெரிவிக்க வேண்டிய தொடர்புகள்</string>
+    <string name="geo_tell_limits">இருப்பிடப் பகிர்வு இயக்கத்தில் இருக்கும்போதும் உங்கள் பகிர்வு அட்டவணைக்குள்ளும் மட்டுமே அனுப்பப்படும். இடைநிறுத்திய தொடர்புகளுக்குத் தெரிவிக்கப்படாது. தொடர்புகளுக்கு ஆப்ஸின் புதுப்பித்த பதிப்பு தேவை.</string>
+    <string name="geo_tells_label">தெரிவிக்கப்படுவோர்: %1$s</string>
     <string name="geo_no_contacts_assigned">தொடர்புகள் ஒதுக்கப்படவில்லை</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d விதி</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">கோரிக்கை மறுக்கப்பட்டது</string>
     <string name="notif_request_declined_text">%1$s உங்கள் இருப்பிடப் பகிர்வுக் கோரிக்கையை நிராகரித்தார்.</string>
     <string name="notif_message_person">%1$s-க்கு செய்தி அனுப்பு</string>
+    <string name="notif_arrived_title">%1$s %2$s-க்கு வந்தடைந்தார்</string>
     <string name="notif_geofence_entered_title">%1$s %2$s-க்குள் நுழைந்தார்</string>
     <string name="notif_geofence_left_title">%1$s %2$s-லிருந்து வெளியேறினார்</string>
     <string name="notif_geofence_subtitle">%1$s இல்</string>

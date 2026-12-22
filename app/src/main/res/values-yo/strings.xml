@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">Enweghị geofences ugbu a</string>
     <string name="geo_no_areas_msg">Buru ụzọ mepụta mpaghara geofence sínú ihuenyo Geofences, wee kenye ya ebe a.</string>
     <string name="geo_radius_label">radius %1$s</string>
-    <string name="geo_contacts_label">Ojúlùmọ̀: %1$s</string>
+    <string name="geo_contacts_label">Ìkìlọ̀ nípa: %1$s</string>
+    <string name="geo_tell_title">Sọ fún àwọn ojúlùmọ̀</string>
+    <string name="geo_tell_desc">A máa ń sọ fún àwọn ojúlùmọ̀ tí o yàn nígbà tí o bá dé tàbí tí o bá kúrò. Wọ́n ń rí orúkọ \"%1$s\" àti àkókò, kì í ṣe ibi tó wà lórí máàpù.</string>
+    <string name="geo_tell_contacts">Àwọn ojúlùmọ̀ tí a ó sọ fún</string>
+    <string name="geo_tell_limits">A máa ń fi ránṣẹ́ nìkan nígbà tí pínpín ipò bá wà ní títàn àti nínú ìṣètò pínpín rẹ. A kì í sọ fún àwọn ojúlùmọ̀ tí o dá dúró. Àwọn ojúlùmọ̀ nílò ẹ̀yà ìṣàfilọ́lẹ̀ tuntun.</string>
+    <string name="geo_tells_label">A ń sọ fún: %1$s</string>
     <string name="geo_no_contacts_assigned">Enyeghị ojúlùmọ̀ ọ bụla</string>
     <plurals name="geo_rules_count">
         <item quantity="other">Òfin %1$d</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">Ajụrụ Ìbéèrè</string>
     <string name="notif_request_declined_text">%1$s kọ̀ láti pín ipò rẹ̀ pẹ̀lú rẹ.</string>
     <string name="notif_message_person">Ránṣẹ́ sí %1$s</string>
+    <string name="notif_arrived_title">%1$s ti dé %2$s</string>
     <string name="notif_geofence_entered_title">%1$s banyere %2$s</string>
     <string name="notif_geofence_left_title">%1$s pụrụ na %2$s</string>
     <string name="notif_geofence_subtitle">na %1$s</string>

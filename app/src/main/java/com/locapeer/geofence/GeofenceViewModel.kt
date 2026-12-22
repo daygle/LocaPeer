@@ -3,10 +3,12 @@ package com.locapeer.geofence
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locapeer.data.dao.AssignmentWithArea
+import com.locapeer.data.dao.GeofenceAnnouncementDao
 import com.locapeer.data.dao.GeofenceAssignmentDao
 import com.locapeer.data.dao.GeofenceDao
 import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.PeerDao
+import com.locapeer.data.entity.GeofenceAnnouncementEntity
 import com.locapeer.data.entity.GeofenceAssignmentEntity
 import com.locapeer.data.entity.GeofenceEntity
 import com.locapeer.data.entity.HeartbeatEntity
@@ -31,6 +33,7 @@ data class BroadcasterWithLocation(
 class GeofenceViewModel @Inject constructor(
     private val geofenceDao: GeofenceDao,
     private val assignmentDao: GeofenceAssignmentDao,
+    private val announcementDao: GeofenceAnnouncementDao,
     private val peerDao: PeerDao,
     private val heartbeatDao: HeartbeatDao,
     appPreferences: AppPreferences
@@ -50,6 +53,14 @@ class GeofenceViewModel @Inject constructor(
 
     /** Every assignment across all contacts - used to show which contacts an area is assigned to. */
     val allAssignments = assignmentDao.observeAll()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    /** Who is told when this user arrives at or leaves each area. */
+    val announcements = announcementDao.observeAll()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    /** Every contact: anyone can be told about an arrival, whatever the location sharing role. */
+    val allContacts = peerDao.getAllPeers()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     val receiveContacts = peerDao.getReceiveContacts()
@@ -94,7 +105,20 @@ class GeofenceViewModel @Inject constructor(
     fun deleteArea(area: GeofenceEntity) {
         launchToCompletion {
             assignmentDao.deleteForGeofence(area.id)
+            announcementDao.deleteForGeofence(area.id)
             geofenceDao.delete(area)
+        }
+    }
+
+    // --- Telling contacts about this user ---
+
+    /** Sets who is told about [geofenceId]; no recipients turns it off. */
+    fun setAnnouncements(geofenceId: String, recipients: Set<String>, triggerOn: String, scheduleRules: String) {
+        launchToCompletion {
+            announcementDao.replaceForGeofence(
+                geofenceId,
+                recipients.map { GeofenceAnnouncementEntity(geofenceId, it, triggerOn, scheduleRules) }
+            )
         }
     }
 

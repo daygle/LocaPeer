@@ -614,7 +614,12 @@
     <string name="geo_no_areas_title">עדיין אין גדרות גאוגרפיות</string>
     <string name="geo_no_areas_msg">תחילה צור אזור גדר גאוגרפית ממסך הגדרות הגאוגרפיות, ואז שייך אותו כאן.</string>
     <string name="geo_radius_label">רדיוס %1$s</string>
-    <string name="geo_contacts_label">אנשי קשר: %1$s</string>
+    <string name="geo_contacts_label">התראות על: %1$s</string>
+    <string name="geo_tell_title">עדכון אנשי קשר</string>
+    <string name="geo_tell_desc">אנשי הקשר שתבחר מקבלים עדכון כשאתה מגיע או עוזב. הם רואים את השם \"%1$s\" ואת השעה, לא את המיקום במפה.</string>
+    <string name="geo_tell_contacts">אנשי קשר לעדכון</string>
+    <string name="geo_tell_limits">נשלח רק כששיתוף המיקום פועל ובתוך לוח הזמנים לשיתוף. אנשי קשר שהשהית לא מקבלים עדכון. אנשי הקשר צריכים גרסה מעודכנת של האפליקציה.</string>
+    <string name="geo_tells_label">מעדכן את: %1$s</string>
     <string name="geo_no_contacts_assigned">לא שויכו אנשי קשר</string>
     <plurals name="geo_rules_count">
         <item quantity="one">כלל %1$d</item>
@@ -755,6 +760,7 @@
     <string name="notif_request_declined_title">הבקשה נדחתה</string>
     <string name="notif_request_declined_text">‏%1$s דחה את בקשת שיתוף המיקום שלך.</string>
     <string name="notif_message_person">הודעה ל-%1$s</string>
+    <string name="notif_arrived_title">‏%1$s הגיע אל %2$s</string>
     <string name="notif_geofence_entered_title">‏%1$s נכנס ל-%2$s</string>
     <string name="notif_geofence_left_title">‏%1$s עזב את %2$s</string>
     <string name="notif_geofence_subtitle">ב-%1$s</string>

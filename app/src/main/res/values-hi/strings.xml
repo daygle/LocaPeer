@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">अभी कोई जियोफ़ेंस नहीं</string>
     <string name="geo_no_areas_msg">पहले जियोफ़ेंस स्क्रीन से एक जियोफ़ेंस क्षेत्र बनाएँ, फिर उसे यहाँ असाइन करें।</string>
     <string name="geo_radius_label">%1$s दायरा</string>
-    <string name="geo_contacts_label">संपर्क: %1$s</string>
+    <string name="geo_contacts_label">इनके बारे में अलर्ट: %1$s</string>
+    <string name="geo_tell_title">संपर्कों को सूचित करें</string>
+    <string name="geo_tell_desc">आपके पहुँचने या निकलने पर आपके चुने हुए संपर्कों को बताया जाता है। उन्हें नाम \"%1$s\" और समय दिखता है, मानचित्र पर उसका स्थान नहीं।</string>
+    <string name="geo_tell_contacts">किन संपर्कों को बताना है</string>
+    <string name="geo_tell_limits">केवल तब भेजा जाता है जब स्थान साझाकरण चालू हो और आपके साझाकरण शेड्यूल के भीतर हो। रोके गए संपर्कों को नहीं बताया जाता। संपर्कों के पास ऐप का नया संस्करण होना चाहिए।</string>
+    <string name="geo_tells_label">इन्हें बताता है: %1$s</string>
     <string name="geo_no_contacts_assigned">कोई संपर्क असाइन नहीं</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d नियम</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">अनुरोध अस्वीकृत</string>
     <string name="notif_request_declined_text">%1$s ने आपका स्थान साझाकरण अनुरोध अस्वीकार किया।</string>
     <string name="notif_message_person">%1$s को संदेश भेजें</string>
+    <string name="notif_arrived_title">%1$s, %2$s पहुँच गए</string>
     <string name="notif_geofence_entered_title">%1$s, %2$s में पहुँचे</string>
     <string name="notif_geofence_left_title">%1$s, %2$s से निकले</string>
     <string name="notif_geofence_subtitle">%1$s पर</string>

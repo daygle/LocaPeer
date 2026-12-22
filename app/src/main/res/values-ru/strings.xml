@@ -625,7 +625,12 @@
     <string name="geo_no_areas_title">Геозон пока нет</string>
     <string name="geo_no_areas_msg">Сначала создайте геозону на экране «Геозоны», затем назначьте её здесь.</string>
     <string name="geo_radius_label">Радиус %1$s</string>
-    <string name="geo_contacts_label">Контакты: %1$s</string>
+    <string name="geo_contacts_label">Оповещения о: %1$s</string>
+    <string name="geo_tell_title">Уведомлять контакты</string>
+    <string name="geo_tell_desc">Выбранные контакты узнают, когда вы придёте или уйдёте. Они видят название «%1$s» и время, но не место на карте.</string>
+    <string name="geo_tell_contacts">Кому сообщать</string>
+    <string name="geo_tell_limits">Отправляется, только когда включена передача местоположения и действует ваше расписание передачи. Приостановленным контактам не сообщается. Контактам нужна актуальная версия приложения.</string>
+    <string name="geo_tells_label">Сообщать: %1$s</string>
     <string name="geo_no_contacts_assigned">Контакты не назначены</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d правило</item>
@@ -768,6 +773,7 @@
     <string name="notif_request_declined_title">Запрос отклонён</string>
     <string name="notif_request_declined_text">%1$s отклонил(а) ваш запрос на обмен местоположением.</string>
     <string name="notif_message_person">Написать %1$s</string>
+    <string name="notif_arrived_title">%1$s прибыл(а) в %2$s</string>
     <string name="notif_geofence_entered_title">%1$s вошёл(ла) в %2$s</string>
     <string name="notif_geofence_left_title">%1$s покинул(а) %2$s</string>
     <string name="notif_geofence_subtitle">в %1$s</string>

@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Δεν υπάρχουν ακόμη γεωφράκτες</string>
     <string name="geo_no_areas_msg">Δημιουργήστε πρώτα μια περιοχή γεωφράκτη από την οθόνη Γεωφράκτες και μετά αναθέστε την εδώ.</string>
     <string name="geo_radius_label">Ακτίνα %1$s</string>
-    <string name="geo_contacts_label">Επαφές: %1$s</string>
+    <string name="geo_contacts_label">Ειδοποιήσεις για: %1$s</string>
+    <string name="geo_tell_title">Ειδοποίηση επαφών</string>
+    <string name="geo_tell_desc">Οι επαφές που επιλέγετε ενημερώνονται όταν φτάνετε ή φεύγετε. Βλέπουν το όνομα «%1$s» και την ώρα, όχι τη θέση στον χάρτη.</string>
+    <string name="geo_tell_contacts">Επαφές προς ενημέρωση</string>
+    <string name="geo_tell_limits">Αποστέλλεται μόνο όταν η κοινή χρήση τοποθεσίας είναι ενεργή και εντός του προγράμματος κοινής χρήσης σας. Οι επαφές σε παύση δεν ενημερώνονται. Οι επαφές χρειάζονται ενημερωμένη έκδοση της εφαρμογής.</string>
+    <string name="geo_tells_label">Ενημερώνονται: %1$s</string>
     <string name="geo_no_contacts_assigned">Καμία ανατεθειμένη επαφή</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d κανόνας</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Το αίτημα απορρίφθηκε</string>
     <string name="notif_request_declined_text">Ο/Η %1$s απέρριψε το αίτημα κοινοποίησης τοποθεσίας.</string>
     <string name="notif_message_person">Μήνυμα στον/στην %1$s</string>
+    <string name="notif_arrived_title">Ο/Η %1$s έφτασε στο %2$s</string>
     <string name="notif_geofence_entered_title">Ο/Η %1$s μπήκε στο %2$s</string>
     <string name="notif_geofence_left_title">Ο/Η %1$s έφυγε από το %2$s</string>
     <string name="notif_geofence_subtitle">στις %1$s</string>

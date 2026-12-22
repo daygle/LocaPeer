@@ -72,6 +72,8 @@ data class LocaPeerBackup(
     val contacts: List<ContactBackup>? = null,
     val geofences: List<GeofenceBackup>? = null,
     val geofenceAssignments: List<GeofenceAssignmentBackup>? = null,
+    /** Absent from backups made before arrivals could be announced. */
+    val geofenceAnnouncements: List<GeofenceAnnouncementBackup>? = null,
     val settings: SettingsBackup? = null,
 )
 
@@ -126,6 +128,14 @@ data class GeofenceAssignmentBackup(
     val triggerOn: String,
     val active: Boolean,
     /** JSON-encoded schedule rules; older backups lack this field and default to always-on. */
+    val scheduleRules: String = "[]"
+)
+
+@Serializable
+data class GeofenceAnnouncementBackup(
+    val geofenceId: String,
+    val recipientDeviceId: String,
+    val triggerOn: String,
     val scheduleRules: String = "[]"
 )
 
@@ -206,6 +216,7 @@ class SettingsViewModel @Inject constructor(
     private val peerDao: PeerDao,
     private val geofenceDao: GeofenceDao,
     private val geofenceAssignmentDao: com.locapeer.data.dao.GeofenceAssignmentDao,
+    private val geofenceAnnouncementDao: com.locapeer.data.dao.GeofenceAnnouncementDao,
     private val heartbeatDao: HeartbeatDao,
     private val messageDao: MessageDao,
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
@@ -450,6 +461,10 @@ class SettingsViewModel @Inject constructor(
                     geofenceAssignments = if (BackupSection.GEOFENCES in sections)
                         geofenceAssignmentDao.observeAll().first().map { a ->
                             GeofenceAssignmentBackup(a.id, a.geofenceId, a.trackedDeviceId, a.triggerOn, a.active, a.scheduleRules)
+                        } else null,
+                    geofenceAnnouncements = if (BackupSection.GEOFENCES in sections)
+                        geofenceAnnouncementDao.observeAll().first().map { a ->
+                            GeofenceAnnouncementBackup(a.geofenceId, a.recipientDeviceId, a.triggerOn, a.scheduleRules)
                         } else null,
                     settings = if (BackupSection.SETTINGS in sections)
                         SettingsBackup(
@@ -859,6 +874,13 @@ class SettingsViewModel @Inject constructor(
                                     )
                                 )
                             }
+                            // Only for people who are contacts now: one added later must not
+                            // start being told because of an old backup.
+                            val knownPeerIds = peerDao.getAllPeers().first().mapTo(HashSet()) { it.deviceId }
+                            geofenceAnnouncementDao.upsertAll(
+                                backup.geofenceAnnouncements.orEmpty()
+                                    .mapNotNull { BackupValidation.announcement(it, knownFenceIds, knownPeerIds) }
+                            )
                         }
                         restored += context.resources.getQuantityString(
                             com.locapeer.R.plurals.restore_geofences_count, areas.size, areas.size
@@ -1053,6 +1075,7 @@ class SettingsViewModel @Inject constructor(
                 //    camera position live in their own stores, outside the settings store.
                 val _ = runCatching { proximityStateStore.clearAll() }
                 val _ = runCatching { com.locapeer.map.clearMapPrefs(context) }
+                val _ = runCatching { com.locapeer.subscriber.SeenArrivals.clearAll(context) }
 
                 // 5. Derived caches: decrypted media, recorded send audio, MapLibre tiles
                 //    (tiles map visited locations out of the device just like history would).

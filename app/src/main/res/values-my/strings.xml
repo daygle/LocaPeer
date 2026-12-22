@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">ဂျီအိုခြံစည်းရိုးများ မရှိသေးပါ</string>
     <string name="geo_no_areas_msg">ဂျီအိုခြံစည်းရိုး မျက်နှာပြင်မှ ဧရိယာတစ်ခုကို အရင်ဖန်တီးပါ၊ ထို့နောက် ဤနေရာတွင် သတ်မှတ်ပါ။</string>
     <string name="geo_radius_label">အချင်းဝက် %1$s</string>
-    <string name="geo_contacts_label">အဆက်အသွယ်များ- %1$s</string>
+    <string name="geo_contacts_label">သတိပေးချက်များ- %1$s</string>
+    <string name="geo_tell_title">အဆက်အသွယ်များကို အသိပေးရန်</string>
+    <string name="geo_tell_desc">သင်ရောက်ရှိသည့်အခါ သို့မဟုတ် ထွက်ခွာသည့်အခါ သင်ရွေးထားသော အဆက်အသွယ်များကို အသိပေးပါမည်။ ၎င်းတို့သည် \"%1$s\" အမည်နှင့် အချိန်ကိုသာ မြင်ရပြီး မြေပုံပေါ်ရှိ တည်နေရာကို မမြင်ရပါ။</string>
+    <string name="geo_tell_contacts">အသိပေးမည့် အဆက်အသွယ်များ</string>
+    <string name="geo_tell_limits">တည်နေရာမျှဝေခြင်း ဖွင့်ထားပြီး သင့်မျှဝေမှု အချိန်ဇယားအတွင်းတွင်သာ ပို့ပါသည်။ သင်ခေတ္တရပ်ထားသော အဆက်အသွယ်များကို အသိမပေးပါ။ အဆက်အသွယ်များတွင် အက်ပ်၏ နောက်ဆုံးဗားရှင်း လိုအပ်ပါသည်။</string>
+    <string name="geo_tells_label">အသိပေးသည်- %1$s</string>
     <string name="geo_no_contacts_assigned">အဆက်အသွယ်များ သတ်မှတ်ထားခြင်း မရှိပါ</string>
     <plurals name="geo_rules_count">
         <item quantity="other">စည်းမျဉ်း %1$d ခု</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">တောင်းဆိုချက် ငြင်းပယ်ခံရသည်</string>
     <string name="notif_request_declined_text">%1$s က သင့်တည်နေရာ မျှဝေမှု တောင်းဆိုချက်ကို ငြင်းပယ်လိုက်သည်။</string>
     <string name="notif_message_person">%1$s ထံ မက်ဆေ့ဂျ် ပို့ရန်</string>
+    <string name="notif_arrived_title">%1$s သည် %2$s သို့ ရောက်ရှိသည်</string>
     <string name="notif_geofence_entered_title">%1$s က %2$s ထဲသို့ ဝင်ရောက်လာသည်</string>
     <string name="notif_geofence_left_title">%1$s က %2$s ထဲမှ ထွက်ခွာသွားသည်</string>
     <string name="notif_geofence_subtitle">%1$s တွင်</string>

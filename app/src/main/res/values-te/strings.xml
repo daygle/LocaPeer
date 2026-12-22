@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">ఇంకా జియోఫెన్సులు లేవు</string>
     <string name="geo_no_areas_msg">ముందుగా జియోఫెన్స్ స్క్రీన్ నుండి జియోఫెన్స్ ప్రాంతాన్ని సృష్టించండి, ఆపై ఇక్కడ కేటాయించండి.</string>
     <string name="geo_radius_label">%1$s వ్యాసార్థం</string>
-    <string name="geo_contacts_label">పరిచయాలు: %1$s</string>
+    <string name="geo_contacts_label">వీరి గురించి అలర్ట్‌లు: %1$s</string>
+    <string name="geo_tell_title">పరిచయాలకు తెలియజేయండి</string>
+    <string name="geo_tell_desc">మీరు చేరుకున్నప్పుడు లేదా వెళ్ళినప్పుడు మీరు ఎంచుకున్న పరిచయాలకు తెలియజేయబడుతుంది. వారు \"%1$s\" పేరు మరియు సమయాన్ని చూస్తారు, మ్యాప్‌లో దాని స్థానాన్ని కాదు.</string>
+    <string name="geo_tell_contacts">తెలియజేయాల్సిన పరిచయాలు</string>
+    <string name="geo_tell_limits">లొకేషన్ షేరింగ్ ఆన్‌లో ఉన్నప్పుడు మరియు మీ షేరింగ్ షెడ్యూల్‌లో మాత్రమే పంపబడుతుంది. మీరు పాజ్ చేసిన పరిచయాలకు తెలియజేయబడదు. పరిచయాలకు యాప్ యొక్క తాజా వెర్షన్ అవసరం.</string>
+    <string name="geo_tells_label">తెలియజేస్తుంది: %1$s</string>
     <string name="geo_no_contacts_assigned">పరిచయాలు ఎవరూ కేటాయించబడలేదు</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d నియమం</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">అభ్యర్థన తిరస్కరించబడింది</string>
     <string name="notif_request_declined_text">%1$s మీ స్థాన షేరింగ్ అభ్యర్థనను తిరస్కరించారు.</string>
     <string name="notif_message_person">%1$s కి సందేశం పంపు</string>
+    <string name="notif_arrived_title">%1$s %2$s చేరుకున్నారు</string>
     <string name="notif_geofence_entered_title">%1$s %2$s లోకి ప్రవేశించారు</string>
     <string name="notif_geofence_left_title">%1$s %2$s నుండి బయటకు వెళ్ళారు</string>
     <string name="notif_geofence_subtitle">%1$s వద్ద</string>

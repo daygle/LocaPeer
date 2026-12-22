@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">এখনও কোনো জিওফেন্স নেই</string>
     <string name="geo_no_areas_msg">প্রথমে জিওফেন্স স্ক্রিন থেকে একটি জিওফেন্স এলাকা তৈরি করুন, তারপর এখানে বরাদ্দ করুন।</string>
     <string name="geo_radius_label">%1$s ব্যাসার্ধ</string>
-    <string name="geo_contacts_label">পরিচিতি: %1$s</string>
+    <string name="geo_contacts_label">যাদের সম্পর্কে সতর্কতা: %1$s</string>
+    <string name="geo_tell_title">পরিচিতিদের জানান</string>
+    <string name="geo_tell_desc">আপনি পৌঁছালে বা চলে গেলে আপনার বেছে নেওয়া পরিচিতিদের জানানো হয়। তারা \"%1$s\" নাম ও সময় দেখেন, মানচিত্রে এর অবস্থান নয়।</string>
+    <string name="geo_tell_contacts">যাদের জানানো হবে</string>
+    <string name="geo_tell_limits">শুধু অবস্থান শেয়ারিং চালু থাকলে এবং আপনার শেয়ারিং সময়সূচির মধ্যে পাঠানো হয়। যাদের সঙ্গে শেয়ারিং থামিয়েছেন তাদের জানানো হয় না। পরিচিতিদের অ্যাপের হালনাগাদ সংস্করণ লাগবে।</string>
+    <string name="geo_tells_label">জানানো হয়: %1$s</string>
     <string name="geo_no_contacts_assigned">কোনো পরিচিতি বরাদ্দ করা হয়নি</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d নিয়ম</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">অনুরোধ প্রত্যাখ্যাত</string>
     <string name="notif_request_declined_text">%1$s আপনার অবস্থান শেয়ারিং অনুরোধ প্রত্যাখ্যান করেছেন।</string>
     <string name="notif_message_person">%1$s-কে বার্তা পাঠান</string>
+    <string name="notif_arrived_title">%1$s %2$s-এ পৌঁছেছেন</string>
     <string name="notif_geofence_entered_title">%1$s %2$s-এ প্রবেশ করেছেন</string>
     <string name="notif_geofence_left_title">%1$s %2$s ছেড়ে গেছেন</string>
     <string name="notif_geofence_subtitle">%1$s-এ</string>

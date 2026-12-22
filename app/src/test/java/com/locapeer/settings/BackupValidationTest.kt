@@ -3,6 +3,7 @@ package com.locapeer.settings
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.sharing.ScheduleRule
+import com.locapeer.sharing.toSharingRules
 import com.locapeer.util.GeofencePolygon
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -39,6 +40,22 @@ class BackupValidationTest {
         triggerOn: String = "BOTH",
         scheduleRules: String = "[]"
     ) = GeofenceAssignmentBackup(id, geofenceId, trackedDeviceId, triggerOn, true, scheduleRules)
+
+    @Test
+    fun `an arrival announcement is only restored for a known area and contact`() {
+        val peer = "b".repeat(64)
+        val backup = GeofenceAnnouncementBackup("g1", peer.uppercase(), "enter")
+        val restored = BackupValidation.announcement(backup, setOf("g1"), setOf(peer))!!
+        assertEquals(peer, restored.recipientDeviceId)
+        assertEquals("ENTER", restored.triggerOn)
+        assertEquals("[]", restored.scheduleRules)
+        assertNull(BackupValidation.announcement(backup, setOf("g2"), setOf(peer)))
+        assertNull(BackupValidation.announcement(backup, setOf("g1"), emptySet()))
+        assertNull(BackupValidation.announcement(backup.copy(triggerOn = "NEVER"), setOf("g1"), setOf(peer)))
+        // An unreadable schedule stays closed instead of becoming "at all times".
+        val corrupt = BackupValidation.announcement(backup.copy(scheduleRules = "nonsense"), setOf("g1"), setOf(peer))!!
+        assertFalse(com.locapeer.sharing.SharingSchedule.isActive(corrupt.scheduleRules.toSharingRules(), 0, 600))
+    }
 
     @Test
     fun `a restored contact name is trimmed and bounded like an edited one`() {

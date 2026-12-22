@@ -12,6 +12,7 @@ import com.locapeer.data.entity.*
         MessageEntity::class,
         GeofenceEntity::class,
         GeofenceAssignmentEntity::class,
+        GeofenceAnnouncementEntity::class,
         ProximityAlertEntity::class,
         PeerSharingConfig::class,
         PendingMessageEntity::class,
@@ -21,7 +22,7 @@ import com.locapeer.data.entity.*
         ContactAddReceiptEntity::class,
         MessageReactionEntity::class
     ],
-    version = 25,
+    version = 26,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -32,6 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun messageReactionDao(): MessageReactionDao
     abstract fun geofenceDao(): GeofenceDao
     abstract fun geofenceAssignmentDao(): GeofenceAssignmentDao
+    abstract fun geofenceAnnouncementDao(): GeofenceAnnouncementDao
     abstract fun proximityAlertDao(): ProximityAlertDao
     abstract fun peerSharingConfigDao(): PeerSharingConfigDao
     abstract fun pendingMessageDao(): PendingMessageDao

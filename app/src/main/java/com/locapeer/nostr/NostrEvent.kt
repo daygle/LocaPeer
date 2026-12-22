@@ -117,6 +117,12 @@ object NostrEventKind {
      *  carry the link inside the envelope instead ([com.locapeer.messaging.GroupMessage.rto]). */
     const val MESSAGE_REPLY = 1074
 
+    /** Contact -> contact (kind 1077): the sender arrived at or left one of their own geofence
+     *  areas and chose to tell the recipient. The content is a JSON
+     *  [com.locapeer.geofence.ArrivalPayload]: the area's name and the time, never its position.
+     *  Older versions don't subscribe to this kind and simply never see it. */
+    const val ARRIVAL = 1077
+
     /** NIP-42 client authentication (kind 22242), sent only in an `["AUTH", ...]` frame in
      *  answer to a relay's challenge, never published as an event. */
     const val CLIENT_AUTH = 22242

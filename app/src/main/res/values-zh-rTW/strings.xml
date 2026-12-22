@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">還沒有地理圍欄</string>
     <string name="geo_no_areas_msg">請先在「地理圍欄」畫面建立區域，再到這裡指派。</string>
     <string name="geo_radius_label">%1$s 半徑</string>
-    <string name="geo_contacts_label">聯絡人：%1$s</string>
+    <string name="geo_contacts_label">警示對象：%1$s</string>
+    <string name="geo_tell_title">通知聯絡人</string>
+    <string name="geo_tell_desc">您抵達或離開時，會通知您選擇的聯絡人。他們會看到名稱「%1$s」和時間，但看不到它在地圖上的位置。</string>
+    <string name="geo_tell_contacts">要通知的聯絡人</string>
+    <string name="geo_tell_limits">僅在位置分享已開啟且處於您的分享時間表內時傳送。已暫停的聯絡人不會收到通知。聯絡人需要使用最新版本的應用程式。</string>
+    <string name="geo_tells_label">通知：%1$s</string>
     <string name="geo_no_contacts_assigned">未指派聯絡人</string>
     <plurals name="geo_rules_count">
         <item quantity="other">%1$d 條規則</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">要求遭拒</string>
     <string name="notif_request_declined_text">%1$s 拒絕了您的位置分享要求。</string>
     <string name="notif_message_person">傳訊息給 %1$s</string>
+    <string name="notif_arrived_title">%1$s 抵達了 %2$s</string>
     <string name="notif_geofence_entered_title">%1$s 進入了 %2$s</string>
     <string name="notif_geofence_left_title">%1$s 離開了 %2$s</string>
     <string name="notif_geofence_subtitle">於 %1$s</string>

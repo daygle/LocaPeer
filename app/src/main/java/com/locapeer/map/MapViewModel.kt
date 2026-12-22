@@ -93,6 +93,7 @@ class MapViewModel @Inject constructor(
     private val heartbeatDao: HeartbeatDao,
     private val geofenceDao: GeofenceDao,
     private val geofenceAssignmentDao: com.locapeer.data.dao.GeofenceAssignmentDao,
+    geofenceAnnouncementDao: com.locapeer.data.dao.GeofenceAnnouncementDao,
     private val sharingConfigDao: PeerSharingConfigDao,
     private val sosManager: SosManager,
     private val liveViewSender: com.locapeer.beacon.LiveViewSender,
@@ -316,8 +317,11 @@ class MapViewModel @Inject constructor(
         UiSnapshot(peers, heartbeats, fences, assignments, myPubkey)
     }.distinctUntilChanged()
 
-    private val geofencesFlow = snapshotFlow.map { snapshot ->
-        val nameByDevice = snapshot.peers.associate { it.deviceId to it.displayName }
+    private val geofencesFlow = combine(
+        snapshotFlow, geofenceAnnouncementDao.observeAll(), peerDao.getAllPeers()
+    ) { snapshot, announcements, allPeers ->
+        val toldByFence = announcements.groupBy { it.geofenceId }
+        val nameByDevice = allPeers.associate { it.deviceId to it.displayName }
         val assignmentsByFence = snapshot.assignments.groupBy { it.geofenceId }
         val unknownLabel = appContext.getString(com.locapeer.R.string.geo_unknown)
         val unassignedLabel = appContext.getString(com.locapeer.R.string.geo_unassigned)
@@ -325,7 +329,17 @@ class MapViewModel @Inject constructor(
             val names = assignmentsByFence[fence.id].orEmpty()
                 .map { nameByDevice[it.trackedDeviceId] ?: unknownLabel }
                 .distinct()
-            GeofenceOnMap(fence, if (names.isEmpty()) unassignedLabel else names.joinToString(", "))
+            val told = toldByFence[fence.id].orEmpty().map { nameByDevice[it.recipientDeviceId] ?: unknownLabel }
+            GeofenceOnMap(
+                fence,
+                when {
+                    names.isNotEmpty() -> names.joinToString(", ")
+                    // Not watching anyone, but in use to tell others about this user.
+                    told.isNotEmpty() ->
+                        appContext.getString(com.locapeer.R.string.geo_tells_label, told.joinToString(", "))
+                    else -> unassignedLabel
+                }
+            )
         }
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 

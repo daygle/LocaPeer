@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">ジオフェンスがまだありません</string>
     <string name="geo_no_areas_msg">まずジオフェンス画面からジオフェンスエリアを作成し、ここで割り当ててください。</string>
     <string name="geo_radius_label">半径 %1$s</string>
-    <string name="geo_contacts_label">連絡先: %1$s</string>
+    <string name="geo_contacts_label">アラート対象: %1$s</string>
+    <string name="geo_tell_title">連絡先に知らせる</string>
+    <string name="geo_tell_desc">到着または出発したときに、選択した連絡先に知らせます。相手に表示されるのは名前「%1$s」と時刻だけで、地図上の位置は表示されません。</string>
+    <string name="geo_tell_contacts">知らせる連絡先</string>
+    <string name="geo_tell_limits">位置情報の共有がオンで、共有スケジュールの時間内の場合にのみ送信されます。一時停止中の連絡先には知らせません。連絡先には最新バージョンのアプリが必要です。</string>
+    <string name="geo_tells_label">知らせる相手: %1$s</string>
     <string name="geo_no_contacts_assigned">割り当てられた連絡先なし</string>
     <plurals name="geo_rules_count">
         <item quantity="other">%1$d 個のルール</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">リクエスト拒否</string>
     <string name="notif_request_declined_text">%1$sが位置情報共有のリクエストを拒否しました。</string>
     <string name="notif_message_person">%1$sにメッセージを送信</string>
+    <string name="notif_arrived_title">%1$sが%2$sに到着しました</string>
     <string name="notif_geofence_entered_title">%1$sが%2$sに入りました</string>
     <string name="notif_geofence_left_title">%1$sが%2$sから出ました</string>
     <string name="notif_geofence_subtitle">%1$sにて</string>

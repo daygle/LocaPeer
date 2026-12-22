@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">ابھی کوئی جیو فینس نہیں</string>
     <string name="geo_no_areas_msg">پہلے جیو فینس اسکرین سے ایک جیو فینس علاقہ بنائیں، پھر اسے یہاں تفویض کریں۔</string>
     <string name="geo_radius_label">%1$s رداس</string>
-    <string name="geo_contacts_label">رابطے: %1$s</string>
+    <string name="geo_contacts_label">ان کے بارے میں الرٹس: %1$s</string>
+    <string name="geo_tell_title">رابطوں کو مطلع کریں</string>
+    <string name="geo_tell_desc">آپ کے پہنچنے یا جانے پر آپ کے منتخب کردہ رابطوں کو بتایا جاتا ہے۔ وہ نام \"%1$s\" اور وقت دیکھتے ہیں، نقشے پر مقام نہیں۔</string>
+    <string name="geo_tell_contacts">جن رابطوں کو بتانا ہے</string>
+    <string name="geo_tell_limits">صرف اس وقت بھیجا جاتا ہے جب مقام کا اشتراک آن ہو اور آپ کے اشتراک کے شیڈول کے اندر ہو۔ جن رابطوں کو آپ نے روکا ہے انہیں نہیں بتایا جاتا۔ رابطوں کو ایپ کا تازہ ترین ورژن درکار ہے۔</string>
+    <string name="geo_tells_label">بتاتا ہے: %1$s</string>
     <string name="geo_no_contacts_assigned">کوئی رابطہ تفویض نہیں</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d قاعدہ</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">درخواست مسترد</string>
     <string name="notif_request_declined_text">%1$s نے آپ کی مقام اشتراک کی درخواست مسترد کر دی۔</string>
     <string name="notif_message_person">%1$s کو پیغام بھیجیں</string>
+    <string name="notif_arrived_title">%1$s %2$s پہنچ گئے</string>
     <string name="notif_geofence_entered_title">%1$s %2$s میں داخل ہوا</string>
     <string name="notif_geofence_left_title">%1$s نے %2$s چھوڑ دیا</string>
     <string name="notif_geofence_subtitle">%1$s پر</string>

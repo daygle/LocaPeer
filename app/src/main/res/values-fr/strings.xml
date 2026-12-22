@@ -604,7 +604,12 @@
     <string name="geo_no_areas_title">Pas encore de clôtures virtuelles</string>
     <string name="geo_no_areas_msg">Créez d\'abord une zone de clôture virtuelle depuis l\'écran Clôtures virtuelles, puis assignez-la ici.</string>
     <string name="geo_radius_label">rayon %1$s</string>
-    <string name="geo_contacts_label">Contacts : %1$s</string>
+    <string name="geo_contacts_label">Alertes sur : %1$s</string>
+    <string name="geo_tell_title">Prévenir des contacts</string>
+    <string name="geo_tell_desc">Les contacts choisis sont prévenus quand vous arrivez ou partez. Ils voient le nom « %1$s » et l\'heure, pas sa position sur la carte.</string>
+    <string name="geo_tell_contacts">Contacts à prévenir</string>
+    <string name="geo_tell_limits">Envoyé uniquement quand le partage de position est activé et pendant votre horaire de partage. Les contacts mis en pause ne sont pas prévenus. Les contacts ont besoin d\'une version à jour de l\'application.</string>
+    <string name="geo_tells_label">Prévient : %1$s</string>
     <string name="geo_no_contacts_assigned">Aucun contact assigné</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d règle</item>
@@ -743,6 +748,7 @@
     <string name="notif_request_declined_title">Demande refusée</string>
     <string name="notif_request_declined_text">%1$s a refusé votre demande de partage de localisation.</string>
     <string name="notif_message_person">Message %1$s</string>
+    <string name="notif_arrived_title">%1$s est arrivé à %2$s</string>
     <string name="notif_geofence_entered_title">%1$s est entré dans %2$s</string>
     <string name="notif_geofence_left_title">%1$s est sorti de %2$s</string>
     <string name="notif_geofence_subtitle">à %1$s</string>

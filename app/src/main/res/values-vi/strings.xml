@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">Chưa có hàng rào địa lý</string>
     <string name="geo_no_areas_msg">Hãy tạo khu vực hàng rào địa lý trước từ màn hình Hàng rào địa lý, rồi gán tại đây.</string>
     <string name="geo_radius_label">Bán kính %1$s</string>
-    <string name="geo_contacts_label">Liên hệ: %1$s</string>
+    <string name="geo_contacts_label">Cảnh báo về: %1$s</string>
+    <string name="geo_tell_title">Thông báo cho liên hệ</string>
+    <string name="geo_tell_desc">Các liên hệ bạn chọn sẽ được báo khi bạn đến hoặc rời đi. Họ thấy tên \"%1$s\" và thời gian, không thấy vị trí trên bản đồ.</string>
+    <string name="geo_tell_contacts">Liên hệ cần báo</string>
+    <string name="geo_tell_limits">Chỉ gửi khi chia sẻ vị trí đang bật và trong lịch chia sẻ của bạn. Các liên hệ bạn đã tạm dừng sẽ không được báo. Liên hệ cần phiên bản ứng dụng mới nhất.</string>
+    <string name="geo_tells_label">Báo cho: %1$s</string>
     <string name="geo_no_contacts_assigned">Chưa gán liên hệ nào</string>
     <plurals name="geo_rules_count">
         <item quantity="other">%1$d quy tắc</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">Yêu cầu bị từ chối</string>
     <string name="notif_request_declined_text">%1$s đã từ chối yêu cầu chia sẻ vị trí của bạn.</string>
     <string name="notif_message_person">Nhắn tin cho %1$s</string>
+    <string name="notif_arrived_title">%1$s đã đến %2$s</string>
     <string name="notif_geofence_entered_title">%1$s đã vào %2$s</string>
     <string name="notif_geofence_left_title">%1$s đã rời %2$s</string>
     <string name="notif_geofence_subtitle">lúc %1$s</string>

@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଜିଓଫେନ୍ସ ନାହିଁ</string>
     <string name="geo_no_areas_msg">ପ୍ରଥମେ ଜିଓଫେନ୍ସ ସ୍କ୍ରିନରୁ ଏକ ଜିଓଫେନ୍ସ ଅଞ୍ଚଳ ସୃଷ୍ଟି କରନ୍ତୁ, ତା’ପରେ ଏଠାରେ ଧାର୍ଯ୍ୟ କରନ୍ତୁ ।</string>
     <string name="geo_radius_label">%1$s ବ୍ୟାସାର୍ଦ୍ଧ</string>
-    <string name="geo_contacts_label">ସମ୍ପର୍କ: %1$s</string>
+    <string name="geo_contacts_label">ଏମାନଙ୍କ ବିଷୟରେ ସତର୍କତା: %1$s</string>
+    <string name="geo_tell_title">ସମ୍ପର୍କମାନଙ୍କୁ ଜଣାନ୍ତୁ</string>
+    <string name="geo_tell_desc">ଆପଣ ପହଞ୍ଚିଲେ କିମ୍ବା ଯାଇଲେ ଆପଣ ବାଛିଥିବା ସମ୍ପର୍କମାନଙ୍କୁ ଜଣାଯାଏ। ସେମାନେ \"%1$s\" ନାମ ଓ ସମୟ ଦେଖନ୍ତି, ମାନଚିତ୍ରରେ ସ୍ଥାନ ନୁହେଁ।</string>
+    <string name="geo_tell_contacts">ଜଣାଇବାକୁ ଥିବା ସମ୍ପର୍କ</string>
+    <string name="geo_tell_limits">କେବଳ ଅବସ୍ଥାନ ସେୟାରିଂ ଚାଲୁ ଥିବା ବେଳେ ଓ ଆପଣଙ୍କ ସେୟାରିଂ ସମୟସୂଚୀ ମଧ୍ୟରେ ପଠାଯାଏ। ଆପଣ ବିରତ କରିଥିବା ସମ୍ପର୍କମାନଙ୍କୁ ଜଣାଯାଏ ନାହିଁ। ସମ୍ପର୍କମାନଙ୍କ ପାଖରେ ଆପ୍‌ର ଅପଡେଟ୍ ସଂସ୍କରଣ ଥିବା ଆବଶ୍ୟକ।</string>
+    <string name="geo_tells_label">ଜଣାଏ: %1$s</string>
     <string name="geo_no_contacts_assigned">କୌଣସି ସମ୍ପର୍କ ଧାର୍ଯ୍ୟ ହୋଇନାହାଁନ୍ତି</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d ନିୟମ</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">ଅନୁରୋଧ ପ୍ରତ୍ୟାଖ୍ୟାନ ହୋଇଛି</string>
     <string name="notif_request_declined_text">%1$s ଆପଣଙ୍କର ସ୍ଥାନ ଅଂଶୀଦାର ଅନୁରୋଧକୁ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିଛନ୍ତି ।</string>
     <string name="notif_message_person">%1$s କୁ ବାର୍ତ୍ତା ପଠାନ୍ତୁ</string>
+    <string name="notif_arrived_title">%1$s %2$s ରେ ପହଞ୍ଚିଲେ</string>
     <string name="notif_geofence_entered_title">%1$s %2$s ରେ ପ୍ରବେଶ କଲେ</string>
     <string name="notif_geofence_left_title">%1$s %2$s ରୁ ବାହାରି ଗଲେ</string>
     <string name="notif_geofence_subtitle">%1$s ରେ</string>

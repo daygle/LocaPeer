@@ -18,12 +18,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -48,9 +50,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -64,12 +68,15 @@ import com.locapeer.supervised.SupervisionGate
 import com.locapeer.supervised.SupervisionGateLoading
 import com.locapeer.supervised.SupervisionGateViewModel
 import com.locapeer.data.dao.AssignmentWithArea
+import com.locapeer.data.entity.GeofenceAnnouncementEntity
 import com.locapeer.data.entity.GeofenceEntity
+import com.locapeer.data.entity.PeerEntity
 import com.locapeer.sharing.RuleEditDialog
 import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sharing.newScheduleRule
 import com.locapeer.sharing.toScheduleRules
+import com.locapeer.sharing.toSharingRules
 import com.locapeer.ui.components.CardDivider
 import com.locapeer.ui.components.EmptyState
 import com.locapeer.ui.components.SettingsCard
@@ -145,11 +152,13 @@ private fun GlobalGeofencesScreen(
 ) {
     val areas by vm.geofences.collectAsStateWithLifecycle()
     val assignments by vm.allAssignments.collectAsStateWithLifecycle()
-    val broadcasters by vm.receiveContactsWithLocation.collectAsStateWithLifecycle()
+    val announcements by vm.announcements.collectAsStateWithLifecycle()
+    val contacts by vm.allContacts.collectAsStateWithLifecycle()
     val addressSearchEnabled by vm.addressSearchEnabled.collectAsStateWithLifecycle()
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingArea by remember { mutableStateOf<GeofenceEntity?>(null) }
+    var tellingArea by remember { mutableStateOf<GeofenceEntity?>(null) }
     var pendingDelete by remember { mutableStateOf<GeofenceEntity?>(null) }
     // A map tap on a fence label navigates here with that area id; open its editor once
     // the areas have loaded, and never re-open it after the user dismisses the dialog.
@@ -163,7 +172,8 @@ private fun GlobalGeofencesScreen(
         }
     }
 
-    val nameByDevice = broadcasters.associate { it.peer.deviceId to it.peer.displayName }
+    val nameByDevice = contacts.associate { it.deviceId to it.displayName }
+    val announcementsByFence = announcements.groupBy { it.geofenceId }
     val assignmentsByFence = assignments.groupBy { it.geofenceId }
 
     // Import/export. Both formats are plain text, so the picker accepts any file and the
@@ -317,10 +327,14 @@ private fun GlobalGeofencesScreen(
                             val names = assignmentsByFence[area.id].orEmpty()
                                 .map { nameByDevice[it.trackedDeviceId] ?: unknownName }
                                 .distinct()
+                            val toldNames = announcementsByFence[area.id].orEmpty()
+                                .map { nameByDevice[it.recipientDeviceId] ?: unknownName }
                             GeofenceAreaRow(
                                 area = area,
                                 assignedNames = names,
+                                toldNames = toldNames,
                                 onEdit = { editingArea = area },
+                                onTellOthers = { tellingArea = area },
                                 onDelete = { pendingDelete = area }
                             )
                             if (index < areas.lastIndex) {
@@ -351,6 +365,19 @@ private fun GlobalGeofencesScreen(
         )
     }
 
+    tellingArea?.let { area ->
+        AnnouncementDialog(
+            area = area,
+            existing = announcementsByFence[area.id].orEmpty(),
+            contacts = contacts,
+            onDismiss = { tellingArea = null },
+            onSave = { recipients, triggerOn, scheduleRules ->
+                vm.setAnnouncements(area.id, recipients, triggerOn, scheduleRules)
+                tellingArea = null
+            }
+        )
+    }
+
     exchangeMessage?.let { message ->
         val text = when (message) {
             ExchangeMessage.FileError -> stringResource(R.string.geo_file_failed)
@@ -370,7 +397,10 @@ private fun GlobalGeofencesScreen(
     }
 
     pendingDelete?.let { area ->
-        val count = assignmentsByFence[area.id].orEmpty().size
+        val count = (
+            assignmentsByFence[area.id].orEmpty().map { it.trackedDeviceId } +
+                announcementsByFence[area.id].orEmpty().map { it.recipientDeviceId }
+            ).distinct().size
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(R.string.geo_delete_title)) },
@@ -514,7 +544,9 @@ private fun ContactGeofencesScreen(
 private fun GeofenceAreaRow(
     area: GeofenceEntity,
     assignedNames: List<String>,
+    toldNames: List<String>,
     onEdit: () -> Unit,
+    onTellOthers: () -> Unit,
     onDelete: () -> Unit
 ) {
     ListItem(
@@ -537,7 +569,15 @@ private fun GeofenceAreaRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
-                } else {
+                }
+                if (toldNames.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.geo_tells_label, toldNames.joinToString(", ")),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                if (assignedNames.isEmpty() && toldNames.isEmpty()) {
                     Text(
                         stringResource(R.string.geo_no_contacts_assigned),
                         style = MaterialTheme.typography.labelSmall,
@@ -547,7 +587,12 @@ private fun GeofenceAreaRow(
             }
         },
         trailingContent = {
-            RowOverflowMenu(onEdit = onEdit, onDelete = onDelete, deleteLabel = stringResource(R.string.common_delete))
+            RowOverflowMenu(
+                onEdit = onEdit,
+                onDelete = onDelete,
+                deleteLabel = stringResource(R.string.common_delete),
+                onTellOthers = onTellOthers
+            )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
     ) {
@@ -631,7 +676,8 @@ private fun AssignmentRow(
 private fun RowOverflowMenu(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    deleteLabel: String
+    deleteLabel: String,
+    onTellOthers: (() -> Unit)? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -644,6 +690,13 @@ private fun RowOverflowMenu(
                 leadingIcon = { Icon(Icons.Default.Edit, null, Modifier.size(18.dp)) },
                 onClick = { expanded = false; onEdit() }
             )
+            if (onTellOthers != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.geo_tell_title)) },
+                    leadingIcon = { Icon(Icons.Default.Campaign, null, Modifier.size(18.dp)) },
+                    onClick = { expanded = false; onTellOthers() }
+                )
+            }
             DropdownMenuItem(
                 text = { Text(deleteLabel, color = MaterialTheme.colorScheme.error) },
                 leadingIcon = {
@@ -1387,9 +1440,6 @@ private fun AssignmentDialog(
         mutableStateOf(existing?.scheduleRules?.toScheduleRules() ?: emptyList())
     }
 
-    var editingRule by remember { mutableStateOf<ScheduleRule?>(null) }
-    var isNewRule by remember { mutableStateOf(false) }
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -1468,75 +1518,90 @@ private fun AssignmentDialog(
 
                 HorizontalDivider(thickness = 0.5.dp)
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.geo_trigger_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf("ENTER", "EXIT", "BOTH").forEach { t ->
-                            val chipLabel = when (t) {
-                                "ENTER" -> stringResource(R.string.geo_trigger_enter)
-                                "EXIT" -> stringResource(R.string.geo_trigger_exit)
-                                else -> stringResource(R.string.geo_trigger_both)
-                            }
-                            FilterChip(
-                                selected = triggerOn == t,
-                                onClick = { triggerOn = t },
-                                label = { Text(chipLabel) },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
+                TriggerSection(triggerOn, onTriggerChange = { triggerOn = it })
 
                 HorizontalDivider(thickness = 0.5.dp)
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ScheduleSection(scheduleRules, onRulesChange = { scheduleRules = it })
+            }
+        }
+    }
+}
+
+/** Enter / Exit / Both choice shared by the alert and announcement editors. */
+@Composable
+private fun TriggerSection(triggerOn: String, onTriggerChange: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.geo_trigger_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("ENTER", "EXIT", "BOTH").forEach { t ->
+                val chipLabel = when (t) {
+                    "ENTER" -> stringResource(R.string.geo_trigger_enter)
+                    "EXIT" -> stringResource(R.string.geo_trigger_exit)
+                    else -> stringResource(R.string.geo_trigger_both)
+                }
+                FilterChip(
+                    selected = triggerOn == t,
+                    onClick = { onTriggerChange(t) },
+                    label = { Text(chipLabel) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+/** Optional time windows shared by the alert and announcement editors. */
+@Composable
+private fun ScheduleSection(scheduleRules: List<ScheduleRule>, onRulesChange: (List<ScheduleRule>) -> Unit) {
+    var editingRule by remember { mutableStateOf<ScheduleRule?>(null) }
+    var isNewRule by remember { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(stringResource(R.string.peer_alert_schedule), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            TextButton(onClick = { editingRule = newScheduleRule(); isNewRule = true }) {
+                Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(stringResource(R.string.geo_add_rule))
+            }
+        }
+
+        if (scheduleRules.isEmpty()) {
+            Text(
+                stringResource(R.string.geo_alerts_all_times),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            scheduleRules.forEach { rule ->
+                Card(
+                    onClick = { editingRule = rule; isNewRule = false },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(stringResource(R.string.peer_alert_schedule), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                        TextButton(onClick = { editingRule = newScheduleRule(); isNewRule = true }) {
-                            Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.geo_add_rule))
-                        }
-                    }
-
-                    if (scheduleRules.isEmpty()) {
-                        Text(
-                            stringResource(R.string.geo_alerts_all_times),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        scheduleRules.forEach { rule ->
-                            Card(
-                                onClick = { editingRule = rule; isNewRule = false },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        if (rule.label.isNotBlank()) {
-                                            Text(rule.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                                        }
-                                        Text(
-                                            "${SharingSchedule.formatDays(rule.days)} • ${SharingSchedule.formatTime(rule.startMinute)} - ${SharingSchedule.formatTime(rule.endMinute)}",
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                    }
-                                    IconButton(onClick = { scheduleRules = scheduleRules.filter { it.id != rule.id } }) {
-                                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.schedule_cd_delete_rule), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
-                                    }
-                                }
+                        Column(modifier = Modifier.weight(1f)) {
+                            if (rule.label.isNotBlank()) {
+                                Text(rule.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                             }
+                            Text(
+                                "${SharingSchedule.formatDays(rule.days)} • ${SharingSchedule.formatTime(rule.startMinute)} - ${SharingSchedule.formatTime(rule.endMinute)}",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                        IconButton(onClick = { onRulesChange(scheduleRules.filter { it.id != rule.id }) }) {
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.schedule_cd_delete_rule), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -1549,12 +1614,128 @@ private fun AssignmentDialog(
             rule = rule,
             onRuleChanged = { editingRule = it },
             onConfirm = {
-                scheduleRules = if (isNewRule) scheduleRules + rule
-                               else scheduleRules.map { if (it.id == rule.id) rule else it }
+                onRulesChange(
+                    if (isNewRule) scheduleRules + rule
+                    else scheduleRules.map { if (it.id == rule.id) rule else it }
+                )
                 editingRule = null
             },
             onDismiss = { editingRule = null }
         )
+    }
+}
+
+/**
+ * "Notify contacts": the contacts told when this user arrives at or leaves [area]. Nobody
+ * is told until a contact is picked here, and clearing every contact turns it off again.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AnnouncementDialog(
+    area: GeofenceEntity,
+    existing: List<GeofenceAnnouncementEntity>,
+    contacts: List<PeerEntity>,
+    onDismiss: () -> Unit,
+    onSave: (recipients: Set<String>, triggerOn: String, scheduleRules: String) -> Unit
+) {
+    var recipients by remember { mutableStateOf(existing.mapTo(mutableSetOf()) { it.recipientDeviceId }.toSet()) }
+    var triggerOn by remember { mutableStateOf(existing.firstOrNull()?.triggerOn ?: "ENTER") }
+    var scheduleRules by remember {
+        mutableStateOf(existing.firstOrNull()?.scheduleRules?.toSharingRules() ?: emptyList())
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = locaPeerTopAppBarColors(),
+                    title = {
+                        Text(
+                            stringResource(R.string.geo_tell_title),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onDismiss) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_cancel))
+                        }
+                    },
+                    actions = {
+                        Button(
+                            onClick = { onSave(recipients, triggerOn, Json.encodeToString(scheduleRules)) },
+                            enabled = recipients.isNotEmpty() || existing.isNotEmpty(),
+                            modifier = Modifier.padding(end = 8.dp)
+                        ) {
+                            Text(stringResource(R.string.common_save))
+                        }
+                    }
+                )
+            }
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                Text(
+                    stringResource(R.string.geo_tell_desc, area.name),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        stringResource(R.string.geo_tell_contacts),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (contacts.isEmpty()) {
+                        Text(
+                            stringResource(R.string.contacts_empty_title),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    val unknownName = stringResource(R.string.geo_unknown)
+                    contacts.forEach { contact ->
+                        val checked = contact.deviceId in recipients
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .toggleable(value = checked, role = Role.Checkbox) { on ->
+                                    recipients = if (on) recipients + contact.deviceId else recipients - contact.deviceId
+                                }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(checked = checked, onCheckedChange = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(contact.displayName.ifBlank { unknownName }, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+
+                HorizontalDivider(thickness = 0.5.dp)
+
+                TriggerSection(triggerOn, onTriggerChange = { triggerOn = it })
+
+                HorizontalDivider(thickness = 0.5.dp)
+
+                ScheduleSection(scheduleRules, onRulesChange = { scheduleRules = it })
+
+                Text(
+                    stringResource(R.string.geo_tell_limits),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

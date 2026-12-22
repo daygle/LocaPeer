@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Noch keine Geofences</string>
     <string name="geo_no_areas_msg">Erstellen Sie zuerst einen Geofence-Bereich auf dem Geofences-Bildschirm und weisen Sie ihn dann hier zu.</string>
     <string name="geo_radius_label">%1$s Radius</string>
-    <string name="geo_contacts_label">Kontakte: %1$s</string>
+    <string name="geo_contacts_label">Warnungen zu: %1$s</string>
+    <string name="geo_tell_title">Kontakte benachrichtigen</string>
+    <string name="geo_tell_desc">Die ausgewählten Kontakte erfahren, wenn Sie ankommen oder gehen. Sie sehen den Namen „%1$s“ und die Uhrzeit, nicht die Position auf der Karte.</string>
+    <string name="geo_tell_contacts">Kontakte, die Bescheid bekommen</string>
+    <string name="geo_tell_limits">Wird nur gesendet, wenn die Standortfreigabe eingeschaltet ist und innerhalb Ihres Freigabezeitplans. Kontakte, für die Sie die Freigabe pausiert haben, erfahren nichts. Kontakte benötigen eine aktuelle Version der App.</string>
+    <string name="geo_tells_label">Bescheid an: %1$s</string>
     <string name="geo_no_contacts_assigned">Keine Kontakte zugewiesen</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d Regel</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Anfrage abgelehnt</string>
     <string name="notif_request_declined_text">%1$s hat Ihre Standortfreigabeanfrage abgelehnt.</string>
     <string name="notif_message_person">Nachricht an %1$s</string>
+    <string name="notif_arrived_title">%1$s ist bei %2$s angekommen</string>
     <string name="notif_geofence_entered_title">%1$s hat %2$s betreten</string>
     <string name="notif_geofence_left_title">%1$s hat %2$s verlassen</string>
     <string name="notif_geofence_subtitle">bei %1$s</string>

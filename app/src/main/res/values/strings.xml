@@ -775,7 +775,12 @@
     <string name="geo_section_areas">Shared Areas</string>
     <string name="geo_section_assignments">Assigned Geofences</string>
     <string name="geo_radius_label">%1$s radius</string>
-    <string name="geo_contacts_label">Contacts: %1$s</string>
+    <string name="geo_contacts_label">Alerts about: %1$s</string>
+    <string name="geo_tell_title">Notify contacts</string>
+    <string name="geo_tell_desc">The contacts you choose are notified when you arrive or leave. They see the name \"%1$s\" and the time, not where it is on the map.</string>
+    <string name="geo_tell_contacts">Contacts to notify</string>
+    <string name="geo_tell_limits">Only sent while location sharing is on and inside your sharing schedule. Contacts you have paused are not notified. Contacts need an up-to-date version of the app.</string>
+    <string name="geo_tells_label">Notifies: %1$s</string>
     <string name="geo_no_contacts_assigned">No contacts assigned</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d rule</item>
@@ -915,6 +920,7 @@
     <string name="notif_request_declined_title">Request Declined</string>
     <string name="notif_request_declined_text">%1$s has declined your location sharing request.</string>
     <string name="notif_message_person">Message %1$s</string>
+    <string name="notif_arrived_title">%1$s arrived at %2$s</string>
     <string name="notif_geofence_entered_title">%1$s entered %2$s</string>
     <string name="notif_geofence_left_title">%1$s left %2$s</string>
     <string name="notif_geofence_inside_title">%1$s is inside %2$s</string>

@@ -625,7 +625,12 @@
     <string name="geo_no_areas_title">Brak geoogrodzeń</string>
     <string name="geo_no_areas_msg">Najpierw utwórz obszar geoogrodzenia na ekranie Geoogrodzenia, a potem przypisz go tutaj.</string>
     <string name="geo_radius_label">Promień %1$s</string>
-    <string name="geo_contacts_label">Kontakty: %1$s</string>
+    <string name="geo_contacts_label">Alerty o: %1$s</string>
+    <string name="geo_tell_title">Powiadom kontakty</string>
+    <string name="geo_tell_desc">Wybrane kontakty dowiedzą się, gdy dotrzesz na miejsce lub je opuścisz. Zobaczą nazwę „%1$s” i godzinę, a nie położenie na mapie.</string>
+    <string name="geo_tell_contacts">Kontakty do powiadomienia</string>
+    <string name="geo_tell_limits">Wysyłane tylko przy włączonym udostępnianiu lokalizacji i w ramach harmonogramu udostępniania. Wstrzymane kontakty nie są powiadamiane. Kontakty potrzebują aktualnej wersji aplikacji.</string>
+    <string name="geo_tells_label">Powiadamia: %1$s</string>
     <string name="geo_no_contacts_assigned">Brak przypisanych kontaktów</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d reguła</item>
@@ -768,6 +773,7 @@
     <string name="notif_request_declined_title">Prośba odrzucona</string>
     <string name="notif_request_declined_text">%1$s odrzucił(a) Twoją prośbę o udostępnianie lokalizacji.</string>
     <string name="notif_message_person">Napisz do %1$s</string>
+    <string name="notif_arrived_title">%1$s dotarł(a) do %2$s</string>
     <string name="notif_geofence_entered_title">%1$s wszedł (weszła) do %2$s</string>
     <string name="notif_geofence_left_title">%1$s opuścił(a) %2$s</string>
     <string name="notif_geofence_subtitle">w %1$s</string>

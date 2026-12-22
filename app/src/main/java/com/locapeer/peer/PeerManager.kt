@@ -60,6 +60,7 @@ class PeerManager @Inject constructor(
     private val sharingConfigDao: PeerSharingConfigDao,
     private val circleDao: CircleDao,
     private val geofenceAssignmentDao: GeofenceAssignmentDao,
+    private val geofenceAnnouncementDao: com.locapeer.data.dao.GeofenceAnnouncementDao,
     private val proximityAlertDao: ProximityAlertDao,
     private val pendingRequestDao: PendingRequestDao,
     private val prefs: AppPreferences,
@@ -127,6 +128,7 @@ class PeerManager @Inject constructor(
         // Per-contact tracking config keyed by device id: without these a re-added
         // contact silently reactivates geofences/proximity alerts the user set up before.
         geofenceAssignmentDao.deleteForTrackedDevice(deviceId)
+        geofenceAnnouncementDao.deleteForRecipient(deviceId)
         proximityAlertDao.deleteForPeer(deviceId)
         pendingRequestDao.deleteByPubkey(deviceId)
         // Queued events addressed to them: messages, reactions and alerts still waiting for a
@@ -136,6 +138,7 @@ class PeerManager @Inject constructor(
         // learns the relationship ended.
         relayClient.purgeQueuedFor(deviceId)
         com.locapeer.subscriber.PeerQuietPeriods.clear(context, deviceId)
+        com.locapeer.subscriber.SeenArrivals.clear(context, publicKeyHex ?: deviceId)
         prefs.setSupervisionInviteAwaiting(deviceId, false)
         // Per-contact records outside the tables above: the missed-alert marker, and the
         // withdrawn registrations of a contact that is not the supervisor just withdrawn
