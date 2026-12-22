@@ -20,9 +20,10 @@ import com.locapeer.data.entity.*
         CircleEntity::class,
         CircleMemberEntity::class,
         ContactAddReceiptEntity::class,
-        MessageReactionEntity::class
+        MessageReactionEntity::class,
+        CircleReceiptEntity::class
     ],
-    version = 26,
+    version = 27,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -30,6 +31,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun peerDao(): PeerDao
     abstract fun heartbeatDao(): HeartbeatDao
     abstract fun messageDao(): MessageDao
+    abstract fun circleReceiptDao(): CircleReceiptDao
     abstract fun messageReactionDao(): MessageReactionDao
     abstract fun geofenceDao(): GeofenceDao
     abstract fun geofenceAssignmentDao(): GeofenceAssignmentDao

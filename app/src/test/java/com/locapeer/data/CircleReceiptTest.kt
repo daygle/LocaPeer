@@ -1,0 +1,123 @@
+package com.locapeer.data
+
+import android.app.Application
+import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.locapeer.data.entity.CircleReceiptEntity
+import com.locapeer.data.entity.DeliveryState
+import com.locapeer.data.entity.MessageEntity
+import com.locapeer.di.DatabaseModule
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** A circle message shows its least advanced copy, and only the member a copy went to can move it. */
+@RunWith(AndroidJUnit4::class)
+@Config(application = Application::class, sdk = [35])
+class CircleReceiptTest {
+    private lateinit var db: AppDatabase
+
+    @Before fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), AppDatabase::class.java)
+            .allowMainThreadQueries().build()
+        runBlocking {
+            db.messageDao().insert(
+                MessageEntity(
+                    id = "m", peerId = "g", groupId = "g", senderPublicKeyHex = "me", content = "hi", timestamp = 1,
+                    isMine = true, deliveryState = DeliveryState.SENDING.name
+                )
+            )
+            db.circleReceiptDao().insertAll(
+                listOf(CircleReceiptEntity("e1", "m", "alice"), CircleReceiptEntity("e2", "m", "bob"))
+            )
+        }
+    }
+
+    @After fun tearDown() = db.close()
+
+    private suspend fun state() = db.messageDao().getOlderThan(Long.MAX_VALUE, "", 1).single().deliveryState
+
+    @Test fun `the message follows its least advanced copy`() = runBlocking {
+        val dao = db.circleReceiptDao()
+        dao.markSent("e1")
+        assertEquals("SENDING", state())
+        dao.markSent("e2")
+        assertEquals("SENT", state())
+        dao.markRead("e1", "alice")
+        assertEquals("SENT", state())
+        dao.markDelivered("e2", "bob")
+        assertEquals("DELIVERED", state())
+        dao.markRead("e2", "bob")
+        assertEquals("READ", state())
+        // A late ack must not take it back.
+        dao.markDelivered("e2", "bob")
+        assertEquals("READ", state())
+    }
+
+    @Test fun `one failed copy shows until it is sent`() = runBlocking {
+        val dao = db.circleReceiptDao()
+        dao.markSent("e1")
+        dao.markFailed("e1")
+        assertEquals("SENDING", state())
+        dao.markFailed("e2")
+        assertEquals("FAILED", state())
+        dao.markSent("e2")
+        assertEquals("SENT", state())
+    }
+
+    @Test fun `a member cannot confirm another member's copy`() = runBlocking {
+        db.circleReceiptDao().markRead("e1", "bob")
+        db.circleReceiptDao().markDelivered("e1", "bob")
+        assertEquals(setOf("SENDING"), db.circleReceiptDao().getForMessage("m").map { it.state }.toSet())
+    }
+
+    @Test fun `copies the queue gave up on fail, and receipts go with their message`() = runBlocking {
+        db.circleReceiptDao().markFailedOlderThan(1)
+        assertEquals("SENDING", state())
+        db.circleReceiptDao().markFailedOlderThan(2)
+        assertEquals("FAILED", state())
+        db.messageDao().deleteById("m")
+        db.messageReactionDao().deleteOrphans()
+        assertEquals(emptyList<CircleReceiptEntity>(), db.circleReceiptDao().getForMessage("m"))
+    }
+
+    @Test fun `the migration creates the table the exported schema declares`() {
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(RuntimeEnvironment.getApplication()).name(null)
+                .callback(object : SupportSQLiteOpenHelper.Callback(26) {
+                    override fun onCreate(db: SupportSQLiteDatabase) = Unit
+                    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+                }).build()
+        )
+        val old = helper.writableDatabase
+        DatabaseModule.ALL_MIGRATIONS.single { it.startVersion == 26 && it.endVersion == 27 }.migrate(old)
+        val created = buildList {
+            old.query("SELECT sql FROM sqlite_master WHERE tbl_name = 'circle_receipts' AND sql IS NOT NULL").use {
+                while (it.moveToNext()) add(it.getString(0))
+            }
+        }
+        val path = "com.locapeer.data.AppDatabase/27.json"
+        val text = checkNotNull(javaClass.classLoader?.getResourceAsStream(path)).bufferedReader().use { it.readText() }
+        val entity = Json.parseToJsonElement(text).jsonObject.getValue("database").jsonObject
+            .getValue("entities").jsonArray.map { it.jsonObject }
+            .single { it.getValue("tableName").jsonPrimitive.content == "circle_receipts" }
+        val expected = (listOf(entity) + entity.getValue("indices").jsonArray.map { it.jsonObject }).map {
+            it.getValue("createSql").jsonPrimitive.content
+                .replace("\${TABLE_NAME}", "circle_receipts").replace("IF NOT EXISTS ", "")
+        }
+        assertEquals(expected.toSet(), created.toSet())
+        old.close()
+    }
+}

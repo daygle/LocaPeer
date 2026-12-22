@@ -26,7 +26,6 @@ import com.locapeer.data.entity.CircleEntity
 import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.PeerEntity
-import java.util.UUID
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
@@ -64,6 +63,7 @@ class MessagingViewModel @Inject constructor(
     private val heartbeatDao: com.locapeer.data.dao.HeartbeatDao,
     private val prefs: com.locapeer.settings.AppPreferences,
     private val sender: MessageSender,
+    private val circleReceiptDao: com.locapeer.data.dao.CircleReceiptDao,
     private val circleDisbandSender: com.locapeer.circles.CircleDisbandSender,
     outdatedContacts: com.locapeer.peer.OutdatedContacts,
     /** Attachments waiting to be confirmed; see [AttachmentDrafts]. */
@@ -468,7 +468,7 @@ class MessagingViewModel @Inject constructor(
     fun markReadGroup(circleId: String) {
         // Read on screen, so the system notification for it is done with too.
         com.locapeer.util.AppNotifications.cancelConversation(context, circleId)
-        viewModelScope.launch { messageDao.markAllReadForGroup(circleId) }
+        viewModelScope.launch { sender.markGroupRead(circleId) }
     }
 
     /**
@@ -510,76 +510,19 @@ class MessagingViewModel @Inject constructor(
         previewText: String,
     ): Boolean {
         try {
-            val circle = circleDao.getCircle(circleId) ?: return false
-            val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
-            val (privHex, pubHex) = keyManager.ensureKeypair()
-            val privBytes = crypto.hexToBytes(privHex)
-            // Per-member list captured at send time so recipients can repair their local
-            // circle after membership churn.
-            val fullMembers = (members + pubHex).distinct()
-            val innerMediaEnvelope = MediaWire.encode(media)
-            // Same logical-id scheme as [sendGroupMessage], so media rows are reactable too.
-            val messageId = UUID.randomUUID().toString()
-            val outerGroupEnvelope = GroupWire.encode(
-                GroupMessage(
-                    gid = circleId,
-                    gname = circle.name,
-                    members = fullMembers,
-                    text = innerMediaEnvelope,
-                    creator = circle.creatorPubkey.lowercase(),
-                    mid = messageId
-                ).let { sender.withControl(it, pubHex, privBytes) }
-            )
-            // Same per-member event-id capture as [sendGroupMessage] - the map is what
-            // [deleteMessageFromRemote] reads to fan out NIP-09 deletions for media rows.
-            val idsByMember = mutableListOf<String>()
-            var handedOff = false
-            withContext(Dispatchers.Default) {
-                members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
-                    try {
-                        val event = NostrEvent.rumor(
-                            pubKeyHex = pubHex,
-                            kind = NostrEventKind.ENCRYPTED_DM,
-                            content = outerGroupEnvelope,
-                            tags = listOf(listOf("p", memberPub)),
-                            crypto = crypto,
-                        )
-                        idsByMember.add("$memberPub:${event.id}")
-                        relayClient.publishEvent(event)
-                        handedOff = true
-                    } catch (e: Exception) {
-                        if (e is kotlinx.coroutines.CancellationException) throw e
-                        Log.e("MessagingViewModel", "group media send to $memberPub failed", e)
-                    }
-                }
-            }
-            // Same rule as sendGroupMessage: a media message that reached no member is not
-            // stored as sent. Tell the user instead - this path used to fail silently.
-            if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
-                _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
-                return false
-            }
-            messageDao.insert(
-                MessageEntity(
-                    id = messageId,
-                    peerId = circleId,
-                    senderPublicKeyHex = pubHex,
+            val result = sender.sendToCircle(circleId, MediaWire.encode(media), replyTo = null) {
+                it.copy(
                     content = previewText,
-                    timestamp = System.currentTimeMillis(),
-                    isMine = true,
-                    deliveryState = DeliveryState.SENT.name,
-                    nostrEventId = "",
-                    groupId = circleId,
                     contentType = contentType,
                     mediaBase64 = media.data,
                     mediaDurationMs = media.durationMs,
                     mediaFilename = media.filename,
                     mediaMimeType = media.mimeType,
-                    nostrEventIdsByMember = idsByMember.joinToString(","),
                 )
-            )
-            circleDao.unarchive(circleId)
-            return true
+            }
+            if (result == TextSendResult.Sent) return true
+            _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
+            return false
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             Log.e("MessagingViewModel", "sendGroupMedia failed", e)
@@ -859,10 +802,44 @@ class MessagingViewModel @Inject constructor(
         }
     }
 
+    /** [msg]'s attachment as it was sent, or null if its bytes are gone. */
+    private suspend fun mediaOf(msg: MessageEntity): MediaMessage? {
+        val kind = when (msg.contentType) {
+            MessageType.IMAGE -> MediaKind.IMAGE
+            MessageType.AUDIO -> MediaKind.AUDIO
+            else -> MediaKind.FILE
+        }
+        return loadMedia(msg.id)?.let { MediaMessage(kind, it, msg.mediaDurationMs, msg.mediaFilename, msg.mediaMimeType) }
+    }
+
+    private suspend fun retryCircleMessage(msg: MessageEntity) {
+        if (!msg.isMine || messageDao.claimFailed(msg.id) == 0) return
+        try {
+            val text = if (msg.contentType == MessageType.TEXT) msg.content
+                else mediaOf(msg)?.let { MediaWire.encode(it) }
+            val quoted = msg.replyToId?.let { messageDao.observeQuoted(it).first().firstOrNull() }
+            if (text != null) sender.retryCircleMessage(msg, text, quoted)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.e("MessagingViewModel", "circle retry failed", e)
+        } finally {
+            // Back to what the members' copies say, whether or not anything was sent.
+            circleReceiptDao.updateMessage(msg.id)
+        }
+    }
+
+    /** How far each member's copy of the user's own messages in a circle got, by message id. */
+    fun observeCircleReceipts(circleId: String): Flow<Map<String, List<com.locapeer.data.entity.CircleReceiptEntity>>> =
+        circleReceiptDao.observeForCircle(circleId).map { rows -> rows.groupBy { it.messageId } }
+
     /** Sends a message that no relay took again, as a new message in place of the failed one. */
     fun retryMessage(msg: MessageEntity) {
         launchToCompletion {
-            if (!msg.isMine || msg.groupId != null || messageDao.claimFailed(msg.id) == 0) return@launchToCompletion
+            if (msg.groupId != null) {
+                retryCircleMessage(msg)
+                return@launchToCompletion
+            }
+            if (!msg.isMine || messageDao.claimFailed(msg.id) == 0) return@launchToCompletion
             var sent = false
             try {
                 // Event times are whole seconds, so the same content sent again within one second
@@ -873,18 +850,8 @@ class MessagingViewModel @Inject constructor(
                     val quoted = msg.replyToId?.let { messageDao.observeQuoted(it).first().firstOrNull() }
                     sender.deliverMessage(msg.peerId, msg.content, quoted) { sent = it == TextSendResult.Sent }
                 } else {
-                    val data = loadMedia(msg.id)
-                    val kind = when (msg.contentType) {
-                        MessageType.IMAGE -> MediaKind.IMAGE
-                        MessageType.AUDIO -> MediaKind.AUDIO
-                        else -> MediaKind.FILE
-                    }
-                    sent = data != null && sendMediaMessage(
-                        msg.peerId,
-                        MediaMessage(kind, data, msg.mediaDurationMs, msg.mediaFilename, msg.mediaMimeType),
-                        msg.contentType,
-                        msg.content
-                    )
+                    val media = mediaOf(msg)
+                    sent = media != null && sendMediaMessage(msg.peerId, media, msg.contentType, msg.content)
                 }
             } finally {
                 if (sent) messageDao.deleteById(msg.id) else messageDao.releaseFailed(msg.id)

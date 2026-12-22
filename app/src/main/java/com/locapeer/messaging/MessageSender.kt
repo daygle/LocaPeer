@@ -4,8 +4,10 @@ import android.util.Log
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.CircleDao
+import com.locapeer.data.dao.CircleReceiptDao
 import com.locapeer.data.dao.MessageDao
 import com.locapeer.data.dao.PeerDao
+import com.locapeer.data.entity.CircleReceiptEntity
 import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.nostr.NostrEvent
@@ -32,6 +34,7 @@ class MessageSender @Inject constructor(
     private val messageDao: MessageDao,
     private val peerDao: PeerDao,
     private val circleDao: CircleDao,
+    private val circleReceiptDao: CircleReceiptDao,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
     private val relayClient: NostrRelayClient,
@@ -111,88 +114,8 @@ class MessageSender @Inject constructor(
     ) {
         var result = TextSendResult.Failed
         try {
-            if (!fitsInlineTextMessage(content)) {
-                result = TextSendResult.TooLarge
-                return
-            }
-            val circle = circleDao.getCircle(circleId) ?: return
-            val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
-            val (privHex, pubHex) = keyManager.ensureKeypair()
-            val privBytes = crypto.hexToBytes(privHex)
-            val fullMembers = (members + pubHex).distinct()
-            // Generated before the envelope so every recipient stores the same logical id,
-            // which is what a later reaction targets (see [setReaction]).
-            val messageId = UUID.randomUUID().toString()
-            // Only a message of this circle can be quoted.
-            val quoted = replyTo?.takeIf { it.groupId == circleId }
-            val envelope = GroupWire.encode(
-                GroupMessage(
-                    gid = circleId,
-                    gname = circle.name,
-                    members = fullMembers,
-                    text = content,
-                    creator = circle.creatorPubkey.lowercase(),
-                    mid = messageId,
-                    // Members address the quoted message by its logical id; a message from an
-                    // older client has none, so the reply then goes out without the link.
-                    rto = quoted?.let { wireMessageId(it) }.orEmpty()
-                ).signed(pubHex, privBytes)
-            )
-            if (!fitsInlineTextMessage(envelope)) {
-                result = TextSendResult.TooLarge
-                return
-            }
-            // Capture each successfully built event id keyed by recipient pubkey while the
-            // fanout runs. Captured BEFORE publish so a partial network failure doesn't
-            // strand an unsent event id in the map - we only record what NostrEvent.build
-            // actually produced. Consumed later by [deleteMessageFromRemote] to fan out N
-            // separate NIP-09 kind-5 events. CSV format because both halves are strict
-            // 64-char lowercase hex so `:`/`,` can never collide with payload bytes.
-            val idsByMember = mutableListOf<String>()
-            var handedOff = false
-            withContext(Dispatchers.Default) {
-                members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
-                    try {
-                        val event = NostrEvent.rumor(
-                            pubKeyHex = pubHex,
-                            kind = NostrEventKind.ENCRYPTED_DM,
-                            content = envelope,
-                            tags = listOf(listOf("p", memberPub)),
-                            crypto = crypto
-                        )
-                        idsByMember.add("$memberPub:${event.id}")
-                        relayClient.publishEvent(event)
-                        handedOff = true
-                    } catch (e: Exception) {
-                        if (e is kotlinx.coroutines.CancellationException) throw e
-                        Log.e(TAG, "group send to $memberPub failed", e)
-                    }
-                }
-            }
-            // Keep the draft unless at least one recipient's event was handed to the relay
-            // client. Recording an event id alone does not mean publish returned successfully.
-            if (members.any { !it.equals(pubHex, ignoreCase = true) } && !handedOff) {
-                result = TextSendResult.Failed
-                return
-            }
-            messageDao.insert(
-                MessageEntity(
-                    id = messageId,
-                    peerId = circleId,
-                    senderPublicKeyHex = pubHex,
-                    content = content,
-                    timestamp = System.currentTimeMillis(),
-                    isMine = true,
-                    deliveryState = DeliveryState.SENT.name,
-                    nostrEventId = "",
-                    groupId = circleId,
-                    nostrEventIdsByMember = idsByMember.joinToString(","),
-                    replyToId = quoted?.id,
-                )
-            )
-            result = TextSendResult.Sent
-            // Posting into an archived circle brings it back, as sending does for a 1:1 chat.
-            circleDao.unarchive(circleId)
+            result = if (!fitsInlineTextMessage(content)) TextSendResult.TooLarge
+            else sendToCircle(circleId, content, replyTo) { it.copy(content = content) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             Log.e(TAG, "sendGroupMessage failed", e)
@@ -202,15 +125,128 @@ class MessageSender @Inject constructor(
     }
 
     /**
+     * Sends [text], a plain message or a media envelope, to every member of a circle, each in an
+     * event of their own, and stores it as one row. [fill] adds the content to that row.
+     */
+    internal suspend fun sendToCircle(
+        circleId: String,
+        text: String,
+        replyTo: MessageEntity?,
+        fill: (MessageEntity) -> MessageEntity
+    ): TextSendResult {
+        // Every recipient stores the same logical id, which is what a later reaction targets.
+        val messageId = UUID.randomUUID().toString()
+        // Only a message of this circle can be quoted.
+        val quoted = replyTo?.takeIf { it.groupId == circleId }
+        val copies = when (val built = buildCircleCopies(circleId, messageId, text, quoted, only = null)) {
+            is CircleCopies.Ready -> built
+            is CircleCopies.No -> return built.reason
+        }
+        // Stored BEFORE publishing: a relay's answer can arrive within milliseconds and must find
+        // the rows it updates.
+        messageDao.insert(
+            fill(
+                MessageEntity(
+                    id = messageId,
+                    peerId = circleId,
+                    senderPublicKeyHex = copies.senderPubkey,
+                    content = "",
+                    timestamp = System.currentTimeMillis(),
+                    isMine = true,
+                    // A circle with no other member has nobody to wait for.
+                    deliveryState = (if (copies.events.isEmpty()) DeliveryState.SENT else DeliveryState.SENDING).name,
+                    groupId = circleId,
+                    nostrEventIdsByMember = copies.idsByMember(),
+                    replyToId = quoted?.id,
+                )
+            )
+        )
+        circleReceiptDao.insertAll(copies.receipts(messageId))
+        copies.events.forEach { (_, event) -> relayClient.publishEvent(event) }
+        // Posting into an archived circle brings it back, as sending does for a 1:1 chat.
+        circleDao.unarchive(circleId)
+        return TextSendResult.Sent
+    }
+
+    /** Sends a circle message again to the members whose copy failed and who are still in the
+     *  circle. The others already have it. [text] is as in [sendToCircle]. */
+    internal suspend fun retryCircleMessage(msg: MessageEntity, text: String, replyTo: MessageEntity?) {
+        val circleId = msg.groupId ?: return
+        val failed = circleReceiptDao.getForMessage(msg.id).filter { it.state == DeliveryState.FAILED.name }
+        if (failed.isEmpty()) return
+        val copies = buildCircleCopies(circleId, msg.id, text, replyTo, only = failed.map { it.memberPubkey }.toSet())
+        // Nobody left to send to: it stays failed.
+        if (copies !is CircleCopies.Ready || copies.events.isEmpty()) return
+        circleReceiptDao.deleteByEventIds(failed.map { it.eventId })
+        circleReceiptDao.insertAll(copies.receipts(msg.id))
+        // The new ids are needed to delete the message for everyone later.
+        messageDao.setEventIdsByMember(
+            msg.id, listOf(msg.nostrEventIdsByMember, copies.idsByMember()).filter { it.isNotEmpty() }.joinToString(",")
+        )
+        circleReceiptDao.updateMessage(msg.id)
+        copies.events.forEach { (_, event) -> relayClient.publishEvent(event) }
+    }
+
+    private sealed interface CircleCopies {
+        class No(val reason: TextSendResult) : CircleCopies
+
+        class Ready(val senderPubkey: String, val events: List<Pair<String, NostrEvent>>) : CircleCopies {
+            fun receipts(messageId: String) =
+                events.map { (member, event) -> CircleReceiptEntity(event.id, messageId, member) }
+
+            // Both halves are 64 hex characters, so the separators can't occur in them. Read when
+            // the message is deleted for everyone: each member needs a deletion of their own event.
+            fun idsByMember() = events.joinToString(",") { (member, event) -> "$member:${event.id}" }
+        }
+    }
+
+    /** One event per member, or only for those in [only]. The envelope names every member, so
+     *  recipients can repair their copy of the circle after its membership changed. */
+    private suspend fun buildCircleCopies(
+        circleId: String,
+        messageId: String,
+        text: String,
+        quoted: MessageEntity?,
+        only: Set<String>?
+    ): CircleCopies {
+        val circle = circleDao.getCircle(circleId) ?: return CircleCopies.No(TextSendResult.Failed)
+        val members = circleDao.getMemberPubkeys(circleId).map { it.lowercase() }.distinct()
+        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val envelope = GroupWire.encode(
+            GroupMessage(
+                gid = circleId,
+                gname = circle.name,
+                members = (members + pubHex).distinct(),
+                text = text,
+                creator = circle.creatorPubkey.lowercase(),
+                mid = messageId,
+                // Members address the quoted message by its logical id; a message from an older
+                // client has none, so the reply then goes out without the link.
+                rto = quoted?.let { wireMessageId(it) }.orEmpty()
+            ).signed(pubHex, crypto.hexToBytes(privHex))
+        )
+        if (!fitsInlineTextMessage(envelope)) return CircleCopies.No(TextSendResult.TooLarge)
+        val recipients = members.filter { !it.equals(pubHex, ignoreCase = true) && (only == null || it in only) }
+        val events = withContext(Dispatchers.Default) {
+            recipients.map { member ->
+                member to NostrEvent.rumor(
+                    pubKeyHex = pubHex,
+                    kind = NostrEventKind.ENCRYPTED_DM,
+                    content = envelope,
+                    tags = listOf(listOf("p", member)),
+                    crypto = crypto
+                )
+            }
+        }
+        return CircleCopies.Ready(pubHex, events)
+    }
+
+    /**
      * Attach the creator-signed circle state ([GroupControl]) to an outgoing group message.
      * As creator, re-sign with a newer version whenever the name or membership changed since the
      * last signature. As a member, forward the creator's latest signature, but only while it still
      * matches what this device holds; otherwise send unsigned rather than a signature that fails.
      */
-    internal suspend fun withControl(message: GroupMessage, myPubHex: String, myPriv: ByteArray): GroupMessage {
-        return message.signed(myPubHex, myPriv)
-    }
-
     private suspend fun GroupMessage.signed(myPubHex: String, myPriv: ByteArray): GroupMessage {
         val circle = checkNotNull(circleDao.matchingSendState(gid, gname, creator, members, myPubHex)) {
             "Circle changed while preparing the message"
@@ -265,6 +301,16 @@ class MessageSender @Inject constructor(
     }
 
     private val markReadMutex = Mutex()
+
+    /** Marks a circle read and tells each message's sender, unless read receipts are off. */
+    internal suspend fun markGroupRead(circleId: String) {
+        val unread = markReadMutex.withLock {
+            messageDao.getUnreadInGroup(circleId).also { messageDao.markAllReadForGroup(circleId) }
+        }
+        if (unread.isEmpty() || !prefs.settings.first().readReceiptsEnabled) return
+        unread.filter { it.nostrEventId.isNotEmpty() }.groupBy { it.senderPublicKeyHex }
+            .forEach { (sender, messages) -> sendReadReceipt(sender, messages.map { it.nostrEventId }) }
+    }
 
     /** Marks a 1:1 chat read and tells the sender, for messages the user has actually seen,
      *  unless the user turned read receipts off. */
