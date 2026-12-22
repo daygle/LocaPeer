@@ -16,10 +16,12 @@ class ArArrivalPulseTest {
 
     @Test
     fun `arrival fixes respect Battery Saver except during SOS`() {
-        assertEquals(Priority.PRIORITY_BALANCED_POWER_ACCURACY, accurateFixPriority(batterySaver = true, isSos = false))
-        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = false, isSos = false))
-        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = true, isSos = true))
-        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = false, isSos = true))
+        assertEquals(Priority.PRIORITY_BALANCED_POWER_ACCURACY, accurateFixPriority(batterySaver = true, lowBattery = false, isSos = false))
+        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = false, lowBattery = false, isSos = false))
+        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = true, lowBattery = false, isSos = true))
+        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = false, lowBattery = false, isSos = true))
+        assertEquals(Priority.PRIORITY_BALANCED_POWER_ACCURACY, accurateFixPriority(batterySaver = false, lowBattery = true, isSos = false))
+        assertEquals(Priority.PRIORITY_HIGH_ACCURACY, accurateFixPriority(batterySaver = false, lowBattery = true, isSos = true))
     }
 
     /** A detector with an open candidate: AR just reported STILL after driving. */

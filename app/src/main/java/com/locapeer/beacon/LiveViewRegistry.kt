@@ -188,6 +188,11 @@ internal fun heartbeatExpirationSec(nowSec: Long, cadencePulse: Boolean): Long =
  *  shortest of [LIVE_UPDATE_INTERVAL_OPTIONS_S]). Matches the heartbeat loop's hard minimum. */
 const val LIVE_VIEW_INTERVAL_MS = 5_000L
 
+/** Fastest live interval while the device is still or Battery Saver is on. Below the time a
+ *  viewer's Live badge outlasts a 5 s stream (20 s, see LivePinDetector), so slowing down when
+ *  the device stops doesn't make the badge flicker. */
+const val LIVE_VIEW_RELAXED_INTERVAL_MS = 15_000L
+
 /** Live update intervals (seconds) the user can choose from; the first is the default. */
 val LIVE_UPDATE_INTERVAL_OPTIONS_S = listOf(5, 10, 15, 30)
 

@@ -12,10 +12,12 @@ class AdaptiveIntervalManager @Inject constructor(
     @Volatile private var isSosMode = false
     @Volatile private var currentMotionState = MotionState.UNKNOWN
     @Volatile private var batteryLevel = 100
+    @Volatile private var powerSaving = false
 
     fun setSosMode(enabled: Boolean) { isSosMode = enabled }
     fun updateMotionState(state: MotionState) { currentMotionState = state }
     fun updateBattery(level: Int) { batteryLevel = level }
+    fun updatePowerSaving(enabled: Boolean) { powerSaving = enabled }
     fun isLowBattery(): Boolean = batteryLevel < 20
 
     /** True when a contact is actively viewing this device's location AND the battery can
@@ -37,9 +39,17 @@ class AdaptiveIntervalManager @Inject constructor(
         return cadenceIntervalMillis(settings)
     }
 
-    /** The user's chosen live update interval (see [LIVE_UPDATE_INTERVAL_OPTIONS_S]). */
-    fun liveIntervalMillis(settings: AppSettings): Long =
-        normalizeLiveUpdateIntervalSeconds(settings.liveUpdateIntervalSeconds) * 1000L
+    /**
+     * The user's chosen live update interval (see [LIVE_UPDATE_INTERVAL_OPTIONS_S]), relaxed to
+     * [LIVE_VIEW_RELAXED_INTERVAL_MS] while the device is still, since the pin isn't going
+     * anywhere, or while Battery Saver is on. [maybeDeparting] lifts the stationary limit so a
+     * possible departure is confirmed quickly.
+     */
+    fun liveIntervalMillis(settings: AppSettings, maybeDeparting: Boolean = false): Long {
+        val chosen = normalizeLiveUpdateIntervalSeconds(settings.liveUpdateIntervalSeconds) * 1000L
+        val still = currentMotionState == MotionState.STATIONARY && !maybeDeparting
+        return if (still || powerSaving) chosen.coerceAtLeast(LIVE_VIEW_RELAXED_INTERVAL_MS) else chosen
+    }
 
     /**
      * The user's configured cadence for the current battery and motion state, ignoring any

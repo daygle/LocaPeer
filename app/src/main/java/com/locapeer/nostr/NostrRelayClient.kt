@@ -229,6 +229,11 @@ internal fun keepAliveAction(connected: Boolean, probeUnanswered: Boolean): Keep
     else -> KeepAliveAction.PROBE
 }
 
+/** True once [event]'s own NIP-40 `expiration` has passed, so sending it is pointless. */
+internal fun isExpired(event: NostrEvent, nowSec: Long): Boolean =
+    event.tags.firstOrNull { it.size >= 2 && it[0] == "expiration" }?.get(1)?.toLongOrNull()
+        ?.let { it <= nowSec } ?: false
+
 /** Relays removed from configuration, including those already evicted from the live set. */
 internal fun relaysToPrune(
     previouslyWanted: Set<String>, removedLive: Collection<String>, wanted: Set<String>
@@ -672,7 +677,7 @@ class NostrRelayClient @Inject constructor(
 
     /**
      * Publish [event] to every relay. Undeliverable events are queued for a later flush unless
-     * [queueIfUndelivered] is false - used for ephemeral signals (typing, live-view requests)
+     * [queueIfUndelivered] is false - used for ephemeral signals (typing, live-view requests, live-only locations)
      * that are worthless by the time a connection returns and would only bloat the outbox.
      */
     fun publishEvent(event: NostrEvent, queueIfUndelivered: Boolean = true) {
@@ -850,9 +855,10 @@ class NostrRelayClient @Inject constructor(
                     beforeSend = relay::awaitOutboxWindow
                 ) { entity ->
                     val event = eventOf(entity.content)
+                        ?.takeUnless { isExpired(it, System.currentTimeMillis() / 1000L) }
                     val wrap = event?.let { wrapForRelay(it, ephemeral = false) }
                     if (event == null || wrap == null) {
-                        // Unreadable, or impossible to wrap: no later flush can send it either.
+                        // Unreadable, expired or impossible to wrap: no later flush can send it either.
                         pendingMessageDao.delete(entity)
                         true
                     } else {
