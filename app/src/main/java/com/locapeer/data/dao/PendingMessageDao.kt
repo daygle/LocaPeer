@@ -2,22 +2,30 @@ package com.locapeer.data.dao
 
 import androidx.room.*
 import com.locapeer.data.entity.PendingMessageEntity
+import com.locapeer.data.entity.QueuedMessage
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PendingMessageDao {
 
-    @Query("SELECT * FROM pending_messages WHERE relayUrl = :relayUrl ORDER BY id ASC")
-    suspend fun getForRelay(relayUrl: String): List<PendingMessageEntity>
+    /** Ids of a relay's queued rows, oldest first. A flush loads each row only as it sends it: a
+     *  row can hold a photo, so a long backlog must not be read into memory at once. */
+    @Query("SELECT id FROM pending_messages WHERE relayUrl = :relayUrl ORDER BY id ASC")
+    suspend fun getIdsForRelay(relayUrl: String): List<Long>
+
+    /** A queued row, or null once it was sent or purged. */
+    @Query("SELECT * FROM pending_messages WHERE id = :id")
+    suspend fun getById(id: Long): PendingMessageEntity?
 
     /** Observable total of queued messages across all relays, surfaced in the relay status
      *  chip / Connection settings so users see "N messages stuck" beyond the connected/disconnected dot. */
     @Query("SELECT COUNT(*) FROM pending_messages")
     fun countAll(): Flow<Int>
 
-    /** Observable list of every queued message (oldest first), used by the drill-in queue screen. */
-    @Query("SELECT * FROM pending_messages ORDER BY id ASC")
-    fun getAll(): Flow<List<PendingMessageEntity>>
+    /** Observable list of every queued message (oldest first), used by the drill-in queue screen.
+     *  Only the start of each event is read: the ids, time and kind come before its content. */
+    @Query("SELECT id, relayUrl, createdAt, substr(content, 1, 400) AS head FROM pending_messages ORDER BY id ASC")
+    fun getAll(): Flow<List<QueuedMessage>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(msg: PendingMessageEntity)
@@ -75,13 +83,13 @@ interface PendingMessageDao {
     )
     suspend fun capHeartbeats(relayUrl: String, heartbeatPattern: String, keep: Int)
 
+    /** Drop every event queued before [cutoff], of any kind and for any relay. */
+    @Query("DELETE FROM pending_messages WHERE createdAt < :cutoff")
+    suspend fun deleteOlderThan(cutoff: Long)
+
     @Delete
     suspend fun delete(msg: PendingMessageEntity)
 
     @Query("DELETE FROM pending_messages WHERE id = :id")
     suspend fun deleteById(id: Long)
-
-    /** True while a queued row is still there: a flush re-checks each row it read in a batch. */
-    @Query("SELECT EXISTS(SELECT 1 FROM pending_messages WHERE id = :id)")
-    suspend fun existsById(id: Long): Boolean
 }

@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
-import com.locapeer.data.entity.PendingMessageEntity
+import com.locapeer.data.entity.QueuedMessage
 import com.locapeer.ui.components.EmptyState
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import java.text.SimpleDateFormat
@@ -84,7 +84,7 @@ fun QueuedMessagesScreen(
                         RelaySectionHeader(relayUrl, relayMessages.size)
                     }
                     items(relayMessages, key = { it.id }) { msg ->
-                        QueuedMessageCard(msg)
+                        QueuedMessageCard(msg, loadContent = { vm.contentOf(msg.id) })
                     }
                 }
             }
@@ -126,8 +126,12 @@ private fun RelaySectionHeader(relayUrl: String, count: Int) {
 }
 
 @Composable
-private fun QueuedMessageCard(msg: PendingMessageEntity) {
+private fun QueuedMessageCard(msg: QueuedMessage, loadContent: suspend () -> String?) {
     var expanded by remember { mutableStateOf(false) }
+    // Loaded only while shown: an event can hold a whole photo.
+    val content by produceState<String?>(null, expanded) {
+        value = if (expanded) loadContent() else null
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -140,7 +144,7 @@ private fun QueuedMessageCard(msg: PendingMessageEntity) {
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                stringResource(R.string.queued_message_kind, eventKind(msg.content)),
+                stringResource(R.string.queued_message_kind, eventKind(msg.head)),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -162,7 +166,7 @@ private fun QueuedMessageCard(msg: PendingMessageEntity) {
             if (expanded) {
                 androidx.compose.foundation.text.selection.SelectionContainer {
                     Text(
-                        msg.content,
+                        content.orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
