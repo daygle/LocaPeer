@@ -644,7 +644,7 @@ private fun GroupMessageBubble(
                                 base64 = b64,
                                 onView = { onViewImage(b64) },
                             )
-                        } ?: Text(msg.content, color = contentColor)
+                        } ?: Text(if (msg.mediaCaption == null) msg.content else "📷", color = contentColor)
                     }
                     MessageType.AUDIO -> {
                         msg.mediaBase64?.let { b64 ->
@@ -665,6 +665,7 @@ private fun GroupMessageBubble(
                     )
                     else -> TextMessageContent(msg.content, contentColor, onNavigateToMap)
                 }
+                msg.mediaCaption?.let { TextMessageContent(it, contentColor, onNavigateToMap) }
                 // Messages sent before statuses existed have no receipts, so no status is claimed.
                 val hasStatus = msg.isMine && receipts.isNotEmpty()
                 var statusOpen by remember(msg.id) { mutableStateOf(false) }

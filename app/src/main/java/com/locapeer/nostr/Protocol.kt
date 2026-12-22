@@ -2,15 +2,20 @@ package com.locapeer.nostr
 
 /**
  * LocaPeer's wire protocol version: the format of the events inside a gift wrap. It goes up only
- * when a change means older releases can't read what this one sends, never with ordinary app
- * releases. Protocol 2 is the gift-wrapped format; releases before it published unwrapped events
- * and are found another way (see [com.locapeer.peer.OutdatedContacts]).
+ * when older releases would miss something this one sends, never with ordinary app releases.
+ *  - 2 is the gift-wrapped format; releases before it published unwrapped events and are found
+ *    another way (see [com.locapeer.peer.OutdatedContacts]).
+ *  - 3 puts a photo's or file's caption inside its message ([CAPTION_PROTOCOL]). Everything else
+ *    is as in 2, so both read each other.
  *
  * The envelope must stay readable by every later release: the gift wrap, the seal, the rumor's
  * fields and the [PROTOCOL_TAG]. A breaking change goes into kinds and contents, so an older
  * release can still open the event, read the tag and tell its user who to update.
  */
-const val LOCAPEER_PROTOCOL = 2
+const val LOCAPEER_PROTOCOL = 3
+
+/** The first protocol that shows a caption sent inside a media message. */
+const val CAPTION_PROTOCOL = 3
 
 /** The oldest protocol this release can still read. */
 const val LOCAPEER_MIN_READ_PROTOCOL = 2

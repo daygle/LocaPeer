@@ -1463,7 +1463,7 @@ class HeartbeatReceiver @Inject constructor(
             // synthesised from an unknown payload.
             val innerType = innerMedia?.let { mediaContentType(it.kind) }
             if (innerMedia != null && innerType != null) {
-                val preview = mediaPreview(innerMedia)
+                val preview = com.locapeer.messaging.MediaWire.captionPreview(innerMedia) ?: mediaPreview(innerMedia)
                 messageDao.insert(
                     MessageEntity(
                         id = event.id,
@@ -1480,6 +1480,7 @@ class HeartbeatReceiver @Inject constructor(
                         mediaDurationMs = innerMedia.durationMs,
                         mediaFilename = innerMedia.filename,
                         mediaMimeType = innerMedia.mimeType,
+                        mediaCaption = innerMedia.caption,
                         remoteMessageId = logicalId,
                         replyToId = replyToId,
                     )
@@ -1518,7 +1519,7 @@ class HeartbeatReceiver @Inject constructor(
         val media = com.locapeer.messaging.MediaWire.decode(plaintext)
         val mediaType = media?.let { mediaContentType(it.kind) }
         if (media != null && mediaType != null) {
-            val preview = mediaPreview(media)
+            val preview = com.locapeer.messaging.MediaWire.captionPreview(media) ?: mediaPreview(media)
             val mediaMsg = MessageEntity(
                 id = event.id,
                 peerId = event.pubkey,
@@ -1533,7 +1534,8 @@ class HeartbeatReceiver @Inject constructor(
                 mediaBase64 = media.data,
                 mediaDurationMs = media.durationMs,
                 mediaFilename = media.filename,
-                mediaMimeType = media.mimeType
+                mediaMimeType = media.mimeType,
+                mediaCaption = media.caption
             )
             // A blocked contact's message is stored hidden, so it must not pull the
             // conversation back out of the archive either.

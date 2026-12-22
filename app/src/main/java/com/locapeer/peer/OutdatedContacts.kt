@@ -105,12 +105,14 @@ internal class ProtocolSightings {
 
     /**
      * Notes an event dated [at] declaring [info]. True when it needs [record]: an unusual
-     * declaration newer than the sender's usual-protocol events, or anything from a sender with
-     * a record. Everything else only moves the usual-protocol date.
+     * declaration newer than the sender's usual-protocol events, or a changed or hour-newer one
+     * from a sender with a record. Everything else only moves the usual-protocol date.
      */
     fun wants(pubkey: String, at: Long, info: ProtocolInfo): Boolean {
         val key = pubkey.lowercase()
-        if (key in seen) return true
+        // The same declaration again only refreshes the date. Current releases declare theirs on
+        // every event, so doing that each time would mean a lookup and a write per heartbeat.
+        seen[key]?.let { return it.info != info || at >= it.at + REFRESH_INTERVAL_S }
         val usual = usualAt[key]
         if (info == DEFAULT_PROTOCOL) {
             if (usual == null || at > usual) usualAt[key] = at
@@ -201,8 +203,9 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
         mustUpdateFor = _mustUpdateFor.asStateFlow()
     }
 
-    /** The protocol [pubkey] last declared, or null before any of their events arrived. Lets a
-     *  later release keep sending an older format to a contact that hasn't updated yet. */
+    /** The protocol [pubkey] last declared, or null if they never declared anything newer than
+     *  protocol 2. Lets this release keep sending an older format to a contact that hasn't
+     *  updated yet. */
     fun protocolOf(pubkey: String): ProtocolInfo? = synchronized(lock) { protocols.of(pubkey) }
 
     /**

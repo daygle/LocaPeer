@@ -29,7 +29,10 @@ data class MediaMessage(
     /** File only: original display name (e.g. "notes.pdf"), used for the bubble label and on open. */
     val filename: String? = null,
     /** File only: MIME type (e.g. "application/pdf"), used to launch the right viewer on open. */
-    val mimeType: String? = null
+    val mimeType: String? = null,
+    /** Photo or file: words shown under it. Sent only to contacts whose release shows them (see
+     *  [com.locapeer.nostr.CAPTION_PROTOCOL]); older ones ignore the unknown field. */
+    val caption: String? = null
 )
 
 object MediaKind {
@@ -52,13 +55,21 @@ object MediaWire {
     /** Longest file name / MIME type accepted in a received envelope. */
     private const val MAX_LABEL_CHARS = 120
 
+    /** Longest caption that travels inside the envelope. With the largest photo and a circle of
+     *  [MAX_CAPTION_CIRCLE] others it still fits one event. */
+    const val MAX_CAPTION_CHARS = 1000
+    const val MAX_CAPTION_CIRCLE = 100
+
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     fun encode(message: MediaMessage): String = MAGIC + json.encodeToString(MediaMessage.serializer(), bounded(message))
 
     // Older senders preserve the provider's full display name. Keep the attachment usable
     // and preserve short extensions when shortening the label for storage and display.
-    private fun bounded(message: MediaMessage): MediaMessage {
+    private fun bounded(received: MediaMessage): MediaMessage {
+        val message = received.copy(
+            caption = received.caption?.take(MAX_CAPTION_CHARS)?.trimEnd { it.isHighSurrogate() }?.ifBlank { null }
+        )
         val name = message.filename
         val mime = message.mimeType
         if ((name?.length ?: 0) <= MAX_LABEL_CHARS && (mime?.length ?: 0) <= MAX_LABEL_CHARS) return message
@@ -71,6 +82,12 @@ object MediaWire {
             filename = label,
             mimeType = if (mime != null && mime.length > MAX_LABEL_CHARS) "application/octet-stream" else mime
         )
+    }
+
+    /** The one-line text standing in for a captioned attachment in lists, quotes and
+     *  notifications, or null without a caption. */
+    fun captionPreview(message: MediaMessage): String? = message.caption?.let {
+        (if (message.kind == MediaKind.IMAGE) "📷 " else "📎 ") + it
     }
 
     /** Longest voice-note duration a bubble can render; anything longer is a bad envelope. */

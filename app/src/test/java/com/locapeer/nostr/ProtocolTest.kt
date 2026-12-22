@@ -41,6 +41,10 @@ class ProtocolTest {
     fun `compatibility is judged against this release in both directions`() {
         assertTrue(ProtocolInfo(LOCAPEER_PROTOCOL, LOCAPEER_MIN_READ_PROTOCOL).readableByUs)
         assertTrue(ProtocolInfo(LOCAPEER_PROTOCOL, LOCAPEER_MIN_READ_PROTOCOL).readsUs)
+        // Protocol 2 releases and this one read each other.
+        assertTrue(ProtocolInfo(2, 2).readableByUs)
+        assertTrue(ProtocolInfo(2, 2).readsUs)
+        assertTrue(LOCAPEER_MIN_READ_PROTOCOL <= 2)
         // A newer sender that still reads us.
         assertTrue(ProtocolInfo(LOCAPEER_PROTOCOL + 1, LOCAPEER_PROTOCOL).readsUs)
         // A newer sender that dropped our protocol.

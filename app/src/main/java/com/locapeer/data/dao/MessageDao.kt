@@ -15,7 +15,7 @@ internal const val PER_GROUP_UNREAD_COUNT_SQL =
 
 private const val MESSAGE_COLUMNS_WITHOUT_MEDIA = "id, peerId, senderPublicKeyHex, content, timestamp, isMine, deliveryState, isRead, " +
     "nostrEventId, nostrEventIdsByMember, isBlocked, groupId, contentType, NULL AS mediaBase64, " +
-    "mediaDurationMs, mediaFilename, mediaMimeType, reaction, peerReaction, remoteMessageId, replyToId, editedAt"
+    "mediaDurationMs, mediaFilename, mediaMimeType, mediaCaption, reaction, peerReaction, remoteMessageId, replyToId, editedAt"
 
 data class UnreadCircleMessage(val senderPublicKeyHex: String, val nostrEventId: String)
 

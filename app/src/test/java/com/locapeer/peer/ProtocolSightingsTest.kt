@@ -11,7 +11,8 @@ import org.junit.Test
 class ProtocolSightingsTest {
     private val key = "CD".repeat(32)
     private val newer = ProtocolInfo(LOCAPEER_PROTOCOL + 2, LOCAPEER_PROTOCOL + 1)
-    private val current = ProtocolInfo(LOCAPEER_PROTOCOL, LOCAPEER_PROTOCOL)
+    private val current = ProtocolInfo(LOCAPEER_PROTOCOL, 2)
+    private val usual = ProtocolInfo(2, 2)
 
     @Test
     fun `a contact on a protocol we can't speak to means we must update, until they say otherwise`() {
@@ -31,6 +32,21 @@ class ProtocolSightingsTest {
     }
 
     @Test
+    fun `an updated contact is recorded once, then at most hourly, until they declare something else`() {
+        val s = ProtocolSightings()
+        assertFalse(s.wants(key, 100, usual))
+        assertTrue(s.wants(key, 200, current))
+        s.record(key, 200, current)
+        assertEquals(LOCAPEER_PROTOCOL, s.of(key)?.speaks)
+        assertFalse(s.wants(key, 210, current))
+        assertTrue(s.wants(key, 200 + 3600, current))
+        // Back on an older release.
+        assertTrue(s.wants(key, 220, usual))
+        s.record(key, 220, usual)
+        assertEquals(2, s.of(key)?.speaks)
+    }
+
+    @Test
     fun `a restored declaration counts like a seen one`() {
         val s = ProtocolSightings()
         s.restore(key, 100, ProtocolInfo(1, 1))
@@ -42,7 +58,7 @@ class ProtocolSightingsTest {
     fun `an older unusual declaration delivered after a usual one is not recorded`() {
         val s = ProtocolSightings()
         // Usual-protocol events are only dated, never recorded.
-        assertFalse(s.wants(key, 200, current))
+        assertFalse(s.wants(key, 200, usual))
         assertNull(s.of(key))
         // A newer-release event from before them, delivered late, is ignored.
         assertFalse(s.wants(key, 150, newer))

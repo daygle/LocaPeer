@@ -731,13 +731,15 @@ internal fun MessageActionsSheet(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 ) { Text(stringResource(R.string.common_edit)) }
             }
-            if (msg.contentType == MessageType.TEXT) {
+            val words = if (msg.contentType == MessageType.TEXT) msg.content else msg.mediaCaption
+            if (words != null) {
                 ListItem(
-                    modifier = Modifier.clickable { copyMessageText(context, msg.content, copied); onDismiss() },
+                    modifier = Modifier.clickable { copyMessageText(context, words, copied); onDismiss() },
                     leadingContent = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 ) { Text(stringResource(R.string.chat_copy)) }
-            } else {
+            }
+            if (msg.contentType != MessageType.TEXT) {
                 ListItem(
                     modifier = Modifier.clickable(onClick = onSave),
                     leadingContent = { Icon(Icons.Default.Download, contentDescription = null) },
@@ -922,6 +924,7 @@ private fun MessageBubble(
                     )
                     else -> TextMessageContent(msg.content, contentColor, onNavigateToMap)
                 }
+                msg.mediaCaption?.let { TextMessageContent(it, contentColor, onNavigateToMap) }
                 if (msg.isMine) {
                     var deliverySheetOpen by remember { mutableStateOf(false) }
                     // Plain `.clickable` (no long-press) so the parent SwipeToDeleteMessage

@@ -65,7 +65,7 @@ class MessagingViewModel @Inject constructor(
     private val sender: MessageSender,
     private val circleReceiptDao: com.locapeer.data.dao.CircleReceiptDao,
     private val circleDisbandSender: com.locapeer.circles.CircleDisbandSender,
-    outdatedContacts: com.locapeer.peer.OutdatedContacts,
+    private val contactVersions: com.locapeer.peer.OutdatedContacts,
     /** Attachments waiting to be confirmed; see [AttachmentDrafts]. */
     val drafts: AttachmentDrafts
 ) : ViewModel() {
@@ -102,10 +102,10 @@ class MessagingViewModel @Inject constructor(
     val sortOrder: StateFlow<SortOrder> = _sortOrder
 
     /** Lower-case keys of contacts still on a release from before gift wrapping. */
-    val outdatedContacts: StateFlow<Set<String>> = outdatedContacts.outdated
+    val outdatedContacts: StateFlow<Set<String>> = contactVersions.outdated
 
     /** Lower-case keys of contacts on a newer protocol: this release must update to reach them. */
-    val mustUpdateFor: StateFlow<Set<String>> = outdatedContacts.mustUpdateFor
+    val mustUpdateFor: StateFlow<Set<String>> = contactVersions.mustUpdateFor
 
     /** Conversation mute ids (prefixed peer:/circle: keys), shared by the list rows and both chat menus. */
     val mutedConversations: StateFlow<Set<String>> = prefs.mutedConversationIds
@@ -518,6 +518,7 @@ class MessagingViewModel @Inject constructor(
                     mediaDurationMs = media.durationMs,
                     mediaFilename = media.filename,
                     mediaMimeType = media.mimeType,
+                    mediaCaption = media.caption,
                 )
             }
             if (result == TextSendResult.Sent) return true
@@ -809,7 +810,9 @@ class MessagingViewModel @Inject constructor(
             MessageType.AUDIO -> MediaKind.AUDIO
             else -> MediaKind.FILE
         }
-        return loadMedia(msg.id)?.let { MediaMessage(kind, it, msg.mediaDurationMs, msg.mediaFilename, msg.mediaMimeType) }
+        return loadMedia(msg.id)?.let { 
+            MediaMessage(kind, it, msg.mediaDurationMs, msg.mediaFilename, msg.mediaMimeType, msg.mediaCaption)
+        }
     }
 
     private suspend fun retryCircleMessage(msg: MessageEntity) {
@@ -964,9 +967,10 @@ class MessagingViewModel @Inject constructor(
     private var player: MediaPlayer? = null
 
     /**
-     * Sends the photo or file at [uri] to [target], followed by [caption] as an ordinary message:
-     * every version shows that, where a caption inside the media envelope would be dropped by
-     * older ones. A caption that didn't go out returns to the chat's message box.
+     * Sends the photo or file at [uri] to [target] with [caption] under it. Older versions would
+     * drop a caption inside the media envelope, so if anyone in the chat may still run one, it
+     * follows as an ordinary message instead (see [captionFitsInside]). A caption that didn't go
+     * out returns to the chat's message box.
      */
     internal fun sendAttachment(
         target: RecordTarget,
@@ -980,10 +984,13 @@ class MessagingViewModel @Inject constructor(
         }
         fun keepCaption() = drafts.put(conversationId, AttachmentDraft(null, false, caption))
         launchToCompletion {
-            val media = if (isImage) readImageOrEmitError(uri) else readFileOrEmitError(uri)
+            val inside = caption.isNotBlank() && captionFitsInside(target, caption)
+            val media = (if (isImage) readImageOrEmitError(uri) else readFileOrEmitError(uri))
+                ?.let { if (inside) it.copy(caption = caption) else it }
             CameraCaptures.delete(context, uri)
             val type = if (isImage) MessageType.IMAGE else MessageType.FILE
-            val preview = if (isImage) context.getString(com.locapeer.R.string.chat_preview_photo)
+            val preview = media?.let { MediaWire.captionPreview(it) }
+                ?: if (isImage) context.getString(com.locapeer.R.string.chat_preview_photo)
                 else filePreview(media?.filename)
             val sent = media != null && when (target) {
                 is RecordTarget.Peer -> sendMediaMessage(target.id, media, type, preview)
@@ -994,6 +1001,7 @@ class MessagingViewModel @Inject constructor(
                 keepCaption()
                 return@launchToCompletion
             }
+            if (inside) return@launchToCompletion
             // Event times are whole seconds, so the caption needs a later one to be listed after
             // the photo on the other side.
             delay(1_100)
@@ -1002,6 +1010,19 @@ class MessagingViewModel @Inject constructor(
                 is RecordTarget.Peer -> sender.deliverMessage(target.id, caption, null, onResult)
                 is RecordTarget.Circle -> sender.deliverGroupMessage(target.id, caption, null, onResult)
             }
+        }
+    }
+
+    /** Whether everyone in [target]'s chat runs a version that shows a caption inside the media
+     *  message, and [caption] is short enough to go there. */
+    private suspend fun captionFitsInside(target: RecordTarget, caption: String): Boolean {
+        if (caption.length > MediaWire.MAX_CAPTION_CHARS) return false
+        val recipients = when (target) {
+            is RecordTarget.Peer -> listOf(target.id)
+            is RecordTarget.Circle -> circleDao.getMemberPubkeys(target.id)
+        }
+        return recipients.size <= MediaWire.MAX_CAPTION_CIRCLE && recipients.all {
+            (contactVersions.protocolOf(it)?.speaks ?: 0) >= com.locapeer.nostr.CAPTION_PROTOCOL
         }
     }
 
@@ -1319,7 +1340,8 @@ class MessagingViewModel @Inject constructor(
                     mediaBase64 = media.data,
                     mediaDurationMs = media.durationMs,
                     mediaFilename = media.filename,
-                    mediaMimeType = media.mimeType
+                    mediaMimeType = media.mimeType,
+                    mediaCaption = media.caption
                 )
             )
             peerDao.unarchive(peerId)
