@@ -894,6 +894,11 @@
     <string name="chat_save_failed">محفوظ نہیں ہو سکا</string>
     <string name="chat_attach_file_photo_note">تصاویر میں چھپی تفصیلات رہتی ہیں، جیسے وہ کہاں لی گئیں</string>
     <string name="chat_link_no_app">کوئی ایپ یہ لنک نہیں کھول سکتی</string>
+    <string name="chat_take_photo">تصویر لیں</string>
+    <string name="chat_caption_hint">کیپشن شامل کریں</string>
+    <string name="share_to_title">انہیں بھیجیں</string>
+    <string name="share_to_empty">بھیجنے کے لیے ابھی کوئی رابطہ نہیں</string>
+    <string name="chat_no_camera">کوئی کیمرہ ایپ نہیں ملی</string>
     <string name="chat_attach_photo_note">بھیجنے سے پہلے سائز کم کیا جاتا ہے</string>
     <string name="chat_message_too_large">یہ پیغام بھیجنے کے لیے بہت طویل ہے۔ اسے مختصر کریں یا حصوں میں بھیجیں۔</string>
     <string name="chat_message_send_failed">پیغام نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔</string>

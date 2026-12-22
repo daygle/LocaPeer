@@ -894,6 +894,11 @@
     <string name="chat_save_failed">ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ</string>
     <string name="chat_attach_file_photo_note">ଫଟୋରେ ଲୁଚି ରହିଥିବା ତଥ୍ୟ ରହିଯାଏ, ଯେପରି କେଉଁଠି ଉଠାଯାଇଥିଲା</string>
     <string name="chat_link_no_app">କୌଣସି ଆପ୍ ଏହି ଲିଙ୍କ୍ ଖୋଲିପାରିବ ନାହିଁ</string>
+    <string name="chat_take_photo">ଫଟୋ ଉଠାନ୍ତୁ</string>
+    <string name="chat_caption_hint">କ୍ୟାପସନ୍ ଯୋଡ଼ନ୍ତୁ</string>
+    <string name="share_to_title">ଏମାନଙ୍କୁ ପଠାନ୍ତୁ</string>
+    <string name="share_to_empty">ପଠାଇବା ପାଇଁ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଯୋଗାଯୋଗ ନାହିଁ</string>
+    <string name="chat_no_camera">କୌଣସି କ୍ୟାମେରା ଆପ୍ ମିଳିଲା ନାହିଁ</string>
     <string name="chat_attach_photo_note">ପଠାଇବା ପୂର୍ବରୁ ଆକାର କମାଯାଏ</string>
     <string name="chat_message_too_large">ଏହି ବାର୍ତ୍ତା ପଠାଇବା ପାଇଁ ଅତ୍ୟଧିକ ଲମ୍ବା। ଏହାକୁ ଛୋଟ କରନ୍ତୁ କିମ୍ବା ଭାଗ ଭାଗ କରି ପଠାନ୍ତୁ।</string>
     <string name="chat_message_send_failed">ବାର୍ତ୍ତା ପଠାଇ ହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।</string>

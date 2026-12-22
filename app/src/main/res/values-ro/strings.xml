@@ -909,6 +909,11 @@
     <string name="chat_save_failed">Nu s-a putut salva</string>
     <string name="chat_attach_file_photo_note">Fotografiile păstrează detalii ascunse, cum ar fi locul în care au fost făcute</string>
     <string name="chat_link_no_app">Nicio aplicație nu poate deschide acest link</string>
+    <string name="chat_take_photo">Fă o fotografie</string>
+    <string name="chat_caption_hint">Adaugă o descriere</string>
+    <string name="share_to_title">Trimite către</string>
+    <string name="share_to_empty">Încă nu ai contacte cărora să le trimiți</string>
+    <string name="chat_no_camera">Nu s-a găsit nicio aplicație pentru cameră</string>
     <string name="chat_attach_photo_note">Se micșorează înainte de trimitere</string>
     <string name="chat_message_too_large">Mesajul este prea lung pentru a fi trimis. Scurtează-l sau trimite-l în mai multe părți.</string>
     <string name="chat_message_send_failed">Mesajul nu a putut fi trimis. Încearcă din nou.</string>

@@ -60,6 +60,7 @@ import com.locapeer.messaging.FileMessageContent
 import com.locapeer.messaging.ImageMessageContent
 import com.locapeer.messaging.ImageViewerDialog
 import com.locapeer.messaging.TextMessageContent
+import com.locapeer.messaging.rememberAttachmentActions
 import com.locapeer.messaging.rememberAttachmentSaver
 import com.locapeer.messaging.MediaUtils
 import com.locapeer.messaging.MessageActionsSheet
@@ -169,17 +170,9 @@ fun GroupChatScreen(
 
     val context = LocalContext.current
 
-    // Pick an image from the system Photo Picker on Android 13+ (fallback to GET_CONTENT on
-    // older OEM ROMs). On success, fan out to the circle via vm.sendGroupImage.
-    val imagePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri -> if (uri != null) vm.sendGroupImage(circleId, uri) }
-
-    // Any-type document picker: fan the capped file out to the circle. Same size-cap/reject
-    // handling as 1:1 chat lives in the ViewModel.
-    val filePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri -> if (uri != null) vm.sendGroupFile(circleId, uri) }
+    val attachments = rememberAttachmentActions(vm, circleId, RecordTarget.Circle(circleId)) { text ->
+        inputText = if (inputText.isBlank()) text else "$inputText\n$text"
+    }
 
     // ViewModel emits already-localized strings, so no LocalContext resource read happens here.
     LaunchedEffect(Unit) {
@@ -488,14 +481,9 @@ fun GroupChatScreen(
                         textError = null
                     },
                     onLocationShare = { vm.sendGroupLocation(circleId) },
-                    onAttachImage = {
-                        imagePicker.launch(
-                            androidx.activity.result.PickVisualMediaRequest(
-                                ActivityResultContracts.PickVisualMedia.ImageOnly
-                            )
-                        )
-                    },
-                    onAttachFile = { filePicker.launch(arrayOf("*/*")) },
+                    onAttachImage = attachments.pickPhoto,
+                    onTakePhoto = attachments.takePhoto,
+                    onAttachFile = attachments.pickFile,
                     isRecording = isRecording,
                     recordStartMs = vm.recordStartMs,
                     onStartRecording = onStartRecording,

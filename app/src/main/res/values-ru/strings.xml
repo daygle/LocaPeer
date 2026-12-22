@@ -924,6 +924,11 @@
     <string name="chat_save_failed">Не удалось сохранить</string>
     <string name="chat_attach_file_photo_note">Фото сохраняют скрытые данные, например место съёмки</string>
     <string name="chat_link_no_app">Нет приложения, которое может открыть эту ссылку</string>
+    <string name="chat_take_photo">Сделать фото</string>
+    <string name="chat_caption_hint">Добавить подпись</string>
+    <string name="share_to_title">Кому отправить</string>
+    <string name="share_to_empty">Пока некому отправить</string>
+    <string name="chat_no_camera">Приложение камеры не найдено</string>
     <string name="chat_attach_photo_note">Уменьшается перед отправкой</string>
     <string name="chat_message_too_large">Сообщение слишком длинное для отправки. Сократите его или отправьте по частям.</string>
     <string name="chat_message_send_failed">Не удалось отправить сообщение. Попробуйте ещё раз.</string>

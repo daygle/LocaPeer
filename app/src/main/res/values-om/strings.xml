@@ -894,6 +894,11 @@
     <string name="chat_save_failed">Olkaa\'uun hin danda\'amne</string>
     <string name="chat_attach_file_photo_note">Suuraaleen odeeffannoo dhokataa, kan akka bakka itti kaafamanii, ni qabatu</string>
     <string name="chat_link_no_app">Appiin geessituu kana banuu danda\'u hin jiru</string>
+    <string name="chat_take_photo">Suuraa kaasi</string>
+    <string name="chat_caption_hint">Ibsa itti dabali</string>
+    <string name="share_to_title">Ergi gara</string>
+    <string name="share_to_empty">Namni itti ergamu ammaaf hin jiru</string>
+    <string name="chat_no_camera">Appiin kaameeraa hin argamne</string>
     <string name="chat_attach_photo_note">Osoo hin ergamin dura ni xiqqeeffama</string>
     <string name="chat_message_too_large">Ergaan kun ergamuuf baay’ee dheeraa dha. Gabaabsi ykn qoqqoodii ergi.</string>
     <string name="chat_message_send_failed">Ergaa erguun hin danda’amne. Irra deebi’ii yaali.</string>

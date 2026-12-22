@@ -894,6 +894,11 @@
     <string name="chat_save_failed">Hindi ma-save</string>
     <string name="chat_attach_file_photo_note">May mga nakatagong detalye ang mga larawan, gaya ng kung saan kinuha ang mga ito</string>
     <string name="chat_link_no_app">Walang app na makakapagbukas ng link na ito</string>
+    <string name="chat_take_photo">Kumuha ng larawan</string>
+    <string name="chat_caption_hint">Magdagdag ng caption</string>
+    <string name="share_to_title">Ipadala kay</string>
+    <string name="share_to_empty">Wala pang contact na mapapadalhan</string>
+    <string name="chat_no_camera">Walang nakitang camera app</string>
     <string name="chat_attach_photo_note">Pinaliliit bago ipadala</string>
     <string name="chat_message_too_large">Masyadong mahaba ang mensahe para maipadala. Paikliin ito o ipadala nang paunti-unti.</string>
     <string name="chat_message_send_failed">Hindi naipadala ang mensahe. Subukan ulit.</string>

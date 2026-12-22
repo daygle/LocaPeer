@@ -924,6 +924,11 @@
     <string name="chat_save_failed">Nie udało się zapisać</string>
     <string name="chat_attach_file_photo_note">Zdjęcia zachowują ukryte dane, np. miejsce ich zrobienia</string>
     <string name="chat_link_no_app">Żadna aplikacja nie może otworzyć tego linku</string>
+    <string name="chat_take_photo">Zrób zdjęcie</string>
+    <string name="chat_caption_hint">Dodaj podpis</string>
+    <string name="share_to_title">Wyślij do</string>
+    <string name="share_to_empty">Nie masz jeszcze kontaktów, do których można wysłać</string>
+    <string name="chat_no_camera">Nie znaleziono aplikacji aparatu</string>
     <string name="chat_attach_photo_note">Zmniejszane przed wysłaniem</string>
     <string name="chat_message_too_large">Ta wiadomość jest za długa, aby ją wysłać. Skróć ją lub wyślij w częściach.</string>
     <string name="chat_message_send_failed">Nie udało się wysłać wiadomości. Spróbuj ponownie.</string>

@@ -879,6 +879,11 @@
     <string name="chat_save_failed">Enweghị ike ichekwa ya</string>
     <string name="chat_attach_file_photo_note">Foto na-edebe nkọwa zoro ezo, dịka ebe e sere ha</string>
     <string name="chat_link_no_app">Enweghị ngwa nwere ike imepe njikọ a</string>
+    <string name="chat_take_photo">See foto</string>
+    <string name="chat_caption_hint">Tinye nkọwa</string>
+    <string name="share_to_title">Zigara</string>
+    <string name="share_to_empty">Enweghị kọntaktị iziga ya ugbu a</string>
+    <string name="chat_no_camera">Ahụghị ngwa igwefoto</string>
     <string name="chat_attach_photo_note">A na-ebelata nha ya tupu e zipu ya</string>
     <string name="chat_message_too_large">Ozi a toro oke ogologo izipu. Mee ka ọ dị mkpụmkpụ ma ọ bụ zipụ ya n’akụkụ n’akụkụ.</string>
     <string name="chat_message_send_failed">Enweghị ike izipu ozi ahụ. Nwaa ọzọ.</string>

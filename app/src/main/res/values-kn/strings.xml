@@ -894,6 +894,11 @@
     <string name="chat_save_failed">ಉಳಿಸಲು ಆಗಲಿಲ್ಲ</string>
     <string name="chat_attach_file_photo_note">ಫೋಟೋಗಳು ತೆಗೆದ ಸ್ಥಳದಂತಹ ಗುಪ್ತ ವಿವರಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತವೆ</string>
     <string name="chat_link_no_app">ಯಾವುದೇ ಆ್ಯಪ್ ಈ ಲಿಂಕ್ ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
+    <string name="chat_take_photo">ಫೋಟೋ ತೆಗೆಯಿರಿ</string>
+    <string name="chat_caption_hint">ಶೀರ್ಷಿಕೆ ಸೇರಿಸಿ</string>
+    <string name="share_to_title">ಇವರಿಗೆ ಕಳುಹಿಸಿ</string>
+    <string name="share_to_empty">ಕಳುಹಿಸಲು ಇನ್ನೂ ಸಂಪರ್ಕಗಳಿಲ್ಲ</string>
+    <string name="chat_no_camera">ಕ್ಯಾಮೆರಾ ಆ್ಯಪ್ ಕಂಡುಬಂದಿಲ್ಲ</string>
     <string name="chat_attach_photo_note">ಕಳುಹಿಸುವ ಮೊದಲು ಗಾತ್ರ ಕಡಿಮೆ ಮಾಡಲಾಗುತ್ತದೆ</string>
     <string name="chat_message_too_large">ಈ ಸಂದೇಶ ಕಳುಹಿಸಲು ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. ಇದನ್ನು ಚಿಕ್ಕದಾಗಿಸಿ ಅಥವಾ ಭಾಗಗಳಾಗಿ ಕಳುಹಿಸಿ.</string>
     <string name="chat_message_send_failed">ಸಂದೇಶವನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>

@@ -894,6 +894,11 @@
     <string name="chat_save_failed">Kaydedilemedi</string>
     <string name="chat_attach_file_photo_note">Fotoğraflar, çekildikleri yer gibi gizli bilgileri korur</string>
     <string name="chat_link_no_app">Bu bağlantıyı açabilecek uygulama yok</string>
+    <string name="chat_take_photo">Fotoğraf çek</string>
+    <string name="chat_caption_hint">Açıklama ekle</string>
+    <string name="share_to_title">Gönder</string>
+    <string name="share_to_empty">Henüz gönderilecek kişi yok</string>
+    <string name="chat_no_camera">Kamera uygulaması bulunamadı</string>
     <string name="chat_attach_photo_note">Göndermeden önce küçültülür</string>
     <string name="chat_message_too_large">Bu mesaj gönderilemeyecek kadar uzun. Mesajı kısaltın veya parçalara bölerek gönderin.</string>
     <string name="chat_message_send_failed">Mesaj gönderilemedi. Tekrar deneyin.</string>

@@ -39,6 +39,8 @@ import com.locapeer.data.DatabaseEncryption
 import com.locapeer.geofence.NOTIF_ID_GEOFENCE
 import com.locapeer.invite.EXTRA_SENDER_PUBKEY
 import com.locapeer.invite.MAX_INVITE_LINK_DATA_CHARS
+import com.locapeer.messaging.AttachmentDrafts
+import com.locapeer.messaging.sharedDraftOf
 import com.locapeer.onboarding.OnboardingScreen
 import com.locapeer.onboarding.OnboardingViewModel
 import com.locapeer.proximity.NOTIF_ID_PROXIMITY
@@ -102,6 +104,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var keyManager: KeyManager
     @Inject lateinit var approvalManager: SupervisionApprovalManager
     @Inject lateinit var appLockManager: AppLockManager
+    @Inject lateinit var attachmentDrafts: AttachmentDrafts
 
     private val pendingNavTarget = mutableStateOf<NavTarget?>(null)
 
@@ -307,6 +310,18 @@ class MainActivity : AppCompatActivity() {
             }
             // Clear the deep-link so it isn't replayed on process-death recreation
             setIntent(Intent(intent).apply { this.data = null; this.action = null })
+            return
+        }
+
+        if (intent != null && action == Intent.ACTION_SEND) {
+            // Reopening the app from Recents repeats the old intent; that isn't a new share.
+            val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+            val draft = if (replayed) null else sharedDraftOf(intent, packageName)
+            if (draft != null) {
+                attachmentDrafts.receiveShared(draft)
+                pendingNavTarget.value = NavTarget("share-to", null)
+            }
+            setIntent(Intent(this, MainActivity::class.java))
             return
         }
 

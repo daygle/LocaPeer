@@ -879,6 +879,11 @@
     <string name="chat_save_failed">저장할 수 없습니다</string>
     <string name="chat_attach_file_photo_note">사진에는 촬영 장소 같은 숨겨진 정보가 남습니다</string>
     <string name="chat_link_no_app">이 링크를 열 수 있는 앱이 없습니다</string>
+    <string name="chat_take_photo">사진 찍기</string>
+    <string name="chat_caption_hint">설명 추가</string>
+    <string name="share_to_title">받는 사람</string>
+    <string name="share_to_empty">아직 보낼 연락처가 없습니다</string>
+    <string name="chat_no_camera">카메라 앱을 찾을 수 없습니다</string>
     <string name="chat_attach_photo_note">보내기 전에 크기를 줄입니다</string>
     <string name="chat_message_too_large">메시지가 너무 길어 보낼 수 없습니다. 내용을 줄이거나 여러 부분으로 나누어 보내세요.</string>
     <string name="chat_message_send_failed">메시지를 보내지 못했습니다. 다시 시도하세요.</string>

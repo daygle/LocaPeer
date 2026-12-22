@@ -894,6 +894,11 @@
     <string name="chat_save_failed">Nehat tomarkirin</string>
     <string name="chat_attach_file_photo_note">Wêne hûrguliyên veşartî diparêzin, wek cihê ku hatine kişandin</string>
     <string name="chat_link_no_app">Tu sepan nikare vê girêdanê veke</string>
+    <string name="chat_take_photo">Wêne bikişîne</string>
+    <string name="chat_caption_hint">Binnivîsê lê zêde bike</string>
+    <string name="share_to_title">Bişîne bo</string>
+    <string name="share_to_empty">Hîn kes tune ku jê re were şandin</string>
+    <string name="chat_no_camera">Sepana kamerayê nehat dîtin</string>
     <string name="chat_attach_photo_note">Berî şandinê tê biçûkkirin</string>
     <string name="chat_message_too_large">Ev peyam ji bo şandinê pir dirêj e. Wê kurt bike an jî bi beşan bişîne.</string>
     <string name="chat_message_send_failed">Peyam nehat şandin. Dîsa biceribîne.</string>

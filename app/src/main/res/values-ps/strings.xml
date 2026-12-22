@@ -894,6 +894,11 @@
     <string name="chat_save_failed">خوندي نه شو</string>
     <string name="chat_attach_file_photo_note">انځورونه پټ معلومات ساتي، لکه چېرته چې اخیستل شوي</string>
     <string name="chat_link_no_app">هېڅ اپلېکېشن دا لینک نه شي پرانیستلی</string>
+    <string name="chat_take_photo">انځور واخلئ</string>
+    <string name="chat_caption_hint">سرلیک ورزیات کړئ</string>
+    <string name="share_to_title">ورته ولېږئ</string>
+    <string name="share_to_empty">د لېږلو لپاره لا اړیکې نشته</string>
+    <string name="chat_no_camera">د کامرې اپلېکېشن ونه موندل شو</string>
     <string name="chat_attach_photo_note">له لېږلو مخکې یې کچه کمېږي</string>
     <string name="chat_message_too_large">دا پیغام د لېږلو لپاره ډېر اوږد دی. لنډ یې کړئ یا یې په برخو کې ولېږئ.</string>
     <string name="chat_message_send_failed">پیغام ونه لېږل شو. بیا هڅه وکړئ.</string>

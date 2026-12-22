@@ -894,6 +894,11 @@
     <string name="chat_save_failed">Impossible d\'enregistrer</string>
     <string name="chat_attach_file_photo_note">Les photos conservent des détails cachés, comme le lieu de prise de vue</string>
     <string name="chat_link_no_app">Aucune application ne peut ouvrir ce lien</string>
+    <string name="chat_take_photo">Prendre une photo</string>
+    <string name="chat_caption_hint">Ajouter une légende</string>
+    <string name="share_to_title">Envoyer à</string>
+    <string name="share_to_empty">Aucun contact à qui envoyer pour l\'instant</string>
+    <string name="chat_no_camera">Aucune application d\'appareil photo trouvée</string>
     <string name="chat_attach_photo_note">Réduite avant l\'envoi</string>
     <string name="chat_message_too_large">Ce message est trop long pour être envoyé. Raccourcissez-le ou envoyez-le en plusieurs parties.</string>
     <string name="chat_message_send_failed">Impossible d’envoyer le message. Réessayez.</string>

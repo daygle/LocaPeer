@@ -878,6 +878,11 @@
     <string name="chat_save_failed">保存できませんでした</string>
     <string name="chat_attach_file_photo_note">写真には撮影場所などの隠れた情報が残ります</string>
     <string name="chat_link_no_app">このリンクを開けるアプリがありません</string>
+    <string name="chat_take_photo">写真を撮る</string>
+    <string name="chat_caption_hint">キャプションを追加</string>
+    <string name="share_to_title">送信先</string>
+    <string name="share_to_empty">送信できる連絡先がまだありません</string>
+    <string name="chat_no_camera">カメラアプリが見つかりません</string>
     <string name="chat_attach_photo_note">送信前に縮小されます</string>
     <string name="chat_message_too_large">メッセージが長すぎて送信できません。短くするか、分割して送信してください。</string>
     <string name="chat_message_send_failed">メッセージを送信できませんでした。もう一度お試しください。</string>

@@ -894,6 +894,11 @@
     <string name="chat_save_failed">સાચવી શકાયું નહીં</string>
     <string name="chat_attach_file_photo_note">ફોટામાં છુપાયેલી વિગતો રહે છે, જેમ કે તે ક્યાં લેવાયા હતા</string>
     <string name="chat_link_no_app">કોઈ ઍપ આ લિંક ખોલી શકતી નથી</string>
+    <string name="chat_take_photo">ફોટો લો</string>
+    <string name="chat_caption_hint">કૅપ્શન ઉમેરો</string>
+    <string name="share_to_title">આમને મોકલો</string>
+    <string name="share_to_empty">મોકલવા માટે હજી કોઈ સંપર્ક નથી</string>
+    <string name="chat_no_camera">કોઈ કૅમેરા ઍપ મળી નથી</string>
     <string name="chat_attach_photo_note">મોકલતા પહેલાં કદ ઘટાડાય છે</string>
     <string name="chat_message_too_large">આ સંદેશ મોકલવા માટે ખૂબ લાંબો છે. તેને ટૂંકો કરો અથવા ભાગોમાં મોકલો.</string>
     <string name="chat_message_send_failed">સંદેશ મોકલી શકાયો નથી. ફરી પ્રયાસ કરો.</string>

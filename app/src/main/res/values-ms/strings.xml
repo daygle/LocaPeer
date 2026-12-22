@@ -879,6 +879,11 @@
     <string name="chat_save_failed">Tidak dapat menyimpan</string>
     <string name="chat_attach_file_photo_note">Foto mengekalkan butiran tersembunyi, seperti tempat ia diambil</string>
     <string name="chat_link_no_app">Tiada aplikasi boleh membuka pautan ini</string>
+    <string name="chat_take_photo">Ambil foto</string>
+    <string name="chat_caption_hint">Tambah kapsyen</string>
+    <string name="share_to_title">Hantar kepada</string>
+    <string name="share_to_empty">Belum ada kenalan untuk dihantar</string>
+    <string name="chat_no_camera">Tiada aplikasi kamera ditemui</string>
     <string name="chat_attach_photo_note">Saiznya dikecilkan sebelum dihantar</string>
     <string name="chat_message_too_large">Mesej ini terlalu panjang untuk dihantar. Pendekkan atau hantar dalam beberapa bahagian.</string>
     <string name="chat_message_send_failed">Mesej tidak dapat dihantar. Cuba lagi.</string>

@@ -894,6 +894,11 @@
     <string name="chat_save_failed">ذخیره نشد</string>
     <string name="chat_attach_file_photo_note">عکس‌ها جزئیات پنهانی مانند محل عکس‌برداری را نگه می‌دارند</string>
     <string name="chat_link_no_app">هیچ برنامه‌ای نمی‌تواند این پیوند را باز کند</string>
+    <string name="chat_take_photo">گرفتن عکس</string>
+    <string name="chat_caption_hint">افزودن شرح</string>
+    <string name="share_to_title">ارسال به</string>
+    <string name="share_to_empty">هنوز مخاطبی برای ارسال وجود ندارد</string>
+    <string name="chat_no_camera">برنامهٔ دوربین پیدا نشد</string>
     <string name="chat_attach_photo_note">پیش از ارسال کوچک می‌شود</string>
     <string name="chat_message_too_large">این پیام برای ارسال بیش از حد طولانی است. آن را کوتاه کنید یا در چند بخش بفرستید.</string>
     <string name="chat_message_send_failed">ارسال پیام ممکن نبود. دوباره تلاش کنید.</string>
