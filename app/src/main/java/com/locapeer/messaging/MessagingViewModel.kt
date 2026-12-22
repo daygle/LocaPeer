@@ -134,12 +134,12 @@ class MessagingViewModel @Inject constructor(
             if (query.isBlank()) return@flatMapLatest flowOf(emptyList())
             // Wait for a pause in typing: this looks through every message.
             delay(SEARCH_DEBOUNCE_MS)
-            val patterns = searchPatterns(query.trim())
-            combine(
-                messageDao.searchMessages(patterns[0], patterns[1], patterns[2], patterns[3], MAX_SEARCH_HITS),
-                allPeers, circleDao.observeCircles()
-            ) { found, peers, circles -> messageHitsOf(found, peers, circles) }
+            // The summaries emit after every change to the messages, so the results stay current.
+            combine(conversationSummaries, allPeers, circleDao.observeCircles()) { _, peers, circles ->
+                peers to circles
+            }.mapLatest { (peers, circles) -> findMessages(query.trim(), peers, circles, messageDao::getOlderThan) }
         }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** How many messages of a conversation a chat must load to include [messageId]. */

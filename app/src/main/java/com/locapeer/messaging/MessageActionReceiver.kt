@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.core.app.RemoteInput
 import com.locapeer.R
 import com.locapeer.data.dao.MessageDao
+import com.locapeer.settings.AppPreferences
 import com.locapeer.util.AppLocale
 import com.locapeer.util.AppNotifications
 import com.locapeer.util.launchForBroadcast
@@ -15,6 +16,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 @EntryPoint
@@ -24,6 +26,7 @@ interface MessageActionReceiverEntryPoint {
     fun messageNotifier(): MessageNotifier
     fun messageDao(): MessageDao
     fun attachmentDrafts(): AttachmentDrafts
+    fun prefs(): AppPreferences
 }
 
 /** Reply and Mark Read on a message notification. */
@@ -42,6 +45,7 @@ class MessageActionReceiver : BroadcastReceiver() {
             }
             // Like "Mark Read" in the conversation list, this sends no read receipt.
             ACTION_MARK_READ -> launchForBroadcast(TAG) {
+                if (isLocked(app, conversationId)) return@launchForBroadcast
                 app.messageDao().markAllReadForPeer(conversationId)
                 AppNotifications.cancelConversation(context, conversationId)
             }
@@ -55,6 +59,10 @@ class MessageActionReceiver : BroadcastReceiver() {
         isCircle: Boolean,
         text: String,
     ) {
+        if (isLocked(app, conversationId)) {
+            keepText(app, conversationId, text)
+            return
+        }
         var result = TextSendResult.Failed
         val sender = app.messageSender()
         if (isCircle) sender.deliverGroupMessage(conversationId, text, null) { result = it }
@@ -65,8 +73,7 @@ class MessageActionReceiver : BroadcastReceiver() {
             return
         }
         // Keep what was typed: it waits in the chat's text field.
-        val drafts = app.attachmentDrafts()
-        if (drafts.typedText(conversationId).isEmpty()) drafts.setTypedText(conversationId, text)
+        keepText(app, conversationId, text)
         // Posting the notification again ends its "sending" spinner.
         app.messageNotifier().refresh(conversationId)
         val message = if (result == TextSendResult.TooLarge) R.string.chat_message_too_large
@@ -74,6 +81,19 @@ class MessageActionReceiver : BroadcastReceiver() {
         withContext(Dispatchers.Main) {
             Toast.makeText(context, AppLocale.wrap(context).getString(message), Toast.LENGTH_LONG).show()
         }
+    }
+
+    /** The notification may be older than app lock being turned on. Then its buttons do nothing,
+     *  and it is posted again without them. */
+    private suspend fun isLocked(app: MessageActionReceiverEntryPoint, conversationId: String): Boolean {
+        if (!app.prefs().settings.first().appLockEnabled) return false
+        app.messageNotifier().refresh(conversationId)
+        return true
+    }
+
+    private fun keepText(app: MessageActionReceiverEntryPoint, conversationId: String, text: String) {
+        val drafts = app.attachmentDrafts()
+        if (drafts.typedText(conversationId).isEmpty()) drafts.setTypedText(conversationId, text)
     }
 
     companion object {

@@ -3,10 +3,10 @@ package com.locapeer.messaging
 import com.locapeer.data.entity.CircleEntity
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.PeerEntity
-import com.locapeer.util.DisplayFormat
 
 internal const val SEARCH_DEBOUNCE_MS = 200L
 internal const val MAX_SEARCH_HITS = 200
+internal const val SEARCH_PAGE_SIZE = 500
 private const val SNIPPET_LEAD_CHARS = 30
 
 /** One message found by the search, with the conversation it belongs to. */
@@ -17,31 +17,52 @@ data class MessageHit(
     val isArchived: Boolean,
 )
 
-/** LIKE patterns for [query] as typed, in lower case, in upper case and capitalized. */
-internal fun searchPatterns(query: String): List<String> {
-    val locale = DisplayFormat.locale()
-    val lower = query.lowercase(locale)
-    return listOf(query, lower, query.uppercase(locale), lower.replaceFirstChar { it.titlecase(locale) })
-        .map { "%" + it.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%" }
-}
+/** The list a hit belongs to; each is limited on its own, so one can't crowd out another. */
+internal enum class HitSection { CHATS, CIRCLES, ARCHIVED }
 
-/** Names each found message's conversation. One with a contact whose messages are blocked, or
- *  whose conversation is gone, is left out. */
-internal fun messageHitsOf(
-    found: List<MessageEntity>,
+internal val MessageHit.section: HitSection
+    get() = when {
+        isArchived -> HitSection.ARCHIVED
+        isCircle -> HitSection.CIRCLES
+        else -> HitSection.CHATS
+    }
+
+/**
+ * The newest [MAX_SEARCH_HITS] messages of each section whose text or file name contains [query],
+ * whatever the case. A message whose conversation is gone, or with a contact whose messages are
+ * blocked, is left out. [olderThan] returns the page of messages after the given one.
+ */
+internal suspend fun findMessages(
+    query: String,
     peers: List<PeerEntity>,
     circles: List<CircleEntity>,
+    olderThan: suspend (time: Long, id: String, limit: Int) -> List<MessageEntity>,
 ): List<MessageHit> {
-    val peerById = peers.associateBy { it.deviceId }
+    val peerById = peers.filter { it.messagingEnabled }.associateBy { it.deviceId }
     val circleById = circles.associateBy { it.id }
-    return found.mapNotNull { msg ->
-        if (msg.groupId != null) {
+    fun hitOf(msg: MessageEntity): MessageHit? {
+        if (!msg.content.contains(query, ignoreCase = true) &&
+            msg.mediaFilename?.contains(query, ignoreCase = true) != true
+        ) return null
+        return if (msg.groupId != null) {
             circleById[msg.groupId]?.let { MessageHit(msg, it.name, isCircle = true, isArchived = it.isArchived) }
         } else {
-            peerById[msg.peerId]?.takeIf { it.messagingEnabled }
-                ?.let { MessageHit(msg, it.displayName, isCircle = false, isArchived = it.isArchived) }
+            peerById[msg.peerId]?.let { MessageHit(msg, it.displayName, isCircle = false, isArchived = it.isArchived) }
         }
     }
+    val hits = HitSection.entries.associateWith { mutableListOf<MessageHit>() }
+    var time = Long.MAX_VALUE
+    var id = ""
+    do {
+        val page = olderThan(time, id, SEARCH_PAGE_SIZE)
+        page.forEach { msg ->
+            val hit = hitOf(msg) ?: return@forEach
+            val list = hits.getValue(hit.section)
+            if (list.size < MAX_SEARCH_HITS) list += hit
+        }
+        page.lastOrNull()?.let { time = it.timestamp; id = it.id }
+    } while (page.size == SEARCH_PAGE_SIZE && hits.values.any { it.size < MAX_SEARCH_HITS })
+    return hits.values.flatten()
 }
 
 /** The part of [text] to show for a hit, starting shortly before the first match. */

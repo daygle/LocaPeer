@@ -248,17 +248,14 @@ interface MessageDao {
     )
     suspend fun getNewestUnread(conversationId: String, limit: Int): List<MessageEntity>
 
-    /** Messages whose text or file name matches any of the LIKE patterns, newest first. SQLite
-     *  ignores case for A-Z only, so callers pass case variants for other alphabets. */
+    /** The next [limit] visible messages older than the given one, newest first. The search reads
+     *  through these itself: SQLite ignores case for A-Z only. */
     @Query(
-        "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages WHERE isBlocked = 0 AND (" +
-            "content LIKE :p1 ESCAPE '\\' OR content LIKE :p2 ESCAPE '\\' " +
-            "OR content LIKE :p3 ESCAPE '\\' OR content LIKE :p4 ESCAPE '\\' " +
-            "OR mediaFilename LIKE :p1 ESCAPE '\\' OR mediaFilename LIKE :p2 ESCAPE '\\' " +
-            "OR mediaFilename LIKE :p3 ESCAPE '\\' OR mediaFilename LIKE :p4 ESCAPE '\\') " +
+        "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages WHERE isBlocked = 0 " +
+            "AND (timestamp < :beforeTime OR (timestamp = :beforeTime AND id < :beforeId)) " +
             "ORDER BY timestamp DESC, id DESC LIMIT :limit"
     )
-    fun searchMessages(p1: String, p2: String, p3: String, p4: String, limit: Int): Flow<List<MessageEntity>>
+    suspend fun getOlderThan(beforeTime: Long, beforeId: String, limit: Int): List<MessageEntity>
 
     /** How many of a conversation's newest messages include [messageId]; 0 if it is gone. */
     @Query(

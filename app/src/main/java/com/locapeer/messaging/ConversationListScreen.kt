@@ -108,10 +108,10 @@ fun ConversationListScreen(
     val currentTab = MessagesTab.fromOrdinal(selectedTab)
     val messageHits by vm.messageHits.collectAsStateWithLifecycle()
     fun hitsFor(tab: MessagesTab): List<MessageHit> = messageHits.filter { hit ->
-        when (tab) {
-            MessagesTab.CHATS -> !hit.isCircle && !hit.isArchived
-            MessagesTab.CIRCLES -> hit.isCircle && !hit.isArchived
-            MessagesTab.ARCHIVED -> hit.isArchived
+        hit.section == when (tab) {
+            MessagesTab.CHATS -> HitSection.CHATS
+            MessagesTab.CIRCLES -> HitSection.CIRCLES
+            MessagesTab.ARCHIVED -> HitSection.ARCHIVED
         }
     }
     val hasHits = hitsFor(currentTab).isNotEmpty()
