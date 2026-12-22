@@ -853,7 +853,7 @@
     <string name="peer_temp_share_chip_3h">3 小時</string>
     <string name="peer_temp_share_chip_6h">6 小時</string>
     <string name="peer_temp_share_chip_until_tomorrow">到明天早上 8 點</string>
-,targetContent:    <string name="peer_temp_share_stop">立即停止</string>
+    <string name="peer_temp_share_stop">立即停止</string>
     <string name="peer_temp_share_subtitle">分享一段有限的時間，然後自動停止。</string>
     <string name="settings_app_lock">應用程式鎖</string>
     <string name="settings_app_lock_subtitle">開啟 LocaPeer 時需要生物辨識或裝置 PIN 碼</string>
