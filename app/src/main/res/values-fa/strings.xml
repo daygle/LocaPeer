@@ -887,6 +887,8 @@
     <string name="chat_cd_attach_file">پیوست فایل</string>
     <string name="chat_file_tap_to_open">برای باز کردن ضربه بزنید</string>
     <string name="chat_file_too_large">فایل خیلی بزرگ است (حداکثر ۱۰۰ کیلوبایت)</string>
+    <string name="chat_attach_file_limit">حداکثر ۱۰۰ کیلوبایت</string>
+    <string name="chat_attach_photo_note">پیش از ارسال کوچک می‌شود</string>
     <string name="chat_message_too_large">این پیام برای ارسال بیش از حد طولانی است. آن را کوتاه کنید یا در چند بخش بفرستید.</string>
     <string name="chat_message_send_failed">ارسال پیام ممکن نبود. دوباره تلاش کنید.</string>
     <string name="chat_file_unreadable">خواندن این فایل ممکن نشد</string>

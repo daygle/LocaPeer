@@ -887,6 +887,8 @@
     <string name="chat_cd_attach_file">ఫైల్‌ను జోడించండి</string>
     <string name="chat_file_tap_to_open">తెరవడానికి నొక్కండి</string>
     <string name="chat_file_too_large">ఫైల్ చాలా పెద్దది (గరిష్టంగా 100 KB)</string>
+    <string name="chat_attach_file_limit">గరిష్టంగా 100 KB</string>
+    <string name="chat_attach_photo_note">పంపే ముందు పరిమాణం తగ్గించబడుతుంది</string>
     <string name="chat_message_too_large">ఈ సందేశం పంపడానికి చాలా పొడవుగా ఉంది. దాన్ని కుదించండి లేదా భాగాలుగా పంపండి.</string>
     <string name="chat_message_send_failed">సందేశాన్ని పంపలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
     <string name="chat_file_unreadable">ఆ ఫైల్‌ను చదవడం సాధ్యపడలేదు</string>

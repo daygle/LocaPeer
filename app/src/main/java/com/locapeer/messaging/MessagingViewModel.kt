@@ -1157,7 +1157,10 @@ class MessagingViewModel @Inject constructor(
 
     private var recorder: MediaRecorder? = null
     private var recordFile: File? = null
-    private var recordStartMs: Long = 0L
+    /** Monotonic time (elapsedRealtime) the current recording started; the timer counts from it, so
+     *  it stays right when the screen is recreated during a recording. */
+    var recordStartMs = 0L
+        private set
     /**
      * Where an in-progress recording is destined to be sent. Sealed class so [stopRecordingAndSend]
      * dispatches cleanly between 1:1 and circle routing without flag-style booleans. Also lets a

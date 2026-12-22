@@ -872,6 +872,8 @@
     <string name="chat_cd_attach_file">Lampirkan fail</string>
     <string name="chat_file_tap_to_open">Ketik untuk membuka</string>
     <string name="chat_file_too_large">Fail terlalu besar (maks 100 KB)</string>
+    <string name="chat_attach_file_limit">Maks 100 KB</string>
+    <string name="chat_attach_photo_note">Saiznya dikecilkan sebelum dihantar</string>
     <string name="chat_message_too_large">Mesej ini terlalu panjang untuk dihantar. Pendekkan atau hantar dalam beberapa bahagian.</string>
     <string name="chat_message_send_failed">Mesej tidak dapat dihantar. Cuba lagi.</string>
     <string name="chat_file_unreadable">Tidak dapat membaca fail itu</string>

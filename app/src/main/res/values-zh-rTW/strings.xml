@@ -872,6 +872,8 @@
     <string name="chat_cd_attach_file">附加檔案</string>
     <string name="chat_file_tap_to_open">輕觸以開啟</string>
     <string name="chat_file_too_large">檔案太大（上限 100 KB）</string>
+    <string name="chat_attach_file_limit">上限 100 KB</string>
+    <string name="chat_attach_photo_note">傳送前會縮小</string>
     <string name="chat_message_too_large">這則訊息太長，無法傳送。請縮短訊息或分段傳送。</string>
     <string name="chat_message_send_failed">無法傳送訊息。請再試一次。</string>
     <string name="chat_file_unreadable">無法讀取該檔案</string>

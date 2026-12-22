@@ -80,6 +80,10 @@ import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.ui.components.rememberRelativeTimeClock
 import android.content.Intent
+import android.os.SystemClock
+import android.text.format.DateUtils
+import androidx.annotation.StringRes
+import kotlinx.coroutines.delay
 import android.widget.Toast
 import androidx.core.net.toUri
 import android.util.Patterns
@@ -472,6 +476,7 @@ fun ChatScreen(
                     },
                     onAttachFile = { filePicker.launch(arrayOf("*/*")) },
                     isRecording = isRecording,
+                    recordStartMs = vm.recordStartMs,
                     onStartRecording = onStartRecording,
                     onStopSendRecording = { vm.stopRecordingAndSend() },
                     onCancelRecording = { vm.cancelRecording() }
@@ -976,8 +981,9 @@ private fun MessageBubble(
     }
 }
 
+/** Message text with tappable links, used in 1:1 and group chats. */
 @Composable
-private fun LinkifiedText(
+internal fun LinkifiedText(
     text: String,
     style: androidx.compose.ui.text.TextStyle,
     onNavigateToMap: (Double, Double) -> Unit
@@ -1051,6 +1057,7 @@ internal fun ChatInputBar(
     onAttachImage: () -> Unit,
     onAttachFile: () -> Unit,
     isRecording: Boolean,
+    recordStartMs: Long,
     onStartRecording: () -> Unit,
     onStopSendRecording: () -> Unit,
     onCancelRecording: () -> Unit,
@@ -1093,6 +1100,7 @@ internal fun ChatInputBar(
                                 .background(MaterialTheme.colorScheme.error)
                         )
                         Text(stringResource(R.string.chat_recording), style = MaterialTheme.typography.bodyMedium)
+                        RecordingTime(recordStartMs)
                     }
                     IconButton(onClick = onStopSendRecording) {
                         Icon(
@@ -1117,20 +1125,7 @@ internal fun ChatInputBar(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                        IconButton(onClick = onAttachImage) {
-                            Icon(
-                                Icons.Default.Image,
-                                contentDescription = stringResource(R.string.chat_cd_attach_image),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        IconButton(onClick = onAttachFile) {
-                            Icon(
-                                Icons.Default.AttachFile,
-                                contentDescription = stringResource(R.string.chat_cd_attach_file),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                        AttachButton(onAttachImage, onAttachFile)
                     }
                     OutlinedTextField(
                         value = value,
@@ -1174,6 +1169,65 @@ internal fun ChatInputBar(
             }
         }
     }
+}
+
+/** Opens a menu to attach a photo or a file, each with what happens to its size. */
+@Composable
+private fun AttachButton(onAttachImage: () -> Unit, onAttachFile: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                Icons.Default.AttachFile,
+                contentDescription = stringResource(R.string.chat_file_generic_name),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { AttachLabel(R.string.chat_cd_attach_image, R.string.chat_attach_photo_note) },
+                leadingIcon = { Icon(Icons.Default.Image, contentDescription = null) },
+                onClick = { expanded = false; onAttachImage() }
+            )
+            DropdownMenuItem(
+                text = { AttachLabel(R.string.chat_cd_attach_file, R.string.chat_attach_file_limit) },
+                leadingIcon = { Icon(Icons.Default.AttachFile, contentDescription = null) },
+                onClick = { expanded = false; onAttachFile() }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AttachLabel(@StringRes title: Int, @StringRes note: Int) {
+    Column {
+        Text(stringResource(title))
+        Text(
+            stringResource(note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Time recorded so far against the longest voice note, which stops and sends itself there. */
+@Composable
+private fun RecordingTime(startMs: Long) {
+    val maxSeconds = MediaUtils.MAX_AUDIO_MS / 1000
+    fun elapsedMs() = (SystemClock.elapsedRealtime() - startMs).coerceIn(0L, MediaUtils.MAX_AUDIO_MS)
+    val seconds by produceState(elapsedMs() / 1000, startMs) {
+        while (true) {
+            val elapsed = elapsedMs()
+            value = elapsed / 1000
+            if (value >= maxSeconds) break
+            delay(1000 - elapsed % 1000)
+        }
+    }
+    Text(
+        "${DateUtils.formatElapsedTime(seconds)} / ${DateUtils.formatElapsedTime(maxSeconds)}",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 /** Inline image thumbnail; tap to open the full-screen viewer. */
