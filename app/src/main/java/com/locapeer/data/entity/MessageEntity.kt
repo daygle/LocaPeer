@@ -72,6 +72,9 @@ data class MessageEntity(
     val mediaFilename: String? = null,
     /** For FILE rows: the MIME type (e.g. "application/pdf"), used to launch the right viewer on open. */
     val mediaMimeType: String? = null,
+    /** For IMAGE/FILE rows: the words sent with it, shown under it. [content] holds them too, with
+     *  an icon in front, for the places that show one line of text. */
+    val mediaCaption: String? = null,
     /**
      * A single emoji the local user attached to this message (e.g. "👍"), or null.
      * Published to the other side as a [com.locapeer.messaging.ReactionPayload]; this column keeps
