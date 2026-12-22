@@ -27,10 +27,25 @@ class LocationPollTest {
     }
 
     @Test
-    fun `driving and unknown keep the fast poll`() {
-        for (state in listOf(MotionState.DRIVING, MotionState.UNKNOWN)) {
-            assertEquals(30_000L, movingPollMs(state, arFeedLive = true))
-            assertEquals(30_000L, movingPollMs(state, arFeedLive = false))
+    fun `unknown keeps the fast poll`() {
+        assertEquals(30_000L, movingPollMs(MotionState.UNKNOWN, arFeedLive = true))
+        assertEquals(30_000L, movingPollMs(MotionState.UNKNOWN, arFeedLive = false))
+    }
+
+    @Test
+    fun `driving poll follows a longer driving interval up to a minute`() {
+        // Up to the default 2 minutes: unchanged.
+        assertEquals(30_000L, drivingPollMs(1 * 60_000L, arConfirmsDriving = true))
+        assertEquals(30_000L, drivingPollMs(2 * 60_000L, arConfirmsDriving = true))
+        assertEquals(45_000L, drivingPollMs(3 * 60_000L, arConfirmsDriving = true))
+        assertEquals(60_000L, drivingPollMs(4 * 60_000L, arConfirmsDriving = true))
+        assertEquals(60_000L, drivingPollMs(10 * 60_000L, arConfirmsDriving = true))
+    }
+
+    @Test
+    fun `driving keeps the fast poll when only GPS can notice the arrival`() {
+        for (minutes in 1L..10L) {
+            assertEquals(30_000L, drivingPollMs(minutes * 60_000L, arConfirmsDriving = false))
         }
     }
 }
