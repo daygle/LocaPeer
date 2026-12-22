@@ -59,6 +59,7 @@ import com.locapeer.messaging.DeleteMessageDialog
 import com.locapeer.messaging.FileMessageContent
 import com.locapeer.messaging.ImageMessageContent
 import com.locapeer.messaging.ImageViewerDialog
+import com.locapeer.messaging.LinkifiedText
 import com.locapeer.messaging.LocationPinCard
 import com.locapeer.messaging.MediaUtils
 import com.locapeer.messaging.MessageActionsSheet
@@ -640,10 +641,10 @@ private fun GroupMessageBubble(
                                 onClick = { onNavigateToMap(pin.first, pin.second) }
                             )
                         } else {
-                            Text(
-                                msg.content,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = contentColor
+                            LinkifiedText(
+                                text = msg.content,
+                                style = MaterialTheme.typography.bodyMedium.copy(color = contentColor),
+                                onNavigateToMap = onNavigateToMap
                             )
                         }
                     }

@@ -979,8 +979,9 @@ private fun MessageBubble(
     }
 }
 
+/** Message text with tappable links, used in 1:1 and group chats. */
 @Composable
-private fun LinkifiedText(
+internal fun LinkifiedText(
     text: String,
     style: androidx.compose.ui.text.TextStyle,
     onNavigateToMap: (Double, Double) -> Unit
