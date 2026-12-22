@@ -73,13 +73,15 @@ internal fun rememberAttachmentActions(
     val context = LocalContext.current
     val noCamera = stringResource(R.string.chat_no_camera)
     val currentOnText by rememberUpdatedState(onText)
-    fun hold(uri: Uri, isImage: Boolean) = vm.drafts.put(conversationId, AttachmentDraft(listOf(Attachment(uri, isImage))))
-
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) hold(uri, isImage = true)
+    fun hold(uris: List<Uri>, isImage: Boolean) {
+        if (uris.isNotEmpty()) vm.drafts.put(conversationId, attachmentDraftOf(uris.map { Attachment(it, isImage) }))
     }
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) hold(uri, isImage = false)
+
+    val photoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(MAX_SHARED_ATTACHMENTS)
+    ) { uris -> hold(uris, isImage = true) }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        hold(uris, isImage = false)
     }
 
     // Saveable: the system may close this app while the camera is in front.
@@ -88,7 +90,7 @@ internal fun rememberAttachmentActions(
         val uri = captureUri
         captureUri = null
         if (uri != null) {
-            if (taken) hold(uri, isImage = true) else CameraCaptures.delete(context, uri)
+            if (taken) hold(listOf(uri), isImage = true) else CameraCaptures.delete(context, uri)
         }
     }
     fun openCamera() {
