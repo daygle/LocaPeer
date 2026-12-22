@@ -7,6 +7,7 @@ import com.locapeer.data.dao.PendingMessageDao
 import com.locapeer.data.entity.PendingMessageEntity
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.flushPendingBatch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import org.junit.After
@@ -62,8 +63,12 @@ class PendingMessageOutboxTest {
         keepDeleteLocation = PendingMessageDao.kindPattern(NostrEventKind.DELETE_MY_LOCATION)
     )
 
+    private suspend fun rows(relayUrl: String) = with(db.pendingMessageDao()) {
+        getIdsForRelay(relayUrl).mapNotNull { getById(it) }
+    }
+
     private suspend fun queuedIds() =
-        db.pendingMessageDao().getForRelay("wss://a") + db.pendingMessageDao().getForRelay("wss://b")
+        rows("wss://a") + rows("wss://b")
 
     private fun PendingMessageEntity.id() =
         content.substringAfter("\"id\":\"").substringBefore("\"")
@@ -88,7 +93,7 @@ class PendingMessageOutboxTest {
 
         removeFromOutbox(removed)
 
-        val left = db.pendingMessageDao().getForRelay("wss://a")
+        val left = rows("wss://a")
         assertEquals(1, left.size)
         assertTrue(left.single().content.contains(other))
     }
@@ -117,7 +122,7 @@ class PendingMessageOutboxTest {
         for (id in listOf("sent", "blocked", "waiting")) {
             queue("wss://a", event(id, """[["p","$other"]]"""))
         }
-        val batch = dao.getForRelay("wss://a")
+        val batch = dao.getIdsForRelay("wss://a")
         removeFromOutbox(removed)
 
         val attempts = mutableListOf<String>()
@@ -136,7 +141,7 @@ class PendingMessageOutboxTest {
         for (id in listOf("first", "second", "third")) {
             queue("wss://a", event(id, """[["p","$other"]]"""))
         }
-        val batch = dao.getForRelay("wss://a")
+        val batch = dao.getIdsForRelay("wss://a")
 
         // The relay answered "rate-limited:" after the second send: the window check refuses.
         var windowOpen = 2
@@ -147,7 +152,7 @@ class PendingMessageOutboxTest {
         }
 
         assertEquals(listOf("first", "second"), attempts)
-        assertEquals(3, dao.getForRelay("wss://a").size)
+        assertEquals(3, rows("wss://a").size)
     }
 
     @Test
@@ -156,6 +161,35 @@ class PendingMessageOutboxTest {
 
         removeFromOutbox("dd".repeat(32))
 
-        assertEquals(1, db.pendingMessageDao().getForRelay("wss://a").size)
+        assertEquals(1, rows("wss://a").size)
+    }
+
+    @Test
+    fun `events queued too long are dropped for every relay`() = runBlocking {
+        val dao = db.pendingMessageDao()
+        for ((id, relay, queuedAt) in listOf(
+            Triple("old", "wss://a", 99L),
+            Triple("oldToo", "wss://b", 1L),
+            Triple("kept", "wss://b", 100L)
+        )) {
+            val content = event(id, """[["p","$other"]]""")
+            dao.insert(PendingMessageEntity(relayUrl = relay, content = content, createdAt = queuedAt))
+        }
+
+        dao.deleteOlderThan(100L)
+
+        assertEquals(listOf("kept"), queuedIds().map { it.id() })
+    }
+
+    @Test
+    fun `the queue list reads only the start of a large event, with its kind`() = runBlocking {
+        val large = event("f".repeat(64), """[["p","$other"]]""").replace("QUJD", "x".repeat(400_000))
+        queue("wss://a", large)
+
+        val listed = db.pendingMessageDao().getAll().first().single()
+
+        assertEquals(400, listed.head.length)
+        assertTrue(listed.head.contains("\"kind\":${NostrEventKind.ENCRYPTED_DM}"))
+        assertEquals(large, db.pendingMessageDao().getById(listed.id)?.content)
     }
 }

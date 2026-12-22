@@ -16,6 +16,7 @@ import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.MessageDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
+import com.locapeer.data.dao.PendingMessageDao
 import com.locapeer.data.dao.PendingRequestDao
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
@@ -33,6 +34,9 @@ import java.util.concurrent.TimeUnit
 private const val TAG = "RetentionWorker"
 // Unactioned incoming track requests older than this are dropped as abandoned/spam.
 private const val PENDING_REQUEST_TTL_DAYS = 30L
+// Events queued this long for a relay that never came back are dropped, so a dead relay can't
+// collect messages and photos without end. Matches how far back a device catches up.
+private const val OUTBOX_TTL_DAYS = 30L
 
 @HiltWorker
 class RetentionEnforcementWorker @AssistedInject constructor(
@@ -45,6 +49,7 @@ class RetentionEnforcementWorker @AssistedInject constructor(
     private val messageDao: MessageDao,
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
     private val pendingRequestDao: PendingRequestDao,
+    private val pendingMessageDao: PendingMessageDao,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
     private val relayClient: NostrRelayClient
@@ -68,6 +73,9 @@ class RetentionEnforcementWorker @AssistedInject constructor(
             }
             val peerMap = peers.associateBy { it.deviceId }
 
+            pendingMessageDao.deleteOlderThan(
+                System.currentTimeMillis() - OUTBOX_TTL_DAYS * 24 * 3600 * 1000L
+            )
             // Age out stale incoming track requests (never actioned) regardless of retention
             // settings, so the table and its notifications can't grow without bound from a
             // stranger cycling keys. Runs before the no-retention early-out below.

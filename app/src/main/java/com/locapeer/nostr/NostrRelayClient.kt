@@ -865,7 +865,7 @@ class NostrRelayClient @Inject constructor(
                 // timeout cleanup deletes rows and would race the requested retry.
                 relay.acks.releaseTimedOutRows(android.os.SystemClock.elapsedRealtime())
                 pendingMessageDao.flushPendingBatch(
-                    batch = pendingMessageDao.getForRelay(relay.url),
+                    rowIds = pendingMessageDao.getIdsForRelay(relay.url),
                     outboxMutex = outboxMutex,
                     isInFlight = relay.acks::isRowInFlight,
                     // Outside the outbox lock: waiting for OKs must not hold up queueing.
@@ -1699,21 +1699,21 @@ internal suspend fun queueThenFlush(
     if (isConnected()) flush()
 }
 
-/** Send rows in order, skipping any purged since the batch was read. */
+/** Send rows in order, one in memory at a time, skipping any purged since [rowIds] was read. */
 internal suspend fun PendingMessageDao.flushPendingBatch(
-    batch: List<PendingMessageEntity>,
+    rowIds: List<Long>,
     outboxMutex: Mutex,
     isInFlight: (Long) -> Boolean,
     beforeSend: suspend () -> Boolean = { true },
     send: suspend (PendingMessageEntity) -> Boolean
 ) {
-    for (entity in batch) {
-        if (isInFlight(entity.id)) continue
+    for (id in rowIds) {
+        if (isInFlight(id)) continue
         // Flow control, outside the lock: stop when the connection can take no more now.
         if (!beforeSend()) break
         // A purge must be ordered against both the database check and the socket send.
         val canContinue = outboxMutex.withLock {
-            !existsById(entity.id) || send(entity)
+            getById(id)?.let { send(it) } ?: true
         }
         if (!canContinue) break
     }
