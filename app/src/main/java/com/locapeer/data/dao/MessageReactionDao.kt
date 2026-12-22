@@ -21,6 +21,9 @@ interface MessageReactionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(reaction: MessageReactionEntity)
 
+    @Query("SELECT emoji FROM message_reactions WHERE messageId = :messageId AND reactorPubkey = :reactorPubkey")
+    suspend fun getEmoji(messageId: String, reactorPubkey: String): String?
+
     @Query("DELETE FROM message_reactions WHERE messageId = :messageId AND reactorPubkey = :reactorPubkey")
     suspend fun delete(messageId: String, reactorPubkey: String)
 

@@ -14,6 +14,7 @@ import com.locapeer.R
 import com.locapeer.data.dao.CircleDao
 import com.locapeer.data.dao.MessageDao
 import com.locapeer.data.dao.PeerDao
+import com.locapeer.data.entity.MessageEntity
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.AppNotifications
 import com.locapeer.util.QuietHours
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.first
 
 private const val MAX_SHOWN = 6
 private const val MAX_PREVIEW_CHARS = 200
+private const val MAX_REACTION_PREVIEW_CHARS = 80
 
 /**
  * The one notification each chat or circle has. It is always rebuilt from the conversation's
@@ -44,14 +46,47 @@ class MessageNotifier @Inject constructor(
      * through here.
      */
     suspend fun announce(conversationId: String, isCircle: Boolean) {
-        val settings = prefs.settings.first()
-        if (!settings.messageNotificationsEnabled) return
-        if (QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
-        val muteKey = if (isCircle) AppPreferences.circleMuteKey(conversationId) else AppPreferences.peerMuteKey(conversationId)
-        if (prefs.mutedConversationIds.first().contains(muteKey)) return
-        // The chat is on screen: the message is already visible (and marked read).
-        if (AppNotifications.visibleConversation == conversationId) return
+        if (!mayAnnounce(conversationId, isCircle)) return
         show(conversationId, isCircle, silent = false)
+    }
+
+    private suspend fun mayAnnounce(conversationId: String, isCircle: Boolean): Boolean {
+        val settings = prefs.settings.first()
+        if (!settings.messageNotificationsEnabled) return false
+        if (QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return false
+        val muteKey = if (isCircle) AppPreferences.circleMuteKey(conversationId) else AppPreferences.peerMuteKey(conversationId)
+        if (prefs.mutedConversationIds.first().contains(muteKey)) return false
+        // The chat is on screen: the message is already visible (and marked read).
+        if (AppNotifications.visibleConversation == conversationId) return false
+        return true
+    }
+
+    /** Tells the user that [reactorPubkey] reacted to [target], one of their own messages. A
+     *  removed reaction (blank [emoji]) takes the notification away again. */
+    suspend fun announceReaction(target: MessageEntity, reactorPubkey: String, emoji: String) {
+        val conversationId = target.peerId
+        val isCircle = target.groupId != null
+        // One per message and reactor, so a changed reaction replaces the earlier one.
+        val tag = AppNotifications.reactionTag(conversationId, target.id, reactorPubkey)
+        if (emoji.isBlank()) {
+            notificationManager.cancel(tag, AppNotifications.ID_REACTION)
+            return
+        }
+        if (!mayAnnounce(conversationId, isCircle)) return
+        val name = peerDao.getPeer(reactorPubkey)?.displayName?.takeIf { it.isNotBlank() }
+            ?: context.getString(R.string.fallback_unknown)
+        val builder = NotificationCompat.Builder(context, AppNotifications.CHANNEL_MESSAGES)
+            .setSmallIcon(R.drawable.ic_notif_message)
+            .setContentTitle(name)
+            .setContentText(
+                context.getString(R.string.reaction_notif_body, emoji, target.content.take(MAX_REACTION_PREVIEW_CHARS))
+            )
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(openIntent(conversationId, isCircle, name))
+            .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+        if (isCircle) builder.setSubText(circleDao.getCircle(conversationId)?.name)
+        notificationManager.notify(tag, AppNotifications.ID_REACTION, builder.build())
     }
 
     /** Brings a notification that is still showing up to date, without a sound. */

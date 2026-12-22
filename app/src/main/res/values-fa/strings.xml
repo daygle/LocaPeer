@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">پیام…</string>
     <string name="chat_cd_send">ارسال</string>
     <string name="chat_cd_jump_newest">رفتن به جدیدترین پیام</string>
+    <string name="chat_attachment_unreadable">این پیوست قابل نمایش نیست. شاید لازم باشد LocaPeer را به‌روزرسانی کنید.</string>
+    <string name="settings_read_receipts">رسید خواندن</string>
+    <string name="settings_read_receipts_subtitle">دیگران ببینند چه زمانی پیام‌هایشان را خوانده‌اید</string>
+    <string name="settings_typing_indicator">نشانگر تایپ</string>
+    <string name="settings_typing_indicator_subtitle">دیگران ببینند چه زمانی در حال تایپ هستید</string>
+    <string name="reaction_notif_body">واکنش %1$s به: %2$s</string>
 
     <string name="common_close">بستن</string>
 

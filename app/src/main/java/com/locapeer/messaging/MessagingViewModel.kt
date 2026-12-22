@@ -842,7 +842,9 @@ class MessagingViewModel @Inject constructor(
         val last = lastTypingSentAt[peerId] ?: 0L
         if (now - last > 3000L) {
             lastTypingSentAt[peerId] = now
-            viewModelScope.launch { sendTypingEvent(peerId) }
+            viewModelScope.launch {
+                if (prefs.settings.first().typingIndicatorEnabled) sendTypingEvent(peerId)
+            }
         }
     }
 

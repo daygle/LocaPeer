@@ -1484,12 +1484,10 @@ class HeartbeatReceiver @Inject constructor(
                 messageNotifier.announce(group.gid, isCircle = true)
                 return
             }
-            // Safety net: never persist raw magic-prefixed bytes (corrupted or unsupported media
-            // envelope that decode() rejected) as plain text - the conversation list would render
-            // a garbled LPM1{...} JSON blob as the message body. Render a photo-preview
-            // placeholder instead, which matches the most common case.
+            // Never store the raw envelope of an attachment that decode() rejected (damaged, or of a
+            // kind this version does not know) as the message text: say that it cannot be shown.
             val content = if (com.locapeer.messaging.MediaWire.isEnvelope(group.text))
-                context.getString(R.string.chat_preview_photo)
+                context.getString(R.string.chat_attachment_unreadable)
             else group.text
             messageDao.insert(
                 MessageEntity(
@@ -1513,8 +1511,6 @@ class HeartbeatReceiver @Inject constructor(
         // Inline media (image / voice): store the Base64 payload on the row so retention/purge/
         // backup handle it unchanged, mirroring the 1:1 text path (blocked rows stored hidden).
         val media = com.locapeer.messaging.MediaWire.decode(plaintext)
-        // A rejected attachment must never fall through to the plain-text row or notification.
-        if (media == null && com.locapeer.messaging.MediaWire.isEnvelope(plaintext)) return
         val mediaType = media?.let { mediaContentType(it.kind) }
         if (media != null && mediaType != null) {
             val preview = mediaPreview(media)
@@ -1552,7 +1548,10 @@ class HeartbeatReceiver @Inject constructor(
             id = event.id,
             peerId = event.pubkey,
             senderPublicKeyHex = event.pubkey,
-            content = plaintext,
+            // An attachment that decode() rejected must never show its raw envelope.
+            content = if (com.locapeer.messaging.MediaWire.isEnvelope(plaintext))
+                context.getString(R.string.chat_attachment_unreadable)
+            else plaintext,
             timestamp = messageTimestampMs,
             isMine = false,
             deliveryState = if (isBlocked) DeliveryState.SENT.name else DeliveryState.DELIVERED.name,
@@ -1668,10 +1667,14 @@ class HeartbeatReceiver @Inject constructor(
             // target can never shadow it.
             val target = messageDao.findDirectReactionTarget(payload.targetId, event.pubkey) ?: return
             messageDao.setPeerReaction(target.id, payload.emoji.ifBlank { null })
+            if (target.isMine && payload.emoji != target.peerReaction.orEmpty()) {
+                messageNotifier.announceReaction(target, event.pubkey, payload.emoji)
+            }
         } else {
             // Circle: one row per member, so every reactor keeps their own emoji.
             if (!circleDao.getMemberPubkeys(groupId).contains(event.pubkey)) return
             val target = messageDao.findCircleReactionTarget(payload.targetId, groupId) ?: return
+            val previous = messageReactionDao.getEmoji(target.id, event.pubkey).orEmpty()
             if (payload.emoji.isBlank()) {
                 messageReactionDao.delete(target.id, event.pubkey)
             } else {
@@ -1683,6 +1686,9 @@ class HeartbeatReceiver @Inject constructor(
                         updatedAt = System.currentTimeMillis()
                     )
                 )
+            }
+            if (target.isMine && payload.emoji != previous) {
+                messageNotifier.announceReaction(target, event.pubkey, payload.emoji)
             }
         }
     }

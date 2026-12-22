@@ -496,6 +496,12 @@
     <string name="chat_input_placeholder">Ozi…</string>
     <string name="chat_cd_send">Zipụ</string>
     <string name="chat_cd_jump_newest">Gaa na ozi kacha ọhụrụ</string>
+    <string name="chat_attachment_unreadable">Enweghị ike igosi mgbakwunye a. O nwere ike ịdị mkpa ka ị melite LocaPeer.</string>
+    <string name="settings_read_receipts">Nnata ọgụgụ</string>
+    <string name="settings_read_receipts_subtitle">Kwe ka ndị ọzọ hụ mgbe ị gụrụ ozi ha</string>
+    <string name="settings_typing_indicator">Ihe ngosi ide ihe</string>
+    <string name="settings_typing_indicator_subtitle">Kwe ka ndị ọzọ hụ mgbe ị na-ede ihe</string>
+    <string name="reaction_notif_body">Mere mmeghachi %1$s na: %2$s</string>
 
     <string name="common_close">Mechie</string>
 

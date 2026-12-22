@@ -496,6 +496,12 @@
     <string name="chat_input_placeholder">メッセージ…</string>
     <string name="chat_cd_send">送信</string>
     <string name="chat_cd_jump_newest">最新のメッセージへ移動</string>
+    <string name="chat_attachment_unreadable">この添付ファイルを表示できません。LocaPeerの更新が必要な場合があります。</string>
+    <string name="settings_read_receipts">既読通知</string>
+    <string name="settings_read_receipts_subtitle">メッセージを読んだことを相手に知らせます</string>
+    <string name="settings_typing_indicator">入力中の表示</string>
+    <string name="settings_typing_indicator_subtitle">入力中であることを相手に知らせます</string>
+    <string name="reaction_notif_body">%1$sでリアクション: %2$s</string>
 
     <string name="common_close">閉じる</string>
 

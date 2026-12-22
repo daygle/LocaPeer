@@ -496,6 +496,12 @@
     <string name="chat_input_placeholder">မက်ဆေ့ဂျ်…</string>
     <string name="chat_cd_send">ပို့ရန်</string>
     <string name="chat_cd_jump_newest">နောက်ဆုံးမက်ဆေ့ချ်သို့ သွားရန်</string>
+    <string name="chat_attachment_unreadable">ဤပူးတွဲဖိုင်ကို မပြနိုင်ပါ။ LocaPeer ကို အပ်ဒိတ်လုပ်ရန် လိုအပ်နိုင်သည်။</string>
+    <string name="settings_read_receipts">ဖတ်ပြီးကြောင်း အသိပေးချက်</string>
+    <string name="settings_read_receipts_subtitle">သင် မက်ဆေ့ချ်ဖတ်ပြီးကြောင်း အခြားသူများကို မြင်ခွင့်ပြုပါ</string>
+    <string name="settings_typing_indicator">စာရိုက်နေကြောင်း ပြသမှု</string>
+    <string name="settings_typing_indicator_subtitle">သင် စာရိုက်နေကြောင်း အခြားသူများကို မြင်ခွင့်ပြုပါ</string>
+    <string name="reaction_notif_body">%1$s ဖြင့် တုံ့ပြန်ခဲ့သည်- %2$s</string>
 
     <string name="common_close">ပိတ်ရန်</string>
 

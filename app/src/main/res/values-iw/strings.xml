@@ -514,6 +514,12 @@
     <string name="chat_input_placeholder">הודעה…</string>
     <string name="chat_cd_send">שלח</string>
     <string name="chat_cd_jump_newest">מעבר להודעה החדשה ביותר</string>
+    <string name="chat_attachment_unreadable">לא ניתן להציג את הקובץ המצורף. ייתכן שצריך לעדכן את LocaPeer.</string>
+    <string name="settings_read_receipts">אישורי קריאה</string>
+    <string name="settings_read_receipts_subtitle">אחרים יוכלו לראות מתי קראת את ההודעות שלהם</string>
+    <string name="settings_typing_indicator">מחוון הקלדה</string>
+    <string name="settings_typing_indicator_subtitle">אחרים יוכלו לראות מתי מתבצעת הקלדה</string>
+    <string name="reaction_notif_body">תגובת %1$s אל: %2$s</string>
 
     <string name="common_close">סגור</string>
 

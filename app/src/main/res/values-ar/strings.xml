@@ -541,6 +541,12 @@
     <string name="chat_input_placeholder">رسالة…</string>
     <string name="chat_cd_send">إرسال</string>
     <string name="chat_cd_jump_newest">الانتقال إلى أحدث رسالة</string>
+    <string name="chat_attachment_unreadable">لا يمكن عرض هذا المرفق. قد تحتاج إلى تحديث LocaPeer.</string>
+    <string name="settings_read_receipts">إيصالات القراءة</string>
+    <string name="settings_read_receipts_subtitle">السماح للآخرين بمعرفة أنك قرأت رسائلهم</string>
+    <string name="settings_typing_indicator">مؤشر الكتابة</string>
+    <string name="settings_typing_indicator_subtitle">السماح للآخرين بمعرفة أنك تكتب</string>
+    <string name="reaction_notif_body">تفاعل بـ %1$s مع: %2$s</string>
 
     <string name="common_close">إغلاق</string>
 

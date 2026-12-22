@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Üzenet…</string>
     <string name="chat_cd_send">Küldés</string>
     <string name="chat_cd_jump_newest">Ugrás a legújabb üzenetre</string>
+    <string name="chat_attachment_unreadable">Ez a melléklet nem jeleníthető meg. Lehet, hogy frissítened kell a LocaPeert.</string>
+    <string name="settings_read_receipts">Olvasási visszaigazolások</string>
+    <string name="settings_read_receipts_subtitle">Mások láthatják, mikor olvastad el az üzeneteiket</string>
+    <string name="settings_typing_indicator">Gépelésjelző</string>
+    <string name="settings_typing_indicator_subtitle">Mások láthatják, amikor gépelsz</string>
+    <string name="reaction_notif_body">%1$s reakció erre: %2$s</string>
 
     <string name="common_close">Bezárás</string>
 

@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">செய்தி…</string>
     <string name="chat_cd_send">அனுப்பு</string>
     <string name="chat_cd_jump_newest">புதிய செய்திக்குச் செல்</string>
+    <string name="chat_attachment_unreadable">இந்த இணைப்பைக் காட்ட முடியவில்லை. நீங்கள் LocaPeer-ஐப் புதுப்பிக்க வேண்டியிருக்கலாம்.</string>
+    <string name="settings_read_receipts">படித்ததற்கான அறிவிப்பு</string>
+    <string name="settings_read_receipts_subtitle">நீங்கள் செய்திகளைப் படித்ததை மற்றவர்கள் பார்க்க அனுமதிக்கவும்</string>
+    <string name="settings_typing_indicator">தட்டச்சு குறிகாட்டி</string>
+    <string name="settings_typing_indicator_subtitle">நீங்கள் தட்டச்சு செய்வதை மற்றவர்கள் பார்க்க அனுமதிக்கவும்</string>
+    <string name="reaction_notif_body">%1$s எதிர்வினை: %2$s</string>
 
     <string name="common_close">மூடு</string>
 

@@ -11,11 +11,13 @@ import com.locapeer.data.entity.MessageEntity
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.settings.AppPreferences
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -33,6 +35,7 @@ class MessageSender @Inject constructor(
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
     private val relayClient: NostrRelayClient,
+    private val prefs: AppPreferences,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -263,14 +266,15 @@ class MessageSender @Inject constructor(
 
     private val markReadMutex = Mutex()
 
-    /** Marks a 1:1 chat read and tells the sender, for messages the user has actually seen. */
+    /** Marks a 1:1 chat read and tells the sender, for messages the user has actually seen,
+     *  unless the user turned read receipts off. */
     internal suspend fun markRead(peerId: String) {
         // Serialized: the chat screen marks read on open and on each arrival, and two overlapping
         // read-then-mark passes would send the same read receipts twice.
         val unread = markReadMutex.withLock {
             messageDao.getUnreadFromPeer(peerId).also { messageDao.markAllReadForPeer(peerId) }
         }
-        if (unread.isNotEmpty()) sendReadReceipt(peerId, unread.map { it.nostrEventId }.filter { it.isNotEmpty() })
+        if (unread.isNotEmpty() && prefs.settings.first().readReceiptsEnabled) sendReadReceipt(peerId, unread.map { it.nostrEventId }.filter { it.isNotEmpty() })
     }
 
     private suspend fun sendReadReceipt(peerPubkey: String, eventIds: List<String>) {

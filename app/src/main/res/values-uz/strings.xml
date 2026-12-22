@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Xabar…</string>
     <string name="chat_cd_send">Yuborish</string>
     <string name="chat_cd_jump_newest">Eng yangi xabarga oʻtish</string>
+    <string name="chat_attachment_unreadable">Bu ilovani ko‘rsatib bo‘lmaydi. LocaPeer ilovasini yangilash kerak bo‘lishi mumkin.</string>
+    <string name="settings_read_receipts">O‘qilganlik xabari</string>
+    <string name="settings_read_receipts_subtitle">Boshqalar xabarlarini o‘qiganingizni ko‘rsin</string>
+    <string name="settings_typing_indicator">Yozish ko‘rsatkichi</string>
+    <string name="settings_typing_indicator_subtitle">Boshqalar yozayotganingizni ko‘rsin</string>
+    <string name="reaction_notif_body">%1$s munosabat bildirdi: %2$s</string>
 
     <string name="common_close">Yopish</string>
 

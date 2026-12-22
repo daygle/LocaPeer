@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">መልእክት…</string>
     <string name="chat_cd_send">ላክ</string>
     <string name="chat_cd_jump_newest">ወደ አዲሱ መልእክት ዝለል</string>
+    <string name="chat_attachment_unreadable">ይህ አባሪ ሊታይ አይችልም። LocaPeerን ማዘመን ሊያስፈልግዎ ይችላል።</string>
+    <string name="settings_read_receipts">የንባብ ማረጋገጫዎች</string>
+    <string name="settings_read_receipts_subtitle">ሌሎች መልእክቶቻቸውን ሲያነቡ እንዲያዩ ይፍቀዱ</string>
+    <string name="settings_typing_indicator">የመተየብ አመልካች</string>
+    <string name="settings_typing_indicator_subtitle">ሌሎች ሲተይቡ እንዲያዩ ይፍቀዱ</string>
+    <string name="reaction_notif_body">%1$s ምላሽ ሰጥቷል ለ፦ %2$s</string>
 
     <string name="common_close">ዝጋ</string>
 

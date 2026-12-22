@@ -496,6 +496,12 @@
     <string name="chat_input_placeholder">訊息…</string>
     <string name="chat_cd_send">傳送</string>
     <string name="chat_cd_jump_newest">跳至最新訊息</string>
+    <string name="chat_attachment_unreadable">無法顯示此附件。您可能需要更新 LocaPeer。</string>
+    <string name="settings_read_receipts">已讀回條</string>
+    <string name="settings_read_receipts_subtitle">讓對方看到您已讀其訊息</string>
+    <string name="settings_typing_indicator">輸入狀態</string>
+    <string name="settings_typing_indicator_subtitle">讓對方看到您正在輸入</string>
+    <string name="reaction_notif_body">回應了 %1$s：%2$s</string>
 
     <string name="common_close">關閉</string>
 

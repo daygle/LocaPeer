@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Mensaje…</string>
     <string name="chat_cd_send">Enviar</string>
     <string name="chat_cd_jump_newest">Ir al mensaje más reciente</string>
+    <string name="chat_attachment_unreadable">No se puede mostrar este archivo adjunto. Quizá tengas que actualizar LocaPeer.</string>
+    <string name="settings_read_receipts">Confirmaciones de lectura</string>
+    <string name="settings_read_receipts_subtitle">Permite que otros vean cuándo leíste sus mensajes</string>
+    <string name="settings_typing_indicator">Indicador de escritura</string>
+    <string name="settings_typing_indicator_subtitle">Permite que otros vean cuándo estás escribiendo</string>
+    <string name="reaction_notif_body">Reaccionó con %1$s a: %2$s</string>
 
     <string name="common_close">Cerrar</string>
 

@@ -496,6 +496,12 @@
     <string name="chat_input_placeholder">Pesan…</string>
     <string name="chat_cd_send">Kirim</string>
     <string name="chat_cd_jump_newest">Lompat ke pesan terbaru</string>
+    <string name="chat_attachment_unreadable">Lampiran ini tidak dapat ditampilkan. Anda mungkin perlu memperbarui LocaPeer.</string>
+    <string name="settings_read_receipts">Tanda Dibaca</string>
+    <string name="settings_read_receipts_subtitle">Izinkan orang lain melihat saat Anda sudah membaca pesan mereka</string>
+    <string name="settings_typing_indicator">Indikator Mengetik</string>
+    <string name="settings_typing_indicator_subtitle">Izinkan orang lain melihat saat Anda mengetik</string>
+    <string name="reaction_notif_body">Bereaksi %1$s pada: %2$s</string>
 
     <string name="common_close">Tutup</string>
 

@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Peyam…</string>
     <string name="chat_cd_send">Bişîne</string>
     <string name="chat_cd_jump_newest">Here peyama herî nû</string>
+    <string name="chat_attachment_unreadable">Ev pêvek nayê nîşandan. Dibe ku hewce be hûn LocaPeer nû bikin.</string>
+    <string name="settings_read_receipts">Agahiya xwendinê</string>
+    <string name="settings_read_receipts_subtitle">Bila yên din bibînin kengê we peyamên wan xwendine</string>
+    <string name="settings_typing_indicator">Nîşana nivîsandinê</string>
+    <string name="settings_typing_indicator_subtitle">Bila yên din bibînin kengê hûn dinivîsin</string>
+    <string name="reaction_notif_body">Bi %1$s bersiv da: %2$s</string>
 
     <string name="common_close">Bigire</string>
 

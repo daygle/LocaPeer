@@ -17,6 +17,7 @@ object AppNotifications {
 
     /** Notification id of every message notification; the conversation id is the tag. */
     const val ID_MESSAGE = 10000
+    const val ID_REACTION = 10050
 
     /**
      * The conversation (contact device id or circle id) whose chat is on screen right now, or
@@ -59,9 +60,21 @@ object AppNotifications {
         )
     }
 
-    /** Clears the message notification for [conversationId] (contact device id or circle id). */
+    /** Tag of the notification about one person's reaction to one message. */
+    fun reactionTag(conversationId: String, messageId: String, reactor: String): String =
+        "$conversationId|$messageId|$reactor"
+
+    /** Clears the message and reaction notifications of [conversationId] (contact device id or circle id). */
     fun cancelConversation(context: Context, conversationId: String) {
-        context.getSystemService(NotificationManager::class.java)?.cancel(conversationId, ID_MESSAGE)
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        nm.cancel(conversationId, ID_MESSAGE)
+        try {
+            nm.activeNotifications
+                .filter { it.id == ID_REACTION && it.tag?.startsWith("$conversationId|") == true }
+                .forEach { nm.cancel(it.tag, it.id) }
+        } catch (e: Exception) {
+            Log.w("AppNotifications", "Failed to clear reaction notifications", e)
+        }
     }
 
     /** Whether [conversationId]'s message notification is showing. */
@@ -101,5 +114,9 @@ object AppNotifications {
      * and pubkey-tagged alerts), or "<fence id>:<id>" (geofence alerts).
      */
     internal fun isTagFor(tag: String?, id: String): Boolean =
-        tag != null && id.isNotEmpty() && (tag == id || tag.endsWith(":$id"))
+        tag != null && id.isNotEmpty() && (
+            tag == id || tag.endsWith(":$id") ||
+                // Reaction notifications; see [reactionTag].
+                tag.startsWith("$id|") || tag.endsWith("|$id")
+            )
 }
