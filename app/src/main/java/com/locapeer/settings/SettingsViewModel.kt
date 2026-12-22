@@ -190,6 +190,8 @@ data class SettingsBackup(
     val liveUpdateIntervalSeconds: Int? = null,
     val disabledRelayUrls: List<String>? = null,
     val customRelays: List<String>? = null,
+    val readReceiptsEnabled: Boolean? = null,
+    val typingIndicatorEnabled: Boolean? = null,
     val messageNotificationsEnabled: Boolean? = null,
     val alertNotificationsEnabled: Boolean? = null,
     val quietHoursEnabled: Boolean? = null,
@@ -508,6 +510,8 @@ class SettingsViewModel @Inject constructor(
                             liveUpdateIntervalSeconds = s.liveUpdateIntervalSeconds,
                             disabledRelayUrls = s.disabledRelayUrls.toList(),
                             customRelays = s.customRelays,
+                            readReceiptsEnabled = s.readReceiptsEnabled,
+                            typingIndicatorEnabled = s.typingIndicatorEnabled,
                             messageNotificationsEnabled = s.messageNotificationsEnabled,
                             alertNotificationsEnabled = s.alertNotificationsEnabled,
                             quietHoursEnabled = s.quietHoursEnabled,
@@ -952,6 +956,8 @@ class SettingsViewModel @Inject constructor(
                             prefs.setDisabledRelayUrls(disabled.toSet())
                         }
                         s.customRelays?.let { prefs.setCustomRelays(it) }
+                        s.readReceiptsEnabled?.let { prefs.setReadReceiptsEnabled(it) }
+                        s.typingIndicatorEnabled?.let { prefs.setTypingIndicatorEnabled(it) }
                         s.messageNotificationsEnabled?.let { prefs.setMessageNotificationsEnabled(it) }
                         s.alertNotificationsEnabled?.let { prefs.setAlertNotificationsEnabled(it) }
                         if (s.quietHoursEnabled != null || s.quietStartMinute != null || s.quietEndMinute != null) {
@@ -1202,6 +1208,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setReverseGeocodingEnabled(enabled: Boolean) {
         viewModelScope.launch { prefs.setReverseGeocodingEnabled(enabled) }
+    }
+
+    fun setReadReceiptsEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefs.setReadReceiptsEnabled(enabled) }
+    }
+
+    fun setTypingIndicatorEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefs.setTypingIndicatorEnabled(enabled) }
     }
 
     fun setMessageNotificationsEnabled(enabled: Boolean) {

@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">বার্তা…</string>
     <string name="chat_cd_send">পাঠান</string>
     <string name="chat_cd_jump_newest">সবচেয়ে নতুন বার্তায় যান</string>
+    <string name="chat_attachment_unreadable">এই সংযুক্তিটি দেখানো যাচ্ছে না। আপনাকে LocaPeer আপডেট করতে হতে পারে।</string>
+    <string name="settings_read_receipts">পড়ার রসিদ</string>
+    <string name="settings_read_receipts_subtitle">আপনি বার্তা পড়লে অন্যদের তা দেখতে দিন</string>
+    <string name="settings_typing_indicator">টাইপিং নির্দেশক</string>
+    <string name="settings_typing_indicator_subtitle">আপনি টাইপ করার সময় অন্যদের তা দেখতে দিন</string>
+    <string name="reaction_notif_body">%1$s প্রতিক্রিয়া দিয়েছেন: %2$s</string>
 
     <string name="common_close">বন্ধ করুন</string>
 

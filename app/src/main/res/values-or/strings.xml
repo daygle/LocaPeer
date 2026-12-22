@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">ବାର୍ତ୍ତା…</string>
     <string name="chat_cd_send">ପଠାନ୍ତୁ</string>
     <string name="chat_cd_jump_newest">ସବୁଠାରୁ ନୂଆ ବାର୍ତ୍ତାକୁ ଯାଆନ୍ତୁ</string>
+    <string name="chat_attachment_unreadable">ଏହି ସଂଲଗ୍ନକ ଦେଖାଯାଇପାରିବ ନାହିଁ। ଆପଣଙ୍କୁ LocaPeer ଅପଡେଟ୍ କରିବାକୁ ପଡ଼ିପାରେ।</string>
+    <string name="settings_read_receipts">ପଢ଼ିବା ରସିଦ</string>
+    <string name="settings_read_receipts_subtitle">ଆପଣ ବାର୍ତ୍ତା ପଢ଼ିଲେ ଅନ୍ୟମାନଙ୍କୁ ଦେଖିବାକୁ ଦିଅନ୍ତୁ</string>
+    <string name="settings_typing_indicator">ଟାଇପିଂ ସୂଚକ</string>
+    <string name="settings_typing_indicator_subtitle">ଆପଣ ଟାଇପ୍ କରୁଥିବା ବେଳେ ଅନ୍ୟମାନଙ୍କୁ ଦେଖିବାକୁ ଦିଅନ୍ତୁ</string>
+    <string name="reaction_notif_body">%1$s ପ୍ରତିକ୍ରିୟା ଦେଲେ: %2$s</string>
 
     <string name="common_close">ବନ୍ଦ କରନ୍ତୁ</string>
 

@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Meddelande…</string>
     <string name="chat_cd_send">Skicka</string>
     <string name="chat_cd_jump_newest">Hoppa till senaste meddelandet</string>
+    <string name="chat_attachment_unreadable">Den här bilagan kan inte visas. Du kan behöva uppdatera LocaPeer.</string>
+    <string name="settings_read_receipts">Läskvitton</string>
+    <string name="settings_read_receipts_subtitle">Låt andra se när du har läst deras meddelanden</string>
+    <string name="settings_typing_indicator">Skrivindikator</string>
+    <string name="settings_typing_indicator_subtitle">Låt andra se när du skriver</string>
+    <string name="reaction_notif_body">Reagerade med %1$s på: %2$s</string>
 
     <string name="common_close">Stäng</string>
 

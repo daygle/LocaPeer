@@ -496,6 +496,12 @@
     <string name="chat_input_placeholder">Ifiranṣẹ…</string>
     <string name="chat_cd_send">Zipụ</string>
     <string name="chat_cd_jump_newest">Lọ sí ìránṣẹ́ tuntun jùlọ</string>
+    <string name="chat_attachment_unreadable">A kò lè ṣàfihàn àsomọ́ yìí. Ó lè jẹ́ pé o nílò láti ṣe ìmúdójúìwọ̀n LocaPeer.</string>
+    <string name="settings_read_receipts">Ìwé ẹ̀rí kíkà</string>
+    <string name="settings_read_receipts_subtitle">Jẹ́ kí àwọn mìíràn rí ìgbà tí o ti ka ìránṣẹ́ wọn</string>
+    <string name="settings_typing_indicator">Àmì títẹ̀</string>
+    <string name="settings_typing_indicator_subtitle">Jẹ́ kí àwọn mìíràn rí ìgbà tí o ń tẹ̀wé</string>
+    <string name="reaction_notif_body">Fèsì %1$s sí: %2$s</string>
 
     <string name="common_close">Mechie</string>
 

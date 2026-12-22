@@ -660,6 +660,12 @@
     <string name="chat_input_placeholder">Message…</string>
     <string name="chat_cd_send">Send</string>
     <string name="chat_cd_jump_newest">Jump to newest message</string>
+    <string name="chat_attachment_unreadable">This attachment can\'t be shown. You may need to update LocaPeer.</string>
+    <string name="settings_read_receipts">Read Receipts</string>
+    <string name="settings_read_receipts_subtitle">Let others see when you\'ve read their messages</string>
+    <string name="settings_typing_indicator">Typing Indicator</string>
+    <string name="settings_typing_indicator_subtitle">Let others see when you\'re typing</string>
+    <string name="reaction_notif_body">Reacted %1$s to: %2$s</string>
     <string name="chat_react_title">React</string>
     <string name="chat_react_with">React with %1$s</string>
     <string name="chat_remove_reaction">Remove Reaction</string>

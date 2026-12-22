@@ -523,6 +523,12 @@
     <string name="chat_input_placeholder">Zpráva…</string>
     <string name="chat_cd_send">Odeslat</string>
     <string name="chat_cd_jump_newest">Přejít na nejnovější zprávu</string>
+    <string name="chat_attachment_unreadable">Tuto přílohu nelze zobrazit. Možná je potřeba aktualizovat LocaPeer.</string>
+    <string name="settings_read_receipts">Potvrzení o přečtení</string>
+    <string name="settings_read_receipts_subtitle">Ostatní uvidí, že jste si přečetli jejich zprávy</string>
+    <string name="settings_typing_indicator">Indikátor psaní</string>
+    <string name="settings_typing_indicator_subtitle">Ostatní uvidí, když píšete</string>
+    <string name="reaction_notif_body">Reakce %1$s na: %2$s</string>
 
     <string name="common_close">Zavřít</string>
 

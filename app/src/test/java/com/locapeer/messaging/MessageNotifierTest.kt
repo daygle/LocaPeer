@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,5 +85,23 @@ class MessageNotifierTest {
         notifier.announce("alice", isCircle = false)
         assertNull(shown()!!.actions)
         prefs.setAppLockEnabled(false)
+    }
+
+    @Test fun `a reaction to an own message is announced, replaced and withdrawn`() = runBlocking {
+        val mine = MessageEntity(
+            id = "m", peerId = "alice", senderPublicKeyHex = "me", content = "Dinner?", timestamp = 1, isMine = true
+        )
+        fun reactions() = manager.activeNotifications.filter { it.id == AppNotifications.ID_REACTION }
+            .map { it.notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString() }
+        notifier.announceReaction(mine, "alice", "👍")
+        notifier.announceReaction(mine, "alice", "❤️")
+        assertEquals(1, reactions().size)
+        assertTrue(reactions().single().let { "❤️" in it && "Dinner?" in it })
+        notifier.announceReaction(mine, "alice", "")
+        assertEquals(emptyList<String>(), reactions())
+
+        notifier.announceReaction(mine, "alice", "👍")
+        AppNotifications.cancelConversation(app, "alice")
+        assertEquals(emptyList<String>(), reactions())
     }
 }

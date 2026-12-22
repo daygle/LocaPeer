@@ -523,6 +523,12 @@
     <string name="chat_input_placeholder">Сообщение…</string>
     <string name="chat_cd_send">Отправить</string>
     <string name="chat_cd_jump_newest">Перейти к последнему сообщению</string>
+    <string name="chat_attachment_unreadable">Не удаётся показать это вложение. Возможно, нужно обновить LocaPeer.</string>
+    <string name="settings_read_receipts">Отчёты о прочтении</string>
+    <string name="settings_read_receipts_subtitle">Другие увидят, что вы прочитали их сообщения</string>
+    <string name="settings_typing_indicator">Индикатор набора текста</string>
+    <string name="settings_typing_indicator_subtitle">Другие увидят, когда вы печатаете</string>
+    <string name="reaction_notif_body">Реакция %1$s на: %2$s</string>
 
     <string name="common_close">Закрыть</string>
 

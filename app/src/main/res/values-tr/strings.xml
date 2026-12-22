@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Mesaj…</string>
     <string name="chat_cd_send">Gönder</string>
     <string name="chat_cd_jump_newest">En yeni mesaja git</string>
+    <string name="chat_attachment_unreadable">Bu ek gösterilemiyor. LocaPeer\'ı güncellemeniz gerekebilir.</string>
+    <string name="settings_read_receipts">Okundu Bilgisi</string>
+    <string name="settings_read_receipts_subtitle">Mesajlarını okuduğunuzda başkaları görebilsin</string>
+    <string name="settings_typing_indicator">Yazıyor Göstergesi</string>
+    <string name="settings_typing_indicator_subtitle">Yazdığınızda başkaları görebilsin</string>
+    <string name="reaction_notif_body">%1$s tepkisi verdi: %2$s</string>
 
     <string name="common_close">Kapat</string>
 

@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Mensahe…</string>
     <string name="chat_cd_send">Ipadala</string>
     <string name="chat_cd_jump_newest">Pumunta sa pinakabagong mensahe</string>
+    <string name="chat_attachment_unreadable">Hindi maipakita ang attachment na ito. Maaaring kailangan mong i-update ang LocaPeer.</string>
+    <string name="settings_read_receipts">Mga Read Receipt</string>
+    <string name="settings_read_receipts_subtitle">Ipakita sa iba kapag nabasa mo na ang mga mensahe nila</string>
+    <string name="settings_typing_indicator">Indicator ng Pag-type</string>
+    <string name="settings_typing_indicator_subtitle">Ipakita sa iba kapag nagta-type ka</string>
+    <string name="reaction_notif_body">Nag-react ng %1$s sa: %2$s</string>
 
     <string name="common_close">Isara</string>
 

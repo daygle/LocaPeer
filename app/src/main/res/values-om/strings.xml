@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Ergaa…</string>
     <string name="chat_cd_send">Ergi</string>
     <string name="chat_cd_jump_newest">Gara ergaa haaraa deemi</string>
+    <string name="chat_attachment_unreadable">Maxxansi kun agarsiifamuu hin danda\'u. LocaPeer haaromsuun si barbaachisuu danda\'a.</string>
+    <string name="settings_read_receipts">Mirkaneessa dubbisuu</string>
+    <string name="settings_read_receipts_subtitle">Yeroo ergaa isaanii dubbifte akka warri kaan argan eeyyami</string>
+    <string name="settings_typing_indicator">Agarsiistuu barreessuu</string>
+    <string name="settings_typing_indicator_subtitle">Yeroo barreessitu akka warri kaan argan eeyyami</string>
+    <string name="reaction_notif_body">%1$s deebii kenneera: %2$s</string>
 
     <string name="common_close">Cufi</string>
 

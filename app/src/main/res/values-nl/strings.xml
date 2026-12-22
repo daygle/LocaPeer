@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Bericht…</string>
     <string name="chat_cd_send">Versturen</string>
     <string name="chat_cd_jump_newest">Naar nieuwste bericht gaan</string>
+    <string name="chat_attachment_unreadable">Deze bijlage kan niet worden weergegeven. Mogelijk moet je LocaPeer bijwerken.</string>
+    <string name="settings_read_receipts">Leesbevestigingen</string>
+    <string name="settings_read_receipts_subtitle">Anderen laten zien wanneer je hun berichten hebt gelezen</string>
+    <string name="settings_typing_indicator">Typindicator</string>
+    <string name="settings_typing_indicator_subtitle">Anderen laten zien wanneer je typt</string>
+    <string name="reaction_notif_body">Reageerde met %1$s op: %2$s</string>
 
     <string name="common_close">Sluiten</string>
 

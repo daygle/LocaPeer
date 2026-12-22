@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">ಸಂದೇಶ…</string>
     <string name="chat_cd_send">ಕಳುಹಿಸಿ</string>
     <string name="chat_cd_jump_newest">ಇತ್ತೀಚಿನ ಸಂದೇಶಕ್ಕೆ ಹೋಗಿ</string>
+    <string name="chat_attachment_unreadable">ಈ ಲಗತ್ತನ್ನು ತೋರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ನೀವು LocaPeer ಅನ್ನು ನವೀಕರಿಸಬೇಕಾಗಬಹುದು.</string>
+    <string name="settings_read_receipts">ಓದಿದ ರಸೀದಿಗಳು</string>
+    <string name="settings_read_receipts_subtitle">ನೀವು ಸಂದೇಶಗಳನ್ನು ಓದಿದಾಗ ಇತರರು ನೋಡಲು ಅನುಮತಿಸಿ</string>
+    <string name="settings_typing_indicator">ಟೈಪಿಂಗ್ ಸೂಚಕ</string>
+    <string name="settings_typing_indicator_subtitle">ನೀವು ಟೈಪ್ ಮಾಡುವಾಗ ಇತರರು ನೋಡಲು ಅನುಮತಿಸಿ</string>
+    <string name="reaction_notif_body">%1$s ಪ್ರತಿಕ್ರಿಯಿಸಿದ್ದಾರೆ: %2$s</string>
 
     <string name="common_close">ಮುಚ್ಚಿ</string>
 

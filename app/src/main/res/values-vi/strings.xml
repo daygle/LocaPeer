@@ -496,6 +496,12 @@
     <string name="chat_input_placeholder">Tin nhắn…</string>
     <string name="chat_cd_send">Gửi</string>
     <string name="chat_cd_jump_newest">Chuyển đến tin nhắn mới nhất</string>
+    <string name="chat_attachment_unreadable">Không thể hiển thị tệp đính kèm này. Có thể bạn cần cập nhật LocaPeer.</string>
+    <string name="settings_read_receipts">Thông báo đã đọc</string>
+    <string name="settings_read_receipts_subtitle">Cho người khác biết khi bạn đã đọc tin nhắn của họ</string>
+    <string name="settings_typing_indicator">Chỉ báo đang nhập</string>
+    <string name="settings_typing_indicator_subtitle">Cho người khác biết khi bạn đang nhập</string>
+    <string name="reaction_notif_body">Đã bày tỏ cảm xúc %1$s với: %2$s</string>
 
     <string name="common_close">Đóng</string>
 

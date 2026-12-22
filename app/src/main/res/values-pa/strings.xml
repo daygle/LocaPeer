@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">ਸੁਨੇਹਾ…</string>
     <string name="chat_cd_send">ਭੇਜੋ</string>
     <string name="chat_cd_jump_newest">ਸਭ ਤੋਂ ਨਵੇਂ ਸੁਨੇਹੇ \'ਤੇ ਜਾਓ</string>
+    <string name="chat_attachment_unreadable">ਇਹ ਅਟੈਚਮੈਂਟ ਦਿਖਾਈ ਨਹੀਂ ਜਾ ਸਕਦੀ। ਤੁਹਾਨੂੰ LocaPeer ਅੱਪਡੇਟ ਕਰਨਾ ਪੈ ਸਕਦਾ ਹੈ।</string>
+    <string name="settings_read_receipts">ਪੜ੍ਹਨ ਦੀਆਂ ਰਸੀਦਾਂ</string>
+    <string name="settings_read_receipts_subtitle">ਦੂਜਿਆਂ ਨੂੰ ਦੇਖਣ ਦਿਓ ਕਿ ਤੁਸੀਂ ਉਹਨਾਂ ਦੇ ਸੁਨੇਹੇ ਕਦੋਂ ਪੜ੍ਹੇ</string>
+    <string name="settings_typing_indicator">ਟਾਈਪਿੰਗ ਸੂਚਕ</string>
+    <string name="settings_typing_indicator_subtitle">ਦੂਜਿਆਂ ਨੂੰ ਦੇਖਣ ਦਿਓ ਕਿ ਤੁਸੀਂ ਕਦੋਂ ਟਾਈਪ ਕਰ ਰਹੇ ਹੋ</string>
+    <string name="reaction_notif_body">%1$s ਪ੍ਰਤੀਕਿਰਿਆ ਦਿੱਤੀ: %2$s</string>
 
     <string name="common_close">ਬੰਦ ਕਰੋ</string>
 

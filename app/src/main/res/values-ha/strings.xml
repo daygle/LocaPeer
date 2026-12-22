@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Saƙo…</string>
     <string name="chat_cd_send">Aika</string>
     <string name="chat_cd_jump_newest">Je zuwa sabon saƙo</string>
+    <string name="chat_attachment_unreadable">Ba za a iya nuna wannan haɗe-haɗen ba. Wataƙila kana buƙatar sabunta LocaPeer.</string>
+    <string name="settings_read_receipts">Shaidar karatu</string>
+    <string name="settings_read_receipts_subtitle">Bari wasu su ga lokacin da ka karanta saƙonninsu</string>
+    <string name="settings_typing_indicator">Alamar rubutu</string>
+    <string name="settings_typing_indicator_subtitle">Bari wasu su ga lokacin da kake rubutu</string>
+    <string name="reaction_notif_body">Ya mayar da martani %1$s ga: %2$s</string>
 
     <string name="common_close">Rufe</string>
 

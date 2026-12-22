@@ -240,6 +240,20 @@ fun PrivacySettingsScreen(
                 checked = settings.reverseGeocodingEnabled,
                 onCheckedChange = { vm.setReverseGeocodingEnabled(it) }
             )
+            CardDivider()
+            SwitchRow(
+                title = stringResource(R.string.settings_read_receipts),
+                subtitle = stringResource(R.string.settings_read_receipts_subtitle),
+                checked = settings.readReceiptsEnabled,
+                onCheckedChange = { vm.setReadReceiptsEnabled(it) }
+            )
+            CardDivider()
+            SwitchRow(
+                title = stringResource(R.string.settings_typing_indicator),
+                subtitle = stringResource(R.string.settings_typing_indicator_subtitle),
+                checked = settings.typingIndicatorEnabled,
+                onCheckedChange = { vm.setTypingIndicatorEnabled(it) }
+            )
         }
     }
 }

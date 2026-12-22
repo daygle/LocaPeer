@@ -505,6 +505,12 @@
     <string name="chat_input_placeholder">Ujumbe…</string>
     <string name="chat_cd_send">Tuma</string>
     <string name="chat_cd_jump_newest">Nenda kwenye ujumbe mpya zaidi</string>
+    <string name="chat_attachment_unreadable">Kiambatisho hiki hakiwezi kuonyeshwa. Huenda ukahitaji kusasisha LocaPeer.</string>
+    <string name="settings_read_receipts">Taarifa za kusomwa</string>
+    <string name="settings_read_receipts_subtitle">Ruhusu wengine waone ulipokwisha kusoma ujumbe wao</string>
+    <string name="settings_typing_indicator">Kiashiria cha kuandika</string>
+    <string name="settings_typing_indicator_subtitle">Ruhusu wengine waone unapoandika</string>
+    <string name="reaction_notif_body">Ameitikia %1$s kwa: %2$s</string>
 
     <string name="common_close">Funga</string>
 

@@ -514,6 +514,12 @@
     <string name="chat_input_placeholder">Mesaj…</string>
     <string name="chat_cd_send">Trimiteți</string>
     <string name="chat_cd_jump_newest">Salt la cel mai nou mesaj</string>
+    <string name="chat_attachment_unreadable">Acest atașament nu poate fi afișat. Poate fi necesar să actualizezi LocaPeer.</string>
+    <string name="settings_read_receipts">Confirmări de citire</string>
+    <string name="settings_read_receipts_subtitle">Permite altora să vadă când le-ai citit mesajele</string>
+    <string name="settings_typing_indicator">Indicator de scriere</string>
+    <string name="settings_typing_indicator_subtitle">Permite altora să vadă când scrii</string>
+    <string name="reaction_notif_body">A reacționat cu %1$s la: %2$s</string>
 
     <string name="common_close">Închideți</string>
 

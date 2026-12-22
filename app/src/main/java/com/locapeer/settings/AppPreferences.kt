@@ -321,6 +321,10 @@ data class AppSettings(
     /** Seconds between broadcasts while a contact is watching live (one of
      *  [com.locapeer.beacon.LIVE_UPDATE_INTERVAL_OPTIONS_S]). */
     val liveUpdateIntervalSeconds: Int = 5,
+    /** Tell senders when their messages were read. */
+    val readReceiptsEnabled: Boolean = true,
+    /** Tell a contact while the user is typing to them. */
+    val typingIndicatorEnabled: Boolean = true,
     /** Show a system notification for incoming chat / circle messages. */
     val messageNotificationsEnabled: Boolean = true,
     /** Show geofence / proximity / missed-location alerts. SOS alerts are always shown. */
@@ -399,6 +403,8 @@ class AppPreferences @Inject constructor(
     private val KEY_CUSTOM_RELAYS = stringPreferencesKey("custom_relays")
     private val KEY_ALLOW_LIVE_BOOST = booleanPreferencesKey("allow_live_boost")
     private val KEY_LIVE_UPDATE_INTERVAL_SECONDS = intPreferencesKey("live_update_interval_seconds")
+    private val KEY_READ_RECEIPTS = booleanPreferencesKey("read_receipts_enabled")
+    private val KEY_TYPING_INDICATOR = booleanPreferencesKey("typing_indicator_enabled")
     private val KEY_MESSAGE_NOTIFICATIONS = booleanPreferencesKey("message_notifications_enabled")
     private val KEY_ALERT_NOTIFICATIONS = booleanPreferencesKey("alert_notifications_enabled")
     private val KEY_QUIET_HOURS_ENABLED = booleanPreferencesKey("quiet_hours_enabled")
@@ -479,6 +485,8 @@ class AppPreferences @Inject constructor(
                 liveUpdateIntervalSeconds = com.locapeer.beacon.normalizeLiveUpdateIntervalSeconds(
                     prefs[KEY_LIVE_UPDATE_INTERVAL_SECONDS]
                 ),
+                readReceiptsEnabled = prefs[KEY_READ_RECEIPTS] ?: true,
+                typingIndicatorEnabled = prefs[KEY_TYPING_INDICATOR] ?: true,
                 messageNotificationsEnabled = prefs[KEY_MESSAGE_NOTIFICATIONS] ?: true,
                 alertNotificationsEnabled = prefs[KEY_ALERT_NOTIFICATIONS] ?: true,
                 quietHoursEnabled = prefs[KEY_QUIET_HOURS_ENABLED] ?: false,
@@ -735,6 +743,14 @@ class AppPreferences @Inject constructor(
     suspend fun setLiveUpdateIntervalSeconds(seconds: Int) {
         val value = com.locapeer.beacon.normalizeLiveUpdateIntervalSeconds(seconds)
         context.settingsStore.edit { it[KEY_LIVE_UPDATE_INTERVAL_SECONDS] = value }
+    }
+
+    suspend fun setReadReceiptsEnabled(enabled: Boolean) {
+        context.settingsStore.edit { if (it[KEY_READ_RECEIPTS] != enabled) it[KEY_READ_RECEIPTS] = enabled }
+    }
+
+    suspend fun setTypingIndicatorEnabled(enabled: Boolean) {
+        context.settingsStore.edit { if (it[KEY_TYPING_INDICATOR] != enabled) it[KEY_TYPING_INDICATOR] = enabled }
     }
 
     suspend fun setMessageNotificationsEnabled(enabled: Boolean) {

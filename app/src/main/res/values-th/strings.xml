@@ -496,6 +496,12 @@
     <string name="chat_input_placeholder">ข้อความ…</string>
     <string name="chat_cd_send">ส่ง</string>
     <string name="chat_cd_jump_newest">ข้ามไปยังข้อความล่าสุด</string>
+    <string name="chat_attachment_unreadable">ไม่สามารถแสดงไฟล์แนบนี้ได้ คุณอาจต้องอัปเดต LocaPeer</string>
+    <string name="settings_read_receipts">การแจ้งว่าอ่านแล้ว</string>
+    <string name="settings_read_receipts_subtitle">ให้ผู้อื่นเห็นเมื่อคุณอ่านข้อความของพวกเขาแล้ว</string>
+    <string name="settings_typing_indicator">ตัวบ่งชี้การพิมพ์</string>
+    <string name="settings_typing_indicator_subtitle">ให้ผู้อื่นเห็นเมื่อคุณกำลังพิมพ์</string>
+    <string name="reaction_notif_body">แสดงความรู้สึก %1$s ต่อ: %2$s</string>
 
     <string name="common_close">ปิด</string>
 
