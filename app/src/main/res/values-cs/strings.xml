@@ -565,6 +565,7 @@
     <string name="history_cd_next_day">Následující den</string>
     <string name="history_time_filter">Filtr času:</string>
     <string name="history_cd_reset_time">Obnovit čas</string>
+    <string name="history_moving">V pohybu</string>
     <string name="history_tab_list">Seznam</string>
     <string name="history_empty_title">Pro tento den žádná historie</string>
     <string name="history_empty_sub">Zkuste vybrat jiné datum nebo zkontrolujte připojení.</string>

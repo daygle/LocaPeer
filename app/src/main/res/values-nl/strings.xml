@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Volgende dag</string>
     <string name="history_time_filter">Tijdfilter:</string>
     <string name="history_cd_reset_time">Tijd resetten</string>
+    <string name="history_moving">In beweging</string>
     <string name="history_tab_list">Lijst</string>
     <string name="history_empty_title">Geen geschiedenis voor deze dag</string>
     <string name="history_empty_sub">Kies een andere datum of controleer je verbinding.</string>

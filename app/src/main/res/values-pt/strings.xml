@@ -548,6 +548,7 @@
     <string name="history_cd_next_day">Próximo Dia</string>
     <string name="history_time_filter">Filtro de Tempo:</string>
     <string name="history_cd_reset_time">Redefinir Tempo</string>
+    <string name="history_moving">Em movimento</string>
     <string name="history_tab_list">Lista</string>
     <string name="history_empty_title">Sem histórico para este dia</string>
     <string name="history_empty_sub">Tente selecionar uma data diferente ou verifique sua conexão.</string>

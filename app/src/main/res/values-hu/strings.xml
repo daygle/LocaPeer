@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Következő nap</string>
     <string name="history_time_filter">Időszűrő:</string>
     <string name="history_cd_reset_time">Idő visszaállítása</string>
+    <string name="history_moving">Mozgásban</string>
     <string name="history_tab_list">Lista</string>
     <string name="history_empty_title">Nincs előzmény erre a napra</string>
     <string name="history_empty_sub">Próbáljon másik dátumot választani, vagy ellenőrizze a kapcsolatot.</string>

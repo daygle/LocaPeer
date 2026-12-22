@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">अगला दिन</string>
     <string name="history_time_filter">समय फ़िल्टर:</string>
     <string name="history_cd_reset_time">समय रीसेट करें</string>
+    <string name="history_moving">गतिमान</string>
     <string name="history_tab_list">सूची</string>
     <string name="history_empty_title">इस दिन का कोई इतिहास नहीं</string>
     <string name="history_empty_sub">कोई दूसरी तारीख़ चुनें या अपना कनेक्शन जाँचें।</string>

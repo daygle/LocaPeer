@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">ಮುಂದಿನ ದಿನ</string>
     <string name="history_time_filter">ಸಮಯದ ಫಿಲ್ಟರ್:</string>
     <string name="history_cd_reset_time">ಸಮಯ ಮರುಹೊಂದಿಸಿ</string>
+    <string name="history_moving">ಚಲನೆಯಲ್ಲಿ</string>
     <string name="history_tab_list">ಪಟ್ಟಿ</string>
     <string name="history_empty_title">ಈ ದಿನದ ಇತಿಹಾಸವಿಲ್ಲ</string>
     <string name="history_empty_sub">ಬೇರೆ ದಿನಾಂಕವನ್ನು ಆರಿಸಲು ಅಥವಾ ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಲು ಪ್ರಯತ್ನಿಸಿ.</string>

@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Επόμενη ημέρα</string>
     <string name="history_time_filter">Φίλτρο ώρας:</string>
     <string name="history_cd_reset_time">Επαναφορά ώρας</string>
+    <string name="history_moving">Σε κίνηση</string>
     <string name="history_tab_list">Λίστα</string>
     <string name="history_empty_title">Κανένα ιστορικό για αυτή την ημέρα</string>
     <string name="history_empty_sub">Δοκιμάστε άλλη ημερομηνία ή ελέγξτε τη σύνδεσή σας.</string>

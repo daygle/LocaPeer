@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">അടുത്ത ദിവസം</string>
     <string name="history_time_filter">സമയ ഫിൽട്ടർ:</string>
     <string name="history_cd_reset_time">സമയം പുനഃക്രമീകരിക്കുക</string>
+    <string name="history_moving">സഞ്ചരിക്കുന്നു</string>
     <string name="history_tab_list">പട്ടിക</string>
     <string name="history_empty_title">ഈ ദിവസത്തെ ചരിത്രമില്ല</string>
     <string name="history_empty_sub">മറ്റൊരു തീയതി തിരഞ്ഞെടുക്കാനോ കണക്ഷൻ പരിശോധിക്കാനോ ശ്രമിക്കുക.</string>

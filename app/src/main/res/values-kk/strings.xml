@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Келесі күн</string>
     <string name="history_time_filter">Уақыт сүзгісі:</string>
     <string name="history_cd_reset_time">Уақытты қайтару</string>
+    <string name="history_moving">Қозғалыста</string>
     <string name="history_tab_list">Тізім</string>
     <string name="history_empty_title">Бұл күн үшін тарих жоқ</string>
     <string name="history_empty_sub">Басқа күнді таңдап көріңіз немесе байланысты тексеріңіз.</string>

@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">ቀጣዩ ቀን</string>
     <string name="history_time_filter">የጊዜ ማጣሪያ፡</string>
     <string name="history_cd_reset_time">ጊዜን መልስ</string>
+    <string name="history_moving">በእንቅስቃሴ ላይ</string>
     <string name="history_tab_list">ዝርዝር</string>
     <string name="history_empty_title">ለዚህ ቀን ምንም ታሪክ የለም</string>
     <string name="history_empty_sub">ሌላ ቀን ለመምረጥ ይሞክሩ ወይም ግንኙነትዎን ያረጋግጡ።</string>

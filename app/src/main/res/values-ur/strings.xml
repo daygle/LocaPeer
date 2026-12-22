@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">اگلا دن</string>
     <string name="history_time_filter">وقت فلٹر:</string>
     <string name="history_cd_reset_time">وقت ری سیٹ کریں</string>
+    <string name="history_moving">حرکت میں</string>
     <string name="history_tab_list">فہرست</string>
     <string name="history_empty_title">اس دن کی کوئی تاریخ نہیں</string>
     <string name="history_empty_sub">کوئی اور تاریخ منتخب کرنے کی کوشش کریں یا اپنا کنکشن چیک کریں۔</string>

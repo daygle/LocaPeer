@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Sonraki Gün</string>
     <string name="history_time_filter">Zaman Filtresi:</string>
     <string name="history_cd_reset_time">Zamanı Sıfırla</string>
+    <string name="history_moving">Hareket halinde</string>
     <string name="history_tab_list">Liste</string>
     <string name="history_empty_title">Bu güne ait geçmiş yok</string>
     <string name="history_empty_sub">Farklı bir tarih seçmeyi veya bağlantınızı kontrol etmeyi deneyin.</string>

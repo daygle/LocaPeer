@@ -538,6 +538,7 @@
     <string name="history_cd_next_day">วันถัดไป</string>
     <string name="history_time_filter">ตัวกรองเวลา:</string>
     <string name="history_cd_reset_time">รีเซ็ตเวลา</string>
+    <string name="history_moving">กำลังเคลื่อนที่</string>
     <string name="history_tab_list">รายการ</string>
     <string name="history_empty_title">ไม่มีประวัติสำหรับวันนี้</string>
     <string name="history_empty_sub">ลองเลือกวันอื่นหรือตรวจสอบการเชื่อมต่อของคุณ</string>

@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Nästa dag</string>
     <string name="history_time_filter">Tidsfilter:</string>
     <string name="history_cd_reset_time">Återställ tid</string>
+    <string name="history_moving">I rörelse</string>
     <string name="history_tab_list">Lista</string>
     <string name="history_empty_title">Ingen historik för denna dag</string>
     <string name="history_empty_sub">Prova att välja ett annat datum eller kontrollera din anslutning.</string>

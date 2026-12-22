@@ -556,6 +556,7 @@
     <string name="history_cd_next_day">Ziua următoare</string>
     <string name="history_time_filter">Filtru de timp:</string>
     <string name="history_cd_reset_time">Resetați ora</string>
+    <string name="history_moving">În mișcare</string>
     <string name="history_tab_list">Listă</string>
     <string name="history_empty_title">Niciun istoric pentru această zi</string>
     <string name="history_empty_sub">Încercați altă dată sau verificați conexiunea.</string>

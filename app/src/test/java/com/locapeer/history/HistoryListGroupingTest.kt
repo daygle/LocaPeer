@@ -29,6 +29,7 @@ class HistoryListGroupingTest {
         when (it) {
             is HistoryListEntry.Reading -> "R${it.ping.id}"
             is HistoryListEntry.Gap -> "G${it.count}"
+            is HistoryListEntry.Span -> error("grouping never builds spans")
         }
     }
 

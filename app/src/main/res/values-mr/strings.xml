@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">पुढील दिवस</string>
     <string name="history_time_filter">वेळ फिल्टर:</string>
     <string name="history_cd_reset_time">वेळ रीसेट करा</string>
+    <string name="history_moving">फिरत आहे</string>
     <string name="history_tab_list">सूची</string>
     <string name="history_empty_title">या दिवसाचा इतिहास नाही</string>
     <string name="history_empty_sub">दुसरी तारीख निवडून पहा किंवा तुमचे कनेक्शन तपासा.</string>

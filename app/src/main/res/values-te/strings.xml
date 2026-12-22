@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">తర్వాతి రోజు</string>
     <string name="history_time_filter">సమయ వడపోత:</string>
     <string name="history_cd_reset_time">సమయాన్ని రీసెట్ చేయి</string>
+    <string name="history_moving">కదలికలో ఉంది</string>
     <string name="history_tab_list">జాబితా</string>
     <string name="history_empty_title">ఈ రోజుకు చరిత్ర లేదు</string>
     <string name="history_empty_sub">మరో తేదీని ఎంచుకోవడానికి ప్రయత్నించండి లేదా మీ కనెక్షన్‌ని తనిఖీ చేయండి.</string>

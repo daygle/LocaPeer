@@ -556,6 +556,7 @@
     <string name="history_cd_next_day">יום הבא</string>
     <string name="history_time_filter">מסנן זמן:</string>
     <string name="history_cd_reset_time">אפס זמן</string>
+    <string name="history_moving">בתנועה</string>
     <string name="history_tab_list">רשימה</string>
     <string name="history_empty_title">אין היסטוריה ליום זה</string>
     <string name="history_empty_sub">נסה לבחור תאריך אחר או בדוק את החיבור שלך.</string>

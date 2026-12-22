@@ -1,6 +1,7 @@
 package com.locapeer.history
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,13 +10,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocationOff
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
@@ -27,7 +37,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.toColorInt
@@ -97,9 +112,13 @@ fun HistoryReportScreen(
     var showEndTimePicker by remember { mutableStateOf(false) }
     var peerDropdownExpanded by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Map, 1: List
+    // The reading "Show on map" was tapped for, so the map tab opens on it.
+    var mapFocusId by remember { mutableStateOf<Long?>(null) }
 
-    val dateFormat = remember { SimpleDateFormat("EEE d MMM yyyy", DisplayFormat.locale()) }
-    val timeFormat = remember(DisplayFormat.use24HourTime) { DisplayFormat.timeFormat(withSeconds = true) }
+    val dateLabel = remember(selectedDayStart) { shortDate(selectedDayStart) }
+    // Seconds only matter when inspecting one reading, so they are left to its details.
+    val timeFormat = remember(DisplayFormat.use24HourTime) { DisplayFormat.timeFormat() }
+    val timeRangeActive = startMinute > 0 || endMinute < MINUTES_PER_DAY
 
     Scaffold(
         topBar = {
@@ -124,7 +143,7 @@ fun HistoryReportScreen(
                 actions = {
                     IconButton(onClick = { showFilters = true }) {
                         // The dot says points may be hidden, so a thinned trail isn't a mystery.
-                        BadgedBox(badge = { if (filters.active) Badge() }) {
+                        BadgedBox(badge = { if (filters.active || timeRangeActive) Badge() }) {
                             Icon(Icons.Default.FilterList, contentDescription = stringResource(R.string.history_filters))
                         }
                     }
@@ -138,134 +157,111 @@ fun HistoryReportScreen(
                 .padding(padding)
         ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Spacer(Modifier.height(12.dp))
-
-                if (broadcasters.isNotEmpty() || selfPubkeyHex != null) {
-                    ExposedDropdownMenuBox(
-                        expanded = peerDropdownExpanded,
-                        onExpandedChange = { peerDropdownExpanded = it }
-                    ) {
-                        OutlinedTextField(
-                            value = when {
-                                selectedPeerId == selfPubkeyHex -> selfDisplayName
-                                selectedPeer != null -> selectedPeer.displayName
-                                else -> stringResource(R.string.history_select_person)
-                            },
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text(stringResource(R.string.history_person_label)) },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(peerDropdownExpanded) },
-                            modifier = Modifier
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
-                                .fillMaxWidth()
-                        )
-                        ExposedDropdownMenu(
-                            expanded = peerDropdownExpanded,
-                            onDismissRequest = { peerDropdownExpanded = false }
-                        ) {
-                            selfPubkeyHex?.let { meId ->
-                                DropdownMenuItem(
-                                    text = { Text(selfDisplayName) },
-                                    onClick = {
-                                        vm.selectPeer(meId)
-                                        peerDropdownExpanded = false
-                                    }
-                                )
-                            }
-                            broadcasters.forEach { peer ->
-                                DropdownMenuItem(
-                                    text = { Text(peer.displayName) },
-                                    onClick = {
-                                        vm.selectPeer(peer.deviceId)
-                                        peerDropdownExpanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                }
-
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 4.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            IconButton(onClick = { vm.prevDay() }) {
-                                Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(R.string.history_cd_prev_day))
-                            }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (broadcasters.isNotEmpty() || selfPubkeyHex != null) {
                             TextButton(
-                                onClick = { showDatePicker = true },
-                                modifier = Modifier.weight(1f)
+                                onClick = { peerDropdownExpanded = true },
+                                contentPadding = PaddingValues(horizontal = 4.dp)
                             ) {
                                 Text(
-                                    dateFormat.format(Date(selectedDayStart)),
+                                    when {
+                                        selectedPeerId == selfPubkeyHex -> selfDisplayName
+                                        selectedPeer != null -> selectedPeer.displayName
+                                        else -> stringResource(R.string.history_select_person)
+                                    },
                                     style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                Icon(
+                                    Icons.Default.ArrowDropDown,
+                                    contentDescription = stringResource(R.string.history_person_label)
                                 )
                             }
-                            IconButton(
-                                onClick = { vm.nextDay() },
-                                enabled = !vm.isToday()
+                            DropdownMenu(
+                                expanded = peerDropdownExpanded,
+                                onDismissRequest = { peerDropdownExpanded = false }
                             ) {
-                                Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.history_cd_next_day))
-                            }
-                        }
-
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.AccessTime, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    stringResource(R.string.history_time_filter),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                TextButton(onClick = { showStartTimePicker = true }) {
-                                    Text(DisplayFormat.clockMinute(startMinute), style = MaterialTheme.typography.labelLarge)
+                                selfPubkeyHex?.let { meId ->
+                                    DropdownMenuItem(
+                                        text = { Text(selfDisplayName) },
+                                        onClick = {
+                                            vm.selectPeer(meId)
+                                            peerDropdownExpanded = false
+                                        }
+                                    )
                                 }
-                                Text("-", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                TextButton(onClick = { showEndTimePicker = true }) {
-                                    // The open end is the next midnight, which the picker shows as 23:59.
-                                    Text(DisplayFormat.clockMinute(endMinute.coerceAtMost(MINUTES_PER_DAY - 1)), style = MaterialTheme.typography.labelLarge)
-                                }
-                            }
-
-                            if (startMinute > 0 || endMinute < MINUTES_PER_DAY) {
-                                IconButton(onClick = { vm.resetTimeRange() }, modifier = Modifier.size(32.dp)) {
-                                    Icon(
-                                        Icons.Default.Close,
-                                        contentDescription = stringResource(R.string.history_cd_reset_time),
-                                        modifier = Modifier.size(18.dp)
+                                broadcasters.forEach { peer ->
+                                    DropdownMenuItem(
+                                        text = { Text(peer.displayName) },
+                                        onClick = {
+                                            vm.selectPeer(peer.deviceId)
+                                            peerDropdownExpanded = false
+                                        }
                                     )
                                 }
                             }
                         }
                     }
+                    Row(modifier = Modifier.weight(1.2f), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { vm.prevDay() }) {
+                            Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(R.string.history_cd_prev_day))
+                        }
+                        TextButton(
+                            onClick = { showDatePicker = true },
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                dateLabel,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
+                            )
+                        }
+                        IconButton(
+                            onClick = { vm.nextDay() },
+                            enabled = !vm.isToday()
+                        ) {
+                            Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.history_cd_next_day))
+                        }
+                    }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                // Only while a range is set, so a partial day never looks like the whole one.
+                if (timeRangeActive) {
+                    InputChip(
+                        selected = true,
+                        onClick = { showFilters = true },
+                        label = { Text("${DisplayFormat.clockMinute(startMinute)} – ${rangeEndLabel(endMinute)}") },
+                        leadingIcon = { Icon(Icons.Default.AccessTime, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                        trailingIcon = {
+                            IconButton(onClick = { vm.resetTimeRange() }, modifier = Modifier.size(24.dp)) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.history_cd_reset_time),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    )
+                }
             }
 
             PrimaryTabRow(selectedTabIndex = selectedTab) {
                 Tab(
                     selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
+                    onClick = {
+                        if (selectedTab != 0) mapFocusId = null
+                        selectedTab = 0
+                    },
                     text = { Text(stringResource(R.string.tab_map)) }
                 )
                 Tab(
@@ -284,6 +280,7 @@ fun HistoryReportScreen(
                             heartbeats = heartbeats,
                             addresses = addresses,
                             isDark = isDark,
+                            focusId = mapFocusId,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -294,9 +291,14 @@ fun HistoryReportScreen(
                     } else {
                         HistoryListTab(
                             heartbeats = heartbeats,
+                            timeline = page.timeline,
                             recordedCount = recordedCount,
                             addresses = addresses,
                             timeFormat = timeFormat,
+                            onShowOnMap = { ping ->
+                                mapFocusId = ping.id
+                                selectedTab = 0
+                            },
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(horizontal = 16.dp)
@@ -313,6 +315,22 @@ fun HistoryReportScreen(
             title = { Text(stringResource(R.string.history_filters)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.history_time_filter), style = MaterialTheme.typography.bodyLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { showStartTimePicker = true }, contentPadding = PaddingValues(0.dp)) {
+                            Text(DisplayFormat.clockMinute(startMinute))
+                        }
+                        Text("–", modifier = Modifier.padding(horizontal = 8.dp))
+                        TextButton(onClick = { showEndTimePicker = true }, contentPadding = PaddingValues(0.dp)) {
+                            Text(rangeEndLabel(endMinute))
+                        }
+                        Spacer(Modifier.weight(1f))
+                        if (timeRangeActive) {
+                            IconButton(onClick = { vm.resetTimeRange() }) {
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.history_cd_reset_time))
+                            }
+                        }
+                    }
                     MetresFilterSliderRow(
                         title = stringResource(R.string.settings_min_distance_filtering),
                         subtitle = stringResource(R.string.settings_min_distance_filtering_subtitle),
@@ -369,6 +387,17 @@ fun HistoryReportScreen(
     }
 }
 
+/** The open end is the next midnight, which the picker shows as 23:59. */
+private fun rangeEndLabel(endMinute: Int): String =
+    DisplayFormat.clockMinute(endMinute.coerceAtMost(MINUTES_PER_DAY - 1))
+
+/** The weekday for this year's days; an older day needs its year more. */
+private fun shortDate(dayStartMs: Long): String {
+    val year = Calendar.getInstance().apply { timeInMillis = dayStartMs }.get(Calendar.YEAR)
+    val pattern = if (year == Calendar.getInstance().get(Calendar.YEAR)) "EEE d MMM" else "d MMM yyyy"
+    return SimpleDateFormat(pattern, DisplayFormat.locale()).format(Date(dayStartMs))
+}
+
 /**
  * Shown when the window has no row to draw. A window whose readings were all hidden by a
  * display filter is not the same as one with nothing recorded: the stored count stays visible
@@ -396,59 +425,154 @@ private fun HistoryEmptyState(recordedCount: Int) {
 @Composable
 private fun HistoryListTab(
     heartbeats: List<HeartbeatEntity>,
+    timeline: List<HistoryListEntry>,
     recordedCount: Int,
     addresses: Map<Long, String>,
     timeFormat: SimpleDateFormat,
+    onShowOnMap: (HeartbeatEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (heartbeats.isEmpty()) {
-        EmptyState(
-            icon = Icons.Default.History,
-            title = stringResource(R.string.history_no_data_title),
-            subtitle = stringResource(R.string.history_no_data_sub),
-            modifier = modifier
-        )
-    } else {
-        var selectedPing by remember { mutableStateOf<HeartbeatEntity?>(null) }
-        ClearSelectionWhenGone(heartbeats, selectedPing) { selectedPing = null }
+    var selectedPing by remember { mutableStateOf<HeartbeatEntity?>(null) }
+    ClearSelectionWhenGone(heartbeats, selectedPing) { selectedPing = null }
+    var expanded by remember { mutableStateOf(emptySet<String>()) }
+    val newestFirst = remember(timeline) { timeline.asReversed() }
 
-        Column(modifier = modifier) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                // The stored count, not the visible rows: a display filter or a collapsed gap
-                // must not change a statement about what was recorded.
-                pluralStringResource(R.plurals.history_pings_recorded, recordedCount, recordedCount),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(8.dp))
-            // Runs of attempts with no position (location off, permission withdrawn) collapse
-            // into one gap line, so a long outage explains itself without flooding the list.
-            val newestFirst = remember(heartbeats) {
-                HistoryListGrouping.group(heartbeats).asReversed()
-            }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(newestFirst, key = { it.key }) { entry ->
-                    when (entry) {
-                        is HistoryListEntry.Reading -> HistoryPingCard(
-                            ping = entry.ping,
-                            address = addresses[entry.ping.id],
-                            timeFormat = timeFormat,
-                            onClick = { selectedPing = entry.ping }
-                        )
-                        is HistoryListEntry.Gap -> HistoryGapCard(entry, timeFormat)
+    Column(modifier = modifier) {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            // The stored count, not the visible rows: a display filter or a collapsed row
+            // must not change a statement about what was recorded.
+            pluralStringResource(R.plurals.history_pings_recorded, recordedCount, recordedCount),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            newestFirst.forEach { entry ->
+                when (entry) {
+                    is HistoryListEntry.Reading -> item(key = "reading${entry.key}") {
+                        HistoryPingCard(entry.ping, addresses[entry.ping.id], timeFormat, onClick = { selectedPing = entry.ping })
+                    }
+                    is HistoryListEntry.Gap -> item(key = "gap${entry.key}") { HistoryGapCard(entry, timeFormat) }
+                    is HistoryListEntry.Span -> {
+                        val key = (if (entry is HistoryListEntry.Stop) "stop" else "trip") + entry.key
+                        val isExpanded = key in expanded
+                        item(key = key) {
+                            HistorySpanCard(
+                                span = entry,
+                                address = if (entry is HistoryListEntry.Stop) {
+                                    entry.readings.firstNotNullOfOrNull { addresses[it.id] }
+                                } else null,
+                                timeFormat = timeFormat,
+                                isExpanded = isExpanded,
+                                onToggle = { expanded = if (isExpanded) expanded - key else expanded + key }
+                            )
+                        }
+                        // Separate lazy items: a day of live updates can put thousands in one span.
+                        if (isExpanded) {
+                            items(entry.readings.asReversed(), key = { "reading${it.id}" }) { ping ->
+                                HistoryPingCard(
+                                    ping, addresses[ping.id], timeFormat,
+                                    onClick = { selectedPing = ping },
+                                    modifier = Modifier.padding(start = 24.dp)
+                                )
+                            }
+                        }
                     }
                 }
-                item { Spacer(Modifier.height(16.dp)) }
             }
+            item { Spacer(Modifier.height(16.dp)) }
         }
+    }
 
-        selectedPing?.let { ping ->
-            HistoryPingDetailDialog(
-                ping = ping,
-                address = addresses[ping.id],
-                onDismiss = { selectedPing = null }
+    selectedPing?.let { ping ->
+        HistoryPingDetailDialog(
+            ping = ping,
+            address = addresses[ping.id],
+            onShowOnMap = { onShowOnMap(ping) },
+            onDismiss = { selectedPing = null }
+        )
+    }
+}
+
+/** One stop or trip; tapping it shows or hides the readings it was built from. */
+@Composable
+private fun HistorySpanCard(
+    span: HistoryListEntry.Span,
+    address: String?,
+    timeFormat: SimpleDateFormat,
+    isExpanded: Boolean,
+    onToggle: () -> Unit
+) {
+    val motion = when (span) {
+        is HistoryListEntry.Stop -> stringResource(R.string.motion_stationary)
+        is HistoryListEntry.Trip ->
+            span.motionState?.let { stringResource(motionLabelResource(it)) } ?: stringResource(R.string.history_moving)
+    }
+    val title = when (span) {
+        is HistoryListEntry.Stop -> address ?: motion
+        is HistoryListEntry.Trip -> "$motion · ~${DisplayFormat.distanceValue(span.distanceM)}"
+    }
+    val times = "${timeFormat.format(Date(span.startMs))} – ${timeFormat.format(Date(span.endMs))}"
+    val duration = DisplayFormat.humanizeRemaining((span.endMs - span.startMs) / 1000)
+    val expandable = span.readings.isNotEmpty()
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (expandable) {
+                        Modifier
+                            .clickable(onClick = onToggle)
+                            // Lets TalkBack announce the state in the user's language.
+                            .semantics {
+                                if (isExpanded) collapse { onToggle(); true } else expand { onToggle(); true }
+                            }
+                    } else Modifier
+                )
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                when (span) {
+                    is HistoryListEntry.Stop -> Icons.Default.Place
+                    is HistoryListEntry.Trip -> when (span.motionState) {
+                        "WALKING" -> Icons.AutoMirrored.Filled.DirectionsWalk
+                        "RUNNING" -> Icons.AutoMirrored.Filled.DirectionsRun
+                        "CYCLING" -> Icons.AutoMirrored.Filled.DirectionsBike
+                        "DRIVING" -> Icons.Default.DirectionsCar
+                        else -> Icons.Default.Timeline
+                    }
+                },
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
             )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    "$times · $duration",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (expandable) {
+                Icon(
+                    if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -518,6 +642,7 @@ private fun HistoryMapTab(
     heartbeats: List<HeartbeatEntity>,
     addresses: Map<Long, String>,
     isDark: Boolean,
+    focusId: Long?,
     modifier: Modifier = Modifier
 ) {
     if (heartbeats.isEmpty()) {
@@ -532,7 +657,9 @@ private fun HistoryMapTab(
 
     val context = LocalContext.current
     var map by remember { mutableStateOf<LocaMapController?>(null) }
-    var selectedPing by remember { mutableStateOf<HeartbeatEntity?>(null) }
+    var selectedPing by remember { mutableStateOf(heartbeats.firstOrNull { it.id == focusId }) }
+    // Opened from the list: the first camera move goes to that reading, not the whole day.
+    var focusPending by remember { mutableStateOf(selectedPing != null) }
     ClearSelectionWhenGone(heartbeats, selectedPing) { selectedPing = null }
     val timestampFormat = remember(DisplayFormat.use24HourTime) {
         SimpleDateFormat("d MMM yyyy · ${DisplayFormat.timePattern(withSeconds = true)}", DisplayFormat.locale())
@@ -544,6 +671,7 @@ private fun HistoryMapTab(
     LaunchedEffect(selectedPing, map) {
         val ping = selectedPing ?: return@LaunchedEffect
         val mv = map ?: return@LaunchedEffect
+        if (focusPending) return@LaunchedEffect
         val latOffset = mv.map.projection.visibleRegion.latLngBounds.latitudeSpan * 0.2
         // Recentring can shift a pole-side pin past the valid latitude range; clamp it.
         mv.animateTo((ping.lat - latOffset).coerceIn(-90.0, 90.0), ping.lng)
@@ -559,9 +687,11 @@ private fun HistoryMapTab(
     // camera back out. A single fix has no bounds to fit, so it gets a useful neighbourhood view.
     LaunchedEffect(mappedPings, map) {
         val mv = map ?: return@LaunchedEffect
+        val focused = selectedPing.takeIf { focusPending }
+        focusPending = false
         if (mappedPings.isEmpty()) return@LaunchedEffect
         mv.fit(
-            mappedPings.map { LatLng(it.lat, it.lng) },
+            (focused?.let { listOf(it) } ?: mappedPings).map { LatLng(it.lat, it.lng) },
             paddingPx = 64,
             animate = false,
             singlePointZoom = MapGeometry.fromLegacyZoom(14.0)
@@ -763,11 +893,12 @@ private fun HistoryPingCard(
     ping: HeartbeatEntity,
     address: String?,
     timeFormat: SimpleDateFormat,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = if (ping.isSos)
                 MaterialTheme.colorScheme.errorContainer
@@ -784,93 +915,41 @@ private fun HistoryPingCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
-                Text(
-                    timeFormat.format(Date(ping.timestamp)),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (ping.isSos) MaterialTheme.colorScheme.onErrorContainer
-                            else MaterialTheme.colorScheme.primary
+            Text(
+                timeFormat.format(Date(ping.timestamp)),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = if (ping.isSos) MaterialTheme.colorScheme.onErrorContainer
+                        else MaterialTheme.colorScheme.primary
+            )
+            if (ping.isSos) {
+                Icon(
+                    Icons.Default.Warning,
+                    contentDescription = stringResource(R.string.map_sos),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(16.dp)
                 )
-                if (ping.isSos) {
-                    Spacer(Modifier.height(2.dp))
-                    Icon(
-                        Icons.Default.Warning,
-                        contentDescription = stringResource(R.string.map_sos),
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
             }
-
-            VerticalDivider(modifier = Modifier.height(56.dp))
-
             Column(modifier = Modifier.weight(1f)) {
-                val hasPosition = ping.hasMappedPosition()
+                val moving = !ping.motionState.equals("STATIONARY", ignoreCase = true) && ping.speed > 0f
+                val motion = stringResource(motionLabelResource(ping.motionState)) +
+                    if (moving) " · ${DisplayFormat.speedValue(ping.speed)}" else ""
+                // Why it was never shared matters more than how the phone was moving.
+                val summary = if (ping.isAccepted) motion else rejectReasonLabel(ping.parsedRejectReason)
+                Text(
+                    address?.takeIf { it.isNotBlank() } ?: summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
                 if (!address.isNullOrBlank()) {
                     Text(
-                        address,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 2
-                    )
-                    if (hasPosition) {
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            "%.5f°, %.5f°".format(ping.lat, ping.lng),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                } else if (hasPosition) {
-                    Text(
-                        "%.5f°, %.5f°".format(ping.lat, ping.lng),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium
-                    )
-                } else {
-                    // No position was captured for this attempt - show why instead of a
-                    // placeholder 0,0 that never existed.
-                    Text(
-                        rejectReasonLabel(ping.parsedRejectReason),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium
+                        summary,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "±${DisplayFormat.distanceValue(ping.accuracy.toDouble())}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        "🔋 ${ping.battery}%",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        speedLabel(ping.motionState, ping.speed, ping.bearing),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (ping.altitude != 0.0) {
-                        Text(
-                            "⛰ ${DisplayFormat.elevationValue(ping.altitude)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    if (!ping.isAccepted) {
-                        Text(
-                            rejectReasonLabel(ping.parsedRejectReason),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                MotionChip(ping.motionState)
             }
         }
     }
@@ -880,6 +959,7 @@ private fun HistoryPingCard(
 private fun HistoryPingDetailDialog(
     ping: HeartbeatEntity,
     address: String?,
+    onShowOnMap: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val fullTimeFormat = remember(DisplayFormat.use24HourTime) {
@@ -895,6 +975,9 @@ private fun HistoryPingDetailDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
         },
+        dismissButton = if (ping.hasMappedPosition()) {
+            { TextButton(onClick = onShowOnMap) { Text(stringResource(R.string.contacts_cd_show_on_map)) } }
+        } else null,
         icon = {
             Icon(
                 if (ping.isSos) Icons.Default.Warning else Icons.Default.History,
