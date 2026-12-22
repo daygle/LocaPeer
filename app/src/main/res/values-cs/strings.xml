@@ -916,8 +916,14 @@
     <string name="chat_file_generic_name">Příloha</string>
     <string name="chat_cd_attach_file">Připojit soubor</string>
     <string name="chat_file_tap_to_open">Klepnutím otevřete</string>
-    <string name="chat_file_too_large">Soubor je příliš velký (max. 100 KB)</string>
+    <string name="chat_file_too_large">Soubor je příliš velký (max. 100 KB). Zkuste místo toho poslat odkaz.</string>
     <string name="chat_attach_file_limit">Max. 100 KB</string>
+    <string name="chat_copy">Kopírovat</string>
+    <string name="chat_copied">Zkopírováno</string>
+    <string name="chat_saved">Uloženo</string>
+    <string name="chat_save_failed">Uložení se nezdařilo</string>
+    <string name="chat_attach_file_photo_note">Fotky si ponechají skryté údaje, například místo pořízení</string>
+    <string name="chat_link_no_app">Tento odkaz nedokáže otevřít žádná aplikace</string>
     <string name="chat_attach_photo_note">Před odesláním se zmenší</string>
     <string name="chat_message_too_large">Tato zpráva je příliš dlouhá na odeslání. Zkraťte ji nebo ji odešlete po částech.</string>
     <string name="chat_message_send_failed">Zprávu se nepodařilo odeslat. Zkuste to znovu.</string>

@@ -885,8 +885,14 @@
     <string name="chat_file_generic_name">Adjunto</string>
     <string name="chat_cd_attach_file">Adjuntar archivo</string>
     <string name="chat_file_tap_to_open">Toca para abrir</string>
-    <string name="chat_file_too_large">El archivo es demasiado grande (máx. 100 KB)</string>
+    <string name="chat_file_too_large">El archivo es demasiado grande (máx. 100 KB). Intenta enviar un enlace en su lugar.</string>
     <string name="chat_attach_file_limit">Máx. 100 KB</string>
+    <string name="chat_copy">Copiar</string>
+    <string name="chat_copied">Copiado</string>
+    <string name="chat_saved">Guardado</string>
+    <string name="chat_save_failed">No se pudo guardar</string>
+    <string name="chat_attach_file_photo_note">Las fotos conservan datos ocultos, como dónde se tomaron</string>
+    <string name="chat_link_no_app">Ninguna app puede abrir este enlace</string>
     <string name="chat_attach_photo_note">Se reduce su tamaño antes de enviarla</string>
     <string name="chat_message_too_large">Este mensaje es demasiado largo para enviarlo. Acórtalo o envíalo por partes.</string>
     <string name="chat_message_send_failed">No se pudo enviar el mensaje. Inténtalo de nuevo.</string>

@@ -901,8 +901,14 @@
     <string name="chat_file_generic_name">קובץ מצורף</string>
     <string name="chat_cd_attach_file">צירוף קובץ</string>
     <string name="chat_file_tap_to_open">הקש כדי לפתוח</string>
-    <string name="chat_file_too_large">הקובץ גדול מדי (עד 100 KB)</string>
+    <string name="chat_file_too_large">הקובץ גדול מדי (עד 100 KB). אפשר לנסות לשלוח קישור במקום.</string>
     <string name="chat_attach_file_limit">עד 100 KB</string>
+    <string name="chat_copy">העתקה</string>
+    <string name="chat_copied">הועתק</string>
+    <string name="chat_saved">נשמר</string>
+    <string name="chat_save_failed">לא ניתן לשמור</string>
+    <string name="chat_attach_file_photo_note">תמונות שומרות פרטים מוסתרים, כמו המקום שבו צולמו</string>
+    <string name="chat_link_no_app">אין אפליקציה שיכולה לפתוח את הקישור הזה</string>
     <string name="chat_attach_photo_note">מוקטנת לפני השליחה</string>
     <string name="chat_message_too_large">ההודעה ארוכה מדי לשליחה. אפשר לקצר אותה או לשלוח אותה בכמה חלקים.</string>
     <string name="chat_message_send_failed">לא ניתן היה לשלוח את ההודעה. כדאי לנסות שוב.</string>

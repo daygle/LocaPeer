@@ -901,8 +901,14 @@
     <string name="chat_file_generic_name">Atașament</string>
     <string name="chat_cd_attach_file">Atașează fișier</string>
     <string name="chat_file_tap_to_open">Atinge pentru a deschide</string>
-    <string name="chat_file_too_large">Fișierul este prea mare (max. 100 KB)</string>
+    <string name="chat_file_too_large">Fișierul este prea mare (max. 100 KB). Încearcă să trimiți un link.</string>
     <string name="chat_attach_file_limit">Max. 100 KB</string>
+    <string name="chat_copy">Copiază</string>
+    <string name="chat_copied">Copiat</string>
+    <string name="chat_saved">Salvat</string>
+    <string name="chat_save_failed">Nu s-a putut salva</string>
+    <string name="chat_attach_file_photo_note">Fotografiile păstrează detalii ascunse, cum ar fi locul în care au fost făcute</string>
+    <string name="chat_link_no_app">Nicio aplicație nu poate deschide acest link</string>
     <string name="chat_attach_photo_note">Se micșorează înainte de trimitere</string>
     <string name="chat_message_too_large">Mesajul este prea lung pentru a fi trimis. Scurtează-l sau trimite-l în mai multe părți.</string>
     <string name="chat_message_send_failed">Mesajul nu a putut fi trimis. Încearcă din nou.</string>

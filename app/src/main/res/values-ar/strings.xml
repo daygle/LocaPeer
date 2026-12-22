@@ -946,8 +946,14 @@
     <string name="chat_file_generic_name">مرفق</string>
     <string name="chat_cd_attach_file">إرفاق ملف</string>
     <string name="chat_file_tap_to_open">اضغط للفتح</string>
-    <string name="chat_file_too_large">الملف كبير جدًا (بحد أقصى 100 كيلوبايت)</string>
+    <string name="chat_file_too_large">الملف كبير جدًا (بحد أقصى 100 كيلوبايت). جرّب إرسال رابط إليه بدلاً من ذلك.</string>
     <string name="chat_attach_file_limit">بحد أقصى 100 كيلوبايت</string>
+    <string name="chat_copy">نسخ</string>
+    <string name="chat_copied">تم النسخ</string>
+    <string name="chat_saved">تم الحفظ</string>
+    <string name="chat_save_failed">تعذّر الحفظ</string>
+    <string name="chat_attach_file_photo_note">تحتفظ الصور بتفاصيل مخفية، مثل مكان التقاطها</string>
+    <string name="chat_link_no_app">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
     <string name="chat_attach_photo_note">يُصغَّر حجمها قبل الإرسال</string>
     <string name="chat_message_too_large">هذه الرسالة طويلة جدًا ولا يمكن إرسالها. اختصرها أو أرسلها على أجزاء.</string>
     <string name="chat_message_send_failed">تعذّر إرسال الرسالة. حاول مرة أخرى.</string>

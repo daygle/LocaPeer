@@ -1427,7 +1427,7 @@ class MessagingViewModel @Inject constructor(
                     _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
                     return@launch
                 }
-                val safeName = sanitizeFilename(msg.mediaFilename)
+                val safeName = safeAttachmentName(msg.mediaFilename)
                 val file = withContext(Dispatchers.IO) {
                     val root = File(context.cacheDir, "attachments").apply { mkdirs() }
                     val directory = Files.createTempDirectory(root.toPath(), "open-").toFile()
@@ -1457,12 +1457,29 @@ class MessagingViewModel @Inject constructor(
         }
     }
 
-    /** Reduces a possibly-hostile remote filename to a safe basename for the attachments cache. */
-    private fun sanitizeFilename(name: String?): String {
-        val base = name?.substringAfterLast('/')?.substringAfterLast('\\')?.trim().orEmpty()
-        // Keep only characters that are safe in a filename; collapse everything else to '_'.
-        val cleaned = base.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('.', '_')
-        return cleaned.ifBlank { "attachment" }.take(120)
+    /** Writes the attachment of message [messageId] to [uri], the place the user picked for it. */
+    fun saveAttachment(messageId: String, uri: Uri) {
+        launchToCompletion {
+            val saved = try {
+                val bytes = loadMedia(messageId)?.let {
+                    withContext(Dispatchers.Default) { MediaUtils.decodeBase64(it) }
+                }
+                bytes != null && bytes.isNotEmpty() && withContext(Dispatchers.IO) {
+                    // "wt" also shortens an existing file the user chose to replace.
+                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes); true } ?: false
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("MessagingViewModel", "saveAttachment failed", e)
+                false
+            }
+            _mediaError.tryEmit(
+                context.getString(
+                    if (saved) com.locapeer.R.string.chat_saved else com.locapeer.R.string.chat_save_failed
+                )
+            )
+        }
     }
 
     private fun sendMediaMessage(peerId: String, media: MediaMessage, contentType: String, previewText: String) {

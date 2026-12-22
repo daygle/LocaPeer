@@ -870,8 +870,14 @@
     <string name="chat_file_generic_name">附件</string>
     <string name="chat_cd_attach_file">添加文件</string>
     <string name="chat_file_tap_to_open">点按以打开</string>
-    <string name="chat_file_too_large">文件太大（最大 100 KB）</string>
+    <string name="chat_file_too_large">文件太大（最大 100 KB）。可以改为发送链接。</string>
     <string name="chat_attach_file_limit">最大 100 KB</string>
+    <string name="chat_copy">复制</string>
+    <string name="chat_copied">已复制</string>
+    <string name="chat_saved">已保存</string>
+    <string name="chat_save_failed">无法保存</string>
+    <string name="chat_attach_file_photo_note">照片会保留拍摄地点等隐藏信息</string>
+    <string name="chat_link_no_app">没有应用可以打开此链接</string>
     <string name="chat_attach_photo_note">发送前会缩小</string>
     <string name="chat_message_too_large">这条消息太长，无法发送。请缩短后发送，或分成几条发送。</string>
     <string name="chat_message_send_failed">无法发送消息。请重试。</string>

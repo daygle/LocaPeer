@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">Pêvek</string>
     <string name="chat_cd_attach_file">Pel pêve bike</string>
     <string name="chat_file_tap_to_open">Ji bo vekirinê bitikîne</string>
-    <string name="chat_file_too_large">Pel pir mezin e (herî zêde 100 KB)</string>
+    <string name="chat_file_too_large">Pel pir mezin e (herî zêde 100 KB). Li şûna wê girêdanekê bişîne.</string>
     <string name="chat_attach_file_limit">Herî zêde 100 KB</string>
+    <string name="chat_copy">Kopî bike</string>
+    <string name="chat_copied">Hat kopîkirin</string>
+    <string name="chat_saved">Hat tomarkirin</string>
+    <string name="chat_save_failed">Nehat tomarkirin</string>
+    <string name="chat_attach_file_photo_note">Wêne hûrguliyên veşartî diparêzin, wek cihê ku hatine kişandin</string>
+    <string name="chat_link_no_app">Tu sepan nikare vê girêdanê veke</string>
     <string name="chat_attach_photo_note">Berî şandinê tê biçûkkirin</string>
     <string name="chat_message_too_large">Ev peyam ji bo şandinê pir dirêj e. Wê kurt bike an jî bi beşan bişîne.</string>
     <string name="chat_message_send_failed">Peyam nehat şandin. Dîsa biceribîne.</string>

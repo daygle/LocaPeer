@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">இணைப்பு</string>
     <string name="chat_cd_attach_file">கோப்பை இணைக்கவும்</string>
     <string name="chat_file_tap_to_open">திறக்க தட்டவும்</string>
-    <string name="chat_file_too_large">கோப்பு மிகப் பெரியது (அதிகபட்சம் 100 KB)</string>
+    <string name="chat_file_too_large">கோப்பு மிகப் பெரியது (அதிகபட்சம் 100 KB). பதிலாக ஒரு இணைப்பை அனுப்பிப் பாருங்கள்.</string>
     <string name="chat_attach_file_limit">அதிகபட்சம் 100 KB</string>
+    <string name="chat_copy">நகலெடு</string>
+    <string name="chat_copied">நகலெடுக்கப்பட்டது</string>
+    <string name="chat_saved">சேமிக்கப்பட்டது</string>
+    <string name="chat_save_failed">சேமிக்க முடியவில்லை</string>
+    <string name="chat_attach_file_photo_note">எடுக்கப்பட்ட இடம் போன்ற மறைந்த விவரங்கள் படங்களில் இருக்கும்</string>
+    <string name="chat_link_no_app">எந்த ஆப்ஸாலும் இந்த இணைப்பைத் திறக்க முடியாது</string>
     <string name="chat_attach_photo_note">அனுப்பும் முன் அளவு குறைக்கப்படும்</string>
     <string name="chat_message_too_large">இந்தச் செய்தி அனுப்புவதற்கு மிகவும் நீளமாக உள்ளது. இதைச் சுருக்கவும் அல்லது பகுதிகளாக அனுப்பவும்.</string>
     <string name="chat_message_send_failed">செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>

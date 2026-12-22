@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">Lakip</string>
     <string name="chat_cd_attach_file">Maglakip ng file</string>
     <string name="chat_file_tap_to_open">I-tap para buksan</string>
-    <string name="chat_file_too_large">Masyadong malaki ang file (max 100 KB)</string>
+    <string name="chat_file_too_large">Masyadong malaki ang file (max 100 KB). Subukang magpadala na lang ng link.</string>
     <string name="chat_attach_file_limit">Max 100 KB</string>
+    <string name="chat_copy">Kopyahin</string>
+    <string name="chat_copied">Nakopya</string>
+    <string name="chat_saved">Na-save</string>
+    <string name="chat_save_failed">Hindi ma-save</string>
+    <string name="chat_attach_file_photo_note">May mga nakatagong detalye ang mga larawan, gaya ng kung saan kinuha ang mga ito</string>
+    <string name="chat_link_no_app">Walang app na makakapagbukas ng link na ito</string>
     <string name="chat_attach_photo_note">Pinaliliit bago ipadala</string>
     <string name="chat_message_too_large">Masyadong mahaba ang mensahe para maipadala. Paikliin ito o ipadala nang paunti-unti.</string>
     <string name="chat_message_send_failed">Hindi naipadala ang mensahe. Subukan ulit.</string>

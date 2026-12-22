@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">ضمیمه</string>
     <string name="chat_cd_attach_file">دوتنه ضمیمه کړئ</string>
     <string name="chat_file_tap_to_open">د پرانیستلو لپاره ټک ووهئ</string>
-    <string name="chat_file_too_large">دوتنه ډېره لویه ده (تر ۱۰۰ KB)</string>
+    <string name="chat_file_too_large">دوتنه ډېره لویه ده (تر ۱۰۰ KB). پر ځای یې لینک ولېږئ.</string>
     <string name="chat_attach_file_limit">تر ۱۰۰ KB</string>
+    <string name="chat_copy">کاپي</string>
+    <string name="chat_copied">کاپي شو</string>
+    <string name="chat_saved">خوندي شو</string>
+    <string name="chat_save_failed">خوندي نه شو</string>
+    <string name="chat_attach_file_photo_note">انځورونه پټ معلومات ساتي، لکه چېرته چې اخیستل شوي</string>
+    <string name="chat_link_no_app">هېڅ اپلېکېشن دا لینک نه شي پرانیستلی</string>
     <string name="chat_attach_photo_note">له لېږلو مخکې یې کچه کمېږي</string>
     <string name="chat_message_too_large">دا پیغام د لېږلو لپاره ډېر اوږد دی. لنډ یې کړئ یا یې په برخو کې ولېږئ.</string>
     <string name="chat_message_send_failed">پیغام ونه لېږل شو. بیا هڅه وکړئ.</string>
