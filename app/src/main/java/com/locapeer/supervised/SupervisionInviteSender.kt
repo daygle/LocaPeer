@@ -138,7 +138,7 @@ class SupervisionInviteSender @Inject constructor(
     }
 
     private suspend fun buildEvent(invite: PendingInvite): NostrEvent {
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val settings = prefs.settings.first()
         val myRelay = relayClient.advertisedRelay()
         val payload = json.encodeToString(
@@ -147,8 +147,7 @@ class SupervisionInviteSender @Inject constructor(
                 supervisorRelayUrl = myRelay
             )
         )
-        return NostrEvent.build(
-            privKeyHex = privHex,
+        return NostrEvent.rumor(
             pubKeyHex = pubHex,
             kind = NostrEventKind.SUPERVISED_INVITE,
             content = payload,

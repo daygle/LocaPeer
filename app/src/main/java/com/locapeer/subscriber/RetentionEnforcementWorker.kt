@@ -107,7 +107,7 @@ class RetentionEnforcementWorker @AssistedInject constructor(
 
             // Local deletion must not depend on the Keystore being available.
             if (!hasRemoteWork) return Result.success()
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
 
             // Per-peer remote purges
             for (cfg in configs) {
@@ -123,7 +123,6 @@ class RetentionEnforcementWorker @AssistedInject constructor(
                         recipientPubKeyHex = peer.publicKeyHex,
                         deleteOlderThanMs = cutoffMs,
                         kind = NostrEventKind.PURGE_REQUEST,
-                        privHex = privHex,
                         pubHex = pubHex
                     )
                 }
@@ -135,7 +134,6 @@ class RetentionEnforcementWorker @AssistedInject constructor(
                         recipientPubKeyHex = peer.publicKeyHex,
                         deleteOlderThanMs = cutoffMs,
                         kind = NostrEventKind.MESSAGE_PURGE_REQUEST,
-                        privHex = privHex,
                         pubHex = pubHex
                     )
                 }
@@ -154,15 +152,13 @@ class RetentionEnforcementWorker @AssistedInject constructor(
         recipientPubKeyHex: String,
         deleteOlderThanMs: Long,
         kind: Int,
-        privHex: String,
         pubHex: String
     ) {
         val payload = Json.encodeToString(
             PurgeRequestPayload(deviceId = pubHex, deleteOlderThanMs = deleteOlderThanMs)
         )
         relayClient.publishEvent(
-            NostrEvent.build(
-                privKeyHex = privHex,
+            NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = kind,
                 content = payload,

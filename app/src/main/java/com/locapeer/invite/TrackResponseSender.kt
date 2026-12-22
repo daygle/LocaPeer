@@ -148,7 +148,7 @@ class TrackResponseSender @Inject constructor(
     }
 
     private suspend fun publish(response: PendingResponse) {
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val acceptedRole = response.acceptedRole
         if (acceptedRole != null) {
             val payload = TrackAcceptPayload(
@@ -160,7 +160,7 @@ class TrackResponseSender @Inject constructor(
             )
             publish(
                 response.peerPubkey, response.peerRelay, NostrEventKind.TRACK_ACCEPT,
-                json.encodeToString(payload), privHex, pubHex
+                json.encodeToString(payload), pubHex
             )
             return
         }
@@ -172,7 +172,7 @@ class TrackResponseSender @Inject constructor(
         )
         publish(
             response.peerPubkey, response.peerRelay, NostrEventKind.TRACK_DECLINE,
-            json.encodeToString(payload), privHex, pubHex
+            json.encodeToString(payload), pubHex
         )
     }
 
@@ -184,13 +184,11 @@ class TrackResponseSender @Inject constructor(
         recipientRelay: String,
         kind: Int,
         plaintext: String,
-        privHex: String,
         pubHex: String,
     ) {
         if (recipientRelay.isNotBlank()) relayClient.connect(recipientRelay)
         relayClient.publishEvent(
-            NostrEvent.build(
-                privKeyHex = privHex,
+            NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = kind,
                 content = plaintext,

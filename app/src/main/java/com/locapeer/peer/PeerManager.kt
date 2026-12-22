@@ -223,10 +223,9 @@ class PeerManager @Inject constructor(
     private suspend fun sendDataEvent(deviceId: String, kind: Int) {
         try {
             val peer = peerDao.getPeer(deviceId) ?: return
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val payload = DataDeletionPayload(senderPubKeyHex = pubHex)
-            val event = NostrEvent.build(
-                privKeyHex = privHex,
+            val event = NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = kind,
                 content = json.encodeToString(payload),
@@ -247,10 +246,9 @@ class PeerManager @Inject constructor(
     private suspend fun notifyPeerRemoved(deviceId: String) {
         try {
             val peer = peerDao.getPeer(deviceId) ?: return
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val payload = PeerRemovedPayload(removedByDeviceId = pubHex)
-            val event = NostrEvent.build(
-                privKeyHex = privHex,
+            val event = NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.PEER_REMOVED,
                 content = json.encodeToString(payload),

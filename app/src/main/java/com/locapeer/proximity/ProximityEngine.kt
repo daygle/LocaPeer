@@ -229,14 +229,13 @@ class ProximityEngine @Inject constructor(
     private fun sendTrackingAlertToPeer(peerPubkey: String, snapshot: ProximityStateSnapshot) {
         scope.launch {
             try {
-                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val (_, pubHex) = keyManager.ensureKeypair()
                 val myName = prefs.settings.first().displayName.ifBlank { context.getString(R.string.notif_someone) }
                 val payload = TrackingAlertPayload(
                     type = "PROXIMITY",
                     triggerName = myName
                 )
-                val event = NostrEvent.build(
-                    privKeyHex = privHex,
+                val event = NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.TRACKING_ALERT,
                     content = Json.encodeToString(payload),

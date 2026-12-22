@@ -28,13 +28,12 @@ class CircleDisbandSender @Inject constructor(
 
     /** Sends the notice to each of [recipients] (our own key is skipped). Failures are logged per recipient. */
     suspend fun send(circleId: String, recipients: Collection<String>, controlVersion: Long) {
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(CircleDisbandPayload(circleId, controlVersion.takeIf { it > 0 }))
         withContext(Dispatchers.Default) {
             recipients.filter { !it.equals(pubHex, ignoreCase = true) }.distinct().forEach { memberPub ->
                 try {
-                    val event = NostrEvent.build(
-                        privKeyHex = privHex,
+                    val event = NostrEvent.rumor(
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.CIRCLE_DISBAND,
                         content = payload,

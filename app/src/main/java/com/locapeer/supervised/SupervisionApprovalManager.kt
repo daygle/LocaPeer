@@ -233,7 +233,7 @@ class SupervisionApprovalManager @Inject constructor(
      *  clearing first would leave the device gated with nobody left to answer it. */
     private suspend fun publishAnswer(answer: StoredAnswer) {
         val request = answer.request
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val payload: String
         val kind: Int
         when (request.type) {
@@ -256,8 +256,7 @@ class SupervisionApprovalManager @Inject constructor(
                 kind = NostrEventKind.CONTACT_ADD_RESPONSE
             }
         }
-        val event = NostrEvent.build(
-            privKeyHex = privHex,
+        val event = NostrEvent.rumor(
             pubKeyHex = pubHex,
             kind = kind,
             content = payload,

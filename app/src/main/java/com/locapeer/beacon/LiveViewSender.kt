@@ -169,7 +169,7 @@ class LiveViewSender @Inject constructor(
         }
         val watched = synchronized(lock) { targets.values.toSet() }
         if (watched.isEmpty()) return false
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val recipients = peerDao.getAllPeers().first().filter {
             (it.publicKeyHex in watched || it.deviceId in watched) &&
                 (it.locationRole == PeerEntity.ROLE_RECEIVE || it.locationRole == PeerEntity.ROLE_SEND_RECEIVE)
@@ -181,8 +181,7 @@ class LiveViewSender @Inject constructor(
         )
         recipients.forEach { recipient ->
             try {
-                val event = NostrEvent.build(
-                    privKeyHex = privHex,
+                val event = NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.LIVE_VIEW_REQUEST,
                     content = payloadJson,

@@ -154,7 +154,7 @@ class SupervisionInviteResponder @Inject constructor(
     }
 
     private suspend fun publish(response: PendingInviteResponse) {
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(
             SupervisedInviteResponsePayload(
                 devicePubkeyHex = pubHex,
@@ -162,8 +162,7 @@ class SupervisionInviteResponder @Inject constructor(
             )
         )
         relayClient.publishEvent(
-            NostrEvent.build(
-                privKeyHex = privHex,
+            NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.SUPERVISED_INVITE_RESPONSE,
                 content = payload,

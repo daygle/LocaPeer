@@ -135,8 +135,12 @@ data class NostrEvent(
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
 
-        fun build(
-            privKeyHex: String,
+        /**
+         * An unsigned application event (a NIP-59 *rumor*), to be sent through [GiftWrap]. It is
+         * authenticated by the seal around it; NIP-59 leaves the rumor itself unsigned so a
+         * leaked copy proves nothing about who wrote it.
+         */
+        fun rumor(
             pubKeyHex: String,
             kind: Int,
             content: String,
@@ -146,21 +150,30 @@ data class NostrEvent(
         ): NostrEvent {
             // Every application event says which protocol this release speaks (see Protocol.kt).
             val tags = withProtocolTag(kind, tags)
-            val serialized = serializeForId(pubKeyHex, createdAt, kind, tags, content)
-            val idBytes = crypto.sha256(serialized.toByteArray(StandardCharsets.UTF_8))
-            val idHex = crypto.bytesToHex(idBytes)
-            val privBytes = crypto.hexToBytes(privKeyHex)
-            val sigBytes = crypto.schnorrSign(idBytes, privBytes)
-            val sigHex = crypto.bytesToHex(sigBytes)
             return NostrEvent(
-                id = idHex,
+                id = computeId(pubKeyHex, createdAt, kind, tags, content, crypto),
                 pubkey = pubKeyHex,
                 createdAt = createdAt,
                 kind = kind,
                 tags = tags,
-                content = content,
-                sig = sigHex
+                content = content
             )
+        }
+
+        /** A signed event, for what a relay or recipient verifies: seals, gift wraps and relay
+         *  sign-in. Application events use [rumor]. */
+        internal fun buildSigned(
+            privKeyHex: String,
+            pubKeyHex: String,
+            kind: Int,
+            content: String,
+            tags: List<List<String>> = emptyList(),
+            crypto: CryptoUtils,
+            createdAt: Long = System.currentTimeMillis() / 1000L
+        ): NostrEvent {
+            val event = rumor(pubKeyHex, kind, content, tags, crypto, createdAt)
+            val sig = crypto.schnorrSign(crypto.hexToBytes(event.id), crypto.hexToBytes(privKeyHex))
+            return event.copy(sig = crypto.bytesToHex(sig))
         }
 
         /** NIP-01 event id of these fields, as lowercase hex. */

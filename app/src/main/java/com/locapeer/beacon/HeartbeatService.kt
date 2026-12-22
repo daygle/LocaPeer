@@ -1994,7 +1994,7 @@ class HeartbeatService : LifecycleService() {
 
         lifecycleScope.launch {
             try {
-                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val (_, pubHex) = keyManager.ensureKeypair()
                 // Decoded once per pulse rather than once per recipient.
                 val settings = prefs.settings.first()
 
@@ -2107,7 +2107,7 @@ class HeartbeatService : LifecycleService() {
 
                 var sentCount = 0
 
-                // Move heavy crypto (Schnorr signing + gift wrapping) to Default dispatcher
+                // Encode and hash each contact's event on the Default dispatcher
                 // to avoid skipping frames on the main thread.
                 val nowSec = nowMs / 1000L
                 withContext(Dispatchers.Default) {
@@ -2176,8 +2176,7 @@ class HeartbeatService : LifecycleService() {
                             val payloadJson = Json.encodeToString(payload)
 
                             val kind = if (isSos) NostrEventKind.SOS_ALERT else NostrEventKind.HEARTBEAT
-                            val event = NostrEvent.build(
-                                privKeyHex = privHex,
+                            val event = NostrEvent.rumor(
                                 pubKeyHex = pubHex,
                                 kind = kind,
                                 content = payloadJson,

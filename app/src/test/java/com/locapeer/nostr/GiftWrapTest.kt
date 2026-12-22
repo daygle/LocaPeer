@@ -10,6 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.mockingDetails
 import org.mockito.stubbing.Answer
 
 class GiftWrapTest {
@@ -24,8 +25,7 @@ class GiftWrapTest {
         to: Key = bob,
         kind: Int = NostrEventKind.ENCRYPTED_DM,
         extraTags: List<List<String>> = emptyList(),
-    ) = NostrEvent.build(
-        privKeyHex = from.priv,
+    ) = NostrEvent.rumor(
         pubKeyHex = from.pub,
         kind = kind,
         content = "hello",
@@ -41,7 +41,43 @@ class GiftWrapTest {
 
         val rumor = GiftWrap.unwrap(wrap, bob.priv, bob.pub, crypto)
 
-        assertEquals(inner.copy(sig = ""), rumor)
+        assertEquals("", inner.sig)
+        assertEquals(inner, rumor)
+    }
+
+    @Test fun `a rumor has the NIP-01 id a signed event would have`() {
+        val inner = NostrEvent.rumor(alice.pub, NostrEventKind.TYPING, "hi", listOf(listOf("p", bob.pub)), crypto, 1_700_000_000L)
+        val canonical = """[0,"${alice.pub}",1700000000,${NostrEventKind.TYPING},[["p","${bob.pub}"],""" +
+            """["$PROTOCOL_TAG","$LOCAPEER_PROTOCOL","$LOCAPEER_MIN_READ_PROTOCOL"]],"hi"]"""
+        assertEquals(hex(sha256(canonical.toByteArray())), inner.id)
+
+        val signed = NostrEvent.buildSigned(alice.priv, alice.pub, NostrEventKind.TYPING, "hi", listOf(listOf("p", bob.pub)), crypto, 1_700_000_000L)
+        assertEquals(inner, signed.copy(sig = ""))
+        assertTrue(NostrEvent.verify(signed, crypto))
+    }
+
+    @Test fun `sending an event signs only the seal and the wrap`() {
+        val wrap = GiftWrap.wrap(dm(), bob.pub, alice.priv, crypto, ephemeral = false)
+        assertEquals(2, mockingDetails(crypto).invocations.count { it.method.name == "schnorrSign" })
+
+        assertTrue(NostrEvent.verify(wrap, crypto))
+        val seal = NostrEventJson.decode(crypto.nip44Decrypt(crypto.hexToBytes(bob.priv), wrap.pubkey, wrap.content))
+        assertEquals(NostrEventKind.SEAL, seal.kind)
+        assertEquals(alice.pub, seal.pubkey)
+        assertTrue(NostrEvent.verify(seal, crypto))
+    }
+
+    @Test fun `an event queued with a signature by an older version still sends without it`() {
+        val inner = dm()
+        val queued = NostrEventJson.decode(NostrEventJson.encode(inner.copy(sig = "c".repeat(128))))
+        val wrap = GiftWrap.wrap(queued, bob.pub, alice.priv, crypto, ephemeral = false)
+        assertEquals(inner, GiftWrap.unwrap(wrap, bob.priv, bob.pub, crypto))
+        assertEquals(GiftWrap.rumorJson(inner), GiftWrap.rumorJson(queued))
+    }
+
+    @Test fun `an unsigned event survives the outbox`() {
+        val inner = dm()
+        assertEquals(inner, NostrEventJson.decode(NostrEventJson.encode(inner)))
     }
 
     @Test fun `the protocol tag travels inside the wrap, never on it`() {
@@ -117,8 +153,8 @@ class GiftWrapTest {
 
     @Test fun `a seal not signed by the rumor's author is rejected`() {
         // Mallory seals with her own key a rumor that claims to come from Alice.
-        val forgedRumor = dm(from = alice).copy(sig = "")
-        val seal = NostrEvent.build(
+        val forgedRumor = dm(from = alice)
+        val seal = NostrEvent.buildSigned(
             privKeyHex = mallory.priv,
             pubKeyHex = mallory.pub,
             kind = NostrEventKind.SEAL,
@@ -138,7 +174,7 @@ class GiftWrapTest {
     }
 
     @Test fun `a seal with tags is rejected`() {
-        val seal = NostrEvent.build(
+        val seal = NostrEvent.buildSigned(
             privKeyHex = alice.priv,
             pubKeyHex = alice.pub,
             kind = NostrEventKind.SEAL,
@@ -183,7 +219,7 @@ class GiftWrapTest {
 
     private fun wrapSeal(seal: NostrEvent, to: Key): NostrEvent {
         val one = Key()
-        return NostrEvent.build(
+        return NostrEvent.buildSigned(
             privKeyHex = one.priv,
             pubKeyHex = one.pub,
             kind = NostrEventKind.GIFT_WRAP,
@@ -201,6 +237,7 @@ class GiftWrapTest {
     private object NostrEventJson {
         private val json = kotlinx.serialization.json.Json
         fun encode(event: NostrEvent): String = json.encodeToString(NostrEvent.serializer(), event)
+        fun decode(text: String): NostrEvent = json.decodeFromString(NostrEvent.serializer(), text)
     }
 
     companion object {

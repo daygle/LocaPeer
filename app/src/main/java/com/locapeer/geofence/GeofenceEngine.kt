@@ -281,7 +281,7 @@ class GeofenceEngine @Inject constructor(
     private fun sendTrackingAlertToPeer(peerPubkey: String) {
         scope.launch {
             try {
-                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val (_, pubHex) = keyManager.ensureKeypair()
                 val myName = prefs.settings.first().displayName.ifBlank { context.getString(R.string.notif_someone) }
                 // The fence's name is the watcher's own label for that place ("Home",
                 // "Clinic"); it is never shared with the tracked peer anywhere else. Tell
@@ -293,8 +293,7 @@ class GeofenceEngine @Inject constructor(
                     alertName = "",
                     triggerName = myName
                 )
-                val event = NostrEvent.build(
-                    privKeyHex = privHex,
+                val event = NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.TRACKING_ALERT,
                     content = Json.encodeToString(payload),

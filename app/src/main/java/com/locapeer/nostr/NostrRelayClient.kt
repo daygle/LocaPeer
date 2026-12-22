@@ -717,7 +717,7 @@ class NostrRelayClient @Inject constructor(
         // A row queued under an identity since replaced can't be sealed: the seal would be signed
         // by a key that is not the rumor's author, and the recipient rightly rejects that.
         if (pubHex != event.pubkey) {
-            Log.w(TAG, "Not sending kind ${event.kind}: it was signed by a previous identity")
+            Log.w(TAG, "Not sending kind ${event.kind}: it was written by a previous identity")
             return null
         }
         return GiftWrap.wrap(event, recipient, privHex, crypto, ephemeral)
@@ -1083,7 +1083,7 @@ class NostrRelayClient @Inject constructor(
          */
         private suspend fun authenticate(socket: WebSocket, challenge: String) {
             val (privHex, pubHex) = keyManager.ensureKeypair()
-            val event = NostrEvent.build(
+            val event = NostrEvent.buildSigned(
                 privKeyHex = privHex,
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.CLIENT_AUTH,

@@ -2307,10 +2307,9 @@ class HeartbeatReceiver @Inject constructor(
     }
 
     private suspend fun sendDeliveryAck(toPubkey: String, deliveredEventId: String) {
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(DeliveryAckPayload(deliveredEventId))
-        val event = NostrEvent.build(
-            privKeyHex = privHex,
+        val event = NostrEvent.rumor(
             pubKeyHex = pubHex,
             kind = NostrEventKind.DELIVERY_ACK,
             content = payload,

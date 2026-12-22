@@ -175,7 +175,7 @@ class SupervisionChangeReporter @Inject constructor(
             // connected so the receiver's five-minute freshness window starts on reconnect.
             if (relayClient.relayStatus.value.values.none { it }) return false
             try {
-                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val (_, pubHex) = keyManager.ensureKeypair()
                 // The addressee is local bookkeeping; blank it so it is left out of the wire
                 // payload (defaults are not encoded) instead of repeating the recipient's own
                 // key in every entry.
@@ -183,8 +183,7 @@ class SupervisionChangeReporter @Inject constructor(
                     SettingsChangeSummaryPayload(entries = entries.map { it.copy(supervisorPubkey = "") })
                 )
                 relayClient.publishEvent(
-                    NostrEvent.build(
-                        privKeyHex = privHex,
+                    NostrEvent.rumor(
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.SETTINGS_CHANGE_SUMMARY,
                         content = payload,

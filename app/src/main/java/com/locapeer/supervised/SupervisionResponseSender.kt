@@ -215,7 +215,7 @@ class SupervisionResponseSender @Inject constructor(
     }
 
     private suspend fun buildEvent(response: PendingResponse): NostrEvent {
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(
             SupervisedRegisterResponsePayload(
                 devicePubkeyHex = response.requesterPubkey,
@@ -223,8 +223,7 @@ class SupervisionResponseSender @Inject constructor(
                 requestCreatedAt = response.requestCreatedAt
             )
         )
-        return NostrEvent.build(
-            privKeyHex = privHex,
+        return NostrEvent.rumor(
             pubKeyHex = pubHex,
             kind = if (response.accepted) NostrEventKind.SUPERVISED_REGISTER_ACCEPT
                    else NostrEventKind.SUPERVISED_REGISTER_DECLINE,
