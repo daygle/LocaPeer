@@ -565,6 +565,7 @@
     <string name="history_cd_next_day">Следующий день</string>
     <string name="history_time_filter">Фильтр по времени:</string>
     <string name="history_cd_reset_time">Сбросить время</string>
+    <string name="history_moving">В движении</string>
     <string name="history_tab_list">Список</string>
     <string name="history_empty_title">За этот день истории нет</string>
     <string name="history_empty_sub">Выберите другую дату или проверьте подключение.</string>

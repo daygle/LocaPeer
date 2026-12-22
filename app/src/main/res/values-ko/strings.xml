@@ -538,6 +538,7 @@
     <string name="history_cd_next_day">다음 날</string>
     <string name="history_time_filter">시간 필터:</string>
     <string name="history_cd_reset_time">시간 재설정</string>
+    <string name="history_moving">이동 중</string>
     <string name="history_tab_list">목록</string>
     <string name="history_empty_title">이 날짜의 기록이 없습니다</string>
     <string name="history_empty_sub">다른 날짜를 선택하거나 연결 상태를 확인해 보세요.</string>

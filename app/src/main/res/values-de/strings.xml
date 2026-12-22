@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Nächster Tag</string>
     <string name="history_time_filter">Zeitfilter:</string>
     <string name="history_cd_reset_time">Zeit zurücksetzen</string>
+    <string name="history_moving">In Bewegung</string>
     <string name="history_tab_list">Liste</string>
     <string name="history_empty_title">Kein Verlauf für diesen Tag</string>
     <string name="history_empty_sub">Versuchen Sie, ein anderes Datum zu wählen oder Ihre Verbindung zu prüfen.</string>

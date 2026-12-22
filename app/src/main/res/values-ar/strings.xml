@@ -583,6 +583,7 @@
     <string name="history_cd_next_day">اليوم التالي</string>
     <string name="history_time_filter">تصفية الوقت:</string>
     <string name="history_cd_reset_time">إعادة تعيين الوقت</string>
+    <string name="history_moving">في حركة</string>
     <string name="history_tab_list">قائمة</string>
     <string name="history_empty_title">لا يوجد سجل لهذا اليوم</string>
     <string name="history_empty_sub">جرّب اختيار تاريخ آخر أو تحقق من اتصالك.</string>

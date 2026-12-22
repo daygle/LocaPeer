@@ -538,6 +538,7 @@
     <string name="history_cd_next_day">နောက်ရက်</string>
     <string name="history_time_filter">အချိန် စစ်ထုတ်မှု-</string>
     <string name="history_cd_reset_time">အချိန် ပြန်သတ်မှတ်ရန်</string>
+    <string name="history_moving">ရွေ့လျားနေသည်</string>
     <string name="history_tab_list">စာရင်း</string>
     <string name="history_empty_title">ဤရက်အတွက် မှတ်တမ်းမရှိပါ</string>
     <string name="history_empty_sub">အခြားရက်စွဲကို ရွေးကြည့်ပါ သို့မဟုတ် သင့်အင်တာနက်ကို စစ်ဆေးပါ။</string>

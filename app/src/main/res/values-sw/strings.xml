@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Siku Inayofuata</string>
     <string name="history_time_filter">Kichujio cha Saa:</string>
     <string name="history_cd_reset_time">Rejesha Saa</string>
+    <string name="history_moving">Safarini</string>
     <string name="history_tab_list">Orodha</string>
     <string name="history_empty_title">Hakuna historia ya siku hii</string>
     <string name="history_empty_sub">Jaribu kuchagua tarehe tofauti au uangalie muunganisho wako.</string>

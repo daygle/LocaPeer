@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">পরের দিন</string>
     <string name="history_time_filter">সময় ফিল্টার:</string>
     <string name="history_cd_reset_time">সময় রিসেট করুন</string>
+    <string name="history_moving">চলমান</string>
     <string name="history_tab_list">তালিকা</string>
     <string name="history_empty_title">এই দিনের কোনো ইতিহাস নেই</string>
     <string name="history_empty_sub">অন্য তারিখ বাছার চেষ্টা করুন বা আপনার সংযোগ পরীক্ষা করুন।</string>

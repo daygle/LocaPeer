@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">بله ورځ</string>
     <string name="history_time_filter">د وخت فلټر:</string>
     <string name="history_cd_reset_time">وخت بیا تنظیم کړئ</string>
+    <string name="history_moving">په حرکت کې</string>
     <string name="history_tab_list">لیست</string>
     <string name="history_empty_title">د دې ورځې لپاره تاریخچه نشته</string>
     <string name="history_empty_sub">بله نیټه غوره کړئ یا خپل کینکشین وګورئ.</string>

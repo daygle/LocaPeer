@@ -538,6 +538,7 @@
     <string name="history_cd_next_day">翌日</string>
     <string name="history_time_filter">時間フィルタ:</string>
     <string name="history_cd_reset_time">時間をリセット</string>
+    <string name="history_moving">移動中</string>
     <string name="history_tab_list">リスト</string>
     <string name="history_empty_title">この日の履歴はありません</string>
     <string name="history_empty_sub">別の日付を選択するか、接続を確認してください。</string>

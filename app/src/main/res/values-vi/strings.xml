@@ -538,6 +538,7 @@
     <string name="history_cd_next_day">Ngày sau</string>
     <string name="history_time_filter">Bộ lọc thời gian:</string>
     <string name="history_cd_reset_time">Đặt lại thời gian</string>
+    <string name="history_moving">Đang di chuyển</string>
     <string name="history_tab_list">Danh sách</string>
     <string name="history_empty_title">Không có lịch sử cho ngày này</string>
     <string name="history_empty_sub">Hãy thử chọn ngày khác hoặc kiểm tra kết nối của bạn.</string>

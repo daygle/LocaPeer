@@ -705,6 +705,7 @@
     <string name="history_cd_next_day">Next Day</string>
     <string name="history_time_filter">Time Filter:</string>
     <string name="history_cd_reset_time">Reset Time</string>
+    <string name="history_moving">Moving</string>
     <string name="history_tab_list">List</string>
     <string name="history_empty_title">No history for this day</string>
     <string name="history_empty_sub">Try selecting a different date or checking your connection.</string>

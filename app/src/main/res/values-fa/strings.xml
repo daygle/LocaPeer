@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">روز بعد</string>
     <string name="history_time_filter">فیلتر زمان:</string>
     <string name="history_cd_reset_time">بازنشانی زمان</string>
+    <string name="history_moving">در حال حرکت</string>
     <string name="history_tab_list">فهرست</string>
     <string name="history_empty_title">تاریخچه‌ای برای این روز نیست</string>
     <string name="history_empty_sub">تاریخ دیگری انتخاب کنید یا اتصال خود را بررسی کنید.</string>

@@ -565,6 +565,7 @@
     <string name="history_cd_next_day">Następny dzień</string>
     <string name="history_time_filter">Filtr czasu:</string>
     <string name="history_cd_reset_time">Resetuj czas</string>
+    <string name="history_moving">W ruchu</string>
     <string name="history_tab_list">Lista</string>
     <string name="history_empty_title">Brak historii dla tego dnia</string>
     <string name="history_empty_sub">Wybierz inną datę lub sprawdź połączenie.</string>

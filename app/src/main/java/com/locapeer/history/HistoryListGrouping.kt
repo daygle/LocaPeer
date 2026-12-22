@@ -3,9 +3,9 @@ package com.locapeer.history
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.RejectReason
 
-/** One row of the history list: a single reading, or a collapsed run of attempts with no position. */
+/** One row of the history list. */
 sealed interface HistoryListEntry {
-    /** Stable LazyColumn key; gap keys are negative so they never collide with a reading id. */
+    /** Stable within one entry type; gap keys are negative so they never collide with a reading id. */
     val key: Long
 
     data class Reading(val ping: HeartbeatEntity) : HistoryListEntry {
@@ -24,6 +24,34 @@ sealed interface HistoryListEntry {
         val count: Int,
         override val key: Long,
     ) : HistoryListEntry
+
+    /** A stay in one place, or a trip between places, with the readings it was built from. */
+    sealed interface Span : HistoryListEntry {
+        val startMs: Long
+        val endMs: Long
+
+        /** Oldest first. Includes rejected attempts made during the span. */
+        val readings: List<HeartbeatEntity>
+    }
+
+    data class Stop(
+        override val startMs: Long,
+        override val endMs: Long,
+        override val readings: List<HeartbeatEntity>,
+        override val key: Long,
+    ) : Span
+
+    data class Trip(
+        override val startMs: Long,
+        override val endMs: Long,
+        /** Straight lines between accepted readings, so the real route is at least this long. */
+        val distanceM: Double,
+        /** The most frequent moving state, or null when no reading says how the person moved. */
+        val motionState: String?,
+        /** Empty when the move happened entirely between two updates. */
+        override val readings: List<HeartbeatEntity>,
+        override val key: Long,
+    ) : Span
 }
 
 /** Pure Kotlin so the grouping is unit-testable without Compose. */

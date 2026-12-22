@@ -538,6 +538,7 @@
     <string name="history_cd_next_day">Hari Seterusnya</string>
     <string name="history_time_filter">Penapis Masa:</string>
     <string name="history_cd_reset_time">Tetapkan Semula Masa</string>
+    <string name="history_moving">Bergerak</string>
     <string name="history_tab_list">Senarai</string>
     <string name="history_empty_title">Tiada sejarah untuk hari ini</string>
     <string name="history_empty_sub">Cuba pilih tarikh lain atau semak sambungan anda.</string>

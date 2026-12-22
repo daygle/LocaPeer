@@ -538,6 +538,7 @@
     <string name="history_cd_next_day">後一天</string>
     <string name="history_time_filter">時間篩選：</string>
     <string name="history_cd_reset_time">重設時間</string>
+    <string name="history_moving">移動中</string>
     <string name="history_tab_list">清單</string>
     <string name="history_empty_title">這一天沒有紀錄</string>
     <string name="history_empty_sub">請試著選擇其他日期或檢查您的連線。</string>

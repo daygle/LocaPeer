@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Susunod na Araw</string>
     <string name="history_time_filter">Filter ng Oras:</string>
     <string name="history_cd_reset_time">I-reset ang Oras</string>
+    <string name="history_moving">Gumagalaw</string>
     <string name="history_tab_list">Listahan</string>
     <string name="history_empty_title">Walang kasaysayan sa araw na ito</string>
     <string name="history_empty_sub">Subukang pumili ng ibang petsa o tingnan ang iyong koneksyon.</string>

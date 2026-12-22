@@ -69,9 +69,14 @@ class HistoryReportViewModel @Inject constructor(
     /**
      * One day's readings: how many the database returned for the window, and the list after the
      * display filters hide some. Both numbers are needed: "recorded" is a fact about storage, so
-     * it must not drop when the user turns on a display filter.
+     * it must not drop when the user turns on a display filter. [timeline] is the same day as
+     * stops and trips for the list, with only the [shown] readings inside each.
      */
-    internal data class HistoryPage(val recorded: Int, val shown: List<HeartbeatEntity>)
+    internal data class HistoryPage(
+        val recorded: Int,
+        val shown: List<HeartbeatEntity>,
+        val timeline: List<HistoryListEntry> = emptyList(),
+    )
 
     /** The display-only filters, edited from this screen's filter dialog. 0 = off. */
     internal data class HistoryFilters(val minDistanceMeters: Int = 0, val maxAccuracyMeters: Int = 0) {
@@ -104,9 +109,11 @@ class HistoryReportViewModel @Inject constructor(
             ) { pings, (minDistanceM, maxAccuracyM) ->
                 // History is the user's own view: every reading is shown, rejected ones
                 // dimmed, subject only to the user's accuracy and distance settings.
+                val shown = HistoryThinning.process(pings, maxAccuracyM, minDistanceM)
                 HistoryPage(
                     recorded = pings.size,
-                    shown = HistoryThinning.process(pings, maxAccuracyM, minDistanceM),
+                    shown = shown,
+                    timeline = timeline(pings, shown, maxAccuracyM, minDistanceM),
                 )
             }
             // A full day of pings is thinned with distance math per point; keep it off Main.
@@ -230,6 +237,29 @@ class HistoryReportViewModel @Inject constructor(
     fun isToday(): Boolean = _selectedDayStart.value == todayStartMs()
 
     companion object {
+        /**
+         * The distance filter drops every repeat reading of a place, which would leave no way to
+         * tell how long a stop lasted. So spans are built without it, and only their readings
+         * are then limited to the ones it keeps.
+         */
+        internal fun timeline(
+            pings: List<HeartbeatEntity>,
+            shown: List<HeartbeatEntity>,
+            maxAccuracyM: Int,
+            minDistanceM: Int
+        ): List<HistoryListEntry> {
+            if (minDistanceM <= 0) return HistoryTimeline.build(shown)
+            val shownIds = shown.mapTo(HashSet()) { it.id }
+            return HistoryTimeline.build(HistoryThinning.process(pings, maxAccuracyM, 0)).mapNotNull { entry ->
+                when (entry) {
+                    is HistoryListEntry.Stop -> entry.copy(readings = entry.readings.filter { it.id in shownIds })
+                    is HistoryListEntry.Trip -> entry.copy(readings = entry.readings.filter { it.id in shownIds })
+                    is HistoryListEntry.Reading -> entry.takeIf { it.ping.id in shownIds }
+                    is HistoryListEntry.Gap -> entry
+                }
+            }
+        }
+
         fun todayStartMs(): Long = startOfDay(Calendar.getInstance())
 
         /**

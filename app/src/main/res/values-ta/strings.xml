@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">அடுத்த நாள்</string>
     <string name="history_time_filter">நேர வடிகட்டி:</string>
     <string name="history_cd_reset_time">நேரத்தை மீட்டமை</string>
+    <string name="history_moving">நகர்கிறது</string>
     <string name="history_tab_list">பட்டியல்</string>
     <string name="history_empty_title">இந்த நாளுக்கான வரலாறு இல்லை</string>
     <string name="history_empty_sub">வேறு தேதியைத் தேர்ந்தெடுக்க முயற்சிக்கவும் அல்லது உங்கள் இணைப்பைச் சரிபார்க்கவும்.</string>

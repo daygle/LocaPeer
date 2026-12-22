@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">Keyingi kun</string>
     <string name="history_time_filter">Vaqt filtri:</string>
     <string name="history_cd_reset_time">Vaqtni qaytarish</string>
+    <string name="history_moving">Harakatda</string>
     <string name="history_tab_list">Ro‘yxat</string>
     <string name="history_empty_title">Bu kun uchun tarix yo‘q</string>
     <string name="history_empty_sub">Boshqa sanani tanlab ko‘ring yoki aloqani tekshiring.</string>

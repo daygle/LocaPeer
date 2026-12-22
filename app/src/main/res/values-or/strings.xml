@@ -547,6 +547,7 @@
     <string name="history_cd_next_day">ପର ଦିନ</string>
     <string name="history_time_filter">ସମୟ ଫିଲ୍ଟର୍:</string>
     <string name="history_cd_reset_time">ସମୟ ପୁନଃସେଟ୍ କରନ୍ତୁ</string>
+    <string name="history_moving">ଗତିଶୀଳ</string>
     <string name="history_tab_list">ତାଲିକା</string>
     <string name="history_empty_title">ଏହି ଦିନ ପାଇଁ କୌଣସି ଇତିହାସ ନାହିଁ</string>
     <string name="history_empty_sub">ଅନ୍ୟ ଏକ ତାରିଖ ବାଛିବାକୁ ଚେଷ୍ଟା କରନ୍ତୁ କିମ୍ବା ଆପଣଙ୍କର ସଂଯୋଗ ଯାଞ୍ଚ କରନ୍ତୁ ।</string>
