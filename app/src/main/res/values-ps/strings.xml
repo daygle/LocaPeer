@@ -806,7 +806,7 @@
     <string name="settings_queued_none">قطار میں کوئی پیغام نہیں</string>
     <string name="settings_queued_none_subtitle">ټولې پیښې ریلو ته سپارل شوې دي</string>
     <string name="settings_queued_messages">قطار میں پیغامات</string>
-    <string name="app_lock_activity_unsupported">ایپ لاک کے لیے ایسا ہوسٹ درکار ہے جو سسٹم پرامپٹ کو سپورٹ کرے۔ ایپ کو اپ ڈیٹ کریں۔</string>
+    <string name="app_lock_activity_unsupported">د اپلیکیشن لاک داسې کوربه ته اړتیا لري چې د سیستم غوښتنې ملاتړ وکړي. اپلیکیشن تازه کړئ.</string>
     <string name="app_lock_prompt_subtitle">بایومیٹرک یا آلے کا PIN استعمال کریں</string>
     <string name="app_lock_prompt_title">LocaPeer کو ان لاک کریں</string>
     <string name="app_lock_subtitle">اپنے مقامات اور پیغامات دیکھنے کے لیے تصدیق کریں۔</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">کل صبح 8 بجے تک</string>
     <string name="peer_temp_share_stop">ابھی روکیں</string>
     <string name="peer_temp_share_subtitle">محدود وقت کے لیے شیئر کریں، پھر خودکار طور پر رک جائے۔</string>
-    <string name="settings_app_lock">ایپ لاک</string>
+    <string name="settings_app_lock">د اپلیکیشن لاک</string>
     <string name="settings_app_lock_subtitle">LocaPeer کھولنے کے لیے بایومیٹرک یا آلے کا PIN درکار ہو</string>
     <string name="settings_app_lock_timeout">اس کے بعد دوبارہ لاک کریں</string>
     <string name="settings_app_lock_timeout_1m">1 منٹ بعد</string>

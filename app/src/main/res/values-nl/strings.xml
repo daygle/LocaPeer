@@ -806,7 +806,7 @@
     <string name="settings_queued_none">Geen berichten in wachtrij</string>
     <string name="settings_queued_none_subtitle">Alle gebeurtenissen zijn aan de relays bezorgd</string>
     <string name="settings_queued_messages">Berichten in wachtrij</string>
-    <string name="app_lock_activity_unsupported">App-vergrendeling vereist een host die de systeemprompt ondersteunt. Werk de app bij.</string>
+    <string name="app_lock_activity_unsupported">Applicatievergrendeling vereist een host die de systeemprompt ondersteunt. Werk de app bij.</string>
     <string name="app_lock_prompt_subtitle">Gebruik biometrie of de pincode van je apparaat</string>
     <string name="app_lock_prompt_title">LocaPeer ontgrendelen</string>
     <string name="app_lock_subtitle">Verifieer om je locaties en berichten te bekijken.</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Tot morgen 8:00</string>
     <string name="peer_temp_share_stop">Nu stoppen</string>
     <string name="peer_temp_share_subtitle">Deel voor beperkte tijd en stop dan automatisch.</string>
-    <string name="settings_app_lock">App-vergrendeling</string>
+    <string name="settings_app_lock">Applicatievergrendeling</string>
     <string name="settings_app_lock_subtitle">Biometrie of pincode vereisen om LocaPeer te openen</string>
     <string name="settings_app_lock_timeout">Opnieuw vergrendelen na</string>
     <string name="settings_app_lock_timeout_1m">Na 1 minuut</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">Op dit apparaat is geen schermvergrendeling ingesteld, dus er is niets om mee te ontgrendelen. Stel een pincode, patroon, wachtwoord of biometrie in bij je apparaatinstellingen en open LocaPeer daarna opnieuw.</string>
     <string name="app_lock_crypto_failed">Kan de beveiligde authenticatiesleutel niet initialiseren.</string>
     <string name="backup_key_needs_password">Stel een wachtwoord in om je privésleutel op te nemen. Een niet-versleuteld sleutelbestand kan iedereen je identiteit laten overnemen.</string>
-    <string name="settings_category_security_subtitle">App-vergrendeling, machtigingen, toezichtmodus</string>
+    <string name="settings_category_security_subtitle">Applicatievergrendeling, machtigingen, toezichtmodus</string>
     <string name="settings_category_map_subtitle">Startpunt, zoom, speldkleur</string>
     <string name="settings_category_units_subtitle">Snelheid, afstand, hoogte, tijd</string>
     <string name="settings_category_retention_subtitle">Hoe lang gegevens op dit apparaat worden bewaard</string>

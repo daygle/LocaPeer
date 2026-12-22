@@ -806,7 +806,7 @@
     <string name="settings_queued_none">ਕਤਾਰ ਵਿੱਚ ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ</string>
     <string name="settings_queued_none_subtitle">ਸਾਰੀਆਂ ਘਟਨਾਵਾਂ ਰਿਲੇ ਤੱਕ ਪਹੁੰਚਾ ਦਿੱਤੀਆਂ ਗਈਆਂ ਹਨ</string>
     <string name="settings_queued_messages">ਕਤਾਰ ਵਿਚਲੇ ਸੁਨੇਹੇ</string>
-    <string name="app_lock_activity_unsupported">ਐਪ ਲਾਕ ਲਈ ਸਿਸਟਮ ਪ੍ਰੋਂਪਟ ਦਾ ਸਮਰਥਨ ਕਰਨ ਵਾਲਾ ਹੋਸਟ ਲੋੜੀਂਦਾ ਹੈ। ਐਪ ਨੂੰ ਅੱਪਡੇਟ ਕਰੋ।</string>
+    <string name="app_lock_activity_unsupported">ਐਪਲੀਕੇਸ਼ਨ ਲਾਕ ਲਈ ਸਿਸਟਮ ਪ੍ਰੋਂਪਟ ਦਾ ਸਮਰਥਨ ਕਰਨ ਵਾਲਾ ਹੋਸਟ ਲੋੜੀਂਦਾ ਹੈ। ਐਪ ਨੂੰ ਅੱਪਡੇਟ ਕਰੋ।</string>
     <string name="app_lock_prompt_subtitle">ਬਾਇਓਮੈਟ੍ਰਿਕ ਜਾਂ ਡਿਵਾਈਸ PIN ਵਰਤੋ</string>
     <string name="app_lock_prompt_title">LocaPeer ਅਨਲਾਕ ਕਰੋ</string>
     <string name="app_lock_subtitle">ਆਪਣੇ ਟਿਕਾਣੇ ਅਤੇ ਸੁਨੇਹੇ ਵੇਖਣ ਲਈ ਪ੍ਰਮਾਣਿਤ ਕਰੋ।</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">ਕੱਲ੍ਹ ਸਵੇਰੇ 8 ਵਜੇ ਤੱਕ</string>
     <string name="peer_temp_share_stop">ਹੁਣੇ ਰੋਕੋ</string>
     <string name="peer_temp_share_subtitle">ਸੀਮਤ ਸਮੇਂ ਲਈ ਸਾਂਝਾ ਕਰੋ, ਫਿਰ ਆਪਣੇ-ਆਪ ਰੁਕ ਜਾਂਦਾ ਹੈ।</string>
-    <string name="settings_app_lock">ਐਪ ਲਾਕ</string>
+    <string name="settings_app_lock">ਐਪਲੀਕੇਸ਼ਨ ਲਾਕ</string>
     <string name="settings_app_lock_subtitle">LocaPeer ਖੋਲ੍ਹਣ ਲਈ ਬਾਇਓਮੈਟ੍ਰਿਕ ਜਾਂ PIN ਲੋੜੀਂਦਾ ਕਰੋ</string>
     <string name="settings_app_lock_timeout">ਇਸ ਤੋਂ ਬਾਅਦ ਮੁੜ ਲਾਕ ਕਰੋ</string>
     <string name="settings_app_lock_timeout_1m">1 ਮਿੰਟ ਬਾਅਦ</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਕੋਈ ਸਕ੍ਰੀਨ ਲਾਕ ਸੈੱਟ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਅਨਲਾਕ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ। ਆਪਣੀਆਂ ਡੀਵਾਈਸ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇੱਕ PIN, ਪੈਟਰਨ, ਪਾਸਵਰਡ, ਜਾਂ ਬਾਇਓਮੈਟ੍ਰਿਕ ਸੈੱਟ ਕਰੋ, ਫਿਰ LocaPeer ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।</string>
     <string name="app_lock_crypto_failed">ਸੁਰੱਖਿਅਤ ਪ੍ਰਮਾਣੀਕਰਨ ਕੁੰਜੀ ਸ਼ੁਰੂ ਕਰਨ ਵਿੱਚ ਅਸਫਲ।</string>
     <string name="backup_key_needs_password">ਆਪਣੀ ਨਿੱਜੀ ਕੁੰਜੀ ਸ਼ਾਮਲ ਕਰਨ ਲਈ ਇੱਕ ਪਾਸਵਰਡ ਸੈੱਟ ਕਰੋ। ਇੱਕ ਅਣ-ਐਨਕ੍ਰਿਪਟਿਡ ਕੁੰਜੀ ਫਾਈਲ ਕਿਸੇ ਨੂੰ ਵੀ ਤੁਹਾਡੀ ਪਛਾਣ ਉੱਤੇ ਕਬਜ਼ਾ ਕਰਨ ਦੇ ਸਕਦੀ ਹੈ।</string>
-    <string name="settings_category_security_subtitle">ਐਪ ਲਾਕ, ਇਜਾਜ਼ਤਾਂ, ਨਿગਰਾਨੀ ਮੋਡ</string>
+    <string name="settings_category_security_subtitle">ਐਪਲੀਕੇਸ਼ਨ ਲਾਕ, ਇਜਾਜ਼ਤਾਂ, ਨਿਗਰਾਨੀ ਮੋਡ</string>
     <string name="settings_category_map_subtitle">ਸ਼ੁਰੂਆਤੀ ਬਿੰਦੂ, ਜ਼ੂਮ, ਪਿੰਨ ਦਾ ਰੰਗ</string>
     <string name="settings_category_units_subtitle">ਗਤੀ, ਦੂਰੀ, ਉਚਾਈ, ਸਮਾਂ</string>
     <string name="settings_category_retention_subtitle">ਇਸ ਡਿਵਾਈਸ ਤੇ ਡਾਟਾ ਕਿੰਨੀ ਦੇર ਰੱਖਿਆ ਜਾਣਾ ਹੈ</string>

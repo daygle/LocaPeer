@@ -790,7 +790,7 @@
     <string name="settings_queued_none">没有排队的消息</string>
     <string name="settings_queued_none_subtitle">所有事件都已发送到中继</string>
     <string name="settings_queued_messages">排队的消息</string>
-    <string name="app_lock_activity_unsupported">应用锁需要支持系统提示的宿主。请更新应用。</string>
+    <string name="app_lock_activity_unsupported">应用程序锁需要支持系统提示的宿主。请更新应用。</string>
     <string name="app_lock_prompt_subtitle">使用生物识别或设备 PIN 码</string>
     <string name="app_lock_prompt_title">解锁 LocaPeer</string>
     <string name="app_lock_subtitle">进行身份验证以查看您的位置和消息。</string>
@@ -852,9 +852,9 @@
     <string name="peer_temp_share_chip_3h">3 小时</string>
     <string name="peer_temp_share_chip_6h">6 小时</string>
     <string name="peer_temp_share_chip_until_tomorrow">到明天早上 8 点</string>
-,targetContent:    <string name="peer_temp_share_stop">立即停止</string>
+    <string name="peer_temp_share_stop">立即停止</string>
     <string name="peer_temp_share_subtitle">共享一段有限的时间，然后自动停止。</string>
-,targetContent:    <string name="settings_app_lock">应用锁</string>
+    <string name="settings_app_lock">应用程序锁</string>
     <string name="settings_app_lock_subtitle">打开 LocaPeer 时需要生物识别或设备 PIN 码</string>
     <string name="settings_app_lock_timeout">在此之后重新锁定</string>
     <string name="settings_app_lock_timeout_1m">1 分钟后</string>
@@ -920,7 +920,7 @@
     <string name="app_lock_no_credential">此设备未设置屏幕锁定，因此没有可用于解锁的方式。请在设备设置中设置 PIN、图案、密码或生物识别，然后重新打开 LocaPeer。</string>
     <string name="app_lock_crypto_failed">无法初始化安全身份验证密钥。</string>
     <string name="backup_key_needs_password">设置密码以包含你的私钥。未加密的密钥文件可能会让任何人接管你的身份。</string>
-    <string name="settings_category_security_subtitle">应用锁、权限、受监护模式</string>
+    <string name="settings_category_security_subtitle">应用程序锁、权限、受监护模式</string>
     <string name="settings_category_map_subtitle">起点、缩放、图钉颜色</string>
     <string name="settings_category_units_subtitle">速度、距离、高度、时间</string>
     <string name="settings_category_retention_subtitle">数据在设备上的保留时间</string>

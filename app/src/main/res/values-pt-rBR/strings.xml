@@ -804,7 +804,7 @@
     <string name="settings_queued_none">Sem mensagens na fila</string>
     <string name="settings_queued_none_subtitle">Todos os eventos foram entregues aos relays</string>
     <string name="settings_queued_messages">Mensagens na fila</string>
-    <string name="app_lock_activity_unsupported">O bloqueio do app requer um host compatível com o aviso do sistema. Atualize o app.</string>
+    <string name="app_lock_activity_unsupported">O bloqueio do aplicativo requer um host compatível com o aviso do sistema. Atualize o app.</string>
     <string name="app_lock_prompt_subtitle">Use biometria ou o PIN do dispositivo</string>
     <string name="app_lock_prompt_title">Desbloquear o LocaPeer</string>
     <string name="app_lock_subtitle">Autentique-se para ver suas localizações e mensagens.</string>
@@ -868,7 +868,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Até amanhã às 8:00</string>
     <string name="peer_temp_share_stop">Parar agora</string>
     <string name="peer_temp_share_subtitle">Compartilhe por tempo limitado e depois para automaticamente.</string>
-    <string name="settings_app_lock">Bloqueio do app</string>
+    <string name="settings_app_lock">Bloqueio do aplicativo</string>
     <string name="settings_app_lock_subtitle">Exigir biometria ou PIN do dispositivo para abrir o LocaPeer</string>
     <string name="settings_app_lock_timeout">Voltar a bloquear após</string>
     <string name="settings_app_lock_timeout_1m">Após 1 minuto</string>
@@ -934,7 +934,7 @@
     <string name="app_lock_no_credential">Nenhum bloqueio de tela está configurado neste dispositivo, então não há nada para desbloquear. Configure um PIN, padrão, senha ou biometria nas configurações do dispositivo e reabra o LocaPeer.</string>
     <string name="app_lock_crypto_failed">Não foi possível inicializar a chave de autenticação segura.</string>
     <string name="backup_key_needs_password">Defina uma senha para incluir sua chave privada. Um arquivo de chave não criptografado pode permitir que qualquer pessoa assuma sua identidade.</string>
-    <string name="settings_category_security_subtitle">Bloqueio do app, permissões, modo supervisionado</string>
+    <string name="settings_category_security_subtitle">Bloqueio do aplicativo, permissões, modo supervisionado</string>
     <string name="settings_category_map_subtitle">Ponto de partida, zoom, cor do marcador</string>
     <string name="settings_category_units_subtitle">Velocidade, distância, altitude, hora</string>
     <string name="settings_category_retention_subtitle">Por quanto tempo os dados são mantidos neste dispositivo</string>

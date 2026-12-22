@@ -806,7 +806,7 @@
     <string name="settings_queued_none">रांगेत संदेश नाहीत</string>
     <string name="settings_queued_none_subtitle">सर्व घटना रिलेपर्यंत पोहोचवल्या गेल्या</string>
     <string name="settings_queued_messages">रांगेतील संदेश</string>
-    <string name="app_lock_activity_unsupported">अ‍ॅप लॉकसाठी सिस्टम प्रॉम्प्टला समर्थन देणारा होस्ट आवश्यक आहे. अ‍ॅप अद्ययावत करा.</string>
+    <string name="app_lock_activity_unsupported">अ‍ॅप्लिकेशन लॉकसाठी सिस्टम प्रॉम्प्टला समर्थन देणारा होस्ट आवश्यक आहे. अ‍ॅप अद्ययावत करा.</string>
     <string name="app_lock_prompt_subtitle">बायोमेट्रिक किंवा डिव्हाइस PIN वापरा</string>
     <string name="app_lock_prompt_title">LocaPeer अनलॉक करा</string>
     <string name="app_lock_subtitle">तुमची ठिकाणे आणि संदेश पाहण्यासाठी प्रमाणीकरण करा.</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">उद्या सकाळी 8 पर्यंत</string>
     <string name="peer_temp_share_stop">आता थांबवा</string>
     <string name="peer_temp_share_subtitle">मर्यादित वेळेसाठी शेअर करा, नंतर आपोआप थांबते.</string>
-    <string name="settings_app_lock">अ‍ॅप लॉक</string>
+    <string name="settings_app_lock">अ‍ॅप्लिकेशन लॉक</string>
     <string name="settings_app_lock_subtitle">LocaPeer उघडण्यासाठी बायोमेट्रिक किंवा PIN आवश्यक करा</string>
     <string name="settings_app_lock_timeout">यानंतर पुन्हा लॉक करा</string>
     <string name="settings_app_lock_timeout_1m">1 मिनिटानंतर</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">या डिव्हाइसवर कोणतेही स्क्रीन लॉक सेट केलेले नाही, त्यामुळे अनलॉक करण्यासाठी काहीही नाही. तुमच्या डिव्हाइस सेटिंग्जमध्ये एक PIN, पॅटर्न, पासवर्ड, किंवा बायोमेट्रिक सेट करा, नंतर LocaPeer पुन्हा उघडा.</string>
     <string name="app_lock_crypto_failed">सुरक्षित प्रमाणीकरण की सुरू करण्यात अयशस्वी.</string>
     <string name="backup_key_needs_password">तुमची खाजगी की समाविष्ट करण्यासाठी एक पासवर्ड सेट करा. एन्क्रिप्ट न केलेली की फाइल कोणालाही तुमची ओळख ताब्यात घेऊ देऊ शकते.</string>
-    <string name="settings_category_security_subtitle">अॅप लॉक, परवानग्या, देखरेख मोड</string>
+    <string name="settings_category_security_subtitle">अ‍ॅप्लिकेशन लॉक, परवानग्या, देखरेख मोड</string>
     <string name="settings_category_map_subtitle">सुरुवातीचा बिंदू, झूम, पिन रंग</string>
     <string name="settings_category_units_subtitle">वेग, अंतर, उंची, वेळ</string>
     <string name="settings_category_retention_subtitle">या डिव्हाइसवर डेटा किती काळ ठेवला जातो</string>

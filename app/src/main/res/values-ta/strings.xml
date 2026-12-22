@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">இந்தச் சாதனத்தில் திரைப் பூட்டு அமைக்கப்படவில்லை, எனவே திறக்க எதுவும் இல்லை. உங்கள் சாதன அமைப்புகளில் ஒரு PIN, வடிவம், கடவுச்சொல், அல்லது பயோமெட்ரிக் அமைத்து, பிறகு LocaPeer ஐ மீண்டும் திறக்கவும்.</string>
     <string name="app_lock_crypto_failed">பாதுகாப்பான அங்கீகார விசையைத் தொடங்க முடியவில்லை.</string>
     <string name="backup_key_needs_password">உங்கள் தனிப்பட்ட விசையைச் சேர்க்க ஒரு கடவுச்சொல்லை அமைக்கவும். குறியாக்கம் செய்யப்படாத விசைக் கோப்பு யாரையும் உங்கள் அடையாளத்தைக் கைப்பற்ற அனுமதிக்கலாம்.</string>
-    <string name="settings_category_security_subtitle">ஆப் லாக், அனுமதிகள், மேற்பார்வை முறை</string>
+    <string name="settings_category_security_subtitle">பயன்பாட்டுப் பூட்டு, அனுமதிகள், மேற்பார்வை முறை</string>
     <string name="settings_category_map_subtitle">தொடக்கப் புள்ளி, ஜூம், பின் நிறம்</string>
     <string name="settings_category_units_subtitle">வேகம், தூரம், உயரம், நேரம்</string>
     <string name="settings_category_retention_subtitle">இந்தச் சாதனத்தில் தரவு எவ்வளவு காலம் வைக்கப்படுகிறது</string>

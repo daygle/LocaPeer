@@ -806,7 +806,7 @@
     <string name="settings_queued_none">ଧାଡ଼ିରେ କୌଣସି ବାର୍ତ୍ତା ନାହିଁ</string>
     <string name="settings_queued_none_subtitle">ସବୁ ଇଭେଣ୍ଟ ରିଲେରେ ପହଞ୍ଚାଇ ଦିଆଯାଇଛି</string>
     <string name="settings_queued_messages">ଧାଡ଼ିରେ ଥିବା ବାର୍ତ୍ତା</string>
-    <string name="app_lock_activity_unsupported">ଆପ୍ ଲକ୍ ପାଇଁ ସିଷ୍ଟମ୍ ପ୍ରମ୍ପ୍ଟ ସମର୍ଥନ କରୁଥିବା ହୋଷ୍ଟ ଆବଶ୍ୟକ। ଆପ୍ ଅପଡେଟ୍ କରନ୍ତୁ।</string>
+    <string name="app_lock_activity_unsupported">ଆପ୍ଲିକେସନ୍ ଲକ୍ ପାଇଁ ସିଷ୍ଟମ୍ ପ୍ରମ୍ପ୍ଟ ସମର୍ଥନ କରୁଥିବା ହୋଷ୍ଟ ଆବଶ୍ୟକ। ଆପ୍ ଅପଡେଟ୍ କରନ୍ତୁ।</string>
     <string name="app_lock_prompt_subtitle">ବାୟୋମେଟ୍ରିକ୍ କିମ୍ବା ଡିଭାଇସ୍ PIN ବ୍ୟବହାର କରନ୍ତୁ</string>
     <string name="app_lock_prompt_title">LocaPeer ଅନଲକ୍ କରନ୍ତୁ</string>
     <string name="app_lock_subtitle">ଆପଣଙ୍କ ଅବସ୍ଥାନ ଏବଂ ବାର୍ତ୍ତା ଦେଖିବାକୁ ପ୍ରମାଣିତ କରନ୍ତୁ।</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">ଆସନ୍ତାକାଲି ସକାଳ 8 ପର୍ଯ୍ୟନ୍ତ</string>
     <string name="peer_temp_share_stop">ବର୍ତ୍ତମାନ ବନ୍ଦ କରନ୍ତୁ</string>
     <string name="peer_temp_share_subtitle">ସୀମିତ ସମୟ ପାଇଁ ସେୟାର୍ କରନ୍ତୁ, ତାପରେ ସ୍ୱୟଂଚାଳିତ ଭାବେ ବନ୍ଦ ହୁଏ।</string>
-    <string name="settings_app_lock">ଆପ୍ ଲକ୍</string>
+    <string name="settings_app_lock">ଆପ୍ଲିକେସନ୍ ଲକ୍</string>
     <string name="settings_app_lock_subtitle">LocaPeer ଖୋଲିବାକୁ ବାୟୋମେଟ୍ରିକ୍ କିମ୍ବା PIN ଆବଶ୍ୟକ କରନ୍ତୁ</string>
     <string name="settings_app_lock_timeout">ଏହା ପରେ ପୁଣି ଲକ୍ କରନ୍ତୁ</string>
     <string name="settings_app_lock_timeout_1m">1 ମିନିଟ୍ ପରେ</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">ଏହି ଉପକରଣରେ କୌଣସି ସ୍କ୍ରିନ୍ ଲକ୍ ସେଟ୍ କରାଯାଇନାହିଁ, ତେଣୁ ଅନଲକ୍ କରିବା ପାଇଁ କିଛି ନାହିଁ। ଆପଣଙ୍କ ଉପକରଣ ସେଟିଂସ୍‌ରେ ଏକ PIN, ପ୍ୟାଟର୍ନ, ପାସୱାର୍ଡ, କିମ୍ବା ବାୟୋମେଟ୍ରିକ୍ ସେଟ୍ କରନ୍ତୁ, ତାପରେ LocaPeer ପୁନର୍ବାର ଖୋଲନ୍ତୁ।</string>
     <string name="app_lock_crypto_failed">ସୁରକ୍ଷିତ ପ୍ରମାଣୀକରଣ କି ଆରମ୍ଭ କରିବାରେ ବିଫଳ।</string>
     <string name="backup_key_needs_password">ଆପଣଙ୍କ ବ୍ୟକ୍ତିଗତ କୀ ଅନ୍ତର୍ଭୁକ୍ତ କରିବା ପାଇଁ ଏକ ପାସୱାର୍ଡ ସେଟ୍ କରନ୍ତୁ। ଏକ ଏନକ୍ରିପ୍ଟ ହୋଇନଥିବା କୀ ଫାଇଲ୍ ଯେକୌଣସି ବ୍ୟକ୍ତିଙ୍କୁ ଆପଣଙ୍କ ପରିଚୟ ଦଖଲ କରିବାକୁ ଅନୁମତି ଦେଇପାରେ।</string>
-    <string name="settings_category_security_subtitle">ଆପ୍ ଲକ୍, ଅନୁମତି, ତଦାରଖ ମୋଡ୍</string>
+    <string name="settings_category_security_subtitle">ଆପ୍ଲିକେସନ୍ ଲକ୍, ଅନୁମତି, ତଦାରଖ ମୋଡ୍</string>
     <string name="settings_category_map_subtitle">ଆରମ୍ଭ ବିନ୍ଦୁ, ଜୁମ୍, ପିନ୍ ରଙ୍ଗ</string>
     <string name="settings_category_units_subtitle">ଗତି, ଦୂରତା, ଉଚ୍ଚତା, ସମୟ</string>
     <string name="settings_category_retention_subtitle">ଏହି ଡିଭାଇସରେ ଡାଟା କେତେ ସମୟ ରଖାଯାଏ</string>

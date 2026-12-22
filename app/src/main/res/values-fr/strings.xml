@@ -806,7 +806,7 @@
     <string name="settings_queued_none">Aucun message en file d\'attente</string>
     <string name="settings_queued_none_subtitle">Tous les événements ont été envoyés aux relais</string>
     <string name="settings_queued_messages">Messages en file d\'attente</string>
-    <string name="app_lock_activity_unsupported">Le verrouillage de l\'app nécessite un hôte compatible avec l\'invite système. Mettez l\'app à jour.</string>
+    <string name="app_lock_activity_unsupported">Le verrouillage de l\'application nécessite un hôte compatible avec l\'invite système. Mettez l\'app à jour.</string>
     <string name="app_lock_prompt_subtitle">Utilisez la biométrie ou le code de l\'appareil</string>
     <string name="app_lock_prompt_title">Déverrouiller LocaPeer</string>
     <string name="app_lock_subtitle">Authentifiez-vous pour voir vos positions et messages.</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Jusqu\'à demain 8h</string>
     <string name="peer_temp_share_stop">Arrêter maintenant</string>
     <string name="peer_temp_share_subtitle">Partagez pour une durée limitée, puis arrêt automatique.</string>
-    <string name="settings_app_lock">Verrouillage de l\'app</string>
+    <string name="settings_app_lock">Verrouillage de l\'application</string>
     <string name="settings_app_lock_subtitle">Exiger la biométrie ou le code de l\'appareil pour ouvrir LocaPeer</string>
     <string name="settings_app_lock_timeout">Reverrouiller après</string>
     <string name="settings_app_lock_timeout_1m">Après 1 minute</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">Aucun verrouillage d\'écran n\'est configuré sur cet appareil, il n\'y a donc rien pour déverrouiller. Définissez un code PIN, un schéma, un mot de passe ou une donnée biométrique dans les paramètres de votre appareil, puis rouvrez LocaPeer.</string>
     <string name="app_lock_crypto_failed">Impossible d\'initialiser la clé d\'authentification sécurisée.</string>
     <string name="backup_key_needs_password">Définissez un mot de passe pour inclure votre clé privée. Un fichier de clé non chiffré pourrait permettre à quiconque de s\'emparer de votre identité.</string>
-    <string name="settings_category_security_subtitle">Verrouillage de l\'app, autorisations, mode supervisé</string>
+    <string name="settings_category_security_subtitle">Verrouillage de l\'application, autorisations, mode supervisé</string>
     <string name="settings_category_map_subtitle">Point de départ, zoom, couleur de l\'épingle</string>
     <string name="settings_category_units_subtitle">Vitesse, distance, altitude, heure</string>
     <string name="settings_category_retention_subtitle">Combien de temps les données sont conservées sur cet appareil</string>
