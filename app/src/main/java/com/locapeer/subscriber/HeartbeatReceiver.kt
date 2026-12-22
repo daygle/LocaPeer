@@ -448,6 +448,7 @@ class HeartbeatReceiver @Inject constructor(
     private val crypto: CryptoUtils,
     private val heartbeatDao: HeartbeatDao,
     private val messageDao: MessageDao,
+    private val circleReceiptDao: com.locapeer.data.dao.CircleReceiptDao,
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
     private val peerDao: PeerDao,
     private val circleDao: CircleDao,
@@ -597,6 +598,7 @@ class HeartbeatReceiver @Inject constructor(
             .onEach { eventId ->
                 try {
                     messageDao.markSentByNostrEventId(eventId)
+                    circleReceiptDao.markSent(eventId)
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed to mark message sent", e)
                 }
@@ -606,6 +608,7 @@ class HeartbeatReceiver @Inject constructor(
             .onEach { eventId ->
                 try {
                     messageDao.markFailedByNostrEventId(eventId)
+                    circleReceiptDao.markFailed(eventId)
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed to mark message as not sent", e)
                 }
@@ -1338,7 +1341,7 @@ class HeartbeatReceiver @Inject constructor(
 
         // Circle (group) message: materialise the circle locally and thread by circle id. Only
         // accepted from known, non-blocked contacts (same trust gate as 1:1), so a stranger can't
-        // spam you by inventing a "group". No delivery ack: group has no per-sender delivery state.
+        // spam you by inventing a "group".
         //
         // The text payload may also be a nested media-in-group envelope (senders wrap
         // `MediaWire.encode(...)` inside `GroupMessage.text` for image/voice sharing). Detect
@@ -1482,6 +1485,7 @@ class HeartbeatReceiver @Inject constructor(
                     )
                 )
                 messageNotifier.announce(group.gid, isCircle = true)
+                sendDeliveryAck(event.pubkey, event.id)
                 return
             }
             // Never store the raw envelope of an attachment that decode() rejected (damaged, or of a
@@ -1505,6 +1509,7 @@ class HeartbeatReceiver @Inject constructor(
                 )
             )
             messageNotifier.announce(group.gid, isCircle = true)
+            sendDeliveryAck(event.pubkey, event.id)
             return
         }
 
@@ -1621,6 +1626,7 @@ class HeartbeatReceiver @Inject constructor(
         // Bounded: each id is a database update, and the list is contact-controlled.
         receipt.eventIds.asSequence().distinct().take(ReadReceiptPayload.MAX_IDS).forEach { eventId ->
             messageDao.markReadForPeer(eventId, event.pubkey)
+            circleReceiptDao.markRead(eventId, event.pubkey)
         }
     }
 
@@ -1629,6 +1635,7 @@ class HeartbeatReceiver @Inject constructor(
         val plaintext = event.content
         val payload = try { json.decodeFromString<DeliveryAckPayload>(plaintext) } catch (e: Exception) { return }
         messageDao.markDeliveredForPeer(payload.eventId, event.pubkey)
+        circleReceiptDao.markDelivered(payload.eventId, event.pubkey)
     }
 
     /** Kind 1072: the contact stopped (or resumed) sending us their location on purpose. */

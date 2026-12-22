@@ -47,6 +47,7 @@ class RetentionEnforcementWorker @AssistedInject constructor(
     private val peerDao: PeerDao,
     private val heartbeatDao: HeartbeatDao,
     private val messageDao: MessageDao,
+    private val circleReceiptDao: com.locapeer.data.dao.CircleReceiptDao,
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
     private val pendingRequestDao: PendingRequestDao,
     private val pendingMessageDao: PendingMessageDao,
@@ -76,6 +77,7 @@ class RetentionEnforcementWorker @AssistedInject constructor(
             val outboxCutoff = System.currentTimeMillis() - OUTBOX_TTL_DAYS * 24 * 3600 * 1000L
             pendingMessageDao.deleteOlderThan(outboxCutoff)
             // Nothing will send these any more, so stop showing them as "sending".
+            circleReceiptDao.markFailedOlderThan(outboxCutoff)
             messageDao.markFailedOlderThan(outboxCutoff)
             // Age out stale incoming track requests (never actioned) regardless of retention
             // settings, so the table and its notifications can't grow without bound from a

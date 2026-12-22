@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -941,47 +943,7 @@ private fun MessageBubble(
                             style = MaterialTheme.typography.labelSmall,
                             color = contentColor.copy(alpha = 0.75f)
                         )
-                        // The icon is tiny and the row is the only tap target, so the state has
-                        // to be announced: without a description a screen-reader user gets the
-                        // timestamp only and never learns whether the message was delivered.
-                        val (statusIcon, statusTint, statusLabel) = when (msg.deliveryState) {
-                            DeliveryState.SENDING.name -> Triple(
-                                Icons.Default.AccessTime, contentColor.copy(alpha = 0.75f),
-                                R.string.chat_delivery_state_sending
-                            )
-                            DeliveryState.SENT.name -> Triple(
-                                Icons.Default.Done, contentColor.copy(alpha = 0.75f),
-                                R.string.chat_delivery_state_sent
-                            )
-                            DeliveryState.READ.name -> Triple(
-                                Icons.Default.DoneAll, contentColor,
-                                R.string.chat_delivery_state_read
-                            )
-                            DeliveryState.FAILED.name -> Triple(
-                                Icons.Default.Warning, contentColor,
-                                R.string.chat_delivery_state_failed
-                            )
-                            else -> // DELIVERED
-                                Triple(
-                                    Icons.Default.DoneAll, contentColor.copy(alpha = 0.75f),
-                                    R.string.chat_delivery_state_delivered
-                                )
-                        }
-                        // Not only an icon: the user has to notice that this one needs them.
-                        if (msg.deliveryState == DeliveryState.FAILED.name) {
-                            Text(
-                                stringResource(R.string.chat_delivery_state_failed),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = contentColor
-                            )
-                        }
-                        Icon(
-                            statusIcon,
-                            contentDescription = stringResource(statusLabel),
-                            modifier = Modifier.size(12.dp),
-                            tint = statusTint
-                        )
+                        MessageStatus(msg.deliveryState, contentColor)
                     }
                     if (deliverySheetOpen) {
                         DeliveryStatusSheet(msg.deliveryState, onRetry) { deliverySheetOpen = false }
@@ -1019,6 +981,52 @@ private fun MessageBubble(
             }
         }
     }
+}
+
+/** The delivery icon of one of the user's own messages, in 1:1 and circle chats. */
+@Composable
+internal fun MessageStatus(deliveryState: String, contentColor: Color) {
+    // The icon is tiny and the row is the only tap target, so the state has
+    // to be announced: without a description a screen-reader user gets the
+    // timestamp only and never learns whether the message was delivered.
+    val (statusIcon, statusTint, statusLabel) = when (deliveryState) {
+        DeliveryState.SENDING.name -> Triple(
+            Icons.Default.AccessTime, contentColor.copy(alpha = 0.75f),
+            R.string.chat_delivery_state_sending
+        )
+        DeliveryState.SENT.name -> Triple(
+            Icons.Default.Done, contentColor.copy(alpha = 0.75f),
+            R.string.chat_delivery_state_sent
+        )
+        DeliveryState.READ.name -> Triple(
+            Icons.Default.DoneAll, contentColor,
+            R.string.chat_delivery_state_read
+        )
+        DeliveryState.FAILED.name -> Triple(
+            Icons.Default.Warning, contentColor,
+            R.string.chat_delivery_state_failed
+        )
+        else -> // DELIVERED
+            Triple(
+                Icons.Default.DoneAll, contentColor.copy(alpha = 0.75f),
+                R.string.chat_delivery_state_delivered
+            )
+    }
+    // Not only an icon: the user has to notice that this one needs them.
+    if (deliveryState == DeliveryState.FAILED.name) {
+        Text(
+            stringResource(R.string.chat_delivery_state_failed),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = contentColor
+        )
+    }
+    Icon(
+        statusIcon,
+        contentDescription = stringResource(statusLabel),
+        modifier = Modifier.size(12.dp),
+        tint = statusTint
+    )
 }
 
 /** The day the messages below it were sent, shown wherever the day changes. */
@@ -1544,7 +1552,13 @@ internal fun LocationPinCard(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DeliveryStatusSheet(deliveryState: String, onRetry: () -> Unit, onDismiss: () -> Unit) {
+internal fun DeliveryStatusSheet(
+    deliveryState: String,
+    onRetry: () -> Unit,
+    /** For a circle message: each member's name and the state of their copy. */
+    members: List<Pair<String, String>> = emptyList(),
+    onDismiss: () -> Unit
+) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         // Opens fully expanded, never half-way (the old skipPartiallyExpanded = true).
@@ -1557,31 +1571,20 @@ private fun DeliveryStatusSheet(deliveryState: String, onRetry: () -> Unit, onDi
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(Modifier.height(12.dp))
-            val (icon, tint, body) = when (deliveryState) {
-                DeliveryState.SENDING.name -> Triple(
-                    Icons.Default.AccessTime, MaterialTheme.colorScheme.onSurfaceVariant,
-                    stringResource(R.string.chat_delivery_state_sending)
-                )
-                DeliveryState.SENT.name -> Triple(
-                    Icons.Default.Done, MaterialTheme.colorScheme.onSurfaceVariant,
-                    stringResource(R.string.chat_delivery_state_sent)
-                )
-                DeliveryState.DELIVERED.name -> Triple(
-                    Icons.Default.DoneAll, MaterialTheme.colorScheme.onSurfaceVariant,
-                    stringResource(R.string.chat_delivery_state_delivered)
-                )
-                DeliveryState.READ.name -> Triple(
-                    Icons.Default.DoneAll, MaterialTheme.colorScheme.primary,
-                    stringResource(R.string.chat_delivery_state_read)
-                )
-                else -> Triple(
-                    Icons.Default.Warning, MaterialTheme.colorScheme.error,
-                    stringResource(R.string.chat_delivery_state_failed)
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(icon, contentDescription = null, tint = tint)
-                Text(body, style = MaterialTheme.typography.bodyMedium)
+            if (members.isEmpty()) {
+                DeliveryStateRow(deliveryState)
+            } else {
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    members.forEach { (name, state) ->
+                        Column {
+                            Text(name, style = MaterialTheme.typography.labelLarge)
+                            DeliveryStateRow(state)
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(16.dp))
             if (deliveryState == DeliveryState.FAILED.name) {
@@ -1595,5 +1598,35 @@ private fun DeliveryStatusSheet(deliveryState: String, onRetry: () -> Unit, onDi
                 Text(stringResource(R.string.common_close))
             }
         }
+    }
+}
+
+@Composable
+private fun DeliveryStateRow(deliveryState: String) {
+    val (icon, tint, body) = when (deliveryState) {
+        DeliveryState.SENDING.name -> Triple(
+            Icons.Default.AccessTime, MaterialTheme.colorScheme.onSurfaceVariant,
+            stringResource(R.string.chat_delivery_state_sending)
+        )
+        DeliveryState.SENT.name -> Triple(
+            Icons.Default.Done, MaterialTheme.colorScheme.onSurfaceVariant,
+            stringResource(R.string.chat_delivery_state_sent)
+        )
+        DeliveryState.DELIVERED.name -> Triple(
+            Icons.Default.DoneAll, MaterialTheme.colorScheme.onSurfaceVariant,
+            stringResource(R.string.chat_delivery_state_delivered)
+        )
+        DeliveryState.READ.name -> Triple(
+            Icons.Default.DoneAll, MaterialTheme.colorScheme.primary,
+            stringResource(R.string.chat_delivery_state_read)
+        )
+        else -> Triple(
+            Icons.Default.Warning, MaterialTheme.colorScheme.error,
+            stringResource(R.string.chat_delivery_state_failed)
+        )
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, contentDescription = null, tint = tint)
+        Text(body, style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -17,6 +17,8 @@ private const val MESSAGE_COLUMNS_WITHOUT_MEDIA = "id, peerId, senderPublicKeyHe
     "nostrEventId, nostrEventIdsByMember, isBlocked, groupId, contentType, NULL AS mediaBase64, " +
     "mediaDurationMs, mediaFilename, mediaMimeType, reaction, peerReaction, remoteMessageId, replyToId, editedAt"
 
+data class UnreadCircleMessage(val senderPublicKeyHex: String, val nostrEventId: String)
+
 @Dao
 interface MessageDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -178,6 +180,13 @@ interface MessageDao {
     @Query(PER_GROUP_UNREAD_COUNT_SQL)
     fun getUnreadCountsPerGroup(): Flow<List<UnreadCountRow>>
 
+    /** Who sent each unread message of a circle, and under which event id, for read receipts. */
+    @Query("SELECT senderPublicKeyHex, nostrEventId FROM messages WHERE groupId = :groupId AND isMine = 0 AND isRead = 0")
+    suspend fun getUnreadInGroup(groupId: String): List<UnreadCircleMessage>
+
+    @Query("UPDATE messages SET nostrEventIdsByMember = :ids WHERE id = :id")
+    suspend fun setEventIdsByMember(id: String, ids: String)
+
     @Query("UPDATE messages SET isRead = 1 WHERE groupId = :groupId AND isMine = 0")
     suspend fun markAllReadForGroup(groupId: String)
 
@@ -208,8 +217,12 @@ interface MessageDao {
     )
     suspend fun markFailedByNostrEventId(nostrEventId: String)
 
-    /** Messages still unsent when the outbox gave up on everything queued before [before]. */
-    @Query("UPDATE messages SET deliveryState = 'FAILED' WHERE isMine = 1 AND deliveryState = 'SENDING' AND timestamp < :before")
+    /** Messages still unsent when the outbox gave up on everything queued before [before]. A circle
+     *  message follows its copies instead: see [CircleReceiptDao.markFailedOlderThan]. */
+    @Query(
+        "UPDATE messages SET deliveryState = 'FAILED' WHERE isMine = 1 AND deliveryState = 'SENDING' " +
+            "AND timestamp < :before AND id NOT IN (SELECT messageId FROM circle_receipts)"
+    )
     suspend fun markFailedOlderThan(before: Long)
 
     /** A retry didn't go out: the message can be retried again. */

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.locapeer.data.entity.MessageReactionEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -28,8 +29,18 @@ interface MessageReactionDao {
     suspend fun delete(messageId: String, reactorPubkey: String)
 
     /** Drop rows whose message is gone (message/thread deletion, retention purge). */
+    @Transaction
+    suspend fun deleteOrphans() {
+        deleteOrphanReactions()
+        deleteOrphanReceipts()
+    }
+
     @Query("DELETE FROM message_reactions WHERE messageId NOT IN (SELECT id FROM messages)")
-    suspend fun deleteOrphans()
+    suspend fun deleteOrphanReactions()
+
+    /** [com.locapeer.data.entity.CircleReceiptEntity] rows go with their message in the same way. */
+    @Query("DELETE FROM circle_receipts WHERE messageId NOT IN (SELECT id FROM messages)")
+    suspend fun deleteOrphanReceipts()
 
     /**
      * Every reaction on the messages of one thread (a circle id), newest name source included.

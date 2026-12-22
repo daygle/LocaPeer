@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
 import com.locapeer.data.dao.MessageReactionWithName
+import com.locapeer.data.entity.CircleReceiptEntity
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.MessageType
 import com.locapeer.messaging.TextSendResult
@@ -59,6 +60,8 @@ import com.locapeer.messaging.FileMessageContent
 import com.locapeer.messaging.ImageMessageContent
 import com.locapeer.messaging.ImageViewerDialog
 import com.locapeer.messaging.DayHeading
+import com.locapeer.messaging.DeliveryStatusSheet
+import com.locapeer.messaging.MessageStatus
 import com.locapeer.messaging.JumpToNewestButton
 import com.locapeer.messaging.OpenAtMessage
 import com.locapeer.messaging.TextMessageContent
@@ -173,6 +176,9 @@ fun GroupChatScreen(
     val bubbleColor = BubbleColor.fromId(appSettings?.bubbleColor)
     // Circle reactions: message id -> every member's emoji, with the reactor's name resolved.
     val reactionsByMessage by remember(circleId) { vm.observeGroupReactions(circleId) }
+        .collectAsStateWithLifecycle(initialValue = emptyMap())
+    // How far each member's copy of the user's own messages got.
+    val receiptsByMessage by remember(circleId) { vm.observeCircleReceipts(circleId) }
         .collectAsStateWithLifecycle(initialValue = emptyMap())
     val isCircleMuted = com.locapeer.settings.AppPreferences.circleMuteKey(circleId) in mutedConversations
 
@@ -539,6 +545,9 @@ fun GroupChatScreen(
                     onNavigateToMap = onNavigateToMap,
                     bubbleColor = bubbleColor,
                     reactions = reactionsByMessage[msg.id].orEmpty(),
+                    receipts = receiptsByMessage[msg.id].orEmpty(),
+                    memberName = { nameByPubkey[it]?.takeIf { name -> name.isNotBlank() } },
+                    onRetry = { vm.retryMessage(msg) },
                     // Single global playingMessageId in MessagingViewModel means a user can only
                     // hear one voice note at a time across 1:1 and circle chats - this is what we
                     // want so audio doesn't overlap.
@@ -575,6 +584,9 @@ private fun GroupMessageBubble(
     myPubkey: String = "",
     bubbleColor: BubbleColor = BubbleColor.DEFAULT,
     reactions: List<MessageReactionWithName> = emptyList(),
+    receipts: List<CircleReceiptEntity> = emptyList(),
+    memberName: (String) -> String? = { null },
+    onRetry: () -> Unit = {},
     onNavigateToMap: (Double, Double) -> Unit,
     isPlaying: Boolean,
     onToggleAudio: (String) -> Unit,
@@ -653,8 +665,12 @@ private fun GroupMessageBubble(
                     )
                     else -> TextMessageContent(msg.content, contentColor, onNavigateToMap)
                 }
+                // Messages sent before statuses existed have no receipts, so no status is claimed.
+                val hasStatus = msg.isMine && receipts.isNotEmpty()
+                var statusOpen by remember(msg.id) { mutableStateOf(false) }
                 Row(
-                    modifier = Modifier.align(Alignment.End),
+                    modifier = Modifier.align(Alignment.End)
+                        .then(if (hasStatus) Modifier.clickable { statusOpen = true } else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
@@ -664,6 +680,16 @@ private fun GroupMessageBubble(
                         style = MaterialTheme.typography.labelSmall,
                         color = contentColor.copy(alpha = 0.7f)
                     )
+                    if (hasStatus) MessageStatus(msg.deliveryState, contentColor)
+                }
+                if (statusOpen) {
+                    val unknown = stringResource(R.string.fallback_unknown)
+                    DeliveryStatusSheet(
+                        msg.deliveryState,
+                        onRetry,
+                        members = receipts.map { (memberName(it.memberPubkey) ?: unknown) to it.state }
+                            .sortedBy { it.first.lowercase() }
+                    ) { statusOpen = false }
                 }
                 if (reactions.isNotEmpty()) {
                     CircleReactionRow(
@@ -812,6 +838,9 @@ private fun SwipeToDeleteGroupMessage(
     onOpenFile: () -> Unit = {},
     bubbleColor: BubbleColor = BubbleColor.DEFAULT,
     reactions: List<MessageReactionWithName> = emptyList(),
+    receipts: List<CircleReceiptEntity> = emptyList(),
+    memberName: (String) -> String? = { null },
+    onRetry: () -> Unit = {},
     quoted: List<MessageEntity>? = null,
     quoteAuthor: (MessageEntity) -> String = { "" }
 ) {
@@ -868,6 +897,9 @@ private fun SwipeToDeleteGroupMessage(
                 myPubkey = myPubkey,
                 bubbleColor = bubbleColor,
                 reactions = reactions,
+                receipts = receipts,
+                memberName = memberName,
+                onRetry = onRetry,
                 onNavigateToMap = onNavigateToMap,
                 isPlaying = isPlaying,
                 onToggleAudio = onToggleAudio,

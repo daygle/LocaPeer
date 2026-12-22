@@ -68,7 +68,7 @@ class MessageActionReceiver : BroadcastReceiver() {
         if (isCircle) sender.deliverGroupMessage(conversationId, text, null) { result = it }
         else sender.deliverMessage(conversationId, text, null) { result = it }
         if (result == TextSendResult.Sent) {
-            if (isCircle) app.messageDao().markAllReadForPeer(conversationId) else sender.markRead(conversationId)
+            if (isCircle) sender.markGroupRead(conversationId) else sender.markRead(conversationId)
             AppNotifications.cancelConversation(context, conversationId)
             return
         }

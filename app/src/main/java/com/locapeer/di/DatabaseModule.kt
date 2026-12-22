@@ -13,6 +13,7 @@ import com.locapeer.data.dao.GeofenceAssignmentDao
 import com.locapeer.data.dao.GeofenceDao
 import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.MessageDao
+import com.locapeer.data.dao.CircleReceiptDao
 import com.locapeer.data.dao.MessageReactionDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
@@ -425,12 +426,27 @@ object DatabaseModule {
         }
     }
 
+    /** v27: how far each member's copy of the user's own circle messages got. */
+    private val MIGRATION_26_27 = object : Migration(26, 27) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `circle_receipts` (`eventId` TEXT NOT NULL, `messageId` TEXT NOT NULL, " +
+                    "`memberPubkey` TEXT NOT NULL, `state` TEXT NOT NULL, " +
+                    "`queuedAt` INTEGER NOT NULL, PRIMARY KEY(`eventId`))"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_circle_receipts_messageId` ON `circle_receipts` (`messageId`)"
+            )
+        }
+    }
+
     val ALL_MIGRATIONS = arrayOf(
         MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
         MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
         MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
         MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
-        MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26
+        MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26,
+        MIGRATION_26_27
     )
 
     @Provides
@@ -455,6 +471,7 @@ object DatabaseModule {
     @Provides fun providePeerDao(db: AppDatabase): PeerDao = db.peerDao()
     @Provides fun provideHeartbeatDao(db: AppDatabase): HeartbeatDao = db.heartbeatDao()
     @Provides fun provideMessageDao(db: AppDatabase): MessageDao = db.messageDao()
+    @Provides fun provideCircleReceiptDao(db: AppDatabase): CircleReceiptDao = db.circleReceiptDao()
     @Provides fun provideMessageReactionDao(db: AppDatabase): MessageReactionDao = db.messageReactionDao()
     @Provides fun provideGeofenceDao(db: AppDatabase): GeofenceDao = db.geofenceDao()
     @Provides fun provideGeofenceAssignmentDao(db: AppDatabase): GeofenceAssignmentDao = db.geofenceAssignmentDao()
