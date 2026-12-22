@@ -85,7 +85,8 @@ internal class AppVersionSightings {
  * the event that said so. An older event delivered late never overrides a newer one.
  */
 internal class ProtocolSightings {
-    private data class Seen(val at: Long, val info: ProtocolInfo)
+    /** [at] is the date of the newest event declaring [info], [storedAt] the date last recorded. */
+    private class Seen(var at: Long, val storedAt: Long, val info: ProtocolInfo)
     private val seen = HashMap<String, Seen>()
 
     // For senders with no record: the date of their newest event on the usual protocol. Those
@@ -100,7 +101,7 @@ internal class ProtocolSightings {
     enum class Change { NONE, DATE, PROTOCOL }
 
     fun restore(pubkey: String, at: Long, info: ProtocolInfo) {
-        seen[pubkey.lowercase()] = Seen(at, info)
+        seen[pubkey.lowercase()] = Seen(at, at, info)
     }
 
     /**
@@ -110,9 +111,13 @@ internal class ProtocolSightings {
      */
     fun wants(pubkey: String, at: Long, info: ProtocolInfo): Boolean {
         val key = pubkey.lowercase()
-        // The same declaration again only refreshes the date. Current releases declare theirs on
-        // every event, so doing that each time would mean a lookup and a write per heartbeat.
-        seen[key]?.let { return it.info != info || at >= it.at + REFRESH_INTERVAL_S }
+        // The same declaration again only moves the date. Current releases declare theirs on every
+        // event, so recording that each time would mean a lookup and a write per heartbeat.
+        seen[key]?.let {
+            if (it.info != info) return at > it.at
+            if (at > it.at) it.at = at
+            return at >= it.storedAt + REFRESH_INTERVAL_S
+        }
         val usual = usualAt[key]
         if (info == DEFAULT_PROTOCOL) {
             if (usual == null || at > usual) usualAt[key] = at
@@ -125,9 +130,13 @@ internal class ProtocolSightings {
     fun record(pubkey: String, at: Long, info: ProtocolInfo): Change {
         val key = pubkey.lowercase()
         val current = seen[key]
-        if (current != null && at <= current.at) return Change.NONE
+        if (current != null) {
+            // [wants] may already have moved the date to this same event's.
+            val refreshes = current.info == info && at == current.at && at > current.storedAt
+            if (at <= current.at && !refreshes) return Change.NONE
+        }
         if (current == null && at < (usualAt[key] ?: Long.MIN_VALUE)) return Change.NONE
-        seen[key] = Seen(at, info)
+        seen[key] = Seen(at, at, info)
         usualAt.remove(key)
         // The date is stored too, so a delayed older event can't override this after a restart.
         return if (current?.info == info) Change.DATE else Change.PROTOCOL

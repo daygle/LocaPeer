@@ -38,11 +38,17 @@ class ProtocolSightingsTest {
         assertTrue(s.wants(key, 200, current))
         s.record(key, 200, current)
         assertEquals(LOCAPEER_PROTOCOL, s.of(key)?.speaks)
-        assertFalse(s.wants(key, 210, current))
+        assertFalse(s.wants(key, 300, current))
+        // An event from before that one, delivered late, changes nothing.
+        assertFalse(s.wants(key, 250, usual))
+        assertEquals(ProtocolSightings.Change.NONE, s.record(key, 250, usual))
+        assertEquals(LOCAPEER_PROTOCOL, s.of(key)?.speaks)
         assertTrue(s.wants(key, 200 + 3600, current))
+        assertEquals(ProtocolSightings.Change.DATE, s.record(key, 200 + 3600, current))
+        assertFalse(s.wants(key, 200 + 3601, current))
         // Back on an older release.
-        assertTrue(s.wants(key, 220, usual))
-        s.record(key, 220, usual)
+        assertTrue(s.wants(key, 4000, usual))
+        assertEquals(ProtocolSightings.Change.PROTOCOL, s.record(key, 4000, usual))
         assertEquals(2, s.of(key)?.speaks)
     }
 
