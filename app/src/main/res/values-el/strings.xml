@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Συνδέθηκε</string>
     <string name="relays_status_disconnected">Αποσυνδέθηκε</string>
     <string name="relays_status_disabled">Απενεργοποιήθηκε</string>
+    <string name="relays_down_offline">Δεν υπάρχει σύνδεση στο διαδίκτυο</string>
+    <string name="relays_down_not_found">Η διεύθυνση του αναμεταδότη δεν βρέθηκε</string>
+    <string name="relays_down_timed_out">Λήξη χρονικού ορίου</string>
+    <string name="relays_down_busy">Ο αναμεταδότης είναι απασχολημένος ή εκτός λειτουργίας (%1$d)</string>
+    <string name="relays_down_refused">Η σύνδεση απορρίφθηκε (%1$d)</string>
+    <string name="relays_down_tls">Η ασφαλής σύνδεση απέτυχε</string>
+    <string name="relays_down_closed">Έκλεισε από τον αναμεταδότη</string>
+    <string name="relays_down_failed">Η σύνδεση απέτυχε</string>
+    <string name="relays_down_retry_at">Νέα προσπάθεια στις %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Όσο η εποπτευόμενη λειτουργία είναι ενεργή, η αλλαγή ρυθμίσεων, η αφαίρεση του επόπτη σας ή η απενεργοποίησή της απαιτούν όλες την έγκριση του επόπτη σας. Αν καταστεί μη προσβάσιμος, ενδέχεται να κλειδωθείτε έξω μέχρι να απαντήσει.</string>
     <string name="contacts_supervisor_locked">Δεν μπορείτε να αφαιρέσετε τον επόπτη σας όσο η εποπτευόμενη λειτουργία είναι ενεργή. Απενεργοποιήστε πρώτα την εποπτευόμενη λειτουργία.</string>
     <string name="peer_sharing_supervisor_locked">Η εποπτευόμενη λειτουργία είναι ενεργή, οπότε η κοινοποίηση τοποθεσίας με τον επόπτη σας δεν μπορεί να απενεργοποιηθεί εδώ.</string>

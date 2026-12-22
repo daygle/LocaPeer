@@ -925,6 +925,15 @@
     <string name="relays_status_connected">متصل</string>
     <string name="relays_status_disconnected">قطع شد</string>
     <string name="relays_status_disabled">غیرفعال</string>
+    <string name="relays_down_offline">اتصال اینترنت برقرار نیست</string>
+    <string name="relays_down_not_found">نشانی رله پیدا نشد</string>
+    <string name="relays_down_timed_out">مهلت اتصال تمام شد</string>
+    <string name="relays_down_busy">رله مشغول یا از کار افتاده است (%1$d)</string>
+    <string name="relays_down_refused">اتصال رد شد (%1$d)</string>
+    <string name="relays_down_tls">اتصال امن ناموفق بود</string>
+    <string name="relays_down_closed">رله اتصال را بست</string>
+    <string name="relays_down_failed">اتصال ناموفق بود</string>
+    <string name="relays_down_retry_at">تلاش دوباره در %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">تا زمانی که حالت تحت نظارت روشن است، تغییر تنظیمات، حذف ناظر یا خاموش‌کردن آن همگی به تأیید ناظرتان نیاز دارند. اگر او در دسترس نباشد، ممکن است تا زمانی که پاسخ دهد قفل بمانید.</string>
     <string name="contacts_supervisor_locked">تا زمانی که حالت تحت نظارت روشن است نمی‌توانید ناظرتان را حذف کنید. ابتدا حالت تحت نظارت را خاموش کنید.</string>
     <string name="peer_sharing_supervisor_locked">حالت تحت نظارت روشن است، بنابراین اشتراک‌گذاری موقعیت مکانی با ناظرتان را نمی‌توان از اینجا خاموش کرد.</string>

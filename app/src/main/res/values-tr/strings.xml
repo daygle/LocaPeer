@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Bağlandı</string>
     <string name="relays_status_disconnected">Bağlantı kesildi</string>
     <string name="relays_status_disabled">Devre dışı</string>
+    <string name="relays_down_offline">İnternet bağlantısı yok</string>
+    <string name="relays_down_not_found">Röle adresi bulunamadı</string>
+    <string name="relays_down_timed_out">Zaman aşımı</string>
+    <string name="relays_down_busy">Röle meşgul veya çalışmıyor (%1$d)</string>
+    <string name="relays_down_refused">Bağlantı reddedildi (%1$d)</string>
+    <string name="relays_down_tls">Güvenli bağlantı başarısız</string>
+    <string name="relays_down_closed">Röle tarafından kapatıldı</string>
+    <string name="relays_down_failed">Bağlantı başarısız</string>
+    <string name="relays_down_retry_at">Yeniden deneme: %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Denetimli mod açıkken ayarları değiştirmek, denetçinizi kaldırmak veya bunu kapatmak denetçinizin onayını gerektirir. Ulaşılamaz hale gelirse, yanıt verene kadar kilitli kalabilirsiniz.</string>
     <string name="contacts_supervisor_locked">Denetimli mod açıkken denetçinizi kaldıramazsınız. Önce denetimli modu kapatın.</string>
     <string name="peer_sharing_supervisor_locked">Denetimli mod açık, bu yüzden denetçinizle konum paylaşımı buradan kapatılamaz.</string>

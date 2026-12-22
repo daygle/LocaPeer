@@ -925,6 +925,15 @@
     <string name="relays_status_connected">కనెక్ట్ చేయబడింది</string>
     <string name="relays_status_disconnected">డిస్‌కనెక్ట్ చేయబడింది</string>
     <string name="relays_status_disabled">నిలిపివేయబడింది</string>
+    <string name="relays_down_offline">ఇంటర్నెట్ కనెక్షన్ లేదు</string>
+    <string name="relays_down_not_found">రిలే చిరునామా కనుగొనబడలేదు</string>
+    <string name="relays_down_timed_out">సమయం ముగిసింది</string>
+    <string name="relays_down_busy">రిలే బిజీగా ఉంది లేదా పనిచేయడం లేదు (%1$d)</string>
+    <string name="relays_down_refused">కనెక్షన్ తిరస్కరించబడింది (%1$d)</string>
+    <string name="relays_down_tls">సురక్షిత కనెక్షన్ విఫలమైంది</string>
+    <string name="relays_down_closed">రిలే మూసివేసింది</string>
+    <string name="relays_down_failed">కనెక్షన్ విఫలమైంది</string>
+    <string name="relays_down_retry_at">%1$sకి మళ్లీ ప్రయత్నిస్తుంది</string>
     <string name="settings_enable_supervised_lockout_warning">పర్యవేక్షిత మోడ్ ఆన్‌లో ఉన్నప్పుడు, సెట్టింగ్‌లను మార్చడం, మీ పర్యవేక్షకుడిని తీసివేయడం, లేదా దీన్ని ఆఫ్ చేయడం అన్నింటికీ మీ పర్యవేక్షకుడి ఆమోదం అవసరం. వారు అందుబాటులో లేకుంటే, వారు స్పందించే వరకు మీరు లాక్ అవుట్ కావచ్చు.</string>
     <string name="contacts_supervisor_locked">పర్యవేక్షిత మోడ్ ఆన్‌లో ఉన్నప్పుడు మీరు మీ పర్యవేక్షకుడిని తీసివేయలేరు. మొదట పర్యవేక్షిత మోడ్‌ను ఆఫ్ చేయండి.</string>
     <string name="peer_sharing_supervisor_locked">పర్యవేక్షిత మోడ్ ఆన్‌లో ఉంది, కాబట్టి మీ పర్యవేక్షకుడితో స్థాన భాగస్వామ్యాన్ని ఇక్కడ ఆఫ్ చేయలేరు.</string>

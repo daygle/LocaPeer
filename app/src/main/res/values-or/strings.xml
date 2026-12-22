@@ -925,6 +925,15 @@
     <string name="relays_status_connected">ସଂଯୁକ୍ତ</string>
     <string name="relays_status_disconnected">ସଂଯୋଗ ବିଚ୍ଛିନ୍ନ</string>
     <string name="relays_status_disabled">ଅକ୍ଷମ</string>
+    <string name="relays_down_offline">ଇଣ୍ଟରନେଟ୍ ସଂଯୋଗ ନାହିଁ</string>
+    <string name="relays_down_not_found">ରିଲେ ଠିକଣା ମିଳିଲା ନାହିଁ</string>
+    <string name="relays_down_timed_out">ସମୟ ସମାପ୍ତ</string>
+    <string name="relays_down_busy">ରିଲେ ବ୍ୟସ୍ତ କିମ୍ବା ବନ୍ଦ ଅଛି (%1$d)</string>
+    <string name="relays_down_refused">ସଂଯୋଗ ପ୍ରତ୍ୟାଖ୍ୟାନ ହେଲା (%1$d)</string>
+    <string name="relays_down_tls">ସୁରକ୍ଷିତ ସଂଯୋଗ ବିଫଳ ହେଲା</string>
+    <string name="relays_down_closed">ରିଲେ ଦ୍ୱାରା ବନ୍ଦ ହେଲା</string>
+    <string name="relays_down_failed">ସଂଯୋଗ ବିଫଳ ହେଲା</string>
+    <string name="relays_down_retry_at">%1$s ରେ ପୁଣି ଚେଷ୍ଟା ହେବ</string>
     <string name="settings_enable_supervised_lockout_warning">ତତ୍ତ୍ୱାବଧାନ ମୋଡ୍ ଚାଲୁ ଥିବା ସମୟରେ, ସେଟିଂସ୍ ପରିବର୍ତ୍ତନ, ଆପଣଙ୍କ ତତ୍ତ୍ୱାବଧାରକଙ୍କୁ ହଟାଇବା, କିମ୍ବା ଏହାକୁ ବନ୍ଦ କରିବା ସବୁ ପାଇଁ ଆପଣଙ୍କ ତତ୍ତ୍ୱାବଧାରକଙ୍କ ଅନୁମୋଦନ ଆବଶ୍ୟକ। ଯଦି ସେମାନେ ଅନୁପଲବ୍ଧ ହୁଅନ୍ତି, ତେବେ ସେମାନେ ଉତ୍ତର ନଦେବା ପର୍ଯ୍ୟନ୍ତ ଆପଣ ଲକ୍ ଆଉଟ୍ ରହିପାରନ୍ତି।</string>
     <string name="contacts_supervisor_locked">ତତ୍ତ୍ୱାବଧାନ ମୋଡ୍ ଚାଲୁ ଥିବା ସମୟରେ ଆପଣ ଆପଣଙ୍କ ତତ୍ତ୍ୱାବଧାରକଙ୍କୁ ହଟାଇ ପାରିବେ ନାହିଁ। ପ୍ରଥମେ ତତ୍ତ୍ୱାବଧାନ ମୋଡ୍ ବନ୍ଦ କରନ୍ତୁ।</string>
     <string name="peer_sharing_supervisor_locked">ତତ୍ତ୍ୱାବଧାନ ମୋଡ୍ ଚାଲୁ ଅଛି, ତେଣୁ ଆପଣଙ୍କ ତତ୍ତ୍ୱାବଧାରକଙ୍କ ସହିତ ଅବସ୍ଥାନ ଅଂଶୀଦାର ଏଠାରେ ବନ୍ଦ କରାଯାଇପାରିବ ନାହିଁ।</string>

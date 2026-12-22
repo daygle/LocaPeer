@@ -940,6 +940,15 @@
     <string name="relays_status_connected">Conectat</string>
     <string name="relays_status_disconnected">Deconectat</string>
     <string name="relays_status_disabled">Dezactivat</string>
+    <string name="relays_down_offline">Fără conexiune la internet</string>
+    <string name="relays_down_not_found">Adresa releului nu a fost găsită</string>
+    <string name="relays_down_timed_out">Timpul a expirat</string>
+    <string name="relays_down_busy">Releu ocupat sau indisponibil (%1$d)</string>
+    <string name="relays_down_refused">Conexiune refuzată (%1$d)</string>
+    <string name="relays_down_tls">Conexiunea securizată a eșuat</string>
+    <string name="relays_down_closed">Închisă de releu</string>
+    <string name="relays_down_failed">Conexiunea a eșuat</string>
+    <string name="relays_down_retry_at">Se reîncearcă la %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Cât timp modul supravegheat este activat, modificarea setărilor, eliminarea supraveghetorului sau dezactivarea acestuia necesită toate aprobarea supraveghetorului tău. Dacă devine inaccesibil, este posibil să rămâi blocat până când răspunde.</string>
     <string name="contacts_supervisor_locked">Nu îți poți elimina supraveghetorul cât timp modul supravegheat este activat. Dezactivează mai întâi modul supravegheat.</string>
     <string name="peer_sharing_supervisor_locked">Modul supravegheat este activat, așa că partajarea locației cu supraveghetorul tău nu poate fi dezactivată aici.</string>

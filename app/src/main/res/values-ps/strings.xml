@@ -925,6 +925,15 @@
     <string name="relays_status_connected">وصل شو</string>
     <string name="relays_status_disconnected">بې اړیکې شو</string>
     <string name="relays_status_disabled">غیر فعال</string>
+    <string name="relays_down_offline">انټرنېټ اړیکه نشته</string>
+    <string name="relays_down_not_found">د ریلې پته ونه موندل شوه</string>
+    <string name="relays_down_timed_out">وخت پای ته ورسېد</string>
+    <string name="relays_down_busy">ریلې بوخته یا بنده ده (%1$d)</string>
+    <string name="relays_down_refused">اړیکه رد شوه (%1$d)</string>
+    <string name="relays_down_tls">خوندي اړیکه ناکامه شوه</string>
+    <string name="relays_down_closed">د ریلې لخوا وتړل شوه</string>
+    <string name="relays_down_failed">اړیکه ناکامه شوه</string>
+    <string name="relays_down_retry_at">په %1$s بیا هڅه کېږي</string>
     <string name="settings_enable_supervised_lockout_warning">تر څو چې څارل شوی حالت فعال وي، د تنظیماتو بدلول، ستاسو د څارونکي لرې کول، یا د دې بندول ټول ستاسو د څارونکي تصویب ته اړتیا لري. که هغه بې لاسرسي شي، تاسو ممکن تر هغه پورې بند پاتې شئ چې هغه ځواب ورکړي.</string>
     <string name="contacts_supervisor_locked">تر څو چې څارل شوی حالت فعال وي تاسو خپل څارونکی نشئ لرې کولی. لومړی څارل شوی حالت بند کړئ.</string>
     <string name="peer_sharing_supervisor_locked">څارل شوی حالت فعال دی، نو له خپل څارونکي سره د موقعیت شریکول دلته نشي بندیدلی.</string>

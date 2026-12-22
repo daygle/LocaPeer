@@ -925,6 +925,15 @@
     <string name="relays_status_connected">ਕਨੈਕਟ ਹੋ ਗਿਆ</string>
     <string name="relays_status_disconnected">ਡਿਸਕਨੈਕਟ ਹੋ ਗਿਆ</string>
     <string name="relays_status_disabled">ਅਯੋਗ</string>
+    <string name="relays_down_offline">ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਨਹੀਂ ਹੈ</string>
+    <string name="relays_down_not_found">ਰਿਲੇ ਪਤਾ ਨਹੀਂ ਮਿਲਿਆ</string>
+    <string name="relays_down_timed_out">ਸਮਾਂ ਸਮਾਪਤ</string>
+    <string name="relays_down_busy">ਰਿਲੇ ਰੁੱਝਿਆ ਜਾਂ ਬੰਦ ਹੈ (%1$d)</string>
+    <string name="relays_down_refused">ਕਨੈਕਸ਼ਨ ਠੁਕਰਾਇਆ ਗਿਆ (%1$d)</string>
+    <string name="relays_down_tls">ਸੁਰੱਖਿਅਤ ਕਨੈਕਸ਼ਨ ਅਸਫਲ</string>
+    <string name="relays_down_closed">ਰਿਲੇ ਨੇ ਬੰਦ ਕੀਤਾ</string>
+    <string name="relays_down_failed">ਕਨੈਕਸ਼ਨ ਅਸਫਲ</string>
+    <string name="relays_down_retry_at">%1$s ਵਜੇ ਮੁੜ ਕੋਸ਼ਿਸ਼</string>
     <string name="settings_enable_supervised_lockout_warning">ਜਦੋਂ ਤੱਕ ਨਿਗਰਾਨੀ ਮੋਡ ਚਾਲੂ ਹੈ, ਸੈਟਿੰਗਾਂ ਬਦਲਣ, ਆਪਣੇ ਨਿਗਰਾਨ ਨੂੰ ਹਟਾਉਣ, ਜਾਂ ਇਸਨੂੰ ਬੰਦ ਕਰਨ ਲਈ ਤੁਹਾਡੇ ਨਿਗਰਾਨ ਦੀ ਮਨਜ਼ੂਰੀ ਲੋੜੀਂਦੀ ਹੈ। ਜੇ ਉਹ ਪਹੁੰਚ ਤੋਂ ਬਾਹਰ ਹੋ ਜਾਂਦੇ ਹਨ, ਤਾਂ ਉਹਨਾਂ ਦੇ ਜਵਾਬ ਦੇਣ ਤੱਕ ਤੁਸੀਂ ਲਾਕ ਆਊਟ ਰਹਿ ਸਕਦੇ ਹੋ।</string>
     <string name="contacts_supervisor_locked">ਜਦੋਂ ਤੱਕ ਨਿਗਰਾਨੀ ਮੋਡ ਚਾਲੂ ਹੈ ਤੁਸੀਂ ਆਪਣੇ ਨਿਗਰਾਨ ਨੂੰ ਹਟਾ ਨਹੀਂ ਸਕਦੇ। ਪਹਿਲਾਂ ਨਿਗਰਾਨੀ ਮੋਡ ਬੰਦ ਕਰੋ।</string>
     <string name="peer_sharing_supervisor_locked">ਨਿਗਰਾਨੀ ਮੋਡ ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਤੁਹਾਡੇ ਨਿਗਰਾਨ ਨਾਲ ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰਨਾ ਇੱਥੇ ਬੰਦ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।</string>

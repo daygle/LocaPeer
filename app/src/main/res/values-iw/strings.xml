@@ -940,6 +940,15 @@
     <string name="relays_status_connected">מחובר</string>
     <string name="relays_status_disconnected">מנותק</string>
     <string name="relays_status_disabled">מושבת</string>
+    <string name="relays_down_offline">אין חיבור לאינטרנט</string>
+    <string name="relays_down_not_found">כתובת הממסר לא נמצאה</string>
+    <string name="relays_down_timed_out">תם הזמן הקצוב</string>
+    <string name="relays_down_busy">הממסר עמוס או מושבת (%1$d)</string>
+    <string name="relays_down_refused">החיבור נדחה (%1$d)</string>
+    <string name="relays_down_tls">החיבור המאובטח נכשל</string>
+    <string name="relays_down_closed">נסגר על ידי הממסר</string>
+    <string name="relays_down_failed">החיבור נכשל</string>
+    <string name="relays_down_retry_at">ניסיון חוזר בשעה %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">כל עוד המצב המפוקח פעיל, שינוי הגדרות, הסרת המפקח או כיבוי המצב דורשים את אישור המפקח שלך. אם הוא יהפוך לבלתי נגיש, ייתכן שתינעל בחוץ עד שישיב.</string>
     <string name="contacts_supervisor_locked">אינך יכול להסיר את המפקח שלך כל עוד המצב המפוקח פעיל. כבה תחילה את המצב המפוקח.</string>
     <string name="peer_sharing_supervisor_locked">המצב המפוקח פעיל, ולכן לא ניתן לכבות כאן את שיתוף המיקום עם המפקח שלך.</string>

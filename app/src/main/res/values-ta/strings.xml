@@ -925,6 +925,15 @@
     <string name="relays_status_connected">இணைக்கப்பட்டது</string>
     <string name="relays_status_disconnected">இணைப்பு துண்டிக்கப்பட்டது</string>
     <string name="relays_status_disabled">முடக்கப்பட்டது</string>
+    <string name="relays_down_offline">இணைய இணைப்பு இல்லை</string>
+    <string name="relays_down_not_found">ரிலே முகவரி கிடைக்கவில்லை</string>
+    <string name="relays_down_timed_out">நேரம் முடிந்தது</string>
+    <string name="relays_down_busy">ரிலே பரபரப்பாக உள்ளது அல்லது செயல்படவில்லை (%1$d)</string>
+    <string name="relays_down_refused">இணைப்பு மறுக்கப்பட்டது (%1$d)</string>
+    <string name="relays_down_tls">பாதுகாப்பான இணைப்பு தோல்வியடைந்தது</string>
+    <string name="relays_down_closed">ரிலே மூடியது</string>
+    <string name="relays_down_failed">இணைப்பு தோல்வியடைந்தது</string>
+    <string name="relays_down_retry_at">%1$s மணிக்கு மீண்டும் முயலும்</string>
     <string name="settings_enable_supervised_lockout_warning">கண்காணிப்பு பயன்முறை இயக்கத்தில் இருக்கும்போது, அமைப்புகளை மாற்றுவது, உங்கள் மேற்பார்வையாளரை அகற்றுவது, அல்லது இதை முடக்குவது ஆகிய அனைத்திற்கும் உங்கள் மேற்பார்வையாளரின் ஒப்புதல் தேவை. அவரைத் தொடர்பு கொள்ள முடியாமல் போனால், அவர் பதிலளிக்கும் வரை நீங்கள் பூட்டப்பட்டிருக்கலாம்.</string>
     <string name="contacts_supervisor_locked">கண்காணிப்பு பயன்முறை இயக்கத்தில் இருக்கும்போது உங்கள் மேற்பார்வையாளரை அகற்ற முடியாது. முதலில் கண்காணிப்பு பயன்முறையை முடக்கவும்.</string>
     <string name="peer_sharing_supervisor_locked">கண்காணிப்பு பயன்முறை இயக்கத்தில் உள்ளது, எனவே உங்கள் மேற்பார்வையாளருடன் இருப்பிடப் பகிர்வை இங்கே முடக்க முடியாது.</string>

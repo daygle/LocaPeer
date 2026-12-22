@@ -926,6 +926,15 @@
     <string name="relays_status_connected">ተገናኝቷል</string>
     <string name="relays_status_disconnected">ተቋርጧል</string>
     <string name="relays_status_disabled">ተሰናክሏል</string>
+    <string name="relays_down_offline">የበይነመረብ ግንኙነት የለም</string>
+    <string name="relays_down_not_found">የማስተላለፊያው አድራሻ አልተገኘም</string>
+    <string name="relays_down_timed_out">ጊዜው አልፏል</string>
+    <string name="relays_down_busy">ማስተላለፊያው ሥራ በዝቶበታል ወይም አይሠራም (%1$d)</string>
+    <string name="relays_down_refused">ግንኙነቱ ተከልክሏል (%1$d)</string>
+    <string name="relays_down_tls">ደህንነቱ የተጠበቀ ግንኙነት አልተሳካም</string>
+    <string name="relays_down_closed">በማስተላለፊያው ተዘግቷል</string>
+    <string name="relays_down_failed">ግንኙነት አልተሳካም</string>
+    <string name="relays_down_retry_at">በ%1$s እንደገና ይሞከራል</string>
     <string name="settings_enable_supervised_lockout_warning">የክትትል ሁነታ በርቶ እያለ፣ ቅንብሮችን መቀየር፣ ተቆጣጣሪዎን ማስወገድ፣ ወይም ይህንን ማጥፋት ሁሉም የተቆጣጣሪዎን ማጽደቅ ይፈልጋሉ። ማግኘት ካልተቻለ፣ እስኪመልስ ድረስ ተቆልፈው ሊቆዩ ይችላሉ።</string>
     <string name="contacts_supervisor_locked">የክትትል ሁነታ በርቶ እያለ ተቆጣጣሪዎን ማስወገድ አይችሉም። መጀመሪያ የክትትል ሁነታን ያጥፉ።</string>
     <string name="peer_sharing_supervisor_locked">የክትትል ሁነታ በርቷል፣ ስለዚህ ከተቆጣጣሪዎ ጋር የአካባቢ ማጋራትን እዚህ ማጥፋት አይቻልም።</string>

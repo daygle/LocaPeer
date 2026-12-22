@@ -925,6 +925,15 @@
     <string name="relays_status_connected">ಸಂಪರ್ಕಗೊಂಡಿದೆ</string>
     <string name="relays_status_disconnected">ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ</string>
     <string name="relays_status_disabled">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ</string>
+    <string name="relays_down_offline">ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ</string>
+    <string name="relays_down_not_found">ರಿಲೇ ವಿಳಾಸ ಕಂಡುಬಂದಿಲ್ಲ</string>
+    <string name="relays_down_timed_out">ಸಮಯ ಮೀರಿದೆ</string>
+    <string name="relays_down_busy">ರಿಲೇ ಕಾರ್ಯನಿರತವಾಗಿದೆ ಅಥವಾ ಸ್ಥಗಿತಗೊಂಡಿದೆ (%1$d)</string>
+    <string name="relays_down_refused">ಸಂಪರ್ಕ ನಿರಾಕರಿಸಲಾಗಿದೆ (%1$d)</string>
+    <string name="relays_down_tls">ಸುರಕ್ಷಿತ ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ</string>
+    <string name="relays_down_closed">ರಿಲೇ ಮುಚ್ಚಿದೆ</string>
+    <string name="relays_down_failed">ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ</string>
+    <string name="relays_down_retry_at">%1$s ಕ್ಕೆ ಮರುಪ್ರಯತ್ನ</string>
     <string name="settings_enable_supervised_lockout_warning">ಮೇಲ್ವಿಚಾರಣಾ ಮೋಡ್ ಆನ್ ಆಗಿರುವಾಗ, ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಬದಲಾಯಿಸುವುದು, ನಿಮ್ಮ ಮೇಲ್ವಿಚಾರಕರನ್ನು ತೆಗೆದುಹಾಕುವುದು, ಅಥವಾ ಇದನ್ನು ಆಫ್ ಮಾಡುವುದು ಎಲ್ಲದಕ್ಕೂ ನಿಮ್ಮ ಮೇಲ್ವಿಚಾರಕರ ಅನುಮೋದನೆ ಬೇಕಾಗುತ್ತದೆ. ಅವರು ಸಂಪರ್ಕಕ್ಕೆ ಸಿಗದಿದ್ದರೆ, ಅವರು ಪ್ರತಿಕ್ರಿಯಿಸುವವರೆಗೆ ನೀವು ಲಾಕ್ ಆಗಿರಬಹುದು.</string>
     <string name="contacts_supervisor_locked">ಮೇಲ್ವಿಚಾರಣಾ ಮೋಡ್ ಆನ್ ಆಗಿರುವಾಗ ನಿಮ್ಮ ಮೇಲ್ವಿಚಾರಕರನ್ನು ತೆಗೆದುಹಾಕಲಾಗುವುದಿಲ್ಲ. ಮೊದಲು ಮೇಲ್ವಿಚಾರಣಾ ಮೋಡ್ ಆಫ್ ಮಾಡಿ.</string>
     <string name="peer_sharing_supervisor_locked">ಮೇಲ್ವಿಚಾರಣಾ ಮೋಡ್ ಆನ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಮೇಲ್ವಿಚಾರಕರೊಂದಿಗೆ ಸ್ಥಳ ಹಂಚಿಕೆಯನ್ನು ಇಲ್ಲಿ ಆಫ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ.</string>

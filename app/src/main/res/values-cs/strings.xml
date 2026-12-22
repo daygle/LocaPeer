@@ -955,6 +955,15 @@
     <string name="relays_status_connected">Připojeno</string>
     <string name="relays_status_disconnected">Odpojeno</string>
     <string name="relays_status_disabled">Zakázáno</string>
+    <string name="relays_down_offline">Bez připojení k internetu</string>
+    <string name="relays_down_not_found">Adresa relaye nenalezena</string>
+    <string name="relays_down_timed_out">Vypršel časový limit</string>
+    <string name="relays_down_busy">Relay je přetížený nebo mimo provoz (%1$d)</string>
+    <string name="relays_down_refused">Připojení odmítnuto (%1$d)</string>
+    <string name="relays_down_tls">Zabezpečené připojení selhalo</string>
+    <string name="relays_down_closed">Ukončeno relayem</string>
+    <string name="relays_down_failed">Připojení selhalo</string>
+    <string name="relays_down_retry_at">Další pokus v %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Když je dohlížený režim zapnutý, změna nastavení, odebrání vašeho dohlížitele nebo jeho vypnutí vyžadují schválení vaším dohlížitelem. Pokud se stane nedostupným, můžete zůstat zablokováni, dokud neodpoví.</string>
     <string name="contacts_supervisor_locked">Nemůžete odebrat svého dohlížitele, dokud je dohlížený režim zapnutý. Nejprve vypněte dohlížený režim.</string>
     <string name="peer_sharing_supervisor_locked">Dohlížený režim je zapnutý, takže sdílení polohy s vaším dohlížitelem zde nelze vypnout.</string>

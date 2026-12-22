@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Walqunnamaniiru</string>
     <string name="relays_status_disconnected">Addaan citeera</string>
     <string name="relays_status_disabled">Cufameera</string>
+    <string name="relays_down_offline">Walqunnamtiin interneetii hin jiru</string>
+    <string name="relays_down_not_found">Teessoon riilee hin argamne</string>
+    <string name="relays_down_timed_out">Yeroon darbeera</string>
+    <string name="relays_down_busy">Riileen hojii itti baay\'ateera yookaan hin hojjetu (%1$d)</string>
+    <string name="relays_down_refused">Walqunnamtiin didameera (%1$d)</string>
+    <string name="relays_down_tls">Walqunnamtiin nageenya qabu hin milkoofne</string>
+    <string name="relays_down_closed">Riileetu cufe</string>
+    <string name="relays_down_failed">Walqunnamtiin hin milkoofne</string>
+    <string name="relays_down_retry_at">%1$s irratti irra deebi\'ama</string>
     <string name="settings_enable_supervised_lockout_warning">Yeroo haalli toʼannaa banaa taʼetti, qindaaʼina jijjiiruun, toʼataa kee haquun, ykn kana cufuun hundi mirkaneessa toʼataa kee barbaada. Yoo isaan bilbilaan hin argamne, hanga isaan deebisanitti cufamuu dandeessa.</string>
     <string name="contacts_supervisor_locked">Yeroo haalli toʼannaa banaa taʼetti toʼataa kee haquu hin dandeessu. Duraan dursii haala toʼannaa cufi.</string>
     <string name="peer_sharing_supervisor_locked">Haalli toʼannaa banaadha, kanaafuu bakka jireenyaa toʼataa kee waliin qooduun asitti cufamuu hin dandaʼu.</string>

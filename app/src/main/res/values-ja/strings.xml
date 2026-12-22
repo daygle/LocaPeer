@@ -909,6 +909,15 @@
     <string name="relays_status_connected">接続済み</string>
     <string name="relays_status_disconnected">切断済み</string>
     <string name="relays_status_disabled">無効</string>
+    <string name="relays_down_offline">インターネット接続なし</string>
+    <string name="relays_down_not_found">リレーアドレスが見つかりません</string>
+    <string name="relays_down_timed_out">タイムアウト</string>
+    <string name="relays_down_busy">リレーが混雑中または停止中 (%1$d)</string>
+    <string name="relays_down_refused">接続が拒否されました (%1$d)</string>
+    <string name="relays_down_tls">安全な接続に失敗しました</string>
+    <string name="relays_down_closed">リレーが切断しました</string>
+    <string name="relays_down_failed">接続に失敗しました</string>
+    <string name="relays_down_retry_at">%1$s に再試行</string>
     <string name="settings_enable_supervised_lockout_warning">監督モードが有効な間は、設定の変更、監督者の削除、これをオフにすることのすべてに監督者の承認が必要です。監督者に連絡が取れなくなった場合、返答があるまでロックアウトされる可能性があります。</string>
     <string name="contacts_supervisor_locked">監督モードが有効な間は監督者を削除できません。先に監督モードをオフにしてください。</string>
     <string name="peer_sharing_supervisor_locked">監督モードが有効なため、監督者との位置情報の共有をここでオフにすることはできません。</string>

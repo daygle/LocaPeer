@@ -925,6 +925,15 @@
     <string name="relays_status_connected">منسلک</string>
     <string name="relays_status_disconnected">منقطع</string>
     <string name="relays_status_disabled">غیر فعال</string>
+    <string name="relays_down_offline">انٹرنیٹ کنکشن نہیں ہے</string>
+    <string name="relays_down_not_found">ریلے پتہ نہیں ملا</string>
+    <string name="relays_down_timed_out">وقت ختم ہو گیا</string>
+    <string name="relays_down_busy">ریلے مصروف یا بند ہے (%1$d)</string>
+    <string name="relays_down_refused">کنکشن مسترد کر دیا گیا (%1$d)</string>
+    <string name="relays_down_tls">محفوظ کنکشن ناکام ہو گیا</string>
+    <string name="relays_down_closed">ریلے نے بند کر دیا</string>
+    <string name="relays_down_failed">کنکشن ناکام ہو گیا</string>
+    <string name="relays_down_retry_at">%1$s پر دوبارہ کوشش ہوگی</string>
     <string name="settings_enable_supervised_lockout_warning">جب تک زیر نگرانی موڈ آن ہے، ترتیبات تبدیل کرنا، اپنے نگران کو ہٹانا، یا اسے بند کرنا سب کے لیے آپ کے نگران کی منظوری درکار ہے۔ اگر وہ ناقابل رسائی ہو جائیں، تو آپ ان کے جواب دینے تک لاک آؤٹ رہ سکتے ہیں۔</string>
     <string name="contacts_supervisor_locked">جب تک زیر نگرانی موڈ آن ہے آپ اپنے نگران کو نہیں ہٹا سکتے۔ پہلے زیر نگرانی موڈ بند کریں۔</string>
     <string name="peer_sharing_supervisor_locked">زیر نگرانی موڈ آن ہے، اس لیے اپنے نگران کے ساتھ مقام کی اشتراک کاری یہاں بند نہیں کی جا سکتی۔</string>

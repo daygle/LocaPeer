@@ -925,6 +925,15 @@
     <string name="relays_status_connected">An hada</string>
     <string name="relays_status_disconnected">An yanke</string>
     <string name="relays_status_disabled">An kashe</string>
+    <string name="relays_down_offline">Babu haɗin intanet</string>
+    <string name="relays_down_not_found">Ba a sami adireshin relay ba</string>
+    <string name="relays_down_timed_out">Lokaci ya ƙare</string>
+    <string name="relays_down_busy">Relay yana aiki da yawa ko ya tsaya (%1$d)</string>
+    <string name="relays_down_refused">An ƙi haɗin (%1$d)</string>
+    <string name="relays_down_tls">Amintaccen haɗi ya gaza</string>
+    <string name="relays_down_closed">Relay ya rufe haɗin</string>
+    <string name="relays_down_failed">Haɗi ya gaza</string>
+    <string name="relays_down_retry_at">Za a sake gwadawa da %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Yayin da yanayin kulawa ke kunne, canza saituna, cire mai kula da kai, ko kashe wannan duk suna bukatar amincewar mai kula da kai. Idan ya zama ba a iya samun sa, kana iya zama a kulle har sai ya amsa.</string>
     <string name="contacts_supervisor_locked">Ba za ka iya cire mai kula da kai ba yayin da yanayin kulawa ke kunne. Da farko ka kashe yanayin kulawa.</string>
     <string name="peer_sharing_supervisor_locked">Yanayin kulawa yana kunne, don haka ba a iya kashe raba wuri da mai kula da kai a nan.</string>

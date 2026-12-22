@@ -910,6 +910,15 @@
     <string name="relays_status_connected">เชื่อมต่อแล้ว</string>
     <string name="relays_status_disconnected">ตัดการเชื่อมต่อแล้ว</string>
     <string name="relays_status_disabled">ปิดใช้งาน</string>
+    <string name="relays_down_offline">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="relays_down_not_found">ไม่พบที่อยู่รีเลย์</string>
+    <string name="relays_down_timed_out">หมดเวลา</string>
+    <string name="relays_down_busy">รีเลย์ไม่ว่างหรือหยุดทำงาน (%1$d)</string>
+    <string name="relays_down_refused">การเชื่อมต่อถูกปฏิเสธ (%1$d)</string>
+    <string name="relays_down_tls">การเชื่อมต่อที่ปลอดภัยล้มเหลว</string>
+    <string name="relays_down_closed">รีเลย์ปิดการเชื่อมต่อ</string>
+    <string name="relays_down_failed">การเชื่อมต่อล้มเหลว</string>
+    <string name="relays_down_retry_at">จะลองใหม่เวลา %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">ขณะที่โหมดควบคุมดูแลเปิดอยู่ การเปลี่ยนการตั้งค่า การนำผู้ควบคุมดูแลออก หรือการปิดโหมดนี้ ล้วนต้องได้รับการอนุมัติจากผู้ควบคุมดูแลของคุณ หากติดต่อพวกเขาไม่ได้ คุณอาจถูกล็อกไว้จนกว่าพวกเขาจะตอบกลับ</string>
     <string name="contacts_supervisor_locked">คุณไม่สามารถนำผู้ควบคุมดูแลออกได้ขณะที่โหมดควบคุมดูแลเปิดอยู่ โปรดปิดโหมดควบคุมดูแลก่อน</string>
     <string name="peer_sharing_supervisor_locked">โหมดควบคุมดูแลเปิดอยู่ จึงไม่สามารถปิดการแชร์ตำแหน่งกับผู้ควบคุมดูแลของคุณที่นี่ได้</string>

@@ -925,6 +925,15 @@
     <string name="relays_status_connected">कनेक्ट हो गया</string>
     <string name="relays_status_disconnected">डिस्कनेक्ट हो गया</string>
     <string name="relays_status_disabled">अक्षम</string>
+    <string name="relays_down_offline">इंटरनेट कनेक्शन नहीं है</string>
+    <string name="relays_down_not_found">रिले पता नहीं मिला</string>
+    <string name="relays_down_timed_out">समय समाप्त हो गया</string>
+    <string name="relays_down_busy">रिले व्यस्त या बंद है (%1$d)</string>
+    <string name="relays_down_refused">कनेक्शन अस्वीकार किया गया (%1$d)</string>
+    <string name="relays_down_tls">सुरक्षित कनेक्शन विफल रहा</string>
+    <string name="relays_down_closed">रिले ने कनेक्शन बंद किया</string>
+    <string name="relays_down_failed">कनेक्शन विफल रहा</string>
+    <string name="relays_down_retry_at">%1$s पर फिर कोशिश होगी</string>
     <string name="settings_enable_supervised_lockout_warning">जब तक पर्यवेक्षित मोड चालू है, सेटिंग बदलने, अपने पर्यवेक्षक को हटाने, या इसे बंद करने के लिए आपके पर्यवेक्षक की मंज़ूरी आवश्यक है। यदि वे अनुपलब्ध हो जाते हैं, तो उनके जवाब देने तक आप लॉक आउट रह सकते हैं।</string>
     <string name="contacts_supervisor_locked">जब तक पर्यवेक्षित मोड चालू है आप अपने पर्यवेक्षक को नहीं हटा सकते। पहले पर्यवेक्षित मोड बंद करें।</string>
     <string name="peer_sharing_supervisor_locked">पर्यवेक्षित मोड चालू है, इसलिए अपने पर्यवेक्षक के साथ स्थान साझाकरण यहाँ बंद नहीं किया जा सकता।</string>

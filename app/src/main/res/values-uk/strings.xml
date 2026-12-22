@@ -955,6 +955,15 @@
     <string name="relays_status_connected">Підключено</string>
     <string name="relays_status_disconnected">Відключено</string>
     <string name="relays_status_disabled">Вимкнено</string>
+    <string name="relays_down_offline">Немає підключення до інтернету</string>
+    <string name="relays_down_not_found">Адресу реле не знайдено</string>
+    <string name="relays_down_timed_out">Час очікування минув</string>
+    <string name="relays_down_busy">Реле перевантажене або недоступне (%1$d)</string>
+    <string name="relays_down_refused">У підключенні відмовлено (%1$d)</string>
+    <string name="relays_down_tls">Не вдалося встановити безпечне з\'єднання</string>
+    <string name="relays_down_closed">Закрито реле</string>
+    <string name="relays_down_failed">Не вдалося підключитися</string>
+    <string name="relays_down_retry_at">Повторна спроба о %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Поки увімкнено контрольований режим, зміна налаштувань, видалення керівника або вимкнення цього режиму потребують схвалення вашого керівника. Якщо він стане недоступним, ви можете залишитися заблокованими, доки він не відповість.</string>
     <string name="contacts_supervisor_locked">Ви не можете видалити керівника, поки увімкнено контрольований режим. Спершу вимкніть контрольований режим.</string>
     <string name="peer_sharing_supervisor_locked">Контрольований режим увімкнено, тож тут не можна вимкнути надсилання місцезнаходження вашому керівнику.</string>

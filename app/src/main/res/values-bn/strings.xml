@@ -925,6 +925,15 @@
     <string name="relays_status_connected">সংযুক্ত</string>
     <string name="relays_status_disconnected">সংযোগ বিচ্ছিন্ন</string>
     <string name="relays_status_disabled">নিষ্ক্রিয়</string>
+    <string name="relays_down_offline">ইন্টারনেট সংযোগ নেই</string>
+    <string name="relays_down_not_found">রিলে ঠিকানা পাওয়া যায়নি</string>
+    <string name="relays_down_timed_out">সময় শেষ হয়ে গেছে</string>
+    <string name="relays_down_busy">রিলে ব্যস্ত বা বন্ধ (%1$d)</string>
+    <string name="relays_down_refused">সংযোগ প্রত্যাখ্যাত (%1$d)</string>
+    <string name="relays_down_tls">নিরাপদ সংযোগ ব্যর্থ হয়েছে</string>
+    <string name="relays_down_closed">রিলে সংযোগ বন্ধ করেছে</string>
+    <string name="relays_down_failed">সংযোগ ব্যর্থ হয়েছে</string>
+    <string name="relays_down_retry_at">%1$s-এ আবার চেষ্টা করা হবে</string>
     <string name="settings_enable_supervised_lockout_warning">তত্ত্বাবধান মোড চালু থাকাকালীন, সেটিংস পরিবর্তন, আপনার তত্ত্বাবধায়ককে সরানো, বা এটি বন্ধ করার জন্য আপনার তত্ত্বাবধায়কের অনুমোদন প্রয়োজন। তারা যোগাযোগের বাইরে চলে গেলে, তারা সাড়া না দেওয়া পর্যন্ত আপনি লক আউট থাকতে পারেন।</string>
     <string name="contacts_supervisor_locked">তত্ত্বাবধান মোড চালু থাকাকালীন আপনি আপনার তত্ত্বাবধায়ককে সরাতে পারবেন না। আগে তত্ত্বাবধান মোড বন্ধ করুন।</string>
     <string name="peer_sharing_supervisor_locked">তত্ত্বাবধান মোড চালু আছে, তাই আপনার তত্ত্বাবধায়কের সঙ্গে অবস্থান শেয়ারিং এখানে বন্ধ করা যাবে না।</string>

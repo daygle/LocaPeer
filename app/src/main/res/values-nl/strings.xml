@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Verbonden</string>
     <string name="relays_status_disconnected">Verbinding verbroken</string>
     <string name="relays_status_disabled">Uitgeschakeld</string>
+    <string name="relays_down_offline">Geen internetverbinding</string>
+    <string name="relays_down_not_found">Relayadres niet gevonden</string>
+    <string name="relays_down_timed_out">Time-out</string>
+    <string name="relays_down_busy">Relay overbelast of niet beschikbaar (%1$d)</string>
+    <string name="relays_down_refused">Verbinding geweigerd (%1$d)</string>
+    <string name="relays_down_tls">Beveiligde verbinding mislukt</string>
+    <string name="relays_down_closed">Gesloten door de relay</string>
+    <string name="relays_down_failed">Verbinding mislukt</string>
+    <string name="relays_down_retry_at">Nieuwe poging om %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Zolang de begeleide modus aanstaat, hebben het wijzigen van instellingen, het verwijderen van je begeleider of het uitschakelen hiervan allemaal de goedkeuring van je begeleider nodig. Als die onbereikbaar wordt, kun je buitengesloten raken totdat ze reageren.</string>
     <string name="contacts_supervisor_locked">Je kunt je begeleider niet verwijderen zolang de begeleide modus aanstaat. Schakel eerst de begeleide modus uit.</string>
     <string name="peer_sharing_supervisor_locked">De begeleide modus staat aan, dus het delen van locatie met je begeleider kan hier niet worden uitgeschakeld.</string>

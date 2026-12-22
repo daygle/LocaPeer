@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Connecté</string>
     <string name="relays_status_disconnected">Déconnecté</string>
     <string name="relays_status_disabled">Désactivé</string>
+    <string name="relays_down_offline">Pas de connexion Internet</string>
+    <string name="relays_down_not_found">Adresse du relais introuvable</string>
+    <string name="relays_down_timed_out">Délai dépassé</string>
+    <string name="relays_down_busy">Relais surchargé ou hors service (%1$d)</string>
+    <string name="relays_down_refused">Connexion refusée (%1$d)</string>
+    <string name="relays_down_tls">Échec de la connexion sécurisée</string>
+    <string name="relays_down_closed">Fermée par le relais</string>
+    <string name="relays_down_failed">Échec de la connexion</string>
+    <string name="relays_down_retry_at">Nouvel essai à %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Lorsque le mode supervisé est activé, modifier les paramètres, supprimer votre superviseur ou le désactiver nécessite l\'approbation de votre superviseur. S\'il devient injoignable, vous pourriez être bloqué jusqu\'à ce qu\'il réponde.</string>
     <string name="contacts_supervisor_locked">Vous ne pouvez pas supprimer votre superviseur tant que le mode supervisé est activé. Désactivez d\'abord le mode supervisé.</string>
     <string name="peer_sharing_supervisor_locked">Le mode supervisé est activé ; le partage de position avec votre superviseur ne peut donc pas être désactivé ici.</string>

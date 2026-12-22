@@ -925,6 +925,15 @@
     <string name="relays_status_connected">Csatlakoztatva</string>
     <string name="relays_status_disconnected">Szétkapcsolva</string>
     <string name="relays_status_disabled">Letiltva</string>
+    <string name="relays_down_offline">Nincs internetkapcsolat</string>
+    <string name="relays_down_not_found">A relé címe nem található</string>
+    <string name="relays_down_timed_out">Időtúllépés</string>
+    <string name="relays_down_busy">A relé túlterhelt vagy nem működik (%1$d)</string>
+    <string name="relays_down_refused">Kapcsolat elutasítva (%1$d)</string>
+    <string name="relays_down_tls">A biztonságos kapcsolat sikertelen</string>
+    <string name="relays_down_closed">A relé lezárta</string>
+    <string name="relays_down_failed">A kapcsolat sikertelen</string>
+    <string name="relays_down_retry_at">Következő próbálkozás: %1$s</string>
     <string name="settings_enable_supervised_lockout_warning">Amíg a felügyelt mód be van kapcsolva, a beállítások módosítása, a felügyelőd eltávolítása vagy ennek kikapcsolása egyaránt a felügyelőd jóváhagyását igényli. Ha elérhetetlenné válik, kizárva maradhatsz, amíg nem válaszol.</string>
     <string name="contacts_supervisor_locked">Nem távolíthatod el a felügyelődet, amíg a felügyelt mód be van kapcsolva. Először kapcsold ki a felügyelt módot.</string>
     <string name="peer_sharing_supervisor_locked">A felügyelt mód be van kapcsolva, ezért a helymegosztás a felügyelőddel itt nem kapcsolható ki.</string>
