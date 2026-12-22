@@ -50,8 +50,7 @@ class LiveViewSender @Inject constructor(
     private val relayClient: NostrRelayClient,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
-    private val peerDao: PeerDao,
-    private val prefs: com.locapeer.settings.AppPreferences
+    private val peerDao: PeerDao
 ) {
     private val scope = backgroundScope(TAG)
     private val json = Json { ignoreUnknownKeys = true }
@@ -132,7 +131,7 @@ class LiveViewSender @Inject constructor(
                 Log.d(TAG, "Live-view session reached its cap; no longer requesting live updates")
                 synchronized(lock) { cappedLastAnnounceAt = lastAnnounceAt }
                 // Only a session that really asked for live updates has anything to report
-                // ending (live requests off, or a contact who doesn't share with us).
+                // ending (not a contact who doesn't share with us).
                 if (requestedAny) _sessionEnded.value = true
                 return
             }
@@ -168,7 +167,6 @@ class LiveViewSender @Inject constructor(
             Log.d(TAG, "Live-view announce skipped: app not in foreground or screen off")
             return false
         }
-        if (!prefs.settings.first().requestLiveBoost) return false
         val watched = synchronized(lock) { targets.values.toSet() }
         if (watched.isEmpty()) return false
         val (privHex, pubHex) = keyManager.ensureKeypair()

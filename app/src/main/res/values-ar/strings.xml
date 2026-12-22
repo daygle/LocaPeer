@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">الخصوصية</string>
     <string name="settings_section_connection">الاتصال</string>
     <string name="settings_section_language">اللغة</string>
-    <string name="settings_category_location_subtitle">المشاركة والجدول الزمني والسجل والدقة</string>
-    <string name="settings_category_privacy_subtitle">تنبيهات التتبع</string>
+    <string name="settings_category_location_subtitle">المشاركة والجدول الزمني والدقة</string>
+    <string name="settings_category_privacy_subtitle">إشعار عند التتبع، البحث عن العناوين</string>
+    <string name="settings_category_notifications_subtitle">إشعارات الرسائل، تنبيهات الموقع، ساعات الهدوء</string>
     <string name="settings_category_connection_subtitle">المُرحّلات ونقل الشبكة</string>
     <string name="settings_category_language_subtitle">اختر لغة التطبيق</string>
     <string name="settings_section_security">الأمان</string>
@@ -173,15 +174,10 @@
     <string name="perm_notifications_denied">انقر للسماح بالإشعارات</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">وحدات السرعة</string>
-    <string name="settings_speed_imperial">إمبراطوري (ميل/س)</string>
-    <string name="settings_speed_metric">متري (كم/س)</string>
-    <string name="settings_elevation_units">وحدات الارتفاع</string>
-    <string name="settings_elevation_imperial">إمبراطوري (قدم)</string>
-    <string name="settings_elevation_metric">متري (متر)</string>
-    <string name="settings_distance_units">وحدات المسافة</string>
-    <string name="settings_distance_imperial">إمبراطوري (قدم/ميل)</string>
-    <string name="settings_distance_metric">متري (م/كم)</string>
+    <string name="settings_units">الوحدات</string>
+    <string name="settings_units_metric">متري</string>
+    <string name="settings_units_imperial">إمبراطوري</string>
+    <string name="settings_units_uk">المملكة المتحدة</string>
     <string name="settings_time_format">تنسيق الوقت</string>
     <string name="settings_time_24h">24 ساعة (13:30)</string>
     <string name="settings_time_12h">12 ساعة (1:30 م)</string>
@@ -580,6 +576,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">السجل: %1$s</string>
+    <string name="history_filters">عوامل التصفية</string>
     <string name="history_select_person">اختيار شخص</string>
     <string name="history_person_label">الشخص</string>
     <string name="history_cd_prev_day">اليوم السابق</string>
@@ -970,8 +967,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">السماح بـ Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">سرّع تحديثاتك عندما تحدد إحدى جهات الاتصال دبوسك على خريطتها.</string>
-    <string name="settings_request_live_boost">طلب تحديثات مباشرة</string>
-    <string name="settings_request_live_boost_subtitle">اطلب من جهة الاتصال تحديثات أسرع عندما تحدد دبوسها على الخريطة.</string>
     <string name="settings_live_update_interval">فاصل التحديث المباشر</string>
     <string name="settings_live_update_interval_subtitle">عدد مرات إرسال موقعك إلى جهة اتصال تشاهدك مباشرةً.</string>
     <string name="settings_seconds_short">%1$d ث</string>

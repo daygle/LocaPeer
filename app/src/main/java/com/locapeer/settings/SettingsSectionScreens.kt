@@ -33,6 +33,7 @@ import com.locapeer.ui.components.ChoiceOption
 import com.locapeer.ui.components.MapLocationPicker
 import com.locapeer.ui.components.SingleChoiceDialog
 import com.locapeer.ui.navTabLabel
+import com.locapeer.ui.components.MetresFilterSliderRow
 import com.locapeer.ui.components.RetentionRow
 import com.locapeer.ui.components.SettingsCard
 import com.locapeer.ui.components.SettingsRow
@@ -152,32 +153,11 @@ fun LocationSettingsScreen(
                 onClick = { showLiveIntervalDialog = true }
             )
             CardDivider()
-            SwitchRow(
-                title = stringResource(R.string.settings_request_live_boost),
-                subtitle = stringResource(R.string.settings_request_live_boost_subtitle),
-                checked = settings.requestLiveBoost,
-                onCheckedChange = { vm.setRequestLiveBoost(it) }
-            )
-            CardDivider()
-            MetresFilterSliderRow(
-                title = stringResource(R.string.settings_min_distance_filtering),
-                subtitle = stringResource(R.string.settings_min_distance_filtering_subtitle),
-                valueMeters = settings.historyMinDistanceMeters,
-                onCommit = { vm.setHistoryMinDistanceMeters(it) }
-            )
-            CardDivider()
             MetresFilterSliderRow(
                 title = stringResource(R.string.settings_discard_low_accuracy),
                 subtitle = stringResource(R.string.settings_discard_low_accuracy_subtitle),
                 valueMeters = settings.sendMaxAccuracyMeters,
                 onCommit = { vm.setSendMaxAccuracyMeters(it) }
-            )
-            CardDivider()
-            MetresFilterSliderRow(
-                title = stringResource(R.string.settings_hide_low_accuracy),
-                subtitle = stringResource(R.string.settings_hide_low_accuracy_subtitle),
-                valueMeters = settings.historyMaxAccuracyMeters,
-                onCommit = { vm.setHistoryMaxAccuracyMeters(it) }
             )
         }
     }
@@ -235,9 +215,6 @@ fun PrivacySettingsScreen(
 ) {
     val settings by vm.settings.collectAsStateWithLifecycle()
 
-    var showQuietStartPicker by remember { mutableStateOf(false) }
-    var showQuietEndPicker by remember { mutableStateOf(false) }
-
     SettingsSubScreen(stringResource(R.string.settings_section_privacy), onNavigateBack) {
         SettingsCard(
             headerIcon = Icons.Default.PrivacyTip,
@@ -256,8 +233,30 @@ fun PrivacySettingsScreen(
                 checked = settings.notifyWhenWatched,
                 onCheckedChange = { vm.setNotifyWhenWatched(it) }
             )
+            CardDivider()
+            SwitchRow(
+                title = stringResource(R.string.settings_lookup_addresses),
+                subtitle = stringResource(R.string.settings_lookup_addresses_subtitle),
+                checked = settings.reverseGeocodingEnabled,
+                onCheckedChange = { vm.setReverseGeocodingEnabled(it) }
+            )
         }
+    }
+}
 
+// ─── Notifications ────────────────────────────────────────────────────────────
+
+@Composable
+fun NotificationSettingsScreen(
+    onNavigateBack: () -> Unit,
+    vm: SettingsViewModel = hiltViewModel(),
+) {
+    val settings by vm.settings.collectAsStateWithLifecycle()
+
+    var showQuietStartPicker by remember { mutableStateOf(false) }
+    var showQuietEndPicker by remember { mutableStateOf(false) }
+
+    SettingsSubScreen(stringResource(R.string.settings_notifications_title), onNavigateBack) {
         SettingsCard(
             headerIcon = Icons.Default.Notifications,
             headerTitle = stringResource(R.string.settings_notifications_title)
@@ -726,13 +725,6 @@ fun MapSettingsScreen(
                     }
                 }
             }
-            CardDivider()
-            SwitchRow(
-                title = stringResource(R.string.settings_lookup_addresses),
-                subtitle = stringResource(R.string.settings_lookup_addresses_subtitle),
-                checked = settings.reverseGeocodingEnabled,
-                onCheckedChange = { vm.setReverseGeocodingEnabled(it) }
-            )
         }
     }
 
@@ -771,46 +763,6 @@ private val PIN_COLOR_OPTIONS = listOf(
     "#7B1FA2", "#C2185B", "#5D4037", "#455A64"
 )
 
-/**
- * A labelled 0-500 m slider used for the distance/accuracy filters. Shows "Off" at 0 and the
- * unit-aware distance otherwise, and only commits on release so the setting isn't rewritten on
- * every drag frame.
- */
-@Composable
-private fun MetresFilterSliderRow(
-    title: String,
-    subtitle: String,
-    valueMeters: Int,
-    onCommit: (Int) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
-    ) {
-        var value by remember(valueMeters) { mutableFloatStateOf(valueMeters.toFloat()) }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                if (value.roundToInt() == 0) stringResource(R.string.common_off)
-                else com.locapeer.util.DisplayFormat.distanceValue(value.roundToInt().toDouble()),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        AppSlider(
-            value = value,
-            onValueChange = { value = it },
-            onValueChangeFinished = { onCommit(value.roundToInt()) },
-            valueRange = 0f..500f,
-            steps = 19,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
 @Composable
 private fun IntervalSlider(label: String, value: Int, range: ClosedFloatingPointRange<Float>, steps: Int, onChanged: (Int) -> Unit) {
     var sliderValue by remember(value) { mutableFloatStateOf(value.toFloat()) }
@@ -839,10 +791,14 @@ fun UnitsDisplaySettingsScreen(
 ) {
     val settings by vm.settings.collectAsStateWithLifecycle()
 
-    var showSpeedUnitDialog by remember { mutableStateOf(false) }
-    var showElevationUnitDialog by remember { mutableStateOf(false) }
-    var showDistanceUnitDialog by remember { mutableStateOf(false) }
+    var showUnitSystemDialog by remember { mutableStateOf(false) }
     var showTimeFormatDialog by remember { mutableStateOf(false) }
+
+    val unitSystem = UnitSystem.from(
+        imperialSpeed = settings.useImperialSpeed,
+        imperialDistance = settings.useImperialDistance,
+        imperialElevation = settings.useImperialElevation,
+    )
 
     SettingsSubScreen(stringResource(R.string.settings_section_units_display), onNavigateBack) {
         SettingsCard(
@@ -850,21 +806,12 @@ fun UnitsDisplaySettingsScreen(
             headerTitle = stringResource(R.string.settings_section_units_display)
         ) {
             SettingsRow(
-                title = stringResource(R.string.settings_speed_units),
-                value = if (settings.useImperialSpeed) stringResource(R.string.settings_speed_imperial) else stringResource(R.string.settings_speed_metric),
-                onClick = { showSpeedUnitDialog = true }
-            )
-            CardDivider()
-            SettingsRow(
-                title = stringResource(R.string.settings_elevation_units),
-                value = if (settings.useImperialElevation) stringResource(R.string.settings_elevation_imperial) else stringResource(R.string.settings_elevation_metric),
-                onClick = { showElevationUnitDialog = true }
-            )
-            CardDivider()
-            SettingsRow(
-                title = stringResource(R.string.settings_distance_units),
-                value = if (settings.useImperialDistance) stringResource(R.string.settings_distance_imperial) else stringResource(R.string.settings_distance_metric),
-                onClick = { showDistanceUnitDialog = true }
+                title = stringResource(R.string.settings_units),
+                // A mix chosen under the old per-quantity settings matches no preset. It stays
+                // in effect, shown by its unit symbols, until the user picks a preset.
+                value = unitSystem?.let { stringResource(it.labelRes) }
+                    ?: unitSymbols(settings.useImperialSpeed, settings.useImperialDistance, settings.useImperialElevation),
+                onClick = { showUnitSystemDialog = true }
             )
             CardDivider()
             SettingsRow(
@@ -875,59 +822,30 @@ fun UnitsDisplaySettingsScreen(
         }
     }
 
-    if (showSpeedUnitDialog) {
-        UnitSelectionDialog(
-            title = stringResource(R.string.settings_speed_units),
-            options = listOf(ChoiceOption(false, stringResource(R.string.settings_speed_metric)), ChoiceOption(true, stringResource(R.string.settings_speed_imperial))),
-            current = settings.useImperialSpeed,
-            onSelected = { vm.setUseImperialSpeed(it); showSpeedUnitDialog = false },
-            onDismiss = { showSpeedUnitDialog = false }
-        )
-    }
-    if (showElevationUnitDialog) {
-        UnitSelectionDialog(
-            title = stringResource(R.string.settings_elevation_units),
-            options = listOf(ChoiceOption(false, stringResource(R.string.settings_elevation_metric)), ChoiceOption(true, stringResource(R.string.settings_elevation_imperial))),
-            current = settings.useImperialElevation,
-            onSelected = { vm.setUseImperialElevation(it); showElevationUnitDialog = false },
-            onDismiss = { showElevationUnitDialog = false }
-        )
-    }
-    if (showDistanceUnitDialog) {
-        UnitSelectionDialog(
-            title = stringResource(R.string.settings_distance_units),
-            options = listOf(ChoiceOption(false, stringResource(R.string.settings_distance_metric)), ChoiceOption(true, stringResource(R.string.settings_distance_imperial))),
-            current = settings.useImperialDistance,
-            onSelected = { vm.setUseImperialDistance(it); showDistanceUnitDialog = false },
-            onDismiss = { showDistanceUnitDialog = false }
+    if (showUnitSystemDialog) {
+        SingleChoiceDialog(
+            title = stringResource(R.string.settings_units),
+            options = UnitSystem.entries.map {
+                ChoiceOption(
+                    it,
+                    stringResource(it.labelRes),
+                    unitSymbols(it.imperialSpeed, it.imperialDistance, it.imperialElevation)
+                )
+            },
+            isSelected = { it == unitSystem },
+            onSelected = { vm.setUnitSystem(it); showUnitSystemDialog = false },
+            onDismiss = { showUnitSystemDialog = false }
         )
     }
     if (showTimeFormatDialog) {
-        UnitSelectionDialog(
+        SingleChoiceDialog(
             title = stringResource(R.string.settings_time_format),
             options = listOf(ChoiceOption(false, stringResource(R.string.settings_time_12h)), ChoiceOption(true, stringResource(R.string.settings_time_24h))),
-            current = settings.use24HourTime,
+            isSelected = { it == settings.use24HourTime },
             onSelected = { vm.setUse24HourTime(it); showTimeFormatDialog = false },
             onDismiss = { showTimeFormatDialog = false }
         )
     }
-}
-
-@Composable
-private fun UnitSelectionDialog(
-    title: String,
-    options: List<ChoiceOption<Boolean>>,
-    current: Boolean,
-    onSelected: (Boolean) -> Unit,
-    onDismiss: () -> Unit
-) {
-    SingleChoiceDialog(
-        title = title,
-        options = options,
-        isSelected = { it == current },
-        onSelected = onSelected,
-        onDismiss = onDismiss
-    )
 }
 
 // ─── Retention ────────────────────────────────────────────────────────────────

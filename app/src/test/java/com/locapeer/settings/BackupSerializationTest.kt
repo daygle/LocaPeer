@@ -95,7 +95,6 @@ class BackupSerializationTest {
             mapFixedLng = -1.0,
             showGeofencesOnMap = true,
             allowLiveBoost = false,
-            requestLiveBoost = false,
             disabledRelayUrls = listOf("wss://relay.example", "wss://other.relay"),
             customRelays = listOf("wss://other.relay"),
             messageNotificationsEnabled = false,
@@ -256,7 +255,6 @@ class BackupSerializationTest {
         assertNull(settings.mapFixedLng)
         assertNull(settings.showGeofencesOnMap)
         assertNull(settings.allowLiveBoost)
-        assertNull(settings.requestLiveBoost)
         assertNull(settings.disabledRelayUrls)
         assertNull(settings.customRelays)
         assertNull(settings.messageNotificationsEnabled)

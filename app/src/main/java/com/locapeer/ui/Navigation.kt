@@ -47,6 +47,7 @@ import com.locapeer.settings.QueuedMessagesScreen
 import com.locapeer.settings.LocationSettingsScreen
 import com.locapeer.settings.MapSettingsScreen
 import com.locapeer.settings.PermissionsScreen
+import com.locapeer.settings.NotificationSettingsScreen
 import com.locapeer.settings.PrivacySettingsScreen
 import com.locapeer.settings.RelaySettingsScreen
 import com.locapeer.settings.RetentionSettingsScreen
@@ -350,6 +351,7 @@ fun LocaPeerNavHost(
                         onNavigateToLocationHistory = { pubkeyHex -> navController.navigate("history-report?peerId=$pubkeyHex") },
                         onNavigateToGeofences = { navController.navigate("geofences") },
                         onNavigateToPrivacy = { navController.navigate("settings/privacy") },
+                        onNavigateToNotifications = { navController.navigate("settings/notifications") },
                         onNavigateToSecurity = { navController.navigate("settings/security") },
                         onNavigateToMap = { navController.navigate("settings/map") },
                         onNavigateToUnits = { navController.navigate("settings/units") },
@@ -384,6 +386,19 @@ fun LocaPeerNavHost(
             ) {
                 CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
                     PrivacySettingsScreen(
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
+            }
+            composable(
+                "settings/notifications",
+                enterTransition = { slideEnter },
+                exitTransition = { slideExit },
+                popEnterTransition = { slidePopEnter },
+                popExitTransition = { slidePopExit }
+            ) {
+                CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    NotificationSettingsScreen(
                         onNavigateBack = { navController.popBackStack() }
                     )
                 }

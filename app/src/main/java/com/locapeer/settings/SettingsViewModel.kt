@@ -177,7 +177,6 @@ data class SettingsBackup(
     val mapFixedLng: Double? = null,
     val showGeofencesOnMap: Boolean? = null,
     val allowLiveBoost: Boolean? = null,
-    val requestLiveBoost: Boolean? = null,
     val liveUpdateIntervalSeconds: Int? = null,
     val disabledRelayUrls: List<String>? = null,
     val customRelays: List<String>? = null,
@@ -491,7 +490,6 @@ class SettingsViewModel @Inject constructor(
                             mapFixedLng = s.mapFixedLng,
                             showGeofencesOnMap = s.showGeofencesOnMap,
                             allowLiveBoost = s.allowLiveBoost,
-                            requestLiveBoost = s.requestLiveBoost,
                             liveUpdateIntervalSeconds = s.liveUpdateIntervalSeconds,
                             disabledRelayUrls = s.disabledRelayUrls.toList(),
                             customRelays = s.customRelays,
@@ -925,7 +923,6 @@ class SettingsViewModel @Inject constructor(
                         }
                         s.showGeofencesOnMap?.let { prefs.setShowGeofencesOnMap(it) }
                         s.allowLiveBoost?.let { prefs.setAllowLiveBoost(it) }
-                        s.requestLiveBoost?.let { prefs.setRequestLiveBoost(it) }
                         s.liveUpdateIntervalSeconds?.let { prefs.setLiveUpdateIntervalSeconds(it) }
                         s.disabledRelayUrls?.let { disabled ->
                             // Rebuild from the full built-in+custom URL set so toggles removed from
@@ -1152,32 +1149,16 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { prefs.setLocalMessageRetentionDays(days) }
     }
 
-    fun setHistoryMinDistanceMeters(meters: Int) {
-        viewModelScope.launch { prefs.setHistoryMinDistanceMeters(meters) }
-    }
-
-    fun setHistoryMaxAccuracyMeters(meters: Int) {
-        viewModelScope.launch { prefs.setHistoryMaxAccuracyMeters(meters) }
-    }
-
     fun setSendMaxAccuracyMeters(meters: Int) {
         viewModelScope.launch { prefs.setSendMaxAccuracyMeters(meters) }
     }
 
-    fun setUseImperialSpeed(imperial: Boolean) {
-        viewModelScope.launch { prefs.setUseImperialSpeed(imperial) }
+    fun setUnitSystem(system: UnitSystem) {
+        viewModelScope.launch { prefs.setUnitSystem(system) }
     }
 
     fun setUse24HourTime(use24Hour: Boolean) {
         viewModelScope.launch { prefs.setUse24HourTime(use24Hour) }
-    }
-
-    fun setUseImperialElevation(imperial: Boolean) {
-        viewModelScope.launch { prefs.setUseImperialElevation(imperial) }
-    }
-
-    fun setUseImperialDistance(imperial: Boolean) {
-        viewModelScope.launch { prefs.setUseImperialDistance(imperial) }
     }
 
     fun setNotifyWhenWatched(notify: Boolean) {
@@ -1194,10 +1175,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setLiveUpdateIntervalSeconds(seconds: Int) {
         viewModelScope.launch { prefs.setLiveUpdateIntervalSeconds(seconds) }
-    }
-
-    fun setRequestLiveBoost(enabled: Boolean) {
-        viewModelScope.launch { prefs.setRequestLiveBoost(enabled) }
     }
 
     fun setReverseGeocodingEnabled(enabled: Boolean) {

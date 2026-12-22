@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">隐私</string>
     <string name="settings_section_connection">连接</string>
     <string name="settings_section_language">语言</string>
-    <string name="settings_category_location_subtitle">共享、计划、历史和精度</string>
-    <string name="settings_category_privacy_subtitle">跟踪提醒</string>
+    <string name="settings_category_location_subtitle">共享、计划和精度</string>
+    <string name="settings_category_privacy_subtitle">被追踪时通知、查询地址</string>
+    <string name="settings_category_notifications_subtitle">消息通知、位置提醒、静音时段</string>
     <string name="settings_category_connection_subtitle">中继和网络传输</string>
     <string name="settings_category_language_subtitle">选择应用语言</string>
     <string name="settings_section_security">安全</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">点击以允许通知</string>
 
     <!-- 单位与显示 -->
-    <string name="settings_speed_units">速度单位</string>
-    <string name="settings_speed_imperial">英制 (mph)</string>
-    <string name="settings_speed_metric">公制 (km/h)</string>
-    <string name="settings_elevation_units">海拔单位</string>
-    <string name="settings_elevation_imperial">英制 (英尺)</string>
-    <string name="settings_elevation_metric">公制 (米)</string>
-    <string name="settings_distance_units">距离单位</string>
-    <string name="settings_distance_imperial">英制 (英尺/英里)</string>
-    <string name="settings_distance_metric">公制 (米/千米)</string>
+    <string name="settings_units">单位</string>
+    <string name="settings_units_metric">公制</string>
+    <string name="settings_units_imperial">英制</string>
+    <string name="settings_units_uk">英国</string>
     <string name="settings_time_format">时间格式</string>
     <string name="settings_time_24h">24 小时制 (13:30)</string>
     <string name="settings_time_12h">12 小时制 (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── 历史报告屏幕 ──────────────────────────────────────────── -->
     <string name="history_title_peer">历史记录: %1$s</string>
+    <string name="history_filters">筛选</string>
     <string name="history_select_person">选择人员</string>
     <string name="history_person_label">人员</string>
     <string name="history_cd_prev_day">前一天</string>
@@ -894,8 +891,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">允许 Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">当联系人在其地图上选中你的图钉时，加快你的更新。</string>
-    <string name="settings_request_live_boost">请求实时更新</string>
-    <string name="settings_request_live_boost_subtitle">当你在地图上选中联系人的图钉时，请求对方更快地更新。</string>
     <string name="settings_live_update_interval">实时更新间隔</string>
     <string name="settings_live_update_interval_subtitle">向正在实时查看你的联系人发送位置的频率。</string>
     <string name="settings_seconds_short">%1$d 秒</string>

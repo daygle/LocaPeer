@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Maxfiylik</string>
     <string name="settings_section_connection">Ulanish</string>
     <string name="settings_section_language">Til</string>
-    <string name="settings_category_location_subtitle">Ulashish, jadval, tarix va aniqlik</string>
-    <string name="settings_category_privacy_subtitle">Kuzatuv ogohlantirishlari</string>
+    <string name="settings_category_location_subtitle">Ulashish, jadval va aniqlik</string>
+    <string name="settings_category_privacy_subtitle">Kuzatilganda xabar berish, manzilni qidirish</string>
+    <string name="settings_category_notifications_subtitle">Xabar bildirishnomalari, joylashuv ogohlantirishlari, sokin soatlar</string>
     <string name="settings_category_connection_subtitle">Relelar va tarmoq uzatish</string>
     <string name="settings_category_language_subtitle">Ilova tilini tanlang</string>
     <string name="settings_section_security">Xavfsizlik</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Bildirishnomalarga ruxsat berish uchun bosing</string>
 
     <!-- Birliklar va displey -->
-    <string name="settings_speed_units">Tezlik birliklari</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metrik (km/soat)</string>
-    <string name="settings_elevation_units">Balandlik birliklari</string>
-    <string name="settings_elevation_imperial">Imperial (fut)</string>
-    <string name="settings_elevation_metric">Metrik (metr)</string>
-    <string name="settings_distance_units">Masofa birliklari</string>
-    <string name="settings_distance_imperial">Imperial (fut/mil)</string>
-    <string name="settings_distance_metric">Metrik (m/km)</string>
+    <string name="settings_units">Birliklar</string>
+    <string name="settings_units_metric">Metrik</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">Buyuk Britaniya</string>
     <string name="settings_time_format">Vaqt formati</string>
     <string name="settings_time_24h">24-soatlik (13:30)</string>
     <string name="settings_time_12h">12-soatlik (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── Tarix hisoboti ekrani ──────────────────────────────────────────── -->
     <string name="history_title_peer">Tarix: %1$s</string>
+    <string name="history_filters">Filtrlar</string>
     <string name="history_select_person">Shaxsni tanlash</string>
     <string name="history_person_label">Shaxs</string>
     <string name="history_cd_prev_day">Oldingi kun</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost\'ga ruxsat berish</string>
     <string name="settings_allow_live_boost_subtitle">Kontakt o\'z xaritasida piningizni tanlaganida yangilanishlaringizni tezlashtiring.</string>
-    <string name="settings_request_live_boost">Jonli yangilanishlarni so\'rash</string>
-    <string name="settings_request_live_boost_subtitle">Xaritada kontaktning pinini tanlaganingizda undan tezroq yangilanishlarni so\'rang.</string>
     <string name="settings_live_update_interval">Jonli yangilanish oralig\'i</string>
     <string name="settings_live_update_interval_subtitle">Joylashuvingiz sizni jonli kuzatayotgan kontaktga qanchalik tez-tez yuboriladi.</string>
     <string name="settings_seconds_short">%1$d soniya</string>

@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">פרטיות</string>
     <string name="settings_section_connection">חיבור</string>
     <string name="settings_section_language">שפה</string>
-    <string name="settings_category_location_subtitle">שיתוף, לוח זמנים, היסטוריה ודיוק</string>
-    <string name="settings_category_privacy_subtitle">התראות מעקב</string>
+    <string name="settings_category_location_subtitle">שיתוף, לוח זמנים ודיוק</string>
+    <string name="settings_category_privacy_subtitle">התראה במעקב, חיפוש כתובות</string>
+    <string name="settings_category_notifications_subtitle">התראות הודעות, התראות מיקום, שעות שקטות</string>
     <string name="settings_category_connection_subtitle">ממסרים והולכת רשת</string>
     <string name="settings_category_language_subtitle">בחר את שפת האפליקציה</string>
     <string name="settings_section_security">אבטחה</string>
@@ -170,15 +171,10 @@
     <string name="perm_notifications_denied">הקש כדי לאפשר התראות</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">יחידות מהירות</string>
-    <string name="settings_speed_imperial">אימפריאלי (mph)</string>
-    <string name="settings_speed_metric">מטרי (קמ״ש)</string>
-    <string name="settings_elevation_units">יחידות גובה</string>
-    <string name="settings_elevation_imperial">אימפריאלי (רגל)</string>
-    <string name="settings_elevation_metric">מטרי (מטרים)</string>
-    <string name="settings_distance_units">יחידות מרחק</string>
-    <string name="settings_distance_imperial">אימפריאלי (ft/mi)</string>
-    <string name="settings_distance_metric">מטרי (m/km)</string>
+    <string name="settings_units">יחידות</string>
+    <string name="settings_units_metric">מטרי</string>
+    <string name="settings_units_imperial">אימפריאלי</string>
+    <string name="settings_units_uk">בריטניה</string>
     <string name="settings_time_format">תבנית שעה</string>
     <string name="settings_time_24h">24 שעות (13:30)</string>
     <string name="settings_time_12h">12 שעות (1:30 PM)</string>
@@ -553,6 +549,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">היסטוריה: %1$s</string>
+    <string name="history_filters">מסננים</string>
     <string name="history_select_person">בחר אדם</string>
     <string name="history_person_label">אדם</string>
     <string name="history_cd_prev_day">יום קודם</string>
@@ -925,8 +922,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">אפשר את Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">האץ את העדכונים שלך כשאיש קשר בחר את הסיכה שלך במפה שלו.</string>
-    <string name="settings_request_live_boost">בקש עדכונים בזמן אמת</string>
-    <string name="settings_request_live_boost_subtitle">בקש מאיש קשר עדכונים מהירים יותר כשבחרת את הסיכה שלו במפה.</string>
     <string name="settings_live_update_interval">מרווח עדכון חי</string>
     <string name="settings_live_update_interval_subtitle">באיזו תדירות המיקום שלך נשלח לאיש קשר שצופה בך בזמן אמת.</string>
     <string name="settings_seconds_short">%1$d שנ׳</string>

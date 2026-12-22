@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">ကိုယ်ရေးလုံခြုံမှု</string>
     <string name="settings_section_connection">ချိတ်ဆက်မှု</string>
     <string name="settings_section_language">ဘာသာစကား</string>
-    <string name="settings_category_location_subtitle">မျှဝေခြင်း၊ အချိန်ဇယား၊ မှတ်တမ်းနှင့် တိကျမှု</string>
-    <string name="settings_category_privacy_subtitle">ခြေရာခံ သတိပေးချက်များ</string>
+    <string name="settings_category_location_subtitle">မျှဝေခြင်း၊ အချိန်ဇယားနှင့် တိကျမှု</string>
+    <string name="settings_category_privacy_subtitle">ခြေရာခံခံရပါက အသိပေးရန်၊ လိပ်စာများ ရှာဖွေပါ</string>
+    <string name="settings_category_notifications_subtitle">မက်ဆေ့ချ် အသိပေးချက်များ၊ တည်နေရာ သတိပေးချက်များ၊ တိတ်ဆိတ်သော အချိန်များ</string>
     <string name="settings_category_connection_subtitle">ရီလေးများနှင့် ကွန်ရက် သယ်ယူပို့ဆောင်မှု</string>
     <string name="settings_category_language_subtitle">အက်ပ်၏ ဘာသာစကားကို ရွေးပါ</string>
     <string name="settings_section_security">လုံခြုံရေး</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">အသိပေးချက်များ ခွင့်ပြုရန် နှိပ်ပါ</string>
 
     <!-- ယူနစ်များနှင့် ပြသမှု -->
-    <string name="settings_speed_units">အရှိန် ယူနစ်များ</string>
-    <string name="settings_speed_imperial">အင်ပီးရီးယယ် (mph)</string>
-    <string name="settings_speed_metric">မက်ထရစ် (km/h)</string>
-    <string name="settings_elevation_units">အမြင့် ယူနစ်များ</string>
-    <string name="settings_elevation_imperial">အင်ပီးရီးယယ် (ပေ)</string>
-    <string name="settings_elevation_metric">မက်ထရစ် (မီတာ)</string>
-    <string name="settings_distance_units">အကွာအဝေး ယူနစ်များ</string>
-    <string name="settings_distance_imperial">အင်ပီးရီးယယ် (ပေ/မိုင်)</string>
-    <string name="settings_distance_metric">မက်ထရစ် (မီတာ/ကီလိုမီတာ)</string>
+    <string name="settings_units">ယူနစ်များ</string>
+    <string name="settings_units_metric">မက်ထရစ်</string>
+    <string name="settings_units_imperial">အင်ပီးရီးယယ်</string>
+    <string name="settings_units_uk">ယူနိုက်တက်ကင်းဒမ်း</string>
     <string name="settings_time_format">အချိန် ပုံစံ</string>
     <string name="settings_time_24h">၂၄ နာရီ ပုံစံ (13:30)</string>
     <string name="settings_time_12h">၁၂ နာရီ ပုံစံ (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── မှတ်တမ်း မျက်နှာပြင် ──────────────────────────────────────────── -->
     <string name="history_title_peer">မှတ်တမ်း- %1$s</string>
+    <string name="history_filters">စစ်ထုတ်မှုများ</string>
     <string name="history_select_person">တစ်ဦးတစ်ယောက်ကို ရွေးချယ်ပါ</string>
     <string name="history_person_label">ပုဂ္ဂိုလ်</string>
     <string name="history_cd_prev_day">ယခင်ရက်</string>
@@ -895,8 +892,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost ကို ခွင့်ပြုရန်</string>
     <string name="settings_allow_live_boost_subtitle">အဆက်အသွယ်တစ်ဦးက ၎င်း၏မြေပုံပေါ်တွင် သင့်ပင်ကို ရွေးထားချိန်တွင် သင့်အပ်ဒိတ်များကို ပိုမြန်စေပါ။</string>
-    <string name="settings_request_live_boost">တိုက်ရိုက်အပ်ဒိတ်များ တောင်းဆိုရန်</string>
-    <string name="settings_request_live_boost_subtitle">မြေပုံပေါ်တွင် အဆက်အသွယ်၏ပင်ကို ရွေးထားချိန်တွင် ၎င်းထံမှ ပိုမြန်သောအပ်ဒိတ်များ တောင်းဆိုပါ။</string>
     <string name="settings_live_update_interval">တိုက်ရိုက်အပ်ဒိတ် ကြားကာလ</string>
     <string name="settings_live_update_interval_subtitle">သင့်ကို တိုက်ရိုက်ကြည့်နေသော အဆက်အသွယ်ထံ သင့်တည်နေရာကို မည်မျှမကြာခဏ ပို့မည်နည်း။</string>
     <string name="settings_seconds_short">%1$d စက္ကန့်</string>

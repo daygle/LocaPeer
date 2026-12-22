@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">プライバシー</string>
     <string name="settings_section_connection">接続</string>
     <string name="settings_section_language">言語</string>
-    <string name="settings_category_location_subtitle">共有、スケジュール、履歴、精度</string>
-    <string name="settings_category_privacy_subtitle">追跡アラート</string>
+    <string name="settings_category_location_subtitle">共有、スケジュール、精度</string>
+    <string name="settings_category_privacy_subtitle">追跡時に通知、住所を検索</string>
+    <string name="settings_category_notifications_subtitle">メッセージの通知、位置情報の警告、サイレント時間帯</string>
     <string name="settings_category_connection_subtitle">リレーとネットワーク転送</string>
     <string name="settings_category_language_subtitle">アプリの言語を選択</string>
     <string name="settings_section_security">セキュリティ</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">タップして通知を許可してください</string>
 
     <!-- 単位と表示 -->
-    <string name="settings_speed_units">速度の単位</string>
-    <string name="settings_speed_imperial">ヤード・ポンド法 (mph)</string>
-    <string name="settings_speed_metric">メートル法 (km/h)</string>
-    <string name="settings_elevation_units">高度の単位</string>
-    <string name="settings_elevation_imperial">ヤード・ポンド法 (フィート)</string>
-    <string name="settings_elevation_metric">メートル法 (メートル)</string>
-    <string name="settings_distance_units">距離の単位</string>
-    <string name="settings_distance_imperial">ヤード・ポンド法 (ft/mi)</string>
-    <string name="settings_distance_metric">メートル法 (m/km)</string>
+    <string name="settings_units">単位</string>
+    <string name="settings_units_metric">メートル法</string>
+    <string name="settings_units_imperial">ヤード・ポンド法</string>
+    <string name="settings_units_uk">イギリス</string>
     <string name="settings_time_format">時間形式</string>
     <string name="settings_time_24h">24時間形式 (13:30)</string>
     <string name="settings_time_12h">12時間形式 (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── 履歴レポート画面 ──────────────────────────────────────────── -->
     <string name="history_title_peer">履歴: %1$s</string>
+    <string name="history_filters">フィルター</string>
     <string name="history_select_person">人を選択</string>
     <string name="history_person_label">人</string>
     <string name="history_cd_prev_day">前日</string>
@@ -894,8 +891,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost を許可</string>
     <string name="settings_allow_live_boost_subtitle">連絡先が地図上であなたのピンを選択しているときに、更新を速くします。</string>
-    <string name="settings_request_live_boost">ライブ更新をリクエスト</string>
-    <string name="settings_request_live_boost_subtitle">地図上で連絡先のピンを選択しているときに、その連絡先へより速い更新をリクエストします。</string>
     <string name="settings_live_update_interval">ライブ更新の間隔</string>
     <string name="settings_live_update_interval_subtitle">ライブであなたを見ている連絡先に位置情報を送信する頻度です。</string>
     <string name="settings_seconds_short">%1$d 秒</string>

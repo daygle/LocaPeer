@@ -92,8 +92,9 @@
     <string name="settings_section_backup_keys">Backup &amp; Recovery</string>
 
     <!-- Settings landing category subtitles -->
-    <string name="settings_category_location_subtitle">Sharing, schedule, history, and accuracy</string>
-    <string name="settings_category_privacy_subtitle">Tracking alerts</string>
+    <string name="settings_category_location_subtitle">Sharing, schedule, and accuracy</string>
+    <string name="settings_category_privacy_subtitle">Notify when tracked, look up addresses</string>
+    <string name="settings_category_notifications_subtitle">Message notifications, tracking alerts, quiet hours</string>
     <string name="settings_category_security_subtitle">Application lock, permissions, supervised mode</string>
     <string name="settings_category_map_subtitle">Starting point, zoom, pin colour</string>
     <string name="settings_category_units_subtitle">Speed, distance, elevation, time</string>
@@ -130,8 +131,6 @@
     <string name="settings_lookup_addresses_subtitle">Look up addresses for history, map pins and geofences via system geocoding.</string>
     <string name="settings_allow_live_boost">Allow Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Speed up your updates while a contact has your pin selected on their map.</string>
-    <string name="settings_request_live_boost">Request Live Updates</string>
-    <string name="settings_request_live_boost_subtitle">Ask a contact for faster updates while you have their pin selected on the map.</string>
     <string name="settings_live_update_interval">Live Update Interval</string>
     <string name="settings_live_update_interval_subtitle">How often your location is sent to a contact watching you live.</string>
     <!-- Unit abbreviation, used only for the 5-30 s live interval choices; "sec" doesn't
@@ -199,15 +198,10 @@
     <string name="perm_notifications_denied">Tap to allow notifications</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Speed Units</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metric (km/h)</string>
-    <string name="settings_elevation_units">Elevation Units</string>
-    <string name="settings_elevation_imperial">Imperial (feet)</string>
-    <string name="settings_elevation_metric">Metric (metres)</string>
-    <string name="settings_distance_units">Distance Units</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metric (m/km)</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_units_metric">Metric</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">UK</string>
     <string name="settings_time_format">Time Format</string>
     <string name="settings_time_24h">24-Hour (13:30)</string>
     <string name="settings_time_12h">12-Hour (1:30 PM)</string>
@@ -704,6 +698,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">History: %1$s</string>
+    <string name="history_filters">Filters</string>
     <string name="history_select_person">Select Person</string>
     <string name="history_person_label">Person</string>
     <string name="history_cd_prev_day">Previous Day</string>

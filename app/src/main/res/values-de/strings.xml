@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Datenschutz</string>
     <string name="settings_section_connection">Verbindung</string>
     <string name="settings_section_language">Sprache</string>
-    <string name="settings_category_location_subtitle">Teilen, Zeitplan, Verlauf und Genauigkeit</string>
-    <string name="settings_category_privacy_subtitle">Benachrichtigungen bei Standortverfolgung</string>
+    <string name="settings_category_location_subtitle">Teilen, Zeitplan und Genauigkeit</string>
+    <string name="settings_category_privacy_subtitle">Benachrichtigen bei Verfolgung, Adressen nachschlagen</string>
+    <string name="settings_category_notifications_subtitle">Nachrichten-Mitteilungen, Standort-Warnungen, Ruhezeit</string>
     <string name="settings_category_connection_subtitle">Relays und Netzwerkübertragung</string>
     <string name="settings_category_language_subtitle">Sprache der App auswählen</string>
     <string name="settings_section_security">Sicherheit</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Tippen, um Benachrichtigungen zu erlauben</string>
 
     <!-- Einheiten &amp; Anzeige -->
-    <string name="settings_speed_units">Geschwindigkeitseinheiten</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metrisch (km/h)</string>
-    <string name="settings_elevation_units">Höheneinheiten</string>
-    <string name="settings_elevation_imperial">Imperial (Fuß)</string>
-    <string name="settings_elevation_metric">Metrisch (Meter)</string>
-    <string name="settings_distance_units">Entfernungseinheiten</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metrisch (m/km)</string>
+    <string name="settings_units">Einheiten</string>
+    <string name="settings_units_metric">Metrisch</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">Vereinigtes Königreich</string>
     <string name="settings_time_format">Zeitformat</string>
     <string name="settings_time_24h">24-Stunden (13:30)</string>
     <string name="settings_time_12h">12-Stunden (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── Verlaufsbericht ──────────────────────────────────────────── -->
     <string name="history_title_peer">Verlauf: %1$s</string>
+    <string name="history_filters">Filter</string>
     <string name="history_select_person">Person auswählen</string>
     <string name="history_person_label">Person</string>
     <string name="history_cd_prev_day">Vorheriger Tag</string>
@@ -909,8 +906,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost erlauben</string>
     <string name="settings_allow_live_boost_subtitle">Beschleunige deine Aktualisierungen, wenn ein Kontakt deinen Pin auf seiner Karte ausgewählt hat.</string>
-    <string name="settings_request_live_boost">Live-Updates anfordern</string>
-    <string name="settings_request_live_boost_subtitle">Bitte einen Kontakt um schnellere Aktualisierungen, wenn du seinen Pin auf der Karte ausgewählt hast.</string>
     <string name="settings_live_update_interval">Live-Aktualisierungsintervall</string>
     <string name="settings_live_update_interval_subtitle">Wie oft dein Standort an einen Kontakt gesendet wird, der dich live ansieht.</string>
     <string name="settings_seconds_short">%1$d Sek.</string>

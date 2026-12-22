@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">ಗೌಪ್ಯತೆ</string>
     <string name="settings_section_connection">ಸಂಪರ್ಕ</string>
     <string name="settings_section_language">ಭಾಷೆ</string>
-    <string name="settings_category_location_subtitle">ಹಂಚಿಕೆ, ವೇಳಾಪಟ್ಟಿ, ಇತಿಹಾಸ ಮತ್ತು ನಿಖರತೆ</string>
-    <string name="settings_category_privacy_subtitle">ಟ್ರ್ಯಾಕಿಂಗ್ ಎಚ್ಚರಿಕೆಗಳು</string>
+    <string name="settings_category_location_subtitle">ಹಂಚಿಕೆ, ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ನಿಖರತೆ</string>
+    <string name="settings_category_privacy_subtitle">ಟ್ರ್ಯಾಕ್ ಮಾಡಿದಾಗ ತಿಳಿಸಿ, ವಿಳಾಸಗಳನ್ನು ಹುಡುಕಿ</string>
+    <string name="settings_category_notifications_subtitle">ಸಂದೇಶ ಅಧಿಸೂಚನೆಗಳು, ಸ್ಥಳ ಎಚ್ಚರಿಕೆಗಳು, ಶಾಂತ ಗಂಟೆಗಳು</string>
     <string name="settings_category_connection_subtitle">ರಿಲೇಗಳು ಮತ್ತು ನೆಟ್‌ವರ್ಕ್ ಸಾಗಣೆ</string>
     <string name="settings_category_language_subtitle">ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="settings_section_security">ಭದ್ರತೆ</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">ಅಧಿಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
 
     <!-- ಘಟಕಗಳು ಮತ್ತು ಪ್ರದರ್ಶನ -->
-    <string name="settings_speed_units">ವೇಗದ ಘಟಕಗಳು</string>
-    <string name="settings_speed_imperial">ಇಂಪೀರಿಯಲ್ (mph)</string>
-    <string name="settings_speed_metric">ಮೆಟ್ರಿಕ್ (km/h)</string>
-    <string name="settings_elevation_units">ಎತ್ತರದ ಘಟಕಗಳು</string>
-    <string name="settings_elevation_imperial">ಇಂಪೀರಿಯಲ್ (ಅಡಿ)</string>
-    <string name="settings_elevation_metric">ಮೆಟ್ರಿಕ್ (ಮೀಟರ್)</string>
-    <string name="settings_distance_units">ದೂರದ ಘಟಕಗಳು</string>
-    <string name="settings_distance_imperial">ಇಂಪೀರಿಯಲ್ (ft/mi)</string>
-    <string name="settings_distance_metric">ಮೆಟ್ರಿಕ್ (m/km)</string>
+    <string name="settings_units">ಘಟಕಗಳು</string>
+    <string name="settings_units_metric">ಮೆಟ್ರಿಕ್</string>
+    <string name="settings_units_imperial">ಇಂಪೀರಿಯಲ್</string>
+    <string name="settings_units_uk">ಯುನೈಟೆಡ್ ಕಿಂಗ್‌ಡಮ್</string>
     <string name="settings_time_format">ಸಮಯದ ಸ್ವರೂಪ</string>
     <string name="settings_time_24h">24-ಗಂಟೆ (13:30)</string>
     <string name="settings_time_12h">12-ಗಂಟೆ (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── ಇತಿಹಾಸ ವರದಿ ಪರದೆ ──────────────────────────────────────────── -->
     <string name="history_title_peer">ಇತಿಹಾಸ: %1$s</string>
+    <string name="history_filters">ಫಿಲ್ಟರ್‌ಗಳು</string>
     <string name="history_select_person">ವ್ಯಕ್ತಿಯನ್ನು ಆರಿಸಿ</string>
     <string name="history_person_label">ವ್ಯಕ್ತಿ</string>
     <string name="history_cd_prev_day">ಹಿಂದಿನ ದಿನ</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Live Boost ಅನ್ನು ಅನುಮತಿಸಿ</string>
     <string name="settings_allow_live_boost_subtitle">ಸಂಪರ್ಕವೊಬ್ಬರು ತಮ್ಮ ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಪಿನ್ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ನಿಮ್ಮ ನವೀಕರಣಗಳನ್ನು ವೇಗಗೊಳಿಸಿ.</string>
-    <string name="settings_request_live_boost">ನೇರ ನವೀಕರಣಗಳನ್ನು ವಿನಂತಿಸಿ</string>
-    <string name="settings_request_live_boost_subtitle">ನಕ್ಷೆಯಲ್ಲಿ ಸಂಪರ್ಕದ ಪಿನ್ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಅವರಿಂದ ವೇಗದ ನವೀಕರಣಗಳನ್ನು ವಿನಂತಿಸಿ.</string>
     <string name="settings_live_update_interval">ಲೈವ್ ನವೀಕರಣ ಅಂತರ</string>
     <string name="settings_live_update_interval_subtitle">ನಿಮ್ಮನ್ನು ಲೈವ್ ಆಗಿ ನೋಡುತ್ತಿರುವ ಸಂಪರ್ಕಕ್ಕೆ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಷ್ಟು ಬಾರಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="settings_seconds_short">%1$d ಸೆಕೆಂಡ್</string>

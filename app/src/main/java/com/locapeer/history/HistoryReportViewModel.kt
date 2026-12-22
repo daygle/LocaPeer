@@ -73,6 +73,15 @@ class HistoryReportViewModel @Inject constructor(
      */
     internal data class HistoryPage(val recorded: Int, val shown: List<HeartbeatEntity>)
 
+    /** The display-only filters, edited from this screen's filter dialog. 0 = off. */
+    internal data class HistoryFilters(val minDistanceMeters: Int = 0, val maxAccuracyMeters: Int = 0) {
+        val active: Boolean get() = minDistanceMeters > 0 || maxAccuracyMeters > 0
+    }
+
+    internal val filters: StateFlow<HistoryFilters> = prefs.settings
+        .map { HistoryFilters(it.historyMinDistanceMeters, it.historyMaxAccuracyMeters) }
+        .stateIn(viewModelScope, SharingStarted.Lazily, HistoryFilters())
+
     internal val page: StateFlow<HistoryPage> =
         combine(_selectedPeerId, _selectedDayStart, _startMinute, _endMinute) { peerId, dayStart, startMin, endMin ->
             if (peerId == null) {
@@ -166,6 +175,14 @@ class HistoryReportViewModel @Inject constructor(
                     }
                 }
         }
+    }
+
+    fun setMinDistanceMeters(meters: Int) {
+        viewModelScope.launch { prefs.setHistoryMinDistanceMeters(meters) }
+    }
+
+    fun setMaxAccuracyMeters(meters: Int) {
+        viewModelScope.launch { prefs.setHistoryMaxAccuracyMeters(meters) }
     }
 
     fun selectPeer(peerId: String) {

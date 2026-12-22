@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">حریم خصوصی</string>
     <string name="settings_section_connection">اتصال</string>
     <string name="settings_section_language">زبان</string>
-    <string name="settings_category_location_subtitle">اشتراک‌گذاری، برنامه، تاریخچه و دقت</string>
-    <string name="settings_category_privacy_subtitle">هشدارهای ردیابی</string>
+    <string name="settings_category_location_subtitle">اشتراک‌گذاری، برنامه و دقت</string>
+    <string name="settings_category_privacy_subtitle">اعلان هنگام ردیابی، جستجوی نشانی‌ها</string>
+    <string name="settings_category_notifications_subtitle">اعلان پیام‌ها، هشدارهای موقعیت، ساعات آرام</string>
     <string name="settings_category_connection_subtitle">رله‌ها و انتقال شبکه</string>
     <string name="settings_category_language_subtitle">زبان برنامه را انتخاب کنید</string>
     <string name="settings_section_security">امنیت</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">برای اجازه اعلان‌ها ضربه بزنید</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">واحد سرعت</string>
-    <string name="settings_speed_imperial">امپریال (مایل بر ساعت)</string>
-    <string name="settings_speed_metric">متریک (کیلومتر بر ساعت)</string>
-    <string name="settings_elevation_units">واحد ارتفاع</string>
-    <string name="settings_elevation_imperial">امپریال (فوت)</string>
-    <string name="settings_elevation_metric">متریک (متر)</string>
-    <string name="settings_distance_units">واحد فاصله</string>
-    <string name="settings_distance_imperial">امپریال (فوت/مایل)</string>
-    <string name="settings_distance_metric">متریک (متر/کیلومتر)</string>
+    <string name="settings_units">واحدها</string>
+    <string name="settings_units_metric">متریک</string>
+    <string name="settings_units_imperial">امپریال</string>
+    <string name="settings_units_uk">بریتانیا</string>
     <string name="settings_time_format">قالب زمان</string>
     <string name="settings_time_24h">۲۴ ساعته (13:30)</string>
     <string name="settings_time_12h">۱۲ ساعته (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">تاریخچه: %1$s</string>
+    <string name="history_filters">فیلترها</string>
     <string name="history_select_person">انتخاب فرد</string>
     <string name="history_person_label">فرد</string>
     <string name="history_cd_prev_day">روز قبل</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">اجازه دادن به Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">وقتی مخاطبی پین شما را روی نقشه‌اش انتخاب کرده است، به‌روزرسانی‌هایتان را سریع‌تر کنید.</string>
-    <string name="settings_request_live_boost">درخواست به‌روزرسانی زنده</string>
-    <string name="settings_request_live_boost_subtitle">وقتی پین مخاطبی را روی نقشه انتخاب کرده‌اید، از او به‌روزرسانی‌های سریع‌تر بخواهید.</string>
     <string name="settings_live_update_interval">فاصله به‌روزرسانی زنده</string>
     <string name="settings_live_update_interval_subtitle">هر چند وقت یک بار موقعیت شما برای مخاطبی که شما را زنده تماشا می‌کند ارسال می‌شود.</string>
     <string name="settings_seconds_short">%1$d ثانیه</string>

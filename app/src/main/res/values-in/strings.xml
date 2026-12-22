@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Privasi</string>
     <string name="settings_section_connection">Koneksi</string>
     <string name="settings_section_language">Bahasa</string>
-    <string name="settings_category_location_subtitle">Berbagi, jadwal, riwayat, dan akurasi</string>
-    <string name="settings_category_privacy_subtitle">Peringatan pelacakan</string>
+    <string name="settings_category_location_subtitle">Berbagi, jadwal, dan akurasi</string>
+    <string name="settings_category_privacy_subtitle">Beri Tahu Saat Dilacak, cari alamat</string>
+    <string name="settings_category_notifications_subtitle">Notifikasi pesan, peringatan lokasi, jam tenang</string>
     <string name="settings_category_connection_subtitle">Relai dan transportasi jaringan</string>
     <string name="settings_category_language_subtitle">Pilih bahasa aplikasi</string>
     <string name="settings_section_security">Keamanan</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">Ketuk untuk mengizinkan notifikasi</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Satuan Kecepatan</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Metrik (km/j)</string>
-    <string name="settings_elevation_units">Satuan Ketinggian</string>
-    <string name="settings_elevation_imperial">Imperial (kaki)</string>
-    <string name="settings_elevation_metric">Metrik (meter)</string>
-    <string name="settings_distance_units">Satuan Jarak</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Metrik (m/km)</string>
+    <string name="settings_units">Unit</string>
+    <string name="settings_units_metric">Metrik</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">Inggris Raya</string>
     <string name="settings_time_format">Format Waktu</string>
     <string name="settings_time_24h">24 Jam (13.30)</string>
     <string name="settings_time_12h">12 Jam (1.30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Riwayat: %1$s</string>
+    <string name="history_filters">Filter</string>
     <string name="history_select_person">Pilih Orang</string>
     <string name="history_person_label">Orang</string>
     <string name="history_cd_prev_day">Hari Sebelumnya</string>
@@ -895,8 +892,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Izinkan Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Percepat pembaruan Anda saat kontak memilih pin Anda di peta mereka.</string>
-    <string name="settings_request_live_boost">Minta pembaruan langsung</string>
-    <string name="settings_request_live_boost_subtitle">Minta kontak untuk pembaruan lebih cepat saat Anda memilih pin mereka di peta.</string>
     <string name="settings_live_update_interval">Interval Pembaruan Langsung</string>
     <string name="settings_live_update_interval_subtitle">Seberapa sering lokasi Anda dikirim ke kontak yang sedang melihat Anda secara langsung.</string>
     <string name="settings_seconds_short">%1$d dtk</string>

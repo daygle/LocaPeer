@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">隱私</string>
     <string name="settings_section_connection">連線</string>
     <string name="settings_section_language">語言</string>
-    <string name="settings_category_location_subtitle">分享、排程、紀錄和精確度</string>
-    <string name="settings_category_privacy_subtitle">追蹤提醒</string>
+    <string name="settings_category_location_subtitle">分享、排程和精確度</string>
+    <string name="settings_category_privacy_subtitle">被追蹤時通知、查詢地址</string>
+    <string name="settings_category_notifications_subtitle">訊息通知、位置提醒、靜音時段</string>
     <string name="settings_category_connection_subtitle">中繼和網路傳輸</string>
     <string name="settings_category_language_subtitle">選擇應用程式語言</string>
     <string name="settings_section_security">安全性</string>
@@ -168,15 +169,10 @@
     <string name="perm_notifications_denied">點擊以允許通知</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">速度單位</string>
-    <string name="settings_speed_imperial">英制 (mph)</string>
-    <string name="settings_speed_metric">公制 (km/h)</string>
-    <string name="settings_elevation_units">海拔單位</string>
-    <string name="settings_elevation_imperial">英制（英尺）</string>
-    <string name="settings_elevation_metric">公制（公尺）</string>
-    <string name="settings_distance_units">距離單位</string>
-    <string name="settings_distance_imperial">英制 (ft/mi)</string>
-    <string name="settings_distance_metric">公制 (m/km)</string>
+    <string name="settings_units">單位</string>
+    <string name="settings_units_metric">公制</string>
+    <string name="settings_units_imperial">英制</string>
+    <string name="settings_units_uk">英國</string>
     <string name="settings_time_format">時間格式</string>
     <string name="settings_time_24h">24 小時制 (13:30)</string>
     <string name="settings_time_12h">12 小時制 (1:30 PM)</string>
@@ -535,6 +531,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">紀錄：%1$s</string>
+    <string name="history_filters">篩選</string>
     <string name="history_select_person">選擇人員</string>
     <string name="history_person_label">人員</string>
     <string name="history_cd_prev_day">前一天</string>
@@ -895,8 +892,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">允許 Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">當聯絡人在其地圖上選取你的圖釘時，加快你的更新。</string>
-    <string name="settings_request_live_boost">要求即時更新</string>
-    <string name="settings_request_live_boost_subtitle">當你在地圖上選取聯絡人的圖釘時，要求對方更快地更新。</string>
     <string name="settings_live_update_interval">即時更新間隔</string>
     <string name="settings_live_update_interval_subtitle">向正在即時查看你的聯絡人傳送位置的頻率。</string>
     <string name="settings_seconds_short">%1$d 秒</string>

@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Απόρρητο</string>
     <string name="settings_section_connection">Σύνδεση</string>
     <string name="settings_section_language">Γλώσσα</string>
-    <string name="settings_category_location_subtitle">Κοινοποίηση, πρόγραμμα, ιστορικό και ακρίβεια</string>
-    <string name="settings_category_privacy_subtitle">Ειδοποιήσεις παρακολούθησης</string>
+    <string name="settings_category_location_subtitle">Κοινοποίηση, πρόγραμμα και ακρίβεια</string>
+    <string name="settings_category_privacy_subtitle">Ειδοποίηση κατά την παρακολούθηση, αναζήτηση διευθύνσεων</string>
+    <string name="settings_category_notifications_subtitle">Ειδοποιήσεις για μηνύματα, ειδοποιήσεις για την τοποθεσία, ώρες ησυχίας</string>
     <string name="settings_category_connection_subtitle">Αναμεταδότες και μεταφορά δικτύου</string>
     <string name="settings_category_language_subtitle">Επιλέξτε τη γλώσσα της εφαρμογής</string>
     <string name="settings_section_security">Ασφάλεια</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Πατήστε για να επιτρέψετε τις ειδοποιήσεις</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Μονάδες ταχύτητας</string>
-    <string name="settings_speed_imperial">Αγγλοσαξονικές (mph)</string>
-    <string name="settings_speed_metric">Μετρικές (km/h)</string>
-    <string name="settings_elevation_units">Μονάδες υψομέτρου</string>
-    <string name="settings_elevation_imperial">Αγγλοσαξονικές (πόδια)</string>
-    <string name="settings_elevation_metric">Μετρικές (μέτρα)</string>
-    <string name="settings_distance_units">Μονάδες απόστασης</string>
-    <string name="settings_distance_imperial">Αγγλοσαξονικές (ft/mi)</string>
-    <string name="settings_distance_metric">Μετρικές (m/km)</string>
+    <string name="settings_units">Μονάδες</string>
+    <string name="settings_units_metric">Μετρικές</string>
+    <string name="settings_units_imperial">Αγγλοσαξονικές</string>
+    <string name="settings_units_uk">Ηνωμένο Βασίλειο</string>
     <string name="settings_time_format">Μορφή ώρας</string>
     <string name="settings_time_24h">24ωρη (13:30)</string>
     <string name="settings_time_12h">12ωρη (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Ιστορικό: %1$s</string>
+    <string name="history_filters">Φίλτρα</string>
     <string name="history_select_person">Επιλογή ατόμου</string>
     <string name="history_person_label">Άτομο</string>
     <string name="history_cd_prev_day">Προηγούμενη ημέρα</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Να επιτρέπεται το Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Επιταχύνετε τις ενημερώσεις σας όταν μια επαφή έχει επιλέξει την πινέζα σας στον χάρτη της.</string>
-    <string name="settings_request_live_boost">Ζήτηση ζωντανών ενημερώσεων</string>
-    <string name="settings_request_live_boost_subtitle">Ζητήστε από μια επαφή ταχύτερες ενημερώσεις όταν έχετε επιλέξει την πινέζα της στον χάρτη.</string>
     <string name="settings_live_update_interval">Διάστημα ζωντανών ενημερώσεων</string>
     <string name="settings_live_update_interval_subtitle">Πόσο συχνά στέλνεται η τοποθεσία σας σε μια επαφή που σας παρακολουθεί ζωντανά.</string>
     <string name="settings_seconds_short">%1$d δευτ.</string>

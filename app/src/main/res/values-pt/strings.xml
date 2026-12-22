@@ -72,8 +72,9 @@
     <string name="settings_section_privacy">Privacidade</string>
     <string name="settings_section_connection">Conexão</string>
     <string name="settings_section_language">Idioma</string>
-    <string name="settings_category_location_subtitle">Partilha, programação, histórico e precisão</string>
-    <string name="settings_category_privacy_subtitle">Alertas de monitorização</string>
+    <string name="settings_category_location_subtitle">Partilha, programação e precisão</string>
+    <string name="settings_category_privacy_subtitle">Notificar Quando Rastreado, consultar endereços</string>
+    <string name="settings_category_notifications_subtitle">Notificações de mensagens, alertas de localização, horário silencioso</string>
     <string name="settings_category_connection_subtitle">Relays e transporte de rede</string>
     <string name="settings_category_language_subtitle">Escolha o idioma da aplicação</string>
     <string name="settings_section_security">Segurança</string>
@@ -170,15 +171,10 @@
     <string name="perm_notifications_denied">Toque para permitir notificações</string>
 
     <!-- Unidades e Exibição -->
-    <string name="settings_speed_units">Unidades de Velocidade</string>
-    <string name="settings_speed_imperial">Imperial (mph)</string>
-    <string name="settings_speed_metric">Métrico (km/h)</string>
-    <string name="settings_elevation_units">Unidades de Elevação</string>
-    <string name="settings_elevation_imperial">Imperial (pés)</string>
-    <string name="settings_elevation_metric">Métrico (metros)</string>
-    <string name="settings_distance_units">Unidades de Distância</string>
-    <string name="settings_distance_imperial">Imperial (ft/mi)</string>
-    <string name="settings_distance_metric">Métrico (m/km)</string>
+    <string name="settings_units">Unidades</string>
+    <string name="settings_units_metric">Métrico</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_uk">Reino Unido</string>
     <string name="settings_time_format">Formato de Hora</string>
     <string name="settings_time_24h">24 Horas (13:30)</string>
     <string name="settings_time_12h">12 Horas (1:30 PM)</string>
@@ -545,6 +541,7 @@
 
     <!-- ── Tela de relatório de histórico ─────────────────────────────────── -->
     <string name="history_title_peer">Histórico: %1$s</string>
+    <string name="history_filters">Filtros</string>
     <string name="history_select_person">Selecionar Pessoa</string>
     <string name="history_person_label">Pessoa</string>
     <string name="history_cd_prev_day">Dia Anterior</string>
@@ -908,8 +905,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Permitir Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Acelere as suas atualizações quando um contacto tiver o seu pin selecionado no mapa dele.</string>
-    <string name="settings_request_live_boost">Pedir atualizações em direto</string>
-    <string name="settings_request_live_boost_subtitle">Peça a um contacto atualizações mais rápidas quando tiver o pin dele selecionado no mapa.</string>
     <string name="settings_live_update_interval">Intervalo de Atualização ao Vivo</string>
     <string name="settings_live_update_interval_subtitle">Com que frequência a sua localização é enviada a um contacto que o está a ver ao vivo.</string>
     <string name="settings_seconds_short">%1$d s</string>

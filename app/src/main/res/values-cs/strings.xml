@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Soukromí</string>
     <string name="settings_section_connection">Připojení</string>
     <string name="settings_section_language">Jazyk</string>
-    <string name="settings_category_location_subtitle">Sdílení, rozvrh, historie a přesnost</string>
-    <string name="settings_category_privacy_subtitle">Upozornění na sledování</string>
+    <string name="settings_category_location_subtitle">Sdílení, rozvrh a přesnost</string>
+    <string name="settings_category_privacy_subtitle">Upozornit při sledování, vyhledávat adresy</string>
+    <string name="settings_category_notifications_subtitle">Oznámení zpráv, výstrahy polohy, tiché hodiny</string>
     <string name="settings_category_connection_subtitle">Relaye a síťový přenos</string>
     <string name="settings_category_language_subtitle">Vyberte jazyk aplikace</string>
     <string name="settings_section_security">Zabezpečení</string>
@@ -171,15 +172,10 @@
     <string name="perm_notifications_denied">Klepnutím povolte oznámení</string>
 
     <!-- Units &amp; Display -->
-    <string name="settings_speed_units">Jednotky rychlosti</string>
-    <string name="settings_speed_imperial">Imperiální (mph)</string>
-    <string name="settings_speed_metric">Metrické (km/h)</string>
-    <string name="settings_elevation_units">Jednotky nadmořské výšky</string>
-    <string name="settings_elevation_imperial">Imperiální (stopy)</string>
-    <string name="settings_elevation_metric">Metrické (metry)</string>
-    <string name="settings_distance_units">Jednotky vzdálenosti</string>
-    <string name="settings_distance_imperial">Imperiální (ft/mi)</string>
-    <string name="settings_distance_metric">Metrické (m/km)</string>
+    <string name="settings_units">Jednotky</string>
+    <string name="settings_units_metric">Metrické</string>
+    <string name="settings_units_imperial">Imperiální</string>
+    <string name="settings_units_uk">Spojené království</string>
     <string name="settings_time_format">Formát času</string>
     <string name="settings_time_24h">24hodinový (13:30)</string>
     <string name="settings_time_12h">12hodinový (1:30 PM)</string>
@@ -562,6 +558,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Historie: %1$s</string>
+    <string name="history_filters">Filtry</string>
     <string name="history_select_person">Vybrat osobu</string>
     <string name="history_person_label">Osoba</string>
     <string name="history_cd_prev_day">Předchozí den</string>
@@ -940,8 +937,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Povolit Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Zrychlete své aktualizace, když má kontakt na své mapě vybraný váš špendlík.</string>
-    <string name="settings_request_live_boost">Požádat o živé aktualizace</string>
-    <string name="settings_request_live_boost_subtitle">Požádejte kontakt o rychlejší aktualizace, když máte na mapě vybraný jeho špendlík.</string>
     <string name="settings_live_update_interval">Interval živých aktualizací</string>
     <string name="settings_live_update_interval_subtitle">Jak často se vaše poloha odesílá kontaktu, který vás sleduje živě.</string>
     <string name="settings_seconds_short">%1$d s</string>

@@ -71,8 +71,9 @@
     <string name="settings_section_privacy">Veşarî</string>
     <string name="settings_section_connection">Girêdan</string>
     <string name="settings_section_language">Ziman</string>
-    <string name="settings_category_location_subtitle">Parvekirin, bername, dîrok û rastbûn</string>
-    <string name="settings_category_privacy_subtitle">Hişyariyên şopandinê</string>
+    <string name="settings_category_location_subtitle">Parvekirin, bername û rastbûn</string>
+    <string name="settings_category_privacy_subtitle">Dema hatî şopandin agahdar bike, navnîşan bigere</string>
+    <string name="settings_category_notifications_subtitle">Agahdariyên peyamê, hişyariyên cîhê, saetên bêdeng</string>
     <string name="settings_category_connection_subtitle">Relay û veguhestina torê</string>
     <string name="settings_category_language_subtitle">Zimanê sepê hilbijêrin</string>
     <string name="settings_section_security">Ewlehî</string>
@@ -169,15 +170,10 @@
     <string name="perm_notifications_denied">Ji bo destûra agahdarkirinê bitikînin</string>
 
     <!-- Yekîne &amp; Nîşandan -->
-    <string name="settings_speed_units">Yekîneyên Lezê</string>
-    <string name="settings_speed_imperial">Împeryal (mph)</string>
-    <string name="settings_speed_metric">Metrîk (km/h)</string>
-    <string name="settings_elevation_units">Yekîneyên Bilindbûnê</string>
-    <string name="settings_elevation_imperial">Împeryal (feet)</string>
-    <string name="settings_elevation_metric">Metrîk (metre)</string>
-    <string name="settings_distance_units">Yekîneyên Dûrahiyê</string>
-    <string name="settings_distance_imperial">Împeryal (ft/mi)</string>
-    <string name="settings_distance_metric">Metrîk (m/km)</string>
+    <string name="settings_units">Yekîne</string>
+    <string name="settings_units_metric">Metrîk</string>
+    <string name="settings_units_imperial">Împeryal</string>
+    <string name="settings_units_uk">Keyaniya Yekbûyî</string>
     <string name="settings_time_format">Formata Demê</string>
     <string name="settings_time_24h">24-Saet (13:30)</string>
     <string name="settings_time_12h">12-Saet (1:30 PM)</string>
@@ -544,6 +540,7 @@
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
     <string name="history_title_peer">Dîrok: %1$s</string>
+    <string name="history_filters">Parzûn</string>
     <string name="history_select_person">Kesek Hilbijêre</string>
     <string name="history_person_label">Kes</string>
     <string name="history_cd_prev_day">Roja Berê</string>
@@ -910,8 +907,6 @@
     <!-- Machine-translated; review recommended -->
     <string name="settings_allow_live_boost">Destûrê bide Live Boost</string>
     <string name="settings_allow_live_boost_subtitle">Dema têkiliyek pîna te li ser nexşeya xwe hilbijartiye, nûvekirinên xwe bilez bike.</string>
-    <string name="settings_request_live_boost">Nûvekirinên zindî bixwaze</string>
-    <string name="settings_request_live_boost_subtitle">Dema te pîna têkiliyekê li ser nexşeyê hilbijartiye, ji wê nûvekirinên zûtir bixwaze.</string>
     <string name="settings_live_update_interval">Navbera Nûvekirina Zindî</string>
     <string name="settings_live_update_interval_subtitle">Cihê te çend caran ji têkiliyeke ku zindî li te temaşe dike re tê şandin.</string>
     <string name="settings_seconds_short">%1$d çirk</string>
