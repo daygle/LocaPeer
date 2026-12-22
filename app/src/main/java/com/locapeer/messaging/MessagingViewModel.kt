@@ -810,7 +810,7 @@ class MessagingViewModel @Inject constructor(
             MessageType.AUDIO -> MediaKind.AUDIO
             else -> MediaKind.FILE
         }
-        return loadMedia(msg.id)?.let { 
+        return loadMedia(msg.id)?.let {
             MediaMessage(kind, it, msg.mediaDurationMs, msg.mediaFilename, msg.mediaMimeType, msg.mediaCaption)
         }
     }
