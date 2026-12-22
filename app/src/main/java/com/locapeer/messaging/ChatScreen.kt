@@ -80,6 +80,7 @@ import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.ui.components.rememberRelativeTimeClock
 import android.content.Intent
+import android.os.SystemClock
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import kotlinx.coroutines.delay
@@ -475,6 +476,7 @@ fun ChatScreen(
                     },
                     onAttachFile = { filePicker.launch(arrayOf("*/*")) },
                     isRecording = isRecording,
+                    recordStartMs = vm.recordStartMs,
                     onStartRecording = onStartRecording,
                     onStopSendRecording = { vm.stopRecordingAndSend() },
                     onCancelRecording = { vm.cancelRecording() }
@@ -1055,6 +1057,7 @@ internal fun ChatInputBar(
     onAttachImage: () -> Unit,
     onAttachFile: () -> Unit,
     isRecording: Boolean,
+    recordStartMs: Long,
     onStartRecording: () -> Unit,
     onStopSendRecording: () -> Unit,
     onCancelRecording: () -> Unit,
@@ -1097,7 +1100,7 @@ internal fun ChatInputBar(
                                 .background(MaterialTheme.colorScheme.error)
                         )
                         Text(stringResource(R.string.chat_recording), style = MaterialTheme.typography.bodyMedium)
-                        RecordingTime()
+                        RecordingTime(recordStartMs)
                     }
                     IconButton(onClick = onStopSendRecording) {
                         Icon(
@@ -1209,12 +1212,15 @@ private fun AttachLabel(@StringRes title: Int, @StringRes note: Int) {
 
 /** Time recorded so far against the longest voice note, which stops and sends itself there. */
 @Composable
-private fun RecordingTime() {
+private fun RecordingTime(startMs: Long) {
     val maxSeconds = MediaUtils.MAX_AUDIO_MS / 1000
-    val seconds by produceState(0L) {
-        while (value < maxSeconds) {
-            delay(1000)
-            value++
+    fun elapsedMs() = (SystemClock.elapsedRealtime() - startMs).coerceIn(0L, MediaUtils.MAX_AUDIO_MS)
+    val seconds by produceState(elapsedMs() / 1000, startMs) {
+        while (true) {
+            val elapsed = elapsedMs()
+            value = elapsed / 1000
+            if (value >= maxSeconds) break
+            delay(1000 - elapsed % 1000)
         }
     }
     Text(

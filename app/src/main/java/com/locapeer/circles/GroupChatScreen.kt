@@ -490,6 +490,7 @@ fun GroupChatScreen(
                     },
                     onAttachFile = { filePicker.launch(arrayOf("*/*")) },
                     isRecording = isRecording,
+                    recordStartMs = vm.recordStartMs,
                     onStartRecording = onStartRecording,
                     onStopSendRecording = { vm.stopRecordingAndSend() },
                     onCancelRecording = { vm.cancelRecording() },
