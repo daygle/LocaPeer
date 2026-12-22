@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">እስካሁን ምንም ጂኦፌንሶች የሉም</string>
     <string name="geo_no_areas_msg">መጀመሪያ ከጂኦፌንሶች ማያ ገጽ የጂኦፌንስ ቦታ ይፍጠሩ፣ ከዚያ እዚህ ይመድቡ።</string>
     <string name="geo_radius_label">%1$s ራዲየስ</string>
-    <string name="geo_contacts_label">እውቂያዎች፡ %1$s</string>
+    <string name="geo_contacts_label">ማስጠንቀቂያ ስለ፦ %1$s</string>
+    <string name="geo_tell_title">ለእውቂያዎች አሳውቅ</string>
+    <string name="geo_tell_desc">የመረጧቸው እውቂያዎች ሲደርሱ ወይም ሲወጡ ይነገራቸዋል። “%1$s” የሚለውን ስም እና ሰዓቱን ያያሉ፣ በካርታው ላይ ያለውን ቦታ ግን አያዩም።</string>
+    <string name="geo_tell_contacts">የሚነገራቸው እውቂያዎች</string>
+    <string name="geo_tell_limits">የሚላከው አካባቢ ማጋራት ሲበራ እና በማጋሪያ መርሐግብርዎ ውስጥ ብቻ ነው። ማጋራት ያቆሙባቸው እውቂያዎች አይነገራቸውም። እውቂያዎች የተዘመነ የመተግበሪያው ስሪት ያስፈልጋቸዋል።</string>
+    <string name="geo_tells_label">የሚነገራቸው፦ %1$s</string>
     <string name="geo_no_contacts_assigned">ምንም እውቂያዎች አልተመደቡም</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d ደንብ</item>
@@ -743,6 +748,7 @@
     <string name="notif_request_declined_title">ጥያቄ ተከልክሏል</string>
     <string name="notif_request_declined_text">%1$s የአካባቢ ማጋሪያ ጥያቄዎን ውድቅ አድርገዋል።</string>
     <string name="notif_message_person">ለ%1$s መልእክት ላክ</string>
+    <string name="notif_arrived_title">%1$s %2$s ደርሰዋል</string>
     <string name="notif_geofence_entered_title">%1$s ወደ %2$s ገብተዋል</string>
     <string name="notif_geofence_left_title">%1$s ከ%2$s ወጥተዋል</string>
     <string name="notif_geofence_subtitle">በ%1$s</string>

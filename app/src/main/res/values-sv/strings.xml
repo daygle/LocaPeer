@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Inga geostaket ännu</string>
     <string name="geo_no_areas_msg">Skapa först ett geostaketområde på skärmen Geostaket och tilldela det sedan här.</string>
     <string name="geo_radius_label">%1$s radie</string>
-    <string name="geo_contacts_label">Kontakter: %1$s</string>
+    <string name="geo_contacts_label">Larm om: %1$s</string>
+    <string name="geo_tell_title">Meddela kontakter</string>
+    <string name="geo_tell_desc">De kontakter du väljer får veta när du kommer fram eller går. De ser namnet \"%1$s\" och tiden, inte platsen på kartan.</string>
+    <string name="geo_tell_contacts">Kontakter som får veta</string>
+    <string name="geo_tell_limits">Skickas bara när platsdelning är på och inom ditt delningsschema. Kontakter du har pausat får inget veta. Kontakterna behöver en aktuell version av appen.</string>
+    <string name="geo_tells_label">Berättar för: %1$s</string>
     <string name="geo_no_contacts_assigned">Inga kontakter tilldelade</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d regel</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Förfrågan avböjd</string>
     <string name="notif_request_declined_text">%1$s har avböjt din platsdelningsförfrågan.</string>
     <string name="notif_message_person">Skicka meddelande till %1$s</string>
+    <string name="notif_arrived_title">%1$s har kommit fram till %2$s</string>
     <string name="notif_geofence_entered_title">%1$s gick in i %2$s</string>
     <string name="notif_geofence_left_title">%1$s lämnade %2$s</string>
     <string name="notif_geofence_subtitle">vid %1$s</string>

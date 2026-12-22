@@ -285,6 +285,7 @@ class HeartbeatService : LifecycleService() {
     @Inject lateinit var heartbeatDao: HeartbeatDao
     @Inject lateinit var prefs: AppPreferences
     @Inject lateinit var sosManager: SosManager
+    @Inject lateinit var arrivalAnnouncer: com.locapeer.geofence.ArrivalAnnouncer
     @Inject lateinit var intervalManager: AdaptiveIntervalManager
     @Inject lateinit var notificationManager: NotificationManager
 
@@ -563,6 +564,7 @@ class HeartbeatService : LifecycleService() {
                         else -> {} // HELD / TIGHTENED: process the fix normally.
                     }
                 }
+                announceArrivals(loc)
                 // Classification (and the prev-fix baseline estimateSpeed advances) runs
                 // on every accepted fix, independent of which fix is chosen to report.
                 val speed = estimateSpeed(loc)
@@ -1473,6 +1475,7 @@ class HeartbeatService : LifecycleService() {
         appliedPollMs = 0L
         handler.removeCallbacks(stationaryPollRelax)
         gpsSuspendedBySchedule = true
+        arrivalAnnouncer.reset()
         try {
             fusedLocation.removeLocationUpdates(locationCallback)
         } catch (_: Exception) {}
@@ -1859,6 +1862,20 @@ class HeartbeatService : LifecycleService() {
         // This forced position bypasses the selector; drop its baseline so the next live
         // fix is taken rather than held against a one-shot fetch.
         fixSelector.reset()
+        announceArrivals(loc)
+    }
+
+    /**
+     * Checks an accepted fix against the areas whose arrivals the user announces. Only while
+     * location sharing is on and inside the overall schedule: SOS, a temporary share and
+     * supervision keep GPS running outside it for their own recipients, not for these.
+     */
+    private fun announceArrivals(loc: Location) {
+        if (currentSettings.heartbeatEnabled && SharingSchedule.isActive(currentSettings.globalScheduleRules)) {
+            arrivalAnnouncer.onOwnFix(loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos)
+        } else {
+            arrivalAnnouncer.reset()
+        }
     }
 
     /**
@@ -2348,6 +2365,7 @@ class HeartbeatService : LifecycleService() {
         sosManager.onServiceDestroyed()
         isRunning = false
         isStarted = false
+        if (::arrivalAnnouncer.isInitialized) arrivalAnnouncer.reset()
         stopLocationWatchdog()
         handler.removeCallbacks(heartbeatRunnable)
         handler.removeCallbacks(locationBoostDowngrade)

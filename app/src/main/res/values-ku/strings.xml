@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Hîna geofence tune</string>
     <string name="geo_no_areas_msg">Pêşî ji ekrana Geofences herêmek geofence çêbikin, paşê li vir tayîn bikin.</string>
     <string name="geo_radius_label">radyusa %1$s</string>
-    <string name="geo_contacts_label">Têkilî: %1$s</string>
+    <string name="geo_contacts_label">Hişyarî li ser: %1$s</string>
+    <string name="geo_tell_title">Têkiliyan agahdar bike</string>
+    <string name="geo_tell_desc">Dema tu digihîjî an diçî, têkiliyên ku te hilbijartine têne agahdarkirin. Ew navê \"%1$s\" û demê dibînin, ne cihê wê li ser nexşeyê.</string>
+    <string name="geo_tell_contacts">Têkiliyên ku werin agahdarkirin</string>
+    <string name="geo_tell_limits">Tenê dema parvekirina cih vekirî be û di nav bernameya parvekirina te de be tê şandin. Têkiliyên ku te rawestandine nayên agahdarkirin. Têkiliyan guhertoya nû ya sepanê pêwîst e.</string>
+    <string name="geo_tells_label">Agahdar dike: %1$s</string>
     <string name="geo_no_contacts_assigned">Têkilî nehatine tayîn kirin</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d rêzik</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Daxwaz Hat Redkirin</string>
     <string name="notif_request_declined_text">%1$s daxwaza weya parvekirina cih red kir.</string>
     <string name="notif_message_person">Peyam bide %1$s</string>
+    <string name="notif_arrived_title">%1$s gihîşt %2$s</string>
     <string name="notif_geofence_entered_title">%1$s ketiye %2$s</string>
     <string name="notif_geofence_left_title">%1$s ji %2$s derketiye</string>
     <string name="notif_geofence_subtitle">li %1$s</string>

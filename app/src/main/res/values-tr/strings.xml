@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Henüz coğrafi çit yok</string>
     <string name="geo_no_areas_msg">Önce Coğrafi Çitler ekranından bir alan oluşturun, sonra burada atayın.</string>
     <string name="geo_radius_label">%1$s yarıçap</string>
-    <string name="geo_contacts_label">Kişiler: %1$s</string>
+    <string name="geo_contacts_label">Şunlarla ilgili uyarılar: %1$s</string>
+    <string name="geo_tell_title">Kişilere haber ver</string>
+    <string name="geo_tell_desc">Vardığınızda veya ayrıldığınızda seçtiğiniz kişilere haber verilir. \"%1$s\" adını ve saati görürler, haritadaki yerini görmezler.</string>
+    <string name="geo_tell_contacts">Haber verilecek kişiler</string>
+    <string name="geo_tell_limits">Yalnızca konum paylaşımı açıkken ve paylaşım programınız içindeyken gönderilir. Duraklattığınız kişilere haber verilmez. Kişilerin uygulamanın güncel sürümünü kullanması gerekir.</string>
+    <string name="geo_tells_label">Haber verilen: %1$s</string>
     <string name="geo_no_contacts_assigned">Atanmış kişi yok</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d kural</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">İstek Reddedildi</string>
     <string name="notif_request_declined_text">%1$s konum paylaşım isteğinizi reddetti.</string>
     <string name="notif_message_person">%1$s kişisine mesaj</string>
+    <string name="notif_arrived_title">%1$s, %2$s konumuna vardı</string>
     <string name="notif_geofence_entered_title">%1$s, %2$s alanına girdi</string>
     <string name="notif_geofence_left_title">%1$s, %2$s alanından ayrıldı</string>
     <string name="notif_geofence_subtitle">%1$s</string>

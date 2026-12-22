@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">ยังไม่มีรั้วเสมือน</string>
     <string name="geo_no_areas_msg">สร้างพื้นที่รั้วเสมือนก่อนจากหน้าจอรั้วเสมือน แล้วจึงกำหนดที่นี่</string>
     <string name="geo_radius_label">รัศมี %1$s</string>
-    <string name="geo_contacts_label">ผู้ติดต่อ: %1$s</string>
+    <string name="geo_contacts_label">การเตือนเกี่ยวกับ: %1$s</string>
+    <string name="geo_tell_title">แจ้งผู้ติดต่อ</string>
+    <string name="geo_tell_desc">ผู้ติดต่อที่คุณเลือกจะได้รับแจ้งเมื่อคุณมาถึงหรือออกไป พวกเขาจะเห็นชื่อ \"%1$s\" และเวลา ไม่เห็นตำแหน่งบนแผนที่</string>
+    <string name="geo_tell_contacts">ผู้ติดต่อที่จะแจ้ง</string>
+    <string name="geo_tell_limits">ส่งเฉพาะเมื่อเปิดการแชร์ตำแหน่งและอยู่ในกำหนดเวลาการแชร์ของคุณ ผู้ติดต่อที่คุณหยุดชั่วคราวจะไม่ได้รับแจ้ง ผู้ติดต่อต้องใช้แอปเวอร์ชันล่าสุด</string>
+    <string name="geo_tells_label">แจ้ง: %1$s</string>
     <string name="geo_no_contacts_assigned">ไม่มีผู้ติดต่อที่กำหนด</string>
     <plurals name="geo_rules_count">
         <item quantity="other">%1$d กฎ</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">คำขอถูกปฏิเสธ</string>
     <string name="notif_request_declined_text">%1$s ปฏิเสธคำขอแชร์ตำแหน่งของคุณ</string>
     <string name="notif_message_person">ส่งข้อความถึง %1$s</string>
+    <string name="notif_arrived_title">%1$s มาถึง %2$s แล้ว</string>
     <string name="notif_geofence_entered_title">%1$s เข้าสู่ %2$s</string>
     <string name="notif_geofence_left_title">%1$s ออกจาก %2$s</string>
     <string name="notif_geofence_subtitle">ที่ %1$s</string>

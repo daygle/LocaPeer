@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">Belum ada geopagar</string>
     <string name="geo_no_areas_msg">Cipta kawasan geopagar dahulu daripada skrin Geopagar, kemudian tugaskannya di sini.</string>
     <string name="geo_radius_label">Jejari %1$s</string>
-    <string name="geo_contacts_label">Kenalan: %1$s</string>
+    <string name="geo_contacts_label">Amaran tentang: %1$s</string>
+    <string name="geo_tell_title">Maklumkan kenalan</string>
+    <string name="geo_tell_desc">Kenalan yang anda pilih diberitahu apabila anda tiba atau pergi. Mereka melihat nama \"%1$s\" dan masanya, bukan kedudukannya pada peta.</string>
+    <string name="geo_tell_contacts">Kenalan untuk diberitahu</string>
+    <string name="geo_tell_limits">Hanya dihantar semasa perkongsian lokasi dihidupkan dan dalam jadual perkongsian anda. Kenalan yang anda jeda tidak diberitahu. Kenalan memerlukan versi aplikasi yang terkini.</string>
+    <string name="geo_tells_label">Memberitahu: %1$s</string>
     <string name="geo_no_contacts_assigned">Tiada kenalan ditugaskan</string>
     <plurals name="geo_rules_count">
         <item quantity="other">%1$d peraturan</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">Permintaan Ditolak</string>
     <string name="notif_request_declined_text">%1$s telah menolak permintaan perkongsian lokasi anda.</string>
     <string name="notif_message_person">Mesej %1$s</string>
+    <string name="notif_arrived_title">%1$s tiba di %2$s</string>
     <string name="notif_geofence_entered_title">%1$s memasuki %2$s</string>
     <string name="notif_geofence_left_title">%1$s meninggalkan %2$s</string>
     <string name="notif_geofence_subtitle">di %1$s</string>

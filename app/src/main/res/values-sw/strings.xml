@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Bado hakuna maeneo ya kijiografia</string>
     <string name="geo_no_areas_msg">Tengeneza eneo la kijiografia kwanza kutoka kwa skrini ya Maeneo ya Kijiografia, kisha upange hapa.</string>
     <string name="geo_radius_label">Radius ya %1$s</string>
-    <string name="geo_contacts_label">Anwani: %1$s</string>
+    <string name="geo_contacts_label">Arifa kuhusu: %1$s</string>
+    <string name="geo_tell_title">Arifu anwani</string>
+    <string name="geo_tell_desc">Anwani unazochagua huambiwa unapofika au kuondoka. Huona jina \"%1$s\" na wakati, si mahali pake kwenye ramani.</string>
+    <string name="geo_tell_contacts">Anwani za kuambiwa</string>
+    <string name="geo_tell_limits">Hutumwa tu wakati kushiriki mahali kumewashwa na ndani ya ratiba yako ya kushiriki. Anwani ulizositisha haziambiwi. Anwani zinahitaji toleo jipya la programu.</string>
+    <string name="geo_tells_label">Huambiwa: %1$s</string>
     <string name="geo_no_contacts_assigned">Hakuna anwani zilizopangwa</string>
     <plurals name="geo_rules_count">
         <item quantity="one">Sheria %1$d</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Ombi Limekataliwa</string>
     <string name="notif_request_declined_text">%1$s amekataa ombi lako la kushiriki mahali.</string>
     <string name="notif_message_person">Mtumie ujumbe %1$s</string>
+    <string name="notif_arrived_title">%1$s amefika %2$s</string>
     <string name="notif_geofence_entered_title">%1$s ameingia %2$s</string>
     <string name="notif_geofence_left_title">%1$s ametoka %2$s</string>
     <string name="notif_geofence_subtitle">saa %1$s</string>

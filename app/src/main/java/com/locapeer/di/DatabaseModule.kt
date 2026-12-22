@@ -8,6 +8,7 @@ import com.locapeer.data.AppDatabase
 import com.locapeer.data.DatabaseEncryption
 import com.locapeer.data.dao.CircleDao
 import com.locapeer.data.dao.ContactAddReceiptDao
+import com.locapeer.data.dao.GeofenceAnnouncementDao
 import com.locapeer.data.dao.GeofenceAssignmentDao
 import com.locapeer.data.dao.GeofenceDao
 import com.locapeer.data.dao.HeartbeatDao
@@ -409,12 +410,27 @@ object DatabaseModule {
         }
     }
 
+    /** v26: which contacts are told when this device's user arrives at or leaves an area. */
+    private val MIGRATION_25_26 = object : Migration(25, 26) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `geofence_announcements` (`geofenceId` TEXT NOT NULL, " +
+                    "`recipientDeviceId` TEXT NOT NULL, `triggerOn` TEXT NOT NULL, " +
+                    "`scheduleRules` TEXT NOT NULL, PRIMARY KEY(`geofenceId`, `recipientDeviceId`))"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_geofence_announcements_recipientDeviceId` " +
+                    "ON `geofence_announcements` (`recipientDeviceId`)"
+            )
+        }
+    }
+
     val ALL_MIGRATIONS = arrayOf(
         MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
         MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
         MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
         MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
-        MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25
+        MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26
     )
 
     @Provides
@@ -442,6 +458,7 @@ object DatabaseModule {
     @Provides fun provideMessageReactionDao(db: AppDatabase): MessageReactionDao = db.messageReactionDao()
     @Provides fun provideGeofenceDao(db: AppDatabase): GeofenceDao = db.geofenceDao()
     @Provides fun provideGeofenceAssignmentDao(db: AppDatabase): GeofenceAssignmentDao = db.geofenceAssignmentDao()
+    @Provides fun provideGeofenceAnnouncementDao(db: AppDatabase): GeofenceAnnouncementDao = db.geofenceAnnouncementDao()
     @Provides fun provideProximityAlertDao(db: AppDatabase): ProximityAlertDao = db.proximityAlertDao()
     @Provides fun providePeerSharingConfigDao(db: AppDatabase): PeerSharingConfigDao = db.peerSharingConfigDao()
     @Provides fun providePendingMessageDao(db: AppDatabase): PendingMessageDao = db.pendingMessageDao()

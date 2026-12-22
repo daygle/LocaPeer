@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Wala pang geofence</string>
     <string name="geo_no_areas_msg">Gumawa muna ng geofence area mula sa screen ng Geofences, pagkatapos ay i-assign ito rito.</string>
     <string name="geo_radius_label">%1$s na radius</string>
-    <string name="geo_contacts_label">Mga Contact: %1$s</string>
+    <string name="geo_contacts_label">Mga alerto tungkol kay: %1$s</string>
+    <string name="geo_tell_title">Abisuhan ang mga contact</string>
+    <string name="geo_tell_desc">Sinasabihan ang mga contact na pinili mo kapag dumating o umalis ka. Nakikita nila ang pangalang \"%1$s\" at ang oras, hindi ang lugar nito sa mapa.</string>
+    <string name="geo_tell_contacts">Mga contact na sasabihan</string>
+    <string name="geo_tell_limits">Ipinapadala lang habang naka-on ang pagbabahagi ng lokasyon at nasa loob ng iyong iskedyul ng pagbabahagi. Hindi sinasabihan ang mga contact na naka-pause. Kailangan ng mga contact ang updated na bersyon ng app.</string>
+    <string name="geo_tells_label">Sinasabihan: %1$s</string>
     <string name="geo_no_contacts_assigned">Walang naka-assign na contact</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d panuntunan</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Tinanggihan ang Kahilingan</string>
     <string name="notif_request_declined_text">Tinanggihan ni %1$s ang iyong kahilingan sa pagbabahagi ng lokasyon.</string>
     <string name="notif_message_person">Mag-message kay %1$s</string>
+    <string name="notif_arrived_title">Dumating si %1$s sa %2$s</string>
     <string name="notif_geofence_entered_title">Pumasok si %1$s sa %2$s</string>
     <string name="notif_geofence_left_title">Umalis si %1$s sa %2$s</string>
     <string name="notif_geofence_subtitle">sa %1$s</string>

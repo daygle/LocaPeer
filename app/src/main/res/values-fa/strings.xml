@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">هنوز حصار جغرافیایی‌ای نیست</string>
     <string name="geo_no_areas_msg">ابتدا از صفحه «حصارهای جغرافیایی» یک محدوده بسازید، سپس اینجا اختصاص دهید.</string>
     <string name="geo_radius_label">شعاع %1$s</string>
-    <string name="geo_contacts_label">مخاطبین: %1$s</string>
+    <string name="geo_contacts_label">هشدار درباره: %1$s</string>
+    <string name="geo_tell_title">اطلاع به مخاطبین</string>
+    <string name="geo_tell_desc">به مخاطبینی که انتخاب می‌کنید هنگام رسیدن یا رفتن شما خبر داده می‌شود. آن‌ها نام «%1$s» و زمان را می‌بینند، نه مکان آن روی نقشه را.</string>
+    <string name="geo_tell_contacts">مخاطبینی که باخبر می‌شوند</string>
+    <string name="geo_tell_limits">فقط وقتی اشتراک‌گذاری موقعیت روشن و در برنامه زمانی اشتراک‌گذاری شما باشد ارسال می‌شود. به مخاطبینی که برایشان مکث کرده‌اید خبر داده نمی‌شود. مخاطبین به نسخه به‌روز برنامه نیاز دارند.</string>
+    <string name="geo_tells_label">باخبر می‌شوند: %1$s</string>
     <string name="geo_no_contacts_assigned">مخاطبی اختصاص داده نشده</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d قاعده</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">درخواست رد شد</string>
     <string name="notif_request_declined_text">%1$s درخواست اشتراک‌گذاری موقعیت شما را رد کرد.</string>
     <string name="notif_message_person">پیام به %1$s</string>
+    <string name="notif_arrived_title">%1$s به %2$s رسید</string>
     <string name="notif_geofence_entered_title">%1$s وارد %2$s شد</string>
     <string name="notif_geofence_left_title">%1$s از %2$s خارج شد</string>
     <string name="notif_geofence_subtitle">در %1$s</string>

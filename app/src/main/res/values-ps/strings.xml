@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">لا تر اوسه جیو فینس نشته</string>
     <string name="geo_no_areas_msg">لومړی د جیو فینس له سکرین څخه یوه سیمه جوړه کړئ، بیا یې دلته وټاکئ.</string>
     <string name="geo_radius_label">د %1$s وړانګه</string>
-    <string name="geo_contacts_label">اړیکې: %1$s</string>
+    <string name="geo_contacts_label">د دوی په اړه خبرتیاوې: %1$s</string>
+    <string name="geo_tell_title">اړیکو ته خبر ورکړئ</string>
+    <string name="geo_tell_desc">کله چې تاسو ورسېږئ یا ووځئ، ستاسو ټاکل شویو اړیکو ته ویل کېږي. دوی د \"%1$s\" نوم او وخت ویني، په نقشه کې یې ځای نه ویني.</string>
+    <string name="geo_tell_contacts">هغه اړیکې چې خبرېږي</string>
+    <string name="geo_tell_limits">یوازې هغه وخت لېږل کېږي چې د موقعیت شریکول چالان وي او ستاسو د شریکولو په مهالوېش کې وي. هغو اړیکو ته چې درولي مو دي نه ویل کېږي. اړیکې د اپلېکېشن تازه نسخې ته اړتیا لري.</string>
+    <string name="geo_tells_label">خبروي: %1$s</string>
     <string name="geo_no_contacts_assigned">هیڅ اړیکه نه ده ټاکل شوې</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d قاعده</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">غوښتنه رد شوه</string>
     <string name="notif_request_declined_text">%1$s ستاسو د ځای شریکولو غوښتنه رد کړه.</string>
     <string name="notif_message_person">%1$s ته پیغام واستوئ</string>
+    <string name="notif_arrived_title">%1$s %2$s ته ورسېد</string>
     <string name="notif_geofence_entered_title">%1$s %2$s ته ننوتل</string>
     <string name="notif_geofence_left_title">%1$s له %2$s څخه ووتل</string>
     <string name="notif_geofence_subtitle">په %1$s کې</string>

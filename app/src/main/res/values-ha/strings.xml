@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Babu geofences tukuna</string>
     <string name="geo_no_areas_msg">Buru ụzọ mepụta mpaghara geofence site na ihuenyo Geofences, wee kenye ya ebe a.</string>
     <string name="geo_radius_label">radius %1$s</string>
-    <string name="geo_contacts_label">Lambobi: %1$s</string>
+    <string name="geo_contacts_label">Gargaɗi game da: %1$s</string>
+    <string name="geo_tell_title">Sanar da lambobi</string>
+    <string name="geo_tell_desc">Ana sanar da lambobin da ka zaɓa idan ka isa ko ka tashi. Suna ganin sunan \"%1$s\" da lokacin, ba inda yake a taswira ba.</string>
+    <string name="geo_tell_contacts">Lambobin da za a sanar</string>
+    <string name="geo_tell_limits">Ana aikawa ne kawai idan raba wuri yana kunne kuma cikin jadawalin rabawarka. Ba a sanar da lambobin da ka dakatar. Lambobi suna buƙatar sabuwar sigar manhajar.</string>
+    <string name="geo_tells_label">Ana sanar da: %1$s</string>
     <string name="geo_no_contacts_assigned">Babu lambobin da aka sanya</string>
     <plurals name="geo_rules_count">
         <item quantity="one">Doka %1$d</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">An Ƙi Buƙata</string>
     <string name="notif_request_declined_text">%1$s ya ƙi buƙatar rabon wurin ku.</string>
     <string name="notif_message_person">Aika wa %1$s saƙo</string>
+    <string name="notif_arrived_title">%1$s ya isa %2$s</string>
     <string name="notif_geofence_entered_title">%1$s ya shiga %2$s</string>
     <string name="notif_geofence_left_title">%1$s ya fita daga %2$s</string>
     <string name="notif_geofence_subtitle">a %1$s</string>

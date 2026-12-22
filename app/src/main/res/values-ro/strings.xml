@@ -614,7 +614,12 @@
     <string name="geo_no_areas_title">Niciun perimetru încă</string>
     <string name="geo_no_areas_msg">Creați mai întâi o zonă de perimetru din ecranul Perimetre, apoi atribuiți-o aici.</string>
     <string name="geo_radius_label">Rază de %1$s</string>
-    <string name="geo_contacts_label">Contacte: %1$s</string>
+    <string name="geo_contacts_label">Alerte despre: %1$s</string>
+    <string name="geo_tell_title">Anunță contactele</string>
+    <string name="geo_tell_desc">Contactele alese sunt anunțate când ajungeți sau plecați. Văd numele „%1$s” și ora, nu poziția pe hartă.</string>
+    <string name="geo_tell_contacts">Contacte de anunțat</string>
+    <string name="geo_tell_limits">Se trimite doar când partajarea locației este activată și în intervalul programului de partajare. Contactele puse pe pauză nu sunt anunțate. Contactele au nevoie de o versiune actualizată a aplicației.</string>
+    <string name="geo_tells_label">Anunță: %1$s</string>
     <string name="geo_no_contacts_assigned">Niciun contact atribuit</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d regulă</item>
@@ -755,6 +760,7 @@
     <string name="notif_request_declined_title">Cerere refuzată</string>
     <string name="notif_request_declined_text">%1$s a refuzat cererea dvs. de partajare a locației.</string>
     <string name="notif_message_person">Mesaj către %1$s</string>
+    <string name="notif_arrived_title">%1$s a ajuns la %2$s</string>
     <string name="notif_geofence_entered_title">%1$s a intrat în %2$s</string>
     <string name="notif_geofence_left_title">%1$s a părăsit %2$s</string>
     <string name="notif_geofence_subtitle">la %1$s</string>

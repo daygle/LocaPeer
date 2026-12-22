@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Ancora nessun geofence</string>
     <string name="geo_no_areas_msg">Crea prima un\'area geofence dalla schermata Geofence, quindi assegnala qui.</string>
     <string name="geo_radius_label">%1$s raggio</string>
-    <string name="geo_contacts_label">Contatti: %1$s</string>
+    <string name="geo_contacts_label">Avvisi su: %1$s</string>
+    <string name="geo_tell_title">Avvisa i contatti</string>
+    <string name="geo_tell_desc">I contatti scelti vengono avvisati quando arrivi o te ne vai. Vedono il nome \"%1$s\" e l\'ora, non la posizione sulla mappa.</string>
+    <string name="geo_tell_contacts">Contatti da avvisare</string>
+    <string name="geo_tell_limits">Inviato solo quando la condivisione della posizione è attiva ed entro la tua pianificazione di condivisione. I contatti in pausa non vengono avvisati. I contatti hanno bisogno di una versione aggiornata dell\'app.</string>
+    <string name="geo_tells_label">Avvisa: %1$s</string>
     <string name="geo_no_contacts_assigned">Nessun contatto assegnato</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d regola</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Richiesta rifiutata</string>
     <string name="notif_request_declined_text">%1$s ha rifiutato la tua richiesta di condivisione della posizione.</string>
     <string name="notif_message_person">Messaggio %1$s</string>
+    <string name="notif_arrived_title">%1$s è arrivato a %2$s</string>
     <string name="notif_geofence_entered_title">%1$s è entrato in %2$s</string>
     <string name="notif_geofence_left_title">%1$s è uscito da %2$s</string>
     <string name="notif_geofence_subtitle">presso %1$s</string>

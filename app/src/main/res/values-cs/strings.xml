@@ -625,7 +625,12 @@
     <string name="geo_no_areas_title">Zatím žádné geofence</string>
     <string name="geo_no_areas_msg">Nejprve vytvořte oblast geofence na obrazovce Geofence a poté ji zde přiřaďte.</string>
     <string name="geo_radius_label">Poloměr %1$s</string>
-    <string name="geo_contacts_label">Kontakty: %1$s</string>
+    <string name="geo_contacts_label">Upozornění na: %1$s</string>
+    <string name="geo_tell_title">Upozornit kontakty</string>
+    <string name="geo_tell_desc">Vybrané kontakty se dozvědí, když dorazíte nebo odejdete. Uvidí název „%1$s“ a čas, ne polohu na mapě.</string>
+    <string name="geo_tell_contacts">Komu dát vědět</string>
+    <string name="geo_tell_limits">Odesílá se jen při zapnutém sdílení polohy a v rámci vašeho plánu sdílení. Kontakty, u kterých jste sdílení pozastavili, se nic nedozvědí. Kontakty potřebují aktuální verzi aplikace.</string>
+    <string name="geo_tells_label">Dozví se: %1$s</string>
     <string name="geo_no_contacts_assigned">Žádné přiřazené kontakty</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d pravidlo</item>
@@ -768,6 +773,7 @@
     <string name="notif_request_declined_title">Žádost odmítnuta</string>
     <string name="notif_request_declined_text">%1$s odmítl(a) vaši žádost o sdílení polohy.</string>
     <string name="notif_message_person">Napsat %1$s</string>
+    <string name="notif_arrived_title">%1$s dorazil(a) do %2$s</string>
     <string name="notif_geofence_entered_title">%1$s vstoupil(a) do %2$s</string>
     <string name="notif_geofence_left_title">%1$s opustil(a) %2$s</string>
     <string name="notif_geofence_subtitle">v %1$s</string>

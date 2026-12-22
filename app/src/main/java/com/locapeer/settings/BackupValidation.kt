@@ -1,5 +1,6 @@
 package com.locapeer.settings
 
+import com.locapeer.data.entity.GeofenceAnnouncementEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.sharing.ScheduleRule
@@ -103,6 +104,22 @@ internal object BackupValidation {
             trackedDeviceId = trackedDeviceId,
             triggerOn = triggerOn,
             scheduleRules = scheduleRules(backup.scheduleRules)
+        )
+    }
+
+    /** An arrival announcement for an area and a contact that both exist, or null. */
+    fun announcement(
+        backup: GeofenceAnnouncementBackup,
+        knownGeofenceIds: Set<String>,
+        knownPeerIds: Set<String>
+    ): GeofenceAnnouncementEntity? {
+        val geofenceId = backup.geofenceId.trim()
+        val recipient = backup.recipientDeviceId.trim().lowercase(Locale.ROOT)
+        val triggerOn = backup.triggerOn.trim().uppercase(Locale.ROOT)
+        if (geofenceId !in knownGeofenceIds || recipient !in knownPeerIds || triggerOn !in TRIGGERS) return null
+        // Like a sharing schedule, an unreadable one stays closed: it says when others may be told.
+        return GeofenceAnnouncementEntity(
+            geofenceId, recipient, triggerOn, json.encodeToString(backup.scheduleRules.toSharingRules())
         )
     }
 

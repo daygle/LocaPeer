@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">Enweghị geofences ugbu a</string>
     <string name="geo_no_areas_msg">Buru ụzọ mepụta mpaghara geofence site na ihuenyo Geofences, wee kenye ya ebe a.</string>
     <string name="geo_radius_label">radius %1$s</string>
-    <string name="geo_contacts_label">Kọntaktị: %1$s</string>
+    <string name="geo_contacts_label">Mkpu banyere: %1$s</string>
+    <string name="geo_tell_title">Mee ka kọntaktị mara</string>
+    <string name="geo_tell_desc">A na-agwa kọntaktị ndị ị họọrọ mgbe ị rutere ma ọ bụ pụọ. Ha na-ahụ aha \"%1$s\" na oge, ọ bụghị ebe ọ dị na maapụ.</string>
+    <string name="geo_tell_contacts">Kọntaktị a ga-agwa</string>
+    <string name="geo_tell_limits">A na-eziga ya naanị mgbe ịkekọrịta ọnọdụ na-arụ ọrụ na n\'ime usoro ịkekọrịta gị. A naghị agwa kọntaktị ndị ị kwụsịtụrụ. Kọntaktị chọrọ ụdị ngwa kacha ọhụrụ.</string>
+    <string name="geo_tells_label">Na-agwa: %1$s</string>
     <string name="geo_no_contacts_assigned">Enyeghị kọntaktị ọ bụla</string>
     <plurals name="geo_rules_count">
         <item quantity="other">Iwu %1$d</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">Ajụrụ Arịrịọ</string>
     <string name="notif_request_declined_text">%1$s ajụla arịrịọ nkekọrịta ebe gị.</string>
     <string name="notif_message_person">Zipụ ozi %1$s</string>
+    <string name="notif_arrived_title">%1$s erutela %2$s</string>
     <string name="notif_geofence_entered_title">%1$s banyere %2$s</string>
     <string name="notif_geofence_left_title">%1$s pụrụ na %2$s</string>
     <string name="notif_geofence_subtitle">na %1$s</string>

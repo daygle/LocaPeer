@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">ജിയോഫെൻസുകളൊന്നുമില്ല</string>
     <string name="geo_no_areas_msg">ആദ്യം ജിയോഫെൻസുകൾ സ്ക്രീനിൽ നിന്ന് ഒരു ജിയോഫെൻസ് ഏരിയ സൃഷ്ടിക്കുക, തുടർന്ന് ഇവിടെ നിശ്ചയിക്കുക.</string>
     <string name="geo_radius_label">%1$s ആരം</string>
-    <string name="geo_contacts_label">കോൺടാക്റ്റുകൾ: %1$s</string>
+    <string name="geo_contacts_label">ഇവരെക്കുറിച്ചുള്ള അലേർട്ടുകൾ: %1$s</string>
+    <string name="geo_tell_title">കോൺടാക്റ്റുകളെ അറിയിക്കുക</string>
+    <string name="geo_tell_desc">നിങ്ങൾ എത്തുമ്പോഴോ പോകുമ്പോഴോ നിങ്ങൾ തിരഞ്ഞെടുത്ത കോൺടാക്റ്റുകളെ അറിയിക്കും. അവർ \"%1$s\" എന്ന പേരും സമയവും കാണും, മാപ്പിലെ സ്ഥാനം കാണില്ല.</string>
+    <string name="geo_tell_contacts">അറിയിക്കേണ്ട കോൺടാക്റ്റുകൾ</string>
+    <string name="geo_tell_limits">ലൊക്കേഷൻ പങ്കിടൽ ഓണായിരിക്കുമ്പോഴും നിങ്ങളുടെ പങ്കിടൽ ഷെഡ്യൂളിനുള്ളിലും മാത്രമേ അയയ്ക്കൂ. നിങ്ങൾ താൽക്കാലികമായി നിർത്തിയ കോൺടാക്റ്റുകളെ അറിയിക്കില്ല. കോൺടാക്റ്റുകൾക്ക് ആപ്പിന്റെ പുതിയ പതിപ്പ് വേണം.</string>
+    <string name="geo_tells_label">അറിയിക്കുന്നത്: %1$s</string>
     <string name="geo_no_contacts_assigned">കോൺടാക്റ്റുകളൊന്നും നിശ്ചയിച്ചിട്ടില്ല</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d നിയമം</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">അഭ്യർത്ഥന നിരസിച്ചു</string>
     <string name="notif_request_declined_text">%1$s നിങ്ങളുടെ ലൊക്കേഷൻ പങ്കിടൽ അഭ്യർത്ഥന നിരസിച്ചു.</string>
     <string name="notif_message_person">%1$s-ന് സന്ദേശം അയയ്ക്കുക</string>
+    <string name="notif_arrived_title">%1$s %2$s-ൽ എത്തി</string>
     <string name="notif_geofence_entered_title">%1$s %2$s-ൽ പ്രവേശിച്ചു</string>
     <string name="notif_geofence_left_title">%1$s %2$s-ൽ നിന്ന് പുറത്തുപോയി</string>
     <string name="notif_geofence_subtitle">%1$s-ൽ</string>

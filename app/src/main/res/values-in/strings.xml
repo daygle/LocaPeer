@@ -592,7 +592,12 @@
     <string name="geo_no_areas_title">Belum ada geofence</string>
     <string name="geo_no_areas_msg">Buat area geofence terlebih dahulu dari layar Geofence, lalu tetapkan di sini.</string>
     <string name="geo_radius_label">Radius %1$s</string>
-    <string name="geo_contacts_label">Kontak: %1$s</string>
+    <string name="geo_contacts_label">Peringatan tentang: %1$s</string>
+    <string name="geo_tell_title">Beri tahu kontak</string>
+    <string name="geo_tell_desc">Kontak yang Anda pilih diberi tahu saat Anda tiba atau pergi. Mereka melihat nama \"%1$s\" dan waktunya, bukan posisinya di peta.</string>
+    <string name="geo_tell_contacts">Kontak yang diberi tahu</string>
+    <string name="geo_tell_limits">Hanya dikirim saat berbagi lokasi aktif dan dalam jadwal berbagi Anda. Kontak yang Anda jeda tidak diberi tahu. Kontak memerlukan versi aplikasi terbaru.</string>
+    <string name="geo_tells_label">Memberi tahu: %1$s</string>
     <string name="geo_no_contacts_assigned">Tidak ada kontak yang ditetapkan</string>
     <plurals name="geo_rules_count">
         <item quantity="other">%1$d aturan</item>
@@ -729,6 +734,7 @@
     <string name="notif_request_declined_title">Permintaan Ditolak</string>
     <string name="notif_request_declined_text">%1$s menolak permintaan berbagi lokasi Anda.</string>
     <string name="notif_message_person">Kirim pesan ke %1$s</string>
+    <string name="notif_arrived_title">%1$s tiba di %2$s</string>
     <string name="notif_geofence_entered_title">%1$s memasuki %2$s</string>
     <string name="notif_geofence_left_title">%1$s meninggalkan %2$s</string>
     <string name="notif_geofence_subtitle">di %1$s</string>

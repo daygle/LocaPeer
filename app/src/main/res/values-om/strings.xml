@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Geofences hîna hin jiran</string>
     <string name="geo_no_areas_msg">Dura ihuenyo Geofences irraa naannoo geofence uumaa, booda asitti tayînaa.</string>
     <string name="geo_radius_label">raadiyasiin %1$s</string>
-    <string name="geo_contacts_label">Quunnamtii: %1$s</string>
+    <string name="geo_contacts_label">Akeekkachiisa waa\'ee: %1$s</string>
+    <string name="geo_tell_title">Quunnamtii beeksisi</string>
+    <string name="geo_tell_desc">Quunnamtiin ati filatte yeroo ati geessu yookaan deemtu ni beeksifamu. Maqaa \"%1$s\" fi yeroo isaa argu, bakka isaa kaartaa irratti hin argan.</string>
+    <string name="geo_tell_contacts">Quunnamtii beeksifaman</string>
+    <string name="geo_tell_limits">Yeroo qooduun bakkaa banaa ta\'ee fi sagantaa qooduu kee keessatti qofa ergama. Quunnamtiin ati dhaabde hin beeksifaman. Quunnamtiin gosa appii haaromfame barbaadu.</string>
+    <string name="geo_tells_label">Kan beeksifaman: %1$s</string>
     <string name="geo_no_contacts_assigned">Quunnamtiin hin tayînamne</string>
     <plurals name="geo_rules_count">
         <item quantity="one">Seera %1$d</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Gaaffiin Didameera</string>
     <string name="notif_request_declined_text">%1$s gaaffii bakka qoodachuu kee diddeera.</string>
     <string name="notif_message_person">Ergaa %1$s-f</string>
+    <string name="notif_arrived_title">%1$s %2$s gaheera</string>
     <string name="notif_geofence_entered_title">%1$s %2$s seeneera</string>
     <string name="notif_geofence_left_title">%1$s %2$s ba\'eera</string>
     <string name="notif_geofence_subtitle">Guyyaa %1$s irratti</string>

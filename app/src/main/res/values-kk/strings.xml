@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Геоқоршаулар әлі жоқ</string>
     <string name="geo_no_areas_msg">Алдымен Геоқоршаулар экранынан геоқоршау аймағын жасаңыз, содан кейін оны осында тағайындаңыз.</string>
     <string name="geo_radius_label">%1$s радиусы</string>
-    <string name="geo_contacts_label">Контактілер: %1$s</string>
+    <string name="geo_contacts_label">Ескертулер: %1$s</string>
+    <string name="geo_tell_title">Контактілерге хабарлау</string>
+    <string name="geo_tell_desc">Сіз келгенде немесе кеткенде таңдалған контактілерге хабарланады. Олар «%1$s» атауын және уақытты көреді, картадағы орнын көрмейді.</string>
+    <string name="geo_tell_contacts">Хабарланатын контактілер</string>
+    <string name="geo_tell_limits">Орынды бөлісу қосулы кезде және бөлісу кестеңіз ішінде ғана жіберіледі. Кідіртілген контактілерге хабарланбайды. Контактілерге қолданбаның жаңартылған нұсқасы қажет.</string>
+    <string name="geo_tells_label">Хабарланады: %1$s</string>
     <string name="geo_no_contacts_assigned">Контактілер тағайындалмаған</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d ереже</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Сұрау қабылданбады</string>
     <string name="notif_request_declined_text">%1$s сіздің орын бөлісу сұрауыңыздан бас тартты.</string>
     <string name="notif_message_person">%1$s-ге хабарлама жіберу</string>
+    <string name="notif_arrived_title">%1$s %2$s орнына келді</string>
     <string name="notif_geofence_entered_title">%1$s %2$s аймағына кірді</string>
     <string name="notif_geofence_left_title">%1$s %2$s аймағынан шықты</string>
     <string name="notif_geofence_subtitle">%1$s нүктесінде</string>

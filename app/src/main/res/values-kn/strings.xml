@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">ಇನ್ನೂ ಯಾವುದೇ ಜಿಯೋಫೆನ್ಸ್‌ಗಳಿಲ್ಲ</string>
     <string name="geo_no_areas_msg">ಮೊದಲು ಜಿಯೋಫೆನ್ಸ್ ಪರದೆಯಿಂದ ಜಿಯೋಫೆನ್ಸ್ ಪ್ರದೇಶವನ್ನು ರಚಿಸಿ, ನಂತರ ಇಲ್ಲಿ ನಿಯೋಜಿಸಿ.</string>
     <string name="geo_radius_label">%1$s ತ್ರಿಜ್ಯ</string>
-    <string name="geo_contacts_label">ಸಂಪರ್ಕಗಳು: %1$s</string>
+    <string name="geo_contacts_label">ಇವರ ಬಗ್ಗೆ ಎಚ್ಚರಿಕೆಗಳು: %1$s</string>
+    <string name="geo_tell_title">ಸಂಪರ್ಕಗಳಿಗೆ ತಿಳಿಸಿ</string>
+    <string name="geo_tell_desc">ನೀವು ತಲುಪಿದಾಗ ಅಥವಾ ಹೊರಟಾಗ ನೀವು ಆಯ್ಕೆಮಾಡಿದ ಸಂಪರ್ಕಗಳಿಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ. ಅವರು \"%1$s\" ಹೆಸರು ಮತ್ತು ಸಮಯವನ್ನು ನೋಡುತ್ತಾರೆ, ನಕ್ಷೆಯಲ್ಲಿನ ಸ್ಥಳವನ್ನಲ್ಲ.</string>
+    <string name="geo_tell_contacts">ತಿಳಿಸಬೇಕಾದ ಸಂಪರ್ಕಗಳು</string>
+    <string name="geo_tell_limits">ಸ್ಥಳ ಹಂಚಿಕೆ ಆನ್ ಆಗಿರುವಾಗ ಮತ್ತು ನಿಮ್ಮ ಹಂಚಿಕೆ ವೇಳಾಪಟ್ಟಿಯೊಳಗೆ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ನೀವು ವಿರಾಮಗೊಳಿಸಿದ ಸಂಪರ್ಕಗಳಿಗೆ ತಿಳಿಸುವುದಿಲ್ಲ. ಸಂಪರ್ಕಗಳಿಗೆ ಆ್ಯಪ್‌ನ ನವೀಕೃತ ಆವೃತ್ತಿ ಬೇಕು.</string>
+    <string name="geo_tells_label">ತಿಳಿಸುತ್ತದೆ: %1$s</string>
     <string name="geo_no_contacts_assigned">ಯಾವುದೇ ಸಂಪರ್ಕಗಳನ್ನು ನಿಯೋಜಿಸಲಾಗಿಲ್ಲ</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d ನಿಯಮ</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">ವಿನಂತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ</string>
     <string name="notif_request_declined_text">%1$s ನಿಮ್ಮ ಸ್ಥಳ ಹಂಚಿಕೆ ವಿನಂತಿಯನ್ನು ನಿರಾಕರಿಸಿದ್ದಾರೆ.</string>
     <string name="notif_message_person">%1$s ಅವರಿಗೆ ಸಂದೇಶ ಕಳುಹಿಸಿ</string>
+    <string name="notif_arrived_title">%1$s %2$s ತಲುಪಿದರು</string>
     <string name="notif_geofence_entered_title">%1$s %2$s ಅನ್ನು ಪ್ರವೇಶಿಸಿದರು</string>
     <string name="notif_geofence_left_title">%1$s %2$s ನಿಂದ ನಿರ್ಗಮಿಸಿದರು</string>
     <string name="notif_geofence_subtitle">%1$s ನಲ್ಲಿ</string>

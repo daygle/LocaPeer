@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Aún no hay geovallas</string>
     <string name="geo_no_areas_msg">Primero cree un área de geovalla desde la pantalla Geovallas, luego asígnela aquí.</string>
     <string name="geo_radius_label">%1$s de radio</string>
-    <string name="geo_contacts_label">Contactos: %1$s</string>
+    <string name="geo_contacts_label">Alertas sobre: %1$s</string>
+    <string name="geo_tell_title">Avisar a contactos</string>
+    <string name="geo_tell_desc">Los contactos que elija reciben un aviso cuando usted llega o se va. Ven el nombre \"%1$s\" y la hora, no su posición en el mapa.</string>
+    <string name="geo_tell_contacts">Contactos a los que avisar</string>
+    <string name="geo_tell_limits">Solo se envía con el uso compartido de ubicación activado y dentro de su horario para compartir. No se avisa a los contactos que haya pausado. Los contactos necesitan una versión actualizada de la aplicación.</string>
+    <string name="geo_tells_label">Avisa a: %1$s</string>
     <string name="geo_no_contacts_assigned">Sin contactos asignados</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d regla</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Solicitud rechazada</string>
     <string name="notif_request_declined_text">%1$s ha rechazado su solicitud de uso compartido de ubicación.</string>
     <string name="notif_message_person">Mensaje para %1$s</string>
+    <string name="notif_arrived_title">%1$s ha llegado a %2$s</string>
     <string name="notif_geofence_entered_title">%1$s entró en %2$s</string>
     <string name="notif_geofence_left_title">%1$s salió de %2$s</string>
     <string name="notif_geofence_subtitle">en %1$s</string>

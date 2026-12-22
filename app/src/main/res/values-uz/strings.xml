@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Geozonalar hali yo‘q</string>
     <string name="geo_no_areas_msg">Avval Geozonalar ekranidan geozona hududini yarating, so‘ngra uni bu erda tayinlang.</string>
     <string name="geo_radius_label">%1$s radiusi</string>
-    <string name="geo_contacts_label">Kontaktlar: %1$s</string>
+    <string name="geo_contacts_label">Ogohlantirishlar: %1$s</string>
+    <string name="geo_tell_title">Kontaktlarga xabar berish</string>
+    <string name="geo_tell_desc">Yetib kelganingizda yoki ketganingizda tanlangan kontaktlarga xabar beriladi. Ular “%1$s” nomi va vaqtni ko‘radi, xaritadagi joyini emas.</string>
+    <string name="geo_tell_contacts">Xabar beriladigan kontaktlar</string>
+    <string name="geo_tell_limits">Faqat joylashuvni ulashish yoqilganda va ulashish jadvalingiz ichida yuboriladi. To‘xtatib turilgan kontaktlarga xabar berilmaydi. Kontaktlarga ilovaning yangilangan versiyasi kerak.</string>
+    <string name="geo_tells_label">Xabar beriladi: %1$s</string>
     <string name="geo_no_contacts_assigned">Kontaktlar tayinlanmagan</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d qoida</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">So‘rov rad etildi</string>
     <string name="notif_request_declined_text">%1$s sizning joylashuvni baham ko‘rish so‘rovingizdan voz kechdi.</string>
     <string name="notif_message_person">%1$s-ga xabar yuborish</string>
+    <string name="notif_arrived_title">%1$s %2$s hududiga yetib keldi</string>
     <string name="notif_geofence_entered_title">%1$s %2$s hududiga kirdi</string>
     <string name="notif_geofence_left_title">%1$s %2$s hududidan chiqdi</string>
     <string name="notif_geofence_subtitle">%1$s nuqtasida</string>

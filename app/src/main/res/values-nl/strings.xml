@@ -603,7 +603,12 @@
     <string name="geo_no_areas_title">Nog geen geofences</string>
     <string name="geo_no_areas_msg">Maak eerst een geofencegebied via het scherm Geofences en wijs het daarna hier toe.</string>
     <string name="geo_radius_label">%1$s radius</string>
-    <string name="geo_contacts_label">Contacten: %1$s</string>
+    <string name="geo_contacts_label">Meldingen over: %1$s</string>
+    <string name="geo_tell_title">Contacten informeren</string>
+    <string name="geo_tell_desc">De gekozen contacten krijgen bericht wanneer je aankomt of vertrekt. Ze zien de naam \"%1$s\" en de tijd, niet de plek op de kaart.</string>
+    <string name="geo_tell_contacts">Contacten die bericht krijgen</string>
+    <string name="geo_tell_limits">Wordt alleen verzonden als locatie delen aanstaat en binnen je deelschema. Contacten die je hebt gepauzeerd krijgen geen bericht. Contacten hebben een recente versie van de app nodig.</string>
+    <string name="geo_tells_label">Bericht aan: %1$s</string>
     <string name="geo_no_contacts_assigned">Geen contacten toegewezen</string>
     <plurals name="geo_rules_count">
         <item quantity="one">%1$d regel</item>
@@ -742,6 +747,7 @@
     <string name="notif_request_declined_title">Verzoek geweigerd</string>
     <string name="notif_request_declined_text">%1$s heeft je verzoek om locatie te delen geweigerd.</string>
     <string name="notif_message_person">Bericht aan %1$s</string>
+    <string name="notif_arrived_title">%1$s is aangekomen bij %2$s</string>
     <string name="notif_geofence_entered_title">%1$s is %2$s binnengegaan</string>
     <string name="notif_geofence_left_title">%1$s heeft %2$s verlaten</string>
     <string name="notif_geofence_subtitle">om %1$s</string>

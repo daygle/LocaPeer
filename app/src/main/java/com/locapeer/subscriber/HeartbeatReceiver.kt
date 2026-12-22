@@ -234,6 +234,7 @@ const val NOTIF_ID_TRACK_REQUEST = 20000
 private const val NOTIF_ID_ACCEPT = 30000
 private const val NOTIF_ID_DECLINE = 40000
 private const val NOTIF_ID_TRACKING_ALERT = 80000
+private const val NOTIF_ID_ARRIVAL = 82000
 private const val NOTIF_ID_LIVE_WATCH = 81000
 /** Don't re-alert for the same watcher more often than this (re-selecting a pin, or a
  *  lease lapsing and returning, would otherwise buzz the user repeatedly). */
@@ -246,6 +247,8 @@ private const val MAX_SHOWN_SETTING_CHANGES = 16
 
 private const val NOTIF_APPROVAL = 95001
 private const val SUPERVISION_EVENT_MAX_AGE_S = 86400L
+/** The notification shows a time without a date, so an older arrival would read as today's. */
+private const val ARRIVAL_MAX_AGE_S = 6 * 3600L
 // How far ahead of our clock a time-windowed control event may be stamped. The age windows
 // above are only half a replay defence: an event stamped far in the future would otherwise
 // stay "fresh" until long after it was issued.
@@ -435,6 +438,7 @@ private val CONTROL_KINDS = listOf(
     NostrEventKind.CIRCLE_LEAVE,
     NostrEventKind.CIRCLE_DISBAND,
     NostrEventKind.SHARING_PAUSED,
+    NostrEventKind.ARRIVAL,
     NostrEventKind.EVENT_DELETION
 )
 
@@ -765,6 +769,7 @@ class HeartbeatReceiver @Inject constructor(
                     NostrEventKind.CIRCLE_DISBAND -> processCircleDisband(event)
                     NostrEventKind.LIVE_VIEW_REQUEST -> scope.launch { processLiveViewRequest(event) }
                     NostrEventKind.SHARING_PAUSED -> processSharingPaused(event)
+                    NostrEventKind.ARRIVAL -> processArrival(event)
                     NostrEventKind.EVENT_DELETION -> processDeletionEvent(event)
                 }
                 relayClient.rememberProcessed(event)
@@ -2598,6 +2603,57 @@ class HeartbeatReceiver @Inject constructor(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
         notificationManager.notify(event.pubkey, NOTIF_ID_TRACKING_ALERT, notification)
+    }
+
+    /** A contact chose to tell this user that they arrived at or left a place (kind 1077). */
+    private suspend fun processArrival(event: NostrEvent) {
+        if (outsideFreshnessWindow(event.createdAt, ARRIVAL_MAX_AGE_S)) return
+        val peer = peerDao.getPeer(event.pubkey) ?: return
+        val payload = try {
+            json.decodeFromString<com.locapeer.geofence.ArrivalPayload>(event.content)
+        } catch (e: Exception) { return }
+        val areaName = payload.areaName.trim().take(com.locapeer.geofence.MAX_AREA_NAME_CHARS)
+        if (areaName.isEmpty()) return
+        // Before the switches below: an arrival held back by quiet hours must not alert when a
+        // relay repeats it later.
+        if (!SeenArrivals.accept(context, event.pubkey, event.id, areaName, event.createdAt)) return
+        val settings = prefs.settings.first()
+        if (!settings.alertNotificationsEnabled) return
+        if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
+
+        // The name this user knows the contact by, not one the sender supplies.
+        val name = peer.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS)
+            .ifBlank { context.getString(R.string.fallback_unknown) }
+        val title = context.getString(
+            if (payload.arrived) R.string.notif_arrived_title else R.string.notif_geofence_left_title,
+            name, areaName
+        )
+        val time = com.locapeer.util.DisplayFormat.timeFormat()
+            .format(java.util.Date(arrivalTimeMs(payload.atMs, event.createdAt)))
+        val intent = Intent(context, MainActivity::class.java).apply {
+            setPackage(context.packageName)
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            data = "locapeer-notif://arrival/${peer.deviceId}".toUri()
+            putExtra("navigateTo", "chat")
+            putExtra("openChat", peer.deviceId)
+            putExtra("peerName", name)
+        }
+        val pi = PendingIntent.getActivity(
+            context, "arrival:${peer.deviceId}".hashCode(), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
+            .setSmallIcon(R.drawable.ic_notif_location)
+            .setContentTitle(title)
+            .setContentText(context.getString(R.string.notif_geofence_subtitle, time))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            // Who arrived where is location data: redact it on a locked screen.
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .build()
+        // One per place, so "left Home" replaces "arrived at Home".
+        notificationManager.notify("${areaName.hashCode()}:${event.pubkey}", NOTIF_ID_ARRIVAL, notification)
     }
 
     private suspend fun processTrackRequest(event: NostrEvent) {

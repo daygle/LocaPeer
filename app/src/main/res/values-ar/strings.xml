@@ -647,7 +647,12 @@
     <string name="geo_no_areas_title">لا توجد أسوار جغرافية بعد</string>
     <string name="geo_no_areas_msg">أنشئ منطقة سور جغرافي أولًا من شاشة الأسوار الجغرافية، ثم عيّنها هنا.</string>
     <string name="geo_radius_label">نصف قطر %1$s</string>
-    <string name="geo_contacts_label">جهات الاتصال: %1$s</string>
+    <string name="geo_contacts_label">تنبيهات حول: %1$s</string>
+    <string name="geo_tell_title">إشعار جهات الاتصال</string>
+    <string name="geo_tell_desc">يتم إخبار جهات الاتصال التي تختارها عند وصولك أو مغادرتك. يرون الاسم \"%1$s\" والوقت، وليس الموقع على الخريطة.</string>
+    <string name="geo_tell_contacts">جهات الاتصال التي سيتم إخبارها</string>
+    <string name="geo_tell_limits">يتم الإرسال فقط عندما تكون مشاركة الموقع مفعّلة وضمن جدول المشاركة. لا يتم إخبار جهات الاتصال التي أوقفت المشاركة معها مؤقتًا. تحتاج جهات الاتصال إلى إصدار محدّث من التطبيق.</string>
+    <string name="geo_tells_label">يتم إخبار: %1$s</string>
     <string name="geo_no_contacts_assigned">لا توجد جهات اتصال معيّنة</string>
     <plurals name="geo_rules_count">
         <item quantity="zero">لا قواعد</item>
@@ -794,6 +799,7 @@
     <string name="notif_request_declined_title">رُفض الطلب</string>
     <string name="notif_request_declined_text">رفض %1$s طلب مشاركة الموقع الخاص بك.</string>
     <string name="notif_message_person">مراسلة %1$s</string>
+    <string name="notif_arrived_title">وصل %1$s إلى %2$s</string>
     <string name="notif_geofence_entered_title">دخل %1$s إلى %2$s</string>
     <string name="notif_geofence_left_title">غادر %1$s %2$s</string>
     <string name="notif_geofence_subtitle">عند %1$s</string>
