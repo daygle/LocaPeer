@@ -51,7 +51,7 @@
     <string name="motion_walking">Жаяу жүру</string>
     <string name="motion_running">Жүгіру</string>
     <string name="motion_cycling">Велосипед</string>
-    <string name="motion_driving">Көлік айдау</string>
+    <string name="motion_driving">Көлік</string>
 
     <!-- ── Резервтік көшірме бөлімдері ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Жеке кілт</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Төмен батарея (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d мин</string>
     <string name="settings_motion_detection">Қозғалысты анықтау</string>
-    <string name="settings_motion_detection_on">Тарихтағы қозғалыс түрін (жаяу жүру, көлік жүргізу) нақтылайды</string>
+    <string name="settings_motion_detection_on">Тарихтағы қозғалыс түрін (жаяу жүру, көлік) нақтылайды</string>
     <string name="settings_motion_detection_off">Қозғалыс белгілерін дәлірек анықтау үшін дене белсенділігіне рұқсат беріңіз</string>
     <string name="settings_motion_battery_title">Қозғалысты анықтау арқылы батареяны үнемдеу</string>
     <string name="settings_motion_battery_subtitle">Қозғалмай тұрғанда немесе жаяу жүргенде орныңыз сирек тексерілуі үшін физикалық белсенділікке рұқсат беріңіз.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Резервтік көшірмеден қалпына келтіру</string>
     <string name="onboarding_key_note">Жеке кілтіңіз жергілікті жерде жасалады және ешқашан осы құрылғыдан шықпайды.</string>
     <string name="onboarding_permissions_title">Рұқсаттар</string>
-    <string name="onboarding_permissions_desc">LocaPeer-ге орныңызды бөлісу үшін орынға рұқсат, шақыру кодтарын сканерлеу үшін камераға рұқсат және фондық күй үшін хабарландыру рұқсаты қажет. Дене белсенділігіне рұқсат міндетті емес - ол сіздің қозғалысыңызды (жаяу жүру, көлік жүргізу) дәлірек анықтауға көмектеседі.</string>
+    <string name="onboarding_permissions_desc">LocaPeer-ге орныңызды бөлісу үшін орынға рұқсат, шақыру кодтарын сканерлеу үшін камераға рұқсат және фондық күй үшін хабарландыру рұқсаты қажет. Дене белсенділігіне рұқсат міндетті емес - ол сіздің қозғалысыңызды (жаяу жүру, көлік) дәлірек анықтауға көмектеседі.</string>
     <string name="onboarding_before_ask_title">Сұрамас бұрын</string>
     <string name="onboarding_before_ask_intro">Келесі жүйелік сұрауларды көресіз:</string>
     <string name="onboarding_before_ask_location">• Орын - орныңызды бөлісу үшін қажет.</string>
     <string name="onboarding_before_ask_camera">• Камера - шақыру кодтарын сканерлеу үшін.</string>
     <string name="onboarding_before_ask_notifications">• Хабарландырулар - фондық күй үшін.</string>
-    <string name="onboarding_before_ask_activity">• Дене белсенділігі - міндетті емес. Ол LocaPeer-ге тарихыңыздағы жаяу жүруді, көлік жүргізуді және бір орында тұруды дәлірек ажыратуға мүмкіндік береді. Оны өткізіп жіберіп, кейінірек Параметрлерде қосуға болады.</string>
+    <string name="onboarding_before_ask_activity">• Дене белсенділігі - міндетті емес. Ол LocaPeer-ге тарихыңыздағы жаяу жүруді, көлікпен жүруді және бір орында тұруды дәлірек ажыратуға мүмкіндік береді. Оны өткізіп жіберіп, кейінірек Параметрлерде қосуға болады.</string>
     <string name="onboarding_grant_permissions">Рұқсат беру</string>
     <string name="onboarding_bg_location_title">Фондық орын</string>
     <string name="onboarding_bg_location_desc">Қолданба жабылған кезде де контактілеріңізді жаңартып отыру үшін келесі экранда «Әрқашан рұқсат беру» опциясын таңдаңыз.</string>

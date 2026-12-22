@@ -51,7 +51,7 @@
     <string name="motion_walking">Đi bộ</string>
     <string name="motion_running">Chạy</string>
     <string name="motion_cycling">Đạp xe</string>
-    <string name="motion_driving">Lái xe</string>
+    <string name="motion_driving">Phương tiện</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Khóa riêng tư</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">Pin yếu (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d phút</string>
     <string name="settings_motion_detection">Phát hiện chuyển động</string>
-    <string name="settings_motion_detection_on">Tinh chỉnh loại chuyển động (đi bộ, lái xe) trong lịch sử</string>
+    <string name="settings_motion_detection_on">Tinh chỉnh loại chuyển động (đi bộ, phương tiện) trong lịch sử</string>
     <string name="settings_motion_detection_off">Cho phép truy cập hoạt động thể chất để có nhãn chuyển động chính xác hơn</string>
     <string name="settings_motion_battery_title">Tiết kiệm pin bằng tính năng phát hiện chuyển động</string>
     <string name="settings_motion_battery_subtitle">Cho phép truy cập hoạt động thể chất để vị trí của bạn được kiểm tra ít thường xuyên hơn khi bạn đứng yên hoặc đi bộ.</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">Khôi phục từ bản sao lưu</string>
     <string name="onboarding_key_note">Khóa riêng tư của bạn được tạo cục bộ và không bao giờ rời khỏi thiết bị này.</string>
     <string name="onboarding_permissions_title">Quyền</string>
-    <string name="onboarding_permissions_desc">LocaPeer cần quyền vị trí để chia sẻ vị trí của bạn, quyền máy ảnh để quét mã mời và quyền thông báo cho trạng thái nền. Quyền hoạt động thể chất là tùy chọn - giúp gắn nhãn chuyển động (đi bộ, lái xe) chính xác hơn.</string>
+    <string name="onboarding_permissions_desc">LocaPeer cần quyền vị trí để chia sẻ vị trí của bạn, quyền máy ảnh để quét mã mời và quyền thông báo cho trạng thái nền. Quyền hoạt động thể chất là tùy chọn - giúp gắn nhãn chuyển động (đi bộ, phương tiện) chính xác hơn.</string>
     <string name="onboarding_before_ask_title">Trước khi chúng tôi hỏi</string>
     <string name="onboarding_before_ask_intro">Bạn sẽ thấy một vài lời nhắc hệ thống tiếp theo:</string>
     <string name="onboarding_before_ask_location">• Vị trí - bắt buộc, để chia sẻ vị trí của bạn.</string>
     <string name="onboarding_before_ask_camera">• Máy ảnh - để quét mã mời.</string>
     <string name="onboarding_before_ask_notifications">• Thông báo - cho trạng thái nền.</string>
-    <string name="onboarding_before_ask_activity">• Hoạt động thể chất - tùy chọn. Giúp LocaPeer phân biệt chính xác hơn giữa đi bộ, lái xe và đứng yên. Bạn có thể bỏ qua và bật sau trong Cài đặt.</string>
+    <string name="onboarding_before_ask_activity">• Hoạt động thể chất - tùy chọn. Giúp LocaPeer phân biệt chính xác hơn giữa đi bộ, di chuyển bằng phương tiện và đứng yên. Bạn có thể bỏ qua và bật sau trong Cài đặt.</string>
     <string name="onboarding_grant_permissions">Cấp quyền</string>
     <string name="onboarding_bg_location_title">Vị trí nền</string>
     <string name="onboarding_bg_location_desc">Để danh bạ của bạn luôn được cập nhật khi ứng dụng đóng, hãy chọn \"Luôn cho phép\" ở màn hình tiếp theo.</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">Yurish</string>
     <string name="motion_running">Yugurish</string>
     <string name="motion_cycling">Velosipedda</string>
-    <string name="motion_driving">Mashinada</string>
+    <string name="motion_driving">Transport</string>
 
     <!-- ── Rezerv nusxa bo‘limlari ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Maxfiy kalit</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Batareya quvvati past (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d daqiqa</string>
     <string name="settings_motion_detection">Harakatni aniqlash</string>
-    <string name="settings_motion_detection_on">Tarixdagi harakat turini (yurish, haydash) aniqlashtiradi</string>
+    <string name="settings_motion_detection_on">Tarixdagi harakat turini (yurish, transport) aniqlashtiradi</string>
     <string name="settings_motion_detection_off">Harakat belgilarini aniqroq ko‘rsatish uchun jismoniy faollikka ruxsat bering</string>
     <string name="settings_motion_battery_title">Harakatni aniqlash bilan batareyani tejang</string>
     <string name="settings_motion_battery_subtitle">Jismoniy faollikka ruxsat bering, shunda turganingizda yoki piyoda yurganingizda joylashuvingiz kamroq tekshiriladi.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Rezerv nusxadan tiklash</string>
     <string name="onboarding_key_note">Maxfiy kalitingiz mahalliy darajada yaratiladi va hech qachon ushbu qurilmani tark etmaydi.</string>
     <string name="onboarding_permissions_title">Ruxsatlar</string>
-    <string name="onboarding_permissions_desc">LocaPeer-ga joylashuvingizni baham ko‘rish uchun joylashuvga ruxsat, taklif kodlarini skanerlash uchun kameraga ruxsat va fon rejimi holati uchun bildirishnomalar ruxsati kerak. Jismoniy faollikka ruxsat majburiy emas - u harakatingizni (yurish, haydash) aniqroq ko‘rsatishga yordam beradi.</string>
+    <string name="onboarding_permissions_desc">LocaPeer-ga joylashuvingizni baham ko‘rish uchun joylashuvga ruxsat, taklif kodlarini skanerlash uchun kameraga ruxsat va fon rejimi holati uchun bildirishnomalar ruxsati kerak. Jismoniy faollikka ruxsat majburiy emas - u harakatingizni (yurish, transport) aniqroq ko‘rsatishga yordam beradi.</string>
     <string name="onboarding_before_ask_title">So‘rashimizdan oldin</string>
     <string name="onboarding_before_ask_intro">Keyin quyidagi tizim so‘rovlarini ko‘rasiz:</string>
     <string name="onboarding_before_ask_location">• Joylashuv - joylashuvingizni baham ko‘rish uchun kerak.</string>
     <string name="onboarding_before_ask_camera">• Kamera - taklif kodlarini skanerlash uchun.</string>
     <string name="onboarding_before_ask_notifications">• Bildirishnomalar - fon rejimi holati uchun.</string>
-    <string name="onboarding_before_ask_activity">• Jismoniy faollik - ixtiyoriy. U LocaPeer-ga tarixingizda yurish, haydash va bir joyda turishni aniqroq farqlashga imkon beradi. Uni o‘tkazib yuborishingiz va keyinchalik Sozlamalardan yoqishingiz mumkin.</string>
+    <string name="onboarding_before_ask_activity">• Jismoniy faollik - ixtiyoriy. U LocaPeer-ga tarixingizda yurish, transportda yurish va bir joyda turishni aniqroq farqlashga imkon beradi. Uni o‘tkazib yuborishingiz va keyinchalik Sozlamalardan yoqishingiz mumkin.</string>
     <string name="onboarding_grant_permissions">Ruxsat berish</string>
     <string name="onboarding_bg_location_title">Fon rejimidagi joylashuv</string>
     <string name="onboarding_bg_location_desc">Ilova yopilganda ham kontaktlaringizni yangilab turish uchun keyingi ekranda «Har doim ruxsat berish» rejimini tanlang.</string>

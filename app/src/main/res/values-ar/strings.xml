@@ -51,7 +51,7 @@
     <string name="motion_walking">مشي</string>
     <string name="motion_running">جري</string>
     <string name="motion_cycling">ركوب الدراجة</string>
-    <string name="motion_driving">قيادة</string>
+    <string name="motion_driving">مركبة</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">المفتاح الخاص</string>
@@ -148,7 +148,7 @@
     <string name="settings_low_battery" formatted="false">بطارية منخفضة (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d د</string>
     <string name="settings_motion_detection">اكتشاف الحركة</string>
-    <string name="settings_motion_detection_on">يحسّن نوع حركتك (مشي، قيادة) في السجل</string>
+    <string name="settings_motion_detection_on">يحسّن نوع حركتك (مشي، مركبة) في السجل</string>
     <string name="settings_motion_detection_off">اسمح بالوصول إلى النشاط البدني لتسميات حركة أدق</string>
     <string name="settings_motion_battery_title">وفّر البطارية باكتشاف الحركة</string>
     <string name="settings_motion_battery_subtitle">اسمح بالوصول إلى النشاط البدني ليتم التحقق من موقعك بشكل أقل عندما تكون ثابتًا أو تمشي.</string>
@@ -341,13 +341,13 @@
     <string name="onboarding_restore_from_backup">الاستعادة من نسخة احتياطية</string>
     <string name="onboarding_key_note">يُنشأ مفتاحك الخاص محليًا ولا يغادر هذا الجهاز أبدًا.</string>
     <string name="onboarding_permissions_title">الأذونات</string>
-    <string name="onboarding_permissions_desc">يحتاج LocaPeer إلى إذن الموقع لمشاركة موضعك، وإذن الكاميرا لمسح رموز الدعوة، وإذن الإشعارات لحالة الخلفية. إذن النشاط البدني اختياري - يساعد على تسمية حركتك (مشي، قيادة) بدقة أكبر.</string>
+    <string name="onboarding_permissions_desc">يحتاج LocaPeer إلى إذن الموقع لمشاركة موضعك، وإذن الكاميرا لمسح رموز الدعوة، وإذن الإشعارات لحالة الخلفية. إذن النشاط البدني اختياري - يساعد على تسمية حركتك (مشي، مركبة) بدقة أكبر.</string>
     <string name="onboarding_before_ask_title">قبل أن نطلب</string>
     <string name="onboarding_before_ask_intro">سترى بعض مطالبات النظام تاليًا:</string>
     <string name="onboarding_before_ask_location">• الموقع - مطلوب، لمشاركة موضعك.</string>
     <string name="onboarding_before_ask_camera">• الكاميرا - لمسح رموز الدعوة.</string>
     <string name="onboarding_before_ask_notifications">• الإشعارات - لحالة الخلفية.</string>
-    <string name="onboarding_before_ask_activity">• النشاط البدني - اختياري. يتيح لـ LocaPeer التمييز بدقة أكبر بين المشي والقيادة والوقوف. يمكنك تخطيه وتفعيله لاحقًا من الإعدادات.</string>
+    <string name="onboarding_before_ask_activity">• النشاط البدني - اختياري. يتيح لـ LocaPeer التمييز بدقة أكبر بين المشي والتنقل بمركبة والوقوف. يمكنك تخطيه وتفعيله لاحقًا من الإعدادات.</string>
     <string name="onboarding_grant_permissions">منح الأذونات</string>
     <string name="onboarding_bg_location_title">الموقع في الخلفية</string>
     <string name="onboarding_bg_location_desc">لإبقاء جهات اتصالك على اطلاع أثناء إغلاق التطبيق، يرجى اختيار \"السماح طوال الوقت\" في الشاشة التالية.</string>

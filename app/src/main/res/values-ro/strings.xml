@@ -51,7 +51,7 @@
     <string name="motion_walking">Mers</string>
     <string name="motion_running">Alergare</string>
     <string name="motion_cycling">Ciclism</string>
-    <string name="motion_driving">Condus</string>
+    <string name="motion_driving">Vehicul</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Cheie privată</string>
@@ -145,7 +145,7 @@
     <string name="settings_low_battery" formatted="false">Baterie scăzută (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d min</string>
     <string name="settings_motion_detection">Detectarea mișcării</string>
-    <string name="settings_motion_detection_on">Rafinează tipul de mișcare (mers, condus) din istoric</string>
+    <string name="settings_motion_detection_on">Rafinează tipul de mișcare (mers, vehicul) din istoric</string>
     <string name="settings_motion_detection_off">Permiteți accesul la activitatea fizică pentru etichete de mișcare mai precise</string>
     <string name="settings_motion_battery_title">Economisește bateria cu detectarea mișcării</string>
     <string name="settings_motion_battery_subtitle">Permite accesul la activitatea fizică, astfel încât locația ta să fie verificată mai rar când stai pe loc sau mergi pe jos.</string>
@@ -323,13 +323,13 @@
     <string name="onboarding_restore_from_backup">Restaurați din copia de rezervă</string>
     <string name="onboarding_key_note">Cheia privată este generată local și nu părăsește niciodată acest dispozitiv.</string>
     <string name="onboarding_permissions_title">Permisiuni</string>
-    <string name="onboarding_permissions_desc">LocaPeer are nevoie de acces la locație pentru a vă partaja poziția, la cameră pentru a scana codurile de invitație și la notificări pentru starea în fundal. Accesul la activitatea fizică este opțional - ajută la etichetarea mai precisă a mișcării (mers, condus).</string>
+    <string name="onboarding_permissions_desc">LocaPeer are nevoie de acces la locație pentru a vă partaja poziția, la cameră pentru a scana codurile de invitație și la notificări pentru starea în fundal. Accesul la activitatea fizică este opțional - ajută la etichetarea mai precisă a mișcării (mers, vehicul).</string>
     <string name="onboarding_before_ask_title">Înainte să întrebăm</string>
     <string name="onboarding_before_ask_intro">Urmează câteva solicitări de sistem:</string>
     <string name="onboarding_before_ask_location">• Locație - obligatorie, pentru a vă partaja poziția.</string>
     <string name="onboarding_before_ask_camera">• Cameră - pentru scanarea codurilor de invitație.</string>
     <string name="onboarding_before_ask_notifications">• Notificări - pentru starea în fundal.</string>
-    <string name="onboarding_before_ask_activity">• Activitate fizică - opțional. Permite LocaPeer să distingă mai precis mersul, condusul și staționarea. Puteți sări peste și activa mai târziu din Setări.</string>
+    <string name="onboarding_before_ask_activity">• Activitate fizică - opțional. Permite LocaPeer să distingă mai precis mersul, deplasarea cu un vehicul și staționarea. Puteți sări peste și activa mai târziu din Setări.</string>
     <string name="onboarding_grant_permissions">Acordați permisiunile</string>
     <string name="onboarding_bg_location_title">Locație în fundal</string>
     <string name="onboarding_bg_location_desc">Pentru a vă ține contactele la curent când aplicația este închisă, selectați „Permiteți tot timpul” pe ecranul următor.</string>

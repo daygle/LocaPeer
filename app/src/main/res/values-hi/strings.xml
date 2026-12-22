@@ -51,7 +51,7 @@
     <string name="motion_walking">चलना</string>
     <string name="motion_running">दौड़ना</string>
     <string name="motion_cycling">साइकिल चलाना</string>
-    <string name="motion_driving">ड्राइविंग</string>
+    <string name="motion_driving">वाहन</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">निजी कुंजी</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">कम बैटरी (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d मिनट</string>
     <string name="settings_motion_detection">गति पहचान</string>
-    <string name="settings_motion_detection_on">इतिहास में आपकी गति के प्रकार (चलना, गाड़ी चलाना) को परिष्कृत करता है</string>
+    <string name="settings_motion_detection_on">इतिहास में आपकी गति के प्रकार (चलना, वाहन) को परिष्कृत करता है</string>
     <string name="settings_motion_detection_off">अधिक सटीक गति लेबल के लिए शारीरिक गतिविधि की अनुमति दें</string>
     <string name="settings_motion_battery_title">गति पहचान से बैटरी बचाएँ</string>
     <string name="settings_motion_battery_subtitle">शारीरिक गतिविधि की अनुमति दें, ताकि आपके रुके रहने या पैदल चलने पर आपकी लोकेशन कम बार जाँची जाए।</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">बैकअप से पुनर्स्थापित करें</string>
     <string name="onboarding_key_note">आपकी निजी कुंजी स्थानीय रूप से बनती है और कभी इस डिवाइस से बाहर नहीं जाती।</string>
     <string name="onboarding_permissions_title">अनुमतियाँ</string>
-    <string name="onboarding_permissions_desc">LocaPeer को आपकी स्थिति साझा करने के लिए स्थान, आमंत्रण कोड स्कैन करने के लिए कैमरा और पृष्ठभूमि स्थिति के लिए सूचना की पहुँच चाहिए। शारीरिक गतिविधि की पहुँच वैकल्पिक है - यह आपकी गति (चलना, गाड़ी चलाना) को अधिक सटीक लेबल करने में मदद करती है।</string>
+    <string name="onboarding_permissions_desc">LocaPeer को आपकी स्थिति साझा करने के लिए स्थान, आमंत्रण कोड स्कैन करने के लिए कैमरा और पृष्ठभूमि स्थिति के लिए सूचना की पहुँच चाहिए। शारीरिक गतिविधि की पहुँच वैकल्पिक है - यह आपकी गति (चलना, वाहन) को अधिक सटीक लेबल करने में मदद करती है।</string>
     <string name="onboarding_before_ask_title">पूछने से पहले</string>
     <string name="onboarding_before_ask_intro">आगे आपको कुछ सिस्टम अनुरोध दिखेंगे:</string>
     <string name="onboarding_before_ask_location">• स्थान - आवश्यक, आपकी स्थिति साझा करने के लिए।</string>
     <string name="onboarding_before_ask_camera">• कैमरा - आमंत्रण कोड स्कैन करने के लिए।</string>
     <string name="onboarding_before_ask_notifications">• सूचनाएँ - पृष्ठभूमि स्थिति के लिए।</string>
-    <string name="onboarding_before_ask_activity">• शारीरिक गतिविधि - वैकल्पिक। इससे LocaPeer चलने, गाड़ी चलाने और स्थिर रहने में अधिक सटीक अंतर करता है। आप इसे छोड़कर बाद में सेटिंग्स में चालू कर सकते हैं।</string>
+    <string name="onboarding_before_ask_activity">• शारीरिक गतिविधि - वैकल्पिक। इससे LocaPeer चलने, वाहन में सफ़र करने और स्थिर रहने में अधिक सटीक अंतर करता है। आप इसे छोड़कर बाद में सेटिंग्स में चालू कर सकते हैं।</string>
     <string name="onboarding_grant_permissions">अनुमतियाँ दें</string>
     <string name="onboarding_bg_location_title">पृष्ठभूमि स्थान</string>
     <string name="onboarding_bg_location_desc">ऐप बंद रहते हुए भी आपके संपर्कों को अपडेट मिलते रहें, इसके लिए अगली स्क्रीन पर \"हमेशा अनुमति दें\" चुनें।</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">እየተራመደ</string>
     <string name="motion_running">እየሮጠ</string>
     <string name="motion_cycling">ሳይክል እየነዳ</string>
-    <string name="motion_driving">እየነዳ</string>
+    <string name="motion_driving">ተሽከርካሪ</string>
 
     <!-- ── የመጠባበቂያ ክፍሎች ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">የግል ቁልፍ</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">ዝቅተኛ ባትሪ (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d ደቂቃ</string>
     <string name="settings_motion_detection">እንቅስቃሴን መለየት</string>
-    <string name="settings_motion_detection_on">የእንቅስቃሴ አይነትዎን (መራመድ፣ መንዳት) በታሪክ ውስጥ ያጣራል</string>
+    <string name="settings_motion_detection_on">የእንቅስቃሴ አይነትዎን (መራመድ፣ ተሽከርካሪ) በታሪክ ውስጥ ያጣራል</string>
     <string name="settings_motion_detection_off">ይበልጥ ትክክለኛ ለሆኑ የእንቅስቃሴ መሰየሚያዎች የአካል ብቃት እንቅስቃሴ መረጃን ይፍቀዱ</string>
     <string name="settings_motion_battery_title">በእንቅስቃሴ ማወቂያ ባትሪ ይቆጥቡ</string>
     <string name="settings_motion_battery_subtitle">ቆመው ወይም በእግር ሲሄዱ አካባቢዎ ባነሰ ጊዜ እንዲረጋገጥ የአካል እንቅስቃሴ መዳረሻን ይፍቀዱ።</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">ከመጠባበቂያ ወደ ነበረበት መልስ</string>
     <string name="onboarding_key_note">የግል ቁልፍዎ በመሣሪያዎ ውስጥ የተፈጠረ ነው እና መቼም ይህንን መሣሪያ አይለቅም።</string>
     <string name="onboarding_permissions_title">ፈቃዶች</string>
-    <string name="onboarding_permissions_desc">LocaPeer አካባቢዎን ለማጋራት የአካባቢ ፈቃድ፣ የግብዣ ኮዶችን ለመፈተሽ የካሜራ ፈቃድ፣ እና ለበስተጀርባ ሁኔታ የማሳወቂያ ፈቃድ ያስፈልገዋል። የአካል ብቃት እንቅስቃሴ ፈቃድ አማራጭ ነው - እንቅስቃሴዎን (መራመድ፣ መንዳት) ይበልጥ በትክክል ለመሰየም ይረዳል።</string>
+    <string name="onboarding_permissions_desc">LocaPeer አካባቢዎን ለማጋራት የአካባቢ ፈቃድ፣ የግብዣ ኮዶችን ለመፈተሽ የካሜራ ፈቃድ፣ እና ለበስተጀርባ ሁኔታ የማሳወቂያ ፈቃድ ያስፈልገዋል። የአካል ብቃት እንቅስቃሴ ፈቃድ አማራጭ ነው - እንቅስቃሴዎን (መራመድ፣ ተሽከርካሪ) ይበልጥ በትክክል ለመሰየም ይረዳል።</string>
     <string name="onboarding_before_ask_title">ከመጠየቃችን በፊት</string>
     <string name="onboarding_before_ask_intro">ቀጥሎ ጥቂት የስርዓት መጠየቂያዎችን ያያሉ፡</string>
     <string name="onboarding_before_ask_location">• አካባቢ - አካባቢዎን ለማጋራት ያስፈልጋል።</string>
     <string name="onboarding_before_ask_camera">• ካሜራ - የግብዣ ኮዶችን ለመፈተሽ።</string>
     <string name="onboarding_before_ask_notifications">• ማሳወቂያዎች - ለበስተጀርባ ሁኔታ።</string>
-    <string name="onboarding_before_ask_activity">• የአካል ብቃት እንቅስቃሴ - አማራጭ። LocaPeer መራመድን፣ መንዳትን እና መቆምን በታሪክዎ ውስጥ ይበልጥ በትክክል እንዲለይ ያስችለዋል። አሁን ዘልለውት በኋላ በቅንብሮች ውስጥ ሊያነቁት ይችላሉ።</string>
+    <string name="onboarding_before_ask_activity">• የአካል ብቃት እንቅስቃሴ - አማራጭ። LocaPeer መራመድን፣ በተሽከርካሪ መጓዝን እና መቆምን በታሪክዎ ውስጥ ይበልጥ በትክክል እንዲለይ ያስችለዋል። አሁን ዘልለውት በኋላ በቅንብሮች ውስጥ ሊያነቁት ይችላሉ።</string>
     <string name="onboarding_grant_permissions">ፈቃድ ስጥ</string>
     <string name="onboarding_bg_location_title">የበስተጀርባ አካባቢ</string>
     <string name="onboarding_bg_location_desc">መተግበሪያው በሚዘጋበት ጊዜም እውቂያዎችዎን እንዲዘመኑ ለማድረግ፣ እባክዎ በሚቀጥለው ማያ ገጽ ላይ \'ሁልጊዜ ፍቀድ\' የሚለውን ይምረጡ።</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">நடத்தல்</string>
     <string name="motion_running">ஓடுதல்</string>
     <string name="motion_cycling">மிதிவண்டி ஓட்டுதல்</string>
-    <string name="motion_driving">வாகனம் ஓட்டுதல்</string>
+    <string name="motion_driving">வாகனம்</string>
 
     <!-- ── காப்புப் பிரிவுகள் ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">தனியார் விசை</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">குறைந்த பேட்டரி (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d நிமி</string>
     <string name="settings_motion_detection">இயக்கத்தைக் கண்டறிதல்</string>
-    <string name="settings_motion_detection_on">வரலாற்றில் உங்கள் இயக்க வகையை (நடத்தல், வாகனம் ஓட்டுதல்) செம்மைப்படுத்துகிறது</string>
+    <string name="settings_motion_detection_on">வரலாற்றில் உங்கள் இயக்க வகையை (நடத்தல், வாகனம்) செம்மைப்படுத்துகிறது</string>
     <string name="settings_motion_detection_off">துல்லியமான இயக்க லேபிள்களுக்கு உடல் செயல்பாட்டு அணுகலை அனுமதிக்கவும்</string>
     <string name="settings_motion_battery_title">இயக்கக் கண்டறிதலால் பேட்டரியைச் சேமியுங்கள்</string>
     <string name="settings_motion_battery_subtitle">நீங்கள் அசையாமல் இருக்கும்போதோ நடக்கும்போதோ உங்கள் இருப்பிடம் குறைவாகச் சரிபார்க்கப்பட, உடல் செயல்பாட்டு அணுகலை அனுமதிக்கவும்.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">காப்புப்பிரதியிலிருந்து மீட்டமை</string>
     <string name="onboarding_key_note">உங்கள் தனிப்பட்ட விசை உள்நாட்டில் உருவாக்கப்பட்டது மற்றும் இந்த சாதனத்தை ஒருபோதும் விட்டு வெளியேறாது.</string>
     <string name="onboarding_permissions_title">அனுமதிகள்</string>
-    <string name="onboarding_permissions_desc">உங்கள் நிலையைப் பகிர இருப்பிட அணுகல், அழைப்பு குறியீடுகளை ஸ்கேன் செய்ய கேமரா அணுகல் மற்றும் பின்னணி நிலைக்கான அறிவிப்பு அணுகல் LocaPeer-க்கு தேவை. உடல் செயல்பாட்டு அணுகல் விருப்பமானது - இது உங்கள் இயக்கத்தை (நடத்தல், வாகனம் ஓட்டுதல்) துல்லியமாக லேபிளிட உதவுகிறது.</string>
+    <string name="onboarding_permissions_desc">உங்கள் நிலையைப் பகிர இருப்பிட அணுகல், அழைப்பு குறியீடுகளை ஸ்கேன் செய்ய கேமரா அணுகல் மற்றும் பின்னணி நிலைக்கான அறிவிப்பு அணுகல் LocaPeer-க்கு தேவை. உடல் செயல்பாட்டு அணுகல் விருப்பமானது - இது உங்கள் இயக்கத்தை (நடத்தல், வாகனம்) துல்லியமாக லேபிளிட உதவுகிறது.</string>
     <string name="onboarding_before_ask_title">நாங்கள் கேட்பதற்கு முன்</string>
     <string name="onboarding_before_ask_intro">அடுத்து சில கணினி அறிவுறுத்தல்களைக் காண்பீர்கள்:</string>
     <string name="onboarding_before_ask_location">• இருப்பிடம் - அவசியம், உங்கள் நிலையைப் பகிர.</string>
     <string name="onboarding_before_ask_camera">• கேமரா - அழைப்பு குறியீடுகளை ஸ்கேன் செய்ய.</string>
     <string name="onboarding_before_ask_notifications">• அறிவிப்புகள் - பின்னணி நிலைக்கு.</string>
-    <string name="onboarding_before_ask_activity">• உடல் செயல்பாடு - விருப்பமானது. இது LocaPeer உங்கள் வரலாற்றில் நடத்தல், வாகனம் ஓட்டுதல் மற்றும் அசையாமல் நிற்றல் ஆகியவற்றைத் துல்லியமாக வேறுபடுத்த அனுமதிக்கிறது. நீங்கள் இதைத் தவிர்த்துப் பிறகு அமைப்புகளில் இயக்கலாம்.</string>
+    <string name="onboarding_before_ask_activity">• உடல் செயல்பாடு - விருப்பமானது. இது LocaPeer உங்கள் வரலாற்றில் நடத்தல், வாகனத்தில் பயணித்தல் மற்றும் அசையாமல் நிற்றல் ஆகியவற்றைத் துல்லியமாக வேறுபடுத்த அனுமதிக்கிறது. நீங்கள் இதைத் தவிர்த்துப் பிறகு அமைப்புகளில் இயக்கலாம்.</string>
     <string name="onboarding_grant_permissions">அனுமதிகளை வழங்கு</string>
     <string name="onboarding_bg_location_title">பின்னணி இருப்பிடம்</string>
     <string name="onboarding_bg_location_desc">பயன்பாடு மூடப்பட்டிருக்கும் போது உங்கள் தொடர்புகளைப் புதுப்பிக்க, அடுத்த திரையில் \'எல்லா நேரமும் அனுமதி\' என்பதைத் தேர்ந்தெடுக்கவும்.</string>

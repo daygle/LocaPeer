@@ -18,7 +18,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Commute
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
@@ -545,7 +545,7 @@ private fun HistorySpanCard(
                         "WALKING" -> Icons.AutoMirrored.Filled.DirectionsWalk
                         "RUNNING" -> Icons.AutoMirrored.Filled.DirectionsRun
                         "CYCLING" -> Icons.AutoMirrored.Filled.DirectionsBike
-                        "DRIVING" -> Icons.Default.DirectionsCar
+                        "DRIVING" -> Icons.Default.Commute
                         else -> Icons.Default.Timeline
                     }
                 },
@@ -1123,7 +1123,7 @@ private fun rejectReasonLabel(reason: RejectReason?): String = stringResource(
 )
 
 /**
- * Full-sentence description of motion for the detail popup, e.g. "Driving 48 km/h heading NE".
+ * Full-sentence description of motion for the detail popup, e.g. "Vehicle 48 km/h heading NE".
  * [movingFormat] is a localized "%1$s %2$s heading %3$s" template (activity, speed, cardinal).
  */
 @Composable

@@ -51,7 +51,7 @@
     <string name="motion_walking">Ходьба</string>
     <string name="motion_running">Біг</string>
     <string name="motion_cycling">Велосипед</string>
-    <string name="motion_driving">Водіння</string>
+    <string name="motion_driving">Транспорт</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Закритий ключ</string>
@@ -146,7 +146,7 @@
     <string name="settings_low_battery" formatted="false">Низький заряд (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d хв</string>
     <string name="settings_motion_detection">Розпізнавання руху</string>
-    <string name="settings_motion_detection_on">Уточнює тип руху (ходьба, керування авто) в історії</string>
+    <string name="settings_motion_detection_on">Уточнює тип руху (ходьба, транспорт) в історії</string>
     <string name="settings_motion_detection_off">Надайте доступ до фізичної активності для точніших міток руху</string>
     <string name="settings_motion_battery_title">Економія заряду з розпізнаванням руху</string>
     <string name="settings_motion_battery_subtitle">Дозвольте доступ до фізичної активності, щоб ваше місцезнаходження перевірялося рідше, коли ви на місці або йдете пішки.</string>
@@ -329,13 +329,13 @@
     <string name="onboarding_restore_from_backup">Відновити з резервної копії</string>
     <string name="onboarding_key_note">Закритий ключ створюється локально й ніколи не залишає цей пристрій.</string>
     <string name="onboarding_permissions_title">Дозволи</string>
-    <string name="onboarding_permissions_desc">LocaPeer потребує доступу до місцезнаходження для передавання вашої позиції, до камери - для сканування кодів запрошень і до сповіщень - для фонового статусу. Доступ до фізичної активності необовʼязковий: він допомагає точніше визначати тип руху (ходьба, керування авто).</string>
+    <string name="onboarding_permissions_desc">LocaPeer потребує доступу до місцезнаходження для передавання вашої позиції, до камери - для сканування кодів запрошень і до сповіщень - для фонового статусу. Доступ до фізичної активності необовʼязковий: він допомагає точніше визначати тип руху (ходьба, транспорт).</string>
     <string name="onboarding_before_ask_title">Перш ніж запитати</string>
     <string name="onboarding_before_ask_intro">Зараз зʼявиться кілька системних запитів:</string>
     <string name="onboarding_before_ask_location">• Місцезнаходження - обовʼязково, щоб передавати вашу позицію.</string>
     <string name="onboarding_before_ask_camera">• Камера - для сканування кодів запрошень.</string>
     <string name="onboarding_before_ask_notifications">• Сповіщення - для фонового статусу.</string>
-    <string name="onboarding_before_ask_activity">• Фізична активність - необовʼязково. Допомагає LocaPeer точніше розрізняти ходьбу, керування авто та нерухомість. Можна пропустити й увімкнути пізніше в налаштуваннях.</string>
+    <string name="onboarding_before_ask_activity">• Фізична активність - необовʼязково. Допомагає LocaPeer точніше розрізняти ходьбу, поїздку транспортом та нерухомість. Можна пропустити й увімкнути пізніше в налаштуваннях.</string>
     <string name="onboarding_grant_permissions">Надати дозволи</string>
     <string name="onboarding_bg_location_title">Фонове місцезнаходження</string>
     <string name="onboarding_bg_location_desc">Щоб ваші контакти отримували оновлення, коли застосунок закрито, виберіть на наступному екрані «Дозволити завжди».</string>

@@ -51,7 +51,7 @@
     <string name="motion_walking">လမ်းလျှောက်နေသည်</string>
     <string name="motion_running">ပြေးနေသည်</string>
     <string name="motion_cycling">စက်ဘီးစီးနေသည်</string>
-    <string name="motion_driving">ကားမောင်းနေသည်</string>
+    <string name="motion_driving">ယာဉ်</string>
 
     <!-- ── အရန်သိမ်းဆည်းမှု ကဏ္ဍများ ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">ကိုယ်ပိုင်ကီး</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">ဘက်ထရီ အားနည်းနေသည် (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d မိနစ်</string>
     <string name="settings_motion_detection">လှုပ်ရှားမှု ရှာဖွေတွေ့ရှိမှု</string>
-    <string name="settings_motion_detection_on">မှတ်တမ်းတွင် သင့်လှုပ်ရှားမှု အမျိုးအစား (လမ်းလျှောက်ခြင်း၊ ကားမောင်းခြင်း) ကို ပိုမိုတိကျစေသည်</string>
+    <string name="settings_motion_detection_on">မှတ်တမ်းတွင် သင့်လှုပ်ရှားမှု အမျိုးအစား (လမ်းလျှောက်ခြင်း၊ ယာဉ်) ကို ပိုမိုတိကျစေသည်</string>
     <string name="settings_motion_detection_off">ပိုမိုတိကျသော လှုပ်ရှားမှု အညွှန်းများအတွက် ရုပ်ပိုင်းဆိုင်ရာ လှုပ်ရှားမှု ခွင့်ပြုချက်ကို ပေးပါ</string>
     <string name="settings_motion_battery_title">လှုပ်ရှားမှု ရှာဖွေခြင်းဖြင့် ဘက်ထရီ ချွေတာပါ</string>
     <string name="settings_motion_battery_subtitle">ငြိမ်နေစဉ် သို့မဟုတ် လမ်းလျှောက်နေစဉ် တည်နေရာကို မကြာခဏ မစစ်ဆေးစေရန် ကိုယ်လက်လှုပ်ရှားမှု ဝင်ရောက်ခွင့် ပေးပါ။</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">အရန်သိမ်းဆည်းမှုမှ ပြန်လည်ရယူရန်</string>
     <string name="onboarding_key_note">သင့်ကိုယ်ပိုင်ကီးကို စက်ထဲတွင်သာ ဖန်တီးပြီး မည်သည့်အခါမျှ စက်ပြင်ပသို့ ရောက်ရှိမည် မဟုတ်ပါ။</string>
     <string name="onboarding_permissions_title">ခွင့်ပြုချက်များ</string>
-    <string name="onboarding_permissions_desc">LocaPeer သည် သင့်နေရာကို မျှဝေရန် တည်နေရာ ခွင့်ပြုချက်၊ ဖိတ်ကြားချက်ကုဒ်များ စကင်န်ဖတ်ရန် ကင်မရာ ခွင့်ပြုချက်နှင့် နောက်ကွယ်တွင် အလုပ်လုပ်ရန် အသိပေးချက် ခွင့်ပြုချက်တို့ လိုအပ်သည်။ ရုပ်ပိုင်းဆိုင်ရာ လှုပ်ရှားမှု ခွင့်ပြုချက်မှာ ရွေးချယ်နိုင်သည် - ၎င်းသည် သင့်လှုပ်ရှားမှု (လမ်းလျှောက်ခြင်း၊ ကားမောင်းခြင်း) ကို ပိုမိုတိကျစွာ သိရှိရန် ကူညီပေးသည်။</string>
+    <string name="onboarding_permissions_desc">LocaPeer သည် သင့်နေရာကို မျှဝေရန် တည်နေရာ ခွင့်ပြုချက်၊ ဖိတ်ကြားချက်ကုဒ်များ စကင်န်ဖတ်ရန် ကင်မရာ ခွင့်ပြုချက်နှင့် နောက်ကွယ်တွင် အလုပ်လုပ်ရန် အသိပေးချက် ခွင့်ပြုချက်တို့ လိုအပ်သည်။ ရုပ်ပိုင်းဆိုင်ရာ လှုပ်ရှားမှု ခွင့်ပြုချက်မှာ ရွေးချယ်နိုင်သည် - ၎င်းသည် သင့်လှုပ်ရှားမှု (လမ်းလျှောက်ခြင်း၊ ယာဉ်) ကို ပိုမိုတိကျစွာ သိရှိရန် ကူညီပေးသည်။</string>
     <string name="onboarding_before_ask_title">မမေးခင် သိထားရန်</string>
     <string name="onboarding_before_ask_intro">အောက်ပါ စနစ်တောင်းဆိုချက်များကို သင်တွေ့ရပါမည်-</string>
     <string name="onboarding_before_ask_location">• တည်နေရာ - မဖြစ်မနေ လိုအပ်သည်၊ သင့်နေရာကို မျှဝေရန်။</string>
     <string name="onboarding_before_ask_camera">• ကင်မရာ - ဖိတ်ကြားချက်ကုဒ်များကို စကင်န်ဖတ်ရန်။</string>
     <string name="onboarding_before_ask_notifications">• အသိပေးချက် - နောက်ကွယ်တွင် အလုပ်လုပ်ရန်။</string>
-    <string name="onboarding_before_ask_activity">• ရုပ်ပိုင်းဆိုင်ရာ လှုပ်ရှားမှု - ရွေးချယ်နိုင်သည်။ ၎င်းသည် LocaPeer ကို သင့်မှတ်တမ်းတွင် လမ်းလျှောက်ခြင်း၊ ကားမောင်းခြင်းနှင့် ရပ်နေခြင်းတို့ကို ပိုမိုတိကျစွာ သိရှိစေသည်။ ၎င်းကို ကျော်သွားနိုင်ပြီး နောက်မှ ဆက်တင်တွင် ပြန်ဖွင့်နိုင်သည်။</string>
+    <string name="onboarding_before_ask_activity">• ရုပ်ပိုင်းဆိုင်ရာ လှုပ်ရှားမှု - ရွေးချယ်နိုင်သည်။ ၎င်းသည် LocaPeer ကို သင့်မှတ်တမ်းတွင် လမ်းလျှောက်ခြင်း၊ ယာဉ်စီးခြင်းနှင့် ရပ်နေခြင်းတို့ကို ပိုမိုတိကျစွာ သိရှိစေသည်။ ၎င်းကို ကျော်သွားနိုင်ပြီး နောက်မှ ဆက်တင်တွင် ပြန်ဖွင့်နိုင်သည်။</string>
     <string name="onboarding_grant_permissions">ခွင့်ပြုချက်ပေးရန်</string>
     <string name="onboarding_bg_location_title">နောက်ကွယ် တည်နေရာ</string>
     <string name="onboarding_bg_location_desc">အက်ပ်ကို ပိတ်ထားချိန်တွင်လည်း သင့်အဆက်အသွယ်များကို အပ်ဒိတ်ပေးနိုင်ရန် နောက်မျက်နှာပြင်တွင် \'အမြဲတမ်း ခွင့်ပြုပါ\' ကို ရွေးချယ်ပေးပါ။</string>

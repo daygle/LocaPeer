@@ -51,7 +51,7 @@
     <string name="motion_walking">Na-aga ije</string>
     <string name="motion_running">Na-agba ọsọ</string>
     <string name="motion_cycling">Ịgba ígwè</string>
-    <string name="motion_driving">Ịkwọ ụgbọala</string>
+    <string name="motion_driving">Ụgbọala</string>
 
     <!-- ── Akụkụ nkwado ndabere ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Igodo Nzuzo</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">Batrị dị ala (&lt; 20%)</string>
     <string name="settings_minutes_short">Nkeji %1$d</string>
     <string name="settings_motion_detection">Nchọpụta Mmegharị</string>
-    <string name="settings_motion_detection_on">Na-edozi ụdị mmegharị gị (ije ije, ịkwọ ụgbọala) na akụkọ</string>
+    <string name="settings_motion_detection_on">Na-edozi ụdị mmegharị gị (ije ije, ụgbọala) na akụkọ</string>
     <string name="settings_motion_detection_off">Kwe ka ịnweta ọrụ anụ ahụ maka akara mmegharị ziri ezi</string>
     <string name="settings_motion_battery_title">Chekwaa batrị site na nchọpụta mmegharị</string>
     <string name="settings_motion_battery_subtitle">Kwe ka ohere ịnweta mmega ahụ ka a na-enyocha ebe ị nọ obere oge mgbe ị kwụ otu ebe ma ọ bụ na-eji ụkwụ aga.</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">Weghachi site na Nkwado Ndabere</string>
     <string name="onboarding_key_note">Emepụtara igodo nzuzo gị n\'ime ngwaọrụ ma ọ naghị ahapụ ngwaọrụ a.</string>
     <string name="onboarding_permissions_title">Ikike</string>
-    <string name="onboarding_permissions_desc">LocaPeer chọrọ ohere ebe iji kesaa ọnọdụ gị, ohere igwefoto iji nyochaa koodu òkù, na ohere ọkwa maka ọkwa n\'azụ. Ịnweta ọrụ anụ ahụ bụ nhọrọ - ọ na-enyere aka ịkọ mmegharị gị (ije ije, ịkwọ ụgbọala) nke ọma.</string>
+    <string name="onboarding_permissions_desc">LocaPeer chọrọ ohere ebe iji kesaa ọnọdụ gị, ohere igwefoto iji nyochaa koodu òkù, na ohere ọkwa maka ọkwa n\'azụ. Ịnweta ọrụ anụ ahụ bụ nhọrọ - ọ na-enyere aka ịkọ mmegharị gị (ije ije, ụgbọala) nke ọma.</string>
     <string name="onboarding_before_ask_title">Tupu anyị ajụọ</string>
     <string name="onboarding_before_ask_intro">Ị ga-ahụ mkpali sistemụ ole na ios n\'ekwentị gị:</string>
     <string name="onboarding_before_ask_location">• Ebe - achọrọ, iji kesaa ọnọdụ gị.</string>
     <string name="onboarding_before_ask_camera">• Igwefoto - iji nyochaa koodu òkù.</string>
     <string name="onboarding_before_ask_notifications">• Ọkwa - maka ọkwa n\'azụ.</string>
-    <string name="onboarding_before_ask_activity">• Ọrụ anụ ahụ - nhọrọ. Ọ na-enye LocaPeer ohere ịmata ije ije, ịkwọ ụgbọala na iguzo otu ebe nke ọma. Ị nwere ike ịfefe ya wee gbanye ya ma emechaa na Ntọala.</string>
+    <string name="onboarding_before_ask_activity">• Ọrụ anụ ahụ - nhọrọ. Ọ na-enye LocaPeer ohere ịmata ije ije, ịnọ n\'ụgbọala na iguzo otu ebe nke ọma. Ị nwere ike ịfefe ya wee gbanye ya ma emechaa na Ntọala.</string>
     <string name="onboarding_grant_permissions">Nye Ikike</string>
     <string name="onboarding_bg_location_title">Ebe n\'azụ</string>
     <string name="onboarding_bg_location_desc">Iji mee ka kọntaktị gị mara mgbe emechiri ngwa ahụ, biko họrọ \'Kwe ka oge niile\' na ihuenyo na-esote.</string>

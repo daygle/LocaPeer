@@ -51,7 +51,7 @@
     <string name="motion_walking">הליכה</string>
     <string name="motion_running">ריצה</string>
     <string name="motion_cycling">רכיבה על אופניים</string>
-    <string name="motion_driving">נהיגה</string>
+    <string name="motion_driving">כלי רכב</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">מפתח פרטי</string>
@@ -145,7 +145,7 @@
     <string name="settings_low_battery" formatted="false">סוללה חלשה (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d דק׳</string>
     <string name="settings_motion_detection">זיהוי תנועה</string>
-    <string name="settings_motion_detection_on">מדייק את סוג התנועה שלך (הליכה, נהיגה) בהיסטוריה</string>
+    <string name="settings_motion_detection_on">מדייק את סוג התנועה שלך (הליכה, כלי רכב) בהיסטוריה</string>
     <string name="settings_motion_detection_off">אפשר גישה לפעילות גופנית לתוויות תנועה מדויקות יותר</string>
     <string name="settings_motion_battery_title">חסכו בסוללה עם זיהוי תנועה</string>
     <string name="settings_motion_battery_subtitle">אפשרו גישה לפעילות גופנית כדי שהמיקום שלכם ייבדק בתדירות נמוכה יותר כשאתם במנוחה או הולכים ברגל.</string>
@@ -323,13 +323,13 @@
     <string name="onboarding_restore_from_backup">שחזר מגיבוי</string>
     <string name="onboarding_key_note">המפתח הפרטי שלך נוצר מקומית ולעולם אינו עוזב את המכשיר הזה.</string>
     <string name="onboarding_permissions_title">הרשאות</string>
-    <string name="onboarding_permissions_desc">‏LocaPeer זקוק לגישת מיקום כדי לשתף את מיקומך, לגישת מצלמה כדי לסרוק קודי הזמנה, ולגישת התראות עבור סטטוס רקע. גישה לפעילות גופנית היא אופציונלית - היא עוזרת לתייג את התנועה שלך (הליכה, נהיגה) בדיוק רב יותר.</string>
+    <string name="onboarding_permissions_desc">‏LocaPeer זקוק לגישת מיקום כדי לשתף את מיקומך, לגישת מצלמה כדי לסרוק קודי הזמנה, ולגישת התראות עבור סטטוס רקע. גישה לפעילות גופנית היא אופציונלית - היא עוזרת לתייג את התנועה שלך (הליכה, כלי רכב) בדיוק רב יותר.</string>
     <string name="onboarding_before_ask_title">לפני שנבקש</string>
     <string name="onboarding_before_ask_intro">בהמשך תראה כמה בקשות מערכת:</string>
     <string name="onboarding_before_ask_location">• מיקום - נדרש, כדי לשתף את מיקומך.</string>
     <string name="onboarding_before_ask_camera">• מצלמה - לסריקת קודי הזמנה.</string>
     <string name="onboarding_before_ask_notifications">• התראות - עבור סטטוס רקע.</string>
-    <string name="onboarding_before_ask_activity">• פעילות גופנית - אופציונלי. מאפשר ל-LocaPeer להבחין בדיוק רב יותר בין הליכה, נהיגה ועמידה. ניתן לדלג ולהפעיל מאוחר יותר בהגדרות.</string>
+    <string name="onboarding_before_ask_activity">• פעילות גופנית - אופציונלי. מאפשר ל-LocaPeer להבחין בדיוק רב יותר בין הליכה, נסיעה בכלי רכב ועמידה. ניתן לדלג ולהפעיל מאוחר יותר בהגדרות.</string>
     <string name="onboarding_grant_permissions">הענק הרשאות</string>
     <string name="onboarding_bg_location_title">מיקום ברקע</string>
     <string name="onboarding_bg_location_desc">כדי שאנשי הקשר שלך יישארו מעודכנים כשהאפליקציה סגורה, בחר \"אפשר תמיד\" במסך הבא.</string>

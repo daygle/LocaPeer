@@ -51,7 +51,7 @@
     <string name="motion_walking">روان دی</string>
     <string name="motion_running">ځغلي</string>
     <string name="motion_cycling">سایکل چلول</string>
-    <string name="motion_driving">موټر چلول</string>
+    <string name="motion_driving">نقلیه وسیله</string>
 
     <!-- ── د بیک اپ برخې ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">شخصي کیلي</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">ټیټه بیټرۍ (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d دقیقې</string>
     <string name="settings_motion_detection">د حرکت کشف</string>
-    <string name="settings_motion_detection_on">ستاسو د حرکت ډول (روان، موټر چلول) په تاریخچه کې روښانه کوي</string>
+    <string name="settings_motion_detection_on">ستاسو د حرکت ډول (روان، نقلیه وسیله) په تاریخچه کې روښانه کوي</string>
     <string name="settings_motion_detection_off">د ډیر دقیق حرکت لیبلونو لپاره فزیکي فعالیت ته د لاسرسي اجازه ورکړئ</string>
     <string name="settings_motion_battery_title">د حرکت په موندلو بیټرۍ وسپموئ</string>
     <string name="settings_motion_battery_subtitle">فزیکي فعالیت ته لاسرسی اجازه کړئ ترڅو کله چې ولاړ یاست یا پلی ځئ، ستاسو موقعیت لږ ځله وکتل شي.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">له بیک اپ څخه بیا رغول</string>
     <string name="onboarding_key_note">ستاسو شخصي کیلي په وسیله کې جوړیږي او هیڅکله دا وسیله نه پریږدي.</string>
     <string name="onboarding_permissions_title">اجازې</string>
-    <string name="onboarding_permissions_desc">LocaPeer ستاسو د ځای شریکولو لپاره د ځای لاسرسي، د بلنې کوډونو سکین کولو لپاره د کمرې لاسرسي، او د شالید حالت لپاره د خبرتیا لاسرسي ته اړتیا لري. فزیکي فعالیت ته لاسرسی اختیاري دی - دا ستاسو د حرکتونو (روان، موټر چلول) په دقیق ډول پیژندلو کې مرسته کوي.</string>
+    <string name="onboarding_permissions_desc">LocaPeer ستاسو د ځای شریکولو لپاره د ځای لاسرسي، د بلنې کوډونو سکین کولو لپاره د کمرې لاسرسي، او د شالید حالت لپاره د خبرتیا لاسرسي ته اړتیا لري. فزیکي فعالیت ته لاسرسی اختیاري دی - دا ستاسو د حرکتونو (روان، نقلیه وسیله) په دقیق ډول پیژندلو کې مرسته کوي.</string>
     <string name="onboarding_before_ask_title">مخکې له دې چې پوښتنه وکړو</string>
     <string name="onboarding_before_ask_intro">تاسو به وروسته د سیسټم ځینې غوښتنې وګورئ:</string>
     <string name="onboarding_before_ask_location">• ځای - اړین دی، ستاسو د موقعیت شریکولو لپاره.</string>
     <string name="onboarding_before_ask_camera">• کمره - د بلنې کوډونو سکین کولو لپاره.</string>
     <string name="onboarding_before_ask_notifications">• خبرتیاوې - د شالید حالت لپاره.</string>
-    <string name="onboarding_before_ask_activity">• فزیکي فعالیت - اختیاري. دا LocaPeer ته اجازه ورکوي چې ستاسو په تاریخچه کې روان، موټر چلول او ولاړ پاتې کیدل په دقیق ډول وپیژني. تاسو کولی شئ دا پریږدئ او وروسته یې په ترتیباتو کې فعال کړئ.</string>
+    <string name="onboarding_before_ask_activity">• فزیکي فعالیت - اختیاري. دا LocaPeer ته اجازه ورکوي چې ستاسو په تاریخچه کې روان، په نقلیه وسیله کې سفر او ولاړ پاتې کیدل په دقیق ډول وپیژني. تاسو کولی شئ دا پریږدئ او وروسته یې په ترتیباتو کې فعال کړئ.</string>
     <string name="onboarding_grant_permissions">اجازه ورکړئ</string>
     <string name="onboarding_bg_location_title">شالید ځای</string>
     <string name="onboarding_bg_location_desc">ترڅو اپلیکیشن بند وي هم ستاسو اړیکې تازه پاتې شي، مهرباني وکړئ په راتلونکي سکرین کې \'تل اجازه ورکړئ\' غوره کړئ.</string>

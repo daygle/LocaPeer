@@ -51,7 +51,7 @@
     <string name="motion_walking">پیاده‌روی</string>
     <string name="motion_running">دویدن</string>
     <string name="motion_cycling">دوچرخه‌سواری</string>
-    <string name="motion_driving">رانندگی</string>
+    <string name="motion_driving">وسیله نقلیه</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">کلید خصوصی</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">باتری کم (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d دقیقه</string>
     <string name="settings_motion_detection">تشخیص حرکت</string>
-    <string name="settings_motion_detection_on">نوع حرکت شما (پیاده‌روی، رانندگی) را در تاریخچه دقیق‌تر می‌کند</string>
+    <string name="settings_motion_detection_on">نوع حرکت شما (پیاده‌روی، وسیله نقلیه) را در تاریخچه دقیق‌تر می‌کند</string>
     <string name="settings_motion_detection_off">برای برچسب‌های حرکتی دقیق‌تر، دسترسی به فعالیت بدنی را مجاز کنید</string>
     <string name="settings_motion_battery_title">صرفه‌جویی در باتری با تشخیص حرکت</string>
     <string name="settings_motion_battery_subtitle">دسترسی به فعالیت بدنی را مجاز کنید تا وقتی ساکن هستید یا پیاده‌اید، موقعیت شما کمتر بررسی شود.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">بازیابی از پشتیبان</string>
     <string name="onboarding_key_note">کلید خصوصی شما به‌صورت محلی ساخته می‌شود و هرگز از این دستگاه خارج نمی‌شود.</string>
     <string name="onboarding_permissions_title">مجوزها</string>
-    <string name="onboarding_permissions_desc">LocaPeer برای اشتراک‌گذاری موقعیت به دسترسی مکان، برای اسکن کدهای دعوت به دوربین و برای وضعیت پس‌زمینه به اعلان‌ها نیاز دارد. دسترسی به فعالیت بدنی اختیاری است - به برچسب‌گذاری دقیق‌تر حرکت شما (پیاده‌روی، رانندگی) کمک می‌کند.</string>
+    <string name="onboarding_permissions_desc">LocaPeer برای اشتراک‌گذاری موقعیت به دسترسی مکان، برای اسکن کدهای دعوت به دوربین و برای وضعیت پس‌زمینه به اعلان‌ها نیاز دارد. دسترسی به فعالیت بدنی اختیاری است - به برچسب‌گذاری دقیق‌تر حرکت شما (پیاده‌روی، وسیله نقلیه) کمک می‌کند.</string>
     <string name="onboarding_before_ask_title">پیش از درخواست</string>
     <string name="onboarding_before_ask_intro">در ادامه چند پیام سیستمی خواهید دید:</string>
     <string name="onboarding_before_ask_location">• مکان - لازم است، برای اشتراک‌گذاری موقعیت شما.</string>
     <string name="onboarding_before_ask_camera">• دوربین - برای اسکن کدهای دعوت.</string>
     <string name="onboarding_before_ask_notifications">• اعلان‌ها - برای وضعیت پس‌زمینه.</string>
-    <string name="onboarding_before_ask_activity">• فعالیت بدنی - اختیاری. به LocaPeer امکان می‌دهد پیاده‌روی، رانندگی و سکون را دقیق‌تر تشخیص دهد. می‌توانید رد کنید و بعداً در تنظیمات فعالش کنید.</string>
+    <string name="onboarding_before_ask_activity">• فعالیت بدنی - اختیاری. به LocaPeer امکان می‌دهد پیاده‌روی، حرکت با وسیله نقلیه و سکون را دقیق‌تر تشخیص دهد. می‌توانید رد کنید و بعداً در تنظیمات فعالش کنید.</string>
     <string name="onboarding_grant_permissions">اعطای مجوزها</string>
     <string name="onboarding_bg_location_title">مکان در پس‌زمینه</string>
     <string name="onboarding_bg_location_desc">برای اینکه مخاطبین شما هنگام بسته‌بودن برنامه به‌روز بمانند، در صفحه بعد «همیشه مجاز» را انتخاب کنید.</string>

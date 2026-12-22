@@ -51,7 +51,7 @@
     <string name="motion_walking">歩行</string>
     <string name="motion_running">走行</string>
     <string name="motion_cycling">サイクリング</string>
-    <string name="motion_driving">運転</string>
+    <string name="motion_driving">乗り物</string>
 
     <!-- ── バックアップセクション ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">秘密鍵</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">低バッテリー (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d 分</string>
     <string name="settings_motion_detection">動作検出</string>
-    <string name="settings_motion_detection_on">履歴内の移動タイプ（歩行、運転）を精緻化します</string>
+    <string name="settings_motion_detection_on">履歴内の移動タイプ（歩行、乗り物）を精緻化します</string>
     <string name="settings_motion_detection_off">より正確な移動ラベルのために身体活動へのアクセスを許可してください</string>
     <string name="settings_motion_battery_title">動作検出でバッテリーを節約</string>
     <string name="settings_motion_battery_subtitle">身体活動へのアクセスを許可すると、静止中や徒歩中に位置情報を確認する頻度が減ります。</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">バックアップから復元</string>
     <string name="onboarding_key_note">秘密鍵はローカルで生成され、このデバイスの外に出ることはありません。</string>
     <string name="onboarding_permissions_title">権限</string>
-    <string name="onboarding_permissions_desc">LocaPeerには、位置情報を共有するための位置情報アクセス、招待コードをスキャンするためのカメラアクセス、バックグラウンドの状態を確認するための通知アクセスが必要です。身体活動へのアクセスは任意ですが、移動（歩行、運転）をより正確に判別するのに役立ちます。</string>
+    <string name="onboarding_permissions_desc">LocaPeerには、位置情報を共有するための位置情報アクセス、招待コードをスキャンするためのカメラアクセス、バックグラウンドの状態を確認するための通知アクセスが必要です。身体活動へのアクセスは任意ですが、移動（歩行、乗り物）をより正確に判別するのに役立ちます。</string>
     <string name="onboarding_before_ask_title">許可を求める前に</string>
     <string name="onboarding_before_ask_intro">次に、いくつかのシステムプロンプトが表示されます：</string>
     <string name="onboarding_before_ask_location">• 位置情報 - 現在地を共有するために必要です。</string>
     <string name="onboarding_before_ask_camera">• カメラ - 招待コードをスキャンするために使用します。</string>
     <string name="onboarding_before_ask_notifications">• 通知 - バックグラウンドの状態を表示するために使用します。</string>
-    <string name="onboarding_before_ask_activity">• 身体活動 - 任意です。歩行、運転、静止をより正確に判別できるようになります。スキップして後で設定から有効にすることもできます。</string>
+    <string name="onboarding_before_ask_activity">• 身体活動 - 任意です。歩行、乗り物での移動、静止をより正確に判別できるようになります。スキップして後で設定から有効にすることもできます。</string>
     <string name="onboarding_grant_permissions">権限を許可</string>
     <string name="onboarding_bg_location_title">バックグラウンドでの位置情報</string>
     <string name="onboarding_bg_location_desc">アプリが閉じている間も連絡先に情報を更新し続けるには、次の画面で「常に許可」を選択してください。</string>

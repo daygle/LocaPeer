@@ -51,7 +51,7 @@
     <string name="motion_walking">步行</string>
     <string name="motion_running">跑步</string>
     <string name="motion_cycling">骑行</string>
-    <string name="motion_driving">驾车</string>
+    <string name="motion_driving">交通工具</string>
 
     <!-- ── 备份部分 ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">私钥</string>
@@ -143,7 +143,7 @@
     <string name="settings_low_battery" formatted="false">低电量 (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d 分钟</string>
     <string name="settings_motion_detection">运动检测</string>
-    <string name="settings_motion_detection_on">优化历史记录中的运动类型 (步行, 驾车)</string>
+    <string name="settings_motion_detection_on">优化历史记录中的运动类型 (步行, 交通工具)</string>
     <string name="settings_motion_detection_off">允许访问身体活动以获得更准确的运动标签</string>
     <string name="settings_motion_battery_title">通过动作检测节省电量</string>
     <string name="settings_motion_battery_subtitle">允许访问身体活动，这样在你静止或步行时会减少检查位置的频率。</string>
@@ -311,13 +311,13 @@
     <string name="onboarding_restore_from_backup">从备份恢复</string>
     <string name="onboarding_key_note">您的私钥在本地生成，绝不会离开此设备。</string>
     <string name="onboarding_permissions_title">权限</string>
-    <string name="onboarding_permissions_desc">LocaPeer 需要位置权限以共享您的位置，需要摄像头权限以扫描邀请码，以及通知权限以显示后台状态。身体活动访问是可选的 - 它有助于更准确地标记您的运动 (步行, 驾车)。</string>
+    <string name="onboarding_permissions_desc">LocaPeer 需要位置权限以共享您的位置，需要摄像头权限以扫描邀请码，以及通知权限以显示后台状态。身体活动访问是可选的 - 它有助于更准确地标记您的运动 (步行, 交通工具)。</string>
     <string name="onboarding_before_ask_title">在请求权限前</string>
     <string name="onboarding_before_ask_intro">接下来您将看到几个系统提示：</string>
     <string name="onboarding_before_ask_location">• 位置 - 必选，用于共享您的位置。</string>
     <string name="onboarding_before_ask_camera">• 摄像头 - 用于扫描邀请码。</string>
     <string name="onboarding_before_ask_notifications">• 通知 - 用于后台状态。</string>
-    <string name="onboarding_before_ask_activity">• 身体活动 - 可选。它让 LocaPeer 更准确地识别步行、驾车和静止。您可以跳过它，稍后在设置中启用。</string>
+    <string name="onboarding_before_ask_activity">• 身体活动 - 可选。它让 LocaPeer 更准确地识别步行、乘坐交通工具和静止。您可以跳过它，稍后在设置中启用。</string>
     <string name="onboarding_grant_permissions">授予权限</string>
     <string name="onboarding_bg_location_title">后台位置</string>
     <string name="onboarding_bg_location_desc">为了在应用关闭时保持联系人更新，请在下一屏幕中选择“始终允许”。</string>

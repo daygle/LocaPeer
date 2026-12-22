@@ -51,7 +51,7 @@
     <string name="motion_walking">Tafiya</string>
     <string name="motion_running">Gudu</string>
     <string name="motion_cycling">Hawan keke</string>
-    <string name="motion_driving">Tuki</string>
+    <string name="motion_driving">Abin hawa</string>
 
     <!-- ── Bangaren hifadi ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">Maɓallin Sirri</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">Baturi Ya Yi Ƙasa (&lt; 20%)</string>
     <string name="settings_minutes_short">Minti %1$d</string>
     <string name="settings_motion_detection">Gano Motsi</string>
-    <string name="settings_motion_detection_on">Yana tace nau\'in motsin ku (tafiya, tuki) a tarihi</string>
+    <string name="settings_motion_detection_on">Yana tace nau\'in motsin ku (tafiya, abin hawa) a tarihi</string>
     <string name="settings_motion_detection_off">Ba da damar shiga ayyukan jiki don ingantaccen lakabin motsi</string>
     <string name="settings_motion_battery_title">Ajiye batir da gano motsi</string>
     <string name="settings_motion_battery_subtitle">Ba da damar samun ayyukan jiki domin a riƙa duba wurinka ƙasa da haka lokacin da kake tsaye ko a ƙafa.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">Mayar Daga Hifadi</string>
     <string name="onboarding_key_note">Maɓallin sirrin ku ana samar da shi ne a cikin na\'urar kuma ba ya barin wannan na\'urar.</string>
     <string name="onboarding_permissions_title">Izini</string>
-    <string name="onboarding_permissions_desc">LocaPeer tana buƙatar shiga wuri don raba matsayinku, shiga kamara don duba lambobin gayyata, da shiga sanarwa don matsayin bango. Shiga ayyukan jiki na zaɓi ne - yana taimakawa lakabin motsin ku (tafiya, tuki) mafi inganci.</string>
+    <string name="onboarding_permissions_desc">LocaPeer tana buƙatar shiga wuri don raba matsayinku, shiga kamara don duba lambobin gayyata, da shiga sanarwa don matsayin bango. Shiga ayyukan jiki na zaɓi ne - yana taimakawa lakabin motsin ku (tafiya, abin hawa) mafi inganci.</string>
     <string name="onboarding_before_ask_title">Kafin mu tambaya</string>
     <string name="onboarding_before_ask_intro">Zaku ga wasu bukatu na tsarin kamar haka:</string>
     <string name="onboarding_before_ask_location">• Wuri - ana buƙata, don raba matsayinku.</string>
     <string name="onboarding_before_ask_camera">• Kamara - don duba lambobin gayyata.</string>
     <string name="onboarding_before_ask_notifications">• Sanarwa - don matsayin bango.</string>
-    <string name="onboarding_before_ask_activity">• Ayyukan jiki - na zaɓi. Yana bawa LocaPeer damar bambance tafiya, tuki da tsayawa cak mafi inganci. Kuna iya tsallake shi kuma ku kunna shi daga baya a Saituna.</string>
+    <string name="onboarding_before_ask_activity">• Ayyukan jiki - na zaɓi. Yana bawa LocaPeer damar bambance tafiya, shiga abin hawa da tsayawa cak mafi inganci. Kuna iya tsallake shi kuma ku kunna shi daga baya a Saituna.</string>
     <string name="onboarding_grant_permissions">Ba Da Izini</string>
     <string name="onboarding_bg_location_title">Wurin Bango</string>
     <string name="onboarding_bg_location_desc">Don sanya lambobinku zama da sabon bayani lokacin da app ɗin yake a rufe, da fatan za a zaɓi \'A kowane lokaci\' a allon na gaba.</string>

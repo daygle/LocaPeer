@@ -51,7 +51,7 @@
     <string name="motion_walking">হাঁটা</string>
     <string name="motion_running">দৌড়ানো</string>
     <string name="motion_cycling">সাইকেল চালানো</string>
-    <string name="motion_driving">ড্রাইভিং</string>
+    <string name="motion_driving">যানবাহন</string>
 
     <!-- ── Backup sections ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">ব্যক্তিগত কী</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">কম ব্যাটারি (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d মিনিট</string>
     <string name="settings_motion_detection">গতি শনাক্তকরণ</string>
-    <string name="settings_motion_detection_on">ইতিহাসে আপনার গতির ধরন (হাঁটা, গাড়ি চালানো) পরিশীলিত করে</string>
+    <string name="settings_motion_detection_on">ইতিহাসে আপনার গতির ধরন (হাঁটা, যানবাহন) পরিশীলিত করে</string>
     <string name="settings_motion_detection_off">আরও নির্ভুল গতির লেবেলের জন্য শারীরিক কার্যকলাপে অ্যাক্সেস অনুমতি দিন</string>
     <string name="settings_motion_battery_title">গতি শনাক্তকরণ দিয়ে ব্যাটারি বাঁচান</string>
     <string name="settings_motion_battery_subtitle">শারীরিক কার্যকলাপে অ্যাক্সেস দিন, যাতে আপনি স্থির থাকলে বা হাঁটলে আপনার অবস্থান কম ঘন ঘন যাচাই হয়।</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">ব্যাকআপ থেকে পুনরুদ্ধার করুন</string>
     <string name="onboarding_key_note">আপনার ব্যক্তিগত কী স্থানীয়ভাবে তৈরি হয় এবং কখনো এই ডিভাইস ছেড়ে যায় না।</string>
     <string name="onboarding_permissions_title">অনুমতি</string>
-    <string name="onboarding_permissions_desc">LocaPeer-এর আপনার অবস্থান শেয়ার করতে অবস্থান অ্যাক্সেস, আমন্ত্রণ কোড স্ক্যান করতে ক্যামেরা অ্যাক্সেস এবং ব্যাকগ্রাউন্ড স্ট্যাটাসের জন্য বিজ্ঞপ্তি অ্যাক্সেস প্রয়োজন। শারীরিক কার্যকলাপ অ্যাক্সেস ঐচ্ছিক - এটি আপনার গতি (হাঁটা, গাড়ি চালানো) আরও নির্ভুলভাবে লেবেল করতে সাহায্য করে।</string>
+    <string name="onboarding_permissions_desc">LocaPeer-এর আপনার অবস্থান শেয়ার করতে অবস্থান অ্যাক্সেস, আমন্ত্রণ কোড স্ক্যান করতে ক্যামেরা অ্যাক্সেস এবং ব্যাকগ্রাউন্ড স্ট্যাটাসের জন্য বিজ্ঞপ্তি অ্যাক্সেস প্রয়োজন। শারীরিক কার্যকলাপ অ্যাক্সেস ঐচ্ছিক - এটি আপনার গতি (হাঁটা, যানবাহন) আরও নির্ভুলভাবে লেবেল করতে সাহায্য করে।</string>
     <string name="onboarding_before_ask_title">জিজ্ঞাসার আগে</string>
     <string name="onboarding_before_ask_intro">পরবর্তীতে আপনি কয়েকটি সিস্টেম অনুরোধ দেখবেন:</string>
     <string name="onboarding_before_ask_location">• অবস্থান - প্রয়োজনীয়, আপনার অবস্থান শেয়ার করতে।</string>
     <string name="onboarding_before_ask_camera">• ক্যামেরা - আমন্ত্রণ কোড স্ক্যান করতে।</string>
     <string name="onboarding_before_ask_notifications">• বিজ্ঞপ্তি - ব্যাকগ্রাউন্ড স্ট্যাটাসের জন্য।</string>
-    <string name="onboarding_before_ask_activity">• শারীরিক কার্যকলাপ - ঐচ্ছিক। এটি LocaPeer-কে হাঁটা, গাড়ি চালানো ও স্থির থাকা আরও নির্ভুলভাবে আলাদা করতে দেয়। এড়িয়ে যেতে পারেন এবং পরে সেটিংসে চালু করতে পারেন।</string>
+    <string name="onboarding_before_ask_activity">• শারীরিক কার্যকলাপ - ঐচ্ছিক। এটি LocaPeer-কে হাঁটা, যানবাহনে চলা ও স্থির থাকা আরও নির্ভুলভাবে আলাদা করতে দেয়। এড়িয়ে যেতে পারেন এবং পরে সেটিংসে চালু করতে পারেন।</string>
     <string name="onboarding_grant_permissions">অনুমতি দিন</string>
     <string name="onboarding_bg_location_title">ব্যাকগ্রাউন্ড অবস্থান</string>
     <string name="onboarding_bg_location_desc">অ্যাপ বন্ধ থাকাকালীন আপনার পরিচিতিদের আপডেট রাখতে, পরবর্তী স্ক্রিনে \"সবসময় অনুমতি দিন\" বাছুন।</string>

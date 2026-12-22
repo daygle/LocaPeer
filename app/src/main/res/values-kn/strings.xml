@@ -51,7 +51,7 @@
     <string name="motion_walking">ನಡೆಯುತ್ತಿದ್ದಾರೆ</string>
     <string name="motion_running">ಓಡುತ್ತಿದ್ದಾರೆ</string>
     <string name="motion_cycling">ಸೈಕ್ಲಿಂಗ್</string>
-    <string name="motion_driving">ಡ್ರೈವಿಂಗ್</string>
+    <string name="motion_driving">ವಾಹನ</string>
 
     <!-- ── ಬ್ಯಾಕಪ್ ವಿಭಾಗಗಳು ────────────────────────────────────────────────── -->
     <string name="backup_section_private_key">ಖಾಸಗಿ ಕೀಲಿ</string>
@@ -144,7 +144,7 @@
     <string name="settings_low_battery" formatted="false">ಕಡಿಮೆ ಬ್ಯಾಟರಿ (&lt; 20%)</string>
     <string name="settings_minutes_short">%1$d ನಿಮಿಷ</string>
     <string name="settings_motion_detection">ಚಲನೆ ಪತ್ತೆಹಚ್ಚುವಿಕೆ</string>
-    <string name="settings_motion_detection_on">ಇತಿಹಾಸದಲ್ಲಿ ನಿಮ್ಮ ಚಲನೆಯ ಪ್ರಕಾರವನ್ನು (ನಡಿಗೆ, ಚಾಲನೆ) ಪರಿಷ್ಕರಿಸುತ್ತದೆ</string>
+    <string name="settings_motion_detection_on">ಇತಿಹಾಸದಲ್ಲಿ ನಿಮ್ಮ ಚಲನೆಯ ಪ್ರಕಾರವನ್ನು (ನಡಿಗೆ, ವಾಹನ) ಪರಿಷ್ಕರಿಸುತ್ತದೆ</string>
     <string name="settings_motion_detection_off">ಹೆಚ್ಚು ನಿಖರವಾದ ಚಲನೆಯ ಲೇಬಲ್‌ಗಳಿಗಾಗಿ ದೈಹಿಕ ಚಟುವಟಿಕೆಯ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ</string>
     <string name="settings_motion_battery_title">ಚಲನೆ ಪತ್ತೆಯಿಂದ ಬ್ಯಾಟರಿ ಉಳಿಸಿ</string>
     <string name="settings_motion_battery_subtitle">ನೀವು ನಿಂತಿರುವಾಗ ಅಥವಾ ನಡೆಯುತ್ತಿರುವಾಗ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಕಡಿಮೆ ಬಾರಿ ಪರಿಶೀಲಿಸಲು ದೈಹಿಕ ಚಟುವಟಿಕೆ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.</string>
@@ -317,13 +317,13 @@
     <string name="onboarding_restore_from_backup">ಬ್ಯಾಕಪ್‌ನಿಂದ ಮರುಸ್ಥಾಪಿಸಿ</string>
     <string name="onboarding_key_note">ನಿಮ್ಮ ಖಾಸಗಿ ಕೀಲಿಯನ್ನು ಸ್ಥಳೀಯವಾಗಿ ರಚಿಸಲಾಗಿದೆ ಮತ್ತು ಈ ಸಾಧನವನ್ನು ಎಂದಿಗೂ ಬಿಡುವುದಿಲ್ಲ.</string>
     <string name="onboarding_permissions_title">ಅನುಮತಿಗಳು</string>
-    <string name="onboarding_permissions_desc">ನಿಮ್ಮ ಸ್ಥಾನವನ್ನು ಹಂಚಿಕೊಳ್ಳಲು LocaPeer ಗೆ ಸ್ಥಳ ಪ್ರವೇಶ, ಆಹ್ವಾನ ಕೋಡ್‌ಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶ ಮತ್ತು ಹಿನ್ನೆಲೆ ಸ್ಥಿತಿಗಾಗಿ ಅಧಿಸೂಚನೆ ಪ್ರವೇಶದ ಅಗತ್ಯವಿದೆ. ದೈಹಿಕ ಚಟುವಟಿಕೆಯ ಪ್ರವೇಶ ಐಚ್ಛಿಕವಾಗಿದೆ - ಇದು ನಿಮ್ಮ ಚಲನೆಯನ್ನು (ನಡಿಗೆ, ಚಾಲನೆ) ಹೆಚ್ಚು ನಿಖರವಾಗಿ ಲೇಬಲ್ ಮಾಡಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.</string>
+    <string name="onboarding_permissions_desc">ನಿಮ್ಮ ಸ್ಥಾನವನ್ನು ಹಂಚಿಕೊಳ್ಳಲು LocaPeer ಗೆ ಸ್ಥಳ ಪ್ರವೇಶ, ಆಹ್ವಾನ ಕೋಡ್‌ಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶ ಮತ್ತು ಹಿನ್ನೆಲೆ ಸ್ಥಿತಿಗಾಗಿ ಅಧಿಸೂಚನೆ ಪ್ರವೇಶದ ಅಗತ್ಯವಿದೆ. ದೈಹಿಕ ಚಟುವಟಿಕೆಯ ಪ್ರವೇಶ ಐಚ್ಛಿಕವಾಗಿದೆ - ಇದು ನಿಮ್ಮ ಚಲನೆಯನ್ನು (ನಡಿಗೆ, ವಾಹನ) ಹೆಚ್ಚು ನಿಖರವಾಗಿ ಲೇಬಲ್ ಮಾಡಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.</string>
     <string name="onboarding_before_ask_title">ನಾವು ಕೇಳುವ ಮೊದಲು</string>
     <string name="onboarding_before_ask_intro">ನೀವು ಮುಂದೆ ಕೆಲವು ಸಿಸ್ಟಮ್ ಪ್ರಾಂಪ್ಟ್‌ಗಳನ್ನು ನೋಡುತ್ತೀರಿ:</string>
     <string name="onboarding_before_ask_location">• ಸ್ಥಳ - ಅಗತ್ಯವಿದೆ, ನಿಮ್ಮ ಸ್ಥಾನವನ್ನು ಹಂಚಿಕೊಳ್ಳಲು.</string>
     <string name="onboarding_before_ask_camera">• ಕ್ಯಾಮೆರಾ - ಆಹ್ವಾನ ಕೋಡ್‌ಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಲು.</string>
     <string name="onboarding_before_ask_notifications">• ಅಧಿಸೂಚನೆಗಳು - ಹಿನ್ನೆಲೆ ಸ್ಥಿತಿಗಾಗಿ.</string>
-    <string name="onboarding_before_ask_activity">• ದೈಹಿಕ ಚಟುವಟಿಕೆ - ಐಚ್ಛಿಕ. ಇದು LocaPeer ಗೆ ನಿಮ್ಮ ಇತಿಹಾಸದಲ್ಲಿ ನಡಿಗೆ, ಚಾಲನೆ ಮತ್ತು ಸ್ಥಿರವಾಗಿ ನಿಲ್ಲುವುದನ್ನು ಹೆಚ್ಚು ನಿಖರವಾಗಿ ಪ್ರತ್ಯೇಕಿಸಲು ಅನುವು ಮಾಡಿಕೊಡುತ್ತದೆ. ನೀವು ಅದನ್ನು ಬಿಟ್ಟು ನಂತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಬಹುದು.</string>
+    <string name="onboarding_before_ask_activity">• ದೈಹಿಕ ಚಟುವಟಿಕೆ - ಐಚ್ಛಿಕ. ಇದು LocaPeer ಗೆ ನಿಮ್ಮ ಇತಿಹಾಸದಲ್ಲಿ ನಡಿಗೆ, ವಾಹನದಲ್ಲಿ ಪ್ರಯಾಣ ಮತ್ತು ಸ್ಥಿರವಾಗಿ ನಿಲ್ಲುವುದನ್ನು ಹೆಚ್ಚು ನಿಖರವಾಗಿ ಪ್ರತ್ಯೇಕಿಸಲು ಅನುವು ಮಾಡಿಕೊಡುತ್ತದೆ. ನೀವು ಅದನ್ನು ಬಿಟ್ಟು ನಂತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಬಹುದು.</string>
     <string name="onboarding_grant_permissions">ಅನುಮತಿಗಳನ್ನು ನೀಡಿ</string>
     <string name="onboarding_bg_location_title">ಹಿನ್ನೆಲೆ ಸ್ಥಳ</string>
     <string name="onboarding_bg_location_desc">ಅಪ್ಲಿಕೇಶನ್ ಮುಚ್ಚಿದಾಗ ನಿಮ್ಮ ಸಂಪರ್ಕಗಳನ್ನು ನವೀಕರಿಸಲು, ದಯವಿಟ್ಟು ಮುಂದಿನ ಪರದೆಯಲ್ಲಿ \'ಎಲ್ಲಾ ಸಮಯದಲ್ಲೂ ಅನುಮತಿಸಿ\' ಆಯ್ಕೆಮಾಡಿ.</string>
