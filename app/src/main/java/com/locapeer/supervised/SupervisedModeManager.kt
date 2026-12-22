@@ -164,15 +164,14 @@ class SupervisedModeManager @Inject constructor(
         // The supervisor may already have answered while this request was being prepared.
         if (unlockRequestId() != requestId) return
         try {
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val payload = json.encodeToString(
                 UnlockRequestPayload(
                     requestId = requestId,
                     deviceName = settings.displayName.ifBlank { pubHex.take(8) }
                 )
             )
-            val event = NostrEvent.build(
-                privKeyHex = privHex,
+            val event = NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.SUPERVISED_UNLOCK_REQUEST,
                 content = payload,
@@ -243,15 +242,14 @@ class SupervisedModeManager @Inject constructor(
         if (supervisorPubkey.isEmpty() || !settings.supervisionActive) return abandonDisableRequest(requestId)
         if (disableRequestId() != requestId) return
         try {
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val payload = json.encodeToString(
                 SupervisedDisableRequestPayload(
                     requestId = requestId,
                     deviceName = settings.displayName.ifBlank { pubHex.take(8) }
                 )
             )
-            val event = NostrEvent.build(
-                privKeyHex = privHex,
+            val event = NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.SUPERVISED_DISABLE_REQUEST,
                 content = payload,
@@ -376,7 +374,7 @@ class SupervisedModeManager @Inject constructor(
             if (supervisorPubkey.isEmpty() || !settings.supervisionPending ||
                 settings.supervisionRequestSent || settings.supervisorPubkey != supervisorPubkey
             ) return
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             // One of our own enabled relays (a connected one if any): a peer's relay we happen
             // to be connected to is not somewhere the supervisor can reach us later.
             val myRelay = relayClient.advertisedRelay()
@@ -390,8 +388,7 @@ class SupervisedModeManager @Inject constructor(
                     requestedAt = settings.supervisionRequestedAt.takeIf { it > 0 },
                 )
             )
-            val event = NostrEvent.build(
-                privKeyHex = privHex,
+            val event = NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.SUPERVISED_REGISTER,
                 content = payload,
@@ -424,10 +421,9 @@ class SupervisedModeManager @Inject constructor(
         if (!settings.supervisionActive) return
         val supervisorPubkey = settings.supervisorPubkey
         if (supervisorPubkey.isEmpty()) return
-        val (privHex, pubHex) = keyManager.ensureKeypair()
+        val (_, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(SupervisedWipePayload(devicePubkeyHex = pubHex))
-        val event = NostrEvent.build(
-            privKeyHex = privHex,
+        val event = NostrEvent.rumor(
             pubKeyHex = pubHex,
             kind = com.locapeer.nostr.NostrEventKind.SUPERVISED_WIPE_NOTICE,
             content = payload,

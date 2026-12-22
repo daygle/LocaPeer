@@ -311,7 +311,7 @@ class PeerSharingViewModel @Inject constructor(
           // A key or crypto failure must surface as a log line, not crash the screen.
           try {
             val peer = peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val settings = prefs.settings.first()
             val myRelay = relayClient.advertisedRelay()
             val payload = TrackRequestPayload(
@@ -327,8 +327,7 @@ class PeerSharingViewModel @Inject constructor(
             )
             relayClient.connect(peer.relayUrl)
             relayClient.publishEvent(
-                NostrEvent.build(
-                    privKeyHex = privHex,
+                NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.TRACK_REQUEST,
                     content = json.encodeToString(payload),

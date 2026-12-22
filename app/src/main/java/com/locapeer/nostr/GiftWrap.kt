@@ -31,10 +31,9 @@ const val STORED_EVENT_RELAY_TTL_S = 30L * 24 * 3600
 /**
  * NIP-59 gift wrap: how every LocaPeer event goes over a relay.
  *
- * The app's event is the *rumor*: built and signed as before (so its id is unchanged), then sent
- * without its signature, so a leaked copy proves nothing about who wrote it. The rumor is
- * encrypted to the recipient inside a *seal* (kind 13) that the sender signs, and the seal is
- * encrypted again inside the *gift wrap* (kind 1059, or 21059 for ephemeral signals) signed by a
+ * The app's event is the *rumor* (see [NostrEvent.rumor]). It is never signed, so a leaked copy
+ * proves nothing about who wrote it. The rumor is encrypted to the recipient inside a *seal*
+ * (kind 13) that the sender signs, and the seal is encrypted again inside the *gift wrap* (kind 1059, or 21059 for ephemeral signals) signed by a
  * key made for that one event. A relay sees only the recipient's `p` tag, a one-time pubkey, a
  * blurred time and the NIP-40 `expiration` tag (an ephemeral wrap, which relays never store, has one
  * only if its event does).
@@ -50,8 +49,9 @@ internal object GiftWrap {
             ?.takeIf { isHex64(it) }
 
     /**
-     * Wraps [inner] (an event signed by [senderPrivHex]) for [recipient]. [ephemeral] picks kind
-     * 21059, dated now: relays keep none, so there is no later reader to hide the time from.
+     * Wraps [inner] for [recipient] in a seal signed by [senderPrivHex], the key of [inner]'s
+     * author. A signature on [inner] (a queued row from an older version) is left out. [ephemeral]
+     * picks kind 21059, dated now: relays keep none, so there is no later reader to hide the time from.
      */
     fun wrap(
         inner: NostrEvent,
@@ -62,7 +62,7 @@ internal object GiftWrap {
         nowSec: Long = System.currentTimeMillis() / 1000L,
     ): NostrEvent {
         val senderPriv = crypto.hexToBytes(senderPrivHex)
-        val seal = NostrEvent.build(
+        val seal = NostrEvent.buildSigned(
             privKeyHex = senderPrivHex,
             pubKeyHex = inner.pubkey,
             kind = NostrEventKind.SEAL,
@@ -79,7 +79,7 @@ internal object GiftWrap {
         // window: [nowSec] is at or after the wrap's backdated time, so it never expires early.
         val expiration = inner.tags.firstOrNull { it.size >= 2 && it[0] == "expiration" }
             ?: listOf("expiration", (nowSec + STORED_EVENT_RELAY_TTL_S).toString()).takeUnless { ephemeral }
-        return NostrEvent.build(
+        return NostrEvent.buildSigned(
             privKeyHex = wrapPrivHex,
             pubKeyHex = wrapPubHex,
             kind = if (ephemeral) NostrEventKind.EPHEMERAL_GIFT_WRAP else NostrEventKind.GIFT_WRAP,

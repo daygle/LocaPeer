@@ -282,7 +282,7 @@ class ContactAddApprovalManager @Inject constructor(
         publish()
 
         try {
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val payload = json.encodeToString(
                 ContactAddRequestPayload(
                     requestId = requestId,
@@ -291,8 +291,7 @@ class ContactAddApprovalManager @Inject constructor(
                 )
             )
             relayClient.publishEvent(
-                NostrEvent.build(
-                    privKeyHex = privHex,
+                NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.CONTACT_ADD_REQUEST,
                     content = payload,

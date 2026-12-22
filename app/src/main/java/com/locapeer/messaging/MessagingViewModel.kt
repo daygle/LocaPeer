@@ -388,7 +388,7 @@ class MessagingViewModel @Inject constructor(
                         return@launchToCompletion
                     }
                 }
-                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val (_, pubHex) = keyManager.ensureKeypair()
                 val owner = circle.creatorPubkey
                 if (owner.isBlank() || owner.equals(pubHex, ignoreCase = true)) {
                     // Nobody to notify here - a blank creator predates ownership and our own
@@ -407,8 +407,7 @@ class MessagingViewModel @Inject constructor(
                     val payload = json.encodeToString(
                         com.locapeer.circles.CircleLeavePayload(circleId, circle.controlVersion.takeIf { it > 0 })
                     )
-                    val event = NostrEvent.build(
-                        privKeyHex = privHex,
+                    val event = NostrEvent.rumor(
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.CIRCLE_LEAVE,
                         content = payload,
@@ -506,8 +505,7 @@ class MessagingViewModel @Inject constructor(
                 withContext(Dispatchers.Default) {
                     members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
                         try {
-                            val event = NostrEvent.build(
-                                privKeyHex = privHex,
+                            val event = NostrEvent.rumor(
                                 pubKeyHex = pubHex,
                                 kind = NostrEventKind.ENCRYPTED_DM,
                                 content = envelope,
@@ -663,8 +661,7 @@ class MessagingViewModel @Inject constructor(
                 withContext(Dispatchers.Default) {
                     members.filter { !it.equals(pubHex, ignoreCase = true) }.forEach { memberPub ->
                         try {
-                            val event = NostrEvent.build(
-                                privKeyHex = privHex,
+                            val event = NostrEvent.rumor(
                                 pubKeyHex = pubHex,
                                 kind = NostrEventKind.ENCRYPTED_DM,
                                 content = outerGroupEnvelope,
@@ -785,7 +782,7 @@ class MessagingViewModel @Inject constructor(
             val targetId = wireMessageId(msg)
             if (targetId.isNullOrBlank()) return
             val payload = json.encodeToString(ReactionPayload(targetId, emoji ?: "", groupId))
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val recipients = if (groupId != null) {
                 circleDao.getMemberPubkeys(groupId).filter { !it.equals(pubHex, ignoreCase = true) }
             } else {
@@ -794,8 +791,7 @@ class MessagingViewModel @Inject constructor(
             withContext(Dispatchers.Default) {
                 recipients.forEach { recipientPub ->
                     try {
-                        val event = NostrEvent.build(
-                            privKeyHex = privHex,
+                        val event = NostrEvent.rumor(
                             pubKeyHex = pubHex,
                             kind = NostrEventKind.MESSAGE_REACTION,
                             content = payload,
@@ -841,7 +837,7 @@ class MessagingViewModel @Inject constructor(
 
     private suspend fun deleteMessageFromRemoteNow(msg: MessageEntity) {
         try {
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             // Collect every relay event id we need to invalidate - either the single 1:1
             // event id or all per-recipient fan-out ids from a circle message. Each id
             // becomes its own NIP-09 kind-5 event so every contact gets exactly the kind-5
@@ -879,8 +875,7 @@ class MessagingViewModel @Inject constructor(
                 return
             }
             targets.forEach { (targetEventId, recipient) ->
-                val event = NostrEvent.build(
-                    privKeyHex = privHex,
+                val event = NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.EVENT_DELETION,
                     content = "Deleting message",
@@ -996,7 +991,7 @@ class MessagingViewModel @Inject constructor(
                     return@launchToCompletion
                 }
                 val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
-                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val (_, pubHex) = keyManager.ensureKeypair()
                 // Only a message of this conversation that the contact also holds can be quoted.
                 val quoted = replyTo?.takeIf {
                     it.groupId == null && it.peerId == peerId && it.nostrEventId.isNotBlank()
@@ -1004,8 +999,7 @@ class MessagingViewModel @Inject constructor(
 
                 val event = withContext(Dispatchers.Default) {
                     val tags = listOf(listOf("p", peer.publicKeyHex))
-                    NostrEvent.build(
-                        privKeyHex = privHex,
+                    NostrEvent.rumor(
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.ENCRYPTED_DM,
                         content = content,
@@ -1036,7 +1030,7 @@ class MessagingViewModel @Inject constructor(
                 // The reply went out as ordinary text, which older versions show as is; the link
                 // to the quoted message follows as its own event for versions that understand it.
                 if (quoted != null) {
-                    sendReplyLink(peer.publicKeyHex, event.id, quoted.nostrEventId, privHex, pubHex)
+                    sendReplyLink(peer.publicKeyHex, event.id, quoted.nostrEventId, pubHex)
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -1053,14 +1047,12 @@ class MessagingViewModel @Inject constructor(
         recipientPub: String,
         replyEventId: String,
         targetEventId: String,
-        privHex: String,
         pubHex: String
     ) {
         try {
             val payload = json.encodeToString(MessageReplyPayload(replyEventId, targetEventId))
             val event = withContext(Dispatchers.Default) {
-                NostrEvent.build(
-                    privKeyHex = privHex,
+                NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.MESSAGE_REPLY,
                     content = payload,
@@ -1104,7 +1096,7 @@ class MessagingViewModel @Inject constructor(
                 // One time for the payload and the local row, so every device orders edits alike.
                 val editedAt = System.currentTimeMillis()
                 val payload = json.encodeToString(MessageEditPayload(targetId, text, groupId, editedAt))
-                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val (_, pubHex) = keyManager.ensureKeypair()
                 val recipients = if (groupId != null) {
                     circleDao.getMemberPubkeys(groupId).filter { !it.equals(pubHex, ignoreCase = true) }
                 } else {
@@ -1114,8 +1106,7 @@ class MessagingViewModel @Inject constructor(
                 withContext(Dispatchers.Default) {
                     recipients.forEach { recipientPub ->
                         try {
-                            val event = NostrEvent.build(
-                                privKeyHex = privHex,
+                            val event = NostrEvent.rumor(
                                 pubKeyHex = pubHex,
                                 kind = NostrEventKind.MESSAGE_EDIT,
                                 content = payload,
@@ -1475,11 +1466,10 @@ class MessagingViewModel @Inject constructor(
         launchToCompletion {
             try {
                 val peer = peerDao.getPeer(peerId) ?: return@launchToCompletion
-                val (privHex, pubHex) = keyManager.ensureKeypair()
+                val (_, pubHex) = keyManager.ensureKeypair()
                 val plaintext = MediaWire.encode(media)
                 val event = withContext(Dispatchers.Default) {
-                    NostrEvent.build(
-                        privKeyHex = privHex,
+                    NostrEvent.rumor(
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.ENCRYPTED_DM,
                         content = plaintext,
@@ -1579,13 +1569,12 @@ class MessagingViewModel @Inject constructor(
         if (eventIds.isEmpty()) return
         try {
             val peer = peerDao.getPeer(peerPubkey) ?: return
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             // Receivers bound how many ids one receipt may carry, so a large backlog is split.
             eventIds.chunked(ReadReceiptPayload.SEND_CHUNK).forEach { chunk ->
                 val payload = json.encodeToString(ReadReceiptPayload(chunk))
                 val event = withContext(Dispatchers.Default) {
-                    NostrEvent.build(
-                        privKeyHex = privHex,
+                    NostrEvent.rumor(
                         pubKeyHex = pubHex,
                         kind = NostrEventKind.READ_RECEIPT,
                         content = payload,
@@ -1605,11 +1594,10 @@ class MessagingViewModel @Inject constructor(
     private suspend fun sendTypingEvent(peerPubkey: String) {
         try {
             val peer = peerDao.getPeer(peerPubkey) ?: return
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
 
             val event = withContext(Dispatchers.Default) {
-                NostrEvent.build(
-                    privKeyHex = privHex,
+                NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.TYPING,
                     content = "{\"typing\":true}",

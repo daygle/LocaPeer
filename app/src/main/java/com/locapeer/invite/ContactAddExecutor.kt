@@ -203,7 +203,7 @@ class ContactAddExecutor @Inject constructor(
      *  failed instead of claiming the contact was asked. */
     private suspend fun sendTrackRequest(target: InviteData): Boolean {
         try {
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val settings = prefs.settings.first()
             val myRelay = relayClient.advertisedRelay()
 
@@ -215,8 +215,7 @@ class ContactAddExecutor @Inject constructor(
                 senderDeviceId = pubHex,
                 senderRelayUrl = myRelay,
             )
-            val event = NostrEvent.build(
-                privKeyHex = privHex,
+            val event = NostrEvent.rumor(
                 pubKeyHex = pubHex,
                 kind = NostrEventKind.TRACK_REQUEST,
                 content = json.encodeToString(payload),

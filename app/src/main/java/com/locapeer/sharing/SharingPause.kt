@@ -43,13 +43,12 @@ class SharingPauseNotifier @Inject constructor(
     suspend fun notify(deviceIds: Collection<String>, quietUntilMs: Long) {
         if (deviceIds.isEmpty()) return
         try {
-            val (privHex, pubHex) = keyManager.ensureKeypair()
+            val (_, pubHex) = keyManager.ensureKeypair()
             val content = json.encodeToString(SharingPausePayload(pubHex, quietUntilMs))
             for (deviceId in deviceIds) {
                 val peer = peerDao.getPeer(deviceId) ?: continue
                 if (peer.locationRole != PeerEntity.ROLE_SEND && peer.locationRole != PeerEntity.ROLE_SEND_RECEIVE) continue
-                val event = NostrEvent.build(
-                    privKeyHex = privHex,
+                val event = NostrEvent.rumor(
                     pubKeyHex = pubHex,
                     kind = NostrEventKind.SHARING_PAUSED,
                     content = content,
