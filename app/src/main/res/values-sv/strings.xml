@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">Bilaga</string>
     <string name="chat_cd_attach_file">Bifoga fil</string>
     <string name="chat_file_tap_to_open">Tryck för att öppna</string>
-    <string name="chat_file_too_large">Filen är för stor (max 100 KB)</string>
+    <string name="chat_file_too_large">Filen är för stor (max 100 KB). Prova att skicka en länk i stället.</string>
     <string name="chat_attach_file_limit">Max 100 KB</string>
+    <string name="chat_copy">Kopiera</string>
+    <string name="chat_copied">Kopierat</string>
+    <string name="chat_saved">Sparat</string>
+    <string name="chat_save_failed">Det gick inte att spara</string>
+    <string name="chat_attach_file_photo_note">Foton behåller dolda uppgifter, till exempel var de togs</string>
+    <string name="chat_link_no_app">Ingen app kan öppna länken</string>
     <string name="chat_attach_photo_note">Förminskas innan den skickas</string>
     <string name="chat_message_too_large">Meddelandet är för långt för att skickas. Korta ned det eller skicka det i flera delar.</string>
     <string name="chat_message_send_failed">Det gick inte att skicka meddelandet. Försök igen.</string>

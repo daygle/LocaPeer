@@ -871,8 +871,14 @@
     <string name="chat_file_generic_name">Lampiran</string>
     <string name="chat_cd_attach_file">Lampirkan fail</string>
     <string name="chat_file_tap_to_open">Ketik untuk membuka</string>
-    <string name="chat_file_too_large">Fail terlalu besar (maks 100 KB)</string>
+    <string name="chat_file_too_large">Fail terlalu besar (maks 100 KB). Cuba hantar pautan sebagai ganti.</string>
     <string name="chat_attach_file_limit">Maks 100 KB</string>
+    <string name="chat_copy">Salin</string>
+    <string name="chat_copied">Disalin</string>
+    <string name="chat_saved">Disimpan</string>
+    <string name="chat_save_failed">Tidak dapat menyimpan</string>
+    <string name="chat_attach_file_photo_note">Foto mengekalkan butiran tersembunyi, seperti tempat ia diambil</string>
+    <string name="chat_link_no_app">Tiada aplikasi boleh membuka pautan ini</string>
     <string name="chat_attach_photo_note">Saiznya dikecilkan sebelum dihantar</string>
     <string name="chat_message_too_large">Mesej ini terlalu panjang untuk dihantar. Pendekkan atau hantar dalam beberapa bahagian.</string>
     <string name="chat_message_send_failed">Mesej tidak dapat dihantar. Cuba lagi.</string>

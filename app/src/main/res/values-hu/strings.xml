@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">Melléklet</string>
     <string name="chat_cd_attach_file">Fájl csatolása</string>
     <string name="chat_file_tap_to_open">Koppintson a megnyitáshoz</string>
-    <string name="chat_file_too_large">A fájl túl nagy (max. 100 KB)</string>
+    <string name="chat_file_too_large">A fájl túl nagy (max. 100 KB). Próbálj inkább linket küldeni.</string>
     <string name="chat_attach_file_limit">Max. 100 KB</string>
+    <string name="chat_copy">Másolás</string>
+    <string name="chat_copied">Másolva</string>
+    <string name="chat_saved">Mentve</string>
+    <string name="chat_save_failed">Nem sikerült menteni</string>
+    <string name="chat_attach_file_photo_note">A fotók megőrzik a rejtett adatokat, például a készítés helyét</string>
+    <string name="chat_link_no_app">Egyetlen alkalmazás sem tudja megnyitni ezt a linket</string>
     <string name="chat_attach_photo_note">Küldés előtt lekicsinyítjük</string>
     <string name="chat_message_too_large">Az üzenet túl hosszú a küldéshez. Rövidítsd le, vagy küldd el több részletben.</string>
     <string name="chat_message_send_failed">Az üzenetet nem sikerült elküldeni. Próbáld újra.</string>

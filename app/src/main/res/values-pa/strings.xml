@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">ਨੱਥੀ</string>
     <string name="chat_cd_attach_file">ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ</string>
     <string name="chat_file_tap_to_open">ਖੋਲ੍ਹਣ ਲਈ ਟੈਪ ਕਰੋ</string>
-    <string name="chat_file_too_large">ਫ਼ਾਈਲ ਬਹੁਤ ਵੱਡੀ ਹੈ (ਵੱਧ ਤੋਂ ਵੱਧ 100 KB)</string>
+    <string name="chat_file_too_large">ਫ਼ਾਈਲ ਬਹੁਤ ਵੱਡੀ ਹੈ (ਵੱਧ ਤੋਂ ਵੱਧ 100 KB)। ਇਸਦੀ ਬਜਾਏ ਲਿੰਕ ਭੇਜ ਕੇ ਦੇਖੋ।</string>
     <string name="chat_attach_file_limit">ਵੱਧ ਤੋਂ ਵੱਧ 100 KB</string>
+    <string name="chat_copy">ਕਾਪੀ ਕਰੋ</string>
+    <string name="chat_copied">ਕਾਪੀ ਕੀਤਾ ਗਿਆ</string>
+    <string name="chat_saved">ਸੇਵ ਕੀਤਾ ਗਿਆ</string>
+    <string name="chat_save_failed">ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ</string>
+    <string name="chat_attach_file_photo_note">ਫ਼ੋਟੋਆਂ ਵਿੱਚ ਲੁਕੀ ਜਾਣਕਾਰੀ ਰਹਿੰਦੀ ਹੈ, ਜਿਵੇਂ ਕਿ ਉਹ ਕਿੱਥੇ ਖਿੱਚੀਆਂ ਗਈਆਂ</string>
+    <string name="chat_link_no_app">ਕੋਈ ਵੀ ਐਪ ਇਹ ਲਿੰਕ ਨਹੀਂ ਖੋਲ੍ਹ ਸਕਦੀ</string>
     <string name="chat_attach_photo_note">ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਆਕਾਰ ਘਟਾਇਆ ਜਾਂਦਾ ਹੈ</string>
     <string name="chat_message_too_large">ਇਹ ਸੁਨੇਹਾ ਭੇਜਣ ਲਈ ਬਹੁਤ ਲੰਮਾ ਹੈ। ਇਸ ਨੂੰ ਛੋਟਾ ਕਰੋ ਜਾਂ ਹਿੱਸਿਆਂ ਵਿੱਚ ਭੇਜੋ।</string>
     <string name="chat_message_send_failed">ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>

@@ -65,8 +65,9 @@ internal fun rememberQuoted(vm: MessagingViewModel, replyToId: String?): List<Me
 @Composable
 internal fun messageSnippet(msg: MessageEntity): String {
     // Media rows already store their localized preview ("📷 Photo") as content.
-    val isPin = remember(msg.content) { detectLocationPin(msg.content) != null }
-    return if (isPin) stringResource(R.string.chat_preview_location) else msg.content
+    val pin = remember(msg.content) { detectLocationPin(msg.content) }
+    if (pin == null) return msg.content
+    return rememberLocationCaption(msg.content, pin) ?: stringResource(R.string.chat_preview_location)
 }
 
 /**

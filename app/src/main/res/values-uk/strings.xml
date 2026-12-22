@@ -916,8 +916,14 @@
     <string name="chat_file_generic_name">Вкладення</string>
     <string name="chat_cd_attach_file">Прикріпити файл</string>
     <string name="chat_file_tap_to_open">Торкніться, щоб відкрити</string>
-    <string name="chat_file_too_large">Файл занадто великий (макс. 100 КБ)</string>
+    <string name="chat_file_too_large">Файл занадто великий (макс. 100 КБ). Спробуйте натомість надіслати посилання.</string>
     <string name="chat_attach_file_limit">Макс. 100 КБ</string>
+    <string name="chat_copy">Копіювати</string>
+    <string name="chat_copied">Скопійовано</string>
+    <string name="chat_saved">Збережено</string>
+    <string name="chat_save_failed">Не вдалося зберегти</string>
+    <string name="chat_attach_file_photo_note">Фото зберігають приховані дані, наприклад місце зйомки</string>
+    <string name="chat_link_no_app">Жоден застосунок не може відкрити це посилання</string>
     <string name="chat_attach_photo_note">Зменшується перед надсиланням</string>
     <string name="chat_message_too_large">Повідомлення задовге для надсилання. Скоротіть його або надішліть частинами.</string>
     <string name="chat_message_send_failed">Не вдалося надіслати повідомлення. Спробуйте ще раз.</string>

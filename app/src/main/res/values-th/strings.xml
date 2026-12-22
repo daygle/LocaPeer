@@ -871,8 +871,14 @@
     <string name="chat_file_generic_name">ไฟล์แนบ</string>
     <string name="chat_cd_attach_file">แนบไฟล์</string>
     <string name="chat_file_tap_to_open">แตะเพื่อเปิด</string>
-    <string name="chat_file_too_large">ไฟล์ใหญ่เกินไป (สูงสุด 100 KB)</string>
+    <string name="chat_file_too_large">ไฟล์ใหญ่เกินไป (สูงสุด 100 KB) ลองส่งลิงก์แทน</string>
     <string name="chat_attach_file_limit">สูงสุด 100 KB</string>
+    <string name="chat_copy">คัดลอก</string>
+    <string name="chat_copied">คัดลอกแล้ว</string>
+    <string name="chat_saved">บันทึกแล้ว</string>
+    <string name="chat_save_failed">บันทึกไม่ได้</string>
+    <string name="chat_attach_file_photo_note">รูปภาพยังมีรายละเอียดที่ซ่อนอยู่ เช่น สถานที่ถ่าย</string>
+    <string name="chat_link_no_app">ไม่มีแอปที่เปิดลิงก์นี้ได้</string>
     <string name="chat_attach_photo_note">ลดขนาดก่อนส่ง</string>
     <string name="chat_message_too_large">ข้อความนี้ยาวเกินกว่าจะส่งได้ โปรดย่อข้อความหรือแบ่งส่งเป็นส่วน ๆ</string>
     <string name="chat_message_send_failed">ส่งข้อความไม่ได้ โปรดลองอีกครั้ง</string>

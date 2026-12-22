@@ -871,8 +871,14 @@
     <string name="chat_file_generic_name">附件</string>
     <string name="chat_cd_attach_file">附加檔案</string>
     <string name="chat_file_tap_to_open">輕觸以開啟</string>
-    <string name="chat_file_too_large">檔案太大（上限 100 KB）</string>
+    <string name="chat_file_too_large">檔案太大（上限 100 KB）。可以改為傳送連結。</string>
     <string name="chat_attach_file_limit">上限 100 KB</string>
+    <string name="chat_copy">複製</string>
+    <string name="chat_copied">已複製</string>
+    <string name="chat_saved">已儲存</string>
+    <string name="chat_save_failed">無法儲存</string>
+    <string name="chat_attach_file_photo_note">相片會保留拍攝地點等隱藏資訊</string>
+    <string name="chat_link_no_app">沒有應用程式可以開啟此連結</string>
     <string name="chat_attach_photo_note">傳送前會縮小</string>
     <string name="chat_message_too_large">這則訊息太長，無法傳送。請縮短訊息或分段傳送。</string>
     <string name="chat_message_send_failed">無法傳送訊息。請再試一次。</string>

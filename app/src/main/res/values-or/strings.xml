@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">ସଂଲଗ୍ନକ</string>
     <string name="chat_cd_attach_file">ଫାଇଲ ସଂଲଗ୍ନ କରନ୍ତୁ</string>
     <string name="chat_file_tap_to_open">ଖୋଲିବାକୁ ଟାପ୍ କରନ୍ତୁ</string>
-    <string name="chat_file_too_large">ଫାଇଲ ବହୁତ ବଡ଼ (ସର୍ବାଧିକ 100 KB)</string>
+    <string name="chat_file_too_large">ଫାଇଲ ବହୁତ ବଡ଼ (ସର୍ବାଧିକ 100 KB)। ଏହା ବଦଳରେ ଏକ ଲିଙ୍କ୍ ପଠାନ୍ତୁ।</string>
     <string name="chat_attach_file_limit">ସର୍ବାଧିକ 100 KB</string>
+    <string name="chat_copy">କପି କରନ୍ତୁ</string>
+    <string name="chat_copied">କପି ହେଲା</string>
+    <string name="chat_saved">ସେଭ୍ ହେଲା</string>
+    <string name="chat_save_failed">ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ</string>
+    <string name="chat_attach_file_photo_note">ଫଟୋରେ ଲୁଚି ରହିଥିବା ତଥ୍ୟ ରହିଯାଏ, ଯେପରି କେଉଁଠି ଉଠାଯାଇଥିଲା</string>
+    <string name="chat_link_no_app">କୌଣସି ଆପ୍ ଏହି ଲିଙ୍କ୍ ଖୋଲିପାରିବ ନାହିଁ</string>
     <string name="chat_attach_photo_note">ପଠାଇବା ପୂର୍ବରୁ ଆକାର କମାଯାଏ</string>
     <string name="chat_message_too_large">ଏହି ବାର୍ତ୍ତା ପଠାଇବା ପାଇଁ ଅତ୍ୟଧିକ ଲମ୍ବା। ଏହାକୁ ଛୋଟ କରନ୍ତୁ କିମ୍ବା ଭାଗ ଭାଗ କରି ପଠାନ୍ତୁ।</string>
     <string name="chat_message_send_failed">ବାର୍ତ୍ତା ପଠାଇ ହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।</string>

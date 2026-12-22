@@ -59,8 +59,8 @@ import com.locapeer.messaging.DeleteMessageDialog
 import com.locapeer.messaging.FileMessageContent
 import com.locapeer.messaging.ImageMessageContent
 import com.locapeer.messaging.ImageViewerDialog
-import com.locapeer.messaging.LinkifiedText
-import com.locapeer.messaging.LocationPinCard
+import com.locapeer.messaging.TextMessageContent
+import com.locapeer.messaging.rememberAttachmentSaver
 import com.locapeer.messaging.MediaUtils
 import com.locapeer.messaging.MessageActionsSheet
 import com.locapeer.messaging.MessagingViewModel
@@ -133,13 +133,16 @@ fun GroupChatScreen(
     // reactions work identically in circles (and are fanned out to every member).
     var actionsMsg by remember { mutableStateOf<MessageEntity?>(null) }
 
+    val saveAttachment = rememberAttachmentSaver(vm)
+
     actionsMsg?.let { msg ->
         MessageActionsSheet(
-            currentReaction = msg.reaction,
+            msg = msg,
             onReact = { emoji ->
                 vm.setReaction(msg, if (msg.reaction == emoji) null else emoji)
                 actionsMsg = null
             },
+            onSave = { actionsMsg = null; saveAttachment(msg) },
             onDelete = { actionsMsg = null; pendingDeleteMsg = msg },
             onDismiss = { actionsMsg = null },
             // Only a message the other members also hold can be quoted or edited.
@@ -152,7 +155,7 @@ fun GroupChatScreen(
     // Used by the full-screen image viewer dialog below. Persists across recompositions
     // but is screen-local; circles share no global viewer state with 1:1 chat (a viewer only
     // covers the chat that opened it).
-    var fullscreenImage by remember { mutableStateOf<String?>(null) }
+    var fullscreenImage by remember { mutableStateOf<MessageEntity?>(null) }
     val listState = rememberLazyListState()
     val circleName = circle?.name ?: stringResource(R.string.circles_title)
     val mutedConversations by vm.mutedConversations.collectAsStateWithLifecycle()
@@ -180,7 +183,7 @@ fun GroupChatScreen(
 
     // ViewModel emits already-localized strings, so no LocalContext resource read happens here.
     LaunchedEffect(Unit) {
-        vm.mediaError.collect { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+        vm.mediaError.collect { message -> Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
     }
 
     // Mic permission gate - circles follow the same 1:1 pattern: probe at the moment of the
@@ -198,8 +201,12 @@ fun GroupChatScreen(
         else micPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
     }
 
-    fullscreenImage?.let { b64 ->
-        ImageViewerDialog(base64 = b64, onDismiss = { fullscreenImage = null })
+    fullscreenImage?.let { msg ->
+        ImageViewerDialog(
+            base64 = msg.mediaBase64.orEmpty(),
+            onSave = { saveAttachment(msg) },
+            onDismiss = { fullscreenImage = null }
+        )
     }
 
     VisibleConversation(circleId)
@@ -525,7 +532,7 @@ fun GroupChatScreen(
                     // want so audio doesn't overlap.
                     isPlaying = playingMessageId == msg.id,
                     onToggleAudio = { b64 -> vm.toggleAudioPlayback(msg.id, b64) },
-                    onViewImage = { b64 -> fullscreenImage = b64 },
+                    onViewImage = { fullscreenImage = msg },
                     onOpenFile = { vm.openFile(msg) },
                     quoted = rememberQuoted(vm, msg.replyToId),
                     quoteAuthor = quoteAuthor,
@@ -632,23 +639,7 @@ private fun GroupMessageBubble(
                         contentColor = contentColor,
                         onOpen = onOpenFile,
                     )
-                    else -> {
-                        val pin = remember(msg.content) { detectLocationPin(msg.content) }
-                        if (pin != null) {
-                            LocationPinCard(
-                                lat = pin.first,
-                                lng = pin.second,
-                                contentColor = contentColor,
-                                onClick = { onNavigateToMap(pin.first, pin.second) }
-                            )
-                        } else {
-                            LinkifiedText(
-                                text = msg.content,
-                                style = MaterialTheme.typography.bodyMedium.copy(color = contentColor),
-                                onNavigateToMap = onNavigateToMap
-                            )
-                        }
-                    }
+                    else -> TextMessageContent(msg.content, contentColor, onNavigateToMap)
                 }
                 Row(
                     modifier = Modifier.align(Alignment.End),

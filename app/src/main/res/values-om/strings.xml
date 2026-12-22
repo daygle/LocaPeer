@@ -886,8 +886,14 @@
     <string name="chat_file_generic_name">Maxxansaa</string>
     <string name="chat_cd_attach_file">Faayilii maxxansi</string>
     <string name="chat_file_tap_to_open">Banuuf tuqi</string>
-    <string name="chat_file_too_large">Faayiliin baay\'ee guddaadha (ol\'aanaa 100 KB)</string>
+    <string name="chat_file_too_large">Faayiliin baay\'ee guddaadha (ol\'aanaa 100 KB). Bakka isaa geessituu erguu yaali.</string>
     <string name="chat_attach_file_limit">Ol\'aanaa 100 KB</string>
+    <string name="chat_copy">Waraabi</string>
+    <string name="chat_copied">Waraabameera</string>
+    <string name="chat_saved">Olkaa\'ameera</string>
+    <string name="chat_save_failed">Olkaa\'uun hin danda\'amne</string>
+    <string name="chat_attach_file_photo_note">Suuraaleen odeeffannoo dhokataa, kan akka bakka itti kaafamanii, ni qabatu</string>
+    <string name="chat_link_no_app">Appiin geessituu kana banuu danda\'u hin jiru</string>
     <string name="chat_attach_photo_note">Osoo hin ergamin dura ni xiqqeeffama</string>
     <string name="chat_message_too_large">Ergaan kun ergamuuf baay’ee dheeraa dha. Gabaabsi ykn qoqqoodii ergi.</string>
     <string name="chat_message_send_failed">Ergaa erguun hin danda’amne. Irra deebi’ii yaali.</string>

@@ -871,8 +871,14 @@
     <string name="chat_file_generic_name">Tệp đính kèm</string>
     <string name="chat_cd_attach_file">Đính kèm tệp</string>
     <string name="chat_file_tap_to_open">Nhấn để mở</string>
-    <string name="chat_file_too_large">Tệp quá lớn (tối đa 100 KB)</string>
+    <string name="chat_file_too_large">Tệp quá lớn (tối đa 100 KB). Hãy thử gửi liên kết thay thế.</string>
     <string name="chat_attach_file_limit">Tối đa 100 KB</string>
+    <string name="chat_copy">Sao chép</string>
+    <string name="chat_copied">Đã sao chép</string>
+    <string name="chat_saved">Đã lưu</string>
+    <string name="chat_save_failed">Không lưu được</string>
+    <string name="chat_attach_file_photo_note">Ảnh giữ lại các chi tiết ẩn, chẳng hạn như nơi chụp</string>
+    <string name="chat_link_no_app">Không có ứng dụng nào mở được liên kết này</string>
     <string name="chat_attach_photo_note">Được giảm kích thước trước khi gửi</string>
     <string name="chat_message_too_large">Tin nhắn này quá dài để gửi. Hãy rút ngắn hoặc chia thành nhiều phần để gửi.</string>
     <string name="chat_message_send_failed">Không gửi được tin nhắn. Vui lòng thử lại.</string>

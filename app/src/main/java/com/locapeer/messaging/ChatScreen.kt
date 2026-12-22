@@ -21,6 +21,8 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Block
@@ -144,7 +146,7 @@ fun ChatScreen(
     val context = LocalContext.current
     val isRecording by vm.isRecording.collectAsStateWithLifecycle()
     val playingMessageId by vm.playingMessageId.collectAsStateWithLifecycle()
-    var fullscreenImage by remember { mutableStateOf<String?>(null) }
+    var fullscreenImage by remember { mutableStateOf<MessageEntity?>(null) }
 
     val imagePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -159,7 +161,7 @@ fun ChatScreen(
     // Surface attachment errors as a Toast. The
     // message is already localized by the ViewModel, so no LocalContext resource read happens here.
     LaunchedEffect(Unit) {
-        vm.mediaError.collect { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+        vm.mediaError.collect { message -> Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
     }
 
     val micPermissionLauncher = rememberLauncherForActivityResult(
@@ -177,8 +179,13 @@ fun ChatScreen(
         else micPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
     }
 
-    fullscreenImage?.let { b64 ->
-        ImageViewerDialog(base64 = b64, onDismiss = { fullscreenImage = null })
+    val saveAttachment = rememberAttachmentSaver(vm)
+    fullscreenImage?.let { msg ->
+        ImageViewerDialog(
+            base64 = msg.mediaBase64.orEmpty(),
+            onSave = { saveAttachment(msg) },
+            onDismiss = { fullscreenImage = null }
+        )
     }
 
     VisibleConversation(peerId)
@@ -503,8 +510,9 @@ fun ChatScreen(
                     onNavigateToMap = onNavigateToMap,
                     isPlaying = playingMessageId == msg.id,
                     onToggleAudio = { b64 -> vm.toggleAudioPlayback(msg.id, b64) },
-                    onViewImage = { b64 -> fullscreenImage = b64 },
+                    onViewImage = { fullscreenImage = msg },
                     onOpenFile = { vm.openFile(msg) },
+                    onSave = { saveAttachment(msg) },
                     bubbleColor = bubbleColor,
                     // Tapping the emoji that is already set clears the reaction.
                     onReact = { emoji ->
@@ -534,6 +542,7 @@ private fun SwipeToDeleteMessage(
     onToggleAudio: (String) -> Unit = {},
     onViewImage: (String) -> Unit = {},
     onOpenFile: () -> Unit = {},
+    onSave: () -> Unit = {},
     bubbleColor: BubbleColor = BubbleColor.DEFAULT,
     onReact: (String) -> Unit = {},
     onReply: (() -> Unit)? = null,
@@ -566,8 +575,9 @@ private fun SwipeToDeleteMessage(
 
     if (showActions) {
         MessageActionsSheet(
-            currentReaction = msg.reaction,
+            msg = msg,
             onReact = { emoji -> onReact(emoji); showActions = false },
+            onSave = { showActions = false; onSave() },
             onDelete = { showActions = false; showDeleteDialog = true },
             onDismiss = { showActions = false },
             onReply = onReply?.let { reply -> { showActions = false; reply() } },
@@ -634,13 +644,17 @@ private val CHAT_REACTIONS = listOf("👍", "❤️", "😂", "😮", "😢", "�
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MessageActionsSheet(
-    currentReaction: String?,
+    msg: MessageEntity,
     onReact: (String) -> Unit,
+    onSave: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
     onReply: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null
 ) {
+    val currentReaction = msg.reaction
+    val context = LocalContext.current
+    val copied = stringResource(R.string.chat_copied)
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         // Opens fully expanded, never half-way (the old skipPartiallyExpanded = true).
@@ -699,6 +713,19 @@ internal fun MessageActionsSheet(
                     leadingContent = { Icon(Icons.Default.Edit, contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 ) { Text(stringResource(R.string.common_edit)) }
+            }
+            if (msg.contentType == MessageType.TEXT) {
+                ListItem(
+                    modifier = Modifier.clickable { copyMessageText(context, msg.content, copied); onDismiss() },
+                    leadingContent = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                ) { Text(stringResource(R.string.chat_copy)) }
+            } else {
+                ListItem(
+                    modifier = Modifier.clickable(onClick = onSave),
+                    leadingContent = { Icon(Icons.Default.Download, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                ) { Text(stringResource(R.string.common_save)) }
             }
             ListItem(
                 modifier = Modifier.clickable(onClick = onDelete),
@@ -875,23 +902,7 @@ private fun MessageBubble(
                         contentColor = contentColor,
                         onOpen = onOpenFile
                     )
-                    else -> {
-                        val pin = remember(msg.content) { detectLocationPin(msg.content) }
-                        if (pin != null) {
-                            LocationPinCard(
-                                lat = pin.first,
-                                lng = pin.second,
-                                contentColor = contentColor,
-                                onClick = { onNavigateToMap(pin.first, pin.second) }
-                            )
-                        } else {
-                            LinkifiedText(
-                                text = msg.content,
-                                style = MaterialTheme.typography.bodyMedium.copy(color = contentColor),
-                                onNavigateToMap = onNavigateToMap
-                            )
-                        }
-                    }
+                    else -> TextMessageContent(msg.content, contentColor, onNavigateToMap)
                 }
                 if (msg.isMine) {
                     var deliverySheetOpen by remember { mutableStateOf(false) }
@@ -995,10 +1006,11 @@ internal fun LinkifiedText(
         return
     }
     val context = LocalContext.current
+    val noApp = stringResource(R.string.chat_link_no_app)
     // The annotated string is remembered across recompositions; read the latest callback at
     // click time rather than the one captured when the string was first built.
     val currentOnNavigateToMap by rememberUpdatedState(onNavigateToMap)
-    val annotatedString = remember(text, style.color) {
+    val annotatedString = remember(text, style.color, noApp) {
         buildAnnotatedString {
             val matcher = Patterns.WEB_URL.matcher(text)
             var lastIndex = 0
@@ -1015,7 +1027,7 @@ internal fun LinkifiedText(
                         try {
                             context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                         } catch (_: Exception) {
-                            // No app can open it; nothing useful to do from a text span.
+                            Toast.makeText(context, noApp, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -1190,7 +1202,13 @@ private fun AttachButton(onAttachImage: () -> Unit, onAttachFile: () -> Unit) {
                 onClick = { expanded = false; onAttachImage() }
             )
             DropdownMenuItem(
-                text = { AttachLabel(R.string.chat_cd_attach_file, R.string.chat_attach_file_limit) },
+                text = {
+                    AttachLabel(
+                        R.string.chat_cd_attach_file,
+                        R.string.chat_attach_file_limit,
+                        R.string.chat_attach_file_photo_note
+                    )
+                },
                 leadingIcon = { Icon(Icons.Default.AttachFile, contentDescription = null) },
                 onClick = { expanded = false; onAttachFile() }
             )
@@ -1199,14 +1217,16 @@ private fun AttachButton(onAttachImage: () -> Unit, onAttachFile: () -> Unit) {
 }
 
 @Composable
-private fun AttachLabel(@StringRes title: Int, @StringRes note: Int) {
+private fun AttachLabel(@StringRes title: Int, @StringRes vararg notes: Int) {
     Column {
         Text(stringResource(title))
-        Text(
-            stringResource(note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        notes.forEach { note ->
+            Text(
+                stringResource(note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 
@@ -1332,7 +1352,7 @@ internal fun FileMessageContent(
 
 /** Full-screen image viewer shown when a photo message is tapped. */
 @Composable
-internal fun ImageViewerDialog(base64: String, onDismiss: () -> Unit) {
+internal fun ImageViewerDialog(base64: String, onSave: () -> Unit, onDismiss: () -> Unit) {
     val bitmap by produceState<android.graphics.Bitmap?>(initialValue = null, base64) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             MediaUtils.decodeBase64ToBitmap(base64)
@@ -1354,11 +1374,13 @@ internal fun ImageViewerDialog(base64: String, onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxSize().padding(16.dp)
                 )
             }
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
-            ) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chat_cd_close_image), tint = Color.White)
+            Row(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+                IconButton(onClick = onSave) {
+                    Icon(Icons.Default.Download, contentDescription = stringResource(R.string.common_save), tint = Color.White)
+                }
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chat_cd_close_image), tint = Color.White)
+                }
             }
         }
     }
@@ -1377,19 +1399,24 @@ private fun formatDuration(ms: Long): String {
  */
 internal const val MAX_SCANNED_TEXT_CHARS = 8 * 1024
 
+/** A shared location found in a message, and where its [link] stands in the text. */
+internal data class LocationPin(val lat: Double, val lng: Double, val link: IntRange)
+
 /**
  * Detects a shared-location message by finding the first OpenStreetMap URL carrying mlat/mlon
  * query params (the format [MessagingViewModel.sendLocation] / sendGroupLocation produce). Returns
- * the (lat, lng) pair, or null for an ordinary text message. Rendering a card off this keeps the
+ * the pin, or null for an ordinary text message. Rendering a card off this keeps the
  * pin backward-compatible: older clients still see a tappable link, newer ones see a card.
  */
-internal fun detectLocationPin(content: String): Pair<Double, Double>? {
+internal fun detectLocationPin(content: String): LocationPin? {
     if (content.length > MAX_SCANNED_TEXT_CHARS) return null
     val matcher = Patterns.WEB_URL.matcher(content)
     while (matcher.find()) {
         val url = content.substring(matcher.start(), matcher.end())
         val uri = try { withWebScheme(url).toUri() } catch (_: Exception) { continue }
-        mapCoordinatesOf(uri)?.let { return it }
+        mapCoordinatesOf(uri)?.let { (lat, lng) ->
+            return LocationPin(lat, lng, matcher.start() until matcher.end())
+        }
     }
     return null
 }
