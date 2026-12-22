@@ -887,6 +887,8 @@
     <string name="chat_cd_attach_file">Dosya ekle</string>
     <string name="chat_file_tap_to_open">Açmak için dokunun</string>
     <string name="chat_file_too_large">Dosya çok büyük (en fazla 100 KB)</string>
+    <string name="chat_attach_file_limit">En fazla 100 KB</string>
+    <string name="chat_attach_photo_note">Göndermeden önce küçültülür</string>
     <string name="chat_message_too_large">Bu mesaj gönderilemeyecek kadar uzun. Mesajı kısaltın veya parçalara bölerek gönderin.</string>
     <string name="chat_message_send_failed">Mesaj gönderilemedi. Tekrar deneyin.</string>
     <string name="chat_file_unreadable">Bu dosya okunamadı</string>

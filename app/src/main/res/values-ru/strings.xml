@@ -917,6 +917,8 @@
     <string name="chat_cd_attach_file">Прикрепить файл</string>
     <string name="chat_file_tap_to_open">Нажмите, чтобы открыть</string>
     <string name="chat_file_too_large">Файл слишком большой (макс. 100 КБ)</string>
+    <string name="chat_attach_file_limit">Макс. 100 КБ</string>
+    <string name="chat_attach_photo_note">Уменьшается перед отправкой</string>
     <string name="chat_message_too_large">Сообщение слишком длинное для отправки. Сократите его или отправьте по частям.</string>
     <string name="chat_message_send_failed">Не удалось отправить сообщение. Попробуйте ещё раз.</string>
     <string name="chat_file_unreadable">Не удалось прочитать этот файл</string>

@@ -80,6 +80,9 @@ import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.ui.components.rememberRelativeTimeClock
 import android.content.Intent
+import android.text.format.DateUtils
+import androidx.annotation.StringRes
+import kotlinx.coroutines.delay
 import android.widget.Toast
 import androidx.core.net.toUri
 import android.util.Patterns
@@ -1093,6 +1096,7 @@ internal fun ChatInputBar(
                                 .background(MaterialTheme.colorScheme.error)
                         )
                         Text(stringResource(R.string.chat_recording), style = MaterialTheme.typography.bodyMedium)
+                        RecordingTime()
                     }
                     IconButton(onClick = onStopSendRecording) {
                         Icon(
@@ -1117,20 +1121,7 @@ internal fun ChatInputBar(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                        IconButton(onClick = onAttachImage) {
-                            Icon(
-                                Icons.Default.Image,
-                                contentDescription = stringResource(R.string.chat_cd_attach_image),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        IconButton(onClick = onAttachFile) {
-                            Icon(
-                                Icons.Default.AttachFile,
-                                contentDescription = stringResource(R.string.chat_cd_attach_file),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                        AttachButton(onAttachImage, onAttachFile)
                     }
                     OutlinedTextField(
                         value = value,
@@ -1174,6 +1165,62 @@ internal fun ChatInputBar(
             }
         }
     }
+}
+
+/** Opens a menu to attach a photo or a file, each with what happens to its size. */
+@Composable
+private fun AttachButton(onAttachImage: () -> Unit, onAttachFile: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                Icons.Default.AttachFile,
+                contentDescription = stringResource(R.string.chat_file_generic_name),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { AttachLabel(R.string.chat_cd_attach_image, R.string.chat_attach_photo_note) },
+                leadingIcon = { Icon(Icons.Default.Image, contentDescription = null) },
+                onClick = { expanded = false; onAttachImage() }
+            )
+            DropdownMenuItem(
+                text = { AttachLabel(R.string.chat_cd_attach_file, R.string.chat_attach_file_limit) },
+                leadingIcon = { Icon(Icons.Default.AttachFile, contentDescription = null) },
+                onClick = { expanded = false; onAttachFile() }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AttachLabel(@StringRes title: Int, @StringRes note: Int) {
+    Column {
+        Text(stringResource(title))
+        Text(
+            stringResource(note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Time recorded so far against the longest voice note, which stops and sends itself there. */
+@Composable
+private fun RecordingTime() {
+    val maxSeconds = MediaUtils.MAX_AUDIO_MS / 1000
+    val seconds by produceState(0L) {
+        while (value < maxSeconds) {
+            delay(1000)
+            value++
+        }
+    }
+    Text(
+        "${DateUtils.formatElapsedTime(seconds)} / ${DateUtils.formatElapsedTime(maxSeconds)}",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 /** Inline image thumbnail; tap to open the full-screen viewer. */

@@ -872,6 +872,8 @@
     <string name="chat_cd_attach_file">Jikọọ faịlụ</string>
     <string name="chat_file_tap_to_open">Pịa iji mepee</string>
     <string name="chat_file_too_large">Faịlụ buru ibu nke ukwuu (kachasị 100 KB)</string>
+    <string name="chat_attach_file_limit">Kachasị 100 KB</string>
+    <string name="chat_attach_photo_note">A na-ebelata nha ya tupu e zipu ya</string>
     <string name="chat_message_too_large">Ozi a toro oke ogologo izipu. Mee ka ọ dị mkpụmkpụ ma ọ bụ zipụ ya n’akụkụ n’akụkụ.</string>
     <string name="chat_message_send_failed">Enweghị ike izipu ozi ahụ. Nwaa ọzọ.</string>
     <string name="chat_file_unreadable">Enweghị ike ịgụ faịlụ ahụ</string>

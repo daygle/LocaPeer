@@ -886,6 +886,8 @@
     <string name="chat_cd_attach_file">Allega file</string>
     <string name="chat_file_tap_to_open">Tocca per aprire</string>
     <string name="chat_file_too_large">Il file è troppo grande (max 100 KB)</string>
+    <string name="chat_attach_file_limit">Max 100 KB</string>
+    <string name="chat_attach_photo_note">Ridotta prima dell\'invio</string>
     <string name="chat_message_too_large">Questo messaggio è troppo lungo per essere inviato. Accorcialo o invialo in più parti.</string>
     <string name="chat_message_send_failed">Impossibile inviare il messaggio. Riprova.</string>
     <string name="chat_file_unreadable">Impossibile leggere il file</string>

@@ -887,6 +887,8 @@
     <string name="chat_cd_attach_file">ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ</string>
     <string name="chat_file_tap_to_open">ਖੋਲ੍ਹਣ ਲਈ ਟੈਪ ਕਰੋ</string>
     <string name="chat_file_too_large">ਫ਼ਾਈਲ ਬਹੁਤ ਵੱਡੀ ਹੈ (ਵੱਧ ਤੋਂ ਵੱਧ 100 KB)</string>
+    <string name="chat_attach_file_limit">ਵੱਧ ਤੋਂ ਵੱਧ 100 KB</string>
+    <string name="chat_attach_photo_note">ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਆਕਾਰ ਘਟਾਇਆ ਜਾਂਦਾ ਹੈ</string>
     <string name="chat_message_too_large">ਇਹ ਸੁਨੇਹਾ ਭੇਜਣ ਲਈ ਬਹੁਤ ਲੰਮਾ ਹੈ। ਇਸ ਨੂੰ ਛੋਟਾ ਕਰੋ ਜਾਂ ਹਿੱਸਿਆਂ ਵਿੱਚ ਭੇਜੋ।</string>
     <string name="chat_message_send_failed">ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="chat_file_unreadable">ਉਹ ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ</string>
