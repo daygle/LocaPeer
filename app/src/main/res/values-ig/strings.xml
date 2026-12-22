@@ -811,7 +811,7 @@
     <string name="chat_cd_view_image">Lee foto</string>
     <string name="chat_delivery_details_title">Ọnọdụ ozi</string>
     <string name="chat_delivery_state_delivered">Ebugara na ngwaọrụ onye nnata</string>
-    <string name="chat_delivery_state_failed">Ọ dara - ozi rapaara n\'ahịrị</string>
+    <string name="chat_delivery_state_failed">Ọ dara</string>
     <string name="chat_delivery_state_read">Onye nnata gụrụ ya</string>
     <string name="chat_delivery_state_sending">Na-eziga…</string>
     <string name="chat_delivery_state_sent">Ezigara (relay nabatara)</string>

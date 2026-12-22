@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">Voir la photo</string>
     <string name="chat_delivery_details_title">État du message</string>
     <string name="chat_delivery_state_delivered">Remis à l\'appareil du destinataire</string>
-    <string name="chat_delivery_state_failed">Échec : message bloqué dans la file d\'attente</string>
+    <string name="chat_delivery_state_failed">Échec</string>
     <string name="chat_delivery_state_read">Lu par le destinataire</string>
     <string name="chat_delivery_state_sending">Envoi…</string>
     <string name="chat_delivery_state_sent">Envoyé (accepté par le relais)</string>

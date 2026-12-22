@@ -887,6 +887,7 @@ class MessagingViewModel @Inject constructor(
     }
 
     fun deleteConversation(peerId: String) {
+        drafts.setTypedText(peerId, "")
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
         launchToCompletion {
             // Keep other conversations warm without retaining deleted attachments or
@@ -1043,6 +1044,39 @@ class MessagingViewModel @Inject constructor(
             Log.e("MessagingViewModel", "sendMessage failed", e)
         } finally {
             onResult(result)
+        }
+    }
+
+    /** Sends a message that no relay took again, as a new message in place of the failed one. */
+    fun retryMessage(msg: MessageEntity) {
+        launchToCompletion {
+            if (!msg.isMine || msg.groupId != null || messageDao.claimFailed(msg.id) == 0) return@launchToCompletion
+            var sent = false
+            try {
+                // Event times are whole seconds, so the same content sent again within one second
+                // would get the same id, and removing the failed row would remove the new one.
+                val now = System.currentTimeMillis()
+                if (now / 1000 == msg.timestamp / 1000) delay(1000 - now % 1000)
+                if (msg.contentType == MessageType.TEXT) {
+                    val quoted = msg.replyToId?.let { messageDao.observeQuoted(it).first().firstOrNull() }
+                    deliverMessage(msg.peerId, msg.content, quoted) { sent = it == TextSendResult.Sent }
+                } else {
+                    val data = loadMedia(msg.id)
+                    val kind = when (msg.contentType) {
+                        MessageType.IMAGE -> MediaKind.IMAGE
+                        MessageType.AUDIO -> MediaKind.AUDIO
+                        else -> MediaKind.FILE
+                    }
+                    sent = data != null && sendMediaMessage(
+                        msg.peerId,
+                        MediaMessage(kind, data, msg.mediaDurationMs, msg.mediaFilename, msg.mediaMimeType),
+                        msg.contentType,
+                        msg.content
+                    )
+                }
+            } finally {
+                if (sent) messageDao.deleteById(msg.id) else messageDao.releaseFailed(msg.id)
+            }
         }
     }
 

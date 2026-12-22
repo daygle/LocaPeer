@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">Rasmni ko\'rish</string>
     <string name="chat_delivery_details_title">Xabar holati</string>
     <string name="chat_delivery_state_delivered">Qabul qiluvchining qurilmasiga yetkazildi</string>
-    <string name="chat_delivery_state_failed">Xatolik - xabar navbatda qoldi</string>
+    <string name="chat_delivery_state_failed">Xatolik</string>
     <string name="chat_delivery_state_read">Qabul qiluvchi o\'qidi</string>
     <string name="chat_delivery_state_sending">Yuborilmoqda…</string>
     <string name="chat_delivery_state_sent">Yuborildi (rele qabul qildi)</string>

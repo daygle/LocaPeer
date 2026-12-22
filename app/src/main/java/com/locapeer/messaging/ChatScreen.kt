@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,6 +66,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -74,6 +74,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.locapeer.ui.theme.BubbleColor
+import com.locapeer.util.DisplayFormat
 import com.locapeer.ui.theme.bubbleBackground
 import com.locapeer.ui.theme.bubbleContent
 import androidx.compose.ui.unit.dp
@@ -126,7 +127,7 @@ fun ChatScreen(
     val isArchived = peer?.isArchived ?: false
     val mutedConversations by vm.mutedConversations.collectAsStateWithLifecycle()
     val isPeerMuted = com.locapeer.settings.AppPreferences.peerMuteKey(peerId) in mutedConversations
-    var inputText by remember(peerId) { mutableStateOf("") }
+    var inputText by remember(peerId) { mutableStateOf(vm.drafts.typedText(peerId)) }
     var sendingText by remember(peerId) { mutableStateOf(false) }
     var textError by remember(peerId) { mutableStateOf<TextSendResult?>(null) }
     // A reply or edit in progress; both are cleared once the message goes out.
@@ -135,10 +136,14 @@ fun ChatScreen(
     val quoteAuthor: (MessageEntity) -> String = { if (it.isMine) youLabel else peerName }
     fun startComposer(next: ComposerContext) {
         // Leaving an edit drops its text; an edit starts from the message's current text.
-        if (composerContext is ComposerContext.Edit) inputText = ""
+        if (composerContext is ComposerContext.Edit) inputText = vm.drafts.typedText(peerId)
         if (next is ComposerContext.Edit) inputText = next.target.content
         textError = null
         composerContext = next
+    }
+    // Kept outside the screen, so the text survives leaving the chat and turning the phone.
+    SideEffect {
+        if (composerContext !is ComposerContext.Edit) vm.drafts.setTypedText(peerId, inputText)
     }
     val listState = rememberLazyListState()
     var showOptionsMenu by remember { mutableStateOf(false) }
@@ -444,9 +449,16 @@ fun ChatScreen(
                             val sentContext = composerContext
                             sendingText = true
                             val onResult: (TextSendResult) -> Unit = { result ->
+                                // Also when this screen is already gone: a sent message must not
+                                // come back as unsent text.
+                                if (result == TextSendResult.Sent && vm.drafts.typedText(peerId) == draft) {
+                                    vm.drafts.setTypedText(peerId, "")
+                                }
                                 if (inputText == draft) {
                                     if (result == TextSendResult.Sent) {
-                                        inputText = ""
+                                        // An edit never touched the unsent text; bring that back.
+                                        val wasEdit = sentContext is ComposerContext.Edit
+                                        inputText = if (wasEdit) vm.drafts.typedText(peerId) else ""
                                         if (composerContext == sentContext) composerContext = null
                                     }
                                     textError = result.takeUnless { it == TextSendResult.Sent }
@@ -464,7 +476,7 @@ fun ChatScreen(
                     composerContext = composerContext,
                     composerAuthor = composerContext?.target?.let(quoteAuthor).orEmpty(),
                     onCancelContext = {
-                        if (composerContext is ComposerContext.Edit) inputText = ""
+                        if (composerContext is ComposerContext.Edit) inputText = vm.drafts.typedText(peerId)
                         composerContext = null
                         textError = null
                     },
@@ -490,7 +502,12 @@ fun ChatScreen(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             contentPadding = PaddingValues(vertical = 8.dp)
         ) {
-            items(messages, key = { it.id }) { row ->
+            items(messages.size, key = { messages[it].id }) { index ->
+                val row = messages[index]
+                val previous = messages.getOrNull(index - 1)
+                if (previous == null || DisplayFormat.isDifferentDay(previous.timestamp, row.timestamp)) {
+                    DayHeading(row.timestamp)
+                }
                 // Rows arrive without media bytes; the bubble's own are loaded on demand.
                 val msg = withMedia(row, vm::cachedMedia, vm::loadMedia)
                 SwipeToDeleteMessage(
@@ -503,6 +520,7 @@ fun ChatScreen(
                     onViewImage = { fullscreenImage = msg },
                     onOpenFile = { vm.openFile(msg) },
                     onSave = { saveAttachment(msg) },
+                    onRetry = { vm.retryMessage(msg) },
                     bubbleColor = bubbleColor,
                     // Tapping the emoji that is already set clears the reaction.
                     onReact = { emoji ->
@@ -533,6 +551,7 @@ private fun SwipeToDeleteMessage(
     onViewImage: (String) -> Unit = {},
     onOpenFile: () -> Unit = {},
     onSave: () -> Unit = {},
+    onRetry: () -> Unit = {},
     bubbleColor: BubbleColor = BubbleColor.DEFAULT,
     onReact: (String) -> Unit = {},
     onReply: (() -> Unit)? = null,
@@ -616,6 +635,7 @@ private fun SwipeToDeleteMessage(
                 onToggleAudio = onToggleAudio,
                 onViewImage = onViewImage,
                 onOpenFile = onOpenFile,
+                onRetry = onRetry,
                 quoted = quoted,
                 quoteAuthor = quoteAuthor
             )
@@ -839,6 +859,7 @@ private fun MessageBubble(
     onToggleAudio: (String) -> Unit = {},
     onViewImage: (String) -> Unit = {},
     onOpenFile: () -> Unit = {},
+    onRetry: () -> Unit = {},
     quoted: List<MessageEntity>? = null,
     quoteAuthor: (MessageEntity) -> String = { "" }
 ) {
@@ -931,11 +952,24 @@ private fun MessageBubble(
                                 Icons.Default.DoneAll, contentColor,
                                 R.string.chat_delivery_state_read
                             )
+                            DeliveryState.FAILED.name -> Triple(
+                                Icons.Default.Warning, contentColor,
+                                R.string.chat_delivery_state_failed
+                            )
                             else -> // DELIVERED
                                 Triple(
                                     Icons.Default.DoneAll, contentColor.copy(alpha = 0.75f),
                                     R.string.chat_delivery_state_delivered
                                 )
+                        }
+                        // Not only an icon: the user has to notice that this one needs them.
+                        if (msg.deliveryState == DeliveryState.FAILED.name) {
+                            Text(
+                                stringResource(R.string.chat_delivery_state_failed),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = contentColor
+                            )
                         }
                         Icon(
                             statusIcon,
@@ -945,7 +979,7 @@ private fun MessageBubble(
                         )
                     }
                     if (deliverySheetOpen) {
-                        DeliveryStatusSheet(msg.deliveryState) { deliverySheetOpen = false }
+                        DeliveryStatusSheet(msg.deliveryState, onRetry) { deliverySheetOpen = false }
                     }
                 } else {
                     Row(
@@ -980,6 +1014,18 @@ private fun MessageBubble(
             }
         }
     }
+}
+
+/** The day the messages below it were sent, shown wherever the day changes. */
+@Composable
+internal fun DayHeading(timestamp: Long) {
+    Text(
+        DisplayFormat.dayHeading(timestamp),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics { heading() }
+    )
 }
 
 /** Message text with tappable links, used in 1:1 and group chats. */
@@ -1493,7 +1539,7 @@ internal fun LocationPinCard(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DeliveryStatusSheet(deliveryState: String, onDismiss: () -> Unit) {
+private fun DeliveryStatusSheet(deliveryState: String, onRetry: () -> Unit, onDismiss: () -> Unit) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         // Opens fully expanded, never half-way (the old skipPartiallyExpanded = true).
@@ -1533,6 +1579,13 @@ private fun DeliveryStatusSheet(deliveryState: String, onDismiss: () -> Unit) {
                 Text(body, style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(16.dp))
+            if (deliveryState == DeliveryState.FAILED.name) {
+                OutlinedButton(
+                    onClick = { onRetry(); onDismiss() },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.common_try_again)) }
+                Spacer(Modifier.height(8.dp))
+            }
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.common_close))
             }

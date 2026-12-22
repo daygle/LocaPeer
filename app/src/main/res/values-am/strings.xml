@@ -827,7 +827,7 @@
     <string name="chat_cd_view_image">ፎቶ ተመልከት</string>
     <string name="chat_delivery_details_title">የመልእክት ሁኔታ</string>
     <string name="chat_delivery_state_delivered">ወደ ተቀባዩ መሣሪያ ደርሷል</string>
-    <string name="chat_delivery_state_failed">አልተሳካም - መልእክቱ በወረፋ ውስጥ ተጣብቋል</string>
+    <string name="chat_delivery_state_failed">አልተሳካም</string>
     <string name="chat_delivery_state_read">ተቀባዩ አንብቧል</string>
     <string name="chat_delivery_state_sending">በመላክ ላይ…</string>
     <string name="chat_delivery_state_sent">ተልኳል (ማስተላለፊያው ተቀብሏል)</string>

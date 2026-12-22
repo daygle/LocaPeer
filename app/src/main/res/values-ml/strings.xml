@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">ഫോട്ടോ കാണുക</string>
     <string name="chat_delivery_details_title">സന്ദേശ നില</string>
     <string name="chat_delivery_state_delivered">സ്വീകർത്താവിന്റെ ഉപകരണത്തിൽ എത്തി</string>
-    <string name="chat_delivery_state_failed">പരാജയപ്പെട്ടു - സന്ദേശം ക്യൂവിൽ കുടുങ്ങി</string>
+    <string name="chat_delivery_state_failed">പരാജയപ്പെട്ടു</string>
     <string name="chat_delivery_state_read">സ്വീകർത്താവ് വായിച്ചു</string>
     <string name="chat_delivery_state_sending">അയയ്ക്കുന്നു…</string>
     <string name="chat_delivery_state_sent">അയച്ചു (റിലേ സ്വീകരിച്ചു)</string>

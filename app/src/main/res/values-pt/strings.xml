@@ -824,7 +824,7 @@
     <string name="chat_cd_view_image">Ver foto</string>
     <string name="chat_delivery_details_title">Estado da mensagem</string>
     <string name="chat_delivery_state_delivered">Entregue ao dispositivo do destinatário</string>
-    <string name="chat_delivery_state_failed">Falha: a mensagem ficou presa na fila</string>
+    <string name="chat_delivery_state_failed">Falha</string>
     <string name="chat_delivery_state_read">Lida pelo destinatário</string>
     <string name="chat_delivery_state_sending">A enviar…</string>
     <string name="chat_delivery_state_sent">Enviada (aceite pelo relé)</string>

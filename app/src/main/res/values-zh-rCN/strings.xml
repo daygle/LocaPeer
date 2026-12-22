@@ -810,7 +810,7 @@
     <string name="chat_cd_view_image">查看照片</string>
     <string name="chat_delivery_details_title">消息状态</string>
     <string name="chat_delivery_state_delivered">已送达收件人的设备</string>
-    <string name="chat_delivery_state_failed">失败 - 消息卡在队列中</string>
+    <string name="chat_delivery_state_failed">失败</string>
     <string name="chat_delivery_state_read">收件人已读</string>
     <string name="chat_delivery_state_sending">正在发送…</string>
     <string name="chat_delivery_state_sent">已发送（中继已接受）</string>

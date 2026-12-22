@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,7 +58,9 @@ import com.locapeer.messaging.DeleteMessageDialog
 import com.locapeer.messaging.FileMessageContent
 import com.locapeer.messaging.ImageMessageContent
 import com.locapeer.messaging.ImageViewerDialog
+import com.locapeer.messaging.DayHeading
 import com.locapeer.messaging.TextMessageContent
+import com.locapeer.util.DisplayFormat
 import com.locapeer.messaging.rememberAttachmentActions
 import com.locapeer.messaging.rememberAttachmentSaver
 import com.locapeer.messaging.MediaUtils
@@ -107,7 +108,7 @@ fun GroupChatScreen(
     // with a blank creator has nobody whose signature the members could verify.
     val isOwner = circle?.creatorPubkey?.let { it.isNotBlank() && it.equals(myPub, ignoreCase = true) } == true
 
-    var inputText by remember(circleId) { mutableStateOf("") }
+    var inputText by remember(circleId) { mutableStateOf(vm.drafts.typedText(circleId)) }
     var sendingText by remember(circleId) { mutableStateOf(false) }
     var textError by remember(circleId) { mutableStateOf<TextSendResult?>(null) }
     // A reply or edit in progress; both are cleared once the message goes out.
@@ -119,7 +120,7 @@ fun GroupChatScreen(
     }
     fun startComposer(next: ComposerContext) {
         // Leaving an edit drops its text; an edit starts from the message's current text.
-        if (composerContext is ComposerContext.Edit) inputText = ""
+        if (composerContext is ComposerContext.Edit) inputText = vm.drafts.typedText(circleId)
         if (next is ComposerContext.Edit) inputText = next.target.content
         textError = null
         composerContext = next
@@ -157,6 +158,10 @@ fun GroupChatScreen(
     // but is screen-local; circles share no global viewer state with 1:1 chat (a viewer only
     // covers the chat that opened it).
     var fullscreenImage by remember { mutableStateOf<MessageEntity?>(null) }
+    // Kept outside the screen, so the text survives leaving the chat and turning the phone.
+    SideEffect {
+        if (composerContext !is ComposerContext.Edit) vm.drafts.setTypedText(circleId, inputText)
+    }
     val listState = rememberLazyListState()
     val circleName = circle?.name ?: stringResource(R.string.circles_title)
     val mutedConversations by vm.mutedConversations.collectAsStateWithLifecycle()
@@ -456,9 +461,16 @@ fun GroupChatScreen(
                             val sentContext = composerContext
                             sendingText = true
                             val onResult: (TextSendResult) -> Unit = { result ->
+                                // Also when this screen is already gone: a sent message must not
+                                // come back as unsent text.
+                                if (result == TextSendResult.Sent && vm.drafts.typedText(circleId) == draft) {
+                                    vm.drafts.setTypedText(circleId, "")
+                                }
                                 if (inputText == draft) {
                                     if (result == TextSendResult.Sent) {
-                                        inputText = ""
+                                        // An edit never touched the unsent text; bring that back.
+                                        val wasEdit = sentContext is ComposerContext.Edit
+                                        inputText = if (wasEdit) vm.drafts.typedText(circleId) else ""
                                         if (composerContext == sentContext) composerContext = null
                                     }
                                     textError = result.takeUnless { it == TextSendResult.Sent }
@@ -476,7 +488,7 @@ fun GroupChatScreen(
                     composerContext = composerContext,
                     composerAuthor = composerContext?.target?.let(quoteAuthor).orEmpty(),
                     onCancelContext = {
-                        if (composerContext is ComposerContext.Edit) inputText = ""
+                        if (composerContext is ComposerContext.Edit) inputText = vm.drafts.typedText(circleId)
                         composerContext = null
                         textError = null
                     },
@@ -502,7 +514,12 @@ fun GroupChatScreen(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             contentPadding = PaddingValues(vertical = 8.dp)
         ) {
-            items(messages, key = { it.id }) { row ->
+            items(messages.size, key = { messages[it].id }) { index ->
+                val row = messages[index]
+                val previous = messages.getOrNull(index - 1)
+                if (previous == null || DisplayFormat.isDifferentDay(previous.timestamp, row.timestamp)) {
+                    DayHeading(row.timestamp)
+                }
                 // Rows arrive without media bytes; the bubble's own are loaded on demand.
                 val msg = withMedia(row, vm::cachedMedia, vm::loadMedia)
                 SwipeToDeleteGroupMessage(

@@ -811,7 +811,7 @@
     <string name="chat_cd_view_image">ဓာတ်ပုံ ကြည့်ရန်</string>
     <string name="chat_delivery_details_title">မက်ဆေ့ချ် အခြေအနေ</string>
     <string name="chat_delivery_state_delivered">လက်ခံသူ၏ စက်သို့ ပို့ဆောင်ပြီး</string>
-    <string name="chat_delivery_state_failed">မအောင်မြင်ပါ - မက်ဆေ့ချ် တန်းစီတွင် ပိတ်မိနေသည်</string>
+    <string name="chat_delivery_state_failed">မအောင်မြင်ပါ</string>
     <string name="chat_delivery_state_read">လက်ခံသူ ဖတ်ပြီး</string>
     <string name="chat_delivery_state_sending">ပို့နေသည်…</string>
     <string name="chat_delivery_state_sent">ပို့ပြီး (relay က လက်ခံသည်)</string>

@@ -811,7 +811,7 @@
     <string name="chat_cd_view_image">檢視相片</string>
     <string name="chat_delivery_details_title">訊息狀態</string>
     <string name="chat_delivery_state_delivered">已送達收件人的裝置</string>
-    <string name="chat_delivery_state_failed">失敗 - 訊息卡在佇列中</string>
+    <string name="chat_delivery_state_failed">失敗</string>
     <string name="chat_delivery_state_read">收件人已讀</string>
     <string name="chat_delivery_state_sending">正在傳送…</string>
     <string name="chat_delivery_state_sent">已傳送（中繼已接受）</string>

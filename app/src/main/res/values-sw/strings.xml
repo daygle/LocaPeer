@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">Tazama picha</string>
     <string name="chat_delivery_details_title">Hali ya ujumbe</string>
     <string name="chat_delivery_state_delivered">Umefikishwa kwenye kifaa cha mpokeaji</string>
-    <string name="chat_delivery_state_failed">Imeshindwa - ujumbe umekwama kwenye foleni</string>
+    <string name="chat_delivery_state_failed">Imeshindwa</string>
     <string name="chat_delivery_state_read">Umesomwa na mpokeaji</string>
     <string name="chat_delivery_state_sending">Inatuma…</string>
     <string name="chat_delivery_state_sent">Umetumwa (relay imekubali)</string>

@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">फ़ोटो देखें</string>
     <string name="chat_delivery_details_title">संदेश की स्थिति</string>
     <string name="chat_delivery_state_delivered">प्राप्तकर्ता के डिवाइस पर पहुँचा</string>
-    <string name="chat_delivery_state_failed">विफल - संदेश कतार में अटका है</string>
+    <string name="chat_delivery_state_failed">विफल</string>
     <string name="chat_delivery_state_read">प्राप्तकर्ता ने पढ़ा</string>
     <string name="chat_delivery_state_sending">भेजा जा रहा है…</string>
     <string name="chat_delivery_state_sent">भेजा गया (रिले ने स्वीकार किया)</string>

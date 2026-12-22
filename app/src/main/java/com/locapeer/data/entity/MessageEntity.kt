@@ -5,7 +5,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /** Delivery states for outgoing messages. */
-enum class DeliveryState { SENDING, SENT, DELIVERED, READ }
+enum class DeliveryState { SENDING, SENT, DELIVERED, READ, FAILED }
 
 @Entity(
     tableName = "messages",

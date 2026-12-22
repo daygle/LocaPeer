@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">Tingnan ang larawan</string>
     <string name="chat_delivery_details_title">Status ng mensahe</string>
     <string name="chat_delivery_state_delivered">Naihatid sa device ng tatanggap</string>
-    <string name="chat_delivery_state_failed">Nabigo - naipit sa queue ang mensahe</string>
+    <string name="chat_delivery_state_failed">Nabigo</string>
     <string name="chat_delivery_state_read">Nabasa ng tatanggap</string>
     <string name="chat_delivery_state_sending">Ipinapadala…</string>
     <string name="chat_delivery_state_sent">Naipadala (tinanggap ng relay)</string>

@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">Suuraa ilaali</string>
     <string name="chat_delivery_details_title">Haala ergaa</string>
     <string name="chat_delivery_state_delivered">Meeshaa fudhataatti geeffameera</string>
-    <string name="chat_delivery_state_failed">Kufe - ergaan sarara keessatti qabame</string>
+    <string name="chat_delivery_state_failed">Kufe</string>
     <string name="chat_delivery_state_read">Fudhataan dubbiseera</string>
     <string name="chat_delivery_state_sending">Ergaa jira…</string>
     <string name="chat_delivery_state_sent">Ergameera (relay fudhate)</string>

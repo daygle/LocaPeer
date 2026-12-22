@@ -841,7 +841,7 @@
     <string name="chat_cd_view_image">Vezi fotografia</string>
     <string name="chat_delivery_details_title">Starea mesajului</string>
     <string name="chat_delivery_state_delivered">Livrat pe dispozitivul destinatarului</string>
-    <string name="chat_delivery_state_failed">Eșuat - mesajul a rămas blocat în coadă</string>
+    <string name="chat_delivery_state_failed">Eșuat</string>
     <string name="chat_delivery_state_read">Citit de destinatar</string>
     <string name="chat_delivery_state_sending">Se trimite…</string>
     <string name="chat_delivery_state_sent">Trimis (acceptat de releu)</string>

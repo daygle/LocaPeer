@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">Foto bekijken</string>
     <string name="chat_delivery_details_title">Berichtstatus</string>
     <string name="chat_delivery_state_delivered">Bezorgd op apparaat van ontvanger</string>
-    <string name="chat_delivery_state_failed">Mislukt - bericht vast in wachtrij</string>
+    <string name="chat_delivery_state_failed">Mislukt</string>
     <string name="chat_delivery_state_read">Gelezen door ontvanger</string>
     <string name="chat_delivery_state_sending">Verzenden…</string>
     <string name="chat_delivery_state_sent">Verzonden (relay geaccepteerd)</string>

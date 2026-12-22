@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">تصویر دیکھیں</string>
     <string name="chat_delivery_details_title">پیغام کی حیثیت</string>
     <string name="chat_delivery_state_delivered">وصول کنندہ کے آلے تک پہنچا دیا گیا</string>
-    <string name="chat_delivery_state_failed">ناکام - پیغام قطار میں پھنس گیا</string>
+    <string name="chat_delivery_state_failed">ناکام</string>
     <string name="chat_delivery_state_read">وصول کنندہ نے پڑھ لیا</string>
     <string name="chat_delivery_state_sending">بھیجا جا رہا ہے…</string>
     <string name="chat_delivery_state_sent">بھیج دیا گیا (ریلے نے قبول کیا)</string>

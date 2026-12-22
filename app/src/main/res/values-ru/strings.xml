@@ -856,7 +856,7 @@
     <string name="chat_cd_view_image">Посмотреть фото</string>
     <string name="chat_delivery_details_title">Статус сообщения</string>
     <string name="chat_delivery_state_delivered">Доставлено на устройство получателя</string>
-    <string name="chat_delivery_state_failed">Ошибка - сообщение застряло в очереди</string>
+    <string name="chat_delivery_state_failed">Ошибка</string>
     <string name="chat_delivery_state_read">Прочитано получателем</string>
     <string name="chat_delivery_state_sending">Отправка…</string>
     <string name="chat_delivery_state_sent">Отправлено (принято реле)</string>

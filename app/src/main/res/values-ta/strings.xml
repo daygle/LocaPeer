@@ -826,7 +826,7 @@
     <string name="chat_cd_view_image">படத்தைப் பார்</string>
     <string name="chat_delivery_details_title">செய்தி நிலை</string>
     <string name="chat_delivery_state_delivered">பெறுநரின் சாதனத்திற்கு வழங்கப்பட்டது</string>
-    <string name="chat_delivery_state_failed">தோல்வி - செய்தி வரிசையில் சிக்கியுள்ளது</string>
+    <string name="chat_delivery_state_failed">தோல்வி</string>
     <string name="chat_delivery_state_read">பெறுநர் படித்தார்</string>
     <string name="chat_delivery_state_sending">அனுப்புகிறது…</string>
     <string name="chat_delivery_state_sent">அனுப்பப்பட்டது (ரிலே ஏற்றுக்கொண்டது)</string>

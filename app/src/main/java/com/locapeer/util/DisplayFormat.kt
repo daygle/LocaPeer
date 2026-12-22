@@ -1,6 +1,8 @@
 package com.locapeer.util
 
 import android.content.Context
+import android.icu.text.RelativeDateTimeFormatter
+import android.icu.util.ULocale
 import android.text.format.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -75,6 +77,34 @@ object DisplayFormat {
             sameYear -> SimpleDateFormat("d MMM", locale()).format(java.util.Date(millis))
             else -> SimpleDateFormat("d MMM yyyy", locale()).format(java.util.Date(millis))
         }
+    }
+
+    /** True when two times fall on different calendar days in the device's time zone. */
+    fun isDifferentDay(first: Long, second: Long): Boolean {
+        val zone = java.time.ZoneId.systemDefault()
+        fun day(millis: Long) = java.time.Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+        return day(first) != day(second)
+    }
+
+    /** Heading for a day of messages: "Today", "Yesterday", or the date (with the year only when
+     *  it isn't this one), in the app's language. */
+    fun dayHeading(millis: Long, now: Long = System.currentTimeMillis()): String {
+        val zone = java.time.ZoneId.systemDefault()
+        val day = java.time.Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val direction = when (day) {
+            today -> RelativeDateTimeFormatter.Direction.THIS
+            today.minusDays(1) -> RelativeDateTimeFormatter.Direction.LAST
+            else -> null
+        }
+        if (direction != null) {
+            return RelativeDateTimeFormatter.getInstance(ULocale.forLocale(locale()))
+                .format(direction, RelativeDateTimeFormatter.AbsoluteUnit.DAY)
+                .replaceFirstChar { it.titlecase(locale()) }
+        }
+        val skeleton = if (day.year == today.year) "EEEdMMM" else "dMMMyyyy"
+        val pattern = DateFormat.getBestDateTimePattern(locale(), skeleton)
+        return SimpleDateFormat(pattern, locale()).format(java.util.Date(millis))
     }
 
     /**
