@@ -806,7 +806,7 @@
     <string name="settings_queued_none">Walang mensaheng naka-queue</string>
     <string name="settings_queued_none_subtitle">Naihatid na ang lahat ng kaganapan sa mga relay</string>
     <string name="settings_queued_messages">Mga mensaheng naka-queue</string>
-    <string name="app_lock_activity_unsupported">Kailangan ng app lock ng host na sumusuporta sa system prompt. I-update ang app.</string>
+    <string name="app_lock_activity_unsupported">Kailangan ng pag-lock ng application ng host na sumusuporta sa system prompt. I-update ang app.</string>
     <string name="app_lock_prompt_subtitle">Gumamit ng biometric o PIN ng device</string>
     <string name="app_lock_prompt_title">I-unlock ang LocaPeer</string>
     <string name="app_lock_subtitle">Mag-authenticate para makita ang iyong mga lokasyon at mensahe.</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Hanggang bukas ng 8 ng umaga</string>
     <string name="peer_temp_share_stop">Ihinto na ngayon</string>
     <string name="peer_temp_share_subtitle">Magbahagi sa limitadong oras, pagkatapos ay awtomatikong hihinto.</string>
-    <string name="settings_app_lock">Pag-lock ng app</string>
+    <string name="settings_app_lock">Pag-lock ng application</string>
     <string name="settings_app_lock_subtitle">Mangailangan ng biometric o PIN para buksan ang LocaPeer</string>
     <string name="settings_app_lock_timeout">Muling i-lock pagkatapos ng</string>
     <string name="settings_app_lock_timeout_1m">Pagkatapos ng 1 minuto</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">Walang naka-set na screen lock sa device na ito, kaya walang panuklas. Mag-set ng PIN, pattern, password, o biometric sa mga setting ng iyong device, pagkatapos ay muling buksan ang LocaPeer.</string>
     <string name="app_lock_crypto_failed">Hindi ma-initialize ang secure na authentication key.</string>
     <string name="backup_key_needs_password">Mag-set ng password upang isama ang iyong pribadong key. Ang hindi naka-encrypt na key file ay maaaring magpahintulot sa sinuman na kunin ang iyong pagkakakilanlan.</string>
-    <string name="settings_category_security_subtitle">Lock ng app, mga pahintulot, supervised mode</string>
+    <string name="settings_category_security_subtitle">Pag-lock ng application, mga pahintulot, supervised mode</string>
     <string name="settings_category_map_subtitle">Simulang punto, zoom, kulay ng pin</string>
     <string name="settings_category_units_subtitle">Bilis, distansya, elebasyon, oras</string>
     <string name="settings_category_retention_subtitle">Gaano katagal itatago ang data sa device na ito</string>

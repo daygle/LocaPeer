@@ -853,9 +853,9 @@
     <string name="peer_temp_share_chip_3h">3 小時</string>
     <string name="peer_temp_share_chip_6h">6 小時</string>
     <string name="peer_temp_share_chip_until_tomorrow">到明天早上 8 點</string>
-,targetContent:,targetContent:    <string name="peer_temp_share_stop">立即停止</string>
+    <string name="peer_temp_share_stop">立即停止</string>
     <string name="peer_temp_share_subtitle">分享一段有限的時間，然後自動停止。</string>
-,targetContent:    <string name="settings_app_lock">應用程式鎖</string>
+    <string name="settings_app_lock">應用程式鎖</string>
     <string name="settings_app_lock_subtitle">開啟 LocaPeer 時需要生物辨識或裝置 PIN 碼</string>
     <string name="settings_app_lock_timeout">在此之後重新鎖定</string>
     <string name="settings_app_lock_timeout_1m">1 分鐘後</string>
@@ -921,7 +921,7 @@
     <string name="app_lock_no_credential">此裝置未設定螢幕鎖定，因此沒有可用於解鎖的方式。請在裝置設定中設定 PIN、圖形、密碼或生物辨識，然後重新開啟 LocaPeer。</string>
     <string name="app_lock_crypto_failed">無法初始化安全驗證金鑰。</string>
     <string name="backup_key_needs_password">設定密碼以包含你的私密金鑰。未加密的金鑰檔案可能會讓任何人接管你的身分。</string>
-    <string name="settings_category_security_subtitle">應用鎖、權限、受監護模式</string>
+    <string name="settings_category_security_subtitle">應用程式鎖、權限、受監護模式</string>
     <string name="settings_category_map_subtitle">起點、縮放、圖釘顏色</string>
     <string name="settings_category_units_subtitle">速度、距離、高度、時間</string>
     <string name="settings_category_retention_subtitle">數據在設備上的保留時間</string>

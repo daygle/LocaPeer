@@ -868,9 +868,9 @@
     <string name="peer_temp_share_chip_3h">3 soat</string>
     <string name="peer_temp_share_chip_6h">6 soat</string>
     <string name="peer_temp_share_chip_until_tomorrow">Ertaga ertalab 8 gacha</string>
-,targetContent:    <string name="peer_temp_share_stop">Hozir to\'xtatish</string>
+    <string name="peer_temp_share_stop">Hozir to\'xtatish</string>
     <string name="peer_temp_share_subtitle">Cheklangan vaqt ulashing, so\'ng avtomatik to\'xtaydi.</string>
-,targetContent:    <string name="settings_app_lock">Ilova qulfi</string>
+    <string name="settings_app_lock">Ilova qulfi</string>
     <string name="settings_app_lock_subtitle">LocaPeer\'ni ochish uchun biometriya yoki PIN talab qilish</string>
     <string name="settings_app_lock_timeout">Shundan so\'ng qayta qulflash</string>
     <string name="settings_app_lock_timeout_1m">1 daqiqadan so\'ng</string>

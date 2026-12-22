@@ -791,7 +791,7 @@
     <string name="settings_queued_none">Tiada mesej dalam baris gilir</string>
     <string name="settings_queued_none_subtitle">Semua peristiwa telah dihantar ke relay</string>
     <string name="settings_queued_messages">Mesej dalam baris gilir</string>
-    <string name="app_lock_activity_unsupported">Kunci apl memerlukan hos yang menyokong gesaan sistem. Kemas kini apl.</string>
+    <string name="app_lock_activity_unsupported">Kunci aplikasi memerlukan hos yang menyokong gesaan sistem. Kemas kini apl.</string>
     <string name="app_lock_prompt_subtitle">Gunakan biometrik atau PIN peranti</string>
     <string name="app_lock_prompt_title">Buka kunci LocaPeer</string>
     <string name="app_lock_subtitle">Sahkan untuk melihat lokasi dan mesej anda.</string>
@@ -855,7 +855,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Sehingga esok 8 pagi</string>
     <string name="peer_temp_share_stop">Hentikan sekarang</string>
     <string name="peer_temp_share_subtitle">Kongsi untuk masa terhad, kemudian berhenti automatik.</string>
-    <string name="settings_app_lock">Kunci Apl</string>
+    <string name="settings_app_lock">Kunci Aplikasi</string>
     <string name="settings_app_lock_subtitle">Wajibkan biometrik atau PIN untuk membuka LocaPeer</string>
     <string name="settings_app_lock_timeout">Kunci semula selepas</string>
     <string name="settings_app_lock_timeout_1m">Setelah 1 menit</string>
@@ -921,7 +921,7 @@
     <string name="app_lock_no_credential">Tiada kunci skrin ditetapkan pada peranti ini, jadi tiada apa untuk membuka kunci. Tetapkan PIN, corak, kata laluan, atau biometrik dalam tetapan peranti anda, kemudian buka semula LocaPeer.</string>
     <string name="app_lock_crypto_failed">Gagal memulakan kunci pengesahan selamat.</string>
     <string name="backup_key_needs_password">Tetapkan kata laluan untuk menyertakan kunci peribadi anda. Fail kunci yang tidak disulitkan boleh membenarkan sesiapa sahaja mengambil alih identiti anda.</string>
-    <string name="settings_category_security_subtitle">Kunci apl, keizinan, mod diselia</string>
+    <string name="settings_category_security_subtitle">Kunci aplikasi, keizinan, mod diselia</string>
     <string name="settings_category_map_subtitle">Titik permulaan, zum, warna pin</string>
     <string name="settings_category_units_subtitle">Kelajuan, jarak, ketinggian, masa</string>
     <string name="settings_category_retention_subtitle">Berapa lama data disimpan pada peranti ini</string>

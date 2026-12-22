@@ -791,7 +791,7 @@
     <string name="settings_queued_none">ไม่มีข้อความในคิว</string>
     <string name="settings_queued_none_subtitle">ส่งเหตุการณ์ทั้งหมดไปยังรีเลย์แล้ว</string>
     <string name="settings_queued_messages">ข้อความในคิว</string>
-    <string name="app_lock_activity_unsupported">การล็อกแอปต้องใช้โฮสต์ที่รองรับพร้อมต์ของระบบ โปรดอัปเดตแอป</string>
+    <string name="app_lock_activity_unsupported">การล็อกแอปพลิเคชันต้องใช้โฮสต์ที่รองรับพร้อมต์ของระบบ โปรดอัปเดตแอป</string>
     <string name="app_lock_prompt_subtitle">ใช้ไบโอเมตริกหรือ PIN ของอุปกรณ์</string>
     <string name="app_lock_prompt_title">ปลดล็อก LocaPeer</string>
     <string name="app_lock_subtitle">ยืนยันตัวตนเพื่อดูตำแหน่งและข้อความของคุณ</string>
@@ -855,7 +855,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">จนถึง 8 โมงเช้าพรุ่งนี้</string>
     <string name="peer_temp_share_stop">หยุดตอนนี้</string>
     <string name="peer_temp_share_subtitle">แชร์เป็นเวลาจำกัด แล้วหยุดอัตโนมัติ</string>
-    <string name="settings_app_lock">การล็อกแอป</string>
+    <string name="settings_app_lock">การล็อกแอปพลิเคชัน</string>
     <string name="settings_app_lock_subtitle">ต้องใช้ไบโอเมตริกหรือ PIN เพื่อเปิด LocaPeer</string>
     <string name="settings_app_lock_timeout">ล็อกอีกครั้งหลังจาก</string>
     <string name="settings_app_lock_timeout_1m">หลังจาก 1 นาที</string>
@@ -921,7 +921,7 @@
     <string name="app_lock_no_credential">อุปกรณ์นี้ไม่ได้ตั้งค่าการล็อกหน้าจอ จึงไม่มีสิ่งใดใช้ปลดล็อก โปรดตั้งค่า PIN รูปแบบ รหัสผ่าน หรือไบโอเมตริกในการตั้งค่าอุปกรณ์ของคุณ แล้วเปิด LocaPeer อีกครั้ง</string>
     <string name="app_lock_crypto_failed">ไม่สามารถเริ่มต้นคีย์ยืนยันตัวตนที่ปลอดภัยได้</string>
     <string name="backup_key_needs_password">ตั้งรหัสผ่านเพื่อรวมคีย์ส่วนตัวของคุณ ไฟล์คีย์ที่ไม่ได้เข้ารหัสอาจทำให้ใครก็ตามเข้าควบคุมตัวตนของคุณได้</string>
-    <string name="settings_category_security_subtitle">ล็อกแอป, การอนุญาต, โหมดควบคุมดูแล</string>
+    <string name="settings_category_security_subtitle">ล็อกแอปพลิเคชัน, การอนุญาต, โหมดควบคุมดูแล</string>
     <string name="settings_category_map_subtitle">จุดเริ่มต้น, ซูม, สีของหมุด</string>
     <string name="settings_category_units_subtitle">ความเร็ว, ระยะทาง, ระดับความสูง, เวลา</string>
     <string name="settings_category_retention_subtitle">ระยะเวลาการเก็บข้อมูลในอุปกรณ์นี้</string>

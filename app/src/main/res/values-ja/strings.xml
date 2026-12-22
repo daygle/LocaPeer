@@ -790,7 +790,7 @@
     <string name="settings_queued_none">キューにメッセージはありません</string>
     <string name="settings_queued_none_subtitle">すべてのイベントがリレーに配信されました</string>
     <string name="settings_queued_messages">キュー内のメッセージ</string>
-    <string name="app_lock_activity_unsupported">アプリロックには、システムプロンプトに対応したホストが必要です。アプリを更新してください。</string>
+    <string name="app_lock_activity_unsupported">アプリケーションロックには、システムプロンプトに対応したホストが必要です。アプリを更新してください。</string>
     <string name="app_lock_prompt_subtitle">生体認証またはデバイスのPINを使用</string>
     <string name="app_lock_prompt_title">LocaPeerのロックを解除</string>
     <string name="app_lock_subtitle">位置情報とメッセージを表示するには認証してください。</string>
@@ -854,7 +854,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">明日の午前8時まで</string>
     <string name="peer_temp_share_stop">今すぐ停止</string>
     <string name="peer_temp_share_subtitle">限られた時間だけ共有し、その後自動的に停止します。</string>
-    <string name="settings_app_lock">アプリロック</string>
+    <string name="settings_app_lock">アプリケーションロック</string>
     <string name="settings_app_lock_subtitle">LocaPeerを開くのに生体認証またはデバイスのPINを要求</string>
     <string name="settings_app_lock_timeout">次の時間後に再ロック</string>
     <string name="settings_app_lock_timeout_1m">1分後</string>
@@ -920,7 +920,7 @@
     <string name="app_lock_no_credential">この端末には画面ロックが設定されていないため、ロック解除に使えるものがありません。端末の設定で PIN、パターン、パスワード、または生体認証を設定してから、LocaPeer を再度開いてください。</string>
     <string name="app_lock_crypto_failed">安全な認証キーを初期化できませんでした。</string>
     <string name="backup_key_needs_password">秘密鍵を含めるにはパスワードを設定してください。暗号化されていない鍵ファイルは、誰でもあなたの身元を乗っ取れるようにしてしまう可能性があります。</string>
-    <string name="settings_category_security_subtitle">アプリロック、権限、監視モード</string>
+    <string name="settings_category_security_subtitle">アプリケーションロック、権限、監視モード</string>
     <string name="settings_category_map_subtitle">開始地点、ズーム、ピンの色</string>
     <string name="settings_category_units_subtitle">速度、距離、高度、時間</string>
     <string name="settings_category_retention_subtitle">このデバイスにデータが保存される期間</string>

@@ -806,7 +806,7 @@
     <string name="settings_queued_none">કતારમાં કોઈ સંદેશ નથી</string>
     <string name="settings_queued_none_subtitle">બધી ઇવેન્ટ્સ રિલેને પહોંચાડી દેવામાં આવી છે</string>
     <string name="settings_queued_messages">કતારમાંના સંદેશા</string>
-    <string name="app_lock_activity_unsupported">એપ લોક માટે સિસ્ટમ પ્રોમ્પ્ટને સપોર્ટ કરતું હોસ્ટ જરૂરી છે. એપ અપડેટ કરો.</string>
+    <string name="app_lock_activity_unsupported">એપ્લિકેશન લોક માટે સિસ્ટમ પ્રોમ્પ્ટને સપોર્ટ કરતું હોસ્ટ જરૂરી છે. એપ અપડેટ કરો.</string>
     <string name="app_lock_prompt_subtitle">બાયોમેટ્રિક અથવા ડિવાઇસ PIN વાપરો</string>
     <string name="app_lock_prompt_title">LocaPeer અનલૉક કરો</string>
     <string name="app_lock_subtitle">તમારાં સ્થાનો અને સંદેશા જોવા માટે પ્રમાણિત કરો.</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">આવતીકાલે સવારે 8 વાગ્યા સુધી</string>
     <string name="peer_temp_share_stop">હમણાં બંધ કરો</string>
     <string name="peer_temp_share_subtitle">મર્યાદિત સમય માટે શેર કરો, પછી આપમેળે બંધ થાય.</string>
-    <string name="settings_app_lock">એપ લોક</string>
+    <string name="settings_app_lock">એપ્લિકેશન લોક</string>
     <string name="settings_app_lock_subtitle">LocaPeer ખોલવા બાયોમેટ્રિક અથવા PIN જરૂરી કરો</string>
     <string name="settings_app_lock_timeout">આ પછી ફરી લૉક કરો</string>
     <string name="settings_app_lock_timeout_1m">1 મિનિટ પછી</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">આ ઉપકરણ પર કોઈ સ્ક્રીન લૉક સેટ નથી, તેથી અનલૉક કરવા માટે કંઈ નથી. તમારા ઉપકરણ સેટિંગ્સમાં એક PIN, પેટર્ન, પાસવર્ડ, અથવા બાયોમેટ્રિક સેટ કરો, પછી LocaPeer ફરીથી ખોલો.</string>
     <string name="app_lock_crypto_failed">સુરક્ષિત પ્રમાણીકરણ કી શરૂ કરવામાં નિષ્ફળ.</string>
     <string name="backup_key_needs_password">તમારી ખાનગી કી શામેલ કરવા માટે એક પાસવર્ડ સેટ કરો. એન્ક્રિપ્ટ ન કરેલી કી ફાઇલ કોઈને પણ તમારી ઓળખ પર કબજો કરવા દઈ શકે છે.</string>
-    <string name="settings_category_security_subtitle">એપ લોક, પરવાનગીઓ, સુપરવાઇઝ્ડ મોડ</string>
+    <string name="settings_category_security_subtitle">એપ્લિકેશન લોક, પરવાનગીઓ, સુપરવાઇઝ્ડ મોડ</string>
     <string name="settings_category_map_subtitle">શરૂઆતનું બિંદુ, ઝૂમ, પિન રંગ</string>
     <string name="settings_category_units_subtitle">ઝડપ, અંતર, ઊંચાઈ, સમય</string>
     <string name="settings_category_retention_subtitle">આ ઉપકરણ પર ડેટા કેટલો સમય રાખવામાં આવે છે</string>

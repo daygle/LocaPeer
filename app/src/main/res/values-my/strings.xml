@@ -791,7 +791,7 @@
     <string name="settings_queued_none">တန်းစီစောင့်နေသော မက်ဆေ့ချ်မရှိပါ</string>
     <string name="settings_queued_none_subtitle">အဖြစ်အပျက်အားလုံးကို ရီလေးများထံ ပို့ဆောင်ပြီးပါပြီ</string>
     <string name="settings_queued_messages">တန်းစီစောင့်နေသော မက်ဆေ့ချ်များ</string>
-    <string name="app_lock_activity_unsupported">အက်ပ်လော့ခ်အတွက် စနစ်၏ prompt ကို ပံ့ပိုးသည့် host လိုအပ်သည်။ အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။</string>
+    <string name="app_lock_activity_unsupported">အက်ပလီကေးရှင်းလော့ခ်အတွက် စနစ်၏ prompt ကို ပံ့ပိုးသည့် host လိုအပ်သည်။ အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။</string>
     <string name="app_lock_prompt_subtitle">ဇီဝအချက်အလက် သို့မဟုတ် စက်၏ PIN ကိုသုံးပါ</string>
     <string name="app_lock_prompt_title">LocaPeer ကို လော့ခ်ဖွင့်ရန်</string>
     <string name="app_lock_subtitle">သင့်တည်နေရာများနှင့် မက်ဆေ့ချ်များကို ကြည့်ရန် အထောက်အထားစိစစ်ပါ။</string>
@@ -855,7 +855,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">မနက်ဖြန် နံနက် 8 နာရီအထိ</string>
     <string name="peer_temp_share_stop">ယခု ရပ်ရန်</string>
     <string name="peer_temp_share_subtitle">အချိန်အကန့်အသတ်ဖြင့် မျှဝေပြီး အလိုအလျောက် ရပ်သည်။</string>
-    <string name="settings_app_lock">အက်ပ်လော့ခ်</string>
+    <string name="settings_app_lock">အက်ပလီကေးရှင်းလော့ခ်</string>
     <string name="settings_app_lock_subtitle">LocaPeer ဖွင့်ရန် ဇီဝအချက်အလက် သို့မဟုတ် PIN လိုအပ်စေရန်</string>
     <string name="settings_app_lock_timeout">ဤအချိန်ပြီးနောက် ပြန်လော့ခ်ချရန်</string>
     <string name="settings_app_lock_timeout_1m">1 မိနစ်အကြာ</string>
@@ -921,7 +921,7 @@
     <string name="app_lock_no_credential">ဤစက်ပစ္စည်းတွင် ဖန်သားပြင်လော့ခ် သတ်မှတ်မထားသဖြင့် လော့ခ်ဖွင့်ရန် မည်သည့်အရာမှ မရှိပါ။ သင့်စက်ဆက်တင်များတွင် PIN၊ ပုံစံ၊ စကားဝှက် သို့မဟုတ် ဇီဝဗေဒအချက်အလက်တစ်ခုကို သတ်မှတ်ပြီး LocaPeer ကို ပြန်ဖွင့်ပါ။</string>
     <string name="app_lock_crypto_failed">လုံခြုံသော အထောက်အထားစိစစ်ရေးကီးကို စတင်၍ မရပါ။</string>
     <string name="backup_key_needs_password">သင့်သီးသန့်ကီးကို ထည့်သွင်းရန် စကားဝှက်တစ်ခု သတ်မှတ်ပါ။ ကုဒ်ဝှက်မထားသော ကီးဖိုင်သည် မည်သူမဆို သင့်အထောက်အထားကို သိမ်းပိုက်နိုင်စေပါသည်။</string>
-    <string name="settings_category_security_subtitle">အက်ပ်လော့ခ်၊ ခွင့်ပြုချက်များ၊ ကြီးကြပ်မှုမုဒ်</string>
+    <string name="settings_category_security_subtitle">အက်ပလီကေးရှင်းလော့ခ်၊ ခွင့်ပြုချက်များ၊ ကြီးကြပ်မှုမုဒ်</string>
     <string name="settings_category_map_subtitle">စတင်ရာအမှတ်၊ ချဲ့ကြည့်မှု၊ ပင် အရောင်</string>
     <string name="settings_category_units_subtitle">အရှိန်၊ အကွာအဝေး၊ အမြင့်၊ အချိန်</string>
     <string name="settings_category_retention_subtitle">ဤစက်ပစ္စည်းပေါ်တွင် ဒေတာကို မည်မျှကြာအောင် သိမ်းဆည်းထားသည်</string>

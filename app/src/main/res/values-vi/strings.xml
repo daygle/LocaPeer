@@ -853,9 +853,9 @@
     <string name="peer_temp_share_chip_3h">3 giờ</string>
     <string name="peer_temp_share_chip_6h">6 giờ</string>
     <string name="peer_temp_share_chip_until_tomorrow">Đến 8 giờ sáng mai</string>
-,targetContent:    <string name="peer_temp_share_stop">Dừng ngay</string>
+    <string name="peer_temp_share_stop">Dừng ngay</string>
     <string name="peer_temp_share_subtitle">Chia sẻ trong thời gian giới hạn, sau đó tự động dừng.</string>
-,targetContent:    <string name="settings_app_lock">Khóa ứng dụng</string>
+    <string name="settings_app_lock">Khóa ứng dụng</string>
     <string name="settings_app_lock_subtitle">Yêu cầu sinh trắc học hoặc mã PIN để mở LocaPeer</string>
     <string name="settings_app_lock_timeout">Khóa lại sau</string>
     <string name="settings_app_lock_timeout_1m">Sau 1 phút</string>

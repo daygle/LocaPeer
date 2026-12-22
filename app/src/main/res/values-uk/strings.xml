@@ -898,7 +898,7 @@
     <string name="peer_temp_share_chip_3h">3 години</string>
     <string name="peer_temp_share_chip_6h">6 годин</string>
     <string name="peer_temp_share_chip_until_tomorrow">До завтра 8:00</string>
-,targetContent:    <string name="peer_temp_share_stop">Зупинити зараз</string>
+    <string name="peer_temp_share_stop">Зупинити зараз</string>
     <string name="peer_temp_share_subtitle">Діліться обмежений час, потім автоматична зупинка.</string>
     <string name="settings_app_lock">Блокування застосунку</string>
     <string name="settings_app_lock_subtitle">Вимагати біометрію або PIN-код для відкриття LocaPeer</string>

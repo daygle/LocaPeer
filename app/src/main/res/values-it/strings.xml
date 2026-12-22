@@ -805,7 +805,7 @@
     <string name="settings_queued_none">Nessun messaggio in coda</string>
     <string name="settings_queued_none_subtitle">Tutti gli eventi sono stati consegnati ai relay</string>
     <string name="settings_queued_messages">Messaggi in coda</string>
-    <string name="app_lock_activity_unsupported">Il blocco dell\'app richiede un host che supporti la richiesta di sistema. Aggiorna l\'app.</string>
+    <string name="app_lock_activity_unsupported">Il blocco dell\'applicazione richiede un host che supporti la richiesta di sistema. Aggiorna l\'app.</string>
     <string name="app_lock_prompt_subtitle">Usa la biometria o il PIN del dispositivo</string>
     <string name="app_lock_prompt_title">Sblocca LocaPeer</string>
     <string name="app_lock_subtitle">Autenticati per vedere le tue posizioni e i messaggi.</string>
@@ -869,7 +869,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Fino a domani alle 8</string>
     <string name="peer_temp_share_stop">Ferma ora</string>
     <string name="peer_temp_share_subtitle">Condividi per un tempo limitato, poi si ferma automaticamente.</string>
-    <string name="settings_app_lock">Blocco dell\'app</string>
+    <string name="settings_app_lock">Blocco dell\'applicazione</string>
     <string name="settings_app_lock_subtitle">Richiedi biometria o PIN del dispositivo per aprire LocaPeer</string>
     <string name="settings_app_lock_timeout"> Blocca di nuovo dopo</string>
     <string name="settings_app_lock_timeout_1m">Dopo 1 minuto</string>
@@ -935,7 +935,7 @@
     <string name="app_lock_no_credential">Su questo dispositivo non è impostato alcun blocco schermo, quindi non c\'è nulla con cui sbloccare. Imposta un PIN, una sequenza, una password o un dato biometrico nelle impostazioni del dispositivo, poi riapri LocaPeer.</string>
     <string name="app_lock_crypto_failed">Impossibile inizializzare la chiave di autenticazione sicura.</string>
     <string name="backup_key_needs_password">Imposta una password per includere la tua chiave privata. Un file di chiave non crittografato potrebbe permettere a chiunque di impossessarsi della tua identità.</string>
-    <string name="settings_category_security_subtitle">Blocco dell\'app, autorizzazioni, modalità supervisionata</string>
+    <string name="settings_category_security_subtitle">Blocco dell\'applicazione, autorizzazioni, modalità supervisionata</string>
     <string name="settings_category_map_subtitle">Punto di partenza, zoom, colore del pin</string>
     <string name="settings_category_units_subtitle">Velocità, distanza, altitudine, ora</string>
     <string name="settings_category_retention_subtitle">Per quanto tempo i dati vengono conservati su questo dispositivo</string>

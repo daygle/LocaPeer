@@ -25,6 +25,7 @@ import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
 import com.locapeer.supervised.SupervisionGate
+import com.locapeer.ui.Screen
 import com.locapeer.ui.components.CardDivider
 import com.locapeer.ui.components.CategoryRow
 import kotlin.time.Duration.Companion.seconds
@@ -243,13 +244,17 @@ fun SettingsScreen(
                             onClick = onNavigateToLocation
                         )
                         CardDivider()
-                        CategoryRow(
-                            icon = Icons.Default.Timeline,
-                            title = stringResource(R.string.settings_my_location_history),
-                            subtitle = stringResource(R.string.settings_my_location_history_subtitle),
-                            onClick = { if (publicKeyHex.isNotBlank()) onNavigateToLocationHistory(publicKeyHex) }
-                        )
-                        CardDivider()
+                        // Redundant while History has its own bottom-nav tab; only offered as a
+                        // fallback when the user has hidden that tab.
+                        if (Screen.History.route !in settings.navTabIds) {
+                            CategoryRow(
+                                icon = Icons.Default.Timeline,
+                                title = stringResource(R.string.settings_my_location_history),
+                                subtitle = stringResource(R.string.settings_my_location_history_subtitle),
+                                onClick = { if (publicKeyHex.isNotBlank()) onNavigateToLocationHistory(publicKeyHex) }
+                            )
+                            CardDivider()
+                        }
                         CategoryRow(
                             icon = Icons.Default.Fence,
                             title = stringResource(R.string.settings_geofences),

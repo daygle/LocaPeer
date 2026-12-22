@@ -805,7 +805,7 @@
     <string name="settings_queued_none">No hay mensajes en cola</string>
     <string name="settings_queued_none_subtitle">Todos los eventos se entregaron a los relays</string>
     <string name="settings_queued_messages">Mensajes en cola</string>
-    <string name="app_lock_activity_unsupported">El bloqueo de la app requiere un host compatible con el aviso del sistema. Actualiza la app.</string>
+    <string name="app_lock_activity_unsupported">El bloqueo de la aplicación requiere un host compatible con el aviso del sistema. Actualiza la app.</string>
     <string name="app_lock_prompt_subtitle">Usa datos biométricos o el PIN del dispositivo</string>
     <string name="app_lock_prompt_title">Desbloquear LocaPeer</string>
     <string name="app_lock_subtitle">Autentícate para ver tus ubicaciones y mensajes.</string>
@@ -869,7 +869,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Hasta mañana a las 8:00</string>
     <string name="peer_temp_share_stop">Detener ahora</string>
     <string name="peer_temp_share_subtitle">Comparte por tiempo limitado y luego se detiene automáticamente.</string>
-    <string name="settings_app_lock">Bloqueo de la app</string>
+    <string name="settings_app_lock">Bloqueo de la aplicación</string>
     <string name="settings_app_lock_subtitle">Requerir datos biométricos o PIN del dispositivo para abrir LocaPeer</string>
     <string name="settings_app_lock_timeout">Volver a bloquear tras</string>
     <string name="settings_app_lock_timeout_1m">Tras 1 minuto</string>
@@ -935,7 +935,7 @@
     <string name="app_lock_no_credential">No hay ningún bloqueo de pantalla configurado en este dispositivo, así que no hay nada con qué desbloquear. Configura un PIN, patrón, contraseña o dato biométrico en la configuración de tu dispositivo y vuelve a abrir LocaPeer.</string>
     <string name="app_lock_crypto_failed">No se pudo inicializar la clave de autenticación segura.</string>
     <string name="backup_key_needs_password">Establece una contraseña para incluir tu clave privada. Un archivo de clave sin cifrar podría permitir que cualquiera se apropie de tu identidad.</string>
-    <string name="settings_category_security_subtitle">Bloqueo de app, permisos, modo supervisado</string>
+    <string name="settings_category_security_subtitle">Bloqueo de la aplicación, permisos, modo supervisado</string>
     <string name="settings_category_map_subtitle">Punto de partida, zoom, color del pin</string>
     <string name="settings_category_units_subtitle">Velocidad, distancia, elevación, hora</string>
     <string name="settings_category_retention_subtitle">Cuánto tiempo se conservan los datos en este dispositivo</string>

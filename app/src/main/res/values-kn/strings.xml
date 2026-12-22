@@ -806,7 +806,7 @@
     <string name="settings_queued_none">ಸಾಲಿನಲ್ಲಿ ಸಂದೇಶಗಳಿಲ್ಲ</string>
     <string name="settings_queued_none_subtitle">ಎಲ್ಲಾ ಈವೆಂಟ್‌ಗಳನ್ನು ರಿಲೇಗಳಿಗೆ ತಲುಪಿಸಲಾಗಿದೆ</string>
     <string name="settings_queued_messages">ಸಾಲಿನಲ್ಲಿರುವ ಸಂದೇಶಗಳು</string>
-    <string name="app_lock_activity_unsupported">ಆ್ಯಪ್ ಲಾಕ್‌ಗೆ ಸಿಸ್ಟಂ ಪ್ರಾಂಪ್ಟ್ ಬೆಂಬಲಿಸುವ ಹೋಸ್ಟ್ ಅಗತ್ಯವಿದೆ. ಆ್ಯಪ್ ಅನ್ನು ನವೀಕರಿಸಿ.</string>
+    <string name="app_lock_activity_unsupported">ಅಪ್ಲಿಕೇಶನ್ ಲಾಕ್‌ಗೆ ಸಿಸ್ಟಂ ಪ್ರಾಂಪ್ಟ್ ಬೆಂಬಲಿಸುವ ಹೋಸ್ಟ್ ಅಗತ್ಯವಿದೆ. ಆ್ಯಪ್ ಅನ್ನು ನವೀಕರಿಸಿ.</string>
     <string name="app_lock_prompt_subtitle">ಬಯೋಮೆಟ್ರಿಕ್ ಅಥವಾ ಸಾಧನದ PIN ಬಳಸಿ</string>
     <string name="app_lock_prompt_title">LocaPeer ಅನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ</string>
     <string name="app_lock_subtitle">ನಿಮ್ಮ ಸ್ಥಳಗಳು ಮತ್ತು ಸಂದೇಶಗಳನ್ನು ನೋಡಲು ದೃಢೀಕರಿಸಿ.</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">ನಾಳೆ ಬೆಳಿಗ್ಗೆ 8 ರವರೆಗೆ</string>
     <string name="peer_temp_share_stop">ಈಗ ನಿಲ್ಲಿಸಿ</string>
     <string name="peer_temp_share_subtitle">ಸೀಮಿತ ಸಮಯ ಹಂಚಿಕೊಳ್ಳಿ, ನಂತರ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿಲ್ಲುತ್ತದೆ.</string>
-    <string name="settings_app_lock">ಆ್ಯಪ್ ಲಾಕ್</string>
+    <string name="settings_app_lock">ಅಪ್ಲಿಕೇಶನ್ ಲಾಕ್</string>
     <string name="settings_app_lock_subtitle">LocaPeer ತೆರೆಯಲು ಬಯೋಮೆಟ್ರಿಕ್ ಅಥವಾ PIN ಅಗತ್ಯಪಡಿಸಿ</string>
     <string name="settings_app_lock_timeout">ಇದರ ನಂತರ ಮತ್ತೆ ಲಾಕ್ ಮಾಡಿ</string>
     <string name="settings_app_lock_timeout_1m">1 ನಿಮಿಷದ ನಂತರ</string>

@@ -806,7 +806,7 @@
     <string name="settings_queued_none">Babu saƙon da ke jira</string>
     <string name="settings_queued_none_subtitle">An isar da dukkan abubuwan ga relays</string>
     <string name="settings_queued_messages">Saƙonnin da ke jira</string>
-    <string name="app_lock_activity_unsupported">Kulle-app yana buƙatar mai masaukin da ke goyon bayan tambayar tsarin. Sabunta app.</string>
+    <string name="app_lock_activity_unsupported">Kulle aikace-aikace yana buƙatar mai masaukin da ke goyon bayan tambayar tsarin. Sabunta app.</string>
     <string name="app_lock_prompt_subtitle">Yi amfani da biometric ko PIN na na\'ura</string>
     <string name="app_lock_prompt_title">Buɗe LocaPeer</string>
     <string name="app_lock_subtitle">Tabbatar don ganin wuraren ka da saƙonni.</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Har gobe da ƙarfe 8 na safe</string>
     <string name="peer_temp_share_stop">Tsaya yanzu</string>
     <string name="peer_temp_share_subtitle">Raba na ɗan lokaci, sannan ya tsaya kai tsaye.</string>
-    <string name="settings_app_lock">Kulle-App</string>
+    <string name="settings_app_lock">Kulle Aikace-aikace</string>
     <string name="settings_app_lock_subtitle">Buƙaci biometric ko PIN don buɗe LocaPeer</string>
     <string name="settings_app_lock_timeout">Sake kulle bayan</string>
     <string name="settings_app_lock_timeout_1m">Bayan minti 1</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">Babu kullen allo da aka saita a wannan na\'urar, don haka babu abin da za a bude da shi. Saita PIN, tsari, kalmar sirri, ko biometric a cikin saitunan na\'urarka, sannan ka sake bude LocaPeer.</string>
     <string name="app_lock_crypto_failed">An kasa fara maɓallin tantancewa mai tsaro.</string>
     <string name="backup_key_needs_password">Saita kalmar sirri don hada da makullin sirrinka. Fayil na makulli mara boyewa zai iya bar kowa ya karbe asalinka.</string>
-    <string name="settings_category_security_subtitle">Kulle-app, izini, yanayin sa ido</string>
+    <string name="settings_category_security_subtitle">Kulle aikace-aikace, izini, yanayin sa ido</string>
     <string name="settings_category_map_subtitle">Wurin farawa, zuƙowa, launin pin</string>
     <string name="settings_category_units_subtitle">Sauri, nisa, tsawo, lokaci</string>
     <string name="settings_category_retention_subtitle">Tsawon lokacin da ake adana bayanai akan wannan na\'ura</string>

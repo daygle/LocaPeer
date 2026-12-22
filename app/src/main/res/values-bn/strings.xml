@@ -806,7 +806,7 @@
     <string name="settings_queued_none">সারিতে কোনো বার্তা নেই</string>
     <string name="settings_queued_none_subtitle">সব ইভেন্ট রিলেতে পৌঁছে দেওয়া হয়েছে</string>
     <string name="settings_queued_messages">সারিতে থাকা বার্তা</string>
-    <string name="app_lock_activity_unsupported">অ্যাপ লকের জন্য এমন একটি হোস্ট প্রয়োজন যা সিস্টেম প্রম্পট সমর্থন করে। অ্যাপটি আপডেট করুন।</string>
+    <string name="app_lock_activity_unsupported">অ্যাপ্লিকেশন লকের জন্য এমন একটি হোস্ট প্রয়োজন যা সিস্টেম প্রম্পট সমর্থন করে। অ্যাপটি আপডেট করুন।</string>
     <string name="app_lock_prompt_subtitle">বায়োমেট্রিক বা ডিভাইসের পিন ব্যবহার করুন</string>
     <string name="app_lock_prompt_title">LocaPeer আনলক করুন</string>
     <string name="app_lock_subtitle">আপনার অবস্থান ও বার্তা দেখতে যাচাই করুন।</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">আগামীকাল সকাল ৮টা পর্যন্ত</string>
     <string name="peer_temp_share_stop">এখনই থামান</string>
     <string name="peer_temp_share_subtitle">সীমিত সময়ের জন্য শেয়ার করুন, তারপর স্বয়ংক্রিয়ভাবে থামবে।</string>
-    <string name="settings_app_lock">অ্যাপ লক</string>
+    <string name="settings_app_lock">অ্যাপ্লিকেশন লক</string>
     <string name="settings_app_lock_subtitle">LocaPeer খুলতে বায়োমেট্রিক বা ডিভাইস পিন প্রয়োজন করুন</string>
     <string name="settings_app_lock_timeout">এর পরে আবার লক করুন</string>
     <string name="settings_app_lock_timeout_1m">১ মিনিট পরে</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">এই ডিভাইসে কোনো স্ক্রিন লক সেট করা নেই, তাই আনলক করার মতো কিছু নেই। আপনার ডিভাইস সেটিংসে একটি PIN, প্যাটার্ন, পাসওয়ার্ড, বা বায়োমেট্রিক সেট করুন, তারপর LocaPeer আবার খুলুন।</string>
     <string name="app_lock_crypto_failed">নিরাপদ প্রমাণীকরণ কী চালু করা যায়নি।</string>
     <string name="backup_key_needs_password">আপনার ব্যক্তিগত কী অন্তর্ভুক্ত করতে একটি পাসওয়ার্ড সেট করুন। একটি এনক্রিপ্ট না-করা কী ফাইল যে কাউকে আপনার পরিচয় দখল করতে দিতে পারে।</string>
-    <string name="settings_category_security_subtitle">অ্যাপ লক, অনুমতি, তত্ত্বাবধায়িত মোড</string>
+    <string name="settings_category_security_subtitle">অ্যাপ্লিকেশন লক, অনুমতি, তত্ত্বাবধায়িত মোড</string>
     <string name="settings_category_map_subtitle">শুরুর পয়েন্ট, জুম, পিনের রং</string>
     <string name="settings_category_units_subtitle">গতি, দূরত্ব, উচ্চতা, সময়</string>
     <string name="settings_category_retention_subtitle">এই ডিভাইসে ডেটা কতক্ষণ রাখা হয়</string>

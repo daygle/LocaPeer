@@ -805,7 +805,7 @@
     <string name="settings_queued_none">Keine Nachrichten in der Warteschlange</string>
     <string name="settings_queued_none_subtitle">Alle Ereignisse wurden an die Relays übermittelt</string>
     <string name="settings_queued_messages">Nachrichten in der Warteschlange</string>
-    <string name="app_lock_activity_unsupported">Die App-Sperre erfordert einen Host, der die Systemabfrage unterstützt. Aktualisiere die App.</string>
+    <string name="app_lock_activity_unsupported">Die Anwendungssperre erfordert einen Host, der die Systemabfrage unterstützt. Aktualisiere die App.</string>
     <string name="app_lock_prompt_subtitle">Biometrie oder Geräte-PIN verwenden</string>
     <string name="app_lock_prompt_title">LocaPeer entsperren</string>
     <string name="app_lock_subtitle">Authentifiziere dich, um deine Standorte und Nachrichten zu sehen.</string>
@@ -869,7 +869,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">Bis morgen 8 Uhr</string>
     <string name="peer_temp_share_stop">Jetzt stoppen</string>
     <string name="peer_temp_share_subtitle">Für begrenzte Zeit teilen, dann automatisch stoppen.</string>
-    <string name="settings_app_lock">App-Sperre</string>
+    <string name="settings_app_lock">Anwendungssperre</string>
     <string name="settings_app_lock_subtitle">Biometrie oder Geräte-PIN zum Öffnen von LocaPeer verlangen</string>
     <string name="settings_app_lock_timeout">Erneut sperren nach</string>
     <string name="settings_app_lock_timeout_1m">Nach 1 Minute</string>
@@ -935,7 +935,7 @@
     <string name="app_lock_no_credential">Auf diesem Gerät ist keine Bildschirmsperre eingerichtet, daher gibt es nichts zum Entsperren. Richte in den Geräteeinstellungen eine PIN, ein Muster, ein Passwort oder biometrische Daten ein und öffne LocaPeer dann erneut.</string>
     <string name="app_lock_crypto_failed">Sicherer Authentifizierungsschlüssel konnte nicht initialisiert werden.</string>
     <string name="backup_key_needs_password">Lege ein Passwort fest, um deinen privaten Schlüssel einzuschließen. Eine unverschlüsselte Schlüsseldatei könnte es jedem ermöglichen, deine Identität zu übernehmen.</string>
-    <string name="settings_category_security_subtitle">App-Sperre, Berechtigungen, Überwachungsmodus</string>
+    <string name="settings_category_security_subtitle">Anwendungssperre, Berechtigungen, Überwachungsmodus</string>
     <string name="settings_category_map_subtitle">Startpunkt, Zoom, Pin-Farbe</string>
     <string name="settings_category_units_subtitle">Geschwindigkeit, Entfernung, Höhe, Zeit</string>
     <string name="settings_category_retention_subtitle">Wie lange Daten auf diesem Gerät gespeichert werden</string>

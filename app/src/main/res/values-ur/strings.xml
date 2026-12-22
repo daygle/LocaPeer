@@ -806,7 +806,7 @@
     <string name="settings_queued_none">قطار میں کوئی پیغام نہیں</string>
     <string name="settings_queued_none_subtitle">تمام واقعات ریلوں تک پہنچا دیے گئے</string>
     <string name="settings_queued_messages">قطار میں پیغامات</string>
-    <string name="app_lock_activity_unsupported">ایپ لاک کے لیے ایسا ہوسٹ درکار ہے جو سسٹم پرامپٹ کو سپورٹ کرے۔ ایپ کو اپ ڈیٹ کریں۔</string>
+    <string name="app_lock_activity_unsupported">ایپلیکیشن لاک کے لیے ایسا ہوسٹ درکار ہے جو سسٹم پرامپٹ کو سپورٹ کرے۔ ایپ کو اپ ڈیٹ کریں۔</string>
     <string name="app_lock_prompt_subtitle">بایومیٹرک یا آلے کا PIN استعمال کریں</string>
     <string name="app_lock_prompt_title">LocaPeer کو ان لاک کریں</string>
     <string name="app_lock_subtitle">اپنے مقامات اور پیغامات دیکھنے کے لیے تصدیق کریں۔</string>
@@ -868,9 +868,9 @@
     <string name="peer_temp_share_chip_3h">3 گھنٹے</string>
     <string name="peer_temp_share_chip_6h">6 گھنٹے</string>
     <string name="peer_temp_share_chip_until_tomorrow">کل صبح 8 بجے تک</string>
-,targetContent:    <string name="peer_temp_share_stop">ابھی روکیں</string>
+    <string name="peer_temp_share_stop">ابھی روکیں</string>
     <string name="peer_temp_share_subtitle">محدود وقت کے لیے شیئر کریں، پھر خودکار طور پر رک جائے۔</string>
-,targetContent:    <string name="settings_app_lock">ایپ لاک</string>
+    <string name="settings_app_lock">ایپلیکیشن لاک</string>
     <string name="settings_app_lock_subtitle">LocaPeer کھولنے کے لیے بایومیٹرک یا آلے کا PIN درکار ہو</string>
     <string name="settings_app_lock_timeout">اس کے بعد دوبارہ لاک کریں</string>
     <string name="settings_app_lock_timeout_1m">1 منٹ بعد</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">اس آلے پر کوئی اسکرین لاک سیٹ نہیں ہے، اس لیے کھولنے کے لیے کچھ نہیں ہے۔ اپنے آلے کی ترتیبات میں ایک PIN، پیٹرن، پاس ورڈ، یا بایومیٹرک سیٹ کریں، پھر LocaPeer دوبارہ کھولیں۔</string>
     <string name="app_lock_crypto_failed">محفوظ تصدیقی کلید شروع کرنے میں ناکامی۔</string>
     <string name="backup_key_needs_password">اپنی نجی کلید شامل کرنے کے لیے ایک پاس ورڈ سیٹ کریں۔ ایک غیر خفیہ کردہ کلید فائل کسی کو भी آپ کی شناخت پر قبضہ کرنے دے سکتی ہے۔</string>
-    <string name="settings_category_security_subtitle">ایپ لاک، اجازتیں، نگرانی کا موڈ</string>
+    <string name="settings_category_security_subtitle">ایپلیکیشن لاک، اجازتیں، نگرانی کا موڈ</string>
     <string name="settings_category_map_subtitle">نقطہ آغاز، زوم، پن کا رنگ</string>
     <string name="settings_category_units_subtitle">رفتار، فاصلہ، اونچائی، وقت</string>
     <string name="settings_category_retention_subtitle">اس ڈیوائس پر ڈیٹا کتنی دیر تک رکھا جاتا ہے</string>

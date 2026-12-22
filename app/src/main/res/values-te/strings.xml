@@ -806,7 +806,7 @@
     <string name="settings_queued_none">క్యూలో సందేశాలు లేవు</string>
     <string name="settings_queued_none_subtitle">అన్ని ఈవెంట్‌లు రిలేలకు అందించబడ్డాయి</string>
     <string name="settings_queued_messages">క్యూలో ఉన్న సందేశాలు</string>
-    <string name="app_lock_activity_unsupported">యాప్ లాక్‌కు సిస్టమ్ ప్రాంప్ట్‌ను మద్దతిచ్చే హోస్ట్ అవసరం. యాప్‌ను నవీకరించండి.</string>
+    <string name="app_lock_activity_unsupported">అప్లికేషన్ లాక్‌కు సిస్టమ్ ప్రాంప్ట్‌ను మద్దతిచ్చే హోస్ట్ అవసరం. యాప్‌ను నవీకరించండి.</string>
     <string name="app_lock_prompt_subtitle">బయోమెట్రిక్ లేదా పరికర PINను ఉపయోగించండి</string>
     <string name="app_lock_prompt_title">LocaPeerను అన్‌లాక్ చేయండి</string>
     <string name="app_lock_subtitle">మీ స్థానాలు, సందేశాలను చూడటానికి ప్రామాణీకరించండి.</string>
@@ -870,7 +870,7 @@
     <string name="peer_temp_share_chip_until_tomorrow">రేపు ఉదయం 8 గంటల వరకు</string>
     <string name="peer_temp_share_stop">ఇప్పుడే ఆపండి</string>
     <string name="peer_temp_share_subtitle">పరిమిత సమయం భాగస్వామ్యం చేసి, ఆపై స్వయంచాలకంగా ఆగుతుంది.</string>
-    <string name="settings_app_lock">యాప్ లాక్</string>
+    <string name="settings_app_lock">అప్లికేషన్ లాక్</string>
     <string name="settings_app_lock_subtitle">LocaPeer తెరవడానికి బయోమెట్రిక్ లేదా PIN అవసరం</string>
     <string name="settings_app_lock_timeout">దీని తర్వాత మళ్లీ లాక్ చేయండి</string>
     <string name="settings_app_lock_timeout_1m">1 నిమిషం తర్వాత</string>
@@ -936,7 +936,7 @@
     <string name="app_lock_no_credential">ఈ పరికరంలో స్క్రీన్ లాక్ సెట్ చేయలేదు, కాబట్టి అన్‌లాక్ చేయడానికి ఏమీ లేదు. మీ పరికర సెట్టింగ్‌లలో ఒక PIN, ప్యాటర్న్, పాస్‌వర్డ్, లేదా బయోమెట్రిక్‌ను సెట్ చేసి, ఆపై LocaPeer ను మళ్లీ తెరవండి.</string>
     <string name="app_lock_crypto_failed">సురక్షిత ప్రామాణీకరణ కీని ప్రారంభించడం విఫలమైంది.</string>
     <string name="backup_key_needs_password">మీ ప్రైవేట్ కీని చేర్చడానికి ఒక పాస్‌వర్డ్‌ను సెట్ చేయండి. ఎన్‌క్రిప్ట్ చేయని కీ ఫైల్ ఎవరైనా మీ గుర్తింపును స్వాధీనం చేసుకోవడానికి అనుమతించవచ్చు.</string>
-    <string name="settings_category_security_subtitle">యాప్ లాక్, అనుమతులు, పర్యవేక్షణ మోడ్</string>
+    <string name="settings_category_security_subtitle">అప్లికేషన్ లాక్, అనుమతులు, పర్యవేక్షణ మోడ్</string>
     <string name="settings_category_map_subtitle">ప్రారంభ స్థానం, జూమ్, పిన్ రంగు</string>
     <string name="settings_category_units_subtitle">వేగం, దూరం, ఎత్తు, సమయం</string>
     <string name="settings_category_retention_subtitle">ఈ పరికరంలో డేటా ఎంతకాలం ఉంచబడుతుంది</string>
