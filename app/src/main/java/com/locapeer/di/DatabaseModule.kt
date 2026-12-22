@@ -431,7 +431,8 @@ object DatabaseModule {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS `circle_receipts` (`eventId` TEXT NOT NULL, `messageId` TEXT NOT NULL, " +
-                    "`memberPubkey` TEXT NOT NULL, `state` TEXT NOT NULL, PRIMARY KEY(`eventId`))"
+                    "`memberPubkey` TEXT NOT NULL, `state` TEXT NOT NULL, " +
+                    "`queuedAt` INTEGER NOT NULL, PRIMARY KEY(`eventId`))"
             )
             db.execSQL(
                 "CREATE INDEX IF NOT EXISTS `index_circle_receipts_messageId` ON `circle_receipts` (`messageId`)"

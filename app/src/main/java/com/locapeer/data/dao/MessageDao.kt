@@ -217,8 +217,12 @@ interface MessageDao {
     )
     suspend fun markFailedByNostrEventId(nostrEventId: String)
 
-    /** Messages still unsent when the outbox gave up on everything queued before [before]. */
-    @Query("UPDATE messages SET deliveryState = 'FAILED' WHERE isMine = 1 AND deliveryState = 'SENDING' AND timestamp < :before")
+    /** Messages still unsent when the outbox gave up on everything queued before [before]. A circle
+     *  message follows its copies instead: see [CircleReceiptDao.markFailedOlderThan]. */
+    @Query(
+        "UPDATE messages SET deliveryState = 'FAILED' WHERE isMine = 1 AND deliveryState = 'SENDING' " +
+            "AND timestamp < :before AND id NOT IN (SELECT messageId FROM circle_receipts)"
+    )
     suspend fun markFailedOlderThan(before: Long)
 
     /** A retry didn't go out: the message can be retried again. */

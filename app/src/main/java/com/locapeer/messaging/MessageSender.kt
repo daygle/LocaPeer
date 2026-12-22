@@ -177,13 +177,11 @@ class MessageSender @Inject constructor(
         val copies = buildCircleCopies(circleId, msg.id, text, replyTo, only = failed.map { it.memberPubkey }.toSet())
         // Nobody left to send to: it stays failed.
         if (copies !is CircleCopies.Ready || copies.events.isEmpty()) return
-        circleReceiptDao.deleteByEventIds(failed.map { it.eventId })
-        circleReceiptDao.insertAll(copies.receipts(msg.id))
         // The new ids are needed to delete the message for everyone later.
         messageDao.setEventIdsByMember(
             msg.id, listOf(msg.nostrEventIdsByMember, copies.idsByMember()).filter { it.isNotEmpty() }.joinToString(",")
         )
-        circleReceiptDao.updateMessage(msg.id)
+        circleReceiptDao.replaceFailed(msg.id, copies.receipts(msg.id))
         copies.events.forEach { (_, event) -> relayClient.publishEvent(event) }
     }
 

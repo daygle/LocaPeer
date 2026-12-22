@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 27,
-    "identityHash": "91fcc93f85904b260c19682244114e43",
+    "identityHash": "22d9bf588210c1a9cb4c16f9b54e0b0e",
     "entities": [
       {
         "tableName": "peers",
@@ -993,7 +993,7 @@
       },
       {
         "tableName": "circle_receipts",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`eventId` TEXT NOT NULL, `messageId` TEXT NOT NULL, `memberPubkey` TEXT NOT NULL, `state` TEXT NOT NULL, PRIMARY KEY(`eventId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`eventId` TEXT NOT NULL, `messageId` TEXT NOT NULL, `memberPubkey` TEXT NOT NULL, `state` TEXT NOT NULL, `queuedAt` INTEGER NOT NULL, PRIMARY KEY(`eventId`))",
         "fields": [
           {
             "fieldPath": "eventId",
@@ -1018,6 +1018,12 @@
             "columnName": "state",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "queuedAt",
+            "columnName": "queuedAt",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -1041,7 +1047,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '91fcc93f85904b260c19682244114e43')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '22d9bf588210c1a9cb4c16f9b54e0b0e')"
     ]
   }
 }

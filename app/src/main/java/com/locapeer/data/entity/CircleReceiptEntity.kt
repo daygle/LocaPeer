@@ -16,4 +16,6 @@ data class CircleReceiptEntity(
     val memberPubkey: String,
     /** A [DeliveryState] name. */
     val state: String = DeliveryState.SENDING.name,
+    /** When this copy was queued. A retry can be much later than the message's own time. */
+    val queuedAt: Long = System.currentTimeMillis(),
 )

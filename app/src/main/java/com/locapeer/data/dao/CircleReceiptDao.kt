@@ -20,8 +20,17 @@ interface CircleReceiptDao {
     @Query("SELECT * FROM circle_receipts WHERE messageId IN (SELECT id FROM messages WHERE peerId = :circleId)")
     fun observeForCircle(circleId: String): Flow<List<CircleReceiptEntity>>
 
-    @Query("DELETE FROM circle_receipts WHERE eventId IN (:eventIds)")
-    suspend fun deleteByEventIds(eventIds: List<String>)
+    /** Puts [retries] in place of the failed copies of the same members. A failed copy that is not
+     *  sent again, because its member left the circle, stays failed. */
+    @Transaction
+    suspend fun replaceFailed(messageId: String, retries: List<CircleReceiptEntity>) {
+        deleteFailed(messageId, retries.map { it.memberPubkey })
+        insertAll(retries)
+        updateMessage(messageId)
+    }
+
+    @Query("DELETE FROM circle_receipts WHERE messageId = :messageId AND state = 'FAILED' AND memberPubkey IN (:members)")
+    suspend fun deleteFailed(messageId: String, members: List<String>)
 
     /** A relay took the event: SENDING or FAILED -> SENT only. */
     @Transaction
@@ -70,19 +79,19 @@ interface CircleReceiptDao {
     suspend fun markFailedOlderThan(before: Long) {
         val messageIds = messagesStillSending(before)
         messageIds.forEach { id ->
-            failUnsent(id)
+            failUnsent(id, before)
             updateMessage(id)
         }
     }
 
-    @Query(
-        "SELECT DISTINCT r.messageId FROM circle_receipts r JOIN messages m ON m.id = r.messageId " +
-            "WHERE r.state = 'SENDING' AND m.timestamp < :before"
-    )
+    @Query("SELECT DISTINCT messageId FROM circle_receipts WHERE state = 'SENDING' AND queuedAt < :before")
     suspend fun messagesStillSending(before: Long): List<String>
 
-    @Query("UPDATE circle_receipts SET state = 'FAILED' WHERE messageId = :messageId AND state = 'SENDING'")
-    suspend fun failUnsent(messageId: String)
+    @Query(
+        "UPDATE circle_receipts SET state = 'FAILED' " +
+            "WHERE messageId = :messageId AND state = 'SENDING' AND queuedAt < :before"
+    )
+    suspend fun failUnsent(messageId: String, before: Long)
 
     @Query("SELECT messageId FROM circle_receipts WHERE eventId = :eventId")
     suspend fun messageIdOf(eventId: String): String?

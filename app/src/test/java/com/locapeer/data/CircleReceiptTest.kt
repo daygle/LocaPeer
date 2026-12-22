@@ -40,7 +40,10 @@ class CircleReceiptTest {
                 )
             )
             db.circleReceiptDao().insertAll(
-                listOf(CircleReceiptEntity("e1", "m", "alice"), CircleReceiptEntity("e2", "m", "bob"))
+                listOf(
+                    CircleReceiptEntity("e1", "m", "alice", queuedAt = 1),
+                    CircleReceiptEntity("e2", "m", "bob", queuedAt = 1)
+                )
             )
         }
     }
@@ -91,6 +94,29 @@ class CircleReceiptTest {
         db.messageDao().deleteById("m")
         db.messageReactionDao().deleteOrphans()
         assertEquals(emptyList<CircleReceiptEntity>(), db.circleReceiptDao().getForMessage("m"))
+    }
+
+    @Test fun `a retry keeps the failure of a member it is not sent to`() = runBlocking {
+        val dao = db.circleReceiptDao()
+        dao.markFailed("e1")
+        dao.markFailed("e2")
+        dao.replaceFailed("m", listOf(CircleReceiptEntity("e3", "m", "bob")))
+        dao.markRead("e3", "bob")
+        assertEquals(mapOf("e1" to "FAILED", "e3" to "READ"), dao.getForMessage("m").associate { it.eventId to it.state })
+        assertEquals("FAILED", state())
+    }
+
+    @Test fun `a retry of an old message gets the full time to be sent`() = runBlocking {
+        val dao = db.circleReceiptDao()
+        dao.markRead("e1", "alice")
+        dao.markFailed("e2")
+        dao.replaceFailed("m", listOf(CircleReceiptEntity("e3", "m", "bob", queuedAt = 100)))
+        // The outbox gave up on everything before 50. The message is older, this copy is not.
+        dao.markFailedOlderThan(50)
+        db.messageDao().markFailedOlderThan(50)
+        assertEquals("SENDING", state())
+        dao.markFailedOlderThan(101)
+        assertEquals("FAILED", state())
     }
 
     @Test fun `the migration creates the table the exported schema declares`() {
