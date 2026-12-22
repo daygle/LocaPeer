@@ -967,6 +967,7 @@
     <string name="chat_link_no_app">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
     <string name="chat_take_photo">التقاط صورة</string>
     <string name="chat_caption_hint">إضافة تعليق</string>
+    <string name="chat_share_limit">يمكن مشاركة 10 عناصر فقط في المرة الواحدة. لم تتم إضافة البقية.</string>
     <string name="share_to_title">إرسال إلى</string>
     <string name="share_to_empty">لا توجد جهات اتصال للإرسال إليها بعد</string>
     <string name="chat_no_camera">لم يتم العثور على تطبيق كاميرا</string>

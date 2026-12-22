@@ -892,6 +892,7 @@
     <string name="chat_link_no_app">Enweghị ngwa nwere ike imepe njikọ a</string>
     <string name="chat_take_photo">See foto</string>
     <string name="chat_caption_hint">Tinye nkọwa</string>
+    <string name="chat_share_limit">Naanị ihe 10 ka enwere ike ịkekọrịta n’otu oge. Ahapụrụ ndị fọdụrụ.</string>
     <string name="share_to_title">Zigara</string>
     <string name="share_to_empty">Enweghị kọntaktị iziga ya ugbu a</string>
     <string name="chat_no_camera">Ahụghị ngwa igwefoto</string>

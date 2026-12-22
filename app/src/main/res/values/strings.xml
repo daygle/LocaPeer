@@ -973,6 +973,7 @@
     <string name="chat_link_no_app">No app can open this link</string>
     <string name="chat_take_photo">Take photo</string>
     <string name="chat_caption_hint">Add a caption</string>
+    <string name="chat_share_limit">Only 10 items can be shared at a time. The rest were left out.</string>
     <string name="share_to_title">Send to</string>
     <string name="share_to_empty">No contacts to send to yet</string>
     <string name="chat_no_camera">No camera app found</string>

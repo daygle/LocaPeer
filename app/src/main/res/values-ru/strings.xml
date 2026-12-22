@@ -937,6 +937,7 @@
     <string name="chat_link_no_app">Нет приложения, которое может открыть эту ссылку</string>
     <string name="chat_take_photo">Сделать фото</string>
     <string name="chat_caption_hint">Добавить подпись</string>
+    <string name="chat_share_limit">За один раз можно отправить только 10 объектов. Остальные не добавлены.</string>
     <string name="share_to_title">Кому отправить</string>
     <string name="share_to_empty">Пока некому отправить</string>
     <string name="chat_no_camera">Приложение камеры не найдено</string>

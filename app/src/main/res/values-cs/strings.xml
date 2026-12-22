@@ -937,6 +937,7 @@
     <string name="chat_link_no_app">Tento odkaz nedokáže otevřít žádná aplikace</string>
     <string name="chat_take_photo">Vyfotit</string>
     <string name="chat_caption_hint">Přidat popisek</string>
+    <string name="chat_share_limit">Najednou lze sdílet jen 10 položek. Ostatní byly vynechány.</string>
     <string name="share_to_title">Odeslat komu</string>
     <string name="share_to_empty">Zatím nemáte komu odesílat</string>
     <string name="chat_no_camera">Nebyla nalezena aplikace fotoaparátu</string>

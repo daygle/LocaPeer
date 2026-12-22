@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Appiin geessituu kana banuu danda\'u hin jiru</string>
     <string name="chat_take_photo">Suuraa kaasi</string>
     <string name="chat_caption_hint">Ibsa itti dabali</string>
+    <string name="chat_share_limit">Yeroo tokkotti wantoota 10 qofa qooduun danda’ama. Kan hafan hin dabalamne.</string>
     <string name="share_to_title">Ergi gara</string>
     <string name="share_to_empty">Namni itti ergamu ammaaf hin jiru</string>
     <string name="chat_no_camera">Appiin kaameeraa hin argamne</string>

@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Bu bağlantıyı açabilecek uygulama yok</string>
     <string name="chat_take_photo">Fotoğraf çek</string>
     <string name="chat_caption_hint">Açıklama ekle</string>
+    <string name="chat_share_limit">Tek seferde yalnızca 10 öğe paylaşılabilir. Kalanlar eklenmedi.</string>
     <string name="share_to_title">Gönder</string>
     <string name="share_to_empty">Henüz gönderilecek kişi yok</string>
     <string name="chat_no_camera">Kamera uygulaması bulunamadı</string>

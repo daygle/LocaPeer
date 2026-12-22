@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 /**
  * How far one member's copy of a circle message got. Each member is sent an event of their own, so
  * relay answers, delivery acks and read receipts name [eventId]. The message's own deliveryState
- * is the least advanced of these.
+ * is the least advanced of these; the chat shows [overallState] of those that still count.
  */
 @Entity(tableName = "circle_receipts", indices = [Index("messageId")])
 data class CircleReceiptEntity(
@@ -19,3 +19,11 @@ data class CircleReceiptEntity(
     /** When this copy was queued. A retry can be much later than the message's own time. */
     val queuedAt: Long = System.currentTimeMillis(),
 )
+
+/** The state of the least advanced of these copies, a failed one first, or null without any. */
+internal fun List<CircleReceiptEntity>.overallState(): String? =
+    minByOrNull { receipt -> STATES_BY_PROGRESS.indexOf(receipt.state) }?.state
+
+private val STATES_BY_PROGRESS =
+    listOf(DeliveryState.FAILED, DeliveryState.SENDING, DeliveryState.SENT, DeliveryState.DELIVERED, DeliveryState.READ)
+        .map { it.name }

@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">هیچ برنامه‌ای نمی‌تواند این پیوند را باز کند</string>
     <string name="chat_take_photo">گرفتن عکس</string>
     <string name="chat_caption_hint">افزودن شرح</string>
+    <string name="chat_share_limit">هر بار فقط 10 مورد را می‌توان هم‌رسانی کرد. بقیه کنار گذاشته شدند.</string>
     <string name="share_to_title">ارسال به</string>
     <string name="share_to_empty">هنوز مخاطبی برای ارسال وجود ندارد</string>
     <string name="chat_no_camera">برنامهٔ دوربین پیدا نشد</string>

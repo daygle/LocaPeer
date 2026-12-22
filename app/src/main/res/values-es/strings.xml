@@ -906,6 +906,7 @@
     <string name="chat_link_no_app">Ninguna aplicación puede abrir este enlace</string>
     <string name="chat_take_photo">Hacer foto</string>
     <string name="chat_caption_hint">Añade un texto</string>
+    <string name="chat_share_limit">Solo se pueden compartir 10 elementos a la vez. El resto se ha omitido.</string>
     <string name="share_to_title">Enviar a</string>
     <string name="share_to_empty">Aún no hay contactos a los que enviar</string>
     <string name="chat_no_camera">No se ha encontrado ninguna aplicación de cámara</string>

@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">ఏ యాప్ ఈ లింక్‌ను తెరవలేదు</string>
     <string name="chat_take_photo">ఫోటో తీయండి</string>
     <string name="chat_caption_hint">శీర్షిక జోడించండి</string>
+    <string name="chat_share_limit">ఒకేసారి 10 అంశాలను మాత్రమే షేర్ చేయవచ్చు. మిగిలినవి వదిలివేయబడ్డాయి.</string>
     <string name="share_to_title">వీరికి పంపండి</string>
     <string name="share_to_empty">పంపడానికి ఇంకా కాంటాక్ట్‌లు లేవు</string>
     <string name="chat_no_camera">కెమెరా యాప్ కనుగొనబడలేదు</string>

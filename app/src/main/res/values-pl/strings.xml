@@ -937,6 +937,7 @@
     <string name="chat_link_no_app">Żadna aplikacja nie może otworzyć tego linku</string>
     <string name="chat_take_photo">Zrób zdjęcie</string>
     <string name="chat_caption_hint">Dodaj podpis</string>
+    <string name="chat_share_limit">Jednocześnie można udostępnić tylko 10 elementów. Pozostałe pominięto.</string>
     <string name="share_to_title">Wyślij do</string>
     <string name="share_to_empty">Nie masz jeszcze kontaktów, do których można wysłać</string>
     <string name="chat_no_camera">Nie znaleziono aplikacji aparatu</string>

@@ -891,6 +891,7 @@
     <string name="chat_link_no_app">没有应用可以打开此链接</string>
     <string name="chat_take_photo">拍照</string>
     <string name="chat_caption_hint">添加说明</string>
+    <string name="chat_share_limit">一次只能分享 10 个项目。其余项目未添加。</string>
     <string name="share_to_title">发送给</string>
     <string name="share_to_empty">还没有可发送的联系人</string>
     <string name="chat_no_camera">未找到相机应用</string>

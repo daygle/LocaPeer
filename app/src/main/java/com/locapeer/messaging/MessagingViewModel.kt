@@ -967,49 +967,54 @@ class MessagingViewModel @Inject constructor(
     private var player: MediaPlayer? = null
 
     /**
-     * Sends the photo or file at [uri] to [target] with [caption] under it. Older versions would
-     * drop a caption inside the media envelope, so if anyone in the chat may still run one, it
-     * follows as an ordinary message instead (see [captionFitsInside]). A caption that didn't go
-     * out returns to the chat's message box.
+     * Sends [attachments] to [target] in order, each as its own message, with [caption] under the
+     * first that goes out. Older versions would drop a caption inside the media envelope, so if
+     * anyone in the chat may still run one, it follows as an ordinary message instead (see
+     * [captionFitsInside]). A caption that didn't go out returns to the chat's message box.
      */
-    internal fun sendAttachment(
-        target: RecordTarget,
-        uri: Uri,
-        isImage: Boolean,
-        caption: String
-    ) {
+    internal fun sendAttachments(target: RecordTarget, attachments: List<Attachment>, caption: String) {
         val conversationId = when (target) {
             is RecordTarget.Peer -> target.id
             is RecordTarget.Circle -> target.id
         }
-        fun keepCaption() = drafts.put(conversationId, AttachmentDraft(null, false, caption))
+        fun keepCaption() = drafts.put(conversationId, AttachmentDraft(emptyList(), caption))
         launchToCompletion {
             val inside = caption.isNotBlank() && captionFitsInside(target, caption)
-            val media = (if (isImage) readImageOrEmitError(uri) else readFileOrEmitError(uri))
-                ?.let { if (inside) it.copy(caption = caption) else it }
-            CameraCaptures.delete(context, uri)
-            val type = if (isImage) MessageType.IMAGE else MessageType.FILE
-            val preview = media?.let { MediaWire.captionPreview(it) }
-                ?: if (isImage) context.getString(com.locapeer.R.string.chat_preview_photo)
-                else filePreview(media?.filename)
-            val sent = media != null && when (target) {
-                is RecordTarget.Peer -> sendMediaMessage(target.id, media, type, preview)
-                is RecordTarget.Circle -> sendGroupMedia(target.id, media, type, preview)
+            var anySent = false
+            attachments.forEach { attachment ->
+                // Event times are whole seconds, so each message needs a later one than the last
+                // to be listed after it on the other side.
+                if (anySent) delay(1_100)
+                if (sendAttachment(target, attachment, caption.takeIf { inside && !anySent })) anySent = true
             }
             if (caption.isBlank()) return@launchToCompletion
-            if (!sent) {
+            if (!anySent) {
                 keepCaption()
                 return@launchToCompletion
             }
             if (inside) return@launchToCompletion
-            // Event times are whole seconds, so the caption needs a later one to be listed after
-            // the photo on the other side.
             delay(1_100)
             val onResult: (TextSendResult) -> Unit = { if (it != TextSendResult.Sent) keepCaption() }
             when (target) {
                 is RecordTarget.Peer -> sender.deliverMessage(target.id, caption, null, onResult)
                 is RecordTarget.Circle -> sender.deliverGroupMessage(target.id, caption, null, onResult)
             }
+        }
+    }
+
+    /** Sends one attachment, with [caption] inside its message. Returns whether it went out; if
+     *  not, the user has been told. */
+    private suspend fun sendAttachment(target: RecordTarget, attachment: Attachment, caption: String?): Boolean {
+        val (uri, isImage) = attachment
+        val media = (if (isImage) readImageOrEmitError(uri) else readFileOrEmitError(uri))?.copy(caption = caption)
+        CameraCaptures.delete(context, uri)
+        if (media == null) return false
+        val type = if (isImage) MessageType.IMAGE else MessageType.FILE
+        val preview = MediaWire.captionPreview(media)
+            ?: if (isImage) context.getString(com.locapeer.R.string.chat_preview_photo) else filePreview(media.filename)
+        return when (target) {
+            is RecordTarget.Peer -> sendMediaMessage(target.id, media, type, preview)
+            is RecordTarget.Circle -> sendGroupMedia(target.id, media, type, preview)
         }
     }
 

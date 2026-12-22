@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Ingen app kan öppna länken</string>
     <string name="chat_take_photo">Ta foto</string>
     <string name="chat_caption_hint">Lägg till bildtext</string>
+    <string name="chat_share_limit">Du kan bara dela 10 objekt åt gången. Resten togs inte med.</string>
     <string name="share_to_title">Skicka till</string>
     <string name="share_to_empty">Inga kontakter att skicka till än</string>
     <string name="chat_no_camera">Ingen kameraapp hittades</string>

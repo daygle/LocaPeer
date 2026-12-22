@@ -52,6 +52,7 @@ import com.locapeer.R
 import com.locapeer.data.dao.MessageReactionWithName
 import com.locapeer.data.entity.CircleReceiptEntity
 import com.locapeer.data.entity.MessageEntity
+import com.locapeer.data.entity.overallState
 import com.locapeer.data.entity.MessageType
 import com.locapeer.messaging.TextSendResult
 import com.locapeer.messaging.ChatInputBar
@@ -667,11 +668,11 @@ private fun GroupMessageBubble(
                 }
                 msg.mediaCaption?.let { TextMessageContent(it, contentColor, onNavigateToMap) }
                 // Messages sent before statuses existed have no receipts, so no status is claimed.
-                val hasStatus = msg.isMine && receipts.isNotEmpty()
+                val status = if (msg.isMine) receipts.overallState() else null
                 var statusOpen by remember(msg.id) { mutableStateOf(false) }
                 Row(
                     modifier = Modifier.align(Alignment.End)
-                        .then(if (hasStatus) Modifier.clickable { statusOpen = true } else Modifier),
+                        .then(if (status != null) Modifier.clickable { statusOpen = true } else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
@@ -681,12 +682,12 @@ private fun GroupMessageBubble(
                         style = MaterialTheme.typography.labelSmall,
                         color = contentColor.copy(alpha = 0.7f)
                     )
-                    if (hasStatus) MessageStatus(msg.deliveryState, contentColor)
+                    if (status != null) MessageStatus(status, contentColor)
                 }
-                if (statusOpen) {
+                if (statusOpen && status != null) {
                     val unknown = stringResource(R.string.fallback_unknown)
                     DeliveryStatusSheet(
-                        msg.deliveryState,
+                        status,
                         onRetry,
                         members = receipts.map { (memberName(it.memberPubkey) ?: unknown) to it.state }
                             .sortedBy { it.first.lowercase() }

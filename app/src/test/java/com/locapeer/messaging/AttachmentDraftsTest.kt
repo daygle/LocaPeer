@@ -25,12 +25,12 @@ class AttachmentDraftsTest {
         )
 
     @Test fun `shared text, photos and files are accepted`() {
-        assertEquals(AttachmentDraft(null, false, "https://example.com"), share(null, "text/plain", "https://example.com"))
+        assertEquals(AttachmentDraft(emptyList(), "https://example.com"), share(null, "text/plain", "https://example.com"))
         val photo = share("content://media/external/images/1", "image/png", "hi")!!
-        assertTrue(photo.isImage)
+        assertTrue(photo.attachments.single().isImage)
         assertEquals("hi", photo.text)
-        assertEquals(false, share("content://files/1", "application/pdf")!!.isImage)
-        assertEquals(false, share("content://files/1", "image/svg+xml")!!.isImage)
+        assertEquals(false, share("content://files/1", "application/pdf")!!.attachments.single().isImage)
+        assertEquals(false, share("content://files/1", "image/svg+xml")!!.attachments.single().isImage)
     }
 
     @Test fun `another app cannot name this app's own or raw files`() {
@@ -41,9 +41,48 @@ class AttachmentDraftsTest {
         assertNull(sharedDraftOf(Intent(Intent.ACTION_VIEW), own))
     }
 
+    private fun shareAll(uris: List<String>, type: String, typeOf: (Uri) -> String? = { null }) =
+        sharedDraftOf(
+            Intent(Intent.ACTION_SEND_MULTIPLE).setType(type)
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris.map { Uri.parse(it) }))
+                .putExtra(Intent.EXTRA_TEXT, "trip"),
+            own, typeOf
+        )
+
+    @Test fun `several photos and files are shared in order, each by its own type`() {
+        val draft = shareAll(listOf("content://a/1", "content://a/2"), "*/*") {
+            if (it.lastPathSegment == "1") "image/jpeg" else "application/pdf"
+        }!!
+        assertEquals(
+            listOf(Attachment(Uri.parse("content://a/1"), true), Attachment(Uri.parse("content://a/2"), false)),
+            draft.attachments
+        )
+        assertEquals("trip", draft.text)
+        assertEquals(false, draft.isCut)
+        // An app that doesn't answer leaves the type of the whole share.
+        assertTrue(shareAll(listOf("content://a/1", "content://a/2"), "image/*")!!.attachments.all { it.isImage })
+    }
+
+    @Test fun `one photo in a share that names no type is still a photo`() {
+        val several = shareAll(listOf("content://a/1"), "*/*") { "image/jpeg" }!!
+        assertTrue(several.attachments.single().isImage)
+        val one = Intent(Intent.ACTION_SEND).setType("*/*").putExtra(Intent.EXTRA_STREAM, Uri.parse("content://a/1"))
+        assertTrue(sharedDraftOf(one, own) { "image/jpeg" }!!.attachments.single().isImage)
+        assertEquals(false, sharedDraftOf(one, own)!!.attachments.single().isImage)
+    }
+
+    @Test fun `a share of several leaves out this app's own files and says when it was cut`() {
+        val mixed = shareAll(listOf("content://com.locapeer.fileprovider/camera/a.jpg", "content://a/1"), "image/*")!!
+        assertEquals(listOf("content://a/1"), mixed.attachments.map { it.uri.toString() })
+        assertNull(shareAll(listOf("content://com.locapeer.fileprovider/camera/a.jpg", "file:///a"), "image/*"))
+        val many = shareAll((1..15).map { "content://a/$it" }, "image/*")!!
+        assertEquals(MAX_SHARED_ATTACHMENTS, many.attachments.size)
+        assertTrue(many.isCut)
+    }
+
     @Test fun `shared content goes only to the chosen conversation, once`() {
         val drafts = AttachmentDrafts()
-        val draft = AttachmentDraft(null, false, "hello")
+        val draft = AttachmentDraft(emptyList(), "hello")
         drafts.receiveShared(draft)
         assertTrue(drafts.drafts.value.isEmpty())
         drafts.assignShared("alice")
@@ -55,7 +94,7 @@ class AttachmentDraftsTest {
 
     @Test fun `cancelled shares are forgotten`() {
         val drafts = AttachmentDrafts()
-        drafts.receiveShared(AttachmentDraft(null, false, "hello"))
+        drafts.receiveShared(AttachmentDraft(emptyList(), "hello"))
         drafts.discardShared()
         drafts.assignShared("alice")
         assertTrue(drafts.drafts.value.isEmpty())

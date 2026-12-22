@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Egyetlen alkalmazás sem tudja megnyitni ezt a linket</string>
     <string name="chat_take_photo">Fotó készítése</string>
     <string name="chat_caption_hint">Felirat hozzáadása</string>
+    <string name="chat_share_limit">Egyszerre csak 10 elem osztható meg. A többi kimaradt.</string>
     <string name="share_to_title">Küldés neki</string>
     <string name="share_to_empty">Még nincs névjegy, akinek küldhetnél</string>
     <string name="chat_no_camera">Nem található kameraalkalmazás</string>

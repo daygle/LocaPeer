@@ -937,6 +937,7 @@
     <string name="chat_link_no_app">Жоден застосунок не може відкрити це посилання</string>
     <string name="chat_take_photo">Зробити фото</string>
     <string name="chat_caption_hint">Додати підпис</string>
+    <string name="chat_share_limit">За один раз можна надіслати лише 10 об’єктів. Решту не додано.</string>
     <string name="share_to_title">Кому надіслати</string>
     <string name="share_to_empty">Поки що немає кому надсилати</string>
     <string name="chat_no_camera">Застосунок камери не знайдено</string>

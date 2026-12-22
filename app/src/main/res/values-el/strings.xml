@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">Καμία εφαρμογή δεν μπορεί να ανοίξει αυτόν τον σύνδεσμο</string>
     <string name="chat_take_photo">Λήψη φωτογραφίας</string>
     <string name="chat_caption_hint">Προσθήκη λεζάντας</string>
+    <string name="chat_share_limit">Μπορείτε να κοινοποιήσετε μόνο 10 στοιχεία τη φορά. Τα υπόλοιπα παραλείφθηκαν.</string>
     <string name="share_to_title">Αποστολή σε</string>
     <string name="share_to_empty">Δεν υπάρχουν ακόμη επαφές για αποστολή</string>
     <string name="chat_no_camera">Δεν βρέθηκε εφαρμογή κάμερας</string>

@@ -313,10 +313,13 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        if (intent != null && action == Intent.ACTION_SEND) {
+        if (intent != null && (action == Intent.ACTION_SEND || action == Intent.ACTION_SEND_MULTIPLE)) {
             // Reopening the app from Recents repeats the old intent; that isn't a new share.
             val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-            val draft = if (replayed) null else sharedDraftOf(intent, packageName)
+            val draft = if (replayed) null else sharedDraftOf(intent, packageName) { uri ->
+                // Asks the sharing app, which can fail in any way it likes.
+                runCatching { contentResolver.getType(uri) }.getOrNull()
+            }
             if (draft != null) {
                 attachmentDrafts.receiveShared(draft)
                 pendingNavTarget.value = NavTarget("share-to", null)

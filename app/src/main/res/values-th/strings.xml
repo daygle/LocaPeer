@@ -892,6 +892,7 @@
     <string name="chat_link_no_app">ไม่มีแอปที่เปิดลิงก์นี้ได้</string>
     <string name="chat_take_photo">ถ่ายรูป</string>
     <string name="chat_caption_hint">เพิ่มคำบรรยาย</string>
+    <string name="chat_share_limit">แชร์ได้ครั้งละ 10 รายการเท่านั้น รายการที่เหลือไม่ได้ถูกเพิ่ม</string>
     <string name="share_to_title">ส่งถึง</string>
     <string name="share_to_empty">ยังไม่มีรายชื่อติดต่อให้ส่ง</string>
     <string name="chat_no_camera">ไม่พบแอปกล้อง</string>

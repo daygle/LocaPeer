@@ -907,6 +907,7 @@
     <string name="chat_link_no_app">ഈ ലിങ്ക് തുറക്കാൻ ഒരു ആപ്പിനും കഴിയില്ല</string>
     <string name="chat_take_photo">ഫോട്ടോ എടുക്കുക</string>
     <string name="chat_caption_hint">അടിക്കുറിപ്പ് ചേർക്കുക</string>
+    <string name="chat_share_limit">ഒരു തവണ 10 ഇനങ്ങൾ മാത്രമേ പങ്കിടാനാകൂ. ബാക്കിയുള്ളവ ഒഴിവാക്കി.</string>
     <string name="share_to_title">ഇവർക്ക് അയയ്ക്കുക</string>
     <string name="share_to_empty">അയയ്ക്കാൻ ഇതുവരെ കോൺടാക്റ്റുകളില്ല</string>
     <string name="chat_no_camera">ക്യാമറ ആപ്പ് കണ്ടെത്തിയില്ല</string>

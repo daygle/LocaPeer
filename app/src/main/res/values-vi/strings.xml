@@ -892,6 +892,7 @@
     <string name="chat_link_no_app">Không có ứng dụng nào mở được liên kết này</string>
     <string name="chat_take_photo">Chụp ảnh</string>
     <string name="chat_caption_hint">Thêm chú thích</string>
+    <string name="chat_share_limit">Mỗi lần chỉ có thể chia sẻ 10 mục. Các mục còn lại đã bị bỏ qua.</string>
     <string name="share_to_title">Gửi đến</string>
     <string name="share_to_empty">Chưa có liên hệ nào để gửi</string>
     <string name="chat_no_camera">Không tìm thấy ứng dụng máy ảnh</string>
