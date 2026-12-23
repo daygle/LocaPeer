@@ -100,7 +100,7 @@ data class ContactAddResponsePayload(
 )
 
 /** One summarized settings change (kind 1069). [area] is a machine-readable shorthand the
- *  supervisor device renders (see SupervisionChangeReporter.AREA_* constants); [peerName]
+ *  supervisor device renders (see SupervisionChangeReporter.Areas); [peerName]
  *  is already length-bounded by the reporter. */
 @Serializable
 data class SettingsChangeEntry(

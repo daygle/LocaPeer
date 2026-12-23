@@ -99,8 +99,8 @@ private fun PeerSharingSubScreen(
 
 /**
  * Prominent card for an in-flight temporary location share: end time, remaining
- * duration and a stop button. Shared by the peer landing screen and the Sharing
- * Controls sub-screen so the two stay visually identical.
+ * duration and a stop button. Shared by the peer landing screen and the Privacy
+ * sub-screen so the two stay visually identical.
  */
 @Composable
 fun ActiveTempShareCard(

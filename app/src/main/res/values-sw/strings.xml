@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Jaribu kuchagua tarehe tofauti au uangalie muunganisho wako.</string>
     <string name="history_start_time">Saa ya Kuanza</string>
     <string name="history_end_time">Saa ya Kumaliza</string>
-    <string name="history_no_data_title">Hakuna data ya eneo</string>
-    <string name="history_no_data_sub">Hakuna pings zilizorekodiwa kwa siku hii au kipindi hiki.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">Ping %1$d imerekodiwa</item>
         <item quantity="other">Pings %1$d zimerekodiwa</item>

@@ -551,8 +551,6 @@
     <string name="history_empty_sub">別の日付を選択するか、接続を確認してください。</string>
     <string name="history_start_time">開始時刻</string>
     <string name="history_end_time">終了時刻</string>
-    <string name="history_no_data_title">位置データなし</string>
-    <string name="history_no_data_sub">この日または時間範囲に記録された測位はありません。</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">%1$d 件の測位が記録されました</item>
     </plurals>

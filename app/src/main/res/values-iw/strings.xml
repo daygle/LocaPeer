@@ -569,8 +569,6 @@
     <string name="history_empty_sub">נסה לבחור תאריך אחר או בדוק את החיבור שלך.</string>
     <string name="history_start_time">שעת התחלה</string>
     <string name="history_end_time">שעת סיום</string>
-    <string name="history_no_data_title">אין נתוני מיקום</string>
-    <string name="history_no_data_sub">אין נקודות מתועדות ליום או לטווח הזמן הזה.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">נקודה %1$d תועדה</item>
         <item quantity="two">%1$d נקודות תועדו</item>

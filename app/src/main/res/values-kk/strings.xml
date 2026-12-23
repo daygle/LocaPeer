@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Басқа күнді таңдап көріңіз немесе байланысты тексеріңіз.</string>
     <string name="history_start_time">Басталу уақыты</string>
     <string name="history_end_time">Аяқталу уақыты</string>
-    <string name="history_no_data_title">Орын деректері жоқ</string>
-    <string name="history_no_data_sub">Бұл күн немесе уақыт аралығы үшін жазылған деректер жоқ.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d нүкте жазылды</item>
         <item quantity="other">%1$d нүкте жазылды</item>

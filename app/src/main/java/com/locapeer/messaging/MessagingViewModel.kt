@@ -638,7 +638,7 @@ class MessagingViewModel @Inject constructor(
         mediaCache.remove(msg.id)
         // Stop playback first: the player points at bytes of the row being removed.
         if (playingMessageId.value == msg.id) stopAudio()
-        viewModelScope.launch {
+        launchToCompletion {
             messageDao.delete(msg)
             // Reactions on the deleted row would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
@@ -929,7 +929,6 @@ class MessagingViewModel @Inject constructor(
             }
         }
     }
-
 
     // ----- Inline media messages (image / voice) -----
 
@@ -1384,15 +1383,13 @@ class MessagingViewModel @Inject constructor(
         eventsJob?.cancel()
         eventsJob = relayClient.events
             .onEach { event ->
-              // Isolate each dispatch so a single malformed/hostile event can't cancel the
-              // collector and stop all future message processing.
-              try {
-                when (event.kind) {
-                    NostrEventKind.TYPING -> processTypingEvent(event)
+                // Isolated so one malformed or hostile event can't cancel the collector and stop
+                // every later one.
+                try {
+                    if (event.kind == NostrEventKind.TYPING) processTypingEvent(event)
+                } catch (e: Exception) {
+                    Log.w("MessagingViewModel", "Failed to handle event ${event.id} (kind ${event.kind})", e)
                 }
-              } catch (e: Exception) {
-                Log.w("MessagingViewModel", "Failed to handle event ${event.id} (kind ${event.kind})", e)
-              }
             }
             .launchIn(viewModelScope)
 

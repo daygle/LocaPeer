@@ -46,8 +46,8 @@ import com.locapeer.util.DisplayFormat
 private const val SCALE_BAR_MAX_DP = 100.0
 
 /**
- * Distance scale in the top-right corner, under the compass, sized for the current zoom at the map's centre
- * latitude, in the user's distance unit.
+ * Distance scale in the top-right corner, under the compass, sized for the current zoom at the map's
+ * centre latitude, in the user's distance unit.
  */
 @Composable
 internal fun BoxScope.MapScaleBar(lat: Double, zoom: Double, isDark: Boolean) {

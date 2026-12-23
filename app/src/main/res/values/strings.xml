@@ -727,8 +727,6 @@
     <string name="history_empty_sub">Try selecting a different date or checking your connection.</string>
     <string name="history_start_time">Start Time</string>
     <string name="history_end_time">End Time</string>
-    <string name="history_no_data_title">No location data</string>
-    <string name="history_no_data_sub">There are no recorded pings for this day or time range.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d ping recorded</item>
         <item quantity="other">%1$d pings recorded</item>

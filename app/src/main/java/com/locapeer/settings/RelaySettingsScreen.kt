@@ -247,7 +247,7 @@ private fun RelayRow(
         Switch(
             checked = isEnabled,
             onCheckedChange = onToggle,
-            modifier = Modifier.scaleSwitch(0.8f)
+            modifier = Modifier.scale(0.8f)
         )
         if (onRemove != null) {
             IconButton(onClick = onRemove) {
@@ -283,6 +283,3 @@ private fun disconnectedText(problem: RelayProblem?): String {
     }
     return listOfNotNull(disconnected, reason, problem.detail, retry).joinToString(" \u00B7 ")
 }
-
-// Helper to scale the switch down slightly to fit better in ListItems
-private fun Modifier.scaleSwitch(scale: Float): Modifier = this.scale(scale)

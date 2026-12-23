@@ -30,15 +30,15 @@ internal fun attachmentDraftOf(chosen: List<Attachment>, text: String = ""): Att
     return AttachmentDraft(distinct.take(MAX_SHARED_ATTACHMENTS), text, isCut = distinct.size > MAX_SHARED_ATTACHMENTS)
 }
 
-/** Most attachments taken from one share or one visit to a picker. Each travels as a message of its own, per
- *  recipient. The text of chat_share_limit names this number. */
+/** Most attachments taken from one share or one visit to a picker. Each travels as a message of its
+ *  own, per recipient. The text of chat_share_limit names this number. */
 internal const val MAX_SHARED_ATTACHMENTS = 10
 
 /**
- * Unsent text, attachments waiting for the user to confirm them, one per conversation, and content another app
- * shared that has no conversation yet. Held for the process, not by the screen: the app lock takes
- * the whole screen away when the user returns from the camera or a picker, and the draft must
- * still be there after unlocking.
+ * What is not sent yet: per conversation, the typed text and the attachments waiting for the user
+ * to confirm them, and content another app shared that has no conversation yet. Held for the
+ * process, not by the screen: the app lock takes the whole screen away when the user returns from
+ * the camera or a picker, and the draft must still be there after unlocking.
  */
 @Singleton
 class AttachmentDrafts @Inject constructor() {

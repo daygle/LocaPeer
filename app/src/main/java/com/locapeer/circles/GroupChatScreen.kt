@@ -619,15 +619,6 @@ private fun GroupMessageBubble(
                 )
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
-            // Note: long-press is NOT wired here on the bubble Box. The `SwipeToDismissBox`
-            // wrapper above has its own `pointerInput` that intercepts press-down events to
-            // implement its drag detection, and that pointer-input capture interferes with
-            // `combinedClickable` long-press detection on a nested Box. Long-press is owned
-            // by the wrapper (an outer Box wrapping the SwipeToDismissBox) so it lives
-            // *above* the swipe detector's pointer-input capture. Clickable targets within
-            // the bubble (image / voice / location pin) still get taps via their own nested
-            // `Modifier.clickable`.
-            //
             Column {
                 if (!msg.isMine) {
                     Text(
@@ -822,7 +813,7 @@ private fun CircleReactionsDialog(
 /**
  * Wraps a [GroupMessageBubble] with `SwipeToDismissBox` (left-only) plus the bubble's own
  * long-press. Both gestures flip [onLongPressRequest] inside the parent which surfaces the
- * single delete AlertDialog. Same UX as ChatScreen's `SwipeToDeleteMessage` for 1:1 chats -
+ * message actions sheet. Same UX as ChatScreen's `SwipeToDeleteMessage` for 1:1 chats -
  * the only divergence is the wrapped bubble (GroupMessageBubble vs MessageBubble). Keeping
  * these mirrored rather than extracting a shared helper avoids cross-package coupling.
  */
@@ -864,14 +855,12 @@ private fun SwipeToDeleteGroupMessage(
         state = dismissState,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
-            val alignment = Alignment.CenterEnd
-            val color = MaterialTheme.colorScheme.errorContainer
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(color, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(12.dp))
                     .padding(horizontal = 20.dp),
-                contentAlignment = alignment
+                contentAlignment = Alignment.CenterEnd
             ) {
                 Icon(
                     Icons.Default.Delete,

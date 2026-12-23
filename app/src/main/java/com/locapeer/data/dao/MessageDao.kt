@@ -24,9 +24,6 @@ interface MessageDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(message: MessageEntity)
 
-    @Update
-    suspend fun update(message: MessageEntity)
-
     @Delete
     suspend fun delete(message: MessageEntity)
 

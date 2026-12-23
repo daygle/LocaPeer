@@ -33,6 +33,11 @@ object PeerQuietPeriods {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { remove(deviceId) }
     }
 
+    /** Empties the store; part of "Delete Identity & Erase All Data". */
+    fun clearAll(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
+    }
+
     private fun parse(value: String?): Pair<Long, Long>? {
         val parts = value?.split(',') ?: return null
         if (parts.size != 2) return null

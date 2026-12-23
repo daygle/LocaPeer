@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Próbáljon másik dátumot választani, vagy ellenőrizze a kapcsolatot.</string>
     <string name="history_start_time">Kezdési idő</string>
     <string name="history_end_time">Befejezési idő</string>
-    <string name="history_no_data_title">Nincsenek helyadatok</string>
-    <string name="history_no_data_sub">Erre a napra vagy időtartamra nincsenek rögzített pontok.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d pont rögzítve</item>
         <item quantity="other">%1$d pont rögzítve</item>

@@ -154,7 +154,7 @@ class RetentionEnforcementWorker @AssistedInject constructor(
             Result.success()
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            Log.e(TAG, "Failed to send purge requests", e)
+            Log.e(TAG, "Retention run failed; it will be retried", e)
             Result.retry()
         }
     }

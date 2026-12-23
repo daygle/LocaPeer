@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Dîrokek din hilbijêrin an pêwendiya xwe kontrol bikin.</string>
     <string name="history_start_time">Yeroo Jalqabaa</string>
     <string name="history_end_time">Yeroo Dhumaa</string>
-    <string name="history_no_data_title">Data bakka jiranii hin jiru</string>
-    <string name="history_no_data_sub">Guyyaa kanaaf ykn yeroo kanaaf pîngii galmaa\'e hin jiru.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">pîngiin %1$d galmaa\'eera</item>
         <item quantity="other">pîngiin %1$d galmaa\'eera</item>

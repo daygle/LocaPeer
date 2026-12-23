@@ -578,8 +578,6 @@
     <string name="history_empty_sub">Виберіть іншу дату або перевірте підключення.</string>
     <string name="history_start_time">Час початку</string>
     <string name="history_end_time">Час завершення</string>
-    <string name="history_no_data_title">Немає даних про місцезнаходження</string>
-    <string name="history_no_data_sub">За цей день чи період немає записаних точок.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">Записано %1$d точку</item>
         <item quantity="few">Записано %1$d точки</item>

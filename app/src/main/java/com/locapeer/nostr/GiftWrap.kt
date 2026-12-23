@@ -33,10 +33,10 @@ const val STORED_EVENT_RELAY_TTL_S = 30L * 24 * 3600
  *
  * The app's event is the *rumor* (see [NostrEvent.rumor]). It is never signed, so a leaked copy
  * proves nothing about who wrote it. The rumor is encrypted to the recipient inside a *seal*
- * (kind 13) that the sender signs, and the seal is encrypted again inside the *gift wrap* (kind 1059, or 21059 for ephemeral signals) signed by a
- * key made for that one event. A relay sees only the recipient's `p` tag, a one-time pubkey, a
- * blurred time and the NIP-40 `expiration` tag (an ephemeral wrap, which relays never store, has one
- * only if its event does).
+ * (kind 13) that the sender signs, and the seal is encrypted again inside the *gift wrap* (kind
+ * 1059, or 21059 for ephemeral signals) signed by a key made for that one event. A relay sees only
+ * the recipient's `p` tag, a one-time pubkey, a blurred time and the NIP-40 `expiration` tag (an
+ * ephemeral wrap, which relays never store, has one only if its event does).
  */
 internal object GiftWrap {
 

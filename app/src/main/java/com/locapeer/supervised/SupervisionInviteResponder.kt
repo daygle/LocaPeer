@@ -22,8 +22,8 @@ import javax.inject.Singleton
 
 /**
  * Sends the answer to a supervision invite (kind 1062) - decline, or a refusal because this
- * device is already supervised - so the supervisor's "Supervise" switch does not sit in
- * bought state forever.
+ * device is already supervised - so the supervisor's "Supervise" switch does not stay
+ * on for a device that never agreed.
  *
  * The answer is written to disk BEFORE it is published and cleared once the publish call
  * returns. A publish that throws (a build/encrypt error) or a process death right after the
@@ -81,7 +81,7 @@ class SupervisionInviteResponder @Inject constructor(
     }
 
     /**
-     * Durable the answer, then try to send it. Safe to call from a broadcast receiver: the
+     * Store the answer, then try to send it. Safe to call from a broadcast receiver: the
      * record is made here, and anything left unsent stays owed across reconnects and restarts.
      */
     suspend fun respond(supervisorPubkey: String, accepted: Boolean) {

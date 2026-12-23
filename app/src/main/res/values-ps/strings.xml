@@ -560,8 +560,6 @@
     <string name="history_empty_sub">بله نیټه غوره کړئ یا خپل کینکشین وګورئ.</string>
     <string name="history_start_time">پیل وخت</string>
     <string name="history_end_time">پای وخت</string>
-    <string name="history_no_data_title">د ځای معلومات نشته</string>
-    <string name="history_no_data_sub">د دې ورځې یا وخت لپاره هیڅ ثبت شوي معلومات نشته.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d ځای ثبت شو</item>
         <item quantity="other">%1$d ځایونه ثبت شول</item>

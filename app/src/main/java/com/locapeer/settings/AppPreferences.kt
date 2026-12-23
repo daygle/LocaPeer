@@ -157,7 +157,7 @@ internal fun decodeLeftCircles(raw: String?): Map<String, LeftCircle> {
         val leftAt = parts.getOrNull(2)?.toLongOrNull()
         if (parts.size in 3..4 && leftAt != null && parts[0].isNotBlank()) {
             result[parts[0]] = LeftCircle(parts[0], parts[1], leftAt, parts.getOrNull(3)?.toLongOrNull())
-        } else if (entry.isNotBlank()) {
+        } else {
             result[entry] = LeftCircle(entry, "", 0L)
         }
     }
@@ -955,20 +955,25 @@ class AppPreferences @Inject constructor(
     suspend fun clearSupervisedMode() {
         context.settingsStore.edit {
             recordWithdrawnRequest(it)
-            it[KEY_SUPERVISED_MODE] = false
-            it[KEY_SUPERVISOR_PUBKEY] = ""
-            it[KEY_SUPERVISION_PENDING] = false
-            it[KEY_SUPERVISION_REQUEST_SENT] = false
-            // The release has been applied; never let a stale marker end a later supervision.
-            it[KEY_SUPERVISION_RELEASE_APPROVED] = false
-            // Change reports describe a supervision that no longer exists; a summary that
-            // can never be sent would otherwise be retried at every start.
-            it.remove(KEY_SUPERVISION_CHANGE_BUFFER)
-            // Unsent supervision-invite answers are deliberately kept. They are only ever
-            // declines owed to OTHER supervisors (accepting goes through a register request),
-            // and SupervisionInviteResponder holds them in memory too, so wiping the stored
-            // copy here would not stop them and could only lose one across a restart.
+            clearSupervisionState(it)
         }
+    }
+
+    /** Ends supervision inside an edit, however it ended. */
+    private fun clearSupervisionState(prefs: MutablePreferences) {
+        prefs[KEY_SUPERVISED_MODE] = false
+        prefs[KEY_SUPERVISOR_PUBKEY] = ""
+        prefs[KEY_SUPERVISION_PENDING] = false
+        prefs[KEY_SUPERVISION_REQUEST_SENT] = false
+        // The release has been applied; never let a stale marker end a later supervision.
+        prefs[KEY_SUPERVISION_RELEASE_APPROVED] = false
+        // Change reports describe a supervision that no longer exists; a summary that
+        // can never be sent would otherwise be retried at every start.
+        prefs.remove(KEY_SUPERVISION_CHANGE_BUFFER)
+        // Unsent supervision-invite answers are deliberately kept. They are only ever
+        // declines owed to OTHER supervisors (accepting goes through a register request),
+        // and SupervisionInviteResponder holds them in memory too, so wiping the stored
+        // copy here would not stop them and could only lose one across a restart.
     }
 
     /**
@@ -1066,10 +1071,7 @@ class AppPreferences @Inject constructor(
         var applied = false
         context.settingsStore.edit { prefs ->
             if (prefs[KEY_SUPERVISION_RELEASE_APPROVED] != true) return@edit
-            prefs[KEY_SUPERVISED_MODE] = false
-            prefs[KEY_SUPERVISOR_PUBKEY] = ""
-            prefs[KEY_SUPERVISION_PENDING] = false
-            prefs[KEY_SUPERVISION_RELEASE_APPROVED] = false
+            clearSupervisionState(prefs)
             applied = true
         }
         return applied
@@ -1106,8 +1108,8 @@ class AppPreferences @Inject constructor(
 
     suspend fun addLeftCircle(circleId: String, creatorPubkey: String, controlVersion: Long? = null) {
         // Every way a circle leaves this device (delete, leave, disband, a received disband)
-        // records it here, so its message notification is cleared here too: tapping it would
-        // open a circle that no longer exists.
+        // records it here, so its message notification is cleared here too (tapping it would
+        // open a circle that no longer exists), and so is its mute setting.
         com.locapeer.util.AppNotifications.cancelConversation(context, circleId)
         context.settingsStore.edit {
             val current = decodeLeftCircles(it[KEY_LEFT_CIRCLE_IDS]).toMutableMap()
@@ -1118,6 +1120,7 @@ class AppPreferences @Inject constructor(
                 controlVersion = controlVersion
             )
             it[KEY_LEFT_CIRCLE_IDS] = encodeLeftCircles(current.values)
+            setMuted(it, circleMuteKey(circleId), muted = false)
         }
     }
 
@@ -1186,9 +1189,9 @@ class AppPreferences @Inject constructor(
     suspend fun respectsPlannedPauses(peerDeviceId: String): Boolean =
         peerDeviceId !in plannedPausesNotRespected.first()
 
-    /** Conversation mute keys: contact ids and circle ids could conceptually collide, so each
-     *  gets its own prefix before the id. Both are opaque unique strings from other tables. */
     companion object {
+        // Conversation mute keys: contact ids and circle ids could conceptually collide, so each
+        // gets its own prefix before the id. Both are opaque unique strings from other tables.
         private const val MUTE_KEY_PREFIX_PEER = "peer:"
         private const val MUTE_KEY_PREFIX_CIRCLE = "circle:"
         fun peerMuteKey(deviceId: String): String = MUTE_KEY_PREFIX_PEER + deviceId
@@ -1208,11 +1211,13 @@ class AppPreferences @Inject constructor(
         .distinctUntilChanged()
 
     suspend fun setConversationMuted(muteKey: String, muted: Boolean) {
-        context.settingsStore.edit { prefs ->
-            val current = parsePreferenceSet(prefs[KEY_MUTED_CONVERSATIONS].orEmpty())
-            if (muted) current.add(muteKey) else current.remove(muteKey)
-            prefs[KEY_MUTED_CONVERSATIONS] = current.joinToString(",")
-        }
+        context.settingsStore.edit { setMuted(it, muteKey, muted) }
+    }
+
+    private fun setMuted(prefs: MutablePreferences, muteKey: String, muted: Boolean) {
+        val current = parsePreferenceSet(prefs[KEY_MUTED_CONVERSATIONS].orEmpty())
+        if (muted) current.add(muteKey) else current.remove(muteKey)
+        prefs[KEY_MUTED_CONVERSATIONS] = current.joinToString(",")
     }
 
     /**

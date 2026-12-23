@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Δοκιμάστε άλλη ημερομηνία ή ελέγξτε τη σύνδεσή σας.</string>
     <string name="history_start_time">Ώρα έναρξης</string>
     <string name="history_end_time">Ώρα λήξης</string>
-    <string name="history_no_data_title">Καμία τοποθεσία</string>
-    <string name="history_no_data_sub">Δεν υπάρχουν καταγεγραμμένα στίγματα για αυτή την ημέρα ή το χρονικό διάστημα.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">Καταγράφηκε %1$d στίγμα</item>
         <item quantity="other">Καταγράφηκαν %1$d στίγματα</item>

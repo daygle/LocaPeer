@@ -560,8 +560,6 @@
     <string name="history_empty_sub">कोई दूसरी तारीख़ चुनें या अपना कनेक्शन जाँचें।</string>
     <string name="history_start_time">प्रारंभ समय</string>
     <string name="history_end_time">समाप्ति समय</string>
-    <string name="history_no_data_title">कोई स्थान डेटा नहीं</string>
-    <string name="history_no_data_sub">इस दिन या समय सीमा के लिए कोई दर्ज बिंदु नहीं है।</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d बिंदु दर्ज</item>
         <item quantity="other">%1$d बिंदु दर्ज</item>

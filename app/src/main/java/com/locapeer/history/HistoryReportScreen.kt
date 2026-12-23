@@ -645,16 +645,6 @@ private fun HistoryMapTab(
     focusId: Long?,
     modifier: Modifier = Modifier
 ) {
-    if (heartbeats.isEmpty()) {
-        EmptyState(
-            icon = Icons.Default.History,
-            title = stringResource(R.string.history_no_data_title),
-            subtitle = stringResource(R.string.history_no_data_sub),
-            modifier = modifier
-        )
-        return
-    }
-
     val context = LocalContext.current
     var map by remember { mutableStateOf<LocaMapController?>(null) }
     var selectedPing by remember { mutableStateOf(heartbeats.firstOrNull { it.id == focusId }) }

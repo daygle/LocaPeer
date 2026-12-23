@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Prova a selezionare una data diversa o controlla la connessione.</string>
     <string name="history_start_time">Ora inizio</string>
     <string name="history_end_time">Ora fine</string>
-    <string name="history_no_data_title">Nessun dato sulla posizione</string>
-    <string name="history_no_data_sub">Non ci sono ping registrati per questo giorno o intervallo di tempo.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d ping registrato</item>
         <item quantity="other">%1$d ping registrati</item>

@@ -560,8 +560,6 @@
     <string name="history_empty_sub">تاریخ دیگری انتخاب کنید یا اتصال خود را بررسی کنید.</string>
     <string name="history_start_time">زمان شروع</string>
     <string name="history_end_time">زمان پایان</string>
-    <string name="history_no_data_title">داده موقعیتی نیست</string>
-    <string name="history_no_data_sub">برای این روز یا بازه زمانی نقطه‌ای ثبت نشده است.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d نقطه ثبت شد</item>
         <item quantity="other">%1$d نقطه ثبت شد</item>

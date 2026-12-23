@@ -596,8 +596,6 @@
     <string name="history_empty_sub">جرّب اختيار تاريخ آخر أو تحقق من اتصالك.</string>
     <string name="history_start_time">وقت البدء</string>
     <string name="history_end_time">وقت الانتهاء</string>
-    <string name="history_no_data_title">لا توجد بيانات موقع</string>
-    <string name="history_no_data_sub">لا توجد نقاط مسجلة لهذا اليوم أو النطاق الزمني.</string>
     <plurals name="history_pings_recorded">
         <item quantity="zero">لم تُسجَّل نقاط</item>
         <item quantity="one">سُجلت نقطة واحدة</item>

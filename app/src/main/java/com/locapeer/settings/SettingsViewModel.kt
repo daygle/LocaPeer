@@ -397,7 +397,17 @@ class SettingsViewModel @Inject constructor(
 
     fun exportPrivateKey(onKey: (String) -> Unit) {
         viewModelScope.launch {
-            val key = keyManager.exportPrivateKeyHex()
+            val key = try {
+                keyManager.exportPrivateKeyHex()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The Keystore can be briefly unavailable; the identity itself is intact.
+                Log.e(TAG, "Could not read the private key", e)
+                _backupResult.value =
+                    BackupResult(context.getString(com.locapeer.R.string.scan_error_unknown), isError = true)
+                return@launch
+            }
             onKey(key)
         }
     }
@@ -950,11 +960,7 @@ class SettingsViewModel @Inject constructor(
                         s.showGeofencesOnMap?.let { prefs.setShowGeofencesOnMap(it) }
                         s.allowLiveBoost?.let { prefs.setAllowLiveBoost(it) }
                         s.liveUpdateIntervalSeconds?.let { prefs.setLiveUpdateIntervalSeconds(it) }
-                        s.disabledRelayUrls?.let { disabled ->
-                            // Rebuild from the full built-in+custom URL set so toggles removed from
-                            // the backup (or from the device afterwards) don't linger enabled.
-                            prefs.setDisabledRelayUrls(disabled.toSet())
-                        }
+                        s.disabledRelayUrls?.let { prefs.setDisabledRelayUrls(it.toSet()) }
                         s.customRelays?.let { prefs.setCustomRelays(it) }
                         s.readReceiptsEnabled?.let { prefs.setReadReceiptsEnabled(it) }
                         s.typingIndicatorEnabled?.let { prefs.setTypingIndicatorEnabled(it) }
@@ -1030,8 +1036,9 @@ class SettingsViewModel @Inject constructor(
      * "Delete identity & erase all data": stop the beacon, cancel pending background work,
      * close and delete the SQLCipher database, clear both preference stores, delete the
      * identity (and App Lock) Keystore entries and the database wrapping key, wipe caches,
-     * then start a fresh process in onboarding. Nothing is sent to peers - unlike
-     * "Leave Contact", peer devices keep this (now permanently migrated) identity.
+     * then start a fresh process in onboarding. Contacts are not told - unlike "Leave
+     * Contact", their devices keep this now abandoned identity - except a supervisor, who
+     * gets a best-effort notice first.
      *
      * Deliberately fails forward: every step is idempotent on a next attempt or on the
      * regenerated-on-launch state, so any exception mid-way is logged and the process
@@ -1082,10 +1089,14 @@ class SettingsViewModel @Inject constructor(
                 val _ = runCatching { proximityStateStore.clearAll() }
                 val _ = runCatching { com.locapeer.map.clearMapPrefs(context) }
                 val _ = runCatching { com.locapeer.subscriber.SeenArrivals.clearAll(context) }
+                val _ = runCatching { com.locapeer.subscriber.PeerQuietPeriods.clearAll(context) }
+                val _ = runCatching { com.locapeer.subscriber.clearAllMissedHeartbeatAlertState(context) }
+                val _ = runCatching { com.locapeer.peer.OutdatedContacts.clearAll(context) }
 
-                // 5. Derived caches: decrypted media, recorded send audio, MapLibre tiles
+                // 5. Derived caches: decrypted media, recorded send audio, and the map tiles
                 //    (tiles map visited locations out of the device just like history would).
                 val _ = runCatching { context.cacheDir?.deleteRecursively() }
+                val _ = runCatching { com.locapeer.map.deleteMapTileCache(context) }
 
                 // 6. Relaunch into onboarding and kill this process: Hilt singletons, service
                 //    connections and DataStore instances were built around the erased state,
@@ -1109,7 +1120,9 @@ class SettingsViewModel @Inject constructor(
     val pendingRestore: StateFlow<PendingRestore?> = _pendingRestore
 
     fun enableSupervisedMode(supervisorPubkey: String) {
-        viewModelScope.launch {
+        // Runs to completion: stopped after the first write, the device would wait for a
+        // supervisor who was never asked and never gets its location.
+        launchToCompletion {
             prefs.setSupervisedMode(enabled = true, supervisorPubkey = supervisorPubkey)
             // Supervision only works if the supervisor receives this device's location, so
             // promote the supervisor contact's role to also send (NONE -> SEND,

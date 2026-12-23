@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Prova att välja ett annat datum eller kontrollera din anslutning.</string>
     <string name="history_start_time">Starttid</string>
     <string name="history_end_time">Sluttid</string>
-    <string name="history_no_data_title">Ingen platsdata</string>
-    <string name="history_no_data_sub">Det finns inga registrerade punkter för denna dag eller detta tidsintervall.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d punkt registrerad</item>
         <item quantity="other">%1$d punkter registrerade</item>

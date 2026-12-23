@@ -35,7 +35,6 @@ import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-
 data class PeerSharingUiState(
     val peer: PeerEntity? = null,
     val config: PeerSharingConfig? = null,
@@ -308,38 +307,38 @@ class PeerSharingViewModel @Inject constructor(
 
     fun sendRoleChangeRequest(requestedRole: String? = null) {
         launchToCompletion {
-          // A key or crypto failure must surface as a log line, not crash the screen.
-          try {
-            val peer = peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
-            val (_, pubHex) = keyManager.ensureKeypair()
-            val settings = prefs.settings.first()
-            val myRelay = relayClient.advertisedRelay()
-            val payload = TrackRequestPayload(
-                senderPublicKeyHex = pubHex,
-                // Sent as it is, blank included: the receiving app names a sender with no name
-                // in its own language (notif_someone, fallback_unknown), which a word chosen
-                // here could not do.
-                senderDisplayName = settings.displayName,
-                senderDeviceId = pubHex,
-                senderRelayUrl = myRelay,
-                isRoleChange = true,
-                requestedRole = requestedRole
-            )
-            relayClient.connect(peer.relayUrl)
-            relayClient.publishEvent(
-                NostrEvent.rumor(
-                    pubKeyHex = pubHex,
-                    kind = NostrEventKind.TRACK_REQUEST,
-                    content = json.encodeToString(payload),
-                    tags = listOf(listOf("p", peer.publicKeyHex)),
-                    crypto = crypto
+            // A key or crypto failure must surface as a log line, not crash the screen.
+            try {
+                val peer = peerDao.getPeer(currentPeerId) ?: return@launchToCompletion
+                val (_, pubHex) = keyManager.ensureKeypair()
+                val settings = prefs.settings.first()
+                val myRelay = relayClient.advertisedRelay()
+                val payload = TrackRequestPayload(
+                    senderPublicKeyHex = pubHex,
+                    // Sent as it is, blank included: the receiving app names a sender with no name
+                    // in its own language (notif_someone, fallback_unknown), which a word chosen
+                    // here could not do.
+                    senderDisplayName = settings.displayName,
+                    senderDeviceId = pubHex,
+                    senderRelayUrl = myRelay,
+                    isRoleChange = true,
+                    requestedRole = requestedRole
                 )
-            )
-            _roleChangeResult.value =
-                context.getString(com.locapeer.R.string.peer_role_change_sent, peer.displayName)
-          } catch (e: Exception) {
-            android.util.Log.e("PeerSharingViewModel", "Failed to send role change request", e)
-          }
+                relayClient.connect(peer.relayUrl)
+                relayClient.publishEvent(
+                    NostrEvent.rumor(
+                        pubKeyHex = pubHex,
+                        kind = NostrEventKind.TRACK_REQUEST,
+                        content = json.encodeToString(payload),
+                        tags = listOf(listOf("p", peer.publicKeyHex)),
+                        crypto = crypto
+                    )
+                )
+                _roleChangeResult.value =
+                    context.getString(com.locapeer.R.string.peer_role_change_sent, peer.displayName)
+            } catch (e: Exception) {
+                android.util.Log.e("PeerSharingViewModel", "Failed to send role change request", e)
+            }
         }
     }
 

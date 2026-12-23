@@ -561,8 +561,6 @@
     <string name="history_empty_sub">Tente selecionar uma data diferente ou verifique sua conexão.</string>
     <string name="history_start_time">Hora de Início</string>
     <string name="history_end_time">Hora de Término</string>
-    <string name="history_no_data_title">Sem dados de localização</string>
-    <string name="history_no_data_sub">Não há pings registrados para este dia ou intervalo de tempo.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d ping registrado</item>
         <item quantity="other">%1$d pings registrados</item>

@@ -133,12 +133,11 @@ fun ConversationListScreen(
 
     // Pre-compute content for the active non-Circles tab. The Circles tab is rendered
     // directly off the nullable `groupConversations` flow further below.
-    val activeList: List<ConversationSummary>? = when (currentTab) {
+    val displayList: List<ConversationSummary>? = when (currentTab) {
         MessagesTab.CHATS -> conversations
         MessagesTab.ARCHIVED -> archivedConversations
         MessagesTab.CIRCLES -> null
     }
-    val displayList = activeList
 
     val loadState = when (currentTab) {
         MessagesTab.CIRCLES -> when {
@@ -273,45 +272,40 @@ fun ConversationListScreen(
                             // (conversations / groupConversations / archivedConversations +
                             // archivedGroupConversations) runs the same search/sort pipeline, so the
                             // controls apply on Chats, Circles and Archived alike.
-                            val showSearchAndSort = currentTab == MessagesTab.CHATS ||
-                                currentTab == MessagesTab.CIRCLES ||
-                                currentTab == MessagesTab.ARCHIVED
-                            if (showSearchAndSort) {
-                                IconButton(onClick = {
-                                    showSearch = !showSearch
-                                    if (!showSearch) vm.setSearchQuery("")
-                                }) {
-                                    Icon(
-                                        Icons.Default.Search,
-                                        contentDescription = stringResource(R.string.common_search),
-                                        tint = if (showSearch) MaterialTheme.colorScheme.primary
-                                               else LocalContentColor.current
-                                    )
+                            IconButton(onClick = {
+                                showSearch = !showSearch
+                                if (!showSearch) vm.setSearchQuery("")
+                            }) {
+                                Icon(
+                                    Icons.Default.Search,
+                                    contentDescription = stringResource(R.string.common_search),
+                                    tint = if (showSearch) MaterialTheme.colorScheme.primary
+                                           else LocalContentColor.current
+                                )
+                            }
+                            Box {
+                                IconButton(onClick = { showSortMenu = true }) {
+                                    Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.common_sort))
                                 }
-                                Box {
-                                    IconButton(onClick = { showSortMenu = true }) {
-                                        Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.common_sort))
-                                    }
-                                    DropdownMenu(
-                                        expanded = showSortMenu,
-                                        onDismissRequest = { showSortMenu = false }
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.conv_sort_date)) },
-                                            onClick = { vm.setSortOrder(SortOrder.DATE); showSortMenu = false },
-                                            leadingIcon = { if (sortOrder == SortOrder.DATE) Icon(Icons.Default.Check, null) }
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.common_name)) },
-                                            onClick = { vm.setSortOrder(SortOrder.NAME); showSortMenu = false },
-                                            leadingIcon = { if (sortOrder == SortOrder.NAME) Icon(Icons.Default.Check, null) }
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.conv_sort_unread)) },
-                                            onClick = { vm.setSortOrder(SortOrder.UNREAD); showSortMenu = false },
-                                            leadingIcon = { if (sortOrder == SortOrder.UNREAD) Icon(Icons.Default.Check, null) }
-                                        )
-                                    }
+                                DropdownMenu(
+                                    expanded = showSortMenu,
+                                    onDismissRequest = { showSortMenu = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.conv_sort_date)) },
+                                        onClick = { vm.setSortOrder(SortOrder.DATE); showSortMenu = false },
+                                        leadingIcon = { if (sortOrder == SortOrder.DATE) Icon(Icons.Default.Check, null) }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.common_name)) },
+                                        onClick = { vm.setSortOrder(SortOrder.NAME); showSortMenu = false },
+                                        leadingIcon = { if (sortOrder == SortOrder.NAME) Icon(Icons.Default.Check, null) }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.conv_sort_unread)) },
+                                        onClick = { vm.setSortOrder(SortOrder.UNREAD); showSortMenu = false },
+                                        leadingIcon = { if (sortOrder == SortOrder.UNREAD) Icon(Icons.Default.Check, null) }
+                                    )
                                 }
                             }
                             // Nothing to select on an empty/loading list: the button used to be
@@ -325,9 +319,7 @@ fun ConversationListScreen(
                     }
                 )
                 AnimatedVisibility(
-                    visible = showSearch && !isSelectionMode &&
-                        (currentTab == MessagesTab.CHATS || currentTab == MessagesTab.CIRCLES ||
-                            currentTab == MessagesTab.ARCHIVED),
+                    visible = showSearch && !isSelectionMode,
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut()
                 ) {

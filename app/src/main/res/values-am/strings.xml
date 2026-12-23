@@ -560,8 +560,6 @@
     <string name="history_empty_sub">ሌላ ቀን ለመምረጥ ይሞክሩ ወይም ግንኙነትዎን ያረጋግጡ።</string>
     <string name="history_start_time">የመጀመሪያ ሰዓት</string>
     <string name="history_end_time">የመጨረሻ ሰዓት</string>
-    <string name="history_no_data_title">ምንም የአካባቢ ውሂብ የለም</string>
-    <string name="history_no_data_sub">ለዚህ ቀን ወይም ሰዓት የተመዘገበ ምንም የአካባቢ ምልክት የለም።</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d ምልክት ተመዝግቧል</item>
         <item quantity="other">%1$d ምልክቶች ተመዝግበዋል</item>

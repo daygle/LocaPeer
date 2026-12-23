@@ -551,8 +551,6 @@
     <string name="history_empty_sub">အခြားရက်စွဲကို ရွေးကြည့်ပါ သို့မဟုတ် သင့်အင်တာနက်ကို စစ်ဆေးပါ။</string>
     <string name="history_start_time">စတင်ချိန်</string>
     <string name="history_end_time">ပြီးဆုံးချိန်</string>
-    <string name="history_no_data_title">တည်နေရာဒေတာ မရှိပါ</string>
-    <string name="history_no_data_sub">ဤရက်စွဲ သို့မဟုတ် အချိန်အပိုင်းအခြားအတွက် မှတ်တမ်းတင်ထားသော တည်နေရာများ မရှိပါ။</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">တည်နေရာ %1$d ခု မှတ်တမ်းတင်ထားသည်</item>
     </plurals>

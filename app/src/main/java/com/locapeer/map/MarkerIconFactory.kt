@@ -254,10 +254,10 @@ object MarkerIconFactory {
     ): BitmapDrawable {
         val safePinColor = normalizeHexColor(pinColor)
         val alphaByte = (alpha.coerceIn(0f, 1f) * 255f).toInt()
-        val key = "dot-$safePinColor-$isSos-$isSelected-$alphaByte"
+        val dp = context.resources.displayMetrics.density
+        val key = "dot-$dp-$safePinColor-$isSos-$isSelected-$alphaByte"
         cache.get(key)?.let { return it.toDrawable(context.resources) }
 
-        val dp = context.resources.displayMetrics.density
         val dotPx = (dp * if (isSelected) 20 else 14).toInt()
         val haloPx = if (isSelected) (dp * 7).toInt() else 0
         val sizePx = dotPx + haloPx * 2
@@ -300,10 +300,10 @@ object MarkerIconFactory {
         // The bitmap is as wide as the text, so a long name (an older row, or one from another
         // device) could exceed the maximum bitmap size; a map label only needs the start.
         val title = if (rawTitle.length > MAX_LABEL_CHARS) rawTitle.take(MAX_LABEL_CHARS - 1) + "…" else rawTitle
-        val key = "gflabel-$title-$subtitle-$color"
+        val dp = context.resources.displayMetrics.density
+        val key = "gflabel-$dp-$title-$subtitle-$color"
         cache.get(key)?.let { return it.toDrawable(context.resources) }
 
-        val dp = context.resources.displayMetrics.density
         val padH = dp * 8
         val padV = dp * 5
         val gap = dp * 2
@@ -355,14 +355,14 @@ object MarkerIconFactory {
     private var myLocationCache: Pair<String, Bitmap>? = null
 
     /**
-     * Creates a pulsing dot for the user's own location, using their chosen pin colour.
+     * Creates the dot with a soft halo for the user's own location, using their chosen pin colour.
      * [isWatched] adds the same eye badge a watcher's pin gets, so the user can tell they
      * are being watched live even by a contact who has no pin on their map.
      */
     fun createMyLocationIcon(context: Context, pinColor: String = "", isSos: Boolean = false, isWatched: Boolean = false): BitmapDrawable {
-        val cacheKey = "$pinColor-$isSos-$isWatched"
-        myLocationCache?.takeIf { it.first == cacheKey }?.let { return it.second.toDrawable(context.resources) }
         val dp = context.resources.displayMetrics.density
+        val cacheKey = "$dp-$pinColor-$isSos-$isWatched"
+        myLocationCache?.takeIf { it.first == cacheKey }?.let { return it.second.toDrawable(context.resources) }
         val sizePx = (dp * 48).toInt()
         val bitmap = createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         bitmap.applyCanvas {
@@ -371,10 +371,10 @@ object MarkerIconFactory {
             val baseColor = if (isSos) "#D32F2F".toColorInt()
                 else normalizeHexColor(pinColor).takeIf { it.isNotEmpty() }?.toColorInt()
                     ?: 0xFF4285F4.toInt()
-            val pulseArgb = (baseColor and 0x00FFFFFF) or 0x33000000
+            val haloArgb = (baseColor and 0x00FFFFFF) or 0x33000000
 
-            // Outer pulse ring
-            drawCircle(cx, cx, cx - 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pulseArgb })
+            // Halo
+            drawCircle(cx, cx, cx - 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = haloArgb })
 
             // Inner dot
             drawCircle(cx, cx, dp * 8, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = baseColor })

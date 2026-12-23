@@ -173,7 +173,6 @@ fun LocaPeerNavHost(
     // screens are still part of the settings flow, and hiding the nav leaves users forced to back
     // out to the landing page before switching to another primary section. Detail flows elsewhere
     // (chat, history reports, etc.) retain their focused full-screen layout.
-
     val showBottomBar = bottomNavItems.any { baseRoute == it.route } ||
         baseRoute in SETTINGS_DETAIL_ROUTES ||
         baseRoute?.startsWith("settings/") == true ||

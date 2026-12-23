@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Intente seleccionar una fecha diferente o verifique su conexión.</string>
     <string name="history_start_time">Hora de inicio</string>
     <string name="history_end_time">Hora de finalización</string>
-    <string name="history_no_data_title">Sin datos de ubicación</string>
-    <string name="history_no_data_sub">No hay registros grabados para este día o rango de tiempo.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d registro grabado</item>
         <item quantity="other">%1$d registros grabados</item>

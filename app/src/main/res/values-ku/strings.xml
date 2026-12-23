@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Dîrokek din hilbijêrin an pêwendiya xwe kontrol bikin.</string>
     <string name="history_start_time">Dema Destpêkê</string>
     <string name="history_end_time">Dema Dawî</string>
-    <string name="history_no_data_title">Daneyên cih tune</string>
-    <string name="history_no_data_sub">Ji bo vê rojê an dema diyarkirî pîngên tomarkirî tune ne.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d pîng hat tomarkirin</item>
         <item quantity="other">%1$d pîng hatin tomarkirin</item>

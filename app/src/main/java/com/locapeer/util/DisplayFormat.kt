@@ -212,14 +212,13 @@ object DisplayFormat {
 
     /**
      * A minute-of-day value (e.g. from the quiet-hours pickers) as a clock string honouring
-     * the user's 12/24-hour choice: 1320 -> "22:00" or "10:00 PM".
+     * the user's 12/24-hour choice: 1320 -> "22:00" or "10:00 PM". Formatted in UTC, which has
+     * every minute of the day: in the local zone a time skipped by today's clock change (02:30)
+     * would read an hour late.
      */
     fun clockMinute(minuteOfDay: Int): String {
-        val cal = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, (minuteOfDay % (24 * 60)).coerceAtLeast(0) / 60)
-            set(java.util.Calendar.MINUTE, (minuteOfDay % (24 * 60)).coerceAtLeast(0) % 60)
-            set(java.util.Calendar.SECOND, 0)
-        }
-        return timeFormat().format(cal.time)
+        val minute = (minuteOfDay % (24 * 60)).coerceAtLeast(0)
+        val format = timeFormat().apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        return format.format(java.util.Date(minute * 60_000L))
     }
 }

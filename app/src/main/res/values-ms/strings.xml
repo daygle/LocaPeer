@@ -551,8 +551,6 @@
     <string name="history_empty_sub">Cuba pilih tarikh lain atau semak sambungan anda.</string>
     <string name="history_start_time">Masa Mula</string>
     <string name="history_end_time">Masa Tamat</string>
-    <string name="history_no_data_title">Tiada data lokasi</string>
-    <string name="history_no_data_sub">Tiada titik yang direkodkan untuk hari atau julat masa ini.</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">%1$d titik direkodkan</item>
     </plurals>

@@ -569,8 +569,6 @@
     <string name="history_empty_sub">Încercați altă dată sau verificați conexiunea.</string>
     <string name="history_start_time">Ora de început</string>
     <string name="history_end_time">Ora de sfârșit</string>
-    <string name="history_no_data_title">Nicio dată de locație</string>
-    <string name="history_no_data_sub">Nu există poziții înregistrate pentru această zi sau acest interval.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d poziție înregistrată</item>
         <item quantity="few">%1$d poziții înregistrate</item>

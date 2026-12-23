@@ -120,8 +120,10 @@ secp256k1 = { group = "fr.acinq.secp256k1", name = "secp256k1-kmp-jni-android", 
 # The desktop JNI build of the same library, so JVM unit tests can run the real curve code.
 secp256k1-jvm = { group = "fr.acinq.secp256k1", name = "secp256k1-kmp-jni-jvm", version.ref = "secp256k1" }
 
-# Permissions
+# Open-source licences screen
 aboutlibraries-compose-m3 = { group = "com.mikepenz", name = "aboutlibraries-compose-m3", version.ref = "aboutLibraries" }
+
+# Permissions
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanistPermissions" }
 
 # Tests

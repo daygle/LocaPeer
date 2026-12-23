@@ -270,14 +270,6 @@ class KeyManager @Inject constructor(
         value.length == 64 && value.all { it in '0'..'9' || it.lowercaseChar() in 'a'..'f' }
 
     /**
-     * The stored private key, or null when this device has none. A transient Keystore failure
-     * also yields null (the identity is intact, the key is only unreadable right now) but is
-     * logged as its own case, so a boot-time hiccup is not read as "no identity".
-     *
-     * Cancellation is rethrown: [decryptStoredKey] delays between attempts, and swallowing that
-     * would report "no key" for a call whose caller has already stopped waiting.
-     */
-    /**
      * The identity as [ensureKeypair] already loaded it, as (private, public) hex, without
      * suspending; null until then. For relay socket threads, which open every incoming gift
      * wrap and cannot wait on the Keystore.
@@ -288,6 +280,14 @@ class KeyManager @Inject constructor(
         return priv to pub
     }
 
+    /**
+     * The stored private key, or null when this device has none. A transient Keystore failure
+     * also yields null (the identity is intact, the key is only unreadable right now) but is
+     * logged as its own case, so a boot-time hiccup is not read as "no identity".
+     *
+     * Cancellation is rethrown: [decryptStoredKey] delays between attempts, and swallowing that
+     * would report "no key" for a call whose caller has already stopped waiting.
+     */
     suspend fun getPrivateKeyHex(): String? = cachedPrivHex ?: mutex.withLock {
         cachedPrivHex ?: readPrivateKey()
     }

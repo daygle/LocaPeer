@@ -12,6 +12,7 @@ import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.peer.PeerManager
 import com.locapeer.subscriber.PeerQuietPeriods
+import com.locapeer.util.launchToCompletion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ContactItem(
@@ -118,29 +118,32 @@ class ContactsViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    // Contact removal and its notices run to completion: these are started from a screen that closes
+    // right after, and a removal stopped halfway would leave the contact's messages and locations.
+
     fun removePeer(deviceId: String) {
-        viewModelScope.launch {
+        launchToCompletion {
             if (!peerManager.removePeer(deviceId)) _messages.emit(MSG_SUPERVISOR_LOCKED)
         }
     }
 
     /** Send DELETE_MY_MESSAGES + DELETE_MY_LOCATION + PEER_REMOVED to the contact, then wipe locally. */
     fun removeSelfFromPeer(deviceId: String) {
-        viewModelScope.launch {
+        launchToCompletion {
             if (!peerManager.removeSelfFromPeer(deviceId)) _messages.emit(MSG_SUPERVISOR_LOCKED)
         }
     }
 
     fun purgeMyMessagesOnPeer(deviceId: String) {
-        viewModelScope.launch { peerManager.sendDeleteMyMessages(deviceId) }
+        launchToCompletion { peerManager.sendDeleteMyMessages(deviceId) }
     }
 
     fun purgeMyLocationOnPeer(deviceId: String) {
-        viewModelScope.launch { peerManager.sendDeleteMyLocation(deviceId) }
+        launchToCompletion { peerManager.sendDeleteMyLocation(deviceId) }
     }
 
     fun renamePeer(peer: PeerEntity, newName: String) {
-        viewModelScope.launch {
+        launchToCompletion {
             val name = newName.trim().take(com.locapeer.onboarding.MAX_OWN_DISPLAY_NAME_CHARS)
             if (name.isNotEmpty()) peerDao.rename(peer.deviceId, name)
         }

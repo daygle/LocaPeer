@@ -1,0 +1,62 @@
+package com.locapeer.peer
+
+import android.app.Application
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.locapeer.map.deleteMapTileCache
+import com.locapeer.nostr.LOCAPEER_PROTOCOL
+import com.locapeer.nostr.ProtocolInfo
+import com.locapeer.subscriber.PeerQuietPeriods
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Records about contacts kept outside the database, which removal and the full erase must clear. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [35])
+class OutdatedContactsTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val removed = "AB".repeat(32)
+    private val kept = "CD".repeat(32)
+    private val newer = ProtocolInfo(LOCAPEER_PROTOCOL + 2, LOCAPEER_PROTOCOL + 1)
+    private val now = System.currentTimeMillis() / 1000L
+
+    @Test
+    fun `a removed contact is forgotten, now and after a restart`() {
+        val contacts = OutdatedContacts(context)
+        for (key in listOf(removed, kept)) {
+            contacts.sawLegacy(key, now - 10)
+            contacts.sawProtocol(key, now, newer)
+        }
+        contacts.forget(removed)
+
+        for (state in listOf(contacts, OutdatedContacts(context))) {
+            assertNull(state.protocolOf(removed))
+            assertEquals(newer, state.protocolOf(kept))
+            assertEquals(setOf(kept.lowercase()), state.outdated.value)
+            assertEquals(setOf(kept.lowercase()), state.mustUpdateFor.value)
+        }
+    }
+
+    @Test
+    fun `the full erase empties every store`() {
+        OutdatedContacts(context).sawProtocol(kept, now, newer)
+        PeerQuietPeriods.record(context, kept, quietUntilMs = 5L, announcedAtMs = 1L, explicit = true)
+        val tiles = listOf("mbgl-offline.db", "mbgl-offline.db-journal").map { File(context.filesDir, it) }
+        val other = File(context.filesDir, "other")
+        (tiles + other).forEach { it.writeText("x") }
+
+        OutdatedContacts.clearAll(context)
+        PeerQuietPeriods.clearAll(context)
+        deleteMapTileCache(context)
+
+        assertNull(OutdatedContacts(context).protocolOf(kept))
+        assertEquals(0L, PeerQuietPeriods.quietUntil(context, kept))
+        assertTrue(tiles.none { it.exists() } && other.exists())
+    }
+}

@@ -551,8 +551,6 @@
     <string name="history_empty_sub">Hãy thử chọn ngày khác hoặc kiểm tra kết nối của bạn.</string>
     <string name="history_start_time">Giờ bắt đầu</string>
     <string name="history_end_time">Giờ kết thúc</string>
-    <string name="history_no_data_title">Không có dữ liệu vị trí</string>
-    <string name="history_no_data_sub">Không có điểm nào được ghi cho ngày hoặc khoảng thời gian này.</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">Đã ghi %1$d điểm</item>
     </plurals>

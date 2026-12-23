@@ -47,6 +47,17 @@ internal suspend fun clearMapPrefs(context: Context) {
     context.applicationContext.mapPrefs.edit { it.clear() }
 }
 
+/** MapLibre's tile cache. It lives in the files directory, not the cache directory. */
+private const val MAP_TILE_DATABASE = "mbgl-offline.db"
+
+/**
+ * Deletes the map tiles cached on disk, which show the places the user has looked at. MapLibre may
+ * still have the database open, so this is only for the erase, which ends the process right after.
+ */
+internal fun deleteMapTileCache(context: Context) {
+    context.filesDir.listFiles { file -> file.name.startsWith(MAP_TILE_DATABASE) }?.forEach { it.delete() }
+}
+
 data class PinData(
     val peer: PeerEntity,
     val heartbeat: HeartbeatEntity?,

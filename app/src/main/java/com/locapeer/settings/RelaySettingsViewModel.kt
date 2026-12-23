@@ -32,10 +32,9 @@ class RelaySettingsViewModel @Inject constructor(
     val allBuiltInRelays: List<String> = HARDCODED_RELAYS
 
     /**
-     * Validate and add a custom relay. Returns an error string key for the caller to show,
-     * or null on success. Only `wss://` endpoints are accepted (mirroring
-     * [NostrRelayClient]'s own guard - a `ws://` relay would carry traffic in cleartext),
-     * and duplicates of an existing custom or built-in relay are rejected.
+     * Validate and add a custom relay. The result tells the caller which message to show. Only
+     * `wss://` endpoints are accepted (mirroring [NostrRelayClient]'s own guard - a `ws://` relay
+     * would carry traffic in cleartext), and duplicates of an existing custom or built-in relay are rejected.
      */
     fun addCustomRelay(raw: String, current: List<String>): RelayAddResult {
         val url = raw.trim()

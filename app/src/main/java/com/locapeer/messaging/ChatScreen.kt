@@ -364,7 +364,7 @@ fun ChatScreen(
                                     showDeleteConversationDialog = true
                                 }
                             )
-}
+                        }
                     }
                 }
             )
@@ -605,14 +605,12 @@ private fun SwipeToDeleteMessage(
         state = dismissState,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
-            val alignment = Alignment.CenterEnd
-            val color = MaterialTheme.colorScheme.errorContainer
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(color, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(12.dp))
                     .padding(horizontal = 20.dp),
-                contentAlignment = alignment
+                contentAlignment = Alignment.CenterEnd
             ) {
                 Icon(
                     Icons.Default.Delete,

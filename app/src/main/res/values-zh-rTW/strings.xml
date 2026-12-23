@@ -551,8 +551,6 @@
     <string name="history_empty_sub">請試著選擇其他日期或檢查您的連線。</string>
     <string name="history_start_time">開始時間</string>
     <string name="history_end_time">結束時間</string>
-    <string name="history_no_data_title">沒有位置資料</string>
-    <string name="history_no_data_sub">這一天或此時間範圍內沒有記錄的位置。</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">已記錄 %1$d 個位置點</item>
     </plurals>
