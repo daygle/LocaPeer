@@ -348,10 +348,10 @@ class GeofenceEngineTest {
     @Test
     fun `an alert switched off while a position is being checked does not go off`() {
         seedGeofenceRow()
-        val engine = engine()
-        val generation = readField(engine, "cacheGeneration") as java.util.concurrent.atomic.AtomicLong
         activeFences = listOf(fence())
-        val now = System.currentTimeMillis()
+        lateinit var generation: java.util.concurrent.atomic.AtomicLong
+        // Stubbed before the engine exists: its collectors call the same mock from another thread,
+        // and a call in the middle of stubbing would take the answer for itself.
         runBlocking {
             `when`(assignmentDao.getActiveGeofencesForDevice(deviceId)).thenAnswer {
                 activeFences.also {
@@ -360,6 +360,11 @@ class GeofenceEngineTest {
                     activeFences = emptyList()
                 }
             }
+        }
+        val engine = engine()
+        generation = readField(engine, "cacheGeneration") as java.util.concurrent.atomic.AtomicLong
+        val now = System.currentTimeMillis()
+        runBlocking {
             engine.evaluate(
                 heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now),
                 previous = heartbeat(0.05, 0.05, accuracy = 10f, timestamp = now - 60_000)

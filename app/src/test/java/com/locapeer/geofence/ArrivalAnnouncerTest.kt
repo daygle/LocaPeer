@@ -92,7 +92,10 @@ class ArrivalAnnouncerTest {
     /** Leaves and comes back until the setup, which is read in the background, has been noticed. */
     private fun arriveHome(): NostrEvent? {
         repeat(50) {
-            fix(0.05); fix(0.05); sent.clear()
+            // Forget the last round, so that it starts outside: a departure sent from here could
+            // arrive after its caller has cleared [sent].
+            announcer.reset()
+            fix(0.05); fix(0.05)
             fix(0.0); fix(0.0)
             sent.poll(200, TimeUnit.MILLISECONDS)?.let { return it }
         }
