@@ -90,8 +90,8 @@ private const val HEARTBEAT_QUEUE_MAX_PER_RELAY = 30
 // ones are still stored as history, so keep an hour and age out the rest.
 private const val SOS_QUEUE_PATTERN = "%\"kind\":${NostrEventKind.SOS_ALERT}%"
 private const val SOS_QUEUE_MAX_AGE_MS = 60 * 60_000L // 1h
-// How long a sent event waits for the relay's OK before it is assumed delivered (relays that
-// never answer must not keep events queued forever). See OutboxAckTracker.
+// How long a sent event waits for the relay's OK before it may be assumed delivered (relays that
+// never send one must not keep events queued forever). See OutboxAckTracker.
 private const val OUTBOX_ACK_TIMEOUT_MS = 30_000L
 internal const val LEGACY_CATCH_UP_LIMIT = 1000
 /** Gift wrap ids remembered as opened; above a catch-up page, so one replay is all skipped. */
@@ -1203,6 +1203,8 @@ class NostrRelayClient @Inject constructor(
         /** The socket a keep-alive probe went out on and has had no frame back since, or
          *  null. Any inbound frame proves liveness, not only the probe's own answer. */
         @Volatile private var unansweredProbeSocket: WebSocket? = null
+        /** When the last probe was sent (elapsedRealtime). */
+        @Volatile private var probeSentAtMs = 0L
 
         /** A socket dropped for not answering a keep-alive probe, whose failure is a timeout. */
         @Volatile private var silentSocket: WebSocket? = null
@@ -1237,14 +1239,22 @@ class NostrRelayClient @Inject constructor(
                     socket?.cancel()
                 }
                 KeepAliveAction.PROBE -> {
-                    // Otherwise only the next send would clear what this relay never confirmed.
-                    removeExpiredAcks()
                     unansweredProbeSocket = socket
                     // A refused send means the socket is already closing; its own callback
                     // handles that, so there is nothing to wait for.
-                    if (socket?.send(KEEPALIVE_PROBE_FRAME) != true) unansweredProbeSocket = null
+                    // Locked against sendTracked: an event stamped earlier must also go out earlier.
+                    val sent = synchronized(connectLock) {
+                        probeSentAtMs = android.os.SystemClock.elapsedRealtime()
+                        socket?.send(KEEPALIVE_PROBE_FRAME)
+                    }
+                    if (sent != true) unansweredProbeSocket = null
                 }
             }
+        }
+
+        private fun probeAnswered() {
+            acks.answered(probeSentAtMs)
+            removeExpiredAcks()
         }
 
         fun connect() {
@@ -1360,7 +1370,7 @@ class NostrRelayClient @Inject constructor(
                 ok
             }
 
-        /** Events unanswered past the timeout are assumed delivered: drop their outbox rows. */
+        /** Drops the outbox rows of events assumed delivered; see [OutboxAckTracker.expire]. */
         private fun removeExpiredAcks() {
             // Same clock as the stamp in sendTracked. A wall clock set forward would expire
             // every in-flight send at once, deleting outbox rows for events no relay accepted.
@@ -1372,6 +1382,7 @@ class NostrRelayClient @Inject constructor(
          *  Returns the app event's own id, or null if [eventId] was not being tracked. */
         fun onRelayAnswer(eventId: String, accepted: Boolean, message: String): String? {
             val entry = acks.acknowledged(eventId) ?: return null
+            acks.answered(entry.sentAtMs)
             if (accepted || OutboxAckTracker.isFinalRejection(message)) {
                 val refused = !accepted && !OutboxAckTracker.isDuplicate(message)
                 if (entry.pendingRowId != null || refused) scope.launch {
@@ -1605,6 +1616,7 @@ class NostrRelayClient @Inject constructor(
                         "EOSE" -> {
                             val subId = (arr.getOrNull(1) as? JsonPrimitive)?.content ?: return
                             if (subId == KEEPALIVE_SUBSCRIPTION_ID) {
+                                probeAnswered()
                                 // The probe has done its job; don't leave it open on the relay.
                                 webSocket.send(KEEPALIVE_CLOSE_FRAME)
                                 return
@@ -1634,7 +1646,10 @@ class NostrRelayClient @Inject constructor(
                                 ?.takeIf { it.isString }?.content ?: return
                             // A refused keep-alive probe (e.g. auth-required before AUTH) is
                             // still an answer, and needs no log line every interval.
-                            if (subId == KEEPALIVE_SUBSCRIPTION_ID) return
+                            if (subId == KEEPALIVE_SUBSCRIPTION_ID) {
+                                probeAnswered()
+                                return
+                            }
                             val message = (arr.getOrNull(2) as? JsonPrimitive)
                                 ?.takeIf { it.isString }?.content.orEmpty()
                             Log.w(TAG, "CLOSED from $logHost: ${subId.take(64)} - ${message.take(200)}")
