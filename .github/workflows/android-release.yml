@@ -104,7 +104,7 @@ jobs:
           LOCAPEER_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           # On a tag, derive both versions from it so a release needs no manual edits:
-          # v1.1.46 -> versionName 1.1.46, versionCode 10146 (major*10000 + minor*100 + patch).
+          # v1.1.99 -> versionName 1.1.99, versionCode 1001099 (major*1000000 + minor*1000 + patch).
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             VERSION="${GITHUB_REF_NAME#v}"
             if ! [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
@@ -114,12 +114,12 @@ jobs:
             MAJOR=$((10#${BASH_REMATCH[1]}))
             MINOR=$((10#${BASH_REMATCH[2]}))
             PATCH=$((10#${BASH_REMATCH[3]}))
-            # Two digits each for minor and patch keep codes strictly increasing across releases.
-            if [ "$MINOR" -gt 99 ] || [ "$PATCH" -gt 99 ]; then
-              echo "::error::Minor and patch must be 0-99 for the versionCode scheme (got $VERSION)."
+            # Three digits each for minor and patch keep codes strictly increasing across releases.
+            if [ "$MINOR" -gt 999 ] || [ "$PATCH" -gt 999 ]; then
+              echo "::error::Minor and patch must be 0-999 for the versionCode scheme (got $VERSION)."
               exit 1
             fi
-            VERSION_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+            VERSION_CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))
             echo "versionName=$VERSION versionCode=$VERSION_CODE"
             ./gradlew bundleRelease --warning-mode=fail -PappVersionName="$VERSION" -PappVersionCode="$VERSION_CODE"
             echo "AAB_NAME=LocaPeer-$VERSION.aab" >> "$GITHUB_ENV"

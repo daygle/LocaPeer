@@ -53,10 +53,11 @@ val hasReleaseSigning = listOf(releaseKeystoreFile, releaseKeystorePassword, rel
     .all { it.isNotBlank() }
 
 // Version sanity for explicit release inputs (CI tag builds and local signed builds). The tag
-// workflow derives both values from vX.Y.Z and already rejects minor/patch > 99 there; this
+// workflow derives both values from vX.Y.Z and already rejects minor/patch > 999 there; this
 // catches the other paths (workflow_dispatch, local -P overrides) so two releases can never
 // be published with a versionName/versionCode pair that doesn't follow the same scheme:
-// versionCode = major*10000 + minor*100 + patch, with minor and patch each 0-99.
+// versionCode = major*1000000 + minor*1000 + patch, with minor and patch each 0-999.
+// Earlier releases used major*10000 + minor*100 + patch, whose codes are all lower.
 val providedVersionName = providers.gradleProperty("appVersionName").orNull
 val providedVersionCode = providers.gradleProperty("appVersionCode").orNull
 if (providedVersionName != null && providedVersionCode != null) {
@@ -66,13 +67,13 @@ if (providedVersionName != null && providedVersionCode != null) {
     }
     // groupValues[0] is the whole match; captures start at [1].
     val (major, minor, patch) = semVer.groupValues.drop(1).map { it.toInt() }
-    val expectedCode = major * 10000 + minor * 100 + patch
-    require(minor <= 99 && patch <= 99) {
-        "Minor and patch must each be 0-99 for the versionCode scheme (got appVersionName \"$providedVersionName\")"
+    val expectedCode = major * 1_000_000 + minor * 1000 + patch
+    require(minor <= 999 && patch <= 999) {
+        "Minor and patch must each be 0-999 for the versionCode scheme (got appVersionName \"$providedVersionName\")"
     }
     check(providedVersionCode.toIntOrNull() == expectedCode) {
         "appVersionCode ($providedVersionCode) does not match appVersionName \"$providedVersionName\" " +
-            "under the major*10000 + minor*100 + patch scheme; expected $expectedCode"
+            "under the major*1000000 + minor*1000 + patch scheme; expected $expectedCode"
     }
 }
 

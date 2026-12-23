@@ -236,14 +236,14 @@ Signed release builds run on CI (`.github/workflows/android-release.yml`), so th
 manually from the Actions tab:
 
 ```bash
-git tag v1.1.86
-git push origin v1.1.86
+git tag v1.1.99
+git push origin v1.1.99
 ```
 
-A tag build derives both versions from the tag, so no file needs editing: `v1.1.86` gives
-`versionName` 1.1.86 and `versionCode` 10186 (major x 10000 + minor x 100 + patch; minor and patch
-must stay below 100). Both the tag workflow and the Gradle build itself validate the pair, so a
-tag with minor/patch above 99 - or an explicit `appVersionName`/`appVersionCode` override that
+A tag build derives both versions from the tag, so no file needs editing: `v1.1.99` gives
+`versionName` 1.1.99 and `versionCode` 1001099 (major x 1000000 + minor x 1000 + patch; minor and patch
+must stay below 1000). Both the tag workflow and the Gradle build itself validate the pair, so a
+tag with minor/patch above 999 - or an explicit `appVersionName`/`appVersionCode` override that
 disagree with each other - fails the build instead of publishing colliding version codes.
 
 The workflow runs lint (`lintRelease`, with `warningsAsErrors` on) and the unit tests first, so any
