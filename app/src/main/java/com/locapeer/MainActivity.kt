@@ -1,9 +1,7 @@
 package com.locapeer
 
-import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
@@ -30,9 +28,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.DatabaseEncryption
@@ -43,6 +42,7 @@ import com.locapeer.messaging.AttachmentDrafts
 import com.locapeer.messaging.sharedDraftOf
 import com.locapeer.onboarding.OnboardingScreen
 import com.locapeer.onboarding.OnboardingViewModel
+import com.locapeer.onboarding.PermissionManager
 import com.locapeer.proximity.NOTIF_ID_PROXIMITY
 import com.locapeer.settings.AppLockManager
 import com.locapeer.settings.AppPreferences
@@ -239,29 +239,12 @@ class MainActivity : AppCompatActivity() {
                             onComplete = {}
                         )
                         true -> {
-                            // Auto-start HeartbeatService on app open if enabled and permitted.
+                            // Start HeartbeatService when the app is opened, or shown again after the
+                            // service stopped, if enabled and permitted.
                             LaunchedEffect(Unit) {
-                                delay(1000.milliseconds) // Stagger service start to reduce CPU spike
-                                val current = prefs.settings
-                                // An active SOS needs the service even with sharing switched off.
-                                val startup = current.first()
-                                if (!startup.heartbeatEnabled && !startup.sosActive) return@LaunchedEffect
-                                val hasLocation = (
-                                    ContextCompat.checkSelfPermission(
-                                        this@MainActivity, Manifest.permission.ACCESS_FINE_LOCATION
-                                    ) == PackageManager.PERMISSION_GRANTED ||
-                                    ContextCompat.checkSelfPermission(
-                                        this@MainActivity, Manifest.permission.ACCESS_COARSE_LOCATION
-                                    ) == PackageManager.PERMISSION_GRANTED
-                                )
-                                if (!hasLocation) return@LaunchedEffect
-                                val intent = Intent(this@MainActivity, HeartbeatService::class.java)
-                                // Android 12+ refuses a foreground-service start once the app has
-                                // gone to the background (possible within this one-second delay).
-                                try {
-                                    startForegroundService(intent)
-                                } catch (e: IllegalStateException) {
-                                    Log.w("MainActivity", "Could not start the heartbeat service", e)
+                                lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                                    delay(1000.milliseconds) // Stagger service start to reduce CPU spike
+                                    startHeartbeatServiceIfWanted()
                                 }
                             }
                             LocaPeerNavHost(
@@ -273,6 +256,21 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private suspend fun startHeartbeatServiceIfWanted() {
+        if (HeartbeatService.isRunning) return
+        val settings = prefs.settings.first()
+        // An active SOS needs the service even with sharing switched off.
+        if (!settings.heartbeatEnabled && !settings.sosActive) return
+        if (!PermissionManager.hasLocationPermission(this)) return
+        // Android 12+ refuses a foreground-service start once the app has gone to the
+        // background (possible within the delay before this).
+        try {
+            startForegroundService(Intent(this, HeartbeatService::class.java))
+        } catch (e: IllegalStateException) {
+            Log.w("MainActivity", "Could not start the heartbeat service", e)
         }
     }
 

@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">راتلونکي ملګري پیغامونه</string>
     <string name="notification_heartbeat_title">LocaPeer روان دی</string>
     <string name="notification_heartbeat_text">خپل ځای له نورو سره شریکوئ</string>
+    <string name="notif_sharing_stopped_title">د ځای شریکول ودرېدل</string>
+    <string name="notif_sharing_stopped_text">د بیا پیلولو لپاره ټک ووهئ</string>
 
     <!-- ── عام فعالیتونه ──────────────────────────────────────── -->
     <string name="common_save">خوندي کول</string>

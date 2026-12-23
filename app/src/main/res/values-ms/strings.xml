@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Mesej rakan sebaya masuk</string>
     <string name="notification_heartbeat_title">LocaPeer sedang berjalan</string>
     <string name="notification_heartbeat_text">Berkongsi lokasi anda dengan orang lain</string>
+    <string name="notif_sharing_stopped_title">Perkongsian lokasi telah terhenti</string>
+    <string name="notif_sharing_stopped_text">Ketik untuk menyambung semula</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Simpan</string>

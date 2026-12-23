@@ -224,6 +224,7 @@ fun LocaPeerNavHost(
                 "share-to" -> navController.navigate("share-to") { launchSingleTop = true }
                 "contacts" -> navController.navigate(Screen.Contacts.route)
                 "settings" -> navController.navigate(Screen.Settings.route)
+                "permissions" -> navController.navigate("permissions") { launchSingleTop = true }
             }
         } catch (e: IllegalArgumentException) {
             android.util.Log.w("Navigation", "Ignoring unresolvable deep link to ${target.route}", e)

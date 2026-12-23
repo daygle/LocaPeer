@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Ozi ndị ọgbọ na-abata</string>
     <string name="notification_heartbeat_title">LocaPeer na-arụ ọrụ</string>
     <string name="notification_heartbeat_text">Gị na ndị ọzọ na-ekerịta ebe ị nọ</string>
+    <string name="notif_sharing_stopped_title">Ikekọrịta ebe ị nọ akwụsịla</string>
+    <string name="notif_sharing_stopped_text">Pịa iji gaa n\'ihu</string>
 
     <!-- ── Omume ndị a na-emekarị ──────────────────────────────────────── -->
     <string name="common_save">Chekwaa</string>

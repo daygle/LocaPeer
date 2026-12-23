@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">הודעות נכנסות</string>
     <string name="notification_heartbeat_title">LocaPeer פועל</string>
     <string name="notification_heartbeat_text">משתף את המיקום שלך עם אחרים</string>
+    <string name="notif_sharing_stopped_title">שיתוף המיקום נעצר</string>
+    <string name="notif_sharing_stopped_text">הקש כדי להמשיך</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">שמור</string>

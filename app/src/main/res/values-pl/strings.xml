@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Przychodzące wiadomości od rówieśników</string>
     <string name="notification_heartbeat_title">LocaPeer działa</string>
     <string name="notification_heartbeat_text">Udostępnianie lokalizacji innym</string>
+    <string name="notif_sharing_stopped_title">Udostępnianie lokalizacji zostało przerwane</string>
+    <string name="notif_sharing_stopped_text">Dotknij, aby wznowić</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Zapisz</string>

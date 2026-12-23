@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Inkommande meddelanden</string>
     <string name="notification_heartbeat_title">LocaPeer körs</string>
     <string name="notification_heartbeat_text">Delar din plats med andra</string>
+    <string name="notif_sharing_stopped_title">Platsdelningen har stoppats</string>
+    <string name="notif_sharing_stopped_text">Tryck för att återuppta</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Spara</string>

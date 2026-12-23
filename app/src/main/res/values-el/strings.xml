@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Εισερχόμενα μηνύματα</string>
     <string name="notification_heartbeat_title">Το LocaPeer εκτελείται</string>
     <string name="notification_heartbeat_text">Κοινοποίηση της τοποθεσίας σας με άλλους</string>
+    <string name="notif_sharing_stopped_title">Η κοινοποίηση τοποθεσίας σταμάτησε</string>
+    <string name="notif_sharing_stopped_text">Πατήστε για συνέχιση</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Αποθήκευση</string>

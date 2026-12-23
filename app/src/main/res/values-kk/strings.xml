@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Кіріс хабарламалар</string>
     <string name="notification_heartbeat_title">LocaPeer жұмыс істеп тұр</string>
     <string name="notification_heartbeat_text">Орналасқан жеріңізді басқалармен бөлісуде</string>
+    <string name="notif_sharing_stopped_title">Орынды бөлісу тоқтады</string>
+    <string name="notif_sharing_stopped_text">Жалғастыру үшін түртіңіз</string>
 
     <!-- ── Жалпы әрекеттер ──────────────────────────────────────── -->
     <string name="common_save">Сақтау</string>

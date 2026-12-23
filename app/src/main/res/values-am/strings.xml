@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">ገቢ የጓደኛ መልእክቶች</string>
     <string name="notification_heartbeat_title">LocaPeer እየሰራ ነው</string>
     <string name="notification_heartbeat_text">አካባቢዎን ለሌሎች እያጋሩ ነው</string>
+    <string name="notif_sharing_stopped_title">የአካባቢ ማጋራት ቆሟል</string>
+    <string name="notif_sharing_stopped_text">ለመቀጠል ይንኩ</string>
 
     <!-- ── የተለመዱ እርምጃዎች ──────────────────────────────────────── -->
     <string name="common_save">አስቀምጥ</string>

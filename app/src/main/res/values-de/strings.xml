@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Eingehende Peer-Nachrichten</string>
     <string name="notification_heartbeat_title">LocaPeer läuft</string>
     <string name="notification_heartbeat_text">Ihr Standort wird mit anderen geteilt</string>
+    <string name="notif_sharing_stopped_title">Standortfreigabe wurde beendet</string>
+    <string name="notif_sharing_stopped_text">Zum Fortsetzen tippen</string>
 
     <!-- ── Gemeinsame / wiederverwendbare Aktionen ──────────────────────────────────────── -->
     <string name="common_save">Speichern</string>

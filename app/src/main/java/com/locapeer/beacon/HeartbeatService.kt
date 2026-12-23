@@ -130,6 +130,7 @@ class HeartbeatService : LifecycleService() {
     @Inject lateinit var sharingConfigDao: PeerSharingConfigDao
     @Inject lateinit var prefs: AppPreferences
     @Inject lateinit var sosManager: SosManager
+    @Inject lateinit var stoppedNotice: SharingStoppedNotice
     @Inject lateinit var arrivalAnnouncer: com.locapeer.geofence.ArrivalAnnouncer
     @Inject lateinit var heartbeatSender: HeartbeatSender
     @Inject lateinit var intervalManager: AdaptiveIntervalManager
@@ -832,6 +833,12 @@ class HeartbeatService : LifecycleService() {
         if (!foreground) {
             sosManager.onServiceStartRefused(intent?.action)
             restartLater = intent?.action != ACTION_STOP && canRunInBackground()
+            // Otherwise the alarm is about to try again, and is expected to succeed.
+            if (intent?.action != ACTION_STOP &&
+                (startedByAlarm || !PermissionManager.canRestartUnattended(this))
+            ) {
+                val _ = stoppedNotice.show()
+            }
             return START_NOT_STICKY
         }
         
@@ -1009,6 +1016,7 @@ class HeartbeatService : LifecycleService() {
                 stopSelf()
                 return@launch
             }
+            val _ = stoppedNotice.onServiceRunning()
             // From here the settings collector applies every change. One made while they were
             // loading is in [currentSettings] already.
             stage = ServiceStage.RUNNING

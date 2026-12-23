@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">ଆସୁଥିବା ପିଅର ବାର୍ତ୍ତା</string>
     <string name="notification_heartbeat_title">LocaPeer ଚାଲୁଛି</string>
     <string name="notification_heartbeat_text">ଅନ୍ୟମାନଙ୍କ ସହିତ ଆପଣଙ୍କ ସ୍ଥାନ ଅଂଶୀଦାର କରୁଛି</string>
+    <string name="notif_sharing_stopped_title">ଅବସ୍ଥାନ ସେୟାରିଂ ବନ୍ଦ ହୋଇଯାଇଛି</string>
+    <string name="notif_sharing_stopped_text">ପୁଣି ଆରମ୍ଭ କରିବାକୁ ଟାପ୍ କରନ୍ତୁ</string>
 
     <!-- ── ସାଧାରଣ କାର୍ଯ୍ୟ ──────────────────────────────────────── -->
     <string name="common_save">ସେଭ୍ କରନ୍ତୁ</string>

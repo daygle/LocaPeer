@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Ujumbe wa rika unaoingia</string>
     <string name="notification_heartbeat_title">LocaPeer inafanya kazi</string>
     <string name="notification_heartbeat_text">Kushiriki eneo lako na wengine</string>
+    <string name="notif_sharing_stopped_title">Kushiriki eneo kumesimama</string>
+    <string name="notif_sharing_stopped_text">Gusa ili kuendelea</string>
 
     <!-- ── Vitendo vya Kawaida ──────────────────────────────────────── -->
     <string name="common_save">Hifadhi</string>

@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">آنے والے پیغامات</string>
     <string name="notification_heartbeat_title">LocaPeer چل رہا ہے</string>
     <string name="notification_heartbeat_text">دوسروں کے ساتھ اپنا مقام شیئر کر رہا ہے</string>
+    <string name="notif_sharing_stopped_title">مقام کا اشتراک رک گیا ہے</string>
+    <string name="notif_sharing_stopped_text">دوبارہ شروع کرنے کے لیے تھپتھپائیں</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">محفوظ کریں</string>
