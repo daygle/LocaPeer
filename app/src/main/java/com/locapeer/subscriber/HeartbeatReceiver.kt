@@ -268,6 +268,14 @@ internal fun isCurrentSupervisionRegistrationResponse(
     eventCreatedAt <= now + MAX_FUTURE_SKEW_S
 
 /**
+ * True when a notice that ends supervision was sent before the current one began ([startedAt], epoch
+ * seconds): it ended an earlier supervision, and a late or repeated copy must not end this one.
+ * Allows for the sender's clock running behind. Without a known start nothing is too old.
+ */
+internal fun endsEarlierSupervision(eventCreatedAt: Long, startedAt: Long): Boolean =
+    startedAt > 0 && eventCreatedAt < startedAt - SUPERVISION_RESPONSE_SKEW_S
+
+/**
  * True when a supervision accept from [senderPubkey] matches nothing on this device: it is not the
  * supervisor this device has requested (pending) or is under (active). A re-delivered accept from
  * the current supervisor is not stray; an accept for a request since withdrawn, or from someone
@@ -2097,6 +2105,7 @@ class HeartbeatReceiver @Inject constructor(
         // above); a decline is the real state change here and releases the claim the
         // "Supervise" toggle made when it sent the invite.
         if (!payload.accepted) {
+            if (endsEarlierSupervision(event.createdAt, prefs.supervisionStartedAt(event.pubkey))) return
             sharingConfigDao.clearSupervision(event.pubkey)
             prefs.setSupervisionInviteAwaiting(event.pubkey, false)
             Log.i(TAG, "Supervision invite declined by ${event.pubkey}")
@@ -2109,6 +2118,7 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty()) return
         if (!settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
+        if (endsEarlierSupervision(event.createdAt, settings.supervisionRequestedAt)) return
         val payload = try {
             json.decodeFromString<SupervisedSupervisorEndPayload>(event.content)
         } catch (e: Exception) { return }

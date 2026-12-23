@@ -6,9 +6,9 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.RetryingInit
 import com.locapeer.util.backgroundScope
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -63,7 +63,7 @@ class SupervisionInviteResponder @Inject constructor(
 
     // Restoration must finish before a new decision is queued, otherwise the write could
     // overwrite persisted answers that have not been read yet.
-    private val initialized = scope.async {
+    private val initialized = RetryingInit(scope) {
         queueMutex.withLock { loadPersistedLocked() }
     }
 
@@ -90,7 +90,7 @@ class SupervisionInviteResponder @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // A failed initial load leaves the queue unavailable. Attempt a direct
+            // A failed load leaves the queue unavailable for now. Attempt a direct
             // send in that case. Persistence errors after enqueue are handled below.
             android.util.Log.w(TAG, "Failed to record supervision invite response", e)
             try {

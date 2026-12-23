@@ -9,10 +9,10 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.RetryingInit
 import com.locapeer.util.backgroundScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -161,7 +161,7 @@ class ContactAddApprovalManager @Inject constructor(
 
     // All queue operations await restoration; otherwise a new write or a response can win
     // the mutex before the saved queue has been read and silently discard pending decisions.
-    private val initialization = scope.async {
+    private val initialization = RetryingInit(scope) {
         val resume = mutex.withLock {
             val loaded = loadPersistedLocked()
             // A pending intent waits for a supervisor answer; an approved one already has
@@ -455,6 +455,12 @@ class ContactAddApprovalManager @Inject constructor(
         removeFromQueueFor(contactPubkeyHex)
     }
 
+    /** The contact was removed: withdraw a pending decision for them, and drop a reply still owed. */
+    suspend fun forgetContact(contactPubkeyHex: String) {
+        initialization.await()
+        removeFromQueueFor(contactPubkeyHex, includeOwedReplies = true)
+    }
+
     private suspend fun removeFromQueue(
         requestId: String,
         decided: AddResult?,
@@ -492,11 +498,17 @@ class ContactAddApprovalManager @Inject constructor(
         return removed
     }
 
-    private suspend fun removeFromQueueFor(contactPubkeyHex: String) {
+    private suspend fun removeFromQueueFor(contactPubkeyHex: String, includeOwedReplies: Boolean = false) {
         var removedCallbacks = emptyList<(AddResult) -> Unit>()
         mutex.withLock {
-            val removed = queue.filter { it.requestId !in claimed && it.contactPubkeyHex.equals(contactPubkeyHex, ignoreCase = true) }
-            removed.forEach { timeouts.remove(it.requestId)?.cancel() }
+            val removed = queue.filter {
+                it.contactPubkeyHex.equals(contactPubkeyHex, ignoreCase = true) &&
+                    (it.requestId !in claimed || (includeOwedReplies && it.reportedAt != null))
+            }
+            removed.forEach {
+                claimed.remove(it.requestId)
+                timeouts.remove(it.requestId)?.cancel()
+            }
             removedCallbacks = removed.mapNotNull { callbacks.remove(it.requestId) }
             queue.removeAll(removed.toSet())
             persistLocked()

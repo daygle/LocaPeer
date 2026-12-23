@@ -6,10 +6,10 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.RetryingInit
 import com.locapeer.util.backgroundScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -74,7 +74,7 @@ class SupervisionChangeReporter @Inject constructor(
 
     // All buffer operations await restoration; otherwise a report can win the mutex before
     // the persisted entries have been read and overwrite them with a one-entry buffer.
-    private val initialization = scope.async {
+    private val initialization = RetryingInit(scope) {
         mutex.withLock { loadPersistedLocked() }
     }
 
@@ -85,7 +85,16 @@ class SupervisionChangeReporter @Inject constructor(
             relayClient.relayStatus
                 .map { status -> status.values.any { connected -> connected } }
                 .distinctUntilChanged()
-                .collect { flush() }
+                .collect {
+                    try {
+                        flush()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Keep collecting: the next reconnect tries again.
+                        android.util.Log.w(TAG, "Failed to send recorded settings changes", e)
+                    }
+                }
         }
     }
 
