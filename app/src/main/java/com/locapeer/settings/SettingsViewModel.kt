@@ -922,7 +922,10 @@ class SettingsViewModel @Inject constructor(
                         prefs.setHistoryMinDistanceMeters(s.historyMinDistanceMeters)
                         prefs.setHistoryMaxAccuracyMeters(s.historyMaxAccuracyMeters)
                         prefs.setSendMaxAccuracyMeters(s.sendMaxAccuracyMeters)
-                        applyHeartbeatEnabled(s.heartbeatEnabled)
+                        // Refused while supervised or without the location permission: say so.
+                        if (!applyHeartbeatEnabled(s.heartbeatEnabled)) {
+                            failed += context.getString(com.locapeer.R.string.settings_share_location)
+                        }
                         // Onboarding completion belongs to this installation, never to the backup.
                         prefs.setGlobalScheduleRules(s.globalScheduleRules)
                         prefs.setUseImperialSpeed(s.useImperialSpeed)

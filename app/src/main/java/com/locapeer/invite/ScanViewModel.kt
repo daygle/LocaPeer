@@ -229,6 +229,8 @@ class ScanViewModel @Inject constructor(
         hex.length == 64 && hex.all { it in '0'..'9' || it.lowercaseChar() in 'a'..'f' }
 
     fun processInviteLink(input: String) {
+        // Also while an invite is staged, being added or added: a bad link must not replace that.
+        if (processed) return
         try {
             val data = if (input.startsWith("locapeer://")) {
                 val uri = input.toUri()

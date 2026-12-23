@@ -34,6 +34,23 @@ class MediaPickerReadTest {
         }
     }
 
+    @Test fun aPhotoThatCompressesBadlyIsMadeSmallerInsteadOfRefused() {
+        val app = RuntimeEnvironment.getApplication()
+        val file = File.createTempFile("noise", ".png", app.cacheDir)
+        try {
+            val random = java.util.Random(1)
+            val side = 1200
+            val noise = IntArray(side * side) { random.nextInt() or (0xFF shl 24) }
+            val bitmap = Bitmap.createBitmap(noise, side, side, Bitmap.Config.ARGB_8888)
+            file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            val encoded = MediaUtils.compressImageToBase64(app, Uri.fromFile(file))
+            assertFalse(encoded.isNullOrEmpty())
+            assertTrue(MediaUtils.approxDecodedSize(encoded!!) <= MediaUtils.MAX_IMAGE_BYTES)
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test fun stalledOrBrokenStreamsNeverSendPartialFiles() {
         val stalled = object : ByteArrayInputStream(byteArrayOf(1)) {
             override fun read(b: ByteArray, off: Int, len: Int): Int =

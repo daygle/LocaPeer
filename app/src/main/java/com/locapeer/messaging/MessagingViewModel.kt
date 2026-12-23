@@ -522,7 +522,14 @@ class MessagingViewModel @Inject constructor(
                 )
             }
             if (result == TextSendResult.Sent) return true
-            _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_message_send_failed))
+            // The member list travels with every circle message, so a photo can be too large for a
+            // very big circle only.
+            _mediaError.tryEmit(
+                context.getString(
+                    if (result == TextSendResult.TooLarge) com.locapeer.R.string.chat_message_too_large
+                    else com.locapeer.R.string.chat_message_send_failed
+                )
+            )
             return false
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e

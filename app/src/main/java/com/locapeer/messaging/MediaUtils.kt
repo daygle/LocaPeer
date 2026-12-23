@@ -137,8 +137,8 @@ object MediaUtils {
 
     /**
      * Loads [uri], downscales the longest side to [MAX_IMAGE_DIM], and JPEG-compresses, lowering
-     * quality until the result is under [MAX_IMAGE_BYTES]. Returns Base64 (NO_WRAP), or null if the
-     * image can't be read. Call off the main thread.
+     * quality and then size until the result is under [MAX_IMAGE_BYTES]. Returns Base64 (NO_WRAP),
+     * or null if the image can't be read. Call off the main thread.
      */
     fun compressImageToBase64(context: Context, uri: Uri): String? = try {
         compressImageToBase64OrThrow(context, uri)
@@ -193,20 +193,23 @@ object MediaUtils {
             }
 
             var quality = 70
-            var bytes: ByteArray? = null
             while (true) {
                 val out = ByteArrayOutputStream()
                 // A failed encode leaves the buffer empty; sending that would deliver a blank
                 // attachment the receiver rejects, so stop and report it instead.
-                if (!bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)) break
+                if (!bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)) return null
                 val encoded = out.toByteArray()
-                if (encoded.isEmpty()) break
-                bytes = encoded
-                if (encoded.size <= MAX_IMAGE_BYTES || quality <= 30) break
-                quality -= 10
+                if (encoded.isEmpty()) return null
+                if (encoded.size <= MAX_IMAGE_BYTES) return Base64.encodeToString(encoded, Base64.NO_WRAP)
+                if (quality > 30) {
+                    quality -= 10
+                } else {
+                    // Very detailed or noisy: a smaller picture fits where lower quality doesn't.
+                    val smaller = bmp.scale((bmp.width * 3 / 4).coerceAtLeast(1), (bmp.height * 3 / 4).coerceAtLeast(1), true)
+                    if (smaller !== bmp) bmp.recycle()
+                    bmp = smaller
+                }
             }
-            val result = bytes ?: return null
-            return if (result.size <= MAX_IMAGE_BYTES) Base64.encodeToString(result, Base64.NO_WRAP) else null
         } finally {
             bmp.recycle()
         }
