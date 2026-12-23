@@ -25,7 +25,7 @@ object PeerQuietPeriods {
 
     /** The contact's announced quiet-until time (epoch ms), or 0 when none is known. Kept as
      *  announced for display and for the alert, which honours it only while the contact's
-     *  "Respect planned pauses" is on. */
+     *  "Respect Planned Pauses" is on. */
     fun quietUntil(context: Context, deviceId: String): Long =
         parse(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(deviceId, null))?.first ?: 0L
 

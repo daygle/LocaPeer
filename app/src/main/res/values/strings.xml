@@ -32,11 +32,11 @@
     <string name="settings_erase_identity_card">Danger Zone</string>
     <string name="settings_erase_identity">Delete Identity &amp; Erase All Data</string>
     <string name="settings_erase_identity_subtitle">Removes your identity key, contacts, location history, messages and settings from this device and restarts into onboarding</string>
-    <string name="settings_erase_identity_title">Delete identity and erase everything?</string>
+    <string name="settings_erase_identity_title">Delete Identity and Erase Everything?</string>
     <string name="settings_erase_identity_message">This permanently deletes your Nostr keypair, all contacts, geofences, location history, messages and settings from this device. Contacts are not notified and their copies are not affected. Deletion requests are not sent - to tell a peer to remove you, use “Delete Contact and Data” on each contact first.</string>
-    <string name="settings_erase_identity_final_title">Final confirmation</string>
+    <string name="settings_erase_identity_final_title">Final Confirmation</string>
     <string name="settings_erase_identity_final_message">Erase everything and restart with a new identity? This cannot be undone. If you might want this identity again, export an encrypted backup first.</string>
-    <string name="settings_erase_identity_confirm">Erase and restart</string>
+    <string name="settings_erase_identity_confirm">Erase and Restart</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Save</string>
@@ -381,7 +381,7 @@
     <string name="onboarding_backup_copied">Key copied to clipboard</string>
     <string name="onboarding_backup_confirm">I\'ve saved my private key somewhere safe</string>
     <string name="onboarding_backup_continue">Continue</string>
-    <string name="onboarding_backup_later">I\'ll back up later</string>
+    <string name="onboarding_backup_later">I\'ll Back Up Later</string>
     <string name="onboarding_backup_note">You can export an encrypted backup any time in Settings → Backup &amp; Keys.</string>
     <string name="onboarding_permissions_title">Permissions</string>
     <string name="onboarding_permissions_desc">LocaPeer needs location access to share your position, camera access to scan invite codes, and notification access for background status. Physical activity access is optional - it helps label your movement (walking, vehicle) more accurately.</string>
@@ -498,7 +498,7 @@
     <string name="peer_sos_sub">Receive your emergency alerts even if sharing is paused</string>
     <string name="peer_missed_alert">Missed Location Alert</string>
     <string name="peer_missed_on">Notify me if %1$s stops reporting their location</string>
-    <string name="peer_respect_pauses">Respect planned pauses</string>
+    <string name="peer_respect_pauses">Respect Planned Pauses</string>
     <string name="peer_respect_pauses_sub">No alert while %1$s pauses sharing on purpose. When off, the normal alert timing applies.</string>
     <string name="peer_requires_access">Requires access to %1$s\'s location</string>
     <string name="peer_proximity_alert">Proximity Alert</string>
@@ -626,7 +626,7 @@
     <string name="conv_empty_archived_sub">Archive chats to keep your inbox clean</string>
     <string name="conv_empty_title">No messages yet</string>
     <string name="conv_empty_sub">Open the map and tap a person\nto start a conversation</string>
-    <string name="conv_delete_title">Delete conversation?</string>
+    <string name="conv_delete_title">Delete Conversation?</string>
     <string name="conv_delete_message">How do you want to delete this conversation with %1$s?</string>
     <string name="conv_messages_blocked">Messages blocked</string>
     <string name="conv_preview_mine">You: %1$s</string>
@@ -648,7 +648,7 @@
     <string name="chat_blocked_banner">You have blocked messages from %1$s. Go to Contacts to unblock.</string>
     <string name="chat_contact_needs_app_update">%1$s is using an older version of LocaPeer. Messages and locations won\'t reach either of you until they update.</string>
     <string name="chat_update_app_to_reach_contact">%1$s is using a newer version of LocaPeer. Update LocaPeer to keep exchanging messages and locations with them.</string>
-    <string name="chat_delete_msg_title">Delete message?</string>
+    <string name="chat_delete_msg_title">Delete Message?</string>
     <string name="chat_delete_msg_message">How do you want to delete this message?</string>
     <string name="chat_delete_from_contact">Delete from Contact</string>
     <string name="chat_delete_from_contact_sub">Deletes the chat from the contact’s device.</string>
@@ -741,19 +741,19 @@
     <string name="history_movement_desc">%1$s %2$s heading %3$s</string>
     <!-- Retained low-accuracy readings. -->
     <string name="history_rejected">Rejected</string>
-    <string name="history_reject_reason">Reject reason</string>
+    <string name="history_reject_reason">Reject Reason</string>
     <string name="history_reject_too_imprecise">Too imprecise</string>
     <string name="history_reject_stale">Stale fix</string>
     <string name="history_reject_no_fix">No fix</string>
     <string name="history_reject_permission_denied">Location permission denied</string>
     <string name="history_reject_other">Other</string>
-    <string name="history_fix_age">Fix age</string>
+    <string name="history_fix_age">Fix Age</string>
     <string name="history_fix_age_value" tools:ignore="PluralsCandidate">%1$d s</string>
     <!-- Location provider of a reading; GPS is shown as-is. -->
     <string name="history_detail_source">Source</string>
     <string name="history_source_network">Network</string>
     <string name="history_source_fused">Combined</string>
-    <string name="history_detail_fix_taken">Fix taken</string>
+    <string name="history_detail_fix_taken">Fix Taken</string>
     <!-- History list: one line standing in for a run of attempts with no position. %1$s is a time or a time range. -->
     <string name="history_gap_title">No location %1$s</string>
     <string name="history_gap_attempts">Attempts: %1$d</string>
@@ -766,7 +766,7 @@
     <string name="geo_unknown">Unknown</string>
     <string name="geo_empty_title">No geofences</string>
     <string name="geo_empty_sub">Tap + to create a geofence area, then assign contacts to it from their sharing settings.</string>
-    <string name="geo_delete_title">Delete geofence?</string>
+    <string name="geo_delete_title">Delete Geofence?</string>
     <string name="geo_delete_simple">Delete \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" is assigned to %2$d contact. Deleting it removes those assignments too.</item>
@@ -775,15 +775,15 @@
     <string name="geo_for_contact">Geofences for %1$s</string>
     <string name="geo_empty_contact_title">No geofences for contact</string>
     <string name="geo_empty_contact_sub">Tap + to assign a geofence area and choose whether to alert on arrival, departure, or both.</string>
-    <string name="geo_no_areas_title">No geofences yet</string>
+    <string name="geo_no_areas_title">No Geofences Yet</string>
     <string name="geo_no_areas_msg">Create a geofence area first from the Geofences screen, then assign it here.</string>
     <string name="geo_section_areas">Shared Areas</string>
     <string name="geo_section_assignments">Assigned Geofences</string>
     <string name="geo_radius_label">%1$s radius</string>
     <string name="geo_contacts_label">Alerts about: %1$s</string>
-    <string name="geo_tell_title">Notify contacts</string>
+    <string name="geo_tell_title">Notify Contacts</string>
     <string name="geo_tell_desc">The contacts you choose are notified when you arrive or leave. They see the name \"%1$s\" and the time, not where it is on the map.</string>
-    <string name="geo_tell_contacts">Contacts to notify</string>
+    <string name="geo_tell_contacts">Contacts to Notify</string>
     <string name="geo_tell_limits">Only sent while location sharing is on and inside your sharing schedule. Contacts you have paused are not notified. Contacts need an up-to-date version of the app.</string>
     <string name="geo_tells_label">Notifies: %1$s</string>
     <string name="geo_no_contacts_assigned">No contacts assigned</string>
@@ -959,7 +959,7 @@
     <string name="chat_preview_file">📎 File</string>
     <string name="chat_preview_file_named">📎 %1$s</string>
     <string name="chat_file_generic_name">Attachment</string>
-    <string name="chat_cd_attach_file">Attach file</string>
+    <string name="chat_cd_attach_file">Attach File</string>
     <string name="chat_file_tap_to_open">Tap to open</string>
     <string name="chat_file_too_large">File is too large (max 100 KB). Try sending a link to it instead.</string>
     <string name="chat_attach_file_limit">Up to 100 KB</string>
@@ -969,7 +969,7 @@
     <string name="chat_save_failed">Couldn\'t save it</string>
     <string name="chat_attach_file_photo_note">Photos keep hidden details, such as where they were taken</string>
     <string name="chat_link_no_app">No app can open this link</string>
-    <string name="chat_take_photo">Take photo</string>
+    <string name="chat_take_photo">Take Photo</string>
     <string name="chat_caption_hint">Add a caption</string>
     <string name="chat_share_limit">Only 10 items can be shared at a time. The rest were left out.</string>
     <string name="share_to_title">Send to</string>
@@ -980,7 +980,7 @@
     <string name="chat_message_send_failed">Couldn’t send the message. Try again.</string>
     <string name="chat_file_unreadable">Couldn\'t read that file</string>
     <string name="chat_file_no_app">No app can open this file</string>
-    <string name="chat_cd_attach_image">Attach photo</string>
+    <string name="chat_cd_attach_image">Attach Photo</string>
     <string name="chat_cd_record_voice">Record voice message</string>
     <string name="chat_cd_stop_send_recording">Stop and send</string>
     <string name="chat_cd_cancel_recording">Cancel recording</string>
@@ -1011,11 +1011,11 @@
     <string name="circles_owner_you">You</string>
     <string name="circles_owner_tag">Owner</string>
     <string name="circles_delete">Delete Circle</string>
-    <string name="circles_delete_title">Delete circle?</string>
+    <string name="circles_delete_title">Delete Circle?</string>
     <string name="circles_delete_everywhere">Delete for Everyone</string>
     <string name="circles_delete_everywhere_sub">Also removes the circle and its messages from every member\'s device.</string>
     <string name="circles_leave">Leave Circle</string>
-    <string name="circles_leave_title">Leave circle?</string>
+    <string name="circles_leave_title">Leave Circle?</string>
     <string name="circles_leave_message">Leave \"%1$s\"? The owner is notified and removes you from the circle.</string>
     <string name="circles_leave_local">Leave and Delete on This Device</string>
     <string name="circles_leave_local_sub">Removes the circle and its messages from this device. Messages you sent stay on other members\' devices.</string>
@@ -1066,24 +1066,24 @@
     <string name="toast_declined_supervision_invite">Declined the supervision request from %1$s</string>
     <string name="notif_supervision_ended_title">Supervision Ended</string>
     <string name="notif_supervision_ended_text">Your supervisor removed the supervision of this device. Settings are unlocked.</string>
-    <string name="supervision_disable_request_title">Release this device?</string>
+    <string name="supervision_disable_request_title">Release This Device?</string>
     <string name="supervision_disable_request_message">%1$s asks to turn off supervised mode. Approving unlocks its settings permanently until a new supervised request is accepted.</string>
     <string name="notif_supervised_wipe_title">Supervised device erased itself</string>
     <string name="notif_supervised_wipe_text">A supervised device sent an erase notice and deleted its own identity. Expect missed-heartbeat alerts and remove the contact when you\'re ready.</string>
     <string name="notif_supervisor_unknown_request_title">Unknown device requested supervision</string>
     <string name="notif_supervisor_unknown_request_text">The asking device is not in your contacts. Add it as a contact first, then have it request supervision again.</string>
     <string name="settings_disable_waiting">Waiting for your supervisor\'s approval…</string>
-    <string name="settings_disable_cancel">Cancel request</string>
+    <string name="settings_disable_cancel">Cancel Request</string>
     <string name="settings_disable_denied">Your supervisor denied the release request.</string>
     <string name="settings_disable_timed_out">No answer in time. Your supervisor may be offline - try again later.</string>
-    <string name="peer_supervise_enable_title">Supervise this device?</string>
+    <string name="peer_supervise_enable_title">Supervise This Device?</string>
     <string name="peer_supervise_enable_message">%1$s must accept the request on their device before their settings get locked behind your approval. Missed-heartbeat alerts will be enabled for them.</string>
-    <string name="peer_supervise_disable_title">Stop supervising?</string>
+    <string name="peer_supervise_disable_title">Stop Supervising?</string>
     <string name="peer_supervise_disable_message">%1$s\'s device will unlock its settings and be notified. Missed-heartbeat alerts for them are turned back off.</string>
-    <string name="peer_supervise_disable_confirm">Stop supervising</string>
+    <string name="peer_supervise_disable_confirm">Stop Supervising</string>
 
     <!-- ── Supervised mode: per-action contact-add approval (kinds 1067/1068) ─ -->
-    <string name="contact_add_request_title">Approve new sharing contact?</string>
+    <string name="contact_add_request_title">Approve New Sharing Contact?</string>
     <string name="contact_add_request_message">Your supervised device asks to add “%1$s” as a new location-sharing contact. Approving starts the tracking handshake with them.</string>
     <string name="scan_add_waiting">Waiting for your supervisor…</string>
     <string name="scan_add_waiting_subtitle">Adding a contact while supervised needs their approval. They will decide shortly.</string>
@@ -1106,8 +1106,8 @@
     <string name="change_generic">• Changed a sharing setting</string>
 
     <!-- ── Onboarding: background location (settings-based grant on Android 11+) -->
-    <string name="onboarding_bg_open_settings">Open system settings</string>
-    <string name="onboarding_bg_skip">Skip for now</string>
+    <string name="onboarding_bg_open_settings">Open System Settings</string>
+    <string name="onboarding_bg_skip">Skip for Now</string>
     <string name="onboarding_bg_location_hint">On Android 11 and newer, background location is granted in system settings only - the app cannot ask for it directly.</string>
     <string name="geo_shape">Shape</string>
     <string name="geo_shape_circle">Circle</string>
@@ -1134,6 +1134,6 @@
     <string name="perm_exact_alarm_granted">Updates stay on time while your phone is idle</string>
     <string name="perm_exact_alarm_denied">Tap to allow, so updates stay on time while your phone is idle</string>
     <string name="peer_supervise_awaiting">Invitation sent. Waiting for %1$s to accept on their device</string>
-    <string name="db_unencrypted_title">Database not encrypted</string>
+    <string name="db_unencrypted_title">Database Not Encrypted</string>
     <string name="db_unencrypted_message">LocaPeer couldn\'t encrypt its database, so your contacts, messages and location history are stored unencrypted on this device for now. It will try again the next time the app starts. Freeing up storage space may help.</string>
 </resources>
