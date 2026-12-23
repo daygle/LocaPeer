@@ -244,6 +244,9 @@ class NostrRelayClient @Inject constructor(
             .build()
     }
 
+    /** Opens the relay sockets; replaced in tests. */
+    internal var sockets: () -> WebSocket.Factory = { client }
+
     private val relays by lazy { ConcurrentHashMap<String, RelayConnection>() }
 
     /** Guards the size check and the insert together, so two threads cannot both take the
@@ -670,7 +673,21 @@ class NostrRelayClient @Inject constructor(
                 Log.d(TAG, "Dropped an outgoing event for a removed contact")
                 return
             }
-            sendEvent(targets, wrap, frame, event.id, queueIfUndelivered)
+            val rows = if (queueIfUndelivered && outlivesProcess(event.kind)) storeUnsent(targets, frame) else emptyMap()
+            sendEvent(targets, wrap, frame, event.id, queueIfUndelivered, rows)
+        }
+    }
+
+    /** The outbox row per relay for an event about to be sent, so it still goes out if the app dies
+     *  before the relay answers. The caller holds [outboxMutex]. */
+    private suspend fun storeUnsent(targets: Set<String>, frame: String): Map<String, Long> = buildMap {
+        for (url in targets) try {
+            insertPending(url, frame)?.let { put(url, it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Out of storage, say. It can still be sent.
+            Log.w(TAG, "Could not store an event before sending it", e)
         }
     }
 
@@ -720,28 +737,31 @@ class NostrRelayClient @Inject constructor(
     }
 
     /** Sends [wrap] to the relays in [targets]. [frame] is the unwrapped event the outbox keeps
-     *  for a relay that is offline or loses it; [innerId] is that event's own id. */
+     *  for a relay that is offline or loses it; [innerId] is that event's own id. [rows] are the
+     *  outbox rows it already has: a relay that doesn't take it now gets it on the next connection. */
     private fun sendEvent(
-        targets: Set<String>, wrap: NostrEvent, frame: String, innerId: String, queueIfUndelivered: Boolean
+        targets: Set<String>, wrap: NostrEvent, frame: String, innerId: String, queueIfUndelivered: Boolean,
+        rows: Map<String, Long>
     ) {
         val wire = eventFrame(wrap)
         val disconnectedRelays = mutableListOf<RelayConnection>()
 
         relays.values.filter { it.url in targets }.forEach { relay ->
+            val row = rows[relay.url]
             if (relay.isConnected) {
                 // Queueable events stay tracked until the relay's OK, so a socket that dies
                 // after buffering the frame re-queues them instead of losing them.
                 val success = if (queueIfUndelivered) {
-                    relay.sendTracked(wrap.id, wire, frame, innerId, null)
+                    relay.sendTracked(wrap.id, wire, frame, innerId, row)
                 } else {
                     relay.send(wire)
                 }
                 if (!success) {
-                    if (queueIfUndelivered) scope.launch { queueForRetry(relay.url, listOf(frame)) }
+                    if (queueIfUndelivered && row == null) scope.launch { queueForRetry(relay.url, listOf(frame)) }
                     relay.scheduleReconnect()
                 }
             } else {
-                if (queueIfUndelivered) {
+                if (queueIfUndelivered && row == null) {
                     disconnectedRelays.add(relay)
                 }
                 relay.ensureConnecting()
@@ -769,21 +789,28 @@ class NostrRelayClient @Inject constructor(
      *  (age + count) so self-superseding location beats can't grow the table without end
      *  while offline. SOS alerts are only aged out (see [SOS_QUEUE_MAX_AGE_MS]); queued
      *  messages are left untouched. */
-    private suspend fun queuePending(relayUrl: String, msg: String) = outboxMutex.withLock {
+    private suspend fun queuePending(relayUrl: String, msg: String) {
+        val _ = outboxMutex.withLock { insertPending(relayUrl, msg) }
+    }
+
+    /** [queuePending] without the lock; the caller holds [outboxMutex]. Returns the row's id, or null
+     *  if the event is no longer wanted. */
+    private suspend fun insertPending(relayUrl: String, msg: String): Long? {
         if (removedRecipients.blocks(msg) { peerDao.getPeer(it) != null }) {
             Log.d(TAG, "Dropped a queued event for a removed contact")
-            return@withLock
+            return null
         }
         // The live set too: a relay can be connected for a reply before it is in the wanted set.
         if (wantedRelays?.contains(relayUrl) == false && !relays.containsKey(relayUrl)) {
             Log.d(TAG, "Dropped a queued event for a removed relay")
-            return@withLock
+            return null
         }
-        pendingMessageDao.insert(PendingMessageEntity(relayUrl = relayUrl, content = msg))
+        val row = pendingMessageDao.insert(PendingMessageEntity(relayUrl = relayUrl, content = msg))
         val now = System.currentTimeMillis()
         pendingMessageDao.deleteStaleHeartbeats(relayUrl, HEARTBEAT_QUEUE_PATTERN, now - HEARTBEAT_QUEUE_MAX_AGE_MS)
         pendingMessageDao.deleteStaleHeartbeats(relayUrl, SOS_QUEUE_PATTERN, now - SOS_QUEUE_MAX_AGE_MS)
         pendingMessageDao.capHeartbeats(relayUrl, HEARTBEAT_QUEUE_PATTERN, HEARTBEAT_QUEUE_MAX_PER_RELAY)
+        return row
     }
 
     /**
@@ -1210,6 +1237,8 @@ class NostrRelayClient @Inject constructor(
                     socket?.cancel()
                 }
                 KeepAliveAction.PROBE -> {
+                    // Otherwise only the next send would clear what this relay never confirmed.
+                    removeExpiredAcks()
                     unansweredProbeSocket = socket
                     // A refused send means the socket is already closing; its own callback
                     // handles that, so there is nothing to wait for.
@@ -1229,7 +1258,7 @@ class NostrRelayClient @Inject constructor(
                         .url(url)
                         .header("User-Agent", "LocaPeer/${com.locapeer.BuildConfig.VERSION_NAME} (https://github.com/daygle/LocaPeer)")
                         .build()
-                    webSocket = client.newWebSocket(request, Listener())
+                    webSocket = sockets().newWebSocket(request, Listener())
                     return
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to connect to $logHost: ${e.javaClass.simpleName}")

@@ -25,6 +25,11 @@ internal suspend fun queueThenFlush(
     if (isConnected()) flush()
 }
 
+/** Whether an unanswered event of this [kind] must still go out after the app died. A position is
+ *  replaced by the next one, and storing each would write to the disk for every heartbeat. */
+internal fun outlivesProcess(kind: Int): Boolean =
+    kind != NostrEventKind.HEARTBEAT && kind != NostrEventKind.SOS_ALERT
+
 /** What came of wrapping an event for its recipient; see [wrapOutcome]. */
 internal sealed interface WrapOutcome {
     data class Ready(val wrap: NostrEvent) : WrapOutcome
@@ -79,7 +84,8 @@ internal suspend fun PendingMessageDao.flushPendingBatch(
         if (!beforeSend()) break
         // A purge must be ordered against both the database check and the socket send.
         val canContinue = outboxMutex.withLock {
-            getById(id)?.let { send(it) } ?: true
+            // Checked again: a new event is stored and sent in one hold of this lock.
+            if (isInFlight(id)) true else getById(id)?.let { send(it) } ?: true
         }
         if (!canContinue) break
     }
