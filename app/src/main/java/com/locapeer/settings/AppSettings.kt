@@ -54,7 +54,7 @@ data class AppSettings(
     val walkingIntervalMinutes: Int = 5,
     val runningIntervalMinutes: Int = 2,
     val cyclingIntervalMinutes: Int = 3,
-    val drivingIntervalMinutes: Int = 2,
+    val drivingIntervalMinutes: Int = 1,
     val lowBatteryIntervalMinutes: Int = 30,
     val onboardingComplete: Boolean = false,
     /** Empty list = always on. Active when any rule matches the current time. */
@@ -199,7 +199,7 @@ internal fun Preferences.toAppSettings(is24HourSystem: () -> Boolean): AppSettin
         walkingIntervalMinutes = this[KEY_WALKING_INTERVAL] ?: 5,
         runningIntervalMinutes = this[KEY_RUNNING_INTERVAL] ?: 2,
         cyclingIntervalMinutes = this[KEY_CYCLING_INTERVAL] ?: 3,
-        drivingIntervalMinutes = this[KEY_DRIVING_INTERVAL] ?: 2,
+        drivingIntervalMinutes = this[KEY_DRIVING_INTERVAL] ?: 1,
         lowBatteryIntervalMinutes = this[KEY_LOW_BATTERY_INTERVAL] ?: 30,
         onboardingComplete = this[KEY_ONBOARDING_COMPLETE] ?: false,
         globalScheduleRules = this[KEY_GLOBAL_SCHEDULE_RULES]?.toSharingRules() ?: emptyList(),

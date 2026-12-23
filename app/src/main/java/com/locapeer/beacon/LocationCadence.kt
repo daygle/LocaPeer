@@ -123,7 +123,7 @@ internal fun movingPollMs(cadenceState: MotionState, arFeedLive: Boolean): Long 
 
 /**
  * GPS poll while driving: about four fixes per heartbeat, so a driving interval of up to two
- * minutes (the default) keeps [MOVING_POLL_MS] and a longer one relaxes, to
+ * minutes (the default is one) keeps [MOVING_POLL_MS] and a longer one relaxes, to
  * [DRIVING_MAX_POLL_MS] at most. Only while Activity Recognition says the device is in a
  * vehicle ([arConfirmsDriving]): its next transition then reports the stop. Otherwise GPS has
  * to notice the arrival itself, over several fixes, and the fast poll stays.

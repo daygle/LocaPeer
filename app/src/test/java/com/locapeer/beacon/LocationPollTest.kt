@@ -34,7 +34,7 @@ class LocationPollTest {
 
     @Test
     fun `driving poll follows a longer driving interval up to a minute`() {
-        // Up to the default 2 minutes: unchanged.
+        // Up to 2 minutes, which covers the default of 1: the fast poll.
         assertEquals(30_000L, drivingPollMs(1 * 60_000L, arConfirmsDriving = true))
         assertEquals(30_000L, drivingPollMs(2 * 60_000L, arConfirmsDriving = true))
         assertEquals(45_000L, drivingPollMs(3 * 60_000L, arConfirmsDriving = true))

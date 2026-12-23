@@ -82,7 +82,8 @@ When sharing is enabled, the app publishes a `HEARTBEAT` event encrypted individ
 
 | Motion State | Default Interval |
 |---|---|
-| Vehicle / Running | 2 min |
+| Vehicle | 1 min |
+| Running | 2 min |
 | Cycling | 3 min |
 | Walking | 5 min |
 | Stationary | 15 min |
