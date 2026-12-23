@@ -4,6 +4,9 @@ import android.content.Context
 import android.icu.text.RelativeDateTimeFormatter
 import android.icu.util.ULocale
 import android.text.format.DateFormat
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -16,17 +19,16 @@ import java.util.Locale
  * from [com.locapeer.settings.AppPreferences] in the Application and read directly wherever a
  * value is formatted. It is read-mostly: writes happen only when the user flips a setting.
  *
- * Screens that observe settings reactively still update live; the holder simply guarantees a
- * correct value for the non-reactive formatters on their next composition/emission.
+ * The values are Compose state, so a screen that formats with them redraws when they change.
  */
 object DisplayFormat {
     private const val SQUARE_METRES_PER_SQUARE_FOOT = 0.09290304
     private const val SQUARE_METRES_PER_SQUARE_MILE = 2_589_988.110336
 
-    @Volatile var useImperialSpeed: Boolean = false
-    @Volatile var use24HourTime: Boolean = true
-    @Volatile var useImperialElevation: Boolean = false
-    @Volatile var useImperialDistance: Boolean = false
+    var useImperialSpeed: Boolean by mutableStateOf(false)
+    var use24HourTime: Boolean by mutableStateOf(true)
+    var useImperialElevation: Boolean by mutableStateOf(false)
+    var useImperialDistance: Boolean by mutableStateOf(false)
 
     @android.annotation.SuppressLint("StaticFieldLeak") // application context only; outlives everything
     @Volatile private var appContext: Context? = null

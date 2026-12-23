@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.maplibre.android.geometry.LatLng
@@ -327,6 +328,9 @@ class MapViewModel @Inject constructor(
     ) { peers, heartbeats, fences, assignments, myPubkey ->
         UiSnapshot(peers, heartbeats, fences, assignments, myPubkey)
     }.distinctUntilChanged()
+        // Shared: [geofencesFlow] and [uiState] both read it, and each change would otherwise run
+        // all of these queries twice. Nothing is replayed once unused, so no stale map comes back.
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), replay = 1)
 
     private val geofencesFlow = combine(
         snapshotFlow, geofenceAnnouncementDao.observeAll(), peerDao.getAllPeers()
