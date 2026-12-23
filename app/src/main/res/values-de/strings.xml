@@ -114,8 +114,8 @@
     <string name="settings_supervision_active_subtitle">Einstellungen erfordern Genehmigung des Betreuers</string>
     <string name="settings_supervision_pending">Aufsicht angefordert</string>
     <string name="settings_supervision_pending_subtitle">Warten auf die Annahme durch Ihre Aufsichtsperson. Bis dahin bleiben die Einstellungen entsperrt.</string>
-    <string name="settings_disable_supervised">Überwachungsmodus deaktivieren</string>
-    <string name="settings_supervised_mode">Überwachungsmodus</string>
+    <string name="settings_disable_supervised">Betreuten Modus deaktivieren</string>
+    <string name="settings_supervised_mode">Betreuter Modus</string>
     <string name="settings_supervised_mode_subtitle">Genehmigung des Betreuers für Zugriff auf Einstellungen erforderlich</string>
 
     <!-- Karte -->
@@ -227,10 +227,10 @@
     <string name="settings_select_sections">Abschnitte zum Einschließen auswählen:</string>
     <string name="settings_choose_file_location">Dateispeicherort wählen</string>
     <string name="settings_not_in_backup">Nicht in dieser Sicherung</string>
-    <string name="settings_enable_supervised_title">Überwachungsmodus aktivieren</string>
+    <string name="settings_enable_supervised_title">Betreuten Modus aktivieren</string>
     <string name="settings_enable_supervised_message">Wählen Sie einen Peer aus, der als Betreuer fungiert. Dieser muss den Zugriff auf die Einstellungen von seinem Gerät aus genehmigen.</string>
     <string name="settings_no_peers_found">Keine Peers gefunden. Fügen Sie zuerst einen Peer hinzu, indem Sie dessen Einladungs-QR-Code scannen.</string>
-    <string name="settings_disable_supervised_title">Überwachungsmodus deaktivieren?</string>
+    <string name="settings_disable_supervised_title">Betreuten Modus deaktivieren?</string>
     <string name="settings_disable_supervised_message">Der Zugriff auf die Einstellungen ist ohne Genehmigung des Betreuers möglich.</string>
 
     <!-- ── Weitere gemeinsame / wiederverwendbare ─────────────────────────────────────────── -->
@@ -431,7 +431,7 @@
     <string name="peer_geofences_sub">Ankunfts- und Abfahrtszonen für %1$s einrichten</string>
     <string name="peer_supervise">Dieses Gerät überwachen</string>
     <string name="peer_supervise_on">Sie empfangen und genehmigen Entsperranfragen von %1$s</string>
-    <string name="peer_supervise_off">%1$s erlauben, Ihnen Entsperranfragen im Überwachungsmodus zu senden</string>
+    <string name="peer_supervise_off">%1$s erlauben, Ihnen Entsperranfragen im betreuten Modus zu senden</string>
     <string name="peer_messaging_sub">Chat-Nachrichten von %1$s aktivieren/deaktivieren</string>
 
     <string name="peer_location_history">Standortverlauf</string>
@@ -726,11 +726,11 @@
     <string name="notif_sos_text">%1$s hat SOS bei (%2$s, %3$s) aktiviert</string>
     <string name="notif_supervisor_request_title">%1$s möchte Ihr Betreuer sein</string>
     <string name="notif_supervisor_request_text">Akzeptieren, um Entsperranfragen von diesem Gerät zuzulassen</string>
-    <string name="notif_supervisor_request_big">Akzeptieren, um %1$s das Senden von Entsperranfragen zu ermöglichen, wenn der Überwachungsmodus aktiv ist.</string>
-    <string name="notif_supervised_active_title">Überwachungsmodus aktiv</string>
-    <string name="notif_supervised_active_text">Ihr Betreuer hat bestätigt - der Überwachungsmodus ist nun eingerichtet</string>
-    <string name="notif_supervised_declined_title">Überwachungsmodus abgelehnt</string>
-    <string name="notif_supervised_declined_text">Ihr Betreuer hat die Anfrage abgelehnt - der Überwachungsmodus wurde deaktiviert</string>
+    <string name="notif_supervisor_request_big">Akzeptieren, um %1$s das Senden von Entsperranfragen zu ermöglichen, wenn der betreute Modus aktiv ist.</string>
+    <string name="notif_supervised_active_title">Betreuter Modus aktiv</string>
+    <string name="notif_supervised_active_text">Ihr Betreuer hat bestätigt - der betreute Modus ist nun eingerichtet</string>
+    <string name="notif_supervised_declined_title">Betreuter Modus abgelehnt</string>
+    <string name="notif_supervised_declined_text">Ihr Betreuer hat die Anfrage abgelehnt - der betreute Modus wurde deaktiviert</string>
     <string name="notif_tracking_alert_title">Verfolgungswarnung</string>
     <string name="notif_live_watch_title">%1$s sieht dich live an</string>
     <string name="notif_live_watch_text">Dein Standort wird in Echtzeit aktualisiert.</string>
@@ -956,14 +956,14 @@
     <string name="relays_down_closed">Vom Relay geschlossen</string>
     <string name="relays_down_failed">Verbindung fehlgeschlagen</string>
     <string name="relays_down_retry_at">Neuer Versuch um %1$s</string>
-    <string name="settings_enable_supervised_lockout_warning">Solange der überwachte Modus aktiv ist, erfordern das Ändern von Einstellungen, das Entfernen deines Supervisors oder das Deaktivieren jeweils die Zustimmung deines Supervisors. Ist dieser nicht erreichbar, kannst du ausgesperrt bleiben, bis er antwortet.</string>
-    <string name="contacts_supervisor_locked">Du kannst deinen Supervisor nicht entfernen, solange der überwachte Modus aktiv ist. Deaktiviere zuerst den überwachten Modus.</string>
-    <string name="peer_sharing_supervisor_locked">Der überwachte Modus ist aktiv, daher kann die Standortfreigabe an deinen Supervisor hier nicht deaktiviert werden.</string>
+    <string name="settings_enable_supervised_lockout_warning">Solange der betreute Modus aktiv ist, erfordern das Ändern von Einstellungen, das Entfernen deines Supervisors oder das Deaktivieren jeweils die Zustimmung deines Supervisors. Ist dieser nicht erreichbar, kannst du ausgesperrt bleiben, bis er antwortet.</string>
+    <string name="contacts_supervisor_locked">Du kannst deinen Supervisor nicht entfernen, solange der betreute Modus aktiv ist. Deaktiviere zuerst den betreuten Modus.</string>
+    <string name="peer_sharing_supervisor_locked">Der betreute Modus ist aktiv, daher kann die Standortfreigabe an deinen Supervisor hier nicht deaktiviert werden.</string>
     <string name="settings_temporary_location_share">Temporäre Standortfreigabe</string>
     <string name="app_lock_no_credential">Auf diesem Gerät ist keine Bildschirmsperre eingerichtet, daher gibt es nichts zum Entsperren. Richte in den Geräteeinstellungen eine PIN, ein Muster, ein Passwort oder biometrische Daten ein und öffne LocaPeer dann erneut.</string>
     <string name="app_lock_crypto_failed">Sicherer Authentifizierungsschlüssel konnte nicht initialisiert werden.</string>
     <string name="backup_key_needs_password">Lege ein Passwort fest, um deinen privaten Schlüssel einzuschließen. Eine unverschlüsselte Schlüsseldatei könnte es jedem ermöglichen, deine Identität zu übernehmen.</string>
-    <string name="settings_category_security_subtitle">Anwendungssperre, Berechtigungen, Überwachungsmodus</string>
+    <string name="settings_category_security_subtitle">Anwendungssperre, Berechtigungen, betreuter Modus</string>
     <string name="settings_category_map_subtitle">Startpunkt, Zoom, Pin-Farbe</string>
     <string name="settings_category_units_subtitle">Geschwindigkeit, Entfernung, Höhe, Zeit</string>
     <string name="settings_category_retention_subtitle">Wie lange Daten auf diesem Gerät gespeichert werden</string>
@@ -1048,7 +1048,7 @@
     <string name="settings_quiet_hours_end">Bis</string>
     <string name="settings_quiet_hours_start">Ruhe ab</string>
     <string name="settings_quiet_hours_subtitle">Nachrichten- und Standortwarnungen im folgenden Zeitfenster stummschalten. SOS bleibt aktiv.</string>
-    <string name="supervision_disable_request_message">%1$s möchte den überwachten Modus ausschalten. Die Zustimmung entsperrt die Einstellungen dauerhaft, bis eine neue Überwachungsanfrage angenommen wird.</string>
+    <string name="supervision_disable_request_message">%1$s möchte den betreuten Modus ausschalten. Die Zustimmung entsperrt die Einstellungen dauerhaft, bis eine neue Überwachungsanfrage angenommen wird.</string>
     <string name="supervision_disable_request_title">Dieses Gerät freigeben?</string>
     <string name="toast_already_supervised">Bereits überwacht - lehne die Anfrage stattdessen ab</string>
     <string name="toast_declined_supervision_invite">Überwachungsanfrage von %1$s abgelehnt</string>
