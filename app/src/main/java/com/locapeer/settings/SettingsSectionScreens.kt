@@ -665,7 +665,7 @@ fun MapSettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        if (hasFixed) "%.5f, %.5f".format(settings.mapFixedLat, settings.mapFixedLng)
+                        if (hasFixed) "%.5f, %.5f".format(java.util.Locale.US, settings.mapFixedLat, settings.mapFixedLng)
                         else stringResource(R.string.settings_no_location_set),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

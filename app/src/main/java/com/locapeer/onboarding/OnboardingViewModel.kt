@@ -114,7 +114,9 @@ class OnboardingViewModel @Inject constructor(
             OnboardingStep.DONE -> OnboardingStep.DONE
         }
         savedStateHandle[KEY_STEP] = next
-        _state.update { it.copy(step = next, showPermissionDeniedError = false) }
+        // The revealed key is only for the backup step: this ViewModel lives as long as the
+        // activity, so it would otherwise stay in memory long after onboarding.
+        _state.update { it.copy(step = next, showPermissionDeniedError = false, privateKeyHex = "") }
     }
 
     fun setPermissionDenied(denied: Boolean) {
@@ -176,7 +178,9 @@ class OnboardingViewModel @Inject constructor(
         if (_state.value.privateKeyHex.isNotEmpty()) return
         viewModelScope.launch {
             try {
-                _state.value = _state.value.copy(privateKeyHex = keyManager.exportPrivateKeyHex())
+                val key = keyManager.exportPrivateKeyHex()
+                // Not when the user has moved on meanwhile (see [nextStep]).
+                _state.update { if (it.step == OnboardingStep.BACKUP) it.copy(privateKeyHex = key) else it }
             } catch (_: Exception) {
                 // Leave it hidden; the user can still back up later from Settings.
             }
