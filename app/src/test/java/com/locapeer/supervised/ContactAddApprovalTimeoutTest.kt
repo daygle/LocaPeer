@@ -341,6 +341,25 @@ class ContactAddApprovalTimeoutTest {
         verify(prefs).setContactAddIntentsJson(null)
     }
 
+    @Test fun `removing a contact withdraws their pending add`() = runBlocking {
+        val prefs = mock(AppPreferences::class.java)
+        val now = System.currentTimeMillis()
+        fun scan(id: String, key: String) =
+            """{"requestId":"$id","contactPubkeyHex":"$key","contactName":"$key","scan":{"d":"$key","n":"$key","r":"relay","p":"$key"},"requestedAt":$now}"""
+        `when`(prefs.getContactAddIntentsJson()).thenReturn("[${scan("1", "peer")},${scan("2", "other")}]")
+        val executor = mock(ContactAddExecutor::class.java)
+        val manager = ContactAddApprovalManager(
+            mock(KeyManager::class.java), mock(CryptoUtils::class.java), mock(NostrRelayClient::class.java),
+            prefs, executor
+        )
+        manager.forgetContact("PEER")
+        assertEquals(listOf("other"), manager.pending.value.map { it.contactPubkeyHex })
+        // A late approval must not bring the removed contact back.
+        manager.handleResponse("1", true)
+        kotlinx.coroutines.delay(100)
+        verifyNoInteractions(executor)
+    }
+
     @Test fun `restored approval keeps remaining time from its original request time`() {
         assertEquals(CONTACT_ADD_TIMEOUT_MS, contactAddTimeoutDelayMs(100_000L, 100_000L))
         assertEquals(CONTACT_ADD_TIMEOUT_MS - 25_000L, contactAddTimeoutDelayMs(100_000L, 125_000L))

@@ -2,6 +2,7 @@ package com.locapeer.peer
 
 import android.content.Context
 import android.util.Log
+import com.locapeer.beacon.LiveViewRegistry
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.geofence.GeofenceEngine
@@ -20,6 +21,7 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
+import com.locapeer.supervised.ContactAddApprovalManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
@@ -70,7 +72,9 @@ class PeerManager @Inject constructor(
     private val relayClient: NostrRelayClient,
     private val geofenceEngine: GeofenceEngine,
     private val proximityEngine: ProximityEngine,
-    private val outdatedContacts: OutdatedContacts
+    private val outdatedContacts: OutdatedContacts,
+    private val contactAdds: ContactAddApprovalManager,
+    private val liveViewRegistry: LiveViewRegistry,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -142,6 +146,7 @@ class PeerManager @Inject constructor(
         com.locapeer.subscriber.PeerQuietPeriods.clear(context, deviceId)
         com.locapeer.subscriber.SeenArrivals.clear(context, publicKeyHex ?: deviceId)
         prefs.setSupervisionInviteAwaiting(deviceId, false)
+        prefs.setSupervisionStartedAt(deviceId, null)
         // Per-contact records outside the tables above: the missed-alert marker, and the
         // withdrawn registrations of a contact that is not the supervisor just withdrawn
         // above (those must stay, so their late accept can still be declined).
@@ -161,6 +166,11 @@ class PeerManager @Inject constructor(
         // starts from a clean seed instead of inheriting pre-removal state.
         geofenceEngine.onPeerRemoved(deviceId)
         proximityEngine.onPeerRemoved(deviceId)
+        // If they were watching live, stop pulsing at the live rate for them.
+        liveViewRegistry.revoke(publicKeyHex ?: deviceId)
+        // An add still waiting for the supervisor would bring them back once approved. Last, so
+        // that a failure to read that queue leaves nothing else behind.
+        contactAdds.forgetContact(publicKeyHex ?: deviceId)
     }
 
     /** Notify the peer, then remove them and all their data locally. Returns false

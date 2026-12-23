@@ -45,6 +45,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.TlsVersion
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import java.util.concurrent.ConcurrentHashMap
@@ -235,6 +236,24 @@ internal fun isExpired(event: NostrEvent, nowSec: Long): Boolean =
     event.tags.firstOrNull { it.size >= 2 && it[0] == "expiration" }?.get(1)?.toLongOrNull()
         ?.let { it <= nowSec } ?: false
 
+/** Which relays are whose: our own enabled ones, and each contact's (public key to relay URL). */
+internal data class RelayOwners(
+    val own: Set<String> = emptySet(),
+    val byContact: Map<String, String> = emptyMap(),
+)
+
+/**
+ * The [live] relays an event for [recipient] goes to: all of them except those that are only here for
+ * another contact. Our own relays and the recipient's are the ones they read; any other contact's
+ * relay would only learn that we are in touch with them. When the recipient's relay is not known or
+ * not live, nothing is left out, since a relay the two share by chance may be the only way there.
+ */
+internal fun relaysFor(recipient: String?, live: Collection<String>, owners: RelayOwners): Set<String> {
+    val theirs = owners.byContact[recipient]
+    if (theirs == null || theirs !in live) return live.toSet()
+    return live.toSet() - (owners.byContact.values.toSet() - owners.own - theirs)
+}
+
 /** Relays removed from configuration, including those already evicted from the live set. */
 internal fun relaysToPrune(
     previouslyWanted: Set<String>, removedLive: Collection<String>, wanted: Set<String>
@@ -313,9 +332,13 @@ class NostrRelayClient @Inject constructor(
             .writeTimeout(60, TimeUnit.SECONDS)
             // TLS only: isValidRelayUrl already restricts targets to wss://, and leaving
             // CLEARTEXT out means no code path can ever open an unencrypted relay socket.
+            // The second spec allows older cipher suites for self-hosted relays, on TLS 1.2 or
+            // newer only; COMPATIBLE_TLS itself would also accept TLS 1.0 and 1.1.
             .connectionSpecs(listOf(
                 ConnectionSpec.MODERN_TLS,
-                ConnectionSpec.COMPATIBLE_TLS, // Added for broader self-hosted compatibility
+                ConnectionSpec.Builder(ConnectionSpec.COMPATIBLE_TLS)
+                    .tlsVersions(TlsVersion.TLS_1_3, TlsVersion.TLS_1_2)
+                    .build(),
             ))
             .build()
     }
@@ -327,6 +350,9 @@ class NostrRelayClient @Inject constructor(
     private val relaySetLock = Any()
     // Only the relay preferences / contacts collector reads and writes this snapshot.
     private var previouslyWantedRelays: Set<String> = emptySet()
+
+    /** Decides where an event goes; see [relaysFor]. */
+    @Volatile private var relayOwners = RelayOwners()
 
     private val _updates = MutableSharedFlow<RelayUpdate>(extraBufferCapacity = 256)
     internal val updates = _updates.asSharedFlow()
@@ -583,13 +609,16 @@ class NostrRelayClient @Inject constructor(
             // The live connection set combines the hardcoded relays and the user's custom
             // relays, filtered by their individual enabled status. Peers' invite relays
             // are always added so contacts stay reachable.
-            val peerRelaysFlow = peerDao.getAllPeers().map { peers -> peers.map { it.relayUrl } }
+            val peerRelaysFlow = peerDao.getAllPeers()
+                .map { peers -> peers.map { it.publicKeyHex.lowercase() to it.relayUrl.trimEnd('/') } }
+                .distinctUntilChanged()
             val relayPrefsFlow = prefs.settings
                 .map { s -> s.disabledRelayUrls to s.customRelays }
                 .distinctUntilChanged()
             combine(peerRelaysFlow, relayPrefsFlow) { peerRelays, (disabled, custom) ->
                 val enabled = enabledOwnRelayUrls(HARDCODED_RELAYS + custom, disabled)
-                val wanted = wantedRelayUrls(enabled, peerRelays)
+                relayOwners = RelayOwners(enabled.toSet(), peerRelays.toMap())
+                val wanted = wantedRelayUrls(enabled, peerRelays.map { (_, relay) -> relay })
                 // Both lists travel together: the live set is capped, the wanted set is not, so
                 // a removal can tell a relay dropped by the cap from one that is truly gone.
                 wanted.take(MAX_LIVE_RELAYS) to wanted.toSet()
@@ -636,8 +665,8 @@ class NostrRelayClient @Inject constructor(
      * Adds [url] to the live set, or returns the connection already tracked for it. Returns null
      * when there is no free slot: every entry costs a socket and a keep-alive ping, and relay
      * URLs also arrive from invites and peers, so the cap must hold here too and not only in
-     * [selectLiveRelayUrls]. A refused relay is simply not connected; events are still published
-     * to every live relay, so a contact that shares one is still reached.
+     * [selectLiveRelayUrls]. A refused relay is simply not connected; events for its contact are
+     * then published to every live relay, so one that shares any is still reached.
      */
     private fun addRelay(url: String): RelayConnection? = synchronized(relaySetLock) {
         addRelayLocked(url)
@@ -702,9 +731,10 @@ class NostrRelayClient @Inject constructor(
     }
 
     /**
-     * Publish [event] to every relay. Undeliverable events are queued for a later flush unless
-     * [queueIfUndelivered] is false - used for ephemeral signals (typing, live-view requests, live-only locations)
-     * that are worthless by the time a connection returns and would only bloat the outbox.
+     * Publish [event] to our own relays and its recipient's (see [relaysFor]). Undeliverable events
+     * are queued for a later flush unless [queueIfUndelivered] is false - used for ephemeral signals
+     * (typing, live-view requests, live-only locations) that are worthless by the time a connection
+     * returns and would only bloat the outbox.
      */
     fun publishEvent(event: NostrEvent, queueIfUndelivered: Boolean = true) {
         // Sealing and wrapping take two encryptions and two signatures, too slow for the main
@@ -715,11 +745,12 @@ class NostrRelayClient @Inject constructor(
 
     private suspend fun publishNow(event: NostrEvent, queueIfUndelivered: Boolean) {
         val frame = eventFrame(event)
+        val targets = relaysFor(GiftWrap.recipientOf(event), relays.keys.toList(), relayOwners)
         val wrap = when (val outcome = wrapForRelay(event, ephemeral = !queueIfUndelivered)) {
             is WrapOutcome.Ready -> outcome.wrap
             WrapOutcome.Impossible -> return
             WrapOutcome.KeyUnavailable -> {
-                if (queueIfUndelivered) relays.keys.forEach { queueForRetry(it, listOf(frame)) }
+                if (queueIfUndelivered) targets.forEach { queueForRetry(it, listOf(frame)) }
                 return
             }
         }
@@ -731,7 +762,7 @@ class NostrRelayClient @Inject constructor(
                 Log.d(TAG, "Dropped an outgoing event for a removed contact")
                 return
             }
-            sendEventToAll(wrap, frame, event.id, queueIfUndelivered)
+            sendEvent(targets, wrap, frame, event.id, queueIfUndelivered)
         }
     }
 
@@ -780,13 +811,15 @@ class NostrRelayClient @Inject constructor(
         relays.values.forEach { relay -> if (relay.isConnected) relay.replaySubscriptions() }
     }
 
-    /** Sends [wrap] to every connected relay. [frame] is the unwrapped event the outbox keeps
+    /** Sends [wrap] to the relays in [targets]. [frame] is the unwrapped event the outbox keeps
      *  for a relay that is offline or loses it; [innerId] is that event's own id. */
-    private fun sendEventToAll(wrap: NostrEvent, frame: String, innerId: String, queueIfUndelivered: Boolean) {
+    private fun sendEvent(
+        targets: Set<String>, wrap: NostrEvent, frame: String, innerId: String, queueIfUndelivered: Boolean
+    ) {
         val wire = eventFrame(wrap)
         val disconnectedRelays = mutableListOf<RelayConnection>()
 
-        relays.values.forEach { relay ->
+        relays.values.filter { it.url in targets }.forEach { relay ->
             if (relay.isConnected) {
                 // Queueable events stay tracked until the relay's OK, so a socket that dies
                 // after buffering the frame re-queues them instead of losing them.
@@ -984,6 +1017,17 @@ class NostrRelayClient @Inject constructor(
         /** This relay's history request for subscription [id]; caller holds subsLock. */
         fun historyRequestFor(id: String): HistoryRequest? = historyRequests[id]
 
+        /** Notes how far back page [wireId] reaches, from an event that is genuine: a made-up date
+         *  would send the next page past everything in between. */
+        private fun noteHistoryDate(wireId: String, wrap: NostrEvent) {
+            if (!wireId.startsWith(HISTORY_SUBSCRIPTION_PREFIX)) return
+            synchronized(subsLock) {
+                historyRequests.values.firstOrNull { it.wireId == wireId }?.let {
+                    it.oldestCreatedAt = minOf(it.oldestCreatedAt, wrap.createdAt)
+                }
+            }
+        }
+
         private fun endOfPage(socket: WebSocket, wireId: String, page: HistoryPage?) {
             val (id, request) = synchronized(subsLock) {
                 historyRequests.entries.firstOrNull { it.value.wireId == wireId && !it.value.endQueued }
@@ -1006,6 +1050,9 @@ class NostrRelayClient @Inject constructor(
                             // kind now shares one catch-up, so a week of location updates alone can
                             // fill it: ask for the next page back with NIP-01 `until`, from the
                             // oldest event so far (inclusive, so a shared second is not skipped).
+                            // A full page that leads no further back may hide older events, so the
+                            // request stays incomplete: the checkpoint keeps its place and the
+                            // next catch-up asks for the gap again.
                             legacyNextPage(request.filter, request.oldestCreatedAt)?.let { sendSubscription(id, it) }
                             return@synchronized false
                         }
@@ -1028,7 +1075,7 @@ class NostrRelayClient @Inject constructor(
                                     }
                                     if (done == null) return@launch
                                     if (done) {
-                                        _updates.emit(RelayUpdate.CatchUpComplete(id))
+                                        queueCatchUpComplete(id, request)
                                         return@launch
                                     }
                                 }
@@ -1054,21 +1101,36 @@ class NostrRelayClient @Inject constructor(
         }
 
         /**
+         * Reports catch-up [id] complete once every event queued before now has been emitted: the
+         * checkpoint must not move past one still waiting. Dropped if [request] has been replaced by
+         * then, or events are being skipped; the request that replaces it reports its own end.
+         */
+        private suspend fun queueCatchUpComplete(id: String, request: HistoryRequest) {
+            inboundEvents.send(InboundFrame.EndOfPage {
+                val finished = synchronized(subsLock) {
+                    historyRequests[id] === request && !inboundBackpressured && catchUpFinishedEverywhere(id)
+                }
+                if (finished) _updates.emit(RelayUpdate.CatchUpComplete(id))
+            })
+        }
+
+        /**
          * The relay refused catch-up page [wireId] with CLOSED. Nothing more will come from it, so
          * it stops holding back relays that did deliver their history, but a refusal is not a
          * replay: it never advances the checkpoint by itself. Catch-up completes only when some
          * relay actually finished, so the next start still asks for the gap if none did.
          */
         private fun historyRefused(socket: WebSocket, wireId: String) {
-            val id = synchronized(subsLock) {
+            val (id, request) = synchronized(subsLock) {
                 if (webSocket !== socket) return
                 val (id, request) = historyRequests.entries
                     .firstOrNull { it.value.wireId == wireId }?.toPair() ?: return
                 request.refused = true
                 val delivered = relays.values.any { it.historyRequestFor(id)?.complete == true }
-                id.takeIf { delivered && catchUpFinishedEverywhere(id) }
-            } ?: return
-            scope.launch { _updates.emit(RelayUpdate.CatchUpComplete(id)) }
+                if (!delivered || !catchUpFinishedEverywhere(id)) return
+                id to request
+            }
+            scope.launch { queueCatchUpComplete(id, request) }
         }
 
         val flushMutex = Mutex()
@@ -1491,14 +1553,16 @@ class NostrRelayClient @Inject constructor(
                             if (wireId.startsWith(HISTORY_SUBSCRIPTION_PREFIX)) synchronized(subsLock) {
                                 historyRequests.values.firstOrNull { it.wireId == wireId }?.let {
                                     if (it.received < LEGACY_CATCH_UP_LIMIT) it.received++
-                                    it.oldestCreatedAt = minOf(it.oldestCreatedAt, wrap.createdAt)
                                     it.lastActivityMs = android.os.SystemClock.elapsedRealtime()
                                 }
                             }
                             // Fast path: skip a wrap already opened (a copy from another relay, a
                             // relay retransmit, a resubscribe replay), so steady-state duplicates
                             // cost neither a signature check nor a decryption.
-                            if (synchronized(recentEventLock) { openedWraps.isKnown(WRAP_BUCKET, wrap.id) }) return
+                            if (synchronized(recentEventLock) { openedWraps.isKnown(WRAP_BUCKET, wrap.id) }) {
+                                noteHistoryDate(wireId, wrap)
+                                return
+                            }
                             // Verify the signature BEFORE recording the id. The event id is a hash
                             // of the content only - it does not cover the signature - so a forged
                             // event can echo a known id with a content it doesn't hold the key for.
@@ -1511,6 +1575,7 @@ class NostrRelayClient @Inject constructor(
                                 Log.w(TAG, "Dropping event ${wrap.id.take(16)} from $logHost: invalid signature")
                                 return
                             }
+                            noteHistoryDate(wireId, wrap)
                             // Loaded before any subscription is made; without it nothing can be read.
                             val (privHex, pubHex) = keyManager.loadedKeypair() ?: return
                             if (wrap.kind != NostrEventKind.GIFT_WRAP &&
@@ -1592,7 +1657,12 @@ class NostrRelayClient @Inject constructor(
                             }
                             liveSubscriptionSynced(subId)
                             val page = arr.getOrNull(2)?.takeUnless { it == JsonNull }?.let {
-                                json.decodeFromJsonElement<HistoryPage>(it)
+                                // An unreadable cursor is treated as none, so the page still ends.
+                                try {
+                                    json.decodeFromJsonElement<HistoryPage>(it)
+                                } catch (_: IllegalArgumentException) {
+                                    null
+                                }
                             }
                             endOfPage(webSocket, subId, page)
                         }

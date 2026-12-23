@@ -1,6 +1,7 @@
 package com.locapeer.supervised
 
 import com.locapeer.crypto.CryptoUtils
+import com.locapeer.util.RetryingInit
 import com.locapeer.util.backgroundScope
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.PeerSharingConfigDao
@@ -9,7 +10,6 @@ import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -88,7 +88,7 @@ class SupervisionApprovalManager @Inject constructor(
 
     // Restoration must finish before a new answer is queued, otherwise the write could
     // overwrite persisted answers that have not been read yet.
-    private val initialized = scope.async {
+    private val initialized = RetryingInit(scope) {
         answerMutex.withLock { loadPersistedLocked() }
     }
 

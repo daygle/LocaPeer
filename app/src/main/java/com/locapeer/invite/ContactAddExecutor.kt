@@ -198,7 +198,7 @@ class ContactAddExecutor @Inject constructor(
             false
         }
 
-    /** TRACK_REQUEST builder (moved verbatim from ScanViewModel). Returns false when the
+    /** Sends the TRACK_REQUEST. Returns false when the
      *  request could not be built or handed to the relay client, so the add is reported as
      *  failed instead of claiming the contact was asked. */
     private suspend fun sendTrackRequest(target: InviteData): Boolean {

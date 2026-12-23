@@ -91,13 +91,13 @@ const val ACTION_REFRESH_ACTIVITY_RECOGNITION = "com.locapeer.REFRESH_ACTIVITY_R
 private const val PULSE_BACKSTOP_SLACK_MS = 90_000L
 /**
  * Pulse delays at least this long arm the doze backstop for the pulse itself: the alarm
- * catches the pulse up if Doze holds the handler back. Shorter delays (moving, live, SOS)
+ * catches the pulse up if Doze holds the handler back. Shorter delays (moving, live)
  * don't need that - Doze doesn't engage on a moving device - so they arm it at
- * [WATCHDOG_MIN_DELAY_MS] instead (see [backstopDelayMs]).
+ * [WATCHDOG_MIN_DELAY_MS] instead (see [backstopDelayMs]). SOS has [SOS_BACKSTOP_DELAY_MS].
  */
 private const val DOZE_BACKSTOP_MIN_DELAY_MS = 300_000L
 /**
- * Shortest backstop alarm. Every pulse pushes the alarm out again, so it never fires
+ * Shortest backstop alarm outside an SOS. Every pulse pushes the alarm out again, so it never fires
  * while the service is healthy; it fires only when pulses stop (the service was killed,
  * or the handler stalled), then revives the service. That makes it the service's only
  * watchdog - the 15-minute WorkManager check no longer duplicates it. Never shorter than
@@ -109,13 +109,28 @@ private const val WATCHDOG_MIN_DELAY_MS = 15 * 60_000L
  *  than wanted, so live pulses every few seconds don't re-set an exact alarm each time. */
 private const val BACKSTOP_REARM_TOLERANCE_MS = 60_000L
 
+/**
+ * The backstop during an SOS. A phone lying still goes to sleep between the 15-second pulses, so
+ * without a close alarm the position could go unsent for a quarter of an hour. A chain of such
+ * alarms is wanted here, and every minute stays under the 72 an hour that Android 12+ allows an
+ * app with the exact-alarm permission. Without it Android spaces them further apart.
+ */
+private const val SOS_BACKSTOP_DELAY_MS = 60_000L
+/** Less than [SOS_BACKSTOP_DELAY_MS] by more than two pulses, so a running service keeps moving the
+ *  alarm out before it fires. */
+private const val SOS_BACKSTOP_REARM_TOLERANCE_MS = 20_000L
+
 /** How far out to arm the backstop alarm for a pulse [pulseDelayMs] away. */
-internal fun backstopDelayMs(pulseDelayMs: Long): Long =
-    if (pulseDelayMs >= DOZE_BACKSTOP_MIN_DELAY_MS) pulseDelayMs else WATCHDOG_MIN_DELAY_MS
+internal fun backstopDelayMs(pulseDelayMs: Long, isSos: Boolean = false): Long = when {
+    isSos -> maxOf(pulseDelayMs, SOS_BACKSTOP_DELAY_MS)
+    pulseDelayMs >= DOZE_BACKSTOP_MIN_DELAY_MS -> pulseDelayMs
+    else -> WATCHDOG_MIN_DELAY_MS
+}
 
 /** Whether an alarm armed for [armedAtMs] (null = none) must be re-armed for [wantedAtMs]. */
-internal fun backstopNeedsRearm(armedAtMs: Long?, wantedAtMs: Long): Boolean =
-    armedAtMs == null || armedAtMs > wantedAtMs || wantedAtMs - armedAtMs > BACKSTOP_REARM_TOLERANCE_MS
+internal fun backstopNeedsRearm(armedAtMs: Long?, wantedAtMs: Long, isSos: Boolean = false): Boolean =
+    armedAtMs == null || armedAtMs > wantedAtMs ||
+        wantedAtMs - armedAtMs > if (isSos) SOS_BACKSTOP_REARM_TOLERANCE_MS else BACKSTOP_REARM_TOLERANCE_MS
 /** A pulse due within this much of the cadence still goes out, rather than re-posting a
  *  near-instant wait for the last couple of seconds (timer and scheduling jitter). */
 private const val CADENCE_EARLY_TOLERANCE_MS = 2_000L
@@ -1000,8 +1015,9 @@ class HeartbeatService : LifecycleService() {
      */
     private fun armDozeBackstop(pulseDelayMs: Long) {
         try {
-            val triggerAt = SystemClock.elapsedRealtime() + backstopDelayMs(pulseDelayMs) + PULSE_BACKSTOP_SLACK_MS
-            if (!backstopNeedsRearm(armedBackstopAtMs, triggerAt)) return
+            val slack = if (isSos) 0L else PULSE_BACKSTOP_SLACK_MS
+            val triggerAt = SystemClock.elapsedRealtime() + backstopDelayMs(pulseDelayMs, isSos) + slack
+            if (!backstopNeedsRearm(armedBackstopAtMs, triggerAt, isSos)) return
             val alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager
             val lowBattery = intervalManager.isLowBattery()
             // Exact when permitted: on Android 12+ only exact-alarm delivery grants the
@@ -1908,7 +1924,8 @@ class HeartbeatService : LifecycleService() {
         val delay = (interval - elapsed).coerceAtLeast(0L)
         handler.postDelayed(heartbeatRunnable, delay)
         // Each PULSE_CHECK lands back in this method, so the alarm is never armed closer
-        // than WATCHDOG_MIN_DELAY_MS (see backstopDelayMs): no short-interval alarm chain.
+        // than WATCHDOG_MIN_DELAY_MS outside an SOS (see backstopDelayMs): no short-interval
+        // alarm chain.
         armDozeBackstop(delay)
     }
 

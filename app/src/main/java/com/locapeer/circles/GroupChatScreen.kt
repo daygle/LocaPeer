@@ -135,10 +135,10 @@ fun GroupChatScreen(
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
-    // Message the user is about to delete via long-press or left-swipe. Both gestures
-    // converge on the same AlertDialog so the delete options stay identical to 1:1 chat.
+    // Message the user chose to delete in the actions sheet. Same AlertDialog as the 1:1 chat,
+    // so the delete options stay identical.
     var pendingDeleteMsg by remember { mutableStateOf<MessageEntity?>(null) }
-    // Message whose long-press reaction/delete sheet is open. Same sheet as the 1:1 chat, so
+    // Message whose actions sheet (long-press or left-swipe) is open. Same sheet as the 1:1 chat, so
     // reactions work identically in circles (and are fanned out to every member).
     var actionsMsg by remember { mutableStateOf<MessageEntity?>(null) }
 
@@ -330,7 +330,7 @@ fun GroupChatScreen(
         )
     }
 
-    // Long-press or left-swipe opens the shared 1:1 delete dialog, so both chats offer the same
+    // Delete in the actions sheet opens the shared 1:1 delete dialog, so both chats offer the same
     // options and wording. "Delete from contact" / "Delete both" only show for messages I sent
     // (NIP-09 remote deletion is sender-only); a row with no tracked relay event id falls through
     // to deleteMessageFromRemote's defensive no-op.
@@ -842,7 +842,7 @@ private fun SwipeToDeleteGroupMessage(
     )
 
     // Swipe-to-end (leftward) opens the same handler as long-press. Snap back so the bubble
-    // is visible while the AlertDialog is on top - the user must pick an option explicitly,
+    // is visible while the actions sheet is on top - the user must pick an option explicitly,
     // matching ChatScreen's behaviour.
     LaunchedEffect(dismissState.currentValue) {
         if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {

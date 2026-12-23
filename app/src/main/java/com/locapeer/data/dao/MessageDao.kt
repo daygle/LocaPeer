@@ -275,8 +275,9 @@ interface MessageDao {
     )
     suspend fun countBackTo(conversationId: String, messageId: String): Int
 
-    @Query("SELECT * FROM messages WHERE peerId = :peerId AND isMine = 0 AND isRead = 0 AND isBlocked = 0")
-    suspend fun getUnreadFromPeer(peerId: String): List<MessageEntity>
+    /** The event ids of a contact's unread messages, for read receipts. */
+    @Query("SELECT nostrEventId FROM messages WHERE peerId = :peerId AND isMine = 0 AND isRead = 0 AND isBlocked = 0")
+    suspend fun getUnreadEventIds(peerId: String): List<String>
 
     @Query("UPDATE messages SET isBlocked = 0 WHERE peerId = :peerId AND isBlocked = 1")
     suspend fun unblockMessagesFromPeer(peerId: String)

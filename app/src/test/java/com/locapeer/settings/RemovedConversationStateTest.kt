@@ -36,5 +36,13 @@ class RemovedConversationStateTest {
         val released = prefs.settings.first { it.supervisorPubkey.isEmpty() }
         assertFalse(released.supervisedModeEnabled)
         assertFalse(released.supervisionRequestSent)
+
+        // When this device began supervising each contact, forgotten one by one.
+        assertEquals(0L, prefs.supervisionStartedAt("first"))
+        prefs.setSupervisionStartedAt("first", 100L)
+        prefs.setSupervisionStartedAt("second", 200L)
+        prefs.setSupervisionStartedAt("first", null)
+        assertEquals(0L, prefs.supervisionStartedAt("first"))
+        assertEquals(200L, prefs.supervisionStartedAt("second"))
     }
 }

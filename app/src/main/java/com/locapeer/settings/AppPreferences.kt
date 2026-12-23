@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -411,6 +412,7 @@ class AppPreferences @Inject constructor(
     private val KEY_QUIET_HOURS_START_MINUTE = intPreferencesKey("quiet_hours_start_minute")
     private val KEY_QUIET_HOURS_END_MINUTE = intPreferencesKey("quiet_hours_end_minute")
     private val KEY_MUTED_CONVERSATIONS = stringPreferencesKey("muted_conversations")
+    private val KEY_SUPERVISION_STARTED_AT = stringPreferencesKey("supervision_started_at")
     private val KEY_SUPERVISION_INVITES_AWAITING = stringPreferencesKey("supervision_invites_awaiting")
 
     // The lock gate must distinguish an unreadable DataStore from a disabled lock.
@@ -1240,6 +1242,29 @@ class AppPreferences @Inject constructor(
             else prefs[KEY_SUPERVISION_INVITES_AWAITING] = current.joinToString(",")
         }
     }
+
+    /**
+     * Supervisor side: when supervision of [deviceId] last began here (epoch seconds): the invite
+     * was sent, or the device's request was accepted. 0 when unknown. An answer older than this
+     * belongs to an earlier supervision.
+     */
+    suspend fun supervisionStartedAt(deviceId: String): Long =
+        startTimes(context.settingsStore.data.first())[deviceId] ?: 0L
+
+    /** Records [supervisionStartedAt], or forgets it when [epochSeconds] is null. */
+    suspend fun setSupervisionStartedAt(deviceId: String, epochSeconds: Long?) {
+        context.settingsStore.edit { prefs ->
+            val current = startTimes(prefs).toMutableMap()
+            if (epochSeconds == null) current.remove(deviceId) else current[deviceId] = epochSeconds
+            if (current.isEmpty()) prefs.remove(KEY_SUPERVISION_STARTED_AT)
+            else prefs[KEY_SUPERVISION_STARTED_AT] = Json.encodeToString<Map<String, Long>>(current)
+        }
+    }
+
+    private fun startTimes(prefs: Preferences): Map<String, Long> =
+        prefs[KEY_SUPERVISION_STARTED_AT]?.let {
+            runCatching { Json.decodeFromString<Map<String, Long>>(it) }.getOrNull()
+        }.orEmpty()
 
     suspend fun updateIntervals(
         stationary: Int? = null,

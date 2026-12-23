@@ -1,5 +1,6 @@
 package com.locapeer.about
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +43,16 @@ fun AboutScreen(
     onOpenLicences: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val noApp = stringResource(R.string.chat_link_no_app)
+    // openUri throws when no installed app can open the link.
+    val openLink: (String) -> Unit = { url ->
+        try {
+            uriHandler.openUri(url)
+        } catch (_: Exception) {
+            Toast.makeText(context, noApp, Toast.LENGTH_SHORT).show()
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -156,13 +168,13 @@ fun AboutScreen(
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     AboutLinkRow(stringResource(R.string.about_licence), "MIT") {
-                        uriHandler.openUri(LICENCE_URL)
+                        openLink(LICENCE_URL)
                     }
                     AboutLinkRow(stringResource(R.string.about_source_code), "GitHub") {
-                        uriHandler.openUri(SOURCE_CODE_URL)
+                        openLink(SOURCE_CODE_URL)
                     }
                     AboutLinkRow(stringResource(R.string.about_privacy_policy), "daygle.net") {
-                        uriHandler.openUri(PRIVACY_POLICY_URL)
+                        openLink(PRIVACY_POLICY_URL)
                     }
                 }
             }

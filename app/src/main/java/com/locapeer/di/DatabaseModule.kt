@@ -7,7 +7,6 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.locapeer.data.AppDatabase
 import com.locapeer.data.DatabaseEncryption
 import com.locapeer.data.dao.CircleDao
-import com.locapeer.data.dao.ContactAddReceiptDao
 import com.locapeer.data.dao.GeofenceAnnouncementDao
 import com.locapeer.data.dao.GeofenceAssignmentDao
 import com.locapeer.data.dao.GeofenceDao
@@ -114,7 +113,7 @@ object DatabaseModule {
         }
     }
 
-    /** v5: add missing scheduleRules to geofences and proximity alerts. */
+    /** v5: add missing scheduleRules to geofence assignments and proximity alerts. */
     private val MIGRATION_4_5 = object : Migration(4, 5) {
         override fun migrate(db: SupportSQLiteDatabase) {
             // This handles both the "broken" v4 (from an upgrade missing the columns)
@@ -488,7 +487,6 @@ object DatabaseModule {
     @Provides fun providePendingMessageDao(db: AppDatabase): PendingMessageDao = db.pendingMessageDao()
     @Provides fun providePendingRequestDao(db: AppDatabase): PendingRequestDao = db.pendingRequestDao()
     @Provides fun provideCircleDao(db: AppDatabase): CircleDao = db.circleDao()
-    @Provides fun provideContactAddReceiptDao(db: AppDatabase): ContactAddReceiptDao = db.contactAddReceiptDao()
 }
 
 /** Whether [table] already has [column]. The cursor is closed even when reading it throws. */

@@ -120,4 +120,15 @@ class TrackRequestConsentTest {
         // A re-delivered accept after supervision began must not be declined.
         assertFalse(isStraySupervisionAccept(s, pending = false, active = true, senderPubkey = s.uppercase()))
     }
+
+    @Test
+    fun `a notice from before this supervision began does not end it`() {
+        val started = 2_000_000L
+        assertTrue(endsEarlierSupervision(started - 3601, started))
+        // Within the allowance for a clock running behind, and anything later, still counts.
+        assertFalse(endsEarlierSupervision(started - 3600, started))
+        assertFalse(endsEarlierSupervision(started + 60, started))
+        // Supervision from a version that did not record its start.
+        assertFalse(endsEarlierSupervision(1L, 0L))
+    }
 }

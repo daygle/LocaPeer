@@ -277,4 +277,14 @@ class GiftWrapTest {
             }
         })
     }
+
+    @Test fun `the same message sent twice at once is two messages, addressed as any other`() {
+        val first = NostrEvent.chatMessage(alice.pub, bob.pub, "ok", crypto)
+        val second = NostrEvent.chatMessage(alice.pub, bob.pub, "ok", crypto)
+        assertNotEquals(first.id, second.id)
+        assertEquals(NostrEventKind.ENCRYPTED_DM, first.kind)
+        assertEquals(bob.pub, GiftWrap.recipientOf(first))
+        val wrap = GiftWrap.wrap(first, bob.pub, alice.priv, crypto, ephemeral = false)
+        assertEquals(first, GiftWrap.unwrap(wrap, bob.priv, bob.pub, crypto))
+    }
 }

@@ -155,8 +155,11 @@ class OnboardingViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
+                // Whatever identity is stored now is the one in use: a failed import normally
+                // leaves the previous key working, and only a missing one should stop onboarding.
+                val storedPubHex = keyManager.getPublicKeyHex().orEmpty()
                 _state.value = _state.value.copy(
-                    publicKeyHex = "",
+                    publicKeyHex = storedPubHex,
                     isLoading = false,
                     importError = context.getString(com.locapeer.R.string.onboarding_error_import_failed, e.message ?: "")
                 )

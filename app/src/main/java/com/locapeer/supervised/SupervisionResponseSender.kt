@@ -183,6 +183,7 @@ class SupervisionResponseSender @Inject constructor(
             it.copy(isMySupervised = true, notifyOnMissedHeartbeat = true)
         }
         peerDao.enableReceive(requesterPubkey)
+        prefs.setSupervisionStartedAt(requesterPubkey, System.currentTimeMillis() / 1000)
     }
 
     private suspend fun deliver(response: PendingResponse): Boolean {
