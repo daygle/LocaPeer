@@ -704,7 +704,7 @@
     <string name="about_version">आवृत्ती %1$s (बिल्ड %2$d)</string>
     <string name="about_tagline">तुम्ही विश्वास ठेवता अशा लोकांसोबत खाजगी, एंड-टू-एंड एन्क्रिप्टेड स्थान शेअरिंग. कोणतेही खाते नाही, केंद्रीय सर्व्हर नाही, कोणताही मागोवा नाही. ओपन सोर्स आणि खुल्या प्रोटोकॉलवर आधारित.</string>
     <string name="about_open_source">मुक्त स्रोत लायब्ररी</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap आधारित नकाशा रेंडरिंग</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap आधारित नकाशा रेंडरिंग</string>
     <string name="about_lib_okhttp_desc">Nostr रिलेंसाठी WebSocket वाहतूक</string>
     <string name="about_lib_compose_desc">UI फ्रेमवर्क</string>
     <string name="about_lib_hilt_desc">डिपेंडन्सी इंजेक्शन</string>

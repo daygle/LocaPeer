@@ -730,7 +730,7 @@
     <string name="about_version">Verze %1$s (sestavení %2$d)</string>
     <string name="about_tagline">Soukromé sdílení polohy s end-to-end šifrováním s lidmi, kterým důvěřujete. Žádné účty, žádný centrální server, žádné sledování. Postaveno na otevřeném softwaru a otevřených protokolech.</string>
     <string name="about_open_source">Open source knihovny</string>
-    <string name="about_lib_osmdroid_desc">Vykreslování map založené na OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Vykreslování map založené na OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">WebSocket přenos pro relé Nostr</string>
     <string name="about_lib_compose_desc">Rámec uživatelského rozhraní</string>
     <string name="about_lib_hilt_desc">Vkládání závislostí</string>

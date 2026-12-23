@@ -730,7 +730,7 @@
     <string name="about_version">Wersja %1$s (kompilacja %2$d)</string>
     <string name="about_tagline">Prywatne, szyfrowane end-to-end udostępnianie lokalizacji zaufanym osobom. Bez kont, bez centralnego serwera i bez śledzenia. Zbudowane na otwartym oprogramowaniu i otwartych protokołach.</string>
     <string name="about_open_source">Biblioteki open source</string>
-    <string name="about_lib_osmdroid_desc">Renderowanie map na bazie OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Renderowanie map na bazie OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">Transport WebSocket dla przekaźników Nostr</string>
     <string name="about_lib_compose_desc">Framework interfejsu</string>
     <string name="about_lib_hilt_desc">Wstrzykiwanie zależności</string>

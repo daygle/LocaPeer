@@ -704,7 +704,7 @@
     <string name="about_version">Versie %1$s (build %2$d)</string>
     <string name="about_tagline">Privé, end-to-end versleuteld locatie delen met mensen die je vertrouwt. Geen accounts, geen centrale server en geen tracking. Gebouwd op open source en open protocollen.</string>
     <string name="about_open_source">Opensourcebibliotheken</string>
-    <string name="about_lib_osmdroid_desc">Kaartweergave op basis van OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Kaartweergave op basis van OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">WebSocket-transport voor Nostr-relays</string>
     <string name="about_lib_compose_desc">UI-framework</string>
     <string name="about_lib_hilt_desc">Afhankelijkheidsinjectie</string>

@@ -717,7 +717,7 @@
     <string name="about_version">גרסה %1$s (בנייה %2$d)</string>
     <string name="about_tagline">שיתוף מיקום פרטי עם הצפנה מקצה לקצה, עם אנשים שאתה סומך עליהם. ללא חשבונות, ללא שרת מרכזי וללא מעקב. מבוסס על קוד פתוח ופרוטוקולים פתוחים.</string>
     <string name="about_open_source">ספריות קוד פתוח</string>
-    <string name="about_lib_osmdroid_desc">עיבוד מפות מבוסס OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">עיבוד מפות מבוסס OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">העברת WebSocket עבור ממסרי Nostr</string>
     <string name="about_lib_compose_desc">מסגרת ממשק משתמש</string>
     <string name="about_lib_hilt_desc">הזרקת תלויות</string>

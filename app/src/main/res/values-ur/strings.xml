@@ -704,7 +704,7 @@
     <string name="about_version">ورژن %1$s (بلڈ %2$d)</string>
     <string name="about_tagline">ان لوگوں کے ساتھ نجی، اینڈ ٹو اینڈ انکرپٹڈ مقام کا اشتراک جن پر آپ بھروسا کرتے ہیں۔ کوئی اکاؤنٹ نہیں، کوئی مرکزی سرور نہیں، کوئی ٹریکنگ نہیں۔ اوپن سورس اور کھلے پروٹوکولز پر مبنی۔</string>
     <string name="about_open_source">اوپن سورس لائبریریاں</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap پر مبنی نقشہ رینڈرنگ</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap پر مبنی نقشہ رینڈرنگ</string>
     <string name="about_lib_okhttp_desc">Nostr ریلیز کے لیے WebSocket ٹرانسپورٹ</string>
     <string name="about_lib_compose_desc">UI فریم ورک</string>
     <string name="about_lib_hilt_desc">ڈیپینڈنسی انجیکشن</string>

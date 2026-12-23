@@ -704,7 +704,7 @@
     <string name="about_version">Нұсқасы %1$s (build %2$d)</string>
     <string name="about_tagline">Өзіңіз сенетін адамдармен шеттен-шетке шифрланған жеке орын бөлісу. Аккаунтсыз, орталық серверсіз, бақылаусыз. Ашық бастапқы код пен ашық протоколдарға негізделген.</string>
     <string name="about_open_source">Ашық бастапқы кітапханалар</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap негізіндегі карта рендерингі</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap негізіндегі карта рендерингі</string>
     <string name="about_lib_okhttp_desc">Nostr релелеріне арналған WebSocket тасымалдауы</string>
     <string name="about_lib_compose_desc">UI фреймворкі</string>
     <string name="about_lib_hilt_desc">Тәуелділік инъекциясы</string>

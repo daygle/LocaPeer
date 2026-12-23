@@ -704,7 +704,7 @@
     <string name="about_version">Varsiinii %1$s (build %2$d)</string>
     <string name="about_tagline">Qooddii bakka iccitii, jalqabaa hanga dhumaatti iccitiidhaan eegame, namoota ati amantu waliin. Akkaawuntii malee, sarvarii giddugaleessaa malee, to\'annoo malee. Madda banaa fi pirootokoolota banaa irratti ijaarame.</string>
     <string name="about_open_source">Ọba akwụkwọ Isi mmalite</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap kaartaadhaaf</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap kaartaadhaaf</string>
     <string name="about_lib_okhttp_desc">Geejjiba WebSocket riileewwan Nostr-f</string>
     <string name="about_lib_compose_desc">Caasaa UI</string>
     <string name="about_lib_hilt_desc">Injekshiniin hirkii</string>

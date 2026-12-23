@@ -704,7 +704,7 @@
     <string name="about_version">संस्करण %1$s (बिल्ड %2$d)</string>
     <string name="about_tagline">जिन पर आप भरोसा करते हैं उनके साथ निजी, एंड-टू-एंड एन्क्रिप्टेड स्थान साझाकरण। कोई खाता नहीं, कोई केंद्रीय सर्वर नहीं, कोई ट्रैकिंग नहीं। ओपन सोर्स और खुले प्रोटोकॉल पर आधारित।</string>
     <string name="about_open_source">ओपन सोर्स लाइब्रेरी</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap-आधारित नक्शा रेंडरिंग</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap-आधारित नक्शा रेंडरिंग</string>
     <string name="about_lib_okhttp_desc">Nostr रिले के लिए WebSocket परिवहन</string>
     <string name="about_lib_compose_desc">UI फ़्रेमवर्क</string>
     <string name="about_lib_hilt_desc">डिपेंडेंसी इंजेक्शन</string>

@@ -691,7 +691,7 @@
     <string name="about_version">ဗားရှင်း %1$s (build %2$d)</string>
     <string name="about_tagline">သင်ယုံကြည်ရသူများနှင့် အစမှအဆုံး ကုဒ်ဝှက်ထားသော တည်နေရာကို သီးသန့်မျှဝေပါ။ အကောင့်မလို၊ ဗဟိုဆာဗာမရှိ၊ ခြေရာခံခြင်းမရှိပါ။ open source နှင့် ပွင့်လင်းသော ပရိုတိုကောများပေါ်တွင် တည်ဆောက်ထားသည်။</string>
     <string name="about_open_source">ပွင့်လင်းရင်းမြစ် လိုင်ဘရီများ</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap အခြေခံ မြေပုံ ရေးဆွဲခြင်း</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap အခြေခံ မြေပုံ ရေးဆွဲခြင်း</string>
     <string name="about_lib_okhttp_desc">Nostr ရီလေးများအတွက် WebSocket သယ်ယူပို့ဆောင်ရေး</string>
     <string name="about_lib_compose_desc">UI ဖရိမ်ဝပ်</string>
     <string name="about_lib_hilt_desc">မှီခိုမှု ထည့်သွင်းခြင်း</string>

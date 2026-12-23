@@ -691,7 +691,7 @@
     <string name="about_version">เวอร์ชัน %1$s (บิลด์ %2$d)</string>
     <string name="about_tagline">แชร์ตำแหน่งแบบส่วนตัวที่เข้ารหัสตั้งแต่ต้นทางถึงปลายทางกับคนที่คุณไว้ใจ ไม่มีบัญชี ไม่มีเซิร์ฟเวอร์กลาง และไม่มีการติดตาม สร้างบนโอเพนซอร์สและโปรโตคอลแบบเปิด</string>
     <string name="about_open_source">ไลบรารีโอเพนซอร์ส</string>
-    <string name="about_lib_osmdroid_desc">การแสดงแผนที่บนพื้นฐาน OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">การแสดงแผนที่บนพื้นฐาน OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">การส่งข้อมูล WebSocket สำหรับรีเลย์ Nostr</string>
     <string name="about_lib_compose_desc">เฟรมเวิร์ก UI</string>
     <string name="about_lib_hilt_desc">การฉีดพึ่งพา</string>

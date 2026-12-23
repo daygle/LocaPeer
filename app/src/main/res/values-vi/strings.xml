@@ -691,7 +691,7 @@
     <string name="about_version">Phiên bản %1$s (bản dựng %2$d)</string>
     <string name="about_tagline">Chia sẻ vị trí riêng tư, mã hóa đầu cuối, với những người bạn tin tưởng. Không tài khoản, không máy chủ trung tâm, không theo dõi. Xây dựng trên mã nguồn mở và giao thức mở.</string>
     <string name="about_open_source">Thư viện mã nguồn mở</string>
-    <string name="about_lib_osmdroid_desc">Hiển thị bản đồ dựa trên OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Hiển thị bản đồ dựa trên OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">Truyền WebSocket cho các relay Nostr</string>
     <string name="about_lib_compose_desc">Khung giao diện</string>
     <string name="about_lib_hilt_desc">Tiêm phụ thuộc</string>

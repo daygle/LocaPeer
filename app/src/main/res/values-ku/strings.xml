@@ -704,7 +704,7 @@
     <string name="about_version">Guherto %1$s (build %2$d)</string>
     <string name="about_tagline">Parvekirina cihê taybet a bi şîfrekirina ji serî heta serî bi kesên ku hûn pê ewle ne. Bê hesab, bê serverê navendî û bê şopandin. Li ser çavkaniya vekirî û protokolên vekirî hatiye avakirin.</string>
     <string name="about_open_source">Pirtûkxaneyên Çavkaniya Vekirî</string>
-    <string name="about_lib_osmdroid_desc">Renderkirina nexşeyê ya li ser bingeha OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Renderkirina nexşeyê ya li ser bingeha OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">Veguhestina WebSocket ji bo relayên Nostr</string>
     <string name="about_lib_compose_desc">Çarçoweya UI</string>
     <string name="about_lib_hilt_desc">Derzîkirina pêwendiyan</string>

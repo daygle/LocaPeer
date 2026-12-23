@@ -704,7 +704,7 @@
     <string name="about_version">Bersyon %1$s (build %2$d)</string>
     <string name="about_tagline">Pribado at end-to-end encrypted na pagbabahagi ng lokasyon sa mga taong pinagkakatiwalaan mo. Walang account, walang sentral na server, at walang pagsubaybay. Binuo sa open source at bukas na mga protocol.</string>
     <string name="about_open_source">Mga Open Source Library</string>
-    <string name="about_lib_osmdroid_desc">Pag-render ng mapa batay sa OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Pag-render ng mapa batay sa OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">WebSocket transport para sa mga Nostr relay</string>
     <string name="about_lib_compose_desc">Framework ng UI</string>
     <string name="about_lib_hilt_desc">Pag-iniksyon ng dependency</string>

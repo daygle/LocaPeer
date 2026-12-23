@@ -704,7 +704,7 @@
     <string name="about_version">Sürüm %1$s (derleme %2$d)</string>
     <string name="about_tagline">Güvendiğiniz kişilerle özel, uçtan uca şifreli konum paylaşımı. Hesap yok, merkezi sunucu yok, takip yok. Açık kaynak ve açık protokoller üzerine kurulu.</string>
     <string name="about_open_source">Açık Kaynak Kitaplıklar</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap tabanlı harita görüntüleme</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap tabanlı harita görüntüleme</string>
     <string name="about_lib_okhttp_desc">Nostr aktarıcıları için WebSocket taşıması</string>
     <string name="about_lib_compose_desc">Arayüz çatısı</string>
     <string name="about_lib_hilt_desc">Bağımlılık enjeksiyonu</string>

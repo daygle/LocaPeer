@@ -704,7 +704,7 @@
     <string name="about_version">સંસ્કરણ %1$s (બિલ્ડ %2$d)</string>
     <string name="about_tagline">તમે વિશ્વાસ કરો છો તેવા લોકો સાથે ખાનગી, એન્ડ-ટુ-એન્ડ એન્ક્રિપ્ટેડ સ્થાન શેરિંગ. કોઈ એકાઉન્ટ નથી, કોઈ કેન્દ્રીય સર્વર નથી, કોઈ ટ્રેકિંગ નથી. ઓપન સોર્સ અને ખુલ્લા પ્રોટોકોલ પર આધારિત.</string>
     <string name="about_open_source">ઓપન સોર્સ લાઈબ્રેરીઓ</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap આધારિત નકશો રેન્ડરિંગ</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap આધારિત નકશો રેન્ડરિંગ</string>
     <string name="about_lib_okhttp_desc">Nostr રિલે માટે WebSocket પરિવહન</string>
     <string name="about_lib_compose_desc">UI ફ્રેમવર્ક</string>
     <string name="about_lib_hilt_desc">ડિપેન્ડન્સી ઇન્જેક્શન</string>

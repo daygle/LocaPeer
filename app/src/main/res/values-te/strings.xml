@@ -704,7 +704,7 @@
     <string name="about_version">వెర్షన్ %1$s (బిల్డ్ %2$d)</string>
     <string name="about_tagline">మీరు విశ్వసించే వ్యక్తులతో ప్రైవేట్, ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ చేసిన స్థాన షేరింగ్. ఖాతాలు లేవు, కేంద్ర సర్వర్ లేదు, ట్రాకింగ్ లేదు. ఓపెన్ సోర్స్ మరియు ఓపెన్ ప్రోటోకాల్‌లపై నిర్మించబడింది.</string>
     <string name="about_open_source">ఓపెన్ సోర్స్ లైబ్రరీలు</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap ఆధారిత మ్యాప్ రెండరింగ్</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap ఆధారిత మ్యాప్ రెండరింగ్</string>
     <string name="about_lib_okhttp_desc">Nostr రిలేల కోసం WebSocket రవాణా</string>
     <string name="about_lib_compose_desc">UI ఫ్రేమ్‌వర్క్</string>
     <string name="about_lib_hilt_desc">డిపెండెన్సీ ఇంజెక్షన్</string>

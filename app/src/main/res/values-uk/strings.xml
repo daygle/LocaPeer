@@ -730,7 +730,7 @@
     <string name="about_version">Версія %1$s (збірка %2$d)</string>
     <string name="about_tagline">Приватний обмін місцезнаходженням із наскрізним шифруванням із тими, кому ви довіряєте. Без облікових записів, без центрального сервера і без стеження. Побудовано на відкритому коді та відкритих протоколах.</string>
     <string name="about_open_source">Бібліотеки з відкритим кодом</string>
-    <string name="about_lib_osmdroid_desc">Відображення мап на основі OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Відображення мап на основі OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">WebSocket-транспорт для ретрансляторів Nostr</string>
     <string name="about_lib_compose_desc">Фреймворк інтерфейсу</string>
     <string name="about_lib_hilt_desc">Впровадження залежностей</string>
