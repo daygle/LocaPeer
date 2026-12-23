@@ -3,7 +3,6 @@ package com.locapeer.beacon
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -19,12 +18,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
-import com.google.android.gms.location.ActivityRecognition
-import com.google.android.gms.location.ActivityTransition
-import com.google.android.gms.location.ActivityTransitionRequest
-import com.google.android.gms.location.ActivityTransitionResult
 import com.google.android.gms.location.CurrentLocationRequest
-import com.google.android.gms.location.DetectedActivity
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Granularity
 import com.google.android.gms.location.LocationCallback
@@ -143,6 +137,7 @@ class HeartbeatService : LifecycleService() {
     private val notification by lazy { HeartbeatNotification(this, notificationManager) }
     private val backstop = PulseBackstop(this)
     private val speedEstimator = SpeedEstimator()
+    private val activityFeed = ActivityRecognitionFeed(this)
     private lateinit var fusedLocation: FusedLocationProviderClient
     private val handler = Handler(Looper.getMainLooper())
     private val locationFilter = LocationFilter()
@@ -216,21 +211,8 @@ class HeartbeatService : LifecycleService() {
     /** Set when the GPS classifier's moving -> STATIONARY transition queues its arrival
      *  pulse, and consumed by the next heartbeat attempt like [arrivalPulsePending]. */
     private var gpsArrivalPulsePending = false
-    /** True once the Activity Recognition transition subscription is active. */
-    private var activityRecognitionRegistered = false
-    private var arGeneration = 0L
     // Play services can restart the process with a transition before settings have loaded.
     private var startupTransition: Intent? = null
-    /**
-     * Latest sensor-based reading from Activity Recognition, or null until the first
-     * transition fires (also when AR is unavailable or its permission was denied).
-     * Fused with [currentMotionState] to produce the stored/broadcast label - see
-     * [MotionFusion.fuse]. Interval selection stays keyed off the GPS state.
-     */
-    @Volatile private var arMotionState: MotionState? = null
-    /** Elapsed-time stamp of the last AR transition (any type, including a repeat of the
-     *  current state), so [arIsStale] can strip a silently-dead AR feed of its authority. */
-    @Volatile private var arMotionStateAtMs = 0L
     /** The cadence state last pushed into [intervalManager], so [refreshCadenceState]
      *  can detect changes that arrive without a new GPS/AR event (an AR reading going
      *  stale between pulses). */
@@ -386,7 +368,7 @@ class HeartbeatService : LifecycleService() {
                             // the next AR event repopulates the reading - GPS scatter can't
                             // reach here, since scatter never clears the displacement
                             // threshold that confirmed this exit.
-                            if (arMotionState == MotionState.STATIONARY) arMotionState = null
+                            activityFeed.dropStill()
                             beginClassificationBoost()
                             refreshCadenceState()
                             updateLocationRequest()
@@ -510,43 +492,18 @@ class HeartbeatService : LifecycleService() {
         getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
 
     /**
-     * True when the AR reading is old enough that a missed transition is plausible
-     * (e.g. the STILL after parking never arrived). See [MotionFusion.AR_STALE_MS]
-     * for how staleness changes the fusion rules.
-     */
-    private fun arIsStale(): Boolean =
-        arMotionState != null &&
-            SystemClock.elapsedRealtime() - arMotionStateAtMs > MotionFusion.AR_STALE_MS
-
-    /**
      * State that drives pulse cadence and GPS power: the GPS classifier fused with the
      * latest Activity Recognition reading (see [MotionFusion.fuseForInterval]). Recomputed
      * wherever either input changes so a stale GPS DRIVING doesn't keep the radio hot while
      * AR reports the user is on foot.
      */
     private fun effectiveIntervalState(): MotionState =
-        MotionFusion.fuseForInterval(currentMotionState, arMotionState, arIsStale())
-
-    /**
-     * True when the motion sensors positively agree the device is at rest. AR reports on
-     * transitions only, so its latest STILL stays valid however old it is: leaving would
-     * have produced a new transition. Requiring an actual reading (not just the permission)
-     * proves the AR feed is alive on this device before GPS is allowed to lean on it.
-     */
-    private fun arConfirmsStill(): Boolean = arMotionState == MotionState.STATIONARY
-
-    /** True while Activity Recognition is registered and has delivered a reading, proving
-     *  its feed works on this device, so it can be trusted to report a change of motion. */
-    private fun arFeedLive(): Boolean = activityRecognitionRegistered && arMotionState != null
-
-    /** True while Activity Recognition's latest reading is "in a vehicle", so it will report
-     *  the end of the drive itself. A STILL at a red light or on parking ends it. */
-    private fun arConfirmsDriving(): Boolean = arFeedLive() && arMotionState == MotionState.DRIVING
+        MotionFusion.fuseForInterval(currentMotionState, activityFeed.state, activityFeed.isStale())
 
     /** Whether the AR inputs to [buildLocationRequest] changed since it last ran. */
     private fun arRequestInputsChanged(): Boolean =
-        arConfirmsStill() != appliedArConfirmsStill || arFeedLive() != appliedArFeedLive ||
-            arConfirmsDriving() != appliedArConfirmsDriving
+        activityFeed.confirmsStill() != appliedArConfirmsStill || activityFeed.isLive() != appliedArFeedLive ||
+            activityFeed.confirmsDriving() != appliedArConfirmsDriving
 
     /**
      * Recompute the cadence state and, when it changed, push it into the interval
@@ -728,7 +685,7 @@ class HeartbeatService : LifecycleService() {
             Log.i(
                 TAG,
                 "Pulse: gps=$currentMotionState cadence=$appliedCadenceState " +
-                    "ar=${arMotionState?.name ?: "none"}${if (arIsStale()) "(stale)" else ""} " +
+                    "ar=${activityFeed.state?.name ?: "none"}${if (activityFeed.isStale()) "(stale)" else ""} " +
                     "sos=$isSos battery=$batteryNow low=$lowNow saver=$powerSaveNow acc=${lastAccuracy}m " +
                     diagnostics.summarizeAndReset(),
             )
@@ -986,7 +943,7 @@ class HeartbeatService : LifecycleService() {
                 }
             }
             ACTION_ACTIVITY_TRANSITION -> {
-                if (stage == ServiceStage.LOADING && arGeneration == 0L && hasActivityRecognitionPermission()) {
+                if (stage == ServiceStage.LOADING && activityFeed.hasPermission()) {
                     // Only the latest ENTER describes the current activity.
                     startupTransition = intent
                 } else {
@@ -1099,7 +1056,7 @@ class HeartbeatService : LifecycleService() {
             } else {
                 Log.e(TAG, "Cannot start location updates: permission missing")
             }
-            startActivityRecognition()
+            activityFeed.subscribe()
             startupTransition?.let { handleActivityTransition(it) }
             startupTransition = null
             relayClient.connect()
@@ -1152,9 +1109,9 @@ class HeartbeatService : LifecycleService() {
                 boosting = boosting,
                 anchorBoosting = anchorBoosting,
                 cadenceState = cadenceState,
-                arConfirmsStill = arConfirmsStill(),
-                arConfirmsDriving = arConfirmsDriving(),
-                arFeedLive = arFeedLive(),
+                arConfirmsStill = activityFeed.confirmsStill(),
+                arConfirmsDriving = activityFeed.confirmsDriving(),
+                arFeedLive = activityFeed.isLive(),
                 stationaryForMs = now - stationarySinceMs,
                 cadenceIntervalMs = intervalManager.cadenceIntervalMillis(currentSettings),
                 liveIntervalMs = intervalManager.liveIntervalMillis(currentSettings, maybeDeparting = boosting),
@@ -1163,9 +1120,9 @@ class HeartbeatService : LifecycleService() {
         // Rebuild the request when the GPS-only stationary poll is due to relax next.
         handler.removeCallbacks(stationaryPollRelax)
         plan.relaxInMs?.let { handler.postDelayed(stationaryPollRelax, it) }
-        appliedArConfirmsStill = arConfirmsStill()
-        appliedArFeedLive = arFeedLive()
-        appliedArConfirmsDriving = arConfirmsDriving()
+        appliedArConfirmsStill = activityFeed.confirmsStill()
+        appliedArFeedLive = activityFeed.isLive()
+        appliedArConfirmsDriving = activityFeed.confirmsDriving()
         val maxFirstFixAgeMs = firstFixMaxAgeMs(appliedPriority, appliedPollMs, plan.priority, plan.pollMs)
         appliedPriority = plan.priority
         appliedPollMs = plan.pollMs
@@ -1251,108 +1208,16 @@ class HeartbeatService : LifecycleService() {
         return false
     }
 
-    /** True when Activity Recognition can be used: the runtime permission exists on
-     *  Android 10+, and is a normal install-time permission (auto-granted) below that. */
-    private fun hasActivityRecognitionPermission(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
-
-    private fun transitionTarget() = Intent(this, HeartbeatService::class.java).apply {
-        setPackage(packageName)
-        action = ACTION_ACTIVITY_TRANSITION
-    }
-
-    // Play services fills in the transition extras. Only this explicit, non-exported
-    // service is the target. Before Android 12 PendingIntents are mutable by default.
-    private fun activityTransitionIntent(): PendingIntent = PendingIntent.getForegroundService(
-        this, 1, transitionTarget(), activityTransitionFlags(Build.VERSION.SDK_INT)
-    )
-
-    @SuppressLint("MissingPermission")
-    private fun retireLegacyTransitionIntent() {
-        // Mutability is part of token identity. Look up the old token without creating one.
-        val old = PendingIntent.getForegroundService(
-            this, 1, transitionTarget(), PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-        ) ?: return
-        try {
-            ActivityRecognition.getClient(this).removeActivityTransitionUpdates(old)
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not remove legacy activity subscription", e)
-        } finally {
-            old.cancel()
-        }
-    }
-
-    /**
-     * Subscribe to Activity Recognition transitions so a sensor-based motion reading
-     * corroborates the GPS classifier (see [MotionFusion]). Only ENTER transitions are
-     * requested - the most recent one is the current activity. Gracefully no-ops when
-     * the permission is absent; the service then simply runs GPS-only as before.
-     */
-    @SuppressLint("MissingPermission")
-    private fun startActivityRecognition() {
-        retireLegacyTransitionIntent()
-        if (!hasActivityRecognitionPermission()) {
-            Log.d(TAG, "Activity Recognition unavailable; motion labels use GPS only")
-            return
-        }
-        // Already subscribed: a permission refresh must not queue the same request again.
-        if (activityRecognitionRegistered) return
-        val activityTypes: List<Int> = listOf(
-            DetectedActivity.STILL,
-            DetectedActivity.WALKING,
-            DetectedActivity.RUNNING,
-            DetectedActivity.ON_BICYCLE,
-            DetectedActivity.IN_VEHICLE,
-        )
-        val transitions = ArrayList<ActivityTransition>()
-        for (activityType in activityTypes) {
-            transitions.add(
-                ActivityTransition.Builder()
-                    .setActivityType(activityType)
-                    .setActivityTransition(ActivityTransition.ACTIVITY_TRANSITION_ENTER)
-                    .build()
-            )
-        }
-        // Count an in-flight subscription too, so a revoke can invalidate it.
-        val generation = ++arGeneration
-        activityRecognitionRegistered = true
-        try {
-            ActivityRecognition.getClient(this)
-                .requestActivityTransitionUpdates(ActivityTransitionRequest(transitions), activityTransitionIntent())
-                .addOnFailureListener {
-                    if (generation == arGeneration) activityRecognitionRegistered = false
-                    Log.w(TAG, "Failed to subscribe to activity transitions", it)
-                }
-        } catch (e: Exception) {
-            activityRecognitionRegistered = false
-            Log.w(TAG, "Activity Recognition subscription error", e)
-        }
-    }
-
-    @SuppressLint("MissingPermission")
     private fun stopActivityRecognition() {
-        // Always attempt removal, even if the permission is now missing: if the user
-        // revoked ACTIVITY_RECOGNITION while updates were registered, guarding on the
-        // permission here would leave the transition PendingIntent live and keep waking
-        // the service. Removal needs no permission; SecurityException is caught below.
-        arGeneration++
+        activityFeed.forget()
         startupTransition = null
-        activityRecognitionRegistered = false
-        arMotionState = null
-        arMotionStateAtMs = 0L
         arArrivalPulse.cancel()
         if (isStarted) {
             val changed = refreshCadenceState()
             if (changed || appliedArConfirmsStill || appliedArFeedLive) updateLocationRequest()
             if (changed) reschedulePulse()
         }
-        try {
-            ActivityRecognition.getClient(this)
-                .removeActivityTransitionUpdates(activityTransitionIntent())
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to remove activity transition updates", e)
-        }
+        activityFeed.unsubscribe()
     }
 
     /**
@@ -1366,65 +1231,48 @@ class HeartbeatService : LifecycleService() {
     private fun refreshActivityRecognition() {
         if (stage != ServiceStage.RUNNING) return // Startup reads the current permission before subscribing.
         when (arRegistrationAction(
-            granted = hasActivityRecognitionPermission(),
-            registered = activityRecognitionRegistered
+            granted = activityFeed.hasPermission(),
+            registered = activityFeed.isRegistered
         )) {
-            ArRegistrationAction.REGISTER -> startActivityRecognition()
+            ArRegistrationAction.REGISTER -> activityFeed.subscribe()
             ArRegistrationAction.UNREGISTER -> stopActivityRecognition()
             ArRegistrationAction.NONE -> Unit
         }
     }
 
-    /** Apply the newest ENTER transition to [arMotionState]; ignore types with no
-     *  usable motion signal so a stale-but-valid reading is never clobbered. */
     private fun handleActivityTransition(intent: Intent?) {
-        if (!isStarted || !activityRecognitionRegistered || !hasActivityRecognitionPermission()) return
-        if (intent == null || !ActivityTransitionResult.hasResult(intent)) return
-        val result = ActivityTransitionResult.extractResult(intent) ?: return
-        result.transitionEvents
-            .lastOrNull { it.transitionType == ActivityTransition.ACTIVITY_TRANSITION_ENTER }
-            ?.let { event ->
-                MotionFusion.fromActivityType(event.activityType)?.let { mapped ->
-                    val previousAr = arMotionState
-                    arMotionState = mapped
-                    // Every event refreshes the staleness clock, including a re-entry of
-                    // the current state: a repeated reading is fresh evidence.
-                    arMotionStateAtMs = SystemClock.elapsedRealtime()
-                    Log.d(TAG, "Activity Recognition -> $mapped")
-                    // A new reading can change the effective cadence state (e.g. AR now
-                    // reports on-foot while GPS is a stale DRIVING), so re-apply it to the
-                    // interval, the GPS power profile and the pulse schedule. A refreshed
-                    // timestamp alone can also un-stale a reading, so recompute even when
-                    // the mapped state itself is unchanged.
-                    if (isStarted) {
-                        // A moving reading means any arrival candidate is over (a red light
-                        // resuming, a brief slow patch), and a later real arrival must be
-                        // free to report itself.
-                        if (mapped.isMoving()) arrivalPulseSentAt = null
-                        // AR STILL after motion is the earliest reliable sign of an arrival.
-                        // It is minutes ahead of the GPS classifier's 4-sample settle, so
-                        // fetch one fresh fix now and let the fix corroborate the stop.
-                        // Outside the sharing window GPS is deliberately off and nothing
-                        // would be sent, so no high-accuracy fix is taken there either.
-                        if (arArrivalPulse.onArTransition(previousAr, mapped, currentMotionState)) {
-                            if (sharingWindowOpen() && !gpsSuspendedBySchedule) {
-                                fetchFreshFixForArrival()
-                            } else {
-                                arArrivalPulse.cancel()
-                            }
-                        }
-                        if (refreshCadenceState()) {
-                            updateLocationRequest()
-                            reschedulePulse()
-                        } else if (arRequestInputsChanged()) {
-                            // Same cadence, but the stationary GPS poll depends on whether AR
-                            // confirms stillness (e.g. STILL arriving after GPS settled), and
-                            // the on-foot poll on whether AR is live at all.
-                            updateLocationRequest()
-                        }
-                    }
-                }
+        if (!isStarted || !activityFeed.isUsable()) return
+        val (previousAr, mapped) = activityFeed.read(intent) ?: return
+        // A moving reading means any arrival candidate is over (a red light
+        // resuming, a brief slow patch), and a later real arrival must be
+        // free to report itself.
+        if (mapped.isMoving()) arrivalPulseSentAt = null
+        // AR STILL after motion is the earliest reliable sign of an arrival.
+        // It is minutes ahead of the GPS classifier's 4-sample settle, so
+        // fetch one fresh fix now and let the fix corroborate the stop.
+        // Outside the sharing window GPS is deliberately off and nothing
+        // would be sent, so no high-accuracy fix is taken there either.
+        if (arArrivalPulse.onArTransition(previousAr, mapped, currentMotionState)) {
+            if (sharingWindowOpen() && !gpsSuspendedBySchedule) {
+                fetchFreshFixForArrival()
+            } else {
+                arArrivalPulse.cancel()
             }
+        }
+        // A new reading can change the effective cadence state (e.g. AR now
+        // reports on-foot while GPS is a stale DRIVING), so re-apply it to the
+        // interval, the GPS power profile and the pulse schedule. A refreshed
+        // timestamp alone can also un-stale a reading, so recompute even when
+        // the mapped state itself is unchanged.
+        if (refreshCadenceState()) {
+            updateLocationRequest()
+            reschedulePulse()
+        } else if (arRequestInputsChanged()) {
+            // Same cadence, but the stationary GPS poll depends on whether AR
+            // confirms stillness (e.g. STILL arriving after GPS settled), and
+            // the on-foot poll on whether AR is live at all.
+            updateLocationRequest()
+        }
     }
 
     /** Fire a heartbeat now and restart the pulse schedule from this moment. */
@@ -1516,10 +1364,10 @@ class HeartbeatService : LifecycleService() {
                     arArrivalPulse.onFixUnavailable()
                     return@addOnSuccessListener
                 }
-                if (!isStarted || !activityRecognitionRegistered || !hasActivityRecognitionPermission()) return@addOnSuccessListener
+                if (!isStarted || !activityFeed.isUsable()) return@addOnSuccessListener
                 val accepted = arArrivalPulse.onFreshFix(
                     speedMps = if (loc.hasSpeed()) loc.speed else null,
-                    arState = arMotionState,
+                    arState = activityFeed.state,
                     gpsState = currentMotionState
                 )
                 if (!accepted) {
@@ -1668,7 +1516,7 @@ class HeartbeatService : LifecycleService() {
         val fixElapsedNanos = lastFixElapsedNanos
         // Stored/broadcast label fuses the GPS classifier with the Activity Recognition
         // reading (staleness-aware); interval selection stays keyed off the cadence state.
-        val motionStateLabel = MotionFusion.fuse(currentMotionState, arMotionState, arIsStale()).name
+        val motionStateLabel = MotionFusion.fuse(currentMotionState, activityFeed.state, activityFeed.isStale()).name
 
         // When this attempt happened, and how old the fix it carries already was. Both are
         // snapshotted here so the stored row and the log describe the same reading.
@@ -1876,7 +1724,3 @@ class HeartbeatService : LifecycleService() {
         super.onDestroy()
     }
 }
-
-internal fun activityTransitionFlags(sdk: Int): Int =
-    PendingIntent.FLAG_UPDATE_CURRENT or
-        (if (sdk >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
