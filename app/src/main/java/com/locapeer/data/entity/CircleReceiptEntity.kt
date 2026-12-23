@@ -22,7 +22,10 @@ data class CircleReceiptEntity(
 
 /** The state of the least advanced of these copies, a failed one first, or null without any. */
 internal fun List<CircleReceiptEntity>.overallState(): String? =
-    minByOrNull { receipt -> STATES_BY_PROGRESS.indexOf(receipt.state) }?.state
+    // An unknown state counts as READ, as in CircleReceiptDao.updateMessage.
+    minOfOrNull { receipt ->
+        STATES_BY_PROGRESS.indexOf(receipt.state).takeIf { it >= 0 } ?: STATES_BY_PROGRESS.lastIndex
+    }?.let(STATES_BY_PROGRESS::get)
 
 private val STATES_BY_PROGRESS =
     listOf(DeliveryState.FAILED, DeliveryState.SENDING, DeliveryState.SENT, DeliveryState.DELIVERED, DeliveryState.READ)

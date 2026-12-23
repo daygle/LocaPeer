@@ -160,6 +160,13 @@ interface MessageDao {
     @Query("SELECT EXISTS(SELECT 1 FROM messages WHERE id = :id)")
     suspend fun existsById(id: String): Boolean
 
+    /** Whether [id] is a visible, still unread message received from [senderPubkey]. */
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM messages WHERE id = :id AND senderPublicKeyHex = :senderPubkey " +
+            "AND isMine = 0 AND isRead = 0 AND isBlocked = 0)"
+    )
+    suspend fun isUnreadFrom(id: String, senderPubkey: String): Boolean
+
     // --- Group / circle conversations. A group message stores the circle id in both peerId
     // (thread key, so getRecentMessagesForPeer works unchanged) and groupId (marker). ---
 

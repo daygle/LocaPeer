@@ -95,11 +95,11 @@ enum class AppLanguage(val tag: String, val nativeName: String?) {
 
         /**
          * Resolves a stored tag (e.g. from a backup) to a language, accepting the resource-style
-         * "zh-rCN" / "zh-rTW" tags that earlier versions wrote. Unknown tags map to [SYSTEM].
+         * "zh-rCN" / "zh-rTW" tags that earlier versions wrote. Null for a tag this version doesn't know.
          */
-        fun fromTag(tag: String): AppLanguage {
+        fun fromTagOrNull(tag: String): AppLanguage? {
             val normalized = tag.replace("-r", "-")
-            return entries.firstOrNull { it.tag.equals(normalized, ignoreCase = true) } ?: SYSTEM
+            return entries.firstOrNull { it.tag.equals(normalized, ignoreCase = true) }
         }
 
         /**

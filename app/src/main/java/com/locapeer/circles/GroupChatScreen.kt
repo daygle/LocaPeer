@@ -475,15 +475,16 @@ fun GroupChatScreen(
                             val sentContext = composerContext
                             sendingText = true
                             val onResult: (TextSendResult) -> Unit = { result ->
+                                // An edit never touched the unsent text.
+                                val wasEdit = sentContext is ComposerContext.Edit
                                 // Also when this screen is already gone: a sent message must not
                                 // come back as unsent text.
-                                if (result == TextSendResult.Sent && vm.drafts.typedText(circleId) == draft) {
+                                if (result == TextSendResult.Sent && !wasEdit && vm.drafts.typedText(circleId) == draft) {
                                     vm.drafts.setTypedText(circleId, "")
                                 }
                                 if (inputText == draft) {
                                     if (result == TextSendResult.Sent) {
-                                        // An edit never touched the unsent text; bring that back.
-                                        val wasEdit = sentContext is ComposerContext.Edit
+                                        // After an edit, bring the unsent text back.
                                         inputText = if (wasEdit) vm.drafts.typedText(circleId) else ""
                                         if (composerContext == sentContext) composerContext = null
                                     }

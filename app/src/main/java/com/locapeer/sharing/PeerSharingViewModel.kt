@@ -355,9 +355,11 @@ class PeerSharingViewModel @Inject constructor(
                     PurgeResult(context.getString(com.locapeer.R.string.peer_not_found), isError = true)
                 return@launchToCompletion
             }
-            peerManager.sendDeleteMyLocation(currentPeerId)
-            _lastPurgeResult.value =
+            _lastPurgeResult.value = if (peerManager.sendDeleteMyLocation(currentPeerId)) {
                 PurgeResult(context.getString(com.locapeer.R.string.peer_purge_location_sent, peer.displayName))
+            } else {
+                purgeFailed(com.locapeer.R.string.peer_purge_location, peer)
+            }
         }
     }
 
@@ -371,11 +373,19 @@ class PeerSharingViewModel @Inject constructor(
                     PurgeResult(context.getString(com.locapeer.R.string.peer_not_found), isError = true)
                 return@launchToCompletion
             }
-            peerManager.sendDeleteMyMessages(currentPeerId)
-            _lastPurgeResult.value =
+            _lastPurgeResult.value = if (peerManager.sendDeleteMyMessages(currentPeerId)) {
                 PurgeResult(context.getString(com.locapeer.R.string.peer_purge_messages_sent, peer.displayName))
+            } else {
+                purgeFailed(com.locapeer.R.string.peer_purge_messages, peer)
+            }
         }
     }
+
+    /** "Failed: <the action's own label>". */
+    private fun purgeFailed(@androidx.annotation.StringRes action: Int, peer: PeerEntity) = PurgeResult(
+        context.getString(com.locapeer.R.string.restore_result_failed, context.getString(action, peer.displayName)),
+        isError = true
+    )
 
     /**
      * Set a one-off temporary share for the current peer. Overrides any recurring schedule

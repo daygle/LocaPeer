@@ -36,6 +36,8 @@ private const val LEGACY_PROBE_LIMIT = 200
 // skew and events a relay had replayed but this device had not yet processed when the
 // sync point was saved; redelivered messages are dropped by their event id.
 private const val MSG_CATCHUP_OVERLAP_S = 300L
+/** The same for the control and location sync points. */
+private const val CATCHUP_OVERLAP_S = 5L
 // Throttle for persisting the message sync point while events are flowing.
 private const val MSG_EPOCH_SAVE_INTERVAL_S = 300L
 // Heartbeats are far more numerous than control events, so cap their replay window tighter.
@@ -70,9 +72,26 @@ internal fun messageCatchUpSince(lastSyncEpoch: Long, nowEpoch: Long): Long =
 /**
  * The oldest event, by its own time, that this session accepts in each group of kinds: the
  * `since` each group's subscription used before relays saw only gift wraps. Live-only kinds (a
- * live-view request) are taken from the session start, as the real-time subscription did.
+ * live-view request) carry the sender's own clock, which can run behind ours, so they reach as far
+ * back as the real-time subscription does; [LiveViewEvents] tells a new request from an old one.
  */
 internal data class ReceiveFloors(val control: Long, val messages: Long, val heartbeats: Long, val liveOnly: Long)
+
+/** The floors for a session starting at [nowEpoch], from the three saved sync points. */
+internal fun receiveFloorsAt(nowEpoch: Long, lastControl: Long, lastMessage: Long, lastHeartbeat: Long) =
+    ReceiveFloors(
+        control = catchUpSince(lastControl, nowEpoch, MAX_CATCHUP_SECONDS),
+        messages = messageCatchUpSince(lastMessage, nowEpoch),
+        heartbeats = catchUpSince(lastHeartbeat, nowEpoch, MAX_HB_CATCHUP_SECONDS),
+        liveOnly = nowEpoch - GIFT_WRAP_MAX_BACKDATE_S
+    )
+
+/**
+ * Just before the saved sync point, at most [window] back. A sync point saved while the clock ran
+ * ahead counts as now: taken as it is, it would drop every new event until the clock caught up.
+ */
+private fun catchUpSince(lastSyncEpoch: Long, nowEpoch: Long, window: Long): Long =
+    maxOf(minOf(lastSyncEpoch, nowEpoch) - CATCHUP_OVERLAP_S, nowEpoch - window)
 
 /** The floor for [kind]; 0 before the subscriptions are made, when nothing can arrive anyway. */
 internal fun ReceiveFloors?.floorFor(kind: Int): Long = when {
@@ -213,18 +232,17 @@ class HeartbeatReceiver @Inject constructor(
             // opening. A wrap is dated up to GIFT_WRAP_MAX_BACKDATE_S in the past, so each
             // subscription reaches back that much further than the events it is meant to find.
             val lastControlEpoch = prefs.getLastControlSubEpoch()
-            val controlSince = maxOf(lastControlEpoch - 5, nowEpoch - MAX_CATCHUP_SECONDS)
-            pendingControlEpoch = nowEpoch
             val lastMsgEpoch = prefs.getLastMessageSubEpoch()
-            val msgSince = messageCatchUpSince(lastMsgEpoch, nowEpoch)
-            lastPersistedMsgEpoch = lastMsgEpoch
-            messageCatchUpEpoch = nowEpoch
             val lastHbEpoch = prefs.getLastHeartbeatSubEpoch()
-            val hbSince = maxOf(lastHbEpoch - 5, nowEpoch - MAX_HB_CATCHUP_SECONDS)
-            heartbeatStore.catchUpStarted(at = nowEpoch, savedEpoch = maxOf(lastHbEpoch, hbSince))
-            receiveFloors = ReceiveFloors(
-                control = controlSince, messages = msgSince, heartbeats = hbSince, liveOnly = nowEpoch
+            val floors = receiveFloorsAt(nowEpoch, lastControlEpoch, lastMsgEpoch, lastHbEpoch)
+            pendingControlEpoch = nowEpoch
+            // Never ahead of the clock, or the sync points could not move until it caught up.
+            lastPersistedMsgEpoch = minOf(lastMsgEpoch, nowEpoch)
+            messageCatchUpEpoch = nowEpoch
+            heartbeatStore.catchUpStarted(
+                at = nowEpoch, savedEpoch = maxOf(minOf(lastHbEpoch, nowEpoch), floors.heartbeats)
             )
+            receiveFloors = floors
 
             // Real-time subscription: every event from this moment forward.
             relayClient.subscribe(
@@ -241,7 +259,8 @@ class HeartbeatReceiver @Inject constructor(
             // messages are capped at MAX_CATCHUP_SECONDS, location at MAX_HB_CATCHUP_SECONDS;
             // relays can no longer tell the kinds apart, so [receiveFloors] applies each limit
             // once the wrap is open, exactly where the relay used to.
-            val catchUpSince = minOf(controlSince, msgSince, hbSince) - GIFT_WRAP_MAX_BACKDATE_S
+            val catchUpSince =
+                minOf(floors.control, floors.messages, floors.heartbeats) - GIFT_WRAP_MAX_BACKDATE_S
             relayClient.subscribe(
                 SUB_ID_CATCHUP,
                 NostrFilter(

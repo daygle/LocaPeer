@@ -165,19 +165,30 @@ internal object BackupValidation {
         return if (locallySupervised) PeerEntity.roleWithReceive(role) else role
     }
 
-    /** Preserve an existing supervisor's local SEND grant across a contact restore.
-     * Only the current device's settings and peer row establish that grant. */
-    fun restoreSupervisorRole(
-        restoredRole: String,
+    /**
+     * Role for a restored contact on a device that may be supervised. Only the current device's
+     * settings and peer row ([existingRole]) decide who receives its location while it is: a file
+     * must neither take that from the supervisor, nor give it to a contact who doesn't have it,
+     * since adding a contact needs the supervisor's approval.
+     */
+    fun restoredRole(
+        fileRole: String,
         existingRole: String?,
+        supervisionActive: Boolean,
         activeSupervisor: Boolean,
     ): String {
-        if (!activeSupervisor) return restoredRole
-        return when (existingRole) {
-            PeerEntity.ROLE_SEND, PeerEntity.ROLE_SEND_RECEIVE -> PeerEntity.roleWithSend(restoredRole)
-            else -> restoredRole
+        if (!supervisionActive) return fileRole
+        val alreadySends = existingRole == PeerEntity.ROLE_SEND || existingRole == PeerEntity.ROLE_SEND_RECEIVE
+        return when {
+            activeSupervisor && alreadySends -> PeerEntity.roleWithSend(fileRole)
+            activeSupervisor || alreadySends -> fileRole
+            else -> PeerEntity.roleWithoutSend(fileRole)
         }
     }
+
+    /** The fixed map start point, or null unless the file holds both coordinates and they are on Earth. */
+    fun mapFixedLocation(lat: Double?, lng: Double?): Pair<Double, Double>? =
+        if (lat != null && lng != null && lat in -90.0..90.0 && lng in -180.0..180.0) lat to lng else null
 
     /**
      * Retention days for a restored contact, kept exactly as written, like the local retention

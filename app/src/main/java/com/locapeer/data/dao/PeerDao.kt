@@ -42,11 +42,8 @@ interface PeerDao {
     @Transaction
     suspend fun changeSendRole(deviceId: String, enabled: Boolean): PeerEntity? {
         val peer = getPeer(deviceId) ?: return null
-        val role = if (enabled) PeerEntity.roleWithSend(peer.locationRole) else when (peer.locationRole) {
-            PeerEntity.ROLE_SEND -> PeerEntity.ROLE_NONE
-            PeerEntity.ROLE_SEND_RECEIVE -> PeerEntity.ROLE_RECEIVE
-            else -> peer.locationRole
-        }
+        val role = if (enabled) PeerEntity.roleWithSend(peer.locationRole)
+            else PeerEntity.roleWithoutSend(peer.locationRole)
         if (role != peer.locationRole) setLocationRole(deviceId, role)
         return peer
     }

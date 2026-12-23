@@ -202,15 +202,13 @@ class PeerManager @Inject constructor(
         return true
     }
 
-    /** Purge all messages we sent to a specific peer on their device. */
-    suspend fun sendDeleteMyMessages(deviceId: String) {
+    /** Purge all messages we sent to a specific peer on their device. False when that can't be asked. */
+    suspend fun sendDeleteMyMessages(deviceId: String): Boolean =
         sendDataEvent(deviceId, NostrEventKind.DELETE_MY_MESSAGES)
-    }
 
-    /** Purge all location data we sent to a specific peer on their device. */
-    suspend fun sendDeleteMyLocation(deviceId: String) {
+    /** Purge all location data we sent to a specific peer on their device. False when that can't be asked. */
+    suspend fun sendDeleteMyLocation(deviceId: String): Boolean =
         sendDataEvent(deviceId, NostrEventKind.DELETE_MY_LOCATION)
-    }
 
     /** Called when we receive a PEER_REMOVED event - remove the sender silently. */
     suspend fun handleRemovalByPeer(senderDeviceId: String) {
@@ -237,9 +235,10 @@ class PeerManager @Inject constructor(
         Log.i(TAG, "Deleted all location data from $senderDeviceId at their request")
     }
 
-    private suspend fun sendDataEvent(deviceId: String, kind: Int) {
+    /** False when the contact is gone or the event can't be made. A sent one waits for a relay. */
+    private suspend fun sendDataEvent(deviceId: String, kind: Int): Boolean =
         try {
-            val peer = peerDao.getPeer(deviceId) ?: return
+            val peer = peerDao.getPeer(deviceId) ?: return false
             val (_, pubHex) = keyManager.ensureKeypair()
             val payload = DataDeletionPayload(senderPubKeyHex = pubHex)
             val event = NostrEvent.rumor(
@@ -250,12 +249,13 @@ class PeerManager @Inject constructor(
                 crypto = crypto
             )
             relayClient.publishEvent(event)
+            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Failed to send data deletion event (kind=$kind)", e)
+            false
         }
-    }
 
     /**
      * Tell the peer that we removed them. A failed publish is not fatal: the relay client

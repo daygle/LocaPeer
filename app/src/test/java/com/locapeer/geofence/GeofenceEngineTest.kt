@@ -74,15 +74,24 @@ class GeofenceEngineTest {
         polygon = polygon
     )
 
+    private fun assignment(active: Boolean = true) = GeofenceAssignmentEntity(
+        id = "assignment-1",
+        geofenceId = "fence-1",
+        trackedDeviceId = deviceId,
+        triggerOn = "BOTH",
+        active = active
+    )
+
     /**
-     * Replays a stored row for fence-1 before the engine starts. The engine's startup
-     * collector prunes inside/notification state for areas it does not know about, and the
-     * geofence flow is empty by default here, so that first emission could otherwise wipe
+     * Replays the stored rows for fence-1 before the engine starts. The engine's startup
+     * collectors prune inside/notification state for areas and assignments they do not know
+     * about, and both flows are empty by default here, so a first emission could otherwise wipe
      * the very bookkeeping these tests assert on mid-test - including the inside state that
      * turns a sharp fix into an arrival instead of a first-ever (silent) observation.
-     * Seeding the row makes the prune harmless whenever the emission lands.
+     * Seeding the rows makes the prune harmless whenever the emission lands.
      */
     private fun seedGeofenceRow() {
+        assignmentFlow.value = listOf(assignment())
         geofenceFlow.value = listOf(
             GeofenceEntity(
                 id = "fence-1",
@@ -247,6 +256,47 @@ class GeofenceEngineTest {
         // First-ever observation seeds silently: the person was not observed leaving.
         assertTrue(notifiedKeys(engine).isEmpty())
         assertEquals(false, insideState(engine)["fence-1:$deviceId"])
+    }
+
+    /** Sees the person inside, takes the alert away, brings it back and sees them far outside. */
+    private fun leaveWhileUnwatched(without: List<GeofenceAssignmentEntity>): GeofenceEngine {
+        val key = "fence-1:$deviceId"
+        activeFences = listOf(fence())
+        seedGeofenceRow()
+        val engine = engine()
+        runBlocking { engine.evaluate(heartbeat(0.005, 0.005, accuracy = 10f), previous = null) }
+        assertEquals(true, insideState(engine)[key])
+
+        assignmentFlow.value = without
+        awaitTrue { insideState(engine)[key] == null }
+        assignmentFlow.value = listOf(assignment())
+        awaitTrue { (readField(engine, "wasActiveAssignment") as Map<*, *>)[key] == true }
+
+        val now = System.currentTimeMillis()
+        runBlocking {
+            engine.evaluate(
+                heartbeat(0.05, 0.05, accuracy = 10f, timestamp = now),
+                previous = heartbeat(0.05, 0.05, accuracy = 10f, timestamp = now - 60_000)
+            )
+        }
+        assertEquals(false, insideState(engine)[key])
+        return engine
+    }
+
+    private fun awaitTrue(condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (!condition() && System.currentTimeMillis() < deadline) Thread.sleep(5)
+        assertTrue(condition())
+    }
+
+    @Test
+    fun `a person who left while the alert was off is not reported as leaving`() {
+        assertTrue(notifiedKeys(leaveWhileUnwatched(listOf(assignment(active = false)))).isEmpty())
+    }
+
+    @Test
+    fun `a person who left before the alert was made again is not reported as leaving`() {
+        assertTrue(notifiedKeys(leaveWhileUnwatched(emptyList())).isEmpty())
     }
 
     @Test

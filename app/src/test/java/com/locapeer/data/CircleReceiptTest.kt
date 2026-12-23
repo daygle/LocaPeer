@@ -138,6 +138,17 @@ class CircleReceiptTest {
         assertEquals(null, emptyList<CircleReceiptEntity>().overallState())
     }
 
+    @Test fun `a state this version does not know counts as read, in the chat and in the database`() = runBlocking {
+        val unknown = CircleReceiptEntity("e1", "m", "alice", state = "SEEN_BY_WATCH")
+        assertEquals("READ", listOf(unknown).overallState())
+        assertEquals("SENT", listOf(unknown, unknown.copy(eventId = "e2", state = "SENT")).overallState())
+        val dao = db.circleReceiptDao()
+        dao.markRead("e2", "bob")
+        db.openHelper.writableDatabase.execSQL("UPDATE circle_receipts SET state = 'SEEN_BY_WATCH' WHERE eventId = 'e1'")
+        dao.updateMessage("m")
+        assertEquals("READ", state())
+    }
+
     @Test fun `the migration creates the table the exported schema declares`() {
         val helper = FrameworkSQLiteOpenHelperFactory().create(
             SupportSQLiteOpenHelper.Configuration.builder(RuntimeEnvironment.getApplication()).name(null)

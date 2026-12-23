@@ -105,6 +105,8 @@ fun HistoryReportScreen(
     val isDark = isSystemInDarkTheme()
 
     val selectedPeer = broadcasters.find { it.deviceId == selectedPeerId }
+    // Both keys are null while loading, which says nothing about whose history was opened.
+    val showsSelf = if (selectedPeerId == null) isOwnHistoryMode else selectedPeerId == selfPubkeyHex
 
     var showFilters by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
@@ -127,7 +129,7 @@ fun HistoryReportScreen(
                 title = {
                     Text(
                         when {
-                            selectedPeerId == selfPubkeyHex -> stringResource(R.string.settings_my_location_history)
+                            showsSelf -> stringResource(R.string.settings_my_location_history)
                             selectedPeer != null -> stringResource(R.string.history_title_peer, selectedPeer.displayName)
                             else -> stringResource(R.string.peer_location_history)
                         }
@@ -169,7 +171,7 @@ fun HistoryReportScreen(
                             ) {
                                 Text(
                                     when {
-                                        selectedPeerId == selfPubkeyHex -> selfDisplayName
+                                        showsSelf -> selfDisplayName
                                         selectedPeer != null -> selectedPeer.displayName
                                         else -> stringResource(R.string.history_select_person)
                                     },

@@ -23,6 +23,7 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.settings.AppPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -226,12 +227,16 @@ class LocationEvents @Inject constructor(
                 scope.launch {
                     try {
                         proximityEngine.evaluate(alertEntity)
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Log.w(TAG, "Proximity evaluation failed", e)
                     }
                 }
             }
             heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to process heartbeat", e)
         }
