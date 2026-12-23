@@ -1137,80 +1137,41 @@ class HeartbeatService : LifecycleService() {
         // *while* stationary to sharpen the resting anchor, then back to low power.
         val anchorBoosting = !isSos && !lowBattery &&
             cadenceState == MotionState.STATIONARY &&
-            SystemClock.elapsedRealtime() < stationaryAnchorBoostUntilMs
+            now < stationaryAnchorBoostUntilMs
         // System Battery Saver: no high-accuracy GPS outside SOS (see isPowerSaving).
         val batterySaver = batterySaverEnabled()
         val powerSaving = batterySaver && !isSos
         wasPowerSaving = powerSaving
         intervalManager.updatePowerSaving(powerSaving)
-        val accuratePriority = accurateFixPriority(batterySaver, lowBattery, isSos)
-        val priority = when {
-            isSos -> accuratePriority
-            lowBattery -> Priority.PRIORITY_LOW_POWER
-            liveView -> accuratePriority
-            boosting -> accuratePriority
-            anchorBoosting -> accuratePriority
-            cadenceState == MotionState.DRIVING -> accuratePriority
-            cadenceState == MotionState.STATIONARY -> Priority.PRIORITY_LOW_POWER
-            else -> Priority.PRIORITY_BALANCED_POWER_ACCURACY
-        }
-        val pollIntervalMs = when {
-            isSos -> 10_000L
-            lowBattery -> lowBatteryPollMs(intervalManager.cadenceIntervalMillis(currentSettings))
-            liveView -> intervalManager.liveIntervalMillis(currentSettings, maybeDeparting = boosting)
-            // Sample fast during either boost so a usable fix actually lands inside the
-            // window; both must precede the stationary branch, which otherwise waits
-            // up to 2 minutes - the classification boost can now be live WHILE stationary, when
-            // an exit candidate is pending its corroborating fix.
-            anchorBoosting -> 15_000L
-            boosting -> 15_000L
-            // 30s for stationary: these are low-power (network-grade) fixes, so the
-            // cost is small, and the poll interval is the floor under how fast a
-            // departure from a settled place can even be *detected* - the exit
-            // candidate needs a fix past the anchor threshold before it can be
-            // corroborated (see StationaryExitDetector). At the previous 5-minute
-            // poll a drive could be 5-10 minutes old before anyone was told.
-            // When AR independently confirms the device is still, it covers departure
-            // detection and the poll relaxes to a backstop (see STATIONARY_AR_STILL_POLL_MS).
-            // Without AR the poll relaxes over a long stay (see stationaryPollMs).
-            cadenceState == MotionState.STATIONARY ->
-                stationaryPollMs(arConfirmsStill(), powerSaving, now - stationarySinceMs)
-            cadenceState == MotionState.DRIVING ->
-                drivingPollMs(intervalManager.cadenceIntervalMillis(currentSettings), arConfirmsDriving())
-            else -> movingPollMs(cadenceState, arFeedLive())
-        }
-        val maxDelayMs = when {
-            isSos || liveView || boosting || anchorBoosting -> 0L
-            // The poll is already long; batching on top would leave the fix a pulse
-            // carries up to two polls old.
-            lowBattery -> pollIntervalMs
-            // No extra batching on top of the relaxed AR-still poll, so a GPS-only
-            // departure (AR missed the transition) is still seen within one poll.
-            cadenceState == MotionState.STATIONARY && (arConfirmsStill() || powerSaving) -> pollIntervalMs
-            // Batch the fast early polls, but never past the backstop poll, so a GPS-only
-            // departure is still seen within two minutes however long the stay.
-            cadenceState == MotionState.STATIONARY ->
-                (pollIntervalMs * 2).coerceAtMost(STATIONARY_AR_STILL_POLL_MS)
-            else -> pollIntervalMs
-        }
+        val plan = locationPlan(
+            LocationConditions(
+                isSos = isSos,
+                lowBattery = lowBattery,
+                batterySaver = batterySaver,
+                liveView = liveView,
+                boosting = boosting,
+                anchorBoosting = anchorBoosting,
+                cadenceState = cadenceState,
+                arConfirmsStill = arConfirmsStill(),
+                arConfirmsDriving = arConfirmsDriving(),
+                arFeedLive = arFeedLive(),
+                stationaryForMs = now - stationarySinceMs,
+                cadenceIntervalMs = intervalManager.cadenceIntervalMillis(currentSettings),
+                liveIntervalMs = intervalManager.liveIntervalMillis(currentSettings, maybeDeparting = boosting),
+            )
+        )
         // Rebuild the request when the GPS-only stationary poll is due to relax next.
         handler.removeCallbacks(stationaryPollRelax)
-        if (cadenceState == MotionState.STATIONARY && !arConfirmsStill() && !powerSaving &&
-            !isSos && !lowBattery && !liveView && !boosting && !anchorBoosting
-        ) {
-            nextStationaryPollStepMs(now - stationarySinceMs)?.let { step ->
-                handler.postDelayed(stationaryPollRelax, stationarySinceMs + step - now)
-            }
-        }
+        plan.relaxInMs?.let { handler.postDelayed(stationaryPollRelax, it) }
         appliedArConfirmsStill = arConfirmsStill()
         appliedArFeedLive = arFeedLive()
         appliedArConfirmsDriving = arConfirmsDriving()
-        val maxFirstFixAgeMs = firstFixMaxAgeMs(appliedPriority, appliedPollMs, priority, pollIntervalMs)
-        appliedPriority = priority
-        appliedPollMs = pollIntervalMs
-        return LocationRequest.Builder(priority, pollIntervalMs)
-            .setMinUpdateIntervalMillis(pollIntervalMs / 2)
-            .setMaxUpdateDelayMillis(maxDelayMs)
+        val maxFirstFixAgeMs = firstFixMaxAgeMs(appliedPriority, appliedPollMs, plan.priority, plan.pollMs)
+        appliedPriority = plan.priority
+        appliedPollMs = plan.pollMs
+        return LocationRequest.Builder(plan.priority, plan.pollMs)
+            .setMinUpdateIntervalMillis(plan.pollMs / 2)
+            .setMaxUpdateDelayMillis(plan.maxDelayMs)
             // Hold briefly for a sharper first fix after each request reboot instead of
             // returning the first coarse one; the reboot happens on every state change.
             .setWaitForAccurateLocation(true)
