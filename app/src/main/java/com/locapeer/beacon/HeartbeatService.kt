@@ -2,9 +2,6 @@ package com.locapeer.beacon
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlarmManager
-import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -19,7 +16,6 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
-import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
@@ -36,8 +32,6 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import com.locapeer.MainActivity
-import com.locapeer.R
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
@@ -61,8 +55,6 @@ import java.util.TimeZone
 import javax.inject.Inject
 
 private const val TAG = "HeartbeatService"
-const val CHANNEL_ID_HEARTBEAT = "locapeer_heartbeat"
-const val NOTIFICATION_ID_HEARTBEAT = 1001
 const val ACTION_SOS_ON = "com.locapeer.SOS_ON"
 const val ACTION_SOS_OFF = "com.locapeer.SOS_OFF"
 const val ACTION_STOP = "com.locapeer.STOP_HEARTBEAT"
@@ -72,8 +64,6 @@ const val ACTION_PULSE_CHECK = "com.locapeer.PULSE_CHECK"
 const val ACTION_LIVE_VIEW = "com.locapeer.LIVE_VIEW"
 const val ACTION_ACTIVITY_TRANSITION = "com.locapeer.ACTIVITY_TRANSITION"
 const val ACTION_REFRESH_ACTIVITY_RECOGNITION = "com.locapeer.REFRESH_ACTIVITY_RECOGNITION"
-/** Slack added to the doze-backstop alarm so the handler normally fires first. */
-private const val PULSE_BACKSTOP_SLACK_MS = 90_000L
 /** A pulse due within this much of the cadence still goes out, rather than re-posting a
  *  near-instant wait for the last couple of seconds (timer and scheduling jitter). */
 private const val CADENCE_EARLY_TOLERANCE_MS = 2_000L
@@ -150,6 +140,9 @@ class HeartbeatService : LifecycleService() {
     @Inject lateinit var intervalManager: AdaptiveIntervalManager
     @Inject lateinit var notificationManager: NotificationManager
 
+    private val notification by lazy { HeartbeatNotification(this, notificationManager) }
+    private val backstop = PulseBackstop(this)
+    private val speedEstimator = SpeedEstimator()
     private lateinit var fusedLocation: FusedLocationProviderClient
     private val handler = Handler(Looper.getMainLooper())
     private val locationFilter = LocationFilter()
@@ -244,10 +237,6 @@ class HeartbeatService : LifecycleService() {
     private var appliedCadenceState = MotionState.UNKNOWN
     private var candidateMotionState = MotionState.UNKNOWN
     private var candidateMotionCount = 0
-    private var prevFixLat = 0.0
-    private var prevFixLng = 0.0
-    private var prevFixElapsedNs = 0L
-    private var prevFixAccuracy = 0f
     private var wasLowBattery = false
     // System Battery Saver state the GPS request was last built for (see isPowerSaving).
     private var wasPowerSaving = false
@@ -266,8 +255,6 @@ class HeartbeatService : LifecycleService() {
     // the stream last stopped), so a rebuild can tell a relaxation from a tightening.
     private var appliedPriority = Priority.PRIORITY_HIGH_ACCURACY
     private var appliedPollMs = 0L
-    /** When the backstop alarm is armed to fire (elapsedRealtime), or null if not armed. */
-    private var armedBackstopAtMs: Long? = null
     @Volatile private var lastPulseElapsedMs = 0L
     /** Set by [pulseNow]: the next pulse is a deliberate early one (first fix, confirmed
      *  departure, SOS, fresh fix after a schedule gap) and must not wait out the cadence. */
@@ -422,9 +409,9 @@ class HeartbeatService : LifecycleService() {
                     }
                 }
                 announceArrivals(loc)
-                // Classification (and the prev-fix baseline estimateSpeed advances) runs
+                // Classification (and the previous-fix baseline that the speed estimate advances) runs
                 // on every accepted fix, independent of which fix is chosen to report.
-                val speed = estimateSpeed(loc)
+                val speed = speedEstimator.estimate(loc, currentMotionState.isMoving())
                 // Report the sharpest still-current fix in the window, not merely the
                 // latest: the selected fix's whole payload moves together so history and
                 // peers never see a coarse position stamped with a sharp fix's speed.
@@ -521,38 +508,6 @@ class HeartbeatService : LifecycleService() {
 
     private fun batterySaverEnabled(): Boolean =
         getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
-
-    // Low-power (network) fixes often carry no speed, so fall back to
-    // displacement over time; without this a stationary device that starts
-    // driving could never leave the STATIONARY state.
-    private fun estimateSpeed(loc: android.location.Location): Float? {
-        val derived = if (prevFixElapsedNs > 0L) {
-            val dtSec = (loc.elapsedRealtimeNanos - prevFixElapsedNs) / 1_000_000_000f
-            // Cap the window at 240s: past that the previous fix is likely a doze gap or
-            // a LocationFilter stale-accept (its threshold is 5 min), and dividing a large
-            // displacement over such a gap would fabricate a one-off high speed.
-            if (dtSec in 1f..240f) {
-                val dist = FloatArray(1)
-                android.location.Location.distanceBetween(
-                    prevFixLat, prevFixLng, loc.latitude, loc.longitude, dist,
-                )
-                // Once moving, cap the accuracy subtraction so a coarse fix can't zero out
-                // real speed and demote the state; while stationary/unknown keep the fully
-                // conservative reading that rejects parked drift.
-                val subtractCap = if (currentMotionState.isMoving()) {
-                    MotionMath.MOVING_ACCURACY_SUBTRACT_CAP_M
-                } else {
-                    Float.MAX_VALUE
-                }
-                MotionMath.derivedSpeedMps(dist[0], dtSec, prevFixAccuracy + loc.accuracy, subtractCap)
-            } else null
-        } else null
-        prevFixLat = loc.latitude
-        prevFixLng = loc.longitude
-        prevFixElapsedNs = loc.elapsedRealtimeNanos
-        prevFixAccuracy = loc.accuracy
-        return if (loc.hasSpeed()) loc.speed else derived
-    }
 
     /**
      * True when the AR reading is old enough that a missed transition is plausible
@@ -794,7 +749,7 @@ class HeartbeatService : LifecycleService() {
                 val delay = minutesUntilOpen?.let { (it * 60_000L).coerceAtLeast(60_000L) }
                     ?: NEVER_ACTIVE_RECHECK_MS
                 handler.postDelayed(this, delay)
-                armDozeBackstop(delay)
+                backstop.arm(delay, isSos, intervalManager.isLowBattery())
                 return
             }
 
@@ -816,7 +771,7 @@ class HeartbeatService : LifecycleService() {
                 )
                 if (remaining > CADENCE_EARLY_TOLERANCE_MS) {
                     handler.postDelayed(this, remaining)
-                    armDozeBackstop(remaining)
+                    backstop.arm(remaining, isSos, intervalManager.isLowBattery())
                     return
                 }
             }
@@ -843,59 +798,8 @@ class HeartbeatService : LifecycleService() {
             val baseInterval = intervalManager.getIntervalMillis(currentSettings).coerceAtLeast(5000L)
             val interval = AttemptCadence.nextDelayMs(baseInterval, consecutiveRejections)
             handler.postDelayed(this, interval)
-            armDozeBackstop(interval)
+            backstop.arm(interval, isSos, intervalManager.isLowBattery())
         }
-    }
-
-    /**
-     * Doze defers both handler callbacks and low-power location fixes, so a phone
-     * left untouched can stretch pins far past the stationary interval (and trip
-     * peers' missed-heartbeat alerts). This alarm punches through idle and re-runs
-     * the pulse check; it is a backstop, not the scheduler - the slack means the
-     * handler wins whenever the device is awake, making the check a no-op. It also
-     * revives the service if it died: alarm delivery grants the temporary allowlist
-     * that permits the foreground-service start.
-     */
-    private fun armDozeBackstop(pulseDelayMs: Long) {
-        try {
-            val slack = if (isSos) 0L else PULSE_BACKSTOP_SLACK_MS
-            val triggerAt = SystemClock.elapsedRealtime() + backstopDelayMs(pulseDelayMs, isSos) + slack
-            if (!backstopNeedsRearm(armedBackstopAtMs, triggerAt, isSos)) return
-            val alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager
-            val lowBattery = intervalManager.isLowBattery()
-            // Exact when permitted: on Android 12+ only exact-alarm delivery grants the
-            // temporary allowlist that allows the revive-if-died foreground-service
-            // start; an inexact alarm still reaches the running service but its
-            // allowlist forbids the FGS start, so the revival would be silently
-            // dropped. Inexact remains the fallback for the pulse-catch-up case.
-            // When battery is low, we prefer inexact alarms to save power unless SOS is active.
-            val useExact = !lowBattery || isSos
-            val pi = pulseCheckIntent()
-            if (useExact && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms())) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi
-                )
-            } else {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi
-                )
-            }
-            armedBackstopAtMs = triggerAt
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to arm doze backstop alarm", e)
-        }
-    }
-
-    private fun pulseCheckIntent(): PendingIntent {
-        val intent = Intent(this, HeartbeatService::class.java).apply {
-            setPackage(packageName)
-            action = ACTION_PULSE_CHECK
-        }
-        return PendingIntent.getForegroundService(
-            this, 0,
-            intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
     }
 
     /**
@@ -914,12 +818,12 @@ class HeartbeatService : LifecycleService() {
         super.onCreate()
         isRunning = true
         fusedLocation = LocationServices.getFusedLocationProviderClient(this)
-        createNotificationChannel()
+        notification.createChannel()
         // A language change rebuilds the channel name and the ongoing notification's text.
         lifecycleScope.launch {
             com.locapeer.util.AppLocale.changes.drop(1).collect {
-                createNotificationChannel()
-                if (isStarted) updateServiceNotification()
+                notification.createChannel()
+                if (isStarted) notification.update(isSos)
             }
         }
         // Charger and battery-threshold events, so the low-battery profile engages and
@@ -1023,7 +927,7 @@ class HeartbeatService : LifecycleService() {
                 intervalManager.setSosMode(enabled = true)
                 sosManager.onServiceSosChanged(true)
                 updateLocationRequest()
-                updateServiceNotification()
+                notification.update(isSos)
                 // Force an immediate location fetch if we don't have one, then pulse
                 if (lastLat == 0.0 && lastLng == 0.0) {
                     forceLocationFetchThenPulse()
@@ -1053,7 +957,7 @@ class HeartbeatService : LifecycleService() {
                         return@launch
                     }
                     updateLocationRequest()
-                    updateServiceNotification()
+                    notification.update(isSos)
                     reschedulePulse()
                 }
             }
@@ -1098,7 +1002,7 @@ class HeartbeatService : LifecycleService() {
     @SuppressLint("MissingPermission")
     private fun startForegroundAndBroadcast(): Boolean {
         try {
-            val notification = buildNotification()
+            val ongoing = notification.build(isSos)
             val hasFineLocation = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val hasCoarseLocation = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val hasLocationPerm = hasFineLocation || hasCoarseLocation
@@ -1109,7 +1013,7 @@ class HeartbeatService : LifecycleService() {
                         // On Android 14+, FOREGROUND_SERVICE_LOCATION must be in manifest (checked at runtime too)
                         val hasFgsLocationPerm = ContextCompat.checkSelfPermission(this, Manifest.permission.FOREGROUND_SERVICE_LOCATION) == PackageManager.PERMISSION_GRANTED
                         if (hasFgsLocationPerm) {
-                            startForeground(NOTIFICATION_ID_HEARTBEAT, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                            startForeground(NOTIFICATION_ID_HEARTBEAT, ongoing, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
                         } else {
                             Log.e(TAG, "Missing FOREGROUND_SERVICE_LOCATION permission in manifest")
                             stopSelf()
@@ -1122,10 +1026,10 @@ class HeartbeatService : LifecycleService() {
                     }
                 }
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
-                    startForeground(NOTIFICATION_ID_HEARTBEAT, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                    startForeground(NOTIFICATION_ID_HEARTBEAT, ongoing, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
                 }
                 else -> {
-                    startForeground(NOTIFICATION_ID_HEARTBEAT, notification)
+                    startForeground(NOTIFICATION_ID_HEARTBEAT, ongoing)
                 }
             }
         } catch (e: SecurityException) {
@@ -1170,7 +1074,7 @@ class HeartbeatService : LifecycleService() {
                         intervalManager.setSosMode(enabled = true)
                         sosManager.onServiceSosChanged(true)
                         updateLocationRequest()
-                        updateServiceNotification()
+                        notification.update(isSos)
                     } else {
                         Log.w(TAG, "Persisted SOS state disabled: no SOS contacts configured")
                         sosManager.onServiceSosChanged(false)
@@ -1761,7 +1665,7 @@ class HeartbeatService : LifecycleService() {
         // Each PULSE_CHECK lands back in this method, so the alarm is never armed closer
         // than WATCHDOG_MIN_DELAY_MS outside an SOS (see backstopDelayMs): no short-interval
         // alarm chain.
-        armDozeBackstop(delay)
+        backstop.arm(delay, isSos, intervalManager.isLowBattery())
     }
 
     /**
@@ -1978,48 +1882,6 @@ class HeartbeatService : LifecycleService() {
         return if (level < 0) 100 else level
     }
 
-    private fun buildNotification(): Notification {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            setPackage(packageName)
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent, PendingIntent.FLAG_IMMUTABLE
-        )
-        val title = if (isSos) getString(R.string.notif_sos_active_title) else getString(R.string.notification_heartbeat_title)
-        val text = if (isSos) getString(R.string.notif_sos_active_text) else getString(R.string.notification_heartbeat_text)
-        val icon = if (isSos) R.drawable.ic_notif_alert else R.drawable.ic_notif_location
-        val color = if (isSos) 0xFFD32F2F.toInt() else 0xFF1976D2.toInt()
-
-        return NotificationCompat.Builder(this, CHANNEL_ID_HEARTBEAT)
-            .setSmallIcon(icon)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setColor(color)
-            .setColorized(isSos)
-            .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .setPriority(if (isSos) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_LOW)
-            .setCategory(if (isSos) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_SERVICE)
-            .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
-            .build()
-    }
-
-    private fun updateServiceNotification() {
-        notificationManager.notify(NOTIFICATION_ID_HEARTBEAT, buildNotification())
-    }
-
-    private fun createNotificationChannel() {
-        val channel = NotificationChannel(
-            CHANNEL_ID_HEARTBEAT,
-            getString(R.string.channel_name_heartbeat),
-            NotificationManager.IMPORTANCE_LOW
-        ).apply {
-            description = getString(R.string.channel_desc_heartbeat)
-            setShowBadge(false)
-        }
-        notificationManager.createNotificationChannel(channel)
-    }
-
     override fun onDestroy() {
         sosManager.onServiceDestroyed()
         isRunning = false
@@ -2037,7 +1899,7 @@ class HeartbeatService : LifecycleService() {
         }
         stopActivityRecognition()
         try {
-            (getSystemService(ALARM_SERVICE) as AlarmManager).cancel(pulseCheckIntent())
+            backstop.cancel()
         } catch (e: Exception) {
             Log.w(TAG, "Failed to cancel doze backstop alarm", e)
         }
