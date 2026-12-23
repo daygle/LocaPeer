@@ -130,4 +130,36 @@ class RelaySelectionTest {
         )
         assertEquals(listOf("wss://relay.example", "wss://peer.example"), picked)
     }
+
+    @Test
+    fun `an event stays off the relays that are only here for other contacts`() {
+        val owners = RelayOwners(
+            own = setOf("wss://own.example"),
+            byContact = mapOf("anna" to "wss://anna.example", "ben" to "wss://ben.example", "cat" to "wss://own.example")
+        )
+        val live = listOf("wss://own.example", "wss://anna.example", "wss://ben.example", "wss://invite.example")
+        // A relay opened for an invite or an answer belongs to no contact yet, so it is kept.
+        assertEquals(
+            setOf("wss://own.example", "wss://anna.example", "wss://invite.example"),
+            relaysFor("anna", live, owners)
+        )
+        // A contact on one of our own relays needs nobody else's.
+        assertEquals(setOf("wss://own.example", "wss://invite.example"), relaysFor("cat", live, owners))
+        // Contacts sharing a relay both use it.
+        val shared = owners.copy(byContact = owners.byContact + ("dan" to "wss://anna.example"))
+        assertTrue("wss://anna.example" in relaysFor("dan", live, shared))
+    }
+
+    @Test
+    fun `nothing is left out when the recipient's own relay cannot be used`() {
+        val owners = RelayOwners(
+            own = setOf("wss://own.example"),
+            byContact = mapOf("anna" to "wss://anna.example", "ben" to "wss://ben.example", "eve" to "")
+        )
+        val live = listOf("wss://own.example", "wss://ben.example")
+        // Not live (past the connection cap), not on record, not a contact, or no recipient at all.
+        for (recipient in listOf("anna", "eve", "circle member", null)) {
+            assertEquals(live.toSet(), relaysFor(recipient, live, owners))
+        }
+    }
 }
