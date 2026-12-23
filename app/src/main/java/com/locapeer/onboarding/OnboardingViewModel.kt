@@ -17,6 +17,7 @@ enum class OnboardingStep {
     PERMISSIONS,
     BACKGROUND_LOCATION,
     BATTERY,
+    ALARMS,
     DONE
 }
 
@@ -110,7 +111,9 @@ class OnboardingViewModel @Inject constructor(
             OnboardingStep.BACKUP -> OnboardingStep.PERMISSIONS
             OnboardingStep.PERMISSIONS -> OnboardingStep.BACKGROUND_LOCATION
             OnboardingStep.BACKGROUND_LOCATION -> OnboardingStep.BATTERY
-            OnboardingStep.BATTERY -> OnboardingStep.DONE
+            OnboardingStep.BATTERY ->
+                if (PermissionManager.canScheduleExactAlarms(context)) OnboardingStep.DONE else OnboardingStep.ALARMS
+            OnboardingStep.ALARMS -> OnboardingStep.DONE
             OnboardingStep.DONE -> OnboardingStep.DONE
         }
         savedStateHandle[KEY_STEP] = next

@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,6 +112,9 @@ fun OnboardingScreen(
                 OnboardingStep.BATTERY -> BatteryStep {
                     PermissionManager.requestBatteryOptimizationExemption(context)
                     vm.nextStep()
+                }
+                OnboardingStep.ALARMS -> AlarmsStep {
+                    if (vm.state.value.step == OnboardingStep.ALARMS) vm.nextStep()
                 }
                 OnboardingStep.DONE -> DoneStep { vm.complete(onComplete) }
             }
@@ -575,6 +579,40 @@ private fun BatteryStep(onNext: () -> Unit) {
         shape = RoundedCornerShape(16.dp)
     ) {
         Text(stringResource(R.string.onboarding_disable_optimizations), style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+/** From Android 14 exact alarms are off until allowed, unless the battery step was accepted. */
+@Composable
+private fun AlarmsStep(onNext: () -> Unit) {
+    val context = LocalContext.current
+    // Back from the battery dialog or the system screen: go on once they are allowed.
+    LifecycleResumeEffect(Unit) {
+        if (PermissionManager.canScheduleExactAlarms(context)) onNext()
+        onPauseOrDispose { }
+    }
+
+    StepHeader(
+        icon = Icons.Default.Alarm,
+        title = stringResource(R.string.perm_exact_alarm_title),
+        description = stringResource(R.string.perm_exact_alarm_denied)
+    )
+
+    Spacer(Modifier.height(48.dp))
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Button(
+            onClick = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PermissionManager.openExactAlarmSettings(context)
+            },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Text(stringResource(R.string.onboarding_bg_open_settings), style = MaterialTheme.typography.titleMedium)
+        }
+        TextButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.onboarding_bg_skip))
+        }
     }
 }
 
