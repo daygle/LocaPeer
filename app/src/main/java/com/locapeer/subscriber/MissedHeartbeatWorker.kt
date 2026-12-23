@@ -51,6 +51,11 @@ internal fun clearMissedHeartbeatAlertState(context: Context, deviceId: String) 
     }
 }
 
+/** Forget every contact's alert marker; part of "Delete Identity & Erase All Data". */
+internal fun clearAllMissedHeartbeatAlertState(context: Context) {
+    context.getSharedPreferences(ALERT_STATE_PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
+}
+
 @HiltWorker
 class MissedHeartbeatWorker @AssistedInject constructor(
     @Assisted context: Context,

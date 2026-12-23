@@ -39,9 +39,6 @@ interface GeofenceAssignmentDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(assignment: GeofenceAssignmentEntity)
 
-    @Delete
-    suspend fun delete(assignment: GeofenceAssignmentEntity)
-
     @Query("UPDATE geofence_assignments SET active = :active WHERE id = :id")
     suspend fun setActive(id: String, active: Boolean)
 

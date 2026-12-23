@@ -253,8 +253,7 @@ class ProximityEngine @Inject constructor(
 
     private suspend fun sendNotification(personName: String, personDeviceId: String, distanceMetres: Int, snapshot: ProximityStateSnapshot) {
         // Alert notifications honour the global switches and quiet hours (Settings -> Privacy).
-        // Only the notification is suppressed: the local alert row and the peer-side
-        // TRACKING_ALERT still emit, so the audit trail stays honest.
+        // Only the notification is suppressed: the peer-side TRACKING_ALERT still sends.
         val settings = prefs.settings.first()
         if (!settings.alertNotificationsEnabled) return
         if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return

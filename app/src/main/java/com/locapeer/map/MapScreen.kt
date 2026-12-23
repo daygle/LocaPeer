@@ -45,8 +45,6 @@ import com.locapeer.ui.components.rememberRelativeTimeClock
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 
-
-
 @Composable
 fun MapScreen(
     onNavigateToChat: (peerId: String, peerName: String) -> Unit,
@@ -222,7 +220,6 @@ fun MapScreen(
                 mapFixedLat = mapFixedLat,
                 mapFixedLng = mapFixedLng,
                 hasExplicitTarget = hasExplicitTarget,
-                onCenteredOnUser = { },
                 onCenteredOnPin = { centerOnPin = null; isFollowingUser = false },
                 onPinTapped = { selectedPin = it; followSelected = true; isFollowingUser = false },
                 onFenceTapped = onEditGeofence,
@@ -663,7 +660,6 @@ private fun MainMapView(
     centerOnPin: LatLng?,
     followPin: LatLng?,
     isDark: Boolean,
-    onCenteredOnUser: () -> Unit,
     onCenteredOnPin: () -> Unit,
     onPinTapped: (PinData) -> Unit,
     modifier: Modifier = Modifier,
@@ -724,7 +720,6 @@ private fun MainMapView(
         val mv = map ?: return@LaunchedEffect
         if (centerOnUser && userLocation != null) {
             mv.animateTo(userLocation.latitude, userLocation.longitude)
-            onCenteredOnUser()
         }
     }
 

@@ -560,8 +560,6 @@
     <string name="history_empty_sub">অন্য তারিখ বাছার চেষ্টা করুন বা আপনার সংযোগ পরীক্ষা করুন।</string>
     <string name="history_start_time">শুরুর সময়</string>
     <string name="history_end_time">শেষের সময়</string>
-    <string name="history_no_data_title">কোনো অবস্থানের ডেটা নেই</string>
-    <string name="history_no_data_sub">এই দিন বা সময়সীমার জন্য কোনো রেকর্ড করা পয়েন্ট নেই।</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d পয়েন্ট রেকর্ড করা হয়েছে</item>
         <item quantity="other">%1$d পয়েন্ট রেকর্ড করা হয়েছে</item>

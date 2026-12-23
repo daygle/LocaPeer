@@ -158,8 +158,7 @@ fun SettingsRow(
 
 /**
  * A category entry on a settings landing page: leading icon, title, subtitle and a chevron.
- * Shared by the global Settings landing page and the per-contact sharing page, which each
- * carried a byte-identical private copy.
+ * Shared by the global Settings landing page and the per-contact sharing page.
  */
 @Composable
 fun CategoryRow(

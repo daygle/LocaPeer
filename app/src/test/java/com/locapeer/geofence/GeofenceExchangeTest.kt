@@ -2,7 +2,9 @@ package com.locapeer.geofence
 
 import com.locapeer.data.entity.GeofenceEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -211,5 +213,18 @@ class GeofenceExchangeTest {
     @Test
     fun `a geojson collection whose features is not an array imports nothing`() {
         assertTrue(GeofenceExchange.parse("""{"type":"FeatureCollection","features":{}}""").isEmpty())
+    }
+
+    @Test
+    fun `kml that declares a document type is refused before parsing`() {
+        val body = """<kml><Placemark><name>&a;</name><Point><coordinates>1,2</coordinates></Point></Placemark></kml>"""
+        val bomb = """<?xml version="1.0"?><!-- <kml> --> <!DOCTYPE kml [<!ENTITY a "b">]>$body"""
+
+        assertTrue(GeofenceExchange.hasDoctype(bomb))
+        assertThrows(IllegalArgumentException::class.java) { GeofenceExchange.parse(bomb) }
+        // Only a declaration counts, not the same text in a comment or a name.
+        assertFalse(GeofenceExchange.hasDoctype("<?xml version=\"1.0\"?><!-- <!DOCTYPE kml> --><kml/>"))
+        assertFalse(GeofenceExchange.hasDoctype("<kml><name><![CDATA[<!DOCTYPE kml>]]></name></kml>"))
+        assertFalse(GeofenceExchange.hasDoctype("<?xml"))
     }
 }

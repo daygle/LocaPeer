@@ -560,8 +560,6 @@
     <string name="history_empty_sub">کوئی اور تاریخ منتخب کرنے کی کوشش کریں یا اپنا کنکشن چیک کریں۔</string>
     <string name="history_start_time">آغاز کا وقت</string>
     <string name="history_end_time">اختتام کا وقت</string>
-    <string name="history_no_data_title">کوئی مقام کا ڈیٹا نہیں</string>
-    <string name="history_no_data_sub">اس دن یا وقت کی حد کے لیے کوئی ریکارڈ شدہ پوائنٹ نہیں۔</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d پوائنٹ ریکارڈ ہوا</item>
         <item quantity="other">%1$d پوائنٹس ریکارڈ ہوئے</item>

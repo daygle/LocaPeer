@@ -20,6 +20,7 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -68,7 +69,8 @@ class PeerManager @Inject constructor(
     private val crypto: CryptoUtils,
     private val relayClient: NostrRelayClient,
     private val geofenceEngine: GeofenceEngine,
-    private val proximityEngine: ProximityEngine
+    private val proximityEngine: ProximityEngine,
+    private val outdatedContacts: OutdatedContacts
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -145,8 +147,10 @@ class PeerManager @Inject constructor(
         // above (those must stay, so their late accept can still be declined).
         if (!endedSupervision) prefs.forgetWithdrawnSupervisionRequestsFor(deviceId)
         com.locapeer.subscriber.clearMissedHeartbeatAlertState(context, deviceId)
-        // A re-added contact starts with the default (respect the announced pause).
+        // A re-added contact starts with the defaults: announced pauses respected, not muted.
         prefs.setRespectPlannedPauses(deviceId, true)
+        prefs.setConversationMuted(AppPreferences.peerMuteKey(deviceId), false)
+        outdatedContacts.forget(publicKeyHex ?: deviceId)
         // Their messages, alerts and requests would otherwise stay in the tray, opening a
         // contact that no longer exists.
         com.locapeer.util.AppNotifications.cancelForContact(context, deviceId, publicKeyHex)
@@ -236,6 +240,8 @@ class PeerManager @Inject constructor(
                 crypto = crypto
             )
             relayClient.publishEvent(event)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Failed to send data deletion event (kind=$kind)", e)
         }
@@ -259,6 +265,8 @@ class PeerManager @Inject constructor(
                 crypto = crypto
             )
             relayClient.publishEvent(event)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Failed to send peer removal notification", e)
         }

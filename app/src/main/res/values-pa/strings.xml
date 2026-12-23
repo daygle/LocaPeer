@@ -560,8 +560,6 @@
     <string name="history_empty_sub">ਕੋਈ ਹੋਰ ਮਿਤੀ ਚੁਣ ਕੇ ਦੇਖੋ ਜਾਂ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਚੈੱਕ ਕਰੋ।</string>
     <string name="history_start_time">ਸ਼ੁਰੂਆਤੀ ਸਮਾਂ</string>
     <string name="history_end_time">ਆਖਰੀ ਸਮਾਂ</string>
-    <string name="history_no_data_title">ਕੋਈ ਟਿਕਾਣਾ ਡਾਟਾ ਨਹੀਂ ਹੈ</string>
-    <string name="history_no_data_sub">ਇਸ ਦਿਨ ਜਾਂ ਸਮਾਂ ਸੀਮਾ ਲਈ ਕੋਈ ਰਿਕਾਰਡ ਕੀਤੇ ਪਿੰਗਸ ਨਹੀਂ ਹਨ।</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d ਪਿੰਗ ਰਿਕਾਰਡ ਕੀਤੀ ਗਈ</item>
         <item quantity="other">%1$d ਪਿੰਗਸ ਰਿਕਾਰਡ ਕੀਤੀਆਂ ਗਈਆਂ</item>

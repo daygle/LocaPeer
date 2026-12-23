@@ -26,6 +26,7 @@ internal const val LEGACY_PROBE_LOOKBACK_S = 24 * 3600L
  *  using LocaPeer rather than still running the old release. */
 internal const val OUTDATED_SIGHTING_MAX_AGE_S = 14 * 24 * 3600L
 
+private const val PREFS = "outdated_contacts"
 private const val MAX_TRACKED_SENDERS = 2000
 private val DEFAULT_PROTOCOL = ProtocolInfo(speaks = 2, minReads = 2)
 private const val REFRESH_INTERVAL_S = 3600L
@@ -73,6 +74,13 @@ internal class AppVersionSightings {
         if (createdAtSec < legacy) return false
         legacyAt.remove(key)
         return true
+    }
+
+    /** Drops everything known about [pubkey]. */
+    fun forget(pubkey: String) {
+        val key = pubkey.lowercase()
+        legacyAt.remove(key)
+        modernAt.remove(key)
     }
 
     /** Senders last seen on an old release within [OUTDATED_SIGHTING_MAX_AGE_S]. */
@@ -142,6 +150,13 @@ internal class ProtocolSightings {
         return if (current?.info == info) Change.DATE else Change.PROTOCOL
     }
 
+    /** Drops everything known about [pubkey]. */
+    fun forget(pubkey: String) {
+        val key = pubkey.lowercase()
+        seen.remove(key)
+        usualAt.remove(key)
+    }
+
     fun has(pubkey: String) = pubkey.lowercase() in seen
 
     fun of(pubkey: String): ProtocolInfo? = seen[pubkey.lowercase()]?.info
@@ -165,7 +180,7 @@ internal class ProtocolSightings {
  */
 @Singleton
 class OutdatedContacts @Inject constructor(@ApplicationContext context: Context) {
-    private val prefs = context.getSharedPreferences("outdated_contacts", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val lock = Any()
     private val sightings = AppVersionSightings()
     private val protocols = ProtocolSightings()
@@ -261,6 +276,19 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
         }
     }
 
+    /** Contact removal calls this: nothing else prunes a removed contact's stored records. */
+    fun forget(pubkey: String) = synchronized(lock) {
+        sightings.forget(pubkey)
+        protocols.forget(pubkey)
+        val key = pubkey.lowercase()
+        prefs.edit {
+            remove(LEGACY_PREFIX + key)
+            remove(MODERN_PREFIX + key)
+            remove(PROTOCOL_PREFIX + key)
+        }
+        publish(nowSec())
+    }
+
     // Every incoming event passes through here, so a mark that has aged out is dropped from the
     // published set within the hour even if that contact never sends anything again.
     private fun refreshIfDue(now: Long) {
@@ -274,4 +302,11 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
     }
 
     private fun nowSec() = System.currentTimeMillis() / 1000L
+
+    companion object {
+        /** Empties the store; part of "Delete Identity & Erase All Data". */
+        fun clearAll(context: Context) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
+        }
+    }
 }

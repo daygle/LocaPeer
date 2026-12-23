@@ -212,7 +212,29 @@ object GeofenceExchange {
         }
     }
 
+    /**
+     * Whether [xml] has a document type declaration before its root element, the only place one
+     * may stand. Checked here because Android's parser takes none of the features set in
+     * [secureDocumentBuilderFactory]: it would expand entities a file declares, and a small file
+     * of nested ones can grow until memory runs out. No KML writer declares one.
+     */
+    internal fun hasDoctype(xml: String): Boolean {
+        var at = 0
+        while (true) {
+            while (at < xml.length && (xml[at].isWhitespace() || xml[at] == '\uFEFF')) at++
+            val end = when {
+                xml.startsWith("<?", at) -> "?>"
+                xml.startsWith("<!--", at) -> "-->"
+                else -> return xml.startsWith("<!DOCTYPE", at, ignoreCase = true)
+            }
+            val close = xml.indexOf(end, at + 2)
+            if (close < 0) return false
+            at = close + end.length
+        }
+    }
+
     private fun parseKml(text: String, fallbackBase: String): List<ImportedArea> {
+        require(!hasDoctype(text)) { "KML with a document type declaration is not accepted" }
         val document = secureDocumentBuilderFactory().newDocumentBuilder()
             .parse(InputSource(StringReader(text)))
         val placemarks = document.getElementsByTagName("*").let { nodes ->

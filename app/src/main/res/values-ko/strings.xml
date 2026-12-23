@@ -551,8 +551,6 @@
     <string name="history_empty_sub">다른 날짜를 선택하거나 연결 상태를 확인해 보세요.</string>
     <string name="history_start_time">시작 시간</string>
     <string name="history_end_time">종료 시간</string>
-    <string name="history_no_data_title">위치 데이터 없음</string>
-    <string name="history_no_data_sub">이 날짜 또는 시간 범위에 기록된 위치가 없습니다.</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">위치 %1$d개 기록됨</item>
     </plurals>

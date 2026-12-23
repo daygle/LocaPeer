@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Jaribu họrọ ụbọchị ọzọ ma ọ bụ lelee njikọ gị.</string>
     <string name="history_start_time">Lokacin Farawa</string>
     <string name="history_end_time">Lokacin Gamawa</string>
-    <string name="history_no_data_title">Babu bayanan wuri</string>
-    <string name="history_no_data_sub">Babu wuraren da aka kurekodi na wannan ranar ko lokacin.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">an kurekodi wurin %1$d</item>
         <item quantity="other">an kurekodi wurare %1$d</item>

@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Subukang pumili ng ibang petsa o tingnan ang iyong koneksyon.</string>
     <string name="history_start_time">Oras ng Simula</string>
     <string name="history_end_time">Oras ng Pagtatapos</string>
-    <string name="history_no_data_title">Walang data ng lokasyon</string>
-    <string name="history_no_data_sub">Walang naitalang punto para sa araw o saklaw ng oras na ito.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d punto ang naitala</item>
         <item quantity="other">%1$d na punto ang naitala</item>

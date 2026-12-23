@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Kies een andere datum of controleer je verbinding.</string>
     <string name="history_start_time">Starttijd</string>
     <string name="history_end_time">Eindtijd</string>
-    <string name="history_no_data_title">Geen locatiegegevens</string>
-    <string name="history_no_data_sub">Er zijn geen geregistreerde punten voor deze dag of dit tijdsbereik.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d punt geregistreerd</item>
         <item quantity="other">%1$d punten geregistreerd</item>

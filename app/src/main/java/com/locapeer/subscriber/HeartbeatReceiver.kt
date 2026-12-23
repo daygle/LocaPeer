@@ -244,6 +244,9 @@ private const val NOTIF_ID_SUPERVISED_CHANGE = 85000
 private const val MAX_SHOWN_SETTING_CHANGES = 16
 
 private const val NOTIF_APPROVAL = 95001
+// Freshness window for supervision state-change kinds (invite, invite decline, supervisor
+// end, wipe notice): older than a day is relay catch-up replay, not a fresh decision -
+// the same window the register-decline handler uses.
 private const val SUPERVISION_EVENT_MAX_AGE_S = 86400L
 /** The notification shows a time without a date, so an older arrival would read as today's. */
 private const val ARRIVAL_MAX_AGE_S = 6 * 3600L
@@ -255,9 +258,6 @@ private const val MAX_FUTURE_SKEW_S = 300L
 /** True when [createdAt] is older than [maxAgeS] seconds or more than [MAX_FUTURE_SKEW_S] ahead. */
 internal fun outsideFreshnessWindow(createdAt: Long, maxAgeS: Long, nowSec: Long = Instant.now().epochSecond): Boolean =
     createdAt < nowSec - maxAgeS || createdAt > nowSec + MAX_FUTURE_SKEW_S
-// Freshness window for supervision state-change kinds (invite, invite decline, supervisor
-// end, wipe notice): older than a day is relay catch-up replay, not a fresh decision -
-// the same window the register-decline handler uses.
 
 /** Registration answers can only decide the pending request, within their freshness window. */
 internal fun isCurrentSupervisionRegistrationResponse(
@@ -826,8 +826,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processMsgPurgeRequest(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val plaintext = event.content
-        val payload = try { json.decodeFromString<PurgeRequestPayload>(plaintext) } catch (e: Exception) { return }
+        val payload = try { json.decodeFromString<PurgeRequestPayload>(event.content) } catch (e: Exception) { return }
         if (payload.deviceId != event.pubkey) return
         val deleted = messageDao.deleteOlderThanFromSender(payload.deviceId, payload.deleteOlderThanMs)
         // Only touch the caches when rows actually went. A repeated purge of rows that are
@@ -844,8 +843,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processPurgeRequest(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val plaintext = event.content
-        val payload = try { json.decodeFromString<PurgeRequestPayload>(plaintext) } catch (e: Exception) { return }
+        val payload = try { json.decodeFromString<PurgeRequestPayload>(event.content) } catch (e: Exception) { return }
         if (payload.deviceId != event.pubkey) return
         discardPendingHeartbeats(payload.deviceId, payload.deleteOlderThanMs)
         heartbeatDao.deleteOlderThanForDevice(payload.deviceId, payload.deleteOlderThanMs)
@@ -897,9 +895,8 @@ class HeartbeatReceiver @Inject constructor(
             if (!active) return
         }
 
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<com.locapeer.beacon.LiveViewPayload>(plaintext)
+            json.decodeFromString<com.locapeer.beacon.LiveViewPayload>(event.content)
         } catch (e: Exception) { return }
         // Anti-spoof: the payload identity must match the signer.
         if (payload.deviceId != event.pubkey) return
@@ -1002,15 +999,10 @@ class HeartbeatReceiver @Inject constructor(
             return
         }
         try {
-            val plaintext = event.content
-            val payload = json.decodeFromString<HeartbeatPayload>(plaintext)
+            val payload = json.decodeFromString<HeartbeatPayload>(event.content)
             // The signed event kind is authoritative: a payload flag cannot elevate a normal
             // heartbeat to SOS, while older SOS senders may omit the optional flag.
             val isSos = isSosEvent(event.kind)
-            if (isSos) {
-                // Keep contacts who raise a verified SOS visible in the contacts UI.
-                peerDao.unarchive(event.pubkey)
-            }
             // Reject out-of-range coordinates outright: the payload is peer-controlled,
             // and a lat/lng outside the valid range feeds NaN-free but nonsensical values
             // into the geofence/proximity distance math and the map. (kotlinx blocks
@@ -1018,6 +1010,10 @@ class HeartbeatReceiver @Inject constructor(
             if (payload.lat !in -90.0..90.0 || payload.lng !in -180.0..180.0) {
                 Log.w(TAG, "Dropping heartbeat from ${event.pubkey}: out-of-range coords")
                 return
+            }
+            if (isSos) {
+                // Keep contacts who raise a verified SOS visible in the contacts UI.
+                peerDao.unarchive(event.pubkey)
             }
             // Use event.pubkey (canonical 64-char Nostr pubkey) so the heartbeat always
             // matches the peer row regardless of what the payload.deviceId contains.
@@ -1623,8 +1619,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processReadReceiptInBackground(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val plaintext = event.content
-        val receipt = try { json.decodeFromString<ReadReceiptPayload>(plaintext) } catch (e: Exception) { return }
+        val receipt = try { json.decodeFromString<ReadReceiptPayload>(event.content) } catch (e: Exception) { return }
         // Bounded: each id is a database update, and the list is contact-controlled.
         receipt.eventIds.asSequence().distinct().take(ReadReceiptPayload.MAX_IDS).forEach { eventId ->
             messageDao.markReadForPeer(eventId, event.pubkey)
@@ -1634,8 +1629,7 @@ class HeartbeatReceiver @Inject constructor(
 
     private suspend fun processDeliveryAckInBackground(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val plaintext = event.content
-        val payload = try { json.decodeFromString<DeliveryAckPayload>(plaintext) } catch (e: Exception) { return }
+        val payload = try { json.decodeFromString<DeliveryAckPayload>(event.content) } catch (e: Exception) { return }
         messageDao.markDeliveredForPeer(payload.eventId, event.pubkey)
         circleReceiptDao.markDelivered(payload.eventId, event.pubkey)
     }
@@ -1643,9 +1637,8 @@ class HeartbeatReceiver @Inject constructor(
     /** Kind 1072: the contact stopped (or resumed) sending us their location on purpose. */
     private suspend fun processSharingPaused(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<com.locapeer.sharing.SharingPausePayload>(plaintext)
+            json.decodeFromString<com.locapeer.sharing.SharingPausePayload>(event.content)
         } catch (e: Exception) { return }
         if (payload.deviceId != event.pubkey) return
         // The signed created_at orders this against heartbeats; clamped like other sender clocks.
@@ -1663,9 +1656,8 @@ class HeartbeatReceiver @Inject constructor(
         // A contact with messaging turned off has their messages hidden and their circle
         // messages dropped; their reactions must not show up either.
         if (!sender.messagingEnabled) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<ReactionPayload>(plaintext)
+            json.decodeFromString<ReactionPayload>(event.content)
         } catch (e: Exception) { return }
         if (payload.emoji.length > ReactionPayload.MAX_EMOJI_CHARS) return
         if (payload.targetId.isBlank()) return
@@ -1712,9 +1704,8 @@ class HeartbeatReceiver @Inject constructor(
         // A contact with messaging off can't change what their earlier messages say, in a 1:1
         // chat or a circle, just as their new messages and reactions are dropped.
         if (!sender.messagingEnabled) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<MessageEditPayload>(plaintext)
+            json.decodeFromString<MessageEditPayload>(event.content)
         } catch (e: Exception) { return }
         if (!isAcceptableEdit(payload.targetId, payload.text, MAX_DM_PLAINTEXT_CHARS)) return
         val groupId = payload.groupId
@@ -1737,9 +1728,8 @@ class HeartbeatReceiver @Inject constructor(
     /** Kind 1074: links a contact's 1:1 reply to the message it quotes. */
     private suspend fun processMessageReply(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<MessageReplyPayload>(plaintext)
+            json.decodeFromString<MessageReplyPayload>(event.content)
         } catch (e: Exception) { return }
         if (!isEventIdHex(payload.messageId) || !isEventIdHex(payload.targetId)) return
         val reply = messageDao.findDirectReactionTarget(payload.messageId, event.pubkey)
@@ -1778,8 +1768,7 @@ class HeartbeatReceiver @Inject constructor(
         // any known contact can send a SUPERVISED_UNLOCK_REQUEST, so the isMySupervised flag prevents
         // social-engineering attacks from regular contacts.
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val plaintext = event.content
-        val payload = try { json.decodeFromString<UnlockRequestPayload>(plaintext) } catch (e: Exception) { return }
+        val payload = try { json.decodeFromString<UnlockRequestPayload>(event.content) } catch (e: Exception) { return }
         if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         supervisionApprovalManager.setPending(
             SupervisionApprovalManager.PendingRequest(
@@ -1798,8 +1787,7 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
-        val plaintext = event.content
-        val payload = try { json.decodeFromString<UnlockResponsePayload>(plaintext) } catch (e: Exception) { return }
+        val payload = try { json.decodeFromString<UnlockResponsePayload>(event.content) } catch (e: Exception) { return }
         supervisedModeManager.handleResponse(payload.requestId, payload.approved)
     }
 
@@ -1833,9 +1821,8 @@ class HeartbeatReceiver @Inject constructor(
         if (notificationManager.activeNotifications.any {
                 it.id == NOTIF_ID_SUPERVISED_REGISTER && it.tag == event.pubkey }) return
 
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SupervisedRegisterPayload>(plaintext)
+            json.decodeFromString<SupervisedRegisterPayload>(event.content)
         } catch (e: Exception) { return }
 
         // Choose the relay before it goes into the action intents and, from there, into the stored
@@ -1843,7 +1830,7 @@ class HeartbeatReceiver @Inject constructor(
         // kept, and a request without one keeps the relay this contact is reached on, so the
         // answer is never lost to a dead URL - the same rule track requests use.
         val requesterRelay = com.locapeer.supervised.registerAnswerRelay(payload.deviceRelayUrl, peer.relayUrl)
-        val notifId = event.pubkey.hashCode() + 70000
+        val notifId = event.pubkey.hashCode() + NOTIF_ID_SUPERVISED_REGISTER
         val acceptIntent = Intent(context, SupervisedRegisterReceiver::class.java).apply {
             setPackage(context.packageName)
             action = ACTION_SUPERVISED_REGISTER_ACCEPT
@@ -1912,9 +1899,8 @@ class HeartbeatReceiver @Inject constructor(
      * one fixed tag, so a stranger cycling keys can neither flood the shade nor grow memory.
      */
     private suspend fun notifyUnknownRegisterRequest(event: NostrEvent) {
-        val plaintext = event.content
         try {
-            val _ = json.decodeFromString<SupervisedRegisterPayload>(plaintext)
+            val _ = json.decodeFromString<SupervisedRegisterPayload>(event.content)
         } catch (e: Exception) { return }
         val nowS = Instant.now().epochSecond
         val last = unknownRegisterNotifiedAt.get()
@@ -1949,9 +1935,8 @@ class HeartbeatReceiver @Inject constructor(
                 event.createdAt, Instant.now().epochSecond, accepted
             )
         ) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SupervisedRegisterResponsePayload>(plaintext)
+            json.decodeFromString<SupervisedRegisterResponsePayload>(event.content)
         } catch (e: Exception) { return }
         val (_, pubHex) = keyManager.ensureKeypair()
         if (payload.devicePubkeyHex != pubHex) return
@@ -2051,9 +2036,8 @@ class HeartbeatReceiver @Inject constructor(
         // Suppress relay retransmissions while the invite notification is still active.
         if (notificationManager.activeNotifications.any {
                 it.id == NOTIF_ID_SUPERVISED_INVITE && it.tag == event.pubkey }) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SupervisedInvitePayload>(plaintext)
+            json.decodeFromString<SupervisedInvitePayload>(event.content)
         } catch (e: Exception) { return }
         val supervisorName = payload.supervisorName.take(MAX_PEER_DISPLAY_NAME_CHARS)
         val acceptIntent = Intent(context, SupervisedInviteReceiver::class.java).apply {
@@ -2105,9 +2089,8 @@ class HeartbeatReceiver @Inject constructor(
         if (prefs.settings.first().supervisorPubkey.isNotEmpty()) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SupervisedInviteResponsePayload>(plaintext)
+            json.decodeFromString<SupervisedInviteResponsePayload>(event.content)
         } catch (e: Exception) { return }
         if (!payload.devicePubkeyHex.equals(event.pubkey, ignoreCase = true)) return
         // Acceptance arrives through the 1055/1056 register handshake (auto-answered
@@ -2126,9 +2109,8 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty()) return
         if (!settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SupervisedSupervisorEndPayload>(plaintext)
+            json.decodeFromString<SupervisedSupervisorEndPayload>(event.content)
         } catch (e: Exception) { return }
         if (!payload.supervisorPubkeyHex.equals(event.pubkey, ignoreCase = true)) return
         // The other side decided; clear whatever state we had (pending or active) and
@@ -2165,9 +2147,8 @@ class HeartbeatReceiver @Inject constructor(
         if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SupervisedDisableRequestPayload>(plaintext)
+            json.decodeFromString<SupervisedDisableRequestPayload>(event.content)
         } catch (e: Exception) { return }
         if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         supervisionApprovalManager.setPending(
@@ -2187,9 +2168,8 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SupervisedDisableResponsePayload>(plaintext)
+            json.decodeFromString<SupervisedDisableResponsePayload>(event.content)
         } catch (e: Exception) { return }
         supervisedModeManager.handleDisableResponse(payload.requestId, payload.approved)
     }
@@ -2199,9 +2179,8 @@ class HeartbeatReceiver @Inject constructor(
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SupervisedWipePayload>(plaintext)
+            json.decodeFromString<SupervisedWipePayload>(event.content)
         } catch (e: Exception) { return }
         if (!payload.devicePubkeyHex.equals(event.pubkey, ignoreCase = true)) return
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
@@ -2233,9 +2212,8 @@ class HeartbeatReceiver @Inject constructor(
         if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<ContactAddRequestPayload>(plaintext)
+            json.decodeFromString<ContactAddRequestPayload>(event.content)
         } catch (e: Exception) { return }
         if (payload.requestId.length > MAX_REQUEST_ID_CHARS) return
         supervisionApprovalManager.setPending(
@@ -2256,9 +2234,8 @@ class HeartbeatReceiver @Inject constructor(
         val settings = prefs.settings.first()
         if (settings.supervisorPubkey.isEmpty() ||
             !settings.supervisorPubkey.equals(event.pubkey, ignoreCase = true)) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<ContactAddResponsePayload>(plaintext)
+            json.decodeFromString<ContactAddResponsePayload>(event.content)
         } catch (e: Exception) { return }
         contactAddApprovalManager.handleResponse(payload.requestId, payload.approved)
     }
@@ -2289,9 +2266,8 @@ class HeartbeatReceiver @Inject constructor(
         if (outsideFreshnessWindow(event.createdAt, 300)) return
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<SettingsChangeSummaryPayload>(plaintext)
+            json.decodeFromString<SettingsChangeSummaryPayload>(event.content)
         } catch (e: Exception) { return }
         if (payload.entries.isEmpty()) return
         val arriving = payload.entries.take(8).map { entry ->
@@ -2382,9 +2358,8 @@ class HeartbeatReceiver @Inject constructor(
         // Only act if we know this peer - ignore unknown senders
         val peer = peerDao.getPeer(event.pubkey) ?: return
         if (isStalePeerCommand(event, peer)) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<PeerRemovedPayload>(plaintext)
+            json.decodeFromString<PeerRemovedPayload>(event.content)
         } catch (e: Exception) { return }
         // The signed event key authenticates the sender; the payload field is only checked
         // for agreement, so a payload that names another key cannot speak for it.
@@ -2397,9 +2372,8 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun processDeleteMyMessages(event: NostrEvent) {
         val peer = peerDao.getPeer(event.pubkey) ?: return
         if (isStalePeerCommand(event, peer)) return
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<DataDeletionPayload>(plaintext)
+            json.decodeFromString<DataDeletionPayload>(event.content)
         } catch (e: Exception) { return }
         // Same rule as PEER_REMOVED: the event key decides whose rows go; the payload only
         // has to agree with it when it names a key at all.
@@ -2411,7 +2385,6 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun processDeleteMyLocation(event: NostrEvent) {
         val peer = peerDao.getPeer(event.pubkey) ?: return
         if (isStalePeerCommand(event, peer)) return
-        event.content
         discardPendingHeartbeats(event.pubkey)
         peerManager.handleDeleteMyLocation(event.pubkey)
     }
@@ -2424,9 +2397,8 @@ class HeartbeatReceiver @Inject constructor(
      */
     private suspend fun processCircleLeave(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return  // known contacts only
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<com.locapeer.circles.CircleLeavePayload>(plaintext)
+            json.decodeFromString<com.locapeer.circles.CircleLeavePayload>(event.content)
         } catch (e: Exception) { return }
         val (_, myPub) = keyManager.ensureKeypair()
         if (!circleDao.removeMemberForLeave(payload.gid, event.pubkey, myPub, payload.controlVersion)) return
@@ -2441,9 +2413,8 @@ class HeartbeatReceiver @Inject constructor(
      */
     private suspend fun processCircleDisband(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return  // known contacts only
-        val plaintext = event.content
         val payload = try {
-            json.decodeFromString<com.locapeer.circles.CircleDisbandPayload>(plaintext)
+            json.decodeFromString<com.locapeer.circles.CircleDisbandPayload>(event.content)
         } catch (e: Exception) { return }
         if (!com.locapeer.messaging.GroupWire.isCircleId(payload.gid)) return
         val version = payload.controlVersion
@@ -2512,8 +2483,7 @@ class HeartbeatReceiver @Inject constructor(
         if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
 
         peerDao.getPeer(event.pubkey) ?: return
-        val plaintext = event.content
-        val payload = try { json.decodeFromString<TrackingAlertPayload>(plaintext) } catch (e: Exception) { return }
+        val payload = try { json.decodeFromString<TrackingAlertPayload>(event.content) } catch (e: Exception) { return }
 
         val title = context.getString(R.string.notif_tracking_alert_title)
         val triggerName = payload.triggerName.take(MAX_PEER_DISPLAY_NAME_CHARS)
@@ -2600,14 +2570,8 @@ class HeartbeatReceiver @Inject constructor(
     }
 
     private suspend fun processTrackRequest(event: NostrEvent) {
-        val plaintext = try {
-            event.content
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to decrypt track request from ${event.pubkey}", e)
-            return
-        }
         val payload = try {
-            json.decodeFromString<TrackRequestPayload>(plaintext)
+            json.decodeFromString<TrackRequestPayload>(event.content)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to decode track request payload", e)
             return
@@ -2653,7 +2617,7 @@ class HeartbeatReceiver @Inject constructor(
             return
         }
 
-        val notifId = event.pubkey.hashCode() + 20000
+        val notifId = event.pubkey.hashCode() + NOTIF_ID_TRACK_REQUEST
         // Suppress relay retransmissions for new requests only - role changes are always shown
         if (!payload.isRoleChange &&
             notificationManager.activeNotifications.any { it.id == NOTIF_ID_TRACK_REQUEST && it.tag == event.pubkey }
@@ -2670,7 +2634,7 @@ class HeartbeatReceiver @Inject constructor(
         val reviewIntent = Intent(context, com.locapeer.MainActivity::class.java).apply {
             setPackage(context.packageName)
             // Unique data URI: extras don't take part in PendingIntent matching
-            // (Intent.filterEquals), and this request code (pubkey hash + 20000) is also the
+            // (Intent.filterEquals), and this request code (pubkey hash + NOTIF_ID_TRACK_REQUEST) is also the
             // one ProximityEngine used for the same contact, so the two notifications shared
             // one PendingIntent and FLAG_UPDATE_CURRENT made one open the other's screen.
             data = "locapeer-notif://track-request/${event.pubkey}".toUri()
@@ -2729,14 +2693,8 @@ class HeartbeatReceiver @Inject constructor(
     }
 
     private suspend fun processTrackAccept(event: NostrEvent) {
-        val plaintext = try {
-            event.content
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to decrypt track accept from ${event.pubkey}", e)
-            return
-        }
         val payload = try {
-            json.decodeFromString<com.locapeer.invite.TrackAcceptPayload>(plaintext)
+            json.decodeFromString<com.locapeer.invite.TrackAcceptPayload>(event.content)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to decode track accept payload", e)
             return
@@ -2788,14 +2746,8 @@ class HeartbeatReceiver @Inject constructor(
     private suspend fun processTrackDecline(event: NostrEvent) {
         // Only act if we actually sent a request to this peer (peer exists optimistically)
         val peer = peerDao.getPeer(event.pubkey) ?: return
-        val plaintext = try {
-            event.content
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to decrypt track decline from ${event.pubkey}", e)
-            return
-        }
         val payload = try {
-            json.decodeFromString<com.locapeer.invite.TrackDeclinePayload>(plaintext)
+            json.decodeFromString<com.locapeer.invite.TrackDeclinePayload>(event.content)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to decode track decline payload", e)
             return
@@ -2828,7 +2780,7 @@ class HeartbeatReceiver @Inject constructor(
             setPackage(context.packageName)
             putExtra("navigateTo", "contacts")
         }
-        val notifId = pubkey.hashCode() + 30000
+        val notifId = pubkey.hashCode() + NOTIF_ID_ACCEPT
         val pi = PendingIntent.getActivity(context, notifId, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
             .setSmallIcon(R.drawable.ic_notif_message)
@@ -2846,7 +2798,7 @@ class HeartbeatReceiver @Inject constructor(
             setPackage(context.packageName)
             putExtra("navigateTo", "contacts")
         }
-        val notifId = pubkey.hashCode() + 40000
+        val notifId = pubkey.hashCode() + NOTIF_ID_DECLINE
         val pi = PendingIntent.getActivity(context, notifId, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
             .setSmallIcon(R.drawable.ic_notif_message)

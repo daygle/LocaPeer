@@ -578,8 +578,6 @@
     <string name="history_empty_sub">Zkuste vybrat jiné datum nebo zkontrolujte připojení.</string>
     <string name="history_start_time">Čas začátku</string>
     <string name="history_end_time">Čas konce</string>
-    <string name="history_no_data_title">Žádné údaje o poloze</string>
-    <string name="history_no_data_sub">Pro tento den nebo časové rozmezí nejsou zaznamenané žádné body.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">Zaznamenán %1$d bod</item>
         <item quantity="few">Zaznamenány %1$d body</item>

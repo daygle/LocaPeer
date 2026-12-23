@@ -48,7 +48,7 @@ class SupervisedModeManager @Inject constructor(
     val unlockState: StateFlow<UnlockState> = _unlockState.asStateFlow()
 
     /** Disable flow: supervised mode is released only after the supervisor answers a
-     *  {@link NostrEventKind#SUPERVISED_DISABLE_REQUEST kind-1064} request. Until that
+     *  [NostrEventKind.SUPERVISED_DISABLE_REQUEST] (kind 1064) request. Until that
      *  answer the device stays gated - a local tap can no longer end supervision (it
      *  used to, silently, which is exactly what the supervisor model must prevent). */
     sealed class DisableState {

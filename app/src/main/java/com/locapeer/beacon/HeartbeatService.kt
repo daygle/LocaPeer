@@ -572,7 +572,7 @@ class HeartbeatService : LifecycleService() {
                 // latest: the selected fix's whole payload moves together so history and
                 // peers never see a coarse position stamped with a sharp fix's speed.
                 // While stationary the selector's age backstop is disabled, otherwise the
-                // 5-min low-power cadence out-ages every held fix and the coarse network
+                // low-power poll cadence out-ages every held fix and the coarse network
                 // fixes would wobble the resting pin (and could push lastAccuracy past
                 // the send gate, silencing heartbeats for the whole stay).
                 val stationaryHold = currentMotionState == MotionState.STATIONARY
@@ -1234,8 +1234,8 @@ class HeartbeatService : LifecycleService() {
         return START_STICKY
     }
 
-    @SuppressLint("MissingPermission")
     /** Returns false when the service could not go foreground and has stopped itself. */
+    @SuppressLint("MissingPermission")
     private fun startForegroundAndBroadcast(): Boolean {
         try {
             val notification = buildNotification()
@@ -1370,7 +1370,7 @@ class HeartbeatService : LifecycleService() {
         // low battery (which must stay frugal). Moot while stationary, EXCEPT when an
         // exit candidate is pending corroboration: the state is then still STATIONARY
         // by design (the candidate fix was withheld), but the corroborating fix must
-        // arrive at boost cadence, not at the 5-minute stationary poll.
+        // arrive at boost cadence, not at the slow stationary poll.
         val now = SystemClock.elapsedRealtime()
         val classifying = (currentMotionState != MotionState.STATIONARY || stationaryExit.hasPendingCandidate) &&
             now < classificationBoostUntilMs
@@ -1405,8 +1405,8 @@ class HeartbeatService : LifecycleService() {
             lowBattery -> lowBatteryPollMs(intervalManager.cadenceIntervalMillis(currentSettings))
             liveView -> intervalManager.liveIntervalMillis(currentSettings, maybeDeparting = boosting)
             // Sample fast during either boost so a usable fix actually lands inside the
-            // window; both must precede the stationary branch, which otherwise waits 5
-            // minutes - the classification boost can now be live WHILE stationary, when
+            // window; both must precede the stationary branch, which otherwise waits
+            // up to 2 minutes - the classification boost can now be live WHILE stationary, when
             // an exit candidate is pending its corroborating fix.
             anchorBoosting -> 15_000L
             boosting -> 15_000L
@@ -1734,6 +1734,9 @@ class HeartbeatService : LifecycleService() {
             .build()
         try {
             fusedLocation.getCurrentLocation(request, null).addOnSuccessListener { loc ->
+                // The service stopped while the fix was on its way: sharing is off, so the fix
+                // must not become the reported position or announce an arrival.
+                if (!isStarted) return@addOnSuccessListener
                 if (loc != null) {
                     // Same plausibility check as the live stream and the AR arrival fetch (see
                     // fetchFreshFixForArrival): this one-shot fix bypasses locationCallback, so
@@ -1765,7 +1768,7 @@ class HeartbeatService : LifecycleService() {
                     // the first fix it lands triggers a pulse via the location callback.
                     Log.w(TAG, "Force fetch returned null location")
                 }
-                if (isStarted) pulseNow()
+                pulseNow()
             }.addOnFailureListener {
                 Log.e(TAG, "Force fetch failed", it)
                 if (isStarted) pulseNow()
@@ -1928,11 +1931,9 @@ class HeartbeatService : LifecycleService() {
      * so the next pulse can be scheduled from the attempt rather than from the last success.
      * Returns false only when no position exists at all (see the return statement).
      */
-    private fun broadcastHeartbeat(
-        isSos: Boolean = this.isSos,
-        arrivalPulse: Boolean = false,
-        forceCadence: Boolean = false,
-    ): Boolean {
+    private fun broadcastHeartbeat(arrivalPulse: Boolean, forceCadence: Boolean): Boolean {
+        // Read once: SOS can be switched while the rest of this attempt runs in the background.
+        val isSos = this.isSos
         // Snapshot the reported fix once, on the main thread, before anything async:
         // the fields are individually @Volatile but written as a group by the location
         // callback, so reading them again later (especially from the crypto worker

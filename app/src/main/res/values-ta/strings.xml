@@ -560,8 +560,6 @@
     <string name="history_empty_sub">வேறு தேதியைத் தேர்ந்தெடுக்க முயற்சிக்கவும் அல்லது உங்கள் இணைப்பைச் சரிபார்க்கவும்.</string>
     <string name="history_start_time">தொடக்க நேரம்</string>
     <string name="history_end_time">முடிவு நேரம்</string>
-    <string name="history_no_data_title">இருப்பிடத் தரவு இல்லை</string>
-    <string name="history_no_data_sub">இந்த நாள் அல்லது நேர வரம்பிற்கு பதிவு செய்யப்பட்ட பிங்குகள் எதுவும் இல்லை.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d பிங் பதிவு செய்யப்பட்டது</item>
         <item quantity="other">%1$d பிங்குகள் பதிவு செய்யப்பட்டன</item>

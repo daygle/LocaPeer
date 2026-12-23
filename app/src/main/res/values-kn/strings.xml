@@ -560,8 +560,6 @@
     <string name="history_empty_sub">ಬೇರೆ ದಿನಾಂಕವನ್ನು ಆರಿಸಲು ಅಥವಾ ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಲು ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="history_start_time">ಪ್ರಾರಂಭದ ಸಮಯ</string>
     <string name="history_end_time">ಅಂತ್ಯದ ಸಮಯ</string>
-    <string name="history_no_data_title">ಯಾವುದೇ ಸ್ಥಳ ಡೇಟಾ ಇಲ್ಲ</string>
-    <string name="history_no_data_sub">ಈ ದಿನ ಅಥವಾ ಸಮಯದ ವ್ಯಾಪ್ತಿಗೆ ಯಾವುದೇ ದಾಖಲಾದ ಪಿಂಗ್‌ಗಳಿಲ್ಲ.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d ಪಿಂಗ್ ದಾಖಲಾಗಿದೆ</item>
         <item quantity="other">%1$d ಪಿಂಗ್‌ಗಳು ದಾಖಲಾಗಿವೆ</item>

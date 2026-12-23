@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Farklı bir tarih seçmeyi veya bağlantınızı kontrol etmeyi deneyin.</string>
     <string name="history_start_time">Başlangıç Saati</string>
     <string name="history_end_time">Bitiş Saati</string>
-    <string name="history_no_data_title">Konum verisi yok</string>
-    <string name="history_no_data_sub">Bu gün veya zaman aralığı için kayıtlı nokta yok.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d nokta kaydedildi</item>
         <item quantity="other">%1$d nokta kaydedildi</item>

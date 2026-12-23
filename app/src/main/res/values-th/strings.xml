@@ -551,8 +551,6 @@
     <string name="history_empty_sub">ลองเลือกวันอื่นหรือตรวจสอบการเชื่อมต่อของคุณ</string>
     <string name="history_start_time">เวลาเริ่มต้น</string>
     <string name="history_end_time">เวลาสิ้นสุด</string>
-    <string name="history_no_data_title">ไม่มีข้อมูลตำแหน่ง</string>
-    <string name="history_no_data_sub">ไม่มีจุดที่บันทึกไว้สำหรับวันหรือช่วงเวลานี้</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">บันทึกแล้ว %1$d จุด</item>
     </plurals>

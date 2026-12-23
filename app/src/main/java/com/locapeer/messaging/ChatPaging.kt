@@ -46,9 +46,10 @@ internal fun Flow<List<MessageEntity>>.chatPage(limit: Int): Flow<ChatPage> = ma
 }
 
 /**
- * Grows [limit] by a page when the list is scrolled to its top and an older row exists. [ready] holds it back until the screen has done its
- * initial jump to the newest message; before that the list briefly sits at index 0. The list keeps
- * its position by item key when older rows are added above, so the reader stays where they were.
+ * Grows [limit] by a page when the list is scrolled to its top and an older row exists. [ready]
+ * holds it back until the screen has done its initial jump to the newest message; before that the
+ * list briefly sits at index 0. The list keeps its position by item key when older rows are added
+ * above, so the reader stays where they were.
  */
 @Composable
 internal fun LoadOlderMessagesAtTop(

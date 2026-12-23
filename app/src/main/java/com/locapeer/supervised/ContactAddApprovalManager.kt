@@ -505,8 +505,7 @@ class ContactAddApprovalManager @Inject constructor(
         publish()
     }
 
-
-    private fun armTimeout(requestId: String, delayMs: Long = CONTACT_ADD_TIMEOUT_MS) {
+    private fun armTimeout(requestId: String, delayMs: Long) {
         timeouts[requestId]?.cancel()
         timeouts[requestId] = scope.launch {
             delay(delayMs)

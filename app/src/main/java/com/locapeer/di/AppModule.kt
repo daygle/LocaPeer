@@ -23,7 +23,4 @@ object AppModule {
     @Singleton
     fun provideNotificationManager(@ApplicationContext context: Context): NotificationManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-    // AppLockManager is already constructed via Hilt constructor injection, so no provider
-    // is needed here.
 }

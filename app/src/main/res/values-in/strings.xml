@@ -551,8 +551,6 @@
     <string name="history_empty_sub">Coba pilih tanggal lain atau periksa koneksi Anda.</string>
     <string name="history_start_time">Waktu Mulai</string>
     <string name="history_end_time">Waktu Selesai</string>
-    <string name="history_no_data_title">Tidak ada data lokasi</string>
-    <string name="history_no_data_sub">Tidak ada titik yang terekam untuk hari atau rentang waktu ini.</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">%1$d titik terekam</item>
     </plurals>

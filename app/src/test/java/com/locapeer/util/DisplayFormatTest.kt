@@ -7,6 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.Locale
+import java.util.Calendar
+import java.util.SimpleTimeZone
+import java.util.TimeZone
 
 /**
  * Area display for polygon fences.
@@ -91,6 +94,27 @@ class DisplayFormatTest {
             assertEquals("13 mph", DisplayFormat.speedValue(5.6f))
         } finally {
             DisplayFormat.useImperialSpeed = previousImperialSpeed
+        }
+    }
+
+    @Test
+    fun `a time of day skipped by today's clock change still reads as itself`() {
+        val zone = TimeZone.getDefault()
+        try {
+            val today = Calendar.getInstance()
+            // Clocks go forward from 02:00 to 03:00 today, so 02:30 does not exist locally.
+            val end = Calendar.getInstance().apply { add(Calendar.DAY_OF_MONTH, 30) }
+            TimeZone.setDefault(
+                SimpleTimeZone(
+                    zone.rawOffset, "Test",
+                    today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH), 0, 2 * 3_600_000,
+                    end.get(Calendar.MONTH), end.get(Calendar.DAY_OF_MONTH), 0, 2 * 3_600_000
+                )
+            )
+            assertEquals("02:30", DisplayFormat.clockMinute(150).padStart(5, '0').take(5))
+            assertEquals(DisplayFormat.clockMinute(150), com.locapeer.sharing.SharingSchedule.formatTime(150))
+        } finally {
+            TimeZone.setDefault(zone)
         }
     }
 }

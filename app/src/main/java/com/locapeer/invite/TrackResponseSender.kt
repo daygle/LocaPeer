@@ -76,7 +76,15 @@ class TrackResponseSender @Inject constructor(
                 .map { status -> status.values.any { connected -> connected } }
                 .distinctUntilChanged()
                 .filter { connected -> connected }
-                .collect { retryPendingNow() }
+                .collect {
+                    try {
+                        retryPendingNow()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Response retry pass failed", e)
+                    }
+                }
         }
     }
 

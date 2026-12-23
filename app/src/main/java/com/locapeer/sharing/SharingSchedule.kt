@@ -167,15 +167,7 @@ object SharingSchedule {
      * labels honour the user's 12/24-hour setting and match the locale-aware AM/PM strings used
      * everywhere else.
      */
-    fun formatTime(minuteOfDay: Int): String {
-        val time = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, minuteOfDay / 60)
-            set(Calendar.MINUTE, minuteOfDay % 60)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.time
-        return DisplayFormat.timeFormat().format(time)
-    }
+    fun formatTime(minuteOfDay: Int): String = DisplayFormat.clockMinute(minuteOfDay)
 
     // English fallbacks only apply before DisplayFormat.init (e.g. JVM unit tests);
     // in the app the Application seeds the context first.

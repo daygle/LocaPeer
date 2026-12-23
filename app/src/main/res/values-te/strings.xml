@@ -560,8 +560,6 @@
     <string name="history_empty_sub">మరో తేదీని ఎంచుకోవడానికి ప్రయత్నించండి లేదా మీ కనెక్షన్‌ని తనిఖీ చేయండి.</string>
     <string name="history_start_time">ప్రారంభ సమయం</string>
     <string name="history_end_time">ముగింపు సమయం</string>
-    <string name="history_no_data_title">స్థాన డేటా లేదు</string>
-    <string name="history_no_data_sub">ఈ రోజు లేదా సమయ పరిధిలో రికార్డ్ చేయబడిన పింగ్‌లు లేవు.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d పింగ్ రికార్డ్ చేయబడింది</item>
         <item quantity="other">%1$d పింగ్‌లు రికార్డ్ చేయబడ్డాయి</item>

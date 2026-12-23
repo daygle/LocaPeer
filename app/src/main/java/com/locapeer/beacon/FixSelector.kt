@@ -29,8 +29,8 @@ class FixSelector {
          * stays under the movement threshold on every step.
          *
          * Skipped while the caller reports the device as stationary (see [select]'s
-         * `stationaryHold`): at the stationary poll cadence (5 min) every fix arrives
-         * past this window, so the backstop would hand the pin to the next coarse
+         * `stationaryHold`): while stationary, fixes can arrive further apart than
+         * this window (the poll relaxes to 2 min), so the backstop would hand the pin to the next coarse
          * network fix and the "stationary pin stays sharp" promise above would never
          * hold beyond 90s. While stationary the age backstop is unnecessary anyway -
          * the position isn't supposed to change, genuine relocation still forces the

@@ -551,8 +551,6 @@
     <string name="history_empty_sub">Gbalịa họrọ ụbọchị ọzọ ma ọ bụ lelee njikọ gị.</string>
     <string name="history_start_time">Oge Mmalite</string>
     <string name="history_end_time">Oge Ngwụcha</string>
-    <string name="history_no_data_title">Enweghị data ebe</string>
-    <string name="history_no_data_sub">Enweghị pings edekọrọ maka ụbọchị a ma ọ bụ oge oge a.</string>
     <plurals name="history_pings_recorded">
         <item quantity="other">edekọrọ pings %1$d</item>
     </plurals>

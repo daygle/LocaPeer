@@ -560,8 +560,6 @@
     <string name="history_empty_sub">બીજી તારીખ પસંદ કરવાનો પ્રયાસ કરો અથવા તમારું કનેક્શન તપાસો.</string>
     <string name="history_start_time">શરૂઆતનો સમય</string>
     <string name="history_end_time">અંતિમ સમય</string>
-    <string name="history_no_data_title">કોઈ સ્થાન ડેટા નથી</string>
-    <string name="history_no_data_sub">આ દિવસ અથવા સમય મર્યાદા માટે કોઈ રેકોર્ડ કરેલા પિંગ્સ નથી.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d પિંગ રેકોર્ડ થયું</item>
         <item quantity="other">%1$d પિંગ્સ રેકોર્ડ થયા</item>

@@ -13,6 +13,7 @@ import com.locapeer.data.entity.PendingMessageEntity
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.HARDCODED_RELAYS
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -411,6 +412,9 @@ class NostrRelayClient @Inject constructor(
         /** Oldest `created_at` delivered for this page, for paging a relay without cursors. */
         var oldestCreatedAt = Long.MAX_VALUE
         var complete = false
+        /** This request's end-of-page step is queued or done. A request has one end, so a relay
+         *  that repeats EOSE cannot fill the inbound queue with them. Guarded by subsLock. */
+        var endQueued = false
         /** The relay answered CLOSED: no history will come, but none was delivered either, so
          *  this request never completes a catch-up on its own (see [catchUpFinishedEverywhere]). */
         var refused = false
@@ -514,7 +518,7 @@ class NostrRelayClient @Inject constructor(
                 // One bad event must not end the loop: nothing would be sent again.
                 try {
                     publishNow(next.event, next.queueIfUndelivered)
-                } catch (e: kotlinx.coroutines.CancellationException) {
+                } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Log.w(TAG, "Could not send kind ${next.event.kind}: ${e.javaClass.simpleName}")
@@ -523,24 +527,13 @@ class NostrRelayClient @Inject constructor(
         }
         scope.launch {
             for (frame in inboundEvents) {
-                if (frame is InboundFrame.EndOfPage) {
-                    // This loop is the only consumer of the inbound queue: if one page step
-                    // threw, the loop would end, the queue would fill, and no relay event
-                    // would be delivered again until the process restarted.
-                    try {
-                        frame.process()
-                    } catch (e: kotlinx.coroutines.CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.w(TAG, "History page step failed", e)
-                    }
-                    continue
+                if (frame is InboundFrame.Event) {
+                    // Release the reservation as the event leaves the queue.
+                    inboundQueuedBytes.addAndGet(-frame.bytes)
+                    inboundQueuedCount.decrementAndGet()
                 }
-                val queued = frame as InboundFrame.Event
-                val event = queued.event
-                // Release the reservation as the event leaves the queue.
-                inboundQueuedBytes.addAndGet(-queued.bytes)
-                inboundQueuedCount.decrementAndGet()
+                // Checked for every frame, not only events: a page end that found the queue full
+                // pauses reading too, and while it is paused no event arrives to resume it.
                 val resume = synchronized(recentEventLock) {
                     if (inboundBackpressured &&
                         inboundQueuedBytes.get() <= INBOUND_EVENT_QUEUE_RESUME_BYTES &&
@@ -553,7 +546,19 @@ class NostrRelayClient @Inject constructor(
                 // Events the recovering connection delivered while reading was paused were
                 // skipped, so ask every connected relay for them again.
                 if (resume) resubscribeAll()
-                _updates.emit(RelayUpdate.Event(event))
+                when (frame) {
+                    is InboundFrame.Event -> _updates.emit(RelayUpdate.Event(frame.event))
+                    // This loop is the only consumer of the inbound queue: if one page step
+                    // threw, the loop would end, the queue would fill, and no relay event
+                    // would be delivered again until the process restarted.
+                    is InboundFrame.EndOfPage -> try {
+                        frame.process()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "History page step failed", e)
+                    }
+                }
             }
         }
         try {
@@ -620,7 +625,7 @@ class NostrRelayClient @Inject constructor(
         try {
             obsolete.forEach { url -> pendingMessageDao.deleteForRelay(url) }
             previouslyWantedRelays = wanted
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Failed to prune outbox rows for removed relays", e)
@@ -672,7 +677,7 @@ class NostrRelayClient @Inject constructor(
                 relays.values.forEach { relay ->
                     try {
                         relay.keepAliveTick()
-                    } catch (e: kotlinx.coroutines.CancellationException) {
+                    } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
                         Log.w(TAG, "Keep-alive tick failed for ${relayLogHost(relay.url)}", e)
@@ -709,8 +714,15 @@ class NostrRelayClient @Inject constructor(
     }
 
     private suspend fun publishNow(event: NostrEvent, queueIfUndelivered: Boolean) {
-        val wrap = wrapForRelay(event, ephemeral = !queueIfUndelivered) ?: return
         val frame = eventFrame(event)
+        val wrap = when (val outcome = wrapForRelay(event, ephemeral = !queueIfUndelivered)) {
+            is WrapOutcome.Ready -> outcome.wrap
+            WrapOutcome.Impossible -> return
+            WrapOutcome.KeyUnavailable -> {
+                if (queueIfUndelivered) relays.keys.forEach { queueForRetry(it, listOf(frame)) }
+                return
+            }
+        }
         // An event can wait here while earlier ones are wrapped, and the user can remove its
         // contact meanwhile. Check under the outbox lock, as [queuePending] does, so it cannot
         // reach a relay after [purgeQueuedFor] ran; the removal notices stay exempt.
@@ -730,23 +742,14 @@ class NostrRelayClient @Inject constructor(
         add(json.encodeToJsonElement(event))
     }.toString()
 
-    /** [event] in a fresh NIP-59 gift wrap for its recipient, or null if it cannot be sent. */
-    private suspend fun wrapForRelay(event: NostrEvent, ephemeral: Boolean): NostrEvent? {
-        val recipient = GiftWrap.recipientOf(event)
-        if (recipient == null) {
-            Log.w(TAG, "Not sending kind ${event.kind}: it names no recipient to wrap it for")
-            return null
+    /** [event] in a fresh NIP-59 gift wrap for its recipient, or why there is none. */
+    private suspend fun wrapForRelay(event: NostrEvent, ephemeral: Boolean): WrapOutcome {
+        val keypair = keyManager.loadedKeypair() ?: keyManager.getPrivateKeyHex()?.let { privHex ->
+            keyManager.getPublicKeyHex()?.let { privHex to it }
         }
-        val (privHex, pubHex) = keyManager.loadedKeypair()
-            ?: (keyManager.getPrivateKeyHex() to keyManager.getPublicKeyHex())
-        if (privHex == null || pubHex == null) return null
-        // A row queued under an identity since replaced can't be sealed: the seal would be signed
-        // by a key that is not the rumor's author, and the recipient rightly rejects that.
-        if (pubHex != event.pubkey) {
-            Log.w(TAG, "Not sending kind ${event.kind}: it was written by a previous identity")
-            return null
+        return wrapOutcome(event, keypair) { recipient, privHex ->
+            GiftWrap.wrap(event, recipient, privHex, crypto, ephemeral)
         }
-        return GiftWrap.wrap(event, recipient, privHex, crypto, ephemeral)
     }
 
     fun subscribe(subscriptionId: String, filter: NostrFilter) {
@@ -887,14 +890,25 @@ class NostrRelayClient @Inject constructor(
                 ) { entity ->
                     val event = eventOf(entity.content)
                         ?.takeUnless { isExpired(it, System.currentTimeMillis() / 1000L) }
-                    val wrap = event?.let { wrapForRelay(it, ephemeral = false) }
-                    if (event == null || wrap == null) {
-                        // Unreadable, expired or impossible to wrap: no later flush can send it either.
+                    if (event == null) {
+                        // Unreadable or expired: no later flush can send it either.
                         pendingMessageDao.delete(entity)
-                        true
-                    } else {
+                        return@flushPendingBatch true
+                    }
+                    when (val outcome = wrapForRelay(event, ephemeral = false)) {
                         // The row is deleted once the relay answers OK.
-                        relay.sendTracked(wrap.id, eventFrame(wrap), entity.content, event.id, entity.id)
+                        is WrapOutcome.Ready -> relay.sendTracked(
+                            outcome.wrap.id, eventFrame(outcome.wrap), entity.content, event.id, entity.id
+                        )
+                        WrapOutcome.Impossible -> {
+                            pendingMessageDao.delete(entity)
+                            true
+                        }
+                        // Nothing can be sealed right now: keep every row and try again shortly.
+                        WrapOutcome.KeyUnavailable -> {
+                            relay.scheduleOutboxRetry()
+                            false
+                        }
                     }
                 }
             }
@@ -972,7 +986,9 @@ class NostrRelayClient @Inject constructor(
 
         private fun endOfPage(socket: WebSocket, wireId: String, page: HistoryPage?) {
             val (id, request) = synchronized(subsLock) {
-                historyRequests.entries.firstOrNull { it.value.wireId == wireId }?.toPair()
+                historyRequests.entries.firstOrNull { it.value.wireId == wireId && !it.value.endQueued }
+                    ?.toPair()
+                    ?.also { (_, request) -> request.endQueued = true }
             } ?: return
             val cursor = page?.before
             val frame = InboundFrame.EndOfPage {
@@ -1082,12 +1098,13 @@ class NostrRelayClient @Inject constructor(
         }
 
         /**
-         * The relay refused an event for now (rate-limited:, error:, auth-required:). Pause the
+         * The relay refused an event for now (rate-limited:, error:, auth-required:), or the
+         * identity key can't be read right now to wrap one. Pause the
          * flush and flush again after a backoff - 5 s doubling to 5 min, reset by the next
          * accepted event - so the refused rows go out without waiting for a reconnect, and a
          * throttled flush stops sending into the limit instead of being disconnected for it.
          */
-        private fun scheduleOutboxRetry() {
+        fun scheduleOutboxRetry() {
             if (removed) return
             synchronized(outboxRetryLock) {
                 // One retry at a time; refusals of rows already sent are picked up by it.
@@ -1586,7 +1603,7 @@ class NostrRelayClient @Inject constructor(
                             scope.launch {
                                 try {
                                     authenticate(webSocket, challenge)
-                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
                                     Log.w(TAG, "Could not answer AUTH from $logHost: ${e.javaClass.simpleName}")
@@ -1718,6 +1735,46 @@ internal suspend fun queueThenFlush(
 ) {
     frames.forEach { queue(it) }
     if (isConnected()) flush()
+}
+
+/** What came of wrapping an event for its recipient; see [wrapOutcome]. */
+internal sealed interface WrapOutcome {
+    data class Ready(val wrap: NostrEvent) : WrapOutcome
+    /** No later attempt can succeed either, so a queued row for the event can go. */
+    data object Impossible : WrapOutcome
+    /** The identity is intact but unreadable right now (a Keystore hiccup): try again later. */
+    data object KeyUnavailable : WrapOutcome
+}
+
+/**
+ * Wraps [event] with [wrap] (given its recipient and the private key), telling an event that can
+ * never be sent from a [keypair] (private, public) that is only missing for now: treating the
+ * second as the first deleted every queued message on one Keystore error.
+ */
+internal inline fun wrapOutcome(
+    event: NostrEvent,
+    keypair: Pair<String, String>?,
+    wrap: (recipient: String, privHex: String) -> NostrEvent
+): WrapOutcome {
+    val recipient = GiftWrap.recipientOf(event)
+    if (recipient == null) {
+        Log.w(TAG, "Not sending kind ${event.kind}: it names no recipient to wrap it for")
+        return WrapOutcome.Impossible
+    }
+    val (privHex, pubHex) = keypair ?: return WrapOutcome.KeyUnavailable
+    // A row queued under an identity since replaced can't be sealed: the seal would be signed
+    // by a key that is not the rumor's author, and the recipient rightly rejects that.
+    if (pubHex != event.pubkey) {
+        Log.w(TAG, "Not sending kind ${event.kind}: it was written by a previous identity")
+        return WrapOutcome.Impossible
+    }
+    return try {
+        WrapOutcome.Ready(wrap(recipient, privHex))
+    } catch (e: Exception) {
+        // Too large for NIP-44, or a recipient key that is not a real point.
+        Log.w(TAG, "Not sending kind ${event.kind}: it can't be wrapped (${e.javaClass.simpleName})")
+        WrapOutcome.Impossible
+    }
 }
 
 /** Send rows in order, one in memory at a time, skipping any purged since [rowIds] was read. */

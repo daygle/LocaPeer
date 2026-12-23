@@ -105,7 +105,7 @@ class MessageSender @Inject constructor(
         }
     }
 
-    /** The work of [sendGroupMessage], for callers already in a job that runs to the end. */
+    /** Sends [content] to a circle, for callers already in a job that runs to the end. */
     internal suspend fun deliverGroupMessage(
         circleId: String,
         content: String,
@@ -118,7 +118,7 @@ class MessageSender @Inject constructor(
             else sendToCircle(circleId, content, replyTo) { it.copy(content = content) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            Log.e(TAG, "sendGroupMessage failed", e)
+            Log.e(TAG, "deliverGroupMessage failed", e)
         } finally {
             onResult(result)
         }

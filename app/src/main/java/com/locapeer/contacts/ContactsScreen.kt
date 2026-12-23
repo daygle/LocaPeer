@@ -72,7 +72,7 @@ fun ContactsScreen(
         }
     }
 
-    // Per-contact dialogs (unchanged)
+    // Per-contact dialogs
     var confirmAction by remember { mutableStateOf<Pair<ContactItem, DataAction>?>(null) }
     var editingContact by remember { mutableStateOf<ContactItem?>(null) }
     var nameInput by remember { mutableStateOf("") }

@@ -560,8 +560,6 @@
     <string name="history_empty_sub">Boshqa sanani tanlab ko‘ring yoki aloqani tekshiring.</string>
     <string name="history_start_time">Boshlanish vaqti</string>
     <string name="history_end_time">Tugash vaqti</string>
-    <string name="history_no_data_title">Joylashuv ma’lumotlari yo‘q</string>
-    <string name="history_no_data_sub">Ushbu kun yoki vaqt oralig‘i uchun yozilgan ma’lumotlar yo‘q.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d nuqta yozildi</item>
         <item quantity="other">%1$d nuqta yozildi</item>

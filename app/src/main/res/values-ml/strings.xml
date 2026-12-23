@@ -560,8 +560,6 @@
     <string name="history_empty_sub">മറ്റൊരു തീയതി തിരഞ്ഞെടുക്കാനോ കണക്ഷൻ പരിശോധിക്കാനോ ശ്രമിക്കുക.</string>
     <string name="history_start_time">തുടക്ക സമയം</string>
     <string name="history_end_time">അവസാന സമയം</string>
-    <string name="history_no_data_title">ലൊക്കേഷൻ ഡാറ്റ ലഭ്യമല്ല</string>
-    <string name="history_no_data_sub">ഈ ദിവസത്തേക്കോ സമയ പരിധിയിലേക്കോ റെക്കോർഡ് ചെയ്ത പിംഗുകളൊന്നുമില്ല.</string>
     <plurals name="history_pings_recorded">
         <item quantity="one">%1$d പിംഗ് റെക്കോർഡ് ചെയ്തു</item>
         <item quantity="other">%1$d പിംഗുകൾ റെക്കോർഡ് ചെയ്തു</item>
