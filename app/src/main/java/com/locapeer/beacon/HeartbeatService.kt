@@ -33,6 +33,7 @@ import com.locapeer.data.entity.ReadingStatus
 import com.locapeer.data.entity.RejectReason
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.onboarding.PermissionManager
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import com.locapeer.util.GeoMath
@@ -263,6 +264,9 @@ class HeartbeatService : LifecycleService() {
     private var stage = ServiceStage.STOPPED
     private val isStarted get() = stage != ServiceStage.STOPPED
     private val mayCollect get() = stage.mayCollect(isSos)
+    private var startedByAlarm = false
+    /** This start failed, but a later one can work: leave an alarm behind when the service stops. */
+    private var restartLater = false
 
     private val streamHealth = LocationStreamHealth()
     private var recoveryBoostUntilMs = 0L
@@ -819,13 +823,15 @@ class HeartbeatService : LifecycleService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Ensure service is in foreground immediately to prevent "Unable to start service" crashes on Android 8.0+
         // We call this BEFORE super.onStartCommand to be as fast as possible.
+        if (!isStarted) startedByAlarm = intent?.action == ACTION_PULSE_CHECK
         val foreground = startForegroundAndBroadcast()
 
         super.onStartCommand(intent, flags, startId)
         // Could not go foreground: the service has already stopped itself, so don't act on
         // the command (an SOS or live-view request would otherwise run without a service).
         if (!foreground) {
-            sosManager.onServiceSosChanged(false)
+            sosManager.onServiceStartRefused(intent?.action)
+            restartLater = intent?.action != ACTION_STOP && canRunInBackground()
             return START_NOT_STICKY
         }
         
@@ -876,6 +882,7 @@ class HeartbeatService : LifecycleService() {
                 isSos = false
                 intervalManager.setSosMode(enabled = false)
                 sosManager.onServiceSosChanged(false)
+                restartLater = false
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -907,6 +914,10 @@ class HeartbeatService : LifecycleService() {
         }
         return START_STICKY
     }
+
+    /** Without "Allow all the time" the system refuses every start that isn't made from the open app. */
+    private fun canRunInBackground(): Boolean =
+        PermissionManager.hasLocationPermission(this) && PermissionManager.hasBackgroundLocation(this)
 
     /** Returns false when the service could not go foreground and has stopped itself. */
     @SuppressLint("MissingPermission")
@@ -972,6 +983,7 @@ class HeartbeatService : LifecycleService() {
                 // would leak location the user had switched off.
                 Log.e(TAG, "Failed to load settings; refusing to start location sharing", e)
                 currentSettings = AppSettings(heartbeatEnabled = false)
+                restartLater = canRunInBackground()
             }
             // The service is sticky and restarts with a null intent after process
             // death, so an active SOS must be restored from the persisted flag.
@@ -1636,9 +1648,9 @@ class HeartbeatService : LifecycleService() {
         }
         stopActivityRecognition()
         try {
-            backstop.cancel()
+            if (restartLater) backstop.armRestart(restartDelayMs(startedByAlarm)) else backstop.cancel()
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to cancel doze backstop alarm", e)
+            Log.w(TAG, "Failed to update the backstop alarm", e)
         }
         try {
             if (::fusedLocation.isInitialized) {
