@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.edit
 import com.locapeer.MainActivity
@@ -19,10 +20,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
 internal const val NOTIF_ID_SHARING_STOPPED = 1002
+private const val TAG = "SharingStoppedNotice"
 private const val NOTICE_PREFS = "sharing_stopped_notice"
 private const val KEY_HAS_RUN = "hasRun"
 
@@ -36,7 +39,7 @@ class SharingStoppedNotice @Inject constructor(
     private val prefs: AppPreferences,
 ) {
     // One thread and a fair lock: a restart right after a refused start must clear its notice.
-    private val scope = backgroundScope("SharingStoppedNotice", Dispatchers.IO.limitedParallelism(1))
+    private val scope = backgroundScope(TAG, Dispatchers.IO.limitedParallelism(1))
     private val mutex = Mutex()
     private val state get() = context.getSharedPreferences(NOTICE_PREFS, Context.MODE_PRIVATE)
 
@@ -48,12 +51,23 @@ class SharingStoppedNotice @Inject constructor(
         }
     }
 
+    /** The service stopped because neither sharing nor an SOS is on. */
+    fun onServiceSwitchedOff(): Job = scope.launch {
+        mutex.withLock { state.edit { putBoolean(KEY_HAS_RUN, false) } }
+    }
+
     /** The service is down. Does nothing if neither sharing nor an SOS is on. */
     fun show(): Job = scope.launch {
         mutex.withLock {
             if (!state.getBoolean(KEY_HAS_RUN, false)) return@withLock
-            // Strict: unreadable settings must not claim that sharing was on.
-            if (!prefs.heartbeatEnabledStrict() && !prefs.settings.first().sosActive) return@withLock
+            val wanted = try {
+                prefs.heartbeatEnabledStrict() || prefs.settings.first().sosActive
+            } catch (e: IOException) {
+                // It ran and wasn't switched off since.
+                Log.w(TAG, "Settings can't be read", e)
+                true
+            }
+            if (!wanted) return@withLock
             state.edit { putBoolean(KEY_HAS_RUN, false) }
             post()
         }
