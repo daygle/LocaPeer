@@ -242,7 +242,7 @@ fun HistoryReportScreen(
                     InputChip(
                         selected = true,
                         onClick = { showFilters = true },
-                        label = { Text("${DisplayFormat.clockMinute(startMinute)} – ${rangeEndLabel(endMinute)}") },
+                        label = { Text("${DisplayFormat.clockMinute(startMinute)} - ${rangeEndLabel(endMinute)}") },
                         leadingIcon = { Icon(Icons.Default.AccessTime, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             IconButton(onClick = { vm.resetTimeRange() }, modifier = Modifier.size(24.dp)) {
@@ -322,7 +322,7 @@ fun HistoryReportScreen(
                         TextButton(onClick = { showStartTimePicker = true }, contentPadding = PaddingValues(0.dp)) {
                             Text(DisplayFormat.clockMinute(startMinute))
                         }
-                        Text("–", modifier = Modifier.padding(horizontal = 8.dp))
+                        Text("-", modifier = Modifier.padding(horizontal = 8.dp))
                         TextButton(onClick = { showEndTimePicker = true }, contentPadding = PaddingValues(0.dp)) {
                             Text(rangeEndLabel(endMinute))
                         }
@@ -516,7 +516,7 @@ private fun HistorySpanCard(
         is HistoryListEntry.Trip -> "$motion · ~${DisplayFormat.distanceValue(span.distanceM)}"
     }
     val about = if (span is HistoryListEntry.Stop && span.isApproximate) "~" else ""
-    val times = "$about${timeFormat.format(Date(span.startMs))} – $about${timeFormat.format(Date(span.endMs))}"
+    val times = "$about${timeFormat.format(Date(span.startMs))} - $about${timeFormat.format(Date(span.endMs))}"
     val duration = DisplayFormat.humanizeRemaining((span.endMs - span.startMs) / 1000)
     val expandable = span.readings.isNotEmpty()
 
@@ -584,7 +584,7 @@ private fun HistorySpanCard(
 @Composable
 private fun HistoryGapCard(gap: HistoryListEntry.Gap, timeFormat: SimpleDateFormat) {
     val first = timeFormat.format(Date(gap.firstMs))
-    val span = if (gap.count == 1) first else "$first – ${timeFormat.format(Date(gap.lastMs))}"
+    val span = if (gap.count == 1) first else "$first - ${timeFormat.format(Date(gap.lastMs))}"
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)

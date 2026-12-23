@@ -15,6 +15,7 @@ import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
+import com.locapeer.messaging.AttachmentDrafts
 import com.locapeer.messaging.ChatScreen
 import com.locapeer.messaging.ConversationListScreen
 import com.locapeer.messaging.ConversationSummary
@@ -189,6 +190,8 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.chatsUnreadTotal).thenReturn(MutableStateFlow(3))
         Mockito.`when`(vm.circlesUnreadTotal).thenReturn(MutableStateFlow(1))
         Mockito.`when`(vm.searchQuery).thenReturn(MutableStateFlow(""))
+        Mockito.`when`(vm.messageHits).thenReturn(MutableStateFlow(emptyList()))
+        Mockito.`when`(vm.drafts).thenReturn(AttachmentDrafts())
         Mockito.`when`(vm.sortOrder).thenReturn(MutableStateFlow(SortOrder.DATE))
         Mockito.`when`(vm.mutedConversations).thenReturn(MutableStateFlow(emptySet()))
         Mockito.`when`(vm.outdatedContacts).thenReturn(MutableStateFlow(emptySet()))
@@ -302,7 +305,7 @@ class StoreScreenshotsTest {
             ConversationSummary(
                 peer = peers.getValue(MAYA_ID),
                 lastMessage = message(
-                    id = "m1", peerId = MAYA_ID, content = "Just parked — see you in five.",
+                    id = "m1", peerId = MAYA_ID, content = "Just parked - see you in five.",
                     mine = false, minutesAgo = 1,
                 ),
             ),
@@ -324,7 +327,7 @@ class StoreScreenshotsTest {
             ConversationSummary(
                 peer = peers.getValue(JONAS_ID),
                 lastMessage = message(
-                    id = "m4", peerId = JONAS_ID, content = "I've paused sharing for now — nothing wrong, just need some quiet.",
+                    id = "m4", peerId = JONAS_ID, content = "I've paused sharing for now - nothing wrong, just need some quiet.",
                     mine = false, minutesAgo = 190,
                 ),
             ),
@@ -363,7 +366,7 @@ class StoreScreenshotsTest {
         val pin = "https://www.openstreetmap.org/?mlat=51.5074&mlon=-0.1278#map=17/51.5074/-0.1278"
         return listOf(
             message("h1", MAYA_ID, "Morning! Are we still on for the market?", false, 96),
-            message("h2", MAYA_ID, "Yes — leaving in ten minutes.", true, 92),
+            message("h2", MAYA_ID, "Yes - leaving in ten minutes.", true, 92),
             message("h3", MAYA_ID, "I'll be by the flower stand.", false, 74),
             message("h4", MAYA_ID, "Here's where I am.", false, 12),
             message("h5", MAYA_ID, pin, false, 11),
