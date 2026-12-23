@@ -34,7 +34,8 @@ class SosManager @Inject constructor(
     val isSosStarting = _isSosStarting.asStateFlow()
 
     // The service and map run in the same process. Runtime acknowledgments update the UI
-    // immediately; DataStore is only the restart record. A single writer preserves command order.
+    // immediately; DataStore is only the restart record, written when the user presses the button,
+    // so the app may die before the service acts on it. A single writer preserves command order.
     private val restartUpdates = Channel<Boolean>(Channel.CONFLATED)
     private var latestRestartState: Boolean? = null
     private val startTimeout = Runnable { _isSosStarting.value = false }
@@ -59,6 +60,7 @@ class SosManager @Inject constructor(
         if (_isSosActive.value || _isSosStarting.value) return true
         if (!PermissionManager.hasLocationPermission(context)) return false
         if (!startService(ACTION_SOS_ON)) return false
+        saveForRestart(true)
         _isSosStarting.value = true
         handler.postDelayed(startTimeout, SOS_CONFIRM_WINDOW_MS)
         return true
@@ -66,6 +68,7 @@ class SosManager @Inject constructor(
 
     @MainThread
     fun deactivateSos() {
+        saveForRestart(false)
         startService(ACTION_SOS_OFF)
     }
 
@@ -73,6 +76,10 @@ class SosManager @Inject constructor(
     internal fun onServiceSosChanged(active: Boolean) {
         _isSosActive.value = active
         clearStarting()
+        saveForRestart(active)
+    }
+
+    private fun saveForRestart(active: Boolean) {
         latestRestartState = active
         restartUpdates.trySend(active)
     }
@@ -81,8 +88,8 @@ class SosManager @Inject constructor(
     internal fun shouldResumeSos(persisted: Boolean): Boolean = latestRestartState ?: persisted
 
     /**
-     * The system refused the start that [action] asked for. An SOS from before the service died is
-     * kept for the next start, unless this one was to end it.
+     * The system refused the start that [action] asked for. An SOS from before the service died, or
+     * one just asked for, is kept for the next start, unless this one was to end it.
      */
     @MainThread
     internal fun onServiceStartRefused(action: String?) {
