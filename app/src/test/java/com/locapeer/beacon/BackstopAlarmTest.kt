@@ -35,4 +35,17 @@ class BackstopAlarmTest {
         assertTrue(backstopNeedsRearm(null, 1_000L))
         assertTrue(backstopNeedsRearm(2_000_000L, 1_000_000L))
     }
+
+    @Test
+    fun `an SOS is caught up within a minute and a running service keeps the alarm from firing`() {
+        assertEquals(min, backstopDelayMs(15_000L, isSos = true))
+        // Never earlier than the pulse it backs up.
+        assertEquals(5 * min, backstopDelayMs(5 * min, isSos = true))
+        // Pulses every 15 s: the alarm armed at 0 for 1:00 is moved out by the second pulse.
+        assertFalse(backstopNeedsRearm(min, min + 15_000L, isSos = true))
+        assertTrue(backstopNeedsRearm(min, min + 30_000L, isSos = true))
+        // Starting an SOS pulls in the ordinary alarm, and ending it moves the alarm out again.
+        assertTrue(backstopNeedsRearm(16 * min, min, isSos = true))
+        assertTrue(backstopNeedsRearm(min, 16 * min))
+    }
 }
