@@ -239,7 +239,7 @@ private fun ScheduleSection(scheduleRules: List<ScheduleRule>, onRulesChange: (L
 }
 
 /**
- * "Notify contacts": the contacts told when this user arrives at or leaves [area]. Nobody
+ * "Notify Contacts": the contacts told when this user arrives at or leaves [area]. Nobody
  * is told until a contact is picked here, and clearing every contact turns it off again.
  */
 @OptIn(ExperimentalMaterial3Api::class)
