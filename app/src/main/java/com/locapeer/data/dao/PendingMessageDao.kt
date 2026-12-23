@@ -36,7 +36,7 @@ interface PendingMessageDao {
     suspend fun isQueuedElsewhere(eventId: String, relayUrl: String): Boolean
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(msg: PendingMessageEntity)
+    suspend fun insert(msg: PendingMessageEntity): Long
 
     @Query("DELETE FROM pending_messages WHERE relayUrl = :relayUrl")
     suspend fun deleteForRelay(relayUrl: String)

@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.annotation.MainThread
 import com.locapeer.beacon.ACTION_SOS_OFF
 import com.locapeer.beacon.ACTION_SOS_ON
+import com.locapeer.beacon.ACTION_STOP
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.settings.AppPreferences
@@ -78,6 +79,15 @@ class SosManager @Inject constructor(
 
     @MainThread
     internal fun shouldResumeSos(persisted: Boolean): Boolean = latestRestartState ?: persisted
+
+    /**
+     * The system refused the start that [action] asked for. An SOS from before the service died is
+     * kept for the next start, unless this one was to end it.
+     */
+    @MainThread
+    internal fun onServiceStartRefused(action: String?) {
+        if (action == ACTION_SOS_OFF || action == ACTION_STOP) onServiceSosChanged(false) else onServiceDestroyed()
+    }
 
     @MainThread
     internal fun onServiceDestroyed() {

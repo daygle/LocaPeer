@@ -31,31 +31,38 @@ internal class PulseBackstop(private val context: Context) {
             val slack = if (isSos) 0L else PULSE_BACKSTOP_SLACK_MS
             val triggerAt = SystemClock.elapsedRealtime() + backstopDelayMs(pulseDelayMs, isSos) + slack
             if (!backstopNeedsRearm(armedAtMs, triggerAt, isSos)) return
-            val alarmManager = alarmManager()
             // Exact when permitted: on Android 12+ only exact-alarm delivery grants the
             // temporary allowlist that allows the revive-if-died foreground-service
             // start; an inexact alarm still reaches the running service but its
             // allowlist forbids the FGS start, so the revival would be silently
             // dropped. Inexact remains the fallback for the pulse-catch-up case.
             // When battery is low, we prefer inexact alarms to save power unless SOS is active.
-            val useExact = !lowBattery || isSos
-            val pi = pulseCheckIntent()
-            if (useExact && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms())) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi
-                )
-            } else {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi
-                )
-            }
+            set(triggerAt, exact = !lowBattery || isSos)
             armedAtMs = triggerAt
         } catch (e: Exception) {
             Log.w(TAG, "Failed to arm doze backstop alarm", e)
         }
     }
 
+    /** Starts the service again in [delayMs], after a start that failed. */
+    fun armRestart(delayMs: Long) = try {
+        set(SystemClock.elapsedRealtime() + delayMs, exact = true)
+    } catch (e: Exception) {
+        Log.w(TAG, "Failed to arm the restart alarm", e)
+        Unit
+    }
+
     fun cancel() = alarmManager().cancel(pulseCheckIntent())
+
+    private fun set(triggerAtMs: Long, exact: Boolean) {
+        val alarmManager = alarmManager()
+        val pi = pulseCheckIntent()
+        if (exact && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms())) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtMs, pi)
+        } else {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtMs, pi)
+        }
+    }
 
     private fun alarmManager() = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 

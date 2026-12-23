@@ -156,6 +156,20 @@ class PendingMessageOutboxTest {
     }
 
     @Test
+    fun `a flush skips a row that was sent while it waited for the lock`() = runBlocking {
+        queue("wss://a", event("1", """[["p","$other"]]"""))
+        // Not on its way when the flush looks first; sent by the time it holds the lock.
+        val inFlight = ArrayDeque(listOf(false, true))
+        val attempts = mutableListOf<String>()
+
+        db.pendingMessageDao().flushPendingBatch(
+            db.pendingMessageDao().getIdsForRelay("wss://a"), Mutex(), isInFlight = { inFlight.removeFirst() }
+        ) { row -> attempts.add(row.id()) }
+
+        assertEquals(emptyList<String>(), attempts)
+    }
+
+    @Test
     fun `an unknown key leaves the whole outbox in place`() = runBlocking {
         queue("wss://a", event("1", """[["p","$other"]]"""))
 

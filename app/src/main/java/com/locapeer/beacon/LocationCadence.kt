@@ -42,6 +42,13 @@ internal fun backstopDelayMs(pulseDelayMs: Long, isSos: Boolean = false): Long =
     else -> WATCHDOG_MIN_DELAY_MS
 }
 
+/**
+ * When to try again after the service could not start: soon, in case an SOS has to resume. If the
+ * alarm made that attempt, another one so soon is unlikely to do better.
+ */
+internal fun restartDelayMs(startedByAlarm: Boolean): Long =
+    if (startedByAlarm) WATCHDOG_MIN_DELAY_MS else SOS_BACKSTOP_DELAY_MS
+
 /** Whether an alarm armed for [armedAtMs] (null = none) must be re-armed for [wantedAtMs]. */
 internal fun backstopNeedsRearm(armedAtMs: Long?, wantedAtMs: Long, isSos: Boolean = false): Boolean =
     armedAtMs == null || armedAtMs > wantedAtMs ||
