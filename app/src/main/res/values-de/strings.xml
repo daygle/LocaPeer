@@ -29,13 +29,13 @@
     <string name="peer_category_messaging_title">Messaging</string>
     <string name="peer_category_retention_subtitle">Remote-Verlauf und Löschen</string>
     <string name="peer_category_retention_title">Datenaufbewahrung</string>
-    <string name="peer_category_safety_subtitle">SOS, verpasste Aktualisierungen, Nähe, Aufsicht</string>
+    <string name="peer_category_safety_subtitle">SOS, verpasste Aktualisierungen, Nähe</string>
     <string name="peer_category_safety_title">Sicherheit &amp; Warnungen</string>
     <string name="peer_category_sharing_subtitle">Rollen, Genauigkeit und Zeitplan</string>
     <string name="peer_category_privacy_title">Datenschutz</string>
     <string name="peer_category_privacy_subtitle">Genauigkeit, Pause und vorübergehendes Teilen</string>
     <string name="peer_category_security_title">Sicherheit</string>
-    <string name="peer_category_security_subtitle">Überwachungssteuerung</string>
+    <string name="peer_category_security_subtitle">Betreuungssteuerung</string>
     <string name="peer_category_sharing_title">Standort</string>
     <string name="scan_add_share">Hinzufügen &amp; Teilen</string>
     <string name="scan_grant_permission">Berechtigung erteilen</string>
@@ -59,8 +59,8 @@
     <string name="backup_section_geofences">Geofences</string>
     <string name="backup_section_settings">Einstellungen</string>
 
-    <!-- ── Überwachungsanforderungsdialog (MainActivity) ──────────────────────── -->
-    <string name="supervision_request_title">Überwachungsanfrage</string>
+    <!-- ── Betreuungsanforderungsdialog (MainActivity) ──────────────────────── -->
+    <string name="supervision_request_title">Betreuungsanfrage</string>
     <string name="supervision_request_message">\"%1$s\" fordert Zugriff auf seine Einstellungen an. Erlauben?</string>
 
     <!-- ── Einstellungsbildschirm ────────────────────────────────────────────────── -->
@@ -110,10 +110,10 @@
     <string name="settings_lookup_addresses_subtitle">Postanschriften für Verlaufspunkte und angetippte Karten-Pins anzeigen sowie Adresssuche beim Platzieren von Geofences. Sendet diese Koordinaten bzw. den eingegebenen Suchtext an den Geocoding-Dienst Ihres Geräts (normalerweise Google).</string>
 
     <!-- Sicherheit -->
-    <string name="settings_supervision_active">Überwachung aktiv</string>
+    <string name="settings_supervision_active">Betreuung aktiv</string>
     <string name="settings_supervision_active_subtitle">Einstellungen erfordern Genehmigung des Betreuers</string>
-    <string name="settings_supervision_pending">Aufsicht angefordert</string>
-    <string name="settings_supervision_pending_subtitle">Warten auf die Annahme durch Ihre Aufsichtsperson. Bis dahin bleiben die Einstellungen entsperrt.</string>
+    <string name="settings_supervision_pending">Betreuung angefordert</string>
+    <string name="settings_supervision_pending_subtitle">Warten auf die Annahme durch Ihre Betreuungsperson. Bis dahin bleiben die Einstellungen entsperrt.</string>
     <string name="settings_disable_supervised">Betreuten Modus deaktivieren</string>
     <string name="settings_supervised_mode">Betreuter Modus</string>
     <string name="settings_supervised_mode_subtitle">Genehmigung des Betreuers für Zugriff auf Einstellungen erforderlich</string>
@@ -413,7 +413,7 @@
         <item quantity="one">%1$d aktive Freigaberegel</item>
         <item quantity="other">%1$d aktive Freigaberegeln</item>
     </plurals>
-    <string name="peer_section_alerts">Warnungen &amp; Überwachung</string>
+    <string name="peer_section_alerts">Warnungen &amp; Betreuung</string>
     <string name="peer_sos_contact">SOS-Kontakt</string>
     <string name="peer_sos_sub">Ihre Notfallwarnungen erhalten, auch wenn die Freigabe pausiert ist</string>
     <string name="peer_missed_alert">Warnung bei verpasstem Standort</string>
@@ -429,7 +429,7 @@
         <item quantity="other">%1$d aktive Regeln</item>
     </plurals>
     <string name="peer_geofences_sub">Ankunfts- und Abfahrtszonen für %1$s einrichten</string>
-    <string name="peer_supervise">Dieses Gerät überwachen</string>
+    <string name="peer_supervise">Dieses Gerät betreuen</string>
     <string name="peer_supervise_on">Sie empfangen und genehmigen Entsperranfragen von %1$s</string>
     <string name="peer_supervise_off">%1$s erlauben, Ihnen Entsperranfragen im betreuten Modus zu senden</string>
     <string name="peer_messaging_sub">Chat-Nachrichten von %1$s aktivieren/deaktivieren</string>
@@ -674,8 +674,8 @@
     <string name="schedule_end">Ende</string>
     <string name="schedule_overnight">Über Nacht: aktiv von %1$s bis %2$s am nächsten Tag</string>
 
-    <!-- ── Überwachungs-Gate ───────────────────────────────────────────────── -->
-    <string name="gate_title">Gerät wird überwacht</string>
+    <!-- ── Betreuungs-Gate ───────────────────────────────────────────────── -->
+    <string name="gate_title">Gerät wird betreut</string>
     <string name="gate_message">Für den Zugriff auf die Einstellungen ist die Genehmigung des Betreuers erforderlich.</string>
     <string name="gate_request_access">Zugriff anfordern</string>
     <string name="gate_waiting">Warten auf Genehmigung des Betreuers…</string>
@@ -765,8 +765,8 @@
 
     <!-- ── Toasts ─────────────────────────────────────────────────────────── -->
     <string name="toast_declined_contact">Kontaktanfrage von %1$s abgelehnt</string>
-    <string name="toast_now_supervising">Überwacht nun das Gerät von %1$s</string>
-    <string name="toast_declined_supervision">Überwachungsanfrage von %1$s abgelehnt</string>
+    <string name="toast_now_supervising">Betreut nun das Gerät von %1$s</string>
+    <string name="toast_declined_supervision">Betreuungsanfrage von %1$s abgelehnt</string>
     <!-- ── Programmatic strings (built in ViewModels/helpers) ─────────────── -->
     <string name="time_just_now">Gerade eben</string>
     <string name="time_minutes_ago">vor %1$d Min.</string>
@@ -956,9 +956,9 @@
     <string name="relays_down_closed">Vom Relay geschlossen</string>
     <string name="relays_down_failed">Verbindung fehlgeschlagen</string>
     <string name="relays_down_retry_at">Neuer Versuch um %1$s</string>
-    <string name="settings_enable_supervised_lockout_warning">Solange der betreute Modus aktiv ist, erfordern das Ändern von Einstellungen, das Entfernen deines Supervisors oder das Deaktivieren jeweils die Zustimmung deines Supervisors. Ist dieser nicht erreichbar, kannst du ausgesperrt bleiben, bis er antwortet.</string>
-    <string name="contacts_supervisor_locked">Du kannst deinen Supervisor nicht entfernen, solange der betreute Modus aktiv ist. Deaktiviere zuerst den betreuten Modus.</string>
-    <string name="peer_sharing_supervisor_locked">Der betreute Modus ist aktiv, daher kann die Standortfreigabe an deinen Supervisor hier nicht deaktiviert werden.</string>
+    <string name="settings_enable_supervised_lockout_warning">Solange der betreute Modus aktiv ist, erfordern das Ändern von Einstellungen, das Entfernen deines Betreuers oder das Deaktivieren jeweils die Zustimmung deines Betreuers. Ist dieser nicht erreichbar, kannst du ausgesperrt bleiben, bis er antwortet.</string>
+    <string name="contacts_supervisor_locked">Du kannst deinen Betreuer nicht entfernen, solange der betreute Modus aktiv ist. Deaktiviere zuerst den betreuten Modus.</string>
+    <string name="peer_sharing_supervisor_locked">Der betreute Modus ist aktiv, daher kann die Standortfreigabe an deinen Betreuer hier nicht deaktiviert werden.</string>
     <string name="settings_temporary_location_share">Temporäre Standortfreigabe</string>
     <string name="app_lock_no_credential">Auf diesem Gerät ist keine Bildschirmsperre eingerichtet, daher gibt es nichts zum Entsperren. Richte in den Geräteeinstellungen eine PIN, ein Muster, ein Passwort oder biometrische Daten ein und öffne LocaPeer dann erneut.</string>
     <string name="app_lock_crypto_failed">Sicherer Authentifizierungsschlüssel konnte nicht initialisiert werden.</string>
@@ -990,7 +990,7 @@
     <string name="queued_message_hide">Ausblenden</string>
     <string name="queued_messages_flush">Jetzt senden</string>
     <string name="change_generic">• Einstellung fürs Teilen geändert</string>
-    <string name="change_notif_title">Überwachtes Gerät hat Einstellungen geändert</string>
+    <string name="change_notif_title">Betreutes Gerät hat Einstellungen geändert</string>
     <string name="change_pause">• Teilen mit %1$s pausiert</string>
     <string name="change_precision">• Standortgenauigkeit für %1$s geändert</string>
     <string name="change_resume">• Teilen mit %1$s fortgesetzt</string>
@@ -1000,39 +1000,39 @@
     <string name="change_sos">• SOS-Kontakt-Status für %1$s geändert</string>
     <string name="change_temp_end">• Temporäre Freigabe beendet</string>
     <string name="change_temp_start">• Temporäre Freigabe mit %1$s gestartet</string>
-    <string name="circle_leave_supervised">Diesen Kreis zu verlassen erfordert deine Aufsichtsperson – bitte sie, ihn von deinem Gerät zu entfernen.</string>
-    <string name="contact_add_request_message">Dein überwachtes Gerät möchte „%1$s“ als neuen Standort-Teilen-Kontakt hinzufügen. Die Zustimmung startet den Teilen-Handshake.</string>
+    <string name="circle_leave_supervised">Diesen Kreis zu verlassen erfordert deine Betreuungsperson – bitte sie, ihn von deinem Gerät zu entfernen.</string>
+    <string name="contact_add_request_message">Dein betreutes Gerät möchte „%1$s“ als neuen Standort-Teilen-Kontakt hinzufügen. Die Zustimmung startet den Teilen-Handshake.</string>
     <string name="contact_add_request_title">Neuen Teilen-Kontakt erlauben?</string>
     <string name="conv_cd_muted">Mitteilungen stumm</string>
     <string name="conv_mute">Mitteilungen stummschalten</string>
     <string name="conv_unmute">Mitteilungen wieder aktivieren</string>
-    <string name="incoming_awaiting_approval">Warten auf Genehmigung durch deine Aufsichtsperson…</string>
+    <string name="incoming_awaiting_approval">Warten auf Genehmigung durch deine Betreuungsperson…</string>
     <string name="notif_supervised_invite_text">Zustimmen, um die Einstellungen dieses Geräts hinter deren Freigabe zu sperren. Du kannst jederzeit die Entsperrung anfragen.</string>
-    <string name="notif_supervised_invite_title">%1$s möchte dich beaufsichtigen</string>
-    <string name="notif_supervised_wipe_text">Ein überwachtes Gerät hat eine Löschmitteilung gesendet und seine Identität gelöscht. Missed-Heartbeat-Warnungen sind zu erwarten; entferne den Kontakt, wenn du bereit bist.</string>
-    <string name="notif_supervised_wipe_title">Überwachtes Gerät hat sich gelöscht</string>
-    <string name="notif_supervision_ended_text">Deine Aufsichtsperson hat die Überwachung dieses Geräts beendet. Einstellungen sind entsperrt.</string>
-    <string name="notif_supervision_ended_title">Überwachung beendet</string>
-    <string name="notif_supervisor_unknown_request_text">Das anfragende Gerät ist nicht in deinen Kontakten. Füge es zuerst als Kontakt hinzu und lass es die Überwachung erneut anfragen.</string>
-    <string name="notif_supervisor_unknown_request_title">Unbekanntes Gerät hat Überwachung angefragt</string>
+    <string name="notif_supervised_invite_title">%1$s möchte dich betreuen</string>
+    <string name="notif_supervised_wipe_text">Ein betreutes Gerät hat eine Löschmitteilung gesendet und seine Identität gelöscht. Missed-Heartbeat-Warnungen sind zu erwarten; entferne den Kontakt, wenn du bereit bist.</string>
+    <string name="notif_supervised_wipe_title">Betreutes Gerät hat sich gelöscht</string>
+    <string name="notif_supervision_ended_text">Deine Betreuungsperson hat die Betreuung dieses Geräts beendet. Einstellungen sind entsperrt.</string>
+    <string name="notif_supervision_ended_title">Betreuung beendet</string>
+    <string name="notif_supervisor_unknown_request_text">Das anfragende Gerät ist nicht in deinen Kontakten. Füge es zuerst als Kontakt hinzu und lass es die Betreuung erneut anfragen.</string>
+    <string name="notif_supervisor_unknown_request_title">Unbekanntes Gerät hat Betreuung angefragt</string>
     <string name="onboarding_bg_location_hint">Ab Android 11 wird der Hintergrund-Standort nur in den Systemeinstellungen vergeben - die App kann nicht direkt danach fragen.</string>
     <string name="onboarding_bg_open_settings">Systemeinstellungen öffnen</string>
     <string name="onboarding_bg_skip">Vorerst überspringen</string>
-    <string name="peer_supervise_disable_confirm">Nicht mehr beaufsichtigen</string>
+    <string name="peer_supervise_disable_confirm">Nicht mehr betreuen</string>
     <string name="peer_supervise_disable_message">Das Gerät von %1$s wird entsperrt und benachrichtigt. Missed-Heartbeat-Warnungen werden wieder ausgeschaltet.</string>
-    <string name="peer_supervise_disable_title">Nicht mehr beaufsichtigen?</string>
+    <string name="peer_supervise_disable_title">Nicht mehr betreuen?</string>
     <string name="peer_supervise_enable_message">%1$s muss die Anfrage auf dem eigenen Gerät bestätigen, bevor die Einstellungen hinter deiner Freigabe gesperrt werden. Missed-Heartbeat-Warnungen werden für das Gerät aktiviert.</string>
-    <string name="peer_supervise_enable_title">Dieses Gerät beaufsichtigen?</string>
-    <string name="pending_awaiting_approval">Warten auf Genehmigung der Aufsichtsperson…</string>
-    <string name="scan_add_denied">Deine Aufsichtsperson hat das Hinzufügen dieses Kontakts abgelehnt.</string>
-    <string name="scan_add_waiting">Warten auf deine Aufsichtsperson…</string>
-    <string name="scan_add_waiting_subtitle">Das Hinzufügen eines Kontakts erfordert unter Aufsicht deren Zustimmung. Die Entscheidung folgt in Kürze.</string>
+    <string name="peer_supervise_enable_title">Dieses Gerät betreuen?</string>
+    <string name="pending_awaiting_approval">Warten auf Genehmigung der Betreuungsperson…</string>
+    <string name="scan_add_denied">Deine Betreuungsperson hat das Hinzufügen dieses Kontakts abgelehnt.</string>
+    <string name="scan_add_waiting">Warten auf deine Betreuungsperson…</string>
+    <string name="scan_add_waiting_subtitle">Das Hinzufügen eines Kontakts erfordert im betreuten Modus die Zustimmung deiner Betreuungsperson. Die Entscheidung folgt in Kürze.</string>
     <string name="settings_alert_notifications">Standort-Warnungen</string>
     <string name="settings_alert_notifications_subtitle">Geofence-, Nähe- und verpasste-Standort-Warnungen. SOS-Warnungen bleiben aktiv.</string>
     <string name="settings_disable_cancel">Anfrage abbrechen</string>
-    <string name="settings_disable_denied">Deine Aufsichtsperson hat die Entsperrung abgelehnt.</string>
-    <string name="settings_disable_timed_out">Keine rechtzeitige Antwort. Deine Aufsichtsperson ist vielleicht offline - später erneut versuchen.</string>
-    <string name="settings_disable_waiting">Warten auf die Zustimmung deiner Aufsichtsperson…</string>
+    <string name="settings_disable_denied">Deine Betreuungsperson hat die Entsperrung abgelehnt.</string>
+    <string name="settings_disable_timed_out">Keine rechtzeitige Antwort. Deine Betreuungsperson ist vielleicht offline - später erneut versuchen.</string>
+    <string name="settings_disable_waiting">Warten auf die Zustimmung deiner Betreuungsperson…</string>
     <string name="settings_erase_identity">Identität löschen &amp; alle Daten löschen</string>
     <string name="settings_erase_identity_card">Gefahrenzone</string>
     <string name="settings_erase_identity_confirm">Löschen und neu starten</string>
@@ -1048,11 +1048,11 @@
     <string name="settings_quiet_hours_end">Bis</string>
     <string name="settings_quiet_hours_start">Ruhe ab</string>
     <string name="settings_quiet_hours_subtitle">Nachrichten- und Standortwarnungen im folgenden Zeitfenster stummschalten. SOS bleibt aktiv.</string>
-    <string name="supervision_disable_request_message">%1$s möchte den betreuten Modus ausschalten. Die Zustimmung entsperrt die Einstellungen dauerhaft, bis eine neue Überwachungsanfrage angenommen wird.</string>
+    <string name="supervision_disable_request_message">%1$s möchte den betreuten Modus ausschalten. Die Zustimmung entsperrt die Einstellungen dauerhaft, bis eine neue Betreuungsanfrage angenommen wird.</string>
     <string name="supervision_disable_request_title">Dieses Gerät freigeben?</string>
-    <string name="toast_already_supervised">Bereits überwacht - lehne die Anfrage stattdessen ab</string>
-    <string name="toast_declined_supervision_invite">Überwachungsanfrage von %1$s abgelehnt</string>
-    <string name="toast_now_supervised">Wirst jetzt von %1$s überwacht</string>
+    <string name="toast_already_supervised">Bereits betreut - lehne die Anfrage stattdessen ab</string>
+    <string name="toast_declined_supervision_invite">Betreuungsanfrage von %1$s abgelehnt</string>
+    <string name="toast_now_supervised">Wirst jetzt von %1$s betreut</string>
     <string name="backup_corrupt">Diese Sicherungsdatei ist beschädigt oder unvollständig.</string>
     <string name="backup_newer_version">Diese Sicherung wurde mit einer neueren Version von LocaPeer erstellt. Aktualisiere die App, bevor du sie wiederherstellst.</string>
     <string name="notif_geofence_inside_title">%1$s befindet sich innerhalb von %2$s</string>
