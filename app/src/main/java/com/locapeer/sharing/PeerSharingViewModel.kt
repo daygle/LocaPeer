@@ -39,7 +39,6 @@ data class PeerSharingUiState(
     val peer: PeerEntity? = null,
     val config: PeerSharingConfig? = null,
     val proximityAlert: ProximityAlertEntity? = null,
-    val heartbeat: com.locapeer.data.entity.HeartbeatEntity? = null,
     /**
      * True when this peer is the user's supervisor and supervised mode is on. The user
      * may not stop sharing their location with their supervisor (disable sharing, or
@@ -49,6 +48,15 @@ data class PeerSharingUiState(
      */
     val supervisorLocked: Boolean = false,
 )
+
+/**
+ * The role to suggest to a contact when asking to see their location. Roles in a request are the
+ * contact's own, so seeing them means they SEND; it is both ways only while we already share with
+ * them. The contact still reviews the request and chooses.
+ */
+internal fun locationAccessRequestRole(ourRole: String): String =
+    if (ourRole == PeerEntity.ROLE_SEND || ourRole == PeerEntity.ROLE_SEND_RECEIVE) PeerEntity.ROLE_SEND_RECEIVE
+    else PeerEntity.ROLE_SEND
 
 /** Outcome of a manual remote-purge command, typed so the UI doesn't sniff message text. */
 data class PurgeResult(val message: String, val isError: Boolean = false)
@@ -66,7 +74,6 @@ class PeerSharingViewModel @Inject constructor(
     private val relayClient: NostrRelayClient,
     private val prefs: AppPreferences,
     private val peerManager: PeerManager,
-    private val heartbeatDao: com.locapeer.data.dao.HeartbeatDao,
     private val changeReporter: SupervisionChangeReporter,
     private val endedSender: SupervisionEndedSender,
     private val inviteSender: SupervisionInviteSender,
@@ -109,14 +116,13 @@ class PeerSharingViewModel @Inject constructor(
             val peerFlow = peerDao.observePeer(peerId)
             val configFlow = configDao.observeForPeer(peerId)
             val alertFlow = proximityAlertDao.observeForPeer(peerId)
-            val heartbeatFlow = heartbeatDao.observeLatestHeartbeat(peerId)
             val supervisorLockedFlow = prefs.settings.map {
                 it.supervisionActive && it.supervisorPubkey.equals(peerId, ignoreCase = true)
             }
 
-            combine(peerFlow, configFlow, alertFlow, heartbeatFlow, supervisorLockedFlow) {
-                peer, config, alert, hb, locked ->
-                PeerSharingUiState(peer, config, alert, hb, locked)
+            combine(peerFlow, configFlow, alertFlow, supervisorLockedFlow) {
+                peer, config, alert, locked ->
+                PeerSharingUiState(peer, config, alert, locked)
             }.collect {
                 _uiState.value = it
             }
@@ -204,6 +210,7 @@ class PeerSharingViewModel @Inject constructor(
                 // supervision the two devices just re-established.
                 endedSender.cancel(peer.publicKeyHex)
                 prefs.setSupervisionInviteAwaiting(currentPeerId, true)
+                prefs.setSupervisionStartedAt(currentPeerId, System.currentTimeMillis() / 1000)
                 sendSupervisionInvite(peer)
             } else {
                 configDao.clearSupervision(currentPeerId)
@@ -300,12 +307,8 @@ class PeerSharingViewModel @Inject constructor(
         }
     }
 
+    /** Ask the contact to share their location with us. */
     fun requestLocationAccess() {
-        // Ask the peer to grant us RECEIVE access (i.e., for them to SEND their location to us)
-        sendRoleChangeRequest(null)
-    }
-
-    fun sendRoleChangeRequest(requestedRole: String? = null) {
         launchToCompletion {
             // A key or crypto failure must surface as a log line, not crash the screen.
             try {
@@ -322,7 +325,7 @@ class PeerSharingViewModel @Inject constructor(
                     senderDeviceId = pubHex,
                     senderRelayUrl = myRelay,
                     isRoleChange = true,
-                    requestedRole = requestedRole
+                    requestedRole = locationAccessRequestRole(peer.locationRole)
                 )
                 relayClient.connect(peer.relayUrl)
                 relayClient.publishEvent(
