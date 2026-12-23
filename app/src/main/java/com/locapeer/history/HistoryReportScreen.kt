@@ -513,7 +513,8 @@ private fun HistorySpanCard(
         is HistoryListEntry.Stop -> address ?: motion
         is HistoryListEntry.Trip -> "$motion · ~${DisplayFormat.distanceValue(span.distanceM)}"
     }
-    val times = "${timeFormat.format(Date(span.startMs))} – ${timeFormat.format(Date(span.endMs))}"
+    val about = if (span is HistoryListEntry.Stop && span.isApproximate) "~" else ""
+    val times = "$about${timeFormat.format(Date(span.startMs))} – $about${timeFormat.format(Date(span.endMs))}"
     val duration = DisplayFormat.humanizeRemaining((span.endMs - span.startMs) / 1000)
     val expandable = span.readings.isNotEmpty()
 
