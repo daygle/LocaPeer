@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">വരുന്ന പിയർ സന്ദേശങ്ങൾ</string>
     <string name="notification_heartbeat_title">LocaPeer പ്രവർത്തിക്കുന്നു</string>
     <string name="notification_heartbeat_text">നിങ്ങളുടെ ലൊക്കേഷൻ മറ്റുള്ളവരുമായി പങ്കിടുന്നു</string>
+    <string name="notif_sharing_stopped_title">ലൊക്കേഷൻ പങ്കിടൽ നിലച്ചു</string>
+    <string name="notif_sharing_stopped_text">പുനരാരംഭിക്കാൻ ടാപ്പുചെയ്യുക</string>
 
     <!-- ── പൊതുവായ പ്രവർത്തനങ്ങൾ ──────────────────────────────────────── -->
     <string name="common_save">സംരക്ഷിക്കുക</string>

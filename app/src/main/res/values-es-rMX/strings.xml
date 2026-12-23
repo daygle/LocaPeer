@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Mensajes de contactos entrantes</string>
     <string name="notification_heartbeat_title">LocaPeer se está ejecutando</string>
     <string name="notification_heartbeat_text">Compartiendo su ubicación con otros</string>
+    <string name="notif_sharing_stopped_title">Se detuvo el uso compartido de la ubicación</string>
+    <string name="notif_sharing_stopped_text">Toca para reanudar</string>
 
     <!-- ── Acciones comunes / reutilizables ──────────────────────────────────────── -->
     <string name="common_save">Guardar</string>

@@ -12,6 +12,7 @@ class OutboxAckTrackerTest {
         tracker.sent("expired", "a", 1L, 0L)
         tracker.sent("recent", "b", 2L, 1L)
         tracker.sent("live", "c", null, 0L)
+        tracker.answered(sentAtMs = 2L)
         tracker.releaseTimedOutRows(30_000)
         assertFalse(tracker.isRowInFlight(1L))
         assertTrue(tracker.isRowInFlight(2L))
@@ -27,6 +28,7 @@ class OutboxAckTrackerTest {
         assertEquals(2, tracker.inFlightCount())
         tracker.acknowledged("e1")
         assertEquals(1, tracker.inFlightCount())
+        tracker.answered(sentAtMs = 1)
         tracker.expire(30_000)
         assertEquals(0, tracker.inFlightCount())
     }
@@ -50,10 +52,20 @@ class OutboxAckTrackerTest {
         assertFalse(tracker.isRowInFlight(3))
     }
 
+    @Test fun `events swallowed by a dead connection are handed back however long it took`() {
+        val tracker = OutboxAckTracker(ackTimeoutMs = 1_000)
+        tracker.sent("arrived", "m", pendingRowId = 1, nowMs = 0)
+        tracker.answered(sentAtMs = 10)
+        tracker.sent("lost", "m", pendingRowId = 2, nowMs = 20)
+        assertEquals(listOf("arrived"), tracker.expire(nowMs = 200_000).map { it.eventId })
+        assertEquals(listOf("lost"), tracker.drainOnClose().map { it.eventId })
+    }
+
     @Test fun `events a relay never answers expire instead of piling up`() {
         val tracker = OutboxAckTracker(ackTimeoutMs = 1_000)
         tracker.sent("old", "m", pendingRowId = 1, nowMs = 0)
         tracker.sent("new", "m", pendingRowId = 2, nowMs = 900)
+        tracker.answered(sentAtMs = 950)
         assertEquals(listOf("old"), tracker.expire(nowMs = 1_000).map { it.eventId })
         assertEquals(listOf("new"), tracker.drainOnClose().map { it.eventId })
     }

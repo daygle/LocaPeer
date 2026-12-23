@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">受信したピアメッセージ</string>
     <string name="notification_heartbeat_title">LocaPeerが実行中です</string>
     <string name="notification_heartbeat_text">現在地を他のユーザーと共有しています</string>
+    <string name="notif_sharing_stopped_title">位置情報の共有が停止しました</string>
+    <string name="notif_sharing_stopped_text">タップして再開</string>
 
     <!-- ── 共通/再利用可能なアクション ──────────────────────────────────────── -->
     <string name="common_save">保存</string>

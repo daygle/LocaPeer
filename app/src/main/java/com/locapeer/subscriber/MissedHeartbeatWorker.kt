@@ -22,9 +22,11 @@ import androidx.work.WorkerParameters
 import com.locapeer.MainActivity
 import com.locapeer.R
 import com.locapeer.beacon.HeartbeatService
+import com.locapeer.beacon.SharingStoppedNotice
 import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
+import com.locapeer.onboarding.PermissionManager
 import com.locapeer.settings.AppPreferences
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -76,6 +78,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
     private val peerDao: PeerDao,
     private val sharingConfigDao: PeerSharingConfigDao,
     private val prefs: AppPreferences,
+    private val stoppedNotice: SharingStoppedNotice,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -186,9 +189,10 @@ class MissedHeartbeatWorker @AssistedInject constructor(
      * restart is silently dropped, so fall back to it only when the exact-alarm
      * permission is missing (still correct pre-12, and harmless otherwise).
      */
-    private fun ensureHeartbeatServiceRunning(serviceWanted: Boolean) {
+    private suspend fun ensureHeartbeatServiceRunning(serviceWanted: Boolean) {
         if (!serviceWanted || HeartbeatService.isRunning) return
         val ctx = applicationContext
+        if (!PermissionManager.canRestartUnattended(ctx)) stoppedNotice.show().join()
         val hasLocation =
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED

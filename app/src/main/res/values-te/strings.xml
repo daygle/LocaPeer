@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">వచ్చే పీర్ సందేశాలు</string>
     <string name="notification_heartbeat_title">LocaPeer రన్ అవుతోంది</string>
     <string name="notification_heartbeat_text">మీ స్థానాన్ని ఇతరులతో పంచుకుంటున్నారు</string>
+    <string name="notif_sharing_stopped_title">స్థానం భాగస్వామ్యం ఆగిపోయింది</string>
+    <string name="notif_sharing_stopped_text">మళ్లీ ప్రారంభించడానికి నొక్కండి</string>
 
     <!-- ── సాధారణ చర్యలు ──────────────────────────────────────── -->
     <string name="common_save">సేవ్ చేయి</string>

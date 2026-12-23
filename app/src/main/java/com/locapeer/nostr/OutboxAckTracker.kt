@@ -8,7 +8,8 @@ package com.locapeer.nostr
  * An entry is resolved by [acknowledged]; on a socket close, [drainOnClose] hands back the
  * entries still awaiting an answer so the caller can keep (or re-create) their outbox rows.
  * A relay that never sends `OK` must not make the outbox grow forever, so entries older than
- * [ackTimeoutMs] are treated as delivered and returned by [expire] for cleanup.
+ * [ackTimeoutMs] are treated as delivered and returned by [expire] for cleanup, but only once the
+ * relay [answered] something sent after them: a dead connection swallows events in silence.
  *
  * Thread-safe: called from OkHttp callback threads and publishing coroutines.
  */
@@ -26,6 +27,13 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
     )
 
     private val inFlight = LinkedHashMap<String, InFlight>()
+    private var answeredUpToMs = Long.MIN_VALUE
+
+    /** The relay answered something sent at [sentAtMs], so all that was sent before it arrived too. */
+    @Synchronized
+    fun answered(sentAtMs: Long) {
+        answeredUpToMs = maxOf(answeredUpToMs, sentAtMs)
+    }
 
     @Synchronized
     fun sent(eventId: String, message: String, pendingRowId: Long?, nowMs: Long, innerId: String = eventId) {
@@ -57,10 +65,10 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
         }
     }
 
-    /** Removes and returns entries sent more than [ackTimeoutMs] ago without an answer. */
+    /** Removes and returns entries that arrived but got no `OK` within [ackTimeoutMs]. */
     @Synchronized
     fun expire(nowMs: Long): List<InFlight> {
-        val expired = inFlight.values.filter { nowMs - it.sentAtMs >= ackTimeoutMs }
+        val expired = inFlight.values.filter { nowMs - it.sentAtMs >= ackTimeoutMs && it.sentAtMs < answeredUpToMs }
         expired.forEach { inFlight.remove(it.eventId) }
         return expired
     }

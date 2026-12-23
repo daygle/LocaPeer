@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">傳入的對等訊息</string>
     <string name="notification_heartbeat_title">LocaPeer 正在執行</string>
     <string name="notification_heartbeat_text">正在與他人分享您的位置</string>
+    <string name="notif_sharing_stopped_title">位置分享已停止</string>
+    <string name="notif_sharing_stopped_text">輕觸以恢復</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">儲存</string>

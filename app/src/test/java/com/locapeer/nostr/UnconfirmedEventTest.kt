@@ -28,6 +28,8 @@ import org.mockito.Mockito.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** The app dies after sending an event, before the relay confirmed it. */
@@ -113,6 +115,20 @@ class UnconfirmedEventTest {
         until { after.eventIds.isNotEmpty() }
         after.confirm(after.eventIds.single())
         until { queued() == 0 }
+    }
+
+    @Test fun `silence for a long time does not count as delivered`() = runBlocking {
+        val dead = Relay()
+        val app = startApp(dead)
+        app.publishEvent(event(NostrEventKind.ENCRYPTED_DM))
+        until { dead.eventIds.size == 1 }
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        app.publishEvent(event(NostrEventKind.ENCRYPTED_DM))
+        until { dead.eventIds.size == 2 }
+
+        val working = Relay()
+        val _ = startApp(working)
+        until { working.eventIds.size == 2 }
     }
 
     @Test fun `a sent position is not stored`() = runBlocking {

@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Входящие сообщения от пиров</string>
     <string name="notification_heartbeat_title">LocaPeer запущен</string>
     <string name="notification_heartbeat_text">Вы делитесь местоположением с другими</string>
+    <string name="notif_sharing_stopped_title">Передача местоположения остановилась</string>
+    <string name="notif_sharing_stopped_text">Нажмите, чтобы возобновить</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Сохранить</string>

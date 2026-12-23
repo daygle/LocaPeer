@@ -68,6 +68,15 @@ object PermissionManager {
         }
     }
 
+    /**
+     * Whether the location service can come back by itself after it died. Android refuses that
+     * without "Allow all the time", and from Android 12 also unless an exact alarm starts it or
+     * battery optimisation is off.
+     */
+    fun canRestartUnattended(context: Context): Boolean =
+        hasLocationPermission(context) && hasBackgroundLocation(context) &&
+            (canScheduleExactAlarms(context) || isIgnoringBatteryOptimizations(context))
+
     fun hasLocationPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(
             context,

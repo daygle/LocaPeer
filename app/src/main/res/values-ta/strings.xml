@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">உள்வரும் சக செய்திகள்</string>
     <string name="notification_heartbeat_title">LocaPeer இயங்குகிறது</string>
     <string name="notification_heartbeat_text">உங்கள் இருப்பிடத்தை மற்றவர்களுடன் பகிர்ந்து கொள்கிறது</string>
+    <string name="notif_sharing_stopped_title">இருப்பிடப் பகிர்வு நின்றுவிட்டது</string>
+    <string name="notif_sharing_stopped_text">மீண்டும் தொடங்க தட்டவும்</string>
 
     <!-- ── பொதுவான செயல்கள் ──────────────────────────────────────── -->
     <string name="common_save">சேமி</string>

@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Ergaawwan hiriyoota irraa dhufan</string>
     <string name="notification_heartbeat_title">LocaPeer hojjechaa jira</string>
     <string name="notification_heartbeat_text">Bakka jirtan warra kaan waliin qoodachaa jirtu</string>
+    <string name="notif_sharing_stopped_title">Qooddiin bakka jirtuu dhaabbateera</string>
+    <string name="notif_sharing_stopped_text">Itti fufuuf tuqi</string>
 
     <!-- ── Gochaalee baraman ──────────────────────────────────────── -->
     <string name="common_save">Olkaa\'i</string>

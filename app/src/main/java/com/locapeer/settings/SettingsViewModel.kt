@@ -191,6 +191,7 @@ class SettingsViewModel @Inject constructor(
         }
 
         prefs.setHeartbeatEnabled(enabled)
+        if (!enabled) com.locapeer.beacon.SharingStoppedNotice.cancel(context)
         // Contacts we share with (paused ones already know) can hold back their
         // missed-update alerts while sharing is off.
         val paused = sharingConfigDao.getAll().filter { !it.sharingEnabled }.mapTo(HashSet()) { it.peerDeviceId }
@@ -937,6 +938,7 @@ class SettingsViewModel @Inject constructor(
                 val _ = runCatching { com.locapeer.subscriber.PeerQuietPeriods.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.clearAllMissedHeartbeatAlertState(context) }
                 val _ = runCatching { com.locapeer.peer.OutdatedContacts.clearAll(context) }
+                val _ = runCatching { com.locapeer.beacon.SharingStoppedNotice.clearAll(context) }
 
                 // 5. Derived caches: decrypted media, recorded send audio, and the map tiles
                 //    (tiles map visited locations out of the device just like history would).

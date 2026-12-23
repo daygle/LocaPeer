@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Kiruvchi xabarlar</string>
     <string name="notification_heartbeat_title">LocaPeer ishlamoqda</string>
     <string name="notification_heartbeat_text">Joylashuvingizni boshqalar bilan baham ko‘rmoqdasiz</string>
+    <string name="notif_sharing_stopped_title">Joylashuvni ulashish to‘xtadi</string>
+    <string name="notif_sharing_stopped_text">Davom ettirish uchun bosing</string>
 
     <!-- ── Umumiy harakatlar ──────────────────────────────────────── -->
     <string name="common_save">Saqlash</string>

@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">আগত পিয়ার বার্তা</string>
     <string name="notification_heartbeat_title">LocaPeer চলছে</string>
     <string name="notification_heartbeat_text">অন্যদের সাথে আপনার অবস্থান শেয়ার করা হচ্ছে</string>
+    <string name="notif_sharing_stopped_title">অবস্থান শেয়ারিং বন্ধ হয়ে গেছে</string>
+    <string name="notif_sharing_stopped_text">আবার শুরু করতে ট্যাপ করুন</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">সংরক্ষণ করুন</string>

@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Mesaje primite</string>
     <string name="notification_heartbeat_title">LocaPeer rulează</string>
     <string name="notification_heartbeat_text">Partajarea locației cu alții</string>
+    <string name="notif_sharing_stopped_title">Partajarea locației s-a oprit</string>
+    <string name="notif_sharing_stopped_text">Atinge pentru a relua</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Salvare</string>

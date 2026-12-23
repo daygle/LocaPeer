@@ -18,6 +18,7 @@ import javax.inject.Inject
 class BootReceiver : BroadcastReceiver() {
 
     @Inject lateinit var prefs: AppPreferences
+    @Inject lateinit var stoppedNotice: SharingStoppedNotice
 
     override fun onReceive(context: Context, intent: Intent) {
         // MY_PACKAGE_REPLACED: an app update kills the running service, and without this it
@@ -37,9 +38,9 @@ class BootReceiver : BroadcastReceiver() {
             // Starting a location-type FGS from the background (which a boot
             // receiver is) requires background location on Android 14+; with only
             // a while-in-use grant the start is rejected by the system and the
-            // service's catch-all masks it as a silent stop. Check up front so
-            // the failure is visible in logs; opening the app starts the service
-            // again, and its backstop alarm watches over it from then on.
+            // service's catch-all masks it as a silent stop. Check up front and tell
+            // the user; opening the app starts the service again, and its backstop
+            // alarm watches over it from then on.
             val hasBackgroundLocation = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
 
@@ -52,6 +53,7 @@ class BootReceiver : BroadcastReceiver() {
                     "Heartbeat enabled but not restarted at boot: " +
                         "location=$hasLocation backgroundLocation=$hasBackgroundLocation"
                 )
+                stoppedNotice.show().join()
             }
         }
     }

@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Awọn ifiranṣẹ ti nwọle</string>
     <string name="notification_heartbeat_title">LocaPeer ń ṣiṣẹ́ lọ́wọ́</string>
     <string name="notification_heartbeat_text">Ń pín ipò rẹ pẹ̀lú àwọn ẹlòmíràn</string>
+    <string name="notif_sharing_stopped_title">Pínpín ipò ti dúró</string>
+    <string name="notif_sharing_stopped_text">Tẹ̀ láti tẹ̀síwájú</string>
 
     <!-- ── Awọn iṣẹ ṣiṣe ti o wọpọ ──────────────────────────────────────── -->
     <string name="common_save">Fipamọ</string>

@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">આવતા પીઅર સંદેશાઓ</string>
     <string name="notification_heartbeat_title">LocaPeer ચાલી રહ્યું છે</string>
     <string name="notification_heartbeat_text">તમારું સ્થાન અન્ય લોકો સાથે શેર કરી રહ્યા છીએ</string>
+    <string name="notif_sharing_stopped_title">સ્થાન શેરિંગ બંધ થઈ ગયું છે</string>
+    <string name="notif_sharing_stopped_text">ફરી શરૂ કરવા માટે ટૅપ કરો</string>
 
     <!-- ── સામાન્ય ક્રિયાઓ ──────────────────────────────────────── -->
     <string name="common_save">સાચવો</string>

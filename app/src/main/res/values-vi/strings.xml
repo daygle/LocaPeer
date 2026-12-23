@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Tin nhắn đến</string>
     <string name="notification_heartbeat_title">LocaPeer đang chạy</string>
     <string name="notification_heartbeat_text">Đang chia sẻ vị trí của bạn với người khác</string>
+    <string name="notif_sharing_stopped_title">Tính năng chia sẻ vị trí đã dừng</string>
+    <string name="notif_sharing_stopped_text">Nhấn để tiếp tục</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Lưu</string>

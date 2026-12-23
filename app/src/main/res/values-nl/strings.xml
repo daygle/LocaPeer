@@ -9,6 +9,8 @@
     <string name="channel_desc_messages">Inkomende peer-berichten</string>
     <string name="notification_heartbeat_title">LocaPeer is actief</string>
     <string name="notification_heartbeat_text">Uw locatie delen met anderen</string>
+    <string name="notif_sharing_stopped_title">Locatie delen is gestopt</string>
+    <string name="notif_sharing_stopped_text">Tik om te hervatten</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Opslaan</string>
