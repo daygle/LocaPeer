@@ -783,7 +783,7 @@
     <string name="geo_contacts_label">Alerts about: %1$s</string>
     <string name="geo_tell_title">Notify Contacts</string>
     <string name="geo_tell_desc">The contacts you choose are notified when you arrive or leave. They see the name \"%1$s\" and the time, not where it is on the map.</string>
-    <string name="geo_tell_contacts">Contacts to notify</string>
+    <string name="geo_tell_contacts">Contacts to Notify</string>
     <string name="geo_tell_limits">Only sent while location sharing is on and inside your sharing schedule. Contacts you have paused are not notified. Contacts need an up-to-date version of the app.</string>
     <string name="geo_tells_label">Notifies: %1$s</string>
     <string name="geo_no_contacts_assigned">No contacts assigned</string>
