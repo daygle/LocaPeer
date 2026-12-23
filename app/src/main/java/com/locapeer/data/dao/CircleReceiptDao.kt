@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.locapeer.data.entity.CircleReceiptEntity
+import com.locapeer.data.entity.MessageEntity
 import kotlinx.coroutines.flow.Flow
 
 /** Per-member delivery of the user's own circle messages. Every change also updates the message. */
@@ -13,6 +14,18 @@ import kotlinx.coroutines.flow.Flow
 interface CircleReceiptDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(receipts: List<CircleReceiptEntity>)
+
+    // As in MessageDao.insert.
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMessage(message: MessageEntity)
+
+    /** Stores a sent circle message with its copies. Both or neither: a message without copies could
+     *  never be sent again. */
+    @Transaction
+    suspend fun insertMessageWithCopies(message: MessageEntity, copies: List<CircleReceiptEntity>) {
+        insertMessage(message)
+        insertAll(copies)
+    }
 
     @Query("SELECT * FROM circle_receipts WHERE messageId = :messageId")
     suspend fun getForMessage(messageId: String): List<CircleReceiptEntity>

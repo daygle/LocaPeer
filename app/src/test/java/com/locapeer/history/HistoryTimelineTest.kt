@@ -293,4 +293,13 @@ class HistoryTimelineTest {
         }
         assertEquals(pings.map { it.id }, ids)
     }
+
+    @Test
+    fun `a stay across the 180th meridian is one stop`() {
+        fun lng(minute: Int, value: Double) = at(minute, 0.0).copy(lat = -16.8, lng = value)
+        assertEquals(
+            listOf("S0-45"),
+            shape(build(lng(0, 179.9999), lng(15, -179.9999), lng(30, 179.9998), lng(45, -179.9998)))
+        )
+    }
 }

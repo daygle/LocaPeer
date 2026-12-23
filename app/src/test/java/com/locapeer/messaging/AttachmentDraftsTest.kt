@@ -120,4 +120,29 @@ class AttachmentDraftsTest {
         drafts.setTypedText("alice", "")
         assertEquals("", drafts.typedText("alice"))
     }
+
+    @Test fun `a caption that comes back leaves newly picked attachments alone`() {
+        val drafts = AttachmentDrafts()
+        val picked = attachmentDraftOf(listOf(Attachment(Uri.parse("content://a/1"), true)))
+        drafts.put("alice", picked)
+        drafts.returnText("alice", "first")
+        drafts.returnText("alice", "second")
+        assertEquals(mapOf("alice" to picked), drafts.drafts.value)
+        assertEquals("first\nsecond", drafts.takeReturned("alice"))
+        assertNull(drafts.takeReturned("alice"))
+    }
+
+    @Test fun `a deleted conversation keeps nothing unsent`() {
+        val drafts = AttachmentDrafts()
+        for (id in listOf("alice", "bob")) {
+            drafts.setTypedText(id, "typed")
+            drafts.returnText(id, "caption")
+            drafts.put(id, attachmentDraftOf(listOf(Attachment(Uri.parse("content://a/1"), true))))
+        }
+        drafts.forget(org.robolectric.RuntimeEnvironment.getApplication(), "alice")
+        assertEquals("", drafts.typedText("alice"))
+        assertEquals(setOf("bob"), drafts.drafts.value.keys)
+        assertEquals(setOf("bob"), drafts.returned.value.keys)
+        assertEquals("typed", drafts.typedText("bob"))
+    }
 }

@@ -142,4 +142,30 @@ class LocationFilterTest {
         assertTrue(f.accept(baseLat + latOffsetForMetres(10.0), baseLng, 15f, ns(30)))
         assertFalse(f.accept(baseLat + latOffsetForMetres(20.0), baseLng, 15f, ns(20)))
     }
+
+    @Test
+    fun `a withdrawn fix no longer makes the return look like a jump`() {
+        val f = seeded()
+        // Seven minutes later, so taken without a speed check, and withdrawn by the caller.
+        assertTrue(f.accept(baseLat + latOffsetForMetres(8000.0), baseLng, 10f, ns(420)))
+        f.withdrawLastAccepted()
+        assertTrue(f.accept(baseLat, baseLng, 10f, ns(440)))
+    }
+
+    @Test
+    fun `a second fix at a withdrawn position is accepted`() {
+        val f = seeded()
+        val far = baseLat + latOffsetForMetres(8000.0)
+        assertFalse(f.accept(far, baseLng, 10f, ns(10)))
+        assertTrue(f.accept(far, baseLng, 10f, ns(20)))
+        f.withdrawLastAccepted()
+        assertTrue(f.accept(far, baseLng, 10f, ns(30)))
+    }
+
+    @Test
+    fun `withdrawing the only fix changes nothing`() {
+        val f = seeded()
+        f.withdrawLastAccepted()
+        assertFalse(f.accept(baseLat + latOffsetForMetres(20_000.0), baseLng, 10f, ns(20)))
+    }
 }

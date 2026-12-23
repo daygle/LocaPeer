@@ -81,7 +81,8 @@ class CircleEvents @Inject constructor(
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
     private val peerDao: PeerDao,
     private val circleDao: CircleDao,
-    private val prefs: AppPreferences
+    private val prefs: AppPreferences,
+    private val drafts: com.locapeer.messaging.AttachmentDrafts
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -136,6 +137,7 @@ class CircleEvents @Inject constructor(
         circleDao.clearMembers(payload.gid)
         circleDao.deleteCircle(payload.gid)
         com.locapeer.messaging.MediaCache.forgetDeletedMedia(context)
+        drafts.forget(context, payload.gid)
         Log.d(TAG, "Removed circle ${payload.gid} after its creator disbanded it")
     }
 

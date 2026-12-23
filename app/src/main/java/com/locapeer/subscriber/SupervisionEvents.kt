@@ -32,6 +32,7 @@ import com.locapeer.supervised.SupervisionResponseSender
 import com.locapeer.supervised.SupervisionChangeReporter
 import com.locapeer.supervised.SettingsChangeLines
 import com.locapeer.supervised.mergeSettingsChangeLines
+import com.locapeer.supervised.settingsChangeLine
 import com.locapeer.supervised.SupervisedInvitePayload
 import com.locapeer.supervised.SupervisedInviteReceiver
 import com.locapeer.supervised.SupervisedInviteResponsePayload
@@ -698,20 +699,7 @@ class SupervisionEvents @Inject constructor(
         if (payload.entries.isEmpty()) return
         val arriving = payload.entries.take(8).map { entry ->
             // Peer-supplied text rendered in a notification: bound it like other peer names.
-            val peer = entry.peerName?.take(MAX_PEER_DISPLAY_NAME_CHARS)
-            val resId = when (entry.area) {
-                SupervisionChangeReporter.Areas.PAUSE -> R.string.change_pause
-                SupervisionChangeReporter.Areas.RESUME -> R.string.change_resume
-                SupervisionChangeReporter.Areas.PRECISION -> R.string.change_precision
-                SupervisionChangeReporter.Areas.ROLE -> R.string.change_role
-                SupervisionChangeReporter.Areas.TEMP_SHARE_START -> R.string.change_temp_start
-                SupervisionChangeReporter.Areas.TEMP_SHARE_END -> R.string.change_temp_end
-                SupervisionChangeReporter.Areas.SOS_CONTACT -> R.string.change_sos
-                SupervisionChangeReporter.Areas.GLOBAL_SCHEDULE -> R.string.change_schedule
-                SupervisionChangeReporter.Areas.SCHEDULE_PEER -> R.string.change_schedule_peer
-                else -> R.string.change_generic
-            }
-            if (peer != null) context.getString(resId, peer) else context.getString(R.string.change_generic)
+            settingsChangeLine(context, entry.area, entry.peerName?.take(MAX_PEER_DISPLAY_NAME_CHARS))
         }
         // A burst arrives as several summaries and each one replaces this notification, so the
         // lines already shown are merged in instead of being overwritten by the latest alone.

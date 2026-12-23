@@ -57,6 +57,10 @@ class HeartbeatStore @Inject constructor(
     @Volatile private var heartbeatCatchUpEpoch = 0L
     @Volatile private var heartbeatsInSync = false
 
+    /** The catch-up ended while its last positions could not be written. The sync point moves once
+     *  the retry has written them. Guarded by [batchMutex]. */
+    private var finishAfterFlush = false
+
     // Buffer for batched heartbeat inserts (see HB_BATCH_* constants). Guarded by
     // batchMutex. pendingKeys mirrors the buffer's (deviceId, timestamp) pairs so a
     // duplicate arriving from a second relay within the same flush window is dropped
@@ -73,23 +77,27 @@ class HeartbeatStore @Inject constructor(
     private var flushFailures = 0
 
     /** A session starts asking the relays for what was sent since [savedEpoch], at epoch second [at]. */
-    fun catchUpStarted(at: Long, savedEpoch: Long) {
+    suspend fun catchUpStarted(at: Long, savedEpoch: Long) {
+        batchMutex.withLock { finishAfterFlush = false }
         heartbeatCatchUpEpoch = at
         lastPersistedHbEpoch = savedEpoch
     }
 
     /** Every relay is gone, so positions can be missed: the sync point stays until a new catch-up. */
-    fun catchUpNeeded() {
+    suspend fun catchUpNeeded() = batchMutex.withLock {
+        finishAfterFlush = false
         heartbeatsInSync = false
     }
 
     /** The catch-up has been read to its end. Moves the sync point, unless a write is failing. */
     suspend fun catchUpFinished() {
         flushBatch(fromTimer = false)
-        if (batchMutex.withLock { pendingHeartbeats.isEmpty() }) {
-            heartbeatsInSync = true
-            advanceHeartbeatBaseline(heartbeatCatchUpEpoch)
+        val written = batchMutex.withLock {
+            val empty = pendingHeartbeats.isEmpty()
+            if (empty) heartbeatsInSync = true else finishAfterFlush = true
+            empty
         }
+        if (written) advanceHeartbeatBaseline(heartbeatCatchUpEpoch)
     }
 
     /** The newest position of [deviceId] that is not written yet. */
@@ -186,7 +194,7 @@ class HeartbeatStore @Inject constructor(
      * still-sleeping timer so it can't double-flush an empty buffer.
      */
     private suspend fun flushBatch(fromTimer: Boolean) {
-        batchMutex.withLock {
+        val finished = batchMutex.withLock {
             if (!fromTimer) flushJob?.cancel()
             flushJob = null
             if (pendingHeartbeats.isEmpty()) return
@@ -198,6 +206,10 @@ class HeartbeatStore @Inject constructor(
                 pendingKeys.clear()
                 pendingDeletes.clear()
                 flushFailures = 0
+                finishAfterFlush.also {
+                    finishAfterFlush = false
+                    if (it) heartbeatsInSync = true
+                }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 flushFailures++
@@ -209,6 +221,8 @@ class HeartbeatStore @Inject constructor(
                     pendingKeys.clear()
                     pendingDeletes.clear()
                     flushFailures = 0
+                    // The sync point stays, so the next start asks for the dropped positions again.
+                    finishAfterFlush = false
                     return
                 }
                 Log.e(TAG, "Failed to flush heartbeat batch (${pendingHeartbeats.size}), retrying in ${retryMs}ms", e)
@@ -217,7 +231,9 @@ class HeartbeatStore @Inject constructor(
                     delay(retryMs)
                     flushBatch(fromTimer = true)
                 }
+                false
             }
         }
+        if (finished) advanceHeartbeatBaseline(heartbeatCatchUpEpoch)
     }
 }

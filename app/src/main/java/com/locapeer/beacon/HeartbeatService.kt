@@ -306,6 +306,11 @@ class HeartbeatService : LifecycleService() {
     /** Set once startup has loaded settings and restored any persisted SOS. */
     @Volatile private var startupComplete = false
 
+    /** The stored settings are in [currentSettings] and allow the service to run. Until then only an
+     *  SOS may start GPS or send: the defaults say that sharing is on with no schedule. */
+    private var settingsApplied = false
+    private val mayRun get() = settingsApplied || isSos
+
     private val streamHealth = LocationStreamHealth()
     private var recoveryBoostUntilMs = 0L
     private var retryStalePulse = false
@@ -376,6 +381,7 @@ class HeartbeatService : LifecycleService() {
                     when (stationaryExit.evaluate(loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos)) {
                         StationaryExitDetector.Verdict.CANDIDATE -> {
                             diagnostics.onExitCandidateHeld()
+                            locationFilter.withdrawLastAccepted()
                             Log.d(TAG, "Stationary exit candidate held for corroboration (acc=${loc.accuracy}m)")
                             beginClassificationBoost()
                             updateLocationRequest()
@@ -725,6 +731,8 @@ class HeartbeatService : LifecycleService() {
             // callbacks before this could be re-posted): without it one stale post
             // re-arms the self-rescheduling loop in a destroyed service.
             if (!isStarted) return
+            // Startup schedules a pulse of its own once the settings are in.
+            if (!mayRun) return
             // Consumed by every run, so a forced pulse that ends early can't leak the flag.
             val forced = forcePulse
             forcePulse = false
@@ -1065,7 +1073,8 @@ class HeartbeatService : LifecycleService() {
             ACTION_LIVE_VIEW -> {
                 // A viewer's lease just went active. Switch GPS to the fast/high-accuracy
                 // live profile and pulse now instead of waiting out the current interval.
-                if (isStarted) {
+                // Before the settings are in, the lease is kept and startup's own pulse applies it.
+                if (isStarted && mayRun) {
                     // Record the state the request is being rebuilt for, so the pulse this
                     // triggers doesn't see a "transition" and reboot GPS a second time
                     // (each reboot waits afresh for an accurate first fix).
@@ -1179,6 +1188,7 @@ class HeartbeatService : LifecycleService() {
                     stopSelf()
                     return@launch
                 }
+                settingsApplied = true
                 // Start GPS and activity recognition only now that the real settings are loaded:
                 // with the defaults (sharing on, no schedule) a sticky restart with sharing off
                 // would briefly switch GPS on before stopping.
@@ -1336,6 +1346,7 @@ class HeartbeatService : LifecycleService() {
 
     @SuppressLint("MissingPermission")
     private fun updateLocationRequest() {
+        if (!mayRun) return
         // If the global schedule is inactive, don't start location updates.
         // The heartbeatRunnable will re-check and resume them when the schedule re-opens.
         if (!sharingWindowOpen()) {
@@ -2026,6 +2037,7 @@ class HeartbeatService : LifecycleService() {
         sosManager.onServiceDestroyed()
         isRunning = false
         isStarted = false
+        settingsApplied = false
         if (::arrivalAnnouncer.isInitialized) arrivalAnnouncer.reset()
         stopLocationWatchdog()
         handler.removeCallbacks(heartbeatRunnable)

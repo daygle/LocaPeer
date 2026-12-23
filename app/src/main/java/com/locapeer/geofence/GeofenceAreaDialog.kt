@@ -37,6 +37,7 @@ import com.locapeer.data.entity.GeofenceEntity
 import com.locapeer.util.GeoMath
 import com.locapeer.util.Geocoding
 import com.locapeer.util.GeofencePolygon
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.sin
@@ -141,16 +142,20 @@ internal fun GeofenceAreaDialog(
     val geocoderAvailable = remember { Geocoding.isAvailable() }
     val showAddressSearch = addressSearchEnabled && geocoderAvailable
     var addressQuery by remember { mutableStateOf("") }
-    var searching by remember { mutableStateOf(false) }
+    var searchingFor by remember { mutableStateOf<String?>(null) }
+    val searching = searchingFor != null
+    var searchJob by remember { mutableStateOf<Job?>(null) }
     var searchResults by remember { mutableStateOf<List<Geocoding.Match>>(emptyList()) }
     var searchAttempted by remember { mutableStateOf(false) }
     val performSearch: () -> Unit = {
         val query = addressQuery.trim()
-        if (query.isNotEmpty() && !searching) {
-            searching = true
+        if (query.isNotEmpty() && searchingFor != query) {
+            // A search for other text replaces the one still running, whose answer is out of date.
+            searchJob?.cancel()
+            searchingFor = query
             searchResults = emptyList()
             searchAttempted = false
-            scope.launch {
+            searchJob = scope.launch {
                 try {
                     val results = Geocoding.forwardGeocode(context, query)
                     // Drop stale results: the user may have edited the query mid-flight.
@@ -159,7 +164,8 @@ internal fun GeofenceAreaDialog(
                         searchAttempted = true
                     }
                 } finally {
-                    searching = false
+                    // Not when a newer search has taken over.
+                    if (searchingFor == query) searchingFor = null
                 }
             }
         }

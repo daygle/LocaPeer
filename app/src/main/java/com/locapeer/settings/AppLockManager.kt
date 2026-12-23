@@ -57,19 +57,26 @@ class AppLockManager @Inject constructor(
      * placeholder) and switches to the correct lock/unlock state once the DataStore
      * read resolves - typically a single-digit millisecond disk read on cold start.
      */
-    fun onAppStart() {
+    fun onAppStart(readRetryMs: Long = 5_000) {
         scope.launch {
+            var readFailed = false
             prefs.lockSettings
                 .retryWhen { cause, _ ->
                     if (cause !is Exception) return@retryWhen false
                     // Never interpret an unreadable preference store as "lock disabled".
-                    lockConfig = LockConfig(true, 0)
-                    _unlocked.value = false
+                    // Locked once per failure, not on every retry: someone who unlocks meanwhile
+                    // was locked out again seconds later.
+                    if (!readFailed) {
+                        readFailed = true
+                        lockConfig = LockConfig(true, 0)
+                        _unlocked.value = false
+                    }
                     android.util.Log.e("AppLockManager", "Cannot read lock settings", cause)
-                    delay(5_000)
+                    delay(readRetryMs)
                     true
                 }
                 .collect { (enabled, timeout) ->
+                    readFailed = false
                     val initial = lockConfig == null
                     lockConfig = LockConfig(enabled, timeout)
                     // Enabling the lock during a session takes effect on backgrounding.

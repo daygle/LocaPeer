@@ -20,6 +20,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.util.WeakHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -249,6 +251,11 @@ fun LocaMap(
     var loaded by remember { mutableStateOf<Pair<LocaMapController, Style>?>(null) }
     var camera by remember { mutableStateOf<Pair<Double, Double>?>(null) } // (lat, zoom)
     val registeredImages = remember { HashSet<String>() }
+    // A number per bitmap. identityHashCode can be the same for two of them, which would show one
+    // person's pin with another's picture.
+    val imageIds = remember { WeakHashMap<Bitmap, Int>() }
+    val nextImageId = remember { AtomicInteger() }
+    fun imageId(bitmap: Bitmap) = imageIds.getOrPut(bitmap) { nextImageId.getAndIncrement() }
     // Set when the MapView is destroyed. getMapAsync and setStyle callbacks can still arrive
     // after the screen is gone; touching a destroyed map crashes the native renderer.
     val disposed = remember { AtomicBoolean(false) }
@@ -343,7 +350,7 @@ fun LocaMap(
         val style = loaded?.second ?: return@LaunchedEffect
         val used = HashSet<String>()
         val features = markers.mapIndexed { index, m ->
-            val key = "icon-" + System.identityHashCode(m.icon)
+            val key = "icon-" + imageId(m.icon)
             if (used.add(key) && !registeredImages.contains(key)) {
                 // MapLibre sizes images by bitmap density; an unset density would draw them at 0 px.
                 if (m.icon.density == Bitmap.DENSITY_NONE) m.icon.density = densityDpi
@@ -377,7 +384,7 @@ fun LocaMap(
         val style = loaded?.second ?: return@LaunchedEffect
         val used = HashSet<String>()
         val features = arrows.map { a ->
-            val key = "arrow-icon-" + System.identityHashCode(a.icon)
+            val key = "arrow-icon-" + imageId(a.icon)
             if (used.add(key) && !registeredArrowImages.contains(key)) {
                 if (a.icon.density == Bitmap.DENSITY_NONE) a.icon.density = densityDpi
                 style.addImage(key, a.icon)

@@ -400,4 +400,10 @@ class BackupValidationTest {
         val restored = BackupValidation.sharingConfig(sharingConfig().copy(scheduleRulesJson = raw), 0L)
         assertEquals(rules, Json.decodeFromString<List<ScheduleRule>>(restored.scheduleRulesJson))
     }
+
+    @Test
+    fun `a contact is never restored with a date in the future`() {
+        assertEquals(1_000L, BackupValidation.pastTime(5_000L, nowMs = 1_000L))
+        assertEquals(400L, BackupValidation.pastTime(400L, nowMs = 1_000L))
+    }
 }

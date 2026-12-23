@@ -77,4 +77,11 @@ class InviteValidationTest {
             assertNull("expected a refusal for '$bad'", inviteRelayUrlOrNull(bad))
         }
     }
+
+    @Test
+    fun `the same relay spelled differently keeps its stored spelling`() {
+        // Queued messages are stored under it.
+        assertEquals("wss://Old.example", resolvedPeerRelayUrl("wss://old.example:443/", "wss://Old.example"))
+        assertEquals("wss://new.example", resolvedPeerRelayUrl("wss://New.example:443/", "wss://old.example"))
+    }
 }

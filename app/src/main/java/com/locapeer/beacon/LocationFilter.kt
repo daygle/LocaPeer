@@ -62,6 +62,13 @@ class LocationFilter {
     private var acceptedAccM = 0f
     private var acceptedElapsedNs = 0L
 
+    // The accepted fix before that one, for [withdrawLastAccepted].
+    private var hasPrevious = false
+    private var previousLat = 0.0
+    private var previousLng = 0.0
+    private var previousAccM = 0f
+    private var previousElapsedNs = 0L
+
     // Most recent jump-rejected fix, kept so a second fix that agrees with it
     // can confirm a genuine relocation.
     private var hasRejectedJump = false
@@ -129,7 +136,32 @@ class LocationFilter {
         return false
     }
 
+    /**
+     * Goes back to the fix accepted before the last one, for a caller that didn't trust the last one
+     * after all. Left as the baseline, a glitch kilometres away made the next correct fix look like
+     * an implausible jump. The withdrawn fix is kept as a rejected jump, so a second fix out there
+     * still confirms that the device really moved. Does nothing without an earlier fix.
+     */
+    fun withdrawLastAccepted() {
+        if (!hasPrevious) return
+        hasPrevious = false
+        hasRejectedJump = true
+        rejectedLat = acceptedLat
+        rejectedLng = acceptedLng
+        rejectedAccM = acceptedAccM
+        rejectedElapsedNs = acceptedElapsedNs
+        acceptedLat = previousLat
+        acceptedLng = previousLng
+        acceptedAccM = previousAccM
+        acceptedElapsedNs = previousElapsedNs
+    }
+
     private fun recordAccepted(lat: Double, lng: Double, accuracyM: Float, elapsedNs: Long) {
+        hasPrevious = hasAccepted
+        previousLat = acceptedLat
+        previousLng = acceptedLng
+        previousAccM = acceptedAccM
+        previousElapsedNs = acceptedElapsedNs
         hasAccepted = true
         acceptedLat = lat
         acceptedLng = lng

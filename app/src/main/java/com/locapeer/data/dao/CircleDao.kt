@@ -11,8 +11,9 @@ data class CircleMemberCount(val circleId: String, val cnt: Int)
 @Dao
 interface CircleDao {
 
-    @Query("SELECT circleId, COUNT(*) as cnt FROM circle_members GROUP BY circleId")
-    fun observeMemberCounts(): Flow<List<CircleMemberCount>>
+    /** Members per circle without [self]: only some older circles list the user's own key. */
+    @Query("SELECT circleId, COUNT(*) as cnt FROM circle_members WHERE memberPubkey != :self GROUP BY circleId")
+    fun observeOtherMemberCounts(self: String): Flow<List<CircleMemberCount>>
 
     @Query("SELECT * FROM circles ORDER BY name COLLATE NOCASE ASC")
     fun observeCircles(): Flow<List<CircleEntity>>

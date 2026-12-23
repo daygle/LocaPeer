@@ -344,4 +344,33 @@ class GeofenceEngineTest {
         assertTrue("ring cache should be cleared by the geofence emission", ringCache(engine).isEmpty())
         assertFalse(ringCache(engine).containsKey("fence-1"))
     }
+
+    @Test
+    fun `an alert switched off while a position is being checked does not go off`() {
+        seedGeofenceRow()
+        activeFences = listOf(fence())
+        lateinit var generation: java.util.concurrent.atomic.AtomicLong
+        // Stubbed before the engine exists: its collectors call the same mock from another thread,
+        // and a call in the middle of stubbing would take the answer for itself.
+        runBlocking {
+            `when`(assignmentDao.getActiveGeofencesForDevice(deviceId)).thenAnswer {
+                activeFences.also {
+                    // The first list was read just before the alert was switched off.
+                    if (it.isNotEmpty()) generation.incrementAndGet()
+                    activeFences = emptyList()
+                }
+            }
+        }
+        val engine = engine()
+        generation = readField(engine, "cacheGeneration") as java.util.concurrent.atomic.AtomicLong
+        val now = System.currentTimeMillis()
+        runBlocking {
+            engine.evaluate(
+                heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now),
+                previous = heartbeat(0.05, 0.05, accuracy = 10f, timestamp = now - 60_000)
+            )
+        }
+        assertTrue(activeFences.isEmpty())
+        assertTrue(notifiedKeys(engine).isEmpty())
+    }
 }

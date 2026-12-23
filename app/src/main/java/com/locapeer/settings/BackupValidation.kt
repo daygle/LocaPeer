@@ -198,6 +198,13 @@ internal object BackupValidation {
     fun retentionDays(raw: Int): Int = raw.coerceAtLeast(0)
 
     /**
+     * A restored contact's added or archived time, never later than now. Requests from a contact
+     * that are older than the contact are ignored, so a time in the future (a wrong clock, an edited
+     * file) would ignore everything they ask until that day.
+     */
+    fun pastTime(rawMs: Long, nowMs: Long): Long = rawMs.coerceAtMost(nowMs)
+
+    /**
      * End of a restored temporary share, in epoch seconds: null when the field is absent, the
      * share is already over, or the end is further away than [MAX_TEMP_SHARE_SECONDS]. A file
      * must not be able to start a share that never ends.

@@ -68,9 +68,19 @@ object AppNotifications {
     fun cancelConversation(context: Context, conversationId: String) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         nm.cancel(conversationId, ID_MESSAGE)
+        cancelReactions(nm, reactionTag(conversationId, messageId = "", reactor = "").removeSuffix("|"))
+    }
+
+    /** Clears the notifications about reactions to one message. */
+    fun cancelReactionsTo(context: Context, conversationId: String, messageId: String) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        cancelReactions(nm, reactionTag(conversationId, messageId, reactor = ""))
+    }
+
+    private fun cancelReactions(nm: NotificationManager, tagPrefix: String) {
         try {
             nm.activeNotifications
-                .filter { it.id == ID_REACTION && it.tag?.startsWith("$conversationId|") == true }
+                .filter { it.id == ID_REACTION && it.tag?.startsWith(tagPrefix) == true }
                 .forEach { nm.cancel(it.tag, it.id) }
         } catch (e: Exception) {
             Log.w("AppNotifications", "Failed to clear reaction notifications", e)

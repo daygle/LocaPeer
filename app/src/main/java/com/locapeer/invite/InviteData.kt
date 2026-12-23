@@ -1,5 +1,6 @@
 package com.locapeer.invite
 
+import com.locapeer.nostr.canonicalRelayUrl
 import com.locapeer.nostr.isValidRelayUrl
 import kotlinx.serialization.Serializable
 
@@ -24,8 +25,8 @@ internal fun isAcceptableInviteLength(raw: CharSequence): Boolean = raw.length <
  * [com.locapeer.nostr.NostrRelayClient.connect] refuses exactly the same URLs.
  */
 internal fun inviteRelayUrlOrNull(relayUrl: String): String? {
-    val normalized = relayUrl.trimEnd('/')
-    return normalized.takeIf { isValidRelayUrl(it) }
+    if (!isValidRelayUrl(relayUrl.trimEnd('/'))) return null
+    return canonicalRelayUrl(relayUrl)
 }
 
 /**
@@ -42,10 +43,12 @@ internal fun peerRelayUrlOrEmpty(relayUrl: String): String = inviteRelayUrlOrNul
  * sender) must not erase a working relay: that contact would lose connectivity though nothing
  * about them changed. Empty only when neither side has a usable URL.
  */
-internal fun resolvedPeerRelayUrl(requestRelay: String, existingRelay: String?): String =
-    peerRelayUrlOrEmpty(requestRelay).ifBlank {
-        existingRelay?.takeIf { isValidRelayUrl(it) }.orEmpty()
-    }
+internal fun resolvedPeerRelayUrl(requestRelay: String, existingRelay: String?): String {
+    val requested = peerRelayUrlOrEmpty(requestRelay)
+    val existing = existingRelay?.takeIf { isValidRelayUrl(it) }.orEmpty()
+    // The same relay spelled differently keeps its stored spelling, and with it its queued messages.
+    return if (requested.isBlank() || requested == canonicalRelayUrl(existing)) existing else requested
+}
 
 @Serializable
 data class InviteData(

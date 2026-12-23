@@ -213,6 +213,10 @@ class ContactEvents @Inject constructor(
             isRoleChange = payload.isRoleChange,
             requestedRole = payload.requestedRole?.take(MAX_REQUESTED_ROLE_CHARS)
         )
+        // The same request again, still in the tray: bring it up to date without another sound.
+        val repeated = pendingRequestDao.getByPubkey(event.pubkey)?.let {
+            it.isRoleChange == pendingRequest.isRoleChange && it.requestedRole == pendingRequest.requestedRole
+        } == true
         pendingRequestDao.upsert(pendingRequest)
         val reviewIntent = Intent(context, com.locapeer.MainActivity::class.java).apply {
             setPackage(context.packageName)
@@ -268,6 +272,7 @@ class ContactEvents @Inject constructor(
             .setContentText(notifBody)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(repeated)
             .setContentIntent(reviewPi)
             .addAction(0, context.getString(R.string.common_review), reviewPi)
             .addAction(0, context.getString(R.string.common_decline), declinePi)
@@ -306,21 +311,23 @@ class ContactEvents @Inject constructor(
         if (isStalePeerCommand(event, existingPeer)) return
 
         Log.i(TAG, "Received track acceptance from ${event.pubkey}")
-        // e.g. if they accepted RECEIVE (they receive from us), we become SEND (we send to them) -
-        // but only if we were already sending; see roleAfterTrackAccept.
-        val newLocationRole = roleAfterTrackAccept(existingPeer.locationRole, payload.acceptedRole)
-
-        // Keep the known relay when the payload's is not a usable wss:// URL; the relay client
-        // would refuse it anyway, leaving the contact with no reachable relay on record.
-        val relayUrl = com.locapeer.invite.resolvedPeerRelayUrl(payload.acceptorRelayUrl, existingPeer.relayUrl)
-        peerDao.upsertPeer(existingPeer.copy(relayUrl = relayUrl, locationRole = newLocationRole))
-        relayClient.connect(relayUrl)
+        val (before, after) = peerDao.applyTrackAccept(
+            existingPeer.deviceId,
+            // Keep the known relay when the payload's is not a usable wss:// URL; the relay client
+            // would refuse it anyway, leaving the contact with no reachable relay on record.
+            relayOf = { com.locapeer.invite.resolvedPeerRelayUrl(payload.acceptorRelayUrl, it.relayUrl) },
+            // e.g. if they accepted RECEIVE (they receive from us), we become SEND (we send to them) -
+            // but only if we were already sending; see roleAfterTrackAccept.
+            roleOf = { roleAfterTrackAccept(it.locationRole, payload.acceptedRole) }
+        ) ?: return
+        val newLocationRole = after.locationRole
+        relayClient.connect(after.relayUrl)
         // Only notify if this is a new connection or a role change - not on catch-up re-delivery.
         // Show the locally-stored contact name, not the payload's (remote-controlled) name, so a
         // peer can't spoof the name rendered in the system notification.
         val notifyName = existingPeer.displayName
             .ifBlank { payload.acceptorDisplayName.take(MAX_PEER_DISPLAY_NAME_CHARS) }
-        if (existingPeer.locationRole != newLocationRole) {
+        if (before.locationRole != newLocationRole) {
             sendAcceptanceNotification(event.pubkey, notifyName)
         }
         Log.i(TAG, "$notifyName accepted your track request (LocationRole: $newLocationRole)")

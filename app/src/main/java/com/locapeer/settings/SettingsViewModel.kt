@@ -650,8 +650,8 @@ class SettingsViewModel @Inject constructor(
                                     locationRole = role,
                                     messagingEnabled = c.messagingEnabled,
                                     isArchived = c.isArchived,
-                                    archivedAt = c.archivedAt,
-                                    addedAt = c.addedAt ?: System.currentTimeMillis()
+                                    archivedAt = BackupValidation.pastTime(c.archivedAt, restoreNowMs),
+                                    addedAt = BackupValidation.pastTime(c.addedAt ?: restoreNowMs, restoreNowMs)
                                 ))
                                 c.sharingConfig?.let { sc ->
                                     sharingConfigDao.upsert(PeerSharingConfig(

@@ -106,6 +106,8 @@ private const val EVENT_FRAME_PREFIX = "[\"EVENT\""
 private const val AUTH_FRAME_PREFIX = "[\"AUTH\""
 /** Longest NIP-42 challenge this client signs; real relays send 32-64 characters. */
 private const val MAX_AUTH_CHALLENGE_CHARS = 256
+/** Least time between two answers to one relay; an honest relay sends one challenge per socket. */
+private const val AUTH_MIN_INTERVAL_MS = 1_000L
 // Outbox flush pacing. A flush keeps at most this many events awaiting the relay's OK, so a long
 // offline queue is not written to the socket in one burst: relays throttle per connection (the
 // LocaPeer relay answers "rate-limited:" past its burst and closes - and eventually bans - a
@@ -249,6 +251,10 @@ class NostrRelayClient @Inject constructor(
     private val relaySetLock = Any()
     // Only the relay preferences / contacts collector reads and writes this snapshot.
     private var previouslyWantedRelays: Set<String> = emptySet()
+
+    /** Every relay the settings and contacts name, or null before they are read. Written under
+     *  [outboxMutex], so [queuePending] cannot add a row for a relay just after it was pruned. */
+    private var wantedRelays: Set<String>? = null
 
     /** Decides where an event goes; see [relaysFor]. */
     @Volatile private var relayOwners = RelayOwners()
@@ -551,7 +557,10 @@ class NostrRelayClient @Inject constructor(
         // it has already left the live set. Prune that transition as well.
         val obsolete = relaysToPrune(previouslyWantedRelays, removed, wanted)
         try {
-            obsolete.forEach { url -> pendingMessageDao.deleteForRelay(url) }
+            outboxMutex.withLock {
+                wantedRelays = wanted
+                obsolete.forEach { url -> pendingMessageDao.deleteForRelay(url) }
+            }
             previouslyWantedRelays = wanted
         } catch (e: CancellationException) {
             throw e
@@ -763,6 +772,11 @@ class NostrRelayClient @Inject constructor(
     private suspend fun queuePending(relayUrl: String, msg: String) = outboxMutex.withLock {
         if (removedRecipients.blocks(msg) { peerDao.getPeer(it) != null }) {
             Log.d(TAG, "Dropped a queued event for a removed contact")
+            return@withLock
+        }
+        // The live set too: a relay can be connected for a reply before it is in the wanted set.
+        if (wantedRelays?.contains(relayUrl) == false && !relays.containsKey(relayUrl)) {
+            Log.d(TAG, "Dropped a queued event for a removed relay")
             return@withLock
         }
         pendingMessageDao.insert(PendingMessageEntity(relayUrl = relayUrl, content = msg))
@@ -1088,6 +1102,18 @@ class NostrRelayClient @Inject constructor(
                 outboxRetryJob = null
                 outboxRetryAttempts = 0
                 outboxPausedUntilMs = 0L
+            }
+        }
+
+        private val authAnswerer = ChallengeAnswerer<WebSocket>(scope, AUTH_MIN_INTERVAL_MS) { socket, challenge ->
+            try {
+                authenticate(socket, challenge)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not answer AUTH from $logHost: ${e.javaClass.simpleName}")
+                false
             }
         }
 
@@ -1569,15 +1595,7 @@ class NostrRelayClient @Inject constructor(
                             val challenge = (arr.getOrNull(1) as? JsonPrimitive)
                                 ?.takeIf { it.isString }?.content ?: return
                             if (challenge.isEmpty() || challenge.length > MAX_AUTH_CHALLENGE_CHARS) return
-                            scope.launch {
-                                try {
-                                    authenticate(webSocket, challenge)
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (e: Exception) {
-                                    Log.w(TAG, "Could not answer AUTH from $logHost: ${e.javaClass.simpleName}")
-                                }
-                            }
+                            authAnswerer.onChallenge(webSocket, challenge)
                         }
                         "CLOSED" -> {
                             // NIP-01: the relay ended (or refused) a subscription and will send no

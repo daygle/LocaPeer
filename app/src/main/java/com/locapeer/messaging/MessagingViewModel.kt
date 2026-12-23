@@ -255,11 +255,12 @@ class MessagingViewModel @Inject constructor(
      * Per-circle summary rows (unfiltered, unsorted), shared by the active and archived circle
      * lists and the Circles badge so their four Room queries run once per change.
      */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val circleSummaries: Flow<List<GroupConversationSummary>> =
         combine(
             circleDao.observeCircles(),
             messageDao.getGroupConversationSummaries(),
-            circleDao.observeMemberCounts(),
+            myPubkeyHex.flatMapLatest { circleDao.observeOtherMemberCounts(it) },
             messageDao.getUnreadCountsPerGroup().map { rows -> rows.associate { it.peerId to it.cnt } }
         ) { circles, lastMsgs, counts, unread ->
             val lastByGid = lastMsgs.associateBy { it.groupId }
@@ -268,7 +269,7 @@ class MessagingViewModel @Inject constructor(
                 GroupConversationSummary(
                     circle = c,
                     lastMessage = lastByGid[c.id],
-                    memberCount = countByGid[c.id] ?: 0,
+                    memberCount = (countByGid[c.id] ?: 0) + 1, // and the user
                     unread = unread[c.id] ?: 0
                 )
             }
@@ -369,6 +370,7 @@ class MessagingViewModel @Inject constructor(
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
                 MediaCache.forgetDeletedMedia(context)
+                drafts.forget(context, circleId)
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "disbandCircle local delete failed", e)
             }
@@ -421,6 +423,7 @@ class MessagingViewModel @Inject constructor(
                     circleDao.clearMembers(circleId)
                     circleDao.deleteCircle(circleId)
                     MediaCache.forgetDeletedMedia(context)
+                    drafts.forget(context, circleId)
                     return@launchToCompletion
                 }
                 // Tell the owner we left so they remove us from the circle's membership.
@@ -451,6 +454,7 @@ class MessagingViewModel @Inject constructor(
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
                 MediaCache.forgetDeletedMedia(context)
+                drafts.forget(context, circleId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -636,6 +640,8 @@ class MessagingViewModel @Inject constructor(
         mediaCache.remove(msg.id)
         // Stop playback first: the player points at bytes of the row being removed.
         if (playingMessageId.value == msg.id) stopAudio()
+        // Reactions to it are quoted in the tray, with the deleted text.
+        com.locapeer.util.AppNotifications.cancelReactionsTo(context, msg.peerId, msg.id)
         launchToCompletion {
             messageDao.delete(msg)
             // Reactions on the deleted row would otherwise linger as orphans.
@@ -711,7 +717,7 @@ class MessagingViewModel @Inject constructor(
     }
 
     fun deleteConversation(peerId: String) {
-        drafts.setTypedText(peerId, "")
+        drafts.forget(context, peerId)
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
         launchToCompletion {
             // Keep other conversations warm without retaining deleted attachments or
@@ -970,7 +976,7 @@ class MessagingViewModel @Inject constructor(
             is RecordTarget.Peer -> target.id
             is RecordTarget.Circle -> target.id
         }
-        fun keepCaption() = drafts.put(conversationId, AttachmentDraft(emptyList(), caption))
+        fun keepCaption() = drafts.returnText(conversationId, caption)
         launchToCompletion {
             val inside = caption.isNotBlank() && captionFitsInside(target, caption)
             var anySent = false

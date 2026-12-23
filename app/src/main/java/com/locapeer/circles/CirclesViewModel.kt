@@ -34,7 +34,8 @@ class CirclesViewModel @Inject constructor(
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
     private val keyManager: KeyManager,
     private val prefs: AppPreferences,
-    private val circleDisbandSender: CircleDisbandSender
+    private val circleDisbandSender: CircleDisbandSender,
+    private val drafts: com.locapeer.messaging.AttachmentDrafts
 ) : ViewModel() {
 
     /** All contacts, used as the pool to pick circle members from. */
@@ -216,6 +217,7 @@ class CirclesViewModel @Inject constructor(
                 messageReactionDao.deleteOrphans()
                 // Drop any decrypted attachments/voice notes staged in the cache.
                 MediaCache.forgetDeletedMedia(context)
+                drafts.forget(context, circleId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

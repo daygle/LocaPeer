@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.nostr.RelayProblem
+import com.locapeer.nostr.canonicalRelayUrl
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,8 +40,8 @@ class RelaySettingsViewModel @Inject constructor(
     fun addCustomRelay(raw: String, current: List<String>): RelayAddResult {
         val url = raw.trim()
         if (!isStorableRelay(url)) return RelayAddResult.INVALID
-        val normalized = url.trimEnd('/')
-        val existing = (current + PRIMARY_RELAY + PUBLIC_RELAYS).map { it.trimEnd('/').lowercase() }
+        val normalized = canonicalRelayUrl(url)
+        val existing = (current + PRIMARY_RELAY + PUBLIC_RELAYS).map { canonicalRelayUrl(it).lowercase() }
         if (normalized.lowercase() in existing) return RelayAddResult.DUPLICATE
         viewModelScope.launch { prefs.updateCustomRelay(normalized, add = true) }
         return RelayAddResult.OK
