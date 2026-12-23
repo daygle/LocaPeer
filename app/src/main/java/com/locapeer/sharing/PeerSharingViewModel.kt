@@ -116,9 +116,7 @@ class PeerSharingViewModel @Inject constructor(
             val peerFlow = peerDao.observePeer(peerId)
             val configFlow = configDao.observeForPeer(peerId)
             val alertFlow = proximityAlertDao.observeForPeer(peerId)
-            val supervisorLockedFlow = prefs.settings.map {
-                it.supervisionActive && it.supervisorPubkey.equals(peerId, ignoreCase = true)
-            }
+            val supervisorLockedFlow = prefs.settings.map { it.mayBeSupervisedBy(peerId) }
 
             combine(peerFlow, configFlow, alertFlow, supervisorLockedFlow) {
                 peer, config, alert, locked ->
@@ -159,11 +157,8 @@ class PeerSharingViewModel @Inject constructor(
 
     /** True when the current peer is the supervisor and supervised mode is active - the
      *  location-sharing controls toward that peer are then locked (see supervisorLocked). */
-    private suspend fun isSupervisorLocked(): Boolean {
-        val settings = prefs.settings.first()
-        return settings.supervisionActive &&
-            settings.supervisorPubkey.equals(currentPeerId, ignoreCase = true)
-    }
+    private suspend fun isSupervisorLocked(): Boolean =
+        prefs.settings.first().mayBeSupervisedBy(currentPeerId)
 
     fun setMessagingEnabled(enabled: Boolean) {
         launchToCompletion {

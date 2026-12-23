@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import com.locapeer.data.entity.MessageType
+import com.locapeer.sharing.mayBeSupervisedBy
 import java.io.File
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -136,7 +137,7 @@ class MessagingViewModel @Inject constructor(
             // The summaries emit after every change to the messages, so the results stay current.
             combine(conversationSummaries, allPeers, circleDao.observeCircles()) { _, peers, circles ->
                 peers to circles
-            }.mapLatest { (peers, circles) -> findMessages(query.trim(), peers, circles, messageDao::getOlderThan) }
+            }.mapLatest { (peers, circles) -> findMessages(query.trim(), peers, circles, messageDao::getMatchingOlderThan) }
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -337,18 +338,13 @@ class MessagingViewModel @Inject constructor(
             // Disbanding a circle that involves the supervisor is a supervision bypass while
             // supervised: refuse it, the same way leaving the circle is refused.
             val settingsSnapshot = prefs.settings.first()
-            if (circle != null && settingsSnapshot.supervisionActive && settingsSnapshot.supervisorPubkey.isNotBlank()) {
-                val supervisor = settingsSnapshot.supervisorPubkey
-                val involvesSupervisor = creator.equals(supervisor, ignoreCase = true) ||
-                    circleDao.getMemberPubkeys(circleId).any { it.equals(supervisor, ignoreCase = true) }
-                if (involvesSupervisor) {
-                    android.widget.Toast.makeText(
-                        context,
-                        context.getString(com.locapeer.R.string.circle_leave_supervised),
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
-                    return@launchToCompletion
-                }
+            if (circle != null && settingsSnapshot.mayBeSupervisedBy(circleDao.getMemberPubkeys(circleId) + creator)) {
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(com.locapeer.R.string.circle_leave_supervised),
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                return@launchToCompletion
             }
             // Notify first: the recipients come from the membership rows the teardown below drops.
             if (circle != null && creator.isNotBlank()) {
@@ -357,6 +353,8 @@ class MessagingViewModel @Inject constructor(
                     if (creator.equals(pubHex, ignoreCase = true)) {
                         circleDisbandSender.send(circleId, circleDao.getMemberPubkeys(circleId), circle.controlVersion)
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e("MessagingViewModel", "circle disband notify failed", e)
                 }
@@ -365,12 +363,14 @@ class MessagingViewModel @Inject constructor(
             // user has already chosen to delete sitting in their list.
             try {
                 prefs.addLeftCircle(circleId, creator)
-                messageDao.deleteAllForGroup(circleId)
+                deletingMedia { messageDao.deleteAllForGroup(circleId) }
                 messageReactionDao.deleteOrphans()
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
                 MediaCache.forgetDeletedMedia(context)
                 drafts.forget(context, circleId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("MessagingViewModel", "disbandCircle local delete failed", e)
             }
@@ -395,21 +395,15 @@ class MessagingViewModel @Inject constructor(
                 // severs the family/adult circle: the owner IS the supervisor, or the
                 // supervisor is a member. Everything else (school clubs and such) stays
                 // free - only relationships involving the supervisor are protected.
-                val settingsSnapshot = prefs.settings.first()
-                if (settingsSnapshot.supervisionActive) {
-                    val supervisor = settingsSnapshot.supervisorPubkey
-                    val circleBlocksLeave = supervisor.isNotBlank() && (
-                        circle.creatorPubkey.equals(supervisor, ignoreCase = true) ||
-                            circleDao.getMemberPubkeys(circleId).any { it.equals(supervisor, ignoreCase = true) }
-                        )
-                    if (circleBlocksLeave) {
-                        android.widget.Toast.makeText(
-                            context,
-                            context.getString(com.locapeer.R.string.circle_leave_supervised),
-                            android.widget.Toast.LENGTH_LONG
-                        ).show()
-                        return@launchToCompletion
-                    }
+                if (prefs.settings.first()
+                        .mayBeSupervisedBy(circleDao.getMemberPubkeys(circleId) + circle.creatorPubkey)
+                ) {
+                    android.widget.Toast.makeText(
+                        context,
+                        context.getString(com.locapeer.R.string.circle_leave_supervised),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                    return@launchToCompletion
                 }
                 val (_, pubHex) = keyManager.ensureKeypair()
                 val owner = circle.creatorPubkey
@@ -418,7 +412,7 @@ class MessagingViewModel @Inject constructor(
                     // circles are disbanded, not left - but still record the removal. Without it a
                     // member's straggler would silently re-create a circle the user removed.
                     prefs.addLeftCircle(circleId, owner)
-                    messageDao.deleteAllForGroup(circleId)
+                    deletingMedia { messageDao.deleteAllForGroup(circleId) }
                     messageReactionDao.deleteOrphans()
                     circleDao.clearMembers(circleId)
                     circleDao.deleteCircle(circleId)
@@ -439,6 +433,8 @@ class MessagingViewModel @Inject constructor(
                         crypto = crypto
                     )
                     relayClient.publishEvent(event)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e("MessagingViewModel", "circle leave notify failed", e)
                 }
@@ -449,7 +445,7 @@ class MessagingViewModel @Inject constructor(
                 // Remember we left so an incoming straggler can't re-materialise the circle.
                 prefs.addLeftCircle(circleId, circle.creatorPubkey)
                 // Drop our local copy of the circle, its membership and its messages.
-                messageDao.deleteAllForGroup(circleId)
+                deletingMedia { messageDao.deleteAllForGroup(circleId) }
                 messageReactionDao.deleteOrphans()
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
@@ -557,6 +553,18 @@ class MessagingViewModel @Inject constructor(
         }
 
     /**
+     * Runs [delete] and drops the media of the messages it removed. Other conversations stay
+     * cached, and a read that began before can't put deleted bytes back.
+     */
+    private suspend fun deletingMedia(delete: suspend () -> Unit) = mediaReadMutex.withLock {
+        delete()
+        for (ids in mediaCache.snapshot().keys.chunked(500)) {
+            val retained = messageDao.existingMessageIds(ids).toHashSet()
+            ids.filterNot { it in retained }.forEach { mediaCache.remove(it) }
+        }
+    }
+
+    /**
      * Set (or clear, when [emoji] is null) this user's reaction on a message. The row updates
      * locally first, then the same reaction is published so the contact - or every circle
      * member - sees it on their copy of the message.
@@ -643,7 +651,7 @@ class MessagingViewModel @Inject constructor(
         // Reactions to it are quoted in the tray, with the deleted text.
         com.locapeer.util.AppNotifications.cancelReactionsTo(context, msg.peerId, msg.id)
         launchToCompletion {
-            messageDao.delete(msg)
+            deletingMedia { messageDao.delete(msg) }
             // Reactions on the deleted row would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
             // Drop this message's decoded thumbnail and stale staged copies; a file open in
@@ -720,15 +728,7 @@ class MessagingViewModel @Inject constructor(
         drafts.forget(context, peerId)
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
         launchToCompletion {
-            // Keep other conversations warm without retaining deleted attachments or
-            // allowing an older read to put the deleted bytes back into the cache.
-            mediaReadMutex.withLock {
-                messageDao.deleteAllForPeer(peerId)
-                for (ids in mediaCache.snapshot().keys.chunked(500)) {
-                    val retained = messageDao.existingMessageIds(ids).toHashSet()
-                    ids.filterNot { it in retained }.forEach { mediaCache.remove(it) }
-                }
-            }
+            deletingMedia { messageDao.deleteAllForPeer(peerId) }
             // No reaction sweep here: `message_reactions` only ever holds circle rows, and a 1:1
             // thread's rows are not referenced by any of them.
             // Purge any decrypted attachments/voice notes staged in the cache.
@@ -970,8 +970,14 @@ class MessagingViewModel @Inject constructor(
      * first that goes out. Older versions would drop a caption inside the media envelope, so if
      * anyone in the chat may still run one, it follows as an ordinary message instead (see
      * [captionFitsInside]). A caption that didn't go out returns to the chat's message box.
+     * [compressed] holds the photos the preview already prepared, by their place on the device.
      */
-    internal fun sendAttachments(target: RecordTarget, attachments: List<Attachment>, caption: String) {
+    internal fun sendAttachments(
+        target: RecordTarget,
+        attachments: List<Attachment>,
+        caption: String,
+        compressed: Map<Uri, String> = emptyMap()
+    ) {
         val conversationId = when (target) {
             is RecordTarget.Peer -> target.id
             is RecordTarget.Circle -> target.id
@@ -984,7 +990,8 @@ class MessagingViewModel @Inject constructor(
                 // Event times are whole seconds, so each message needs a later one than the last
                 // to be listed after it on the other side.
                 if (anySent) delay(1_100)
-                if (sendAttachment(target, attachment, caption.takeIf { inside && !anySent })) anySent = true
+                val captionHere = caption.takeIf { inside && !anySent }
+                if (sendAttachment(target, attachment, captionHere, compressed[attachment.uri])) anySent = true
             }
             if (caption.isBlank()) return@launchToCompletion
             if (!anySent) {
@@ -1003,9 +1010,14 @@ class MessagingViewModel @Inject constructor(
 
     /** Sends one attachment, with [caption] inside its message. Returns whether it went out; if
      *  not, the user has been told. */
-    private suspend fun sendAttachment(target: RecordTarget, attachment: Attachment, caption: String?): Boolean {
+    private suspend fun sendAttachment(
+        target: RecordTarget,
+        attachment: Attachment,
+        caption: String?,
+        compressed: String?
+    ): Boolean {
         val (uri, isImage) = attachment
-        val media = (if (isImage) readImageOrEmitError(uri) else readFileOrEmitError(uri))?.copy(caption = caption)
+        val media = (if (isImage) readImageOrEmitError(uri, compressed) else readFileOrEmitError(uri))?.copy(caption = caption)
         CameraCaptures.delete(context, uri)
         if (media == null) return false
         val type = if (isImage) MessageType.IMAGE else MessageType.FILE
@@ -1030,8 +1042,8 @@ class MessagingViewModel @Inject constructor(
         }
     }
 
-    private suspend fun readImageOrEmitError(uri: Uri): MediaMessage? {
-        val base64 = withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
+    private suspend fun readImageOrEmitError(uri: Uri, compressed: String?): MediaMessage? {
+        val base64 = compressed ?: withContext(Dispatchers.Default) { MediaUtils.compressImageToBase64(context, uri) }
         if (base64 == null) _mediaError.tryEmit(context.getString(com.locapeer.R.string.chat_file_unreadable))
         return base64?.let { MediaMessage(kind = MediaKind.IMAGE, data = it) }
     }
@@ -1334,7 +1346,11 @@ class MessagingViewModel @Inject constructor(
     /** Starts [startListening] once the identity key is available (it waits, never gives up). */
     fun startTypingListener() {
         viewModelScope.launch {
-            val pubHex = try { keyManager.ensureKeypair().second } catch (e: Exception) {
+            val pubHex = try {
+                keyManager.ensureKeypair().second
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 Log.w("MessagingViewModel", "No identity key; typing indicator unavailable", e)
                 return@launch
             }
@@ -1357,6 +1373,8 @@ class MessagingViewModel @Inject constructor(
                 // every later one.
                 try {
                     if (event.kind == NostrEventKind.TYPING) processTypingEvent(event)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.w("MessagingViewModel", "Failed to handle event ${event.id} (kind ${event.kind})", e)
                 }

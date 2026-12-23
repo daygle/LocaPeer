@@ -71,4 +71,13 @@ class CircleEditSeedTest {
     fun `creating a circle never waits`() {
         assertTrue(circleEditEnabled(isEdit = false, seeded = false, ownerMayEdit = true))
     }
+
+    @Test
+    fun `an owner is never told they may only look while the circle or their key loads`() {
+        assertEquals(CircleEditAccess.LOADING, circleEditAccess(true, circle = null, myPubkey = "aa", ownerMayEdit = false))
+        assertEquals(CircleEditAccess.LOADING, circleEditAccess(true, circle, myPubkey = "", ownerMayEdit = false))
+        assertEquals(CircleEditAccess.EDIT, circleEditAccess(true, circle, myPubkey = "aa", ownerMayEdit = true))
+        assertEquals(CircleEditAccess.VIEW_ONLY, circleEditAccess(true, circle, myPubkey = "bb", ownerMayEdit = false))
+        assertEquals(CircleEditAccess.EDIT, circleEditAccess(false, circle = null, myPubkey = "", ownerMayEdit = true))
+    }
 }

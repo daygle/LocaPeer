@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.locapeer.crypto.KeyManager
 import com.locapeer.messaging.GroupWire
 import com.locapeer.messaging.MediaCache
+import com.locapeer.sharing.mayBeSupervisedBy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.locapeer.data.dao.CircleDao
 import com.locapeer.data.dao.MessageDao
@@ -126,19 +127,15 @@ class CirclesViewModel @Inject constructor(
                 // Removing the supervisor from their circle while supervised would cut the
                 // supervision relationship through the membership editor; refuse like leaving.
                 val settings = prefs.settings.first()
-                if (settings.supervisionActive && settings.supervisorPubkey.isNotBlank()) {
-                    val supervisor = settings.supervisorPubkey
-                    val supervisorWasMember = circleDao.getMemberPubkeys(circleId)
-                        .any { it.equals(supervisor, ignoreCase = true) }
-                    val supervisorStays = members.any { it.equals(supervisor, ignoreCase = true) }
-                    if (supervisorWasMember && !supervisorStays) {
-                        android.widget.Toast.makeText(
-                            context,
-                            context.getString(com.locapeer.R.string.circle_leave_supervised),
-                            android.widget.Toast.LENGTH_LONG
-                        ).show()
-                        return@launchToCompletion
-                    }
+                val removed = circleDao.getMemberPubkeys(circleId)
+                    .filter { old -> members.none { it.equals(old, ignoreCase = true) } }
+                if (removed.isNotEmpty() && settings.mayBeSupervisedBy(removed)) {
+                    android.widget.Toast.makeText(
+                        context,
+                        context.getString(com.locapeer.R.string.circle_leave_supervised),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                    return@launchToCompletion
                 }
                 val edit = circleDao.replaceOwnedMembers(circleId, members, myPub) ?: return@launchToCompletion
                 if (edit.removed.isEmpty()) return@launchToCompletion
@@ -191,18 +188,13 @@ class CirclesViewModel @Inject constructor(
                 // Deleting a circle that involves the supervisor is a supervision bypass while
                 // supervised: refuse it, like leaving the circle does.
                 val settings = prefs.settings.first()
-                if (circle != null && settings.supervisionActive && settings.supervisorPubkey.isNotBlank()) {
-                    val supervisor = settings.supervisorPubkey
-                    val involvesSupervisor = creator.equals(supervisor, ignoreCase = true) ||
-                        circleDao.getMemberPubkeys(circleId).any { it.equals(supervisor, ignoreCase = true) }
-                    if (involvesSupervisor) {
-                        android.widget.Toast.makeText(
-                            context,
-                            context.getString(com.locapeer.R.string.circle_leave_supervised),
-                            android.widget.Toast.LENGTH_LONG
-                        ).show()
-                        return@launchToCompletion
-                    }
+                if (circle != null && settings.mayBeSupervisedBy(circleDao.getMemberPubkeys(circleId) + creator)) {
+                    android.widget.Toast.makeText(
+                        context,
+                        context.getString(com.locapeer.R.string.circle_leave_supervised),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                    return@launchToCompletion
                 }
                 // Record the removal before dropping the row. Circles with no recorded owner (created
                 // before ownership existed) are deleted through this path too, and without the record a

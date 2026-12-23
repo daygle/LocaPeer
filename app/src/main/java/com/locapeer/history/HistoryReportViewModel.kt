@@ -168,14 +168,16 @@ class HistoryReportViewModel @Inject constructor(
                         val address = cached[ping.id] ?: continue
                         known[placeKey(ping.lat, ping.lng)] = address
                     }
+                    val (atKnownPlace, elsewhere) = pending.partition { placeKey(it.lat, it.lng) in known }
+                    if (atKnownPlace.isNotEmpty()) {
+                        val found = atKnownPlace.associate { it.id to known.getValue(placeKey(it.lat, it.lng)) }
+                        _addresses.update { it + found }
+                    }
                     var lookups = 0
-                    for ((key, group) in pending.groupBy { placeKey(it.lat, it.lng) }) {
-                        val addr = known[key] ?: run {
-                            if (lookups++ > 0) delay(250)
-                            val first = group.first()
-                            Geocoding.reverseGeocode(context, first.lat, first.lng)
-                        } ?: continue
-                        known[key] = addr
+                    for (group in elsewhere.groupBy { placeKey(it.lat, it.lng) }.values) {
+                        if (lookups++ > 0) delay(250)
+                        val first = group.first()
+                        val addr = Geocoding.reverseGeocode(context, first.lat, first.lng) ?: continue
                         _addresses.update { current ->
                             group.associateByTo(current.toMutableMap(), { it.id }, { addr })
                         }

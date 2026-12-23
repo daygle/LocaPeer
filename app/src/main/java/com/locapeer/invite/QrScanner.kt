@@ -41,6 +41,9 @@ private const val TAG = "QrScanner"
 /** How long to wait before trying the camera again after an attempt failed. */
 private const val CAMERA_RETRY_DELAY_MS = 3_000L
 
+/** About half a second without a code before the same one counts as a new scan. */
+private const val EMPTY_FRAMES_BEFORE_RESCAN = 15
+
 /**
  * Camera preview that reports the first readable QR payload it sees.
  *
@@ -208,13 +211,22 @@ private class QrCodeAnalyzer(private val onDecoded: (String) -> Unit) : ImageAna
     /** Last delivered payload, so a code held in frame is parsed once instead of every frame. */
     private var lastPayload: String? = null
 
+    /** Frames in a row without a code. A held code fails to decode now and then, so only a run of
+     *  them means it was taken away and may be shown again. */
+    private var emptyFrames = 0
+
     /** Reused copy of the luma plane, so analysis does not allocate about 0.9 MB per frame. */
     private var frameBuffer = ByteArray(0)
 
     override fun analyze(image: ImageProxy) {
         try {
             val payload = decode(image)
-            if (payload != null && payload != lastPayload) {
+            if (payload == null) {
+                if (++emptyFrames >= EMPTY_FRAMES_BEFORE_RESCAN) lastPayload = null
+                return
+            }
+            emptyFrames = 0
+            if (payload != lastPayload) {
                 lastPayload = payload
                 onDecoded(payload)
             }

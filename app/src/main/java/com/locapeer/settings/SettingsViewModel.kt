@@ -597,7 +597,7 @@ class SettingsViewModel @Inject constructor(
                             val locallySupervised = sharingConfigDao.getAll()
                                 .filter { it.isMySupervised }
                                 .mapTo(HashSet()) { it.peerDeviceId.lowercase(Locale.ROOT) }
-                            val validContacts = backup.contacts
+                            val validContacts = BackupValidation.uniqueContacts(backup.contacts
                                 .filter { c ->
                                     PUBKEY_REGEX.matches(c.publicKeyHex.lowercase(Locale.ROOT)) &&
                                         c.deviceId.equals(c.publicKeyHex, ignoreCase = true)
@@ -622,9 +622,9 @@ class SettingsViewModel @Inject constructor(
                                             )
                                         }
                                     )
-                                }
+                                })
                             if (validContacts.size != backup.contacts.size) {
-                                Log.w(TAG, "Skipped ${backup.contacts.size - validContacts.size} malformed contact(s) in backup")
+                                Log.w(TAG, "Skipped ${backup.contacts.size - validContacts.size} malformed or repeated contact(s) in backup")
                             }
                             validContacts.forEach { c ->
                                 // The file's URL wins when it is usable; otherwise the contact keeps

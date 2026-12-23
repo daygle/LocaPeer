@@ -54,8 +54,7 @@ class ScheduleViewModel @Inject constructor(
             // While supervised, the supervisor's schedule is locked like their pause switch: a
             // schedule with no active hours would cut their location off just the same.
             if (scope != "global") {
-                val settings = prefs.settings.first()
-                if (isActiveSupervisor(settings.supervisionActive, settings.supervisorPubkey, peerId)) return@launchToCompletion
+                if (prefs.settings.first().mayBeSupervisedBy(peerId)) return@launchToCompletion
             }
             _rules.value = rules
             if (scope == "global") {

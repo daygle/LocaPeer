@@ -252,7 +252,8 @@ class KeyManager @Inject constructor(
     // A cache miss must serialize with import, repair and erase. Otherwise a slow
     // DataStore read can overwrite a newer identity after the change has completed.
     suspend fun getPublicKeyHex(): String? = _publicKeyFlow.value ?: mutex.withLock {
-        _publicKeyFlow.value ?: try {
+        _publicKeyFlow.value ?: readPrivateKey()?.second ?: try {
+            // The private key can't be read right now, so its public key can't be derived.
             // Only a well-formed x-only hex key can be this device's identity. A corrupt or
             // empty value in the column must not be published: callers that need a guaranteed
             // key call ensureKeypair(), which derives and repairs it from the private key.
@@ -279,24 +280,29 @@ class KeyManager @Inject constructor(
     fun loadedKeypair(): Pair<String, String>? = cachedPair
 
     /**
-     * The stored private key, or null when this device has none. A transient Keystore failure
-     * also yields null (the identity is intact, the key is only unreadable right now) but is
-     * logged as its own case, so a boot-time hiccup is not read as "no identity".
+     * The stored identity as (private, public) hex, or null when this device has none. The public
+     * key is derived from the private one, so the two always belong together. A transient Keystore
+     * failure also yields null (the identity is intact, the key is only unreadable right now) but
+     * is logged as its own case, so a boot-time hiccup is not read as "no identity".
      *
      * Cancellation is rethrown: [decryptStoredKey] delays between attempts, and swallowing that
      * would report "no key" for a call whose caller has already stopped waiting.
      */
-    suspend fun getPrivateKeyHex(): String? = cachedPair?.first ?: mutex.withLock {
-        cachedPair?.first ?: readPrivateKey()
+    suspend fun storedKeypair(): Pair<String, String>? = cachedPair ?: mutex.withLock {
+        cachedPair ?: readPrivateKey()
     }
 
-    private suspend fun readPrivateKey(): String? = withContext(Dispatchers.IO) {
+    private suspend fun readPrivateKey(): Pair<String, String>? = withContext(Dispatchers.IO) {
         try {
             val enc = context.keyStore.data.first()[KEY_PRIVATE_ENCRYPTED] ?: return@withContext null
             // Same rule as [ensureKeypair]: only a 64-char value can be a key. Anything else
             // is reported as no key rather than handed to signing and decryption to fail there.
-            decryptStoredKey(enc)?.takeIf { it.length == 64 }?.also {
-                cachedPair = it to crypto.bytesToHex(crypto.getXOnlyPublicKey(crypto.hexToBytes(it)))
+            decryptStoredKey(enc)?.takeIf { it.length == 64 }?.let { privHex ->
+                val pubHex = crypto.bytesToHex(crypto.getXOnlyPublicKey(crypto.hexToBytes(privHex)))
+                (privHex to pubHex).also {
+                    cachedPair = it
+                    _publicKeyFlow.value = pubHex
+                }
             }
         } catch (e: CancellationException) {
             throw e

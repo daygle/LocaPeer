@@ -121,4 +121,17 @@ class ScanLinkTest {
         vm.processInviteLink("locapeer://invite?data=%%")
         assertNotNull(vm.scanState.value.error)
     }
+
+    @Test fun `the link a screen was opened with is read once, so turning the phone does not bring it back`() {
+        val vm = viewModel()
+        val data = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(invite.toByteArray())
+        vm.processOpenedLink(data)
+        assertEquals("Alex", vm.scanState.value.pendingName)
+        vm.reset()
+        vm.processOpenedLink(data)
+        assertEquals(ScanState(), vm.scanState.value)
+        // Pasting it is a new request.
+        vm.processInviteLink(data)
+        assertEquals("Alex", vm.scanState.value.pendingName)
+    }
 }

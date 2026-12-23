@@ -145,4 +145,25 @@ class AttachmentDraftsTest {
         assertEquals(setOf("bob"), drafts.returned.value.keys)
         assertEquals("typed", drafts.typedText("bob"))
     }
+
+    @Test fun `a photo left out is deleted, and only photos still in a draft stay compressed`() {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        val photo = java.io.File(app.cacheDir, "camera/photo_1.jpg").apply { parentFile!!.mkdirs(); writeText("x") }
+        val taken = Attachment(Uri.parse("content://${app.packageName}.fileprovider/camera/photo_1.jpg"), true)
+        val picked = Attachment(Uri.parse("content://a/1"), true)
+        val drafts = AttachmentDrafts()
+        drafts.put("alice", attachmentDraftOf(listOf(taken, picked)))
+        drafts.keepCompressed(taken.uri, "T")
+        drafts.keepCompressed(picked.uri, "P")
+        assertEquals(mapOf(taken.uri to "T", picked.uri to "P"), drafts.compressedOf(listOf(taken, picked)))
+
+        drafts.leaveOut(app, "alice", taken)
+        assertEquals(false, photo.exists())
+        assertEquals(listOf(picked), drafts.drafts.value.getValue("alice").attachments)
+        assertEquals(mapOf(picked.uri to "P"), drafts.compressedOf(listOf(taken, picked)))
+
+        drafts.remove("alice")
+        drafts.keepCompressed(picked.uri, "late")
+        assertTrue(drafts.compressedOf(listOf(picked)).isEmpty())
+    }
 }

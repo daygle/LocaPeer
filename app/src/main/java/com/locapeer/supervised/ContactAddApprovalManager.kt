@@ -199,6 +199,11 @@ class ContactAddApprovalManager @Inject constructor(
         initialization.await()
         val settings = prefs.settings.first()
         val supervisorPubkey = settings.supervisorPubkey
+        if (settings.unreadable) {
+            // There may be a supervisor to ask, but not who it is.
+            onDecided(AddResult.FAILED)
+            return
+        }
         if (!settings.supervisionActive || supervisorPubkey.isEmpty()) {
             // The caller already delegated the action to us. If supervision ended between
             // checks, perform it here before reporting success rather than losing the add.

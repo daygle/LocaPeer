@@ -1,5 +1,12 @@
 package com.locapeer.geofence
 
+import android.Manifest
+import android.widget.Toast
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
+import com.locapeer.onboarding.PermissionManager
 import com.locapeer.ui.components.AppSlider
 import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
@@ -134,6 +141,37 @@ internal fun GeofenceAreaDialog(
         redoStack = redoStack.dropLast(1)
         restoreSnapshot(next)
         capReached = false
+    }
+
+    fun goToMyLocation() {
+        loadingMyLocation = true
+        // Complete covers success, failure and cancellation, so the spinner always stops.
+        fusedLocation.lastLocation.addOnCompleteListener { task ->
+            loadingMyLocation = false
+            val loc = if (task.isSuccessful) task.result else null
+            if (loc == null) {
+                Toast.makeText(context, R.string.contacts_no_location_yet, Toast.LENGTH_SHORT).show()
+                return@addOnCompleteListener
+            }
+            if (shape == GeofenceShape.CIRCLE) {
+                latText = formatCoord(loc.latitude)
+                lngText = formatCoord(loc.longitude)
+            }
+            recenterTo = LatLng(loc.latitude, loc.longitude)
+        }
+    }
+
+    val activity = LocalActivity.current
+    val askForLocation = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        when {
+            granted.values.any { it } -> goToMyLocation()
+            // Refused for good: Android no longer asks, so only its settings can allow it.
+            activity != null && !ActivityCompat.shouldShowRequestPermissionRationale(
+                activity, Manifest.permission.ACCESS_FINE_LOCATION
+            ) -> PermissionManager.openAppDetailsSettings(context)
+        }
     }
 
     // Address search (forward geocoding). Hidden while the "Look Up Addresses" opt-in
@@ -335,20 +373,13 @@ internal fun GeofenceAreaDialog(
                         }
                         SmallFloatingActionButton(
                             onClick = {
-                                loadingMyLocation = true
-                                // Complete covers success, failure and cancellation, so the
-                                // spinner always stops.
-                                fusedLocation.lastLocation.addOnCompleteListener { task ->
-                                    loadingMyLocation = false
-                                    val loc = if (task.isSuccessful) task.result else null
-                                    if (loc != null) {
-                                        if (shape == GeofenceShape.CIRCLE) {
-                                            latText = formatCoord(loc.latitude)
-                                            lngText = formatCoord(loc.longitude)
-                                        }
-                                        recenterTo = LatLng(loc.latitude, loc.longitude)
-                                    }
-                                }
+                                if (PermissionManager.hasLocationPermission(context)) goToMyLocation()
+                                else askForLocation.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
+                                )
                             },
                             containerColor = MaterialTheme.colorScheme.secondaryContainer
                         ) {
@@ -659,6 +690,8 @@ internal fun GeofenceAreaDialog(
                                         modifier = Modifier.weight(1f)
                                     )
                                     IconButton(
+                                        // The new point goes halfway to the next one.
+                                        enabled = polygonPoints.size >= 2,
                                         onClick = {
                                             if (polygonPoints.size >= GeofencePolygon.MAX_POINTS) {
                                                 capReached = true

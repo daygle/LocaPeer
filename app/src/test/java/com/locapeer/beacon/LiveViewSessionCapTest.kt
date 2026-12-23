@@ -67,7 +67,7 @@ class LiveViewSessionCapTest {
     fun `viewers are capped independently`() {
         requestEvery20s("a", from = 1_000L, until = 1_000L + cap + 60_000L)
         val t = 1_000L + cap + 60_000L
-        assertTrue(registry.grant("b", now = t) || registry.isViewing("b", now = t))
+        assertEquals(LiveViewRegistry.Grant.FIRST_VIEWER, registry.grant("b", now = t))
         assertEquals(setOf("b"), registry.activeViewers(now = t + 1_000L))
     }
 
@@ -78,5 +78,16 @@ class LiveViewSessionCapTest {
         registry.revoke("v")
         registry.grant("v", now = t)
         assertTrue(registry.isViewing("v", now = t))
+    }
+
+    @Test
+    fun `a grant says what it changed`() {
+        assertEquals(LiveViewRegistry.Grant.FIRST_VIEWER, registry.grant("a", now = 1_000L))
+        assertEquals(LiveViewRegistry.Grant.RENEWED, registry.grant("a", now = 2_000L))
+        assertEquals(LiveViewRegistry.Grant.NEW_VIEWER, registry.grant("b", now = 3_000L))
+        // Refused, although the lease from the last granted request is still running.
+        val t = requestEvery20s("c", from = 1_000L, until = 1_000L + cap)
+        assertEquals(LiveViewRegistry.Grant.REFUSED, registry.grant("c", now = t))
+        assertTrue(registry.isViewing("c", now = t))
     }
 }

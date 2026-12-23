@@ -233,6 +233,11 @@ data class NostrEvent(
             return json.encodeToString(JsonElement.serializer(), arr)
         }
 
+        /** Whether [event]'s id is the hash of its content. Without [verify] this says nothing about
+         *  who wrote it, only that nothing it covers was changed. */
+        internal fun idMatches(event: NostrEvent, crypto: CryptoUtils): Boolean =
+            computeId(event.pubkey, event.createdAt, event.kind, event.tags, event.content, crypto) == event.id
+
         fun verify(event: NostrEvent, crypto: CryptoUtils): Boolean {
             // Never throw: this runs directly in the relay event-processing pipeline, so a
             // malformed field (non-hex sig/pubkey, odd-length hex) must be rejected as an

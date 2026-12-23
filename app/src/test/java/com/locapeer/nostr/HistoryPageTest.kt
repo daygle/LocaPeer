@@ -59,4 +59,19 @@ class HistoryPageTest {
         assertEquals(live, resumedLiveFilter(live, null))
         assertEquals(NostrFilter(kinds = listOf(1)), resumedLiveFilter(NostrFilter(kinds = listOf(1)), resumeAt))
     }
+
+    @Test
+    fun aCursorThatLeadsNowhereFallsBackToTheDate() {
+        val good = HistoryCursor(500, "a".repeat(64))
+        val first = NostrFilter(kinds = listOf(1059), since = 100, limit = 1000, historyPage = HistoryPage())
+        val second = first.copy(historyPage = HistoryPage(good))
+        assertEquals(second, cursorNextPage(first, good, oldestCreatedAt = 500))
+        // Repeated, malformed or before the start: on from the oldest event, without a cursor.
+        assertEquals(first.copy(until = 450), cursorNextPage(second, good, oldestCreatedAt = 450))
+        assertEquals(first.copy(until = 450), cursorNextPage(first, HistoryCursor(400, "nonsense"), oldestCreatedAt = 450))
+        assertEquals(first.copy(until = 450), cursorNextPage(first, HistoryCursor(99, "a".repeat(64)), oldestCreatedAt = 450))
+        // No further back by date either: stop, so a relay that repeats itself can't loop.
+        assertEquals(null, cursorNextPage(second.copy(until = 450), good, oldestCreatedAt = 450))
+        assertEquals(null, cursorNextPage(second, good, oldestCreatedAt = Long.MAX_VALUE))
+    }
 }

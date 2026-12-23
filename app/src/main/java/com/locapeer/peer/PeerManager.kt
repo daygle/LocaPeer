@@ -6,8 +6,10 @@ import com.locapeer.beacon.LiveViewRegistry
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.geofence.GeofenceEngine
+import com.locapeer.messaging.AttachmentDrafts
 import com.locapeer.messaging.MediaCache
 import com.locapeer.proximity.ProximityEngine
+import com.locapeer.sharing.mayBeSupervisedBy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.locapeer.data.dao.CircleDao
 import com.locapeer.data.dao.GeofenceAssignmentDao
@@ -75,6 +77,7 @@ class PeerManager @Inject constructor(
     private val outdatedContacts: OutdatedContacts,
     private val contactAdds: ContactAddApprovalManager,
     private val liveViewRegistry: LiveViewRegistry,
+    private val attachmentDrafts: AttachmentDrafts,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -87,11 +90,8 @@ class PeerManager @Inject constructor(
      * the supervisor still cleans up normally (see handleRemovalByPeer), since the
      * supervisor is allowed to end the relationship.
      */
-    private suspend fun isProtectedSupervisor(deviceId: String): Boolean {
-        val settings = prefs.settings.first()
-        return settings.supervisionActive &&
-            settings.supervisorPubkey.equals(deviceId, ignoreCase = true)
-    }
+    private suspend fun isProtectedSupervisor(deviceId: String): Boolean =
+        prefs.settings.first().mayBeSupervisedBy(deviceId)
 
     /** True when [deviceId] is the supervisor this device has requested or is under. */
     private suspend fun isSupervisor(deviceId: String): Boolean {
@@ -159,6 +159,8 @@ class PeerManager @Inject constructor(
         // Their messages, alerts and requests would otherwise stay in the tray, opening a
         // contact that no longer exists.
         com.locapeer.util.AppNotifications.cancelForContact(context, deviceId, publicKeyHex)
+        // What was typed or picked for them but not sent, with any photo taken for it.
+        attachmentDrafts.forget(context, deviceId)
         // Drop any decrypted media we cached to view/play from this contact.
         MediaCache.forgetDeletedMedia(context)
         // Purge the engines' in-memory mirrors (inside/outside, nearby state,

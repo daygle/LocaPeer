@@ -29,7 +29,6 @@ import com.locapeer.supervised.ContactAddRequestPayload
 import com.locapeer.supervised.ContactAddResponsePayload
 import com.locapeer.supervised.SettingsChangeSummaryPayload
 import com.locapeer.supervised.SupervisionResponseSender
-import com.locapeer.supervised.SupervisionChangeReporter
 import com.locapeer.supervised.SettingsChangeLines
 import com.locapeer.supervised.mergeSettingsChangeLines
 import com.locapeer.supervised.settingsChangeLine
@@ -345,6 +344,8 @@ class SupervisionEvents @Inject constructor(
 
     suspend fun processRegisterResponse(event: NostrEvent, accepted: Boolean) {
         val settings = prefs.settings.first()
+        // The supervisor's key isn't known: a wanted answer would be taken for a stray one.
+        if (settings.unreadable) return
         if (accepted && isStraySupervisionAccept(
                 settings.supervisorPubkey, settings.supervisionPending, settings.supervisionActive, event.pubkey
             )

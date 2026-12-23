@@ -277,6 +277,8 @@ fun HistoryReportScreen(
                 0 -> {
                     if (heartbeats.isEmpty()) {
                         HistoryEmptyState(recordedCount)
+                    } else if (heartbeats.none { it.hasMappedPosition() }) {
+                        HistoryNothingToMap(heartbeats)
                     } else {
                         HistoryMapTab(
                             heartbeats = heartbeats,
@@ -422,6 +424,17 @@ private fun HistoryEmptyState(recordedCount: Int) {
             subtitle = stringResource(R.string.history_empty_sub)
         )
     }
+}
+
+/** Shown instead of an empty map when no reading of the window has a position, with the reasons. */
+@Composable
+private fun HistoryNothingToMap(heartbeats: List<HeartbeatEntity>) {
+    val reasons = remember(heartbeats) { heartbeats.map { it.parsedRejectReason }.distinct() }
+    EmptyState(
+        icon = Icons.Default.History,
+        title = pluralStringResource(R.plurals.history_pings_recorded, heartbeats.size, heartbeats.size),
+        subtitle = reasons.map { rejectReasonLabel(it) }.distinct().joinToString(" · ")
+    )
 }
 
 @Composable

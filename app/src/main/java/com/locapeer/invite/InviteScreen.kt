@@ -13,6 +13,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.google.accompanist.permissions.shouldShowRationale
+import com.locapeer.onboarding.PermissionManager
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,11 +44,11 @@ fun InviteScreen(
     inviteVm: InviteViewModel = hiltViewModel(),
     scanVm: ScanViewModel = hiltViewModel(),
 ) {
-    var selectedTab by remember { mutableStateOf(if (inviteData != null) InviteTab.ADD_CONTACT else InviteTab.MY_INVITE) }
+    var selectedTab by rememberSaveable { mutableStateOf(if (inviteData != null) InviteTab.ADD_CONTACT else InviteTab.MY_INVITE) }
     val context = LocalContext.current
 
     LaunchedEffect(inviteData) {
-        inviteData?.let { scanVm.processInviteLink(it) }
+        inviteData?.let { scanVm.processOpenedLink(it) }
     }
 
     Scaffold(
@@ -190,7 +193,9 @@ private fun MyInviteTab(vm: InviteViewModel, context: android.content.Context) {
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 private fun AddContactTab(vm: ScanViewModel, onDone: () -> Unit) {
-    val cameraPermission = rememberPermissionState(android.Manifest.permission.CAMERA)
+    val context = LocalContext.current
+    var askedForCamera by rememberSaveable { mutableStateOf(false) }
+    val cameraPermission = rememberPermissionState(android.Manifest.permission.CAMERA) { askedForCamera = true }
     val scanState by vm.scanState.collectAsStateWithLifecycle()
     var pasteText by remember { mutableStateOf("") }
     var cameraUnavailable by remember { mutableStateOf(false) }
@@ -266,8 +271,15 @@ private fun AddContactTab(vm: ScanViewModel, onDone: () -> Unit) {
                     }
                     Text(stringResource(R.string.invite_camera_required_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(stringResource(R.string.invite_camera_required_message), textAlign = TextAlign.Center)
-                    Button(onClick = { cameraPermission.launchPermissionRequest() }) {
-                        Text(stringResource(R.string.scan_grant_permission))
+                    // Refused for good: Android no longer asks, so only its settings can allow it.
+                    if (askedForCamera && !cameraPermission.status.shouldShowRationale) {
+                        Button(onClick = { PermissionManager.openAppDetailsSettings(context) }) {
+                            Text(stringResource(R.string.onboarding_bg_open_settings))
+                        }
+                    } else {
+                        Button(onClick = { cameraPermission.launchPermissionRequest() }) {
+                            Text(stringResource(R.string.scan_grant_permission))
+                        }
                     }
                 }
             }

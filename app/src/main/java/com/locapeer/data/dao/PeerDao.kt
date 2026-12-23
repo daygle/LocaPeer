@@ -18,6 +18,9 @@ interface PeerDao {
     @Query("SELECT * FROM peers WHERE deviceId = :deviceId LIMIT 1")
     suspend fun getPeer(deviceId: String): PeerEntity?
 
+    @Query("SELECT * FROM peers WHERE deviceId IN (:deviceIds)")
+    suspend fun getPeers(deviceIds: List<String>): List<PeerEntity>
+
     @Query("SELECT * FROM peers WHERE deviceId = :deviceId LIMIT 1")
     fun observePeer(deviceId: String): Flow<PeerEntity?>
 

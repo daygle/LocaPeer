@@ -123,6 +123,10 @@ internal object BackupValidation {
         )
     }
 
+    /** [contacts] with each one once. Of a repeated one the last counts, as if restored in order. */
+    fun uniqueContacts(contacts: List<ContactBackup>): List<ContactBackup> =
+        contacts.associateBy { it.deviceId }.values.toList()
+
     /**
      * Display name for a restored contact: trimmed and bounded like one typed in the app, so a
      * file cannot store a huge name that every contact list and notification would carry.

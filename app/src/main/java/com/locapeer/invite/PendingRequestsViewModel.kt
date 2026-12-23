@@ -28,11 +28,7 @@ class PendingRequestsViewModel @Inject constructor(
         .map { queue -> queue.map { it.contactPubkeyHex }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
-    // Run to the end even if the list closes: see IncomingShareRequestViewModel.
-    fun accept(request: PendingRequestEntity, locationRole: String, messagingEnabled: Boolean) {
-        launchToCompletion { actions.accept(request, locationRole, messagingEnabled) }
-    }
-
+    // Runs to the end even if the list closes: see IncomingShareRequestViewModel.
     fun decline(request: PendingRequestEntity) {
         launchToCompletion { actions.decline(request) }
     }

@@ -146,12 +146,13 @@ Temporary shares use the same per-peer configuration the regular sharing uses, b
 
 ## Nostr Event Kinds
 
-Relays only ever see two kinds from LocaPeer:
+Relays only ever see three kinds from LocaPeer:
 
 | Kind | Name | Purpose |
 |---|---|---|
 | 1059 | `GIFT_WRAP` | NIP-59 gift wrap around every stored event below |
 | 21059 | `EPHEMERAL_GIFT_WRAP` | The same wrap for typing indicators, live-view requests and live-only locations, which relays do not store |
+| 22242 | `CLIENT_AUTH` | NIP-42 answer to a relay that asks who is connecting, sent only to that relay and never published |
 
 Inside each wrap is a NIP-59 seal (kind 13) holding one of these:
 

@@ -175,14 +175,18 @@ data class AppSettings(
     /** Minutes of day the quiet window starts (inclusive), e.g. 1320 = 22:00. */
     val quietStartMinute: Int = 22 * 60,
     /** Minutes of day the quiet window ends (exclusive), e.g. 480 = 08:00. */
-    val quietEndMinute: Int = 8 * 60
+    val quietEndMinute: Int = 8 * 60,
+    /** The stored settings can't be read right now, so all of these are only defaults. */
+    val unreadable: Boolean = false
 ) {
     /**
      * True once the supervisor has accepted this device. Until then supervision is only
      * requested: the supervisor's app ignores unlock requests from a device it hasn't
-     * accepted, so gating settings while pending could lock them for good.
+     * accepted, so gating settings while pending could lock them for good. Also true while the
+     * settings can't be read: whether the device is supervised isn't known then, and an unread
+     * file must not lift the supervisor's locks.
      */
-    val supervisionActive: Boolean get() = supervisedModeEnabled && !supervisionPending
+    val supervisionActive: Boolean get() = unreadable || (supervisedModeEnabled && !supervisionPending)
 }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }

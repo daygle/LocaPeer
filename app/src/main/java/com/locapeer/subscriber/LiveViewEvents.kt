@@ -95,17 +95,15 @@ class LiveViewEvents @Inject constructor(
             )
         ) return
 
-        val newWatcher = !liveViewRegistry.isViewing(event.pubkey)
-        // grant() reports the inactive -> active transition; only then must we wake the
-        // service, since while already live it re-reads the registry every 5s on its own.
-        val becameActive = liveViewRegistry.grant(event.pubkey)
-        if (!liveViewRegistry.isViewing(event.pubkey)) {
+        val grant = liveViewRegistry.grant(event.pubkey)
+        if (grant == com.locapeer.beacon.LiveViewRegistry.Grant.REFUSED) {
             // Refused: this viewer's session reached LIVE_VIEW_MAX_SESSION_MS.
             Log.d(TAG, "Live-view request refused for ${event.pubkey}: session cap reached")
             return
         }
-        if (becameActive) nudgeLiveView()
-        if (newWatcher) alertNewWatcher(peer)
+        // Only the first viewer: while already live the service re-reads the registry every 5s.
+        if (grant == com.locapeer.beacon.LiveViewRegistry.Grant.FIRST_VIEWER) nudgeLiveView()
+        if (grant != com.locapeer.beacon.LiveViewRegistry.Grant.RENEWED) alertNewWatcher(peer)
         Log.d(TAG, "Live-view request granted for ${event.pubkey}")
     }
 
@@ -124,9 +122,13 @@ class LiveViewEvents @Inject constructor(
         if (!settings.notifyWhenWatched || !settings.alertNotificationsEnabled) return
         if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
         val now = android.os.SystemClock.elapsedRealtime()
-        val last = lastWatchAlertAt[peer.publicKeyHex]
-        if (last != null && now - last < LIVE_WATCH_ALERT_COOLDOWN_MS) return
-        lastWatchAlertAt[peer.publicKeyHex] = now
+        // Checked and set in one step, so two requests handled together can't both alert.
+        var due = false
+        lastWatchAlertAt.compute(peer.publicKeyHex) { _, last ->
+            due = last == null || now - last >= LIVE_WATCH_ALERT_COOLDOWN_MS
+            if (due) now else last
+        }
+        if (!due) return
 
         val name = peer.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS)
             .ifBlank { context.getString(R.string.geo_unknown) }

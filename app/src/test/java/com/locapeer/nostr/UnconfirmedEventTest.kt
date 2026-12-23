@@ -85,7 +85,7 @@ class UnconfirmedEventTest {
 
     /** A freshly started app, connected to [relay]. */
     private fun startApp(relay: Relay): NostrRelayClient {
-        val keys = mock(KeyManager::class.java) { call -> if (call.method.name == "loadedKeypair") me else null }
+        val keys = mock(KeyManager::class.java) { call -> if (call.method.name in setOf("loadedKeypair", "storedKeypair")) me else null }
         return NostrRelayClient(
             RuntimeEnvironment.getApplication(), db.pendingMessageDao(), mock(PeerDao::class.java),
             mock(AppPreferences::class.java), crypto, keys,

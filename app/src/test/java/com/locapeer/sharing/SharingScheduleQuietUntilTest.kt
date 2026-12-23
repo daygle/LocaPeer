@@ -101,4 +101,17 @@ class SharingScheduleQuietUntilTest {
             SharingSchedule.quietUntilMs(workHours, emptyList(), expiry / 1000, now, tenMinutes, utc)
         )
     }
+
+    @Test
+    fun `a short weekly window is found again in the week the clocks go back`() {
+        // Berlin leaves summer time on Sunday 2026-10-25, so that week is an hour longer.
+        val berlin = java.time.ZoneId.of("Europe/Berlin")
+        fun local(day: Int, hour: Int, minute: Int) =
+            ZonedDateTime.of(2026, 10, day, hour, minute, 0, 0, berlin).toInstant().toEpochMilli()
+        val wednesdays = listOf(rule(0b0000100, 18 * 60, 18 * 60 + 29))
+        assertEquals(
+            local(28, 18, 0),
+            SharingSchedule.quietUntilMs(wednesdays, emptyList(), null, local(21, 18, 25), tenMinutes, berlin)
+        )
+    }
 }

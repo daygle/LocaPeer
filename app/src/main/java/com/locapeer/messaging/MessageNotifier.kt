@@ -104,8 +104,10 @@ class MessageNotifier @Inject constructor(
         // A contact with no name keeps none on the wire; name them here, in the reader's language,
         // so neither the notification nor the chat it opens reads empty.
         val unknown = context.getString(R.string.fallback_unknown)
-        val names = unread.map { it.senderPublicKeyHex }.distinct().associateWith { key ->
-            peerDao.getPeer(key)?.displayName?.takeIf { it.isNotBlank() } ?: unknown
+        val senders = unread.map { it.senderPublicKeyHex }.distinct()
+        val peers = peerDao.getPeers(senders).associateBy { it.deviceId }
+        val names = senders.associateWith { key ->
+            peers[key]?.displayName?.takeIf { it.isNotBlank() } ?: unknown
         }
         val style = NotificationCompat.MessagingStyle(
             Person.Builder().setName(context.getString(R.string.circles_owner_you)).build()

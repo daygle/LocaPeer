@@ -12,12 +12,14 @@ import com.locapeer.util.backgroundScope
 import com.locapeer.util.normalizeHexColor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.serialization.json.Json
 import java.io.IOException
@@ -26,6 +28,20 @@ import javax.inject.Singleton
 
 private val Context.settingsStore by preferencesDataStore(name = "locapeer_settings")
 private const val TAG = "AppPreferences"
+private const val READ_RETRY_MS = 5_000L
+
+/**
+ * The stored preferences, or null while the file can't be read. Reading goes on until it works, so
+ * one failed read at start doesn't leave the app on default settings until it is restarted.
+ */
+internal fun Flow<Preferences>.nullWhileUnreadable(retryMs: Long = READ_RETRY_MS): Flow<Preferences?> =
+    map<Preferences, Preferences?> { it }.retryWhen { cause, _ ->
+        if (cause !is IOException) return@retryWhen false
+        Log.e(TAG, "Error reading settings DataStore", cause)
+        emit(null)
+        delay(retryMs)
+        true
+    }
 
 // Matches EventIdDedupCache's default global cap.
 internal const val MAX_PERSISTED_EVENT_IDS = 2000
@@ -48,15 +64,12 @@ class AppPreferences @Inject constructor(
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data
-        .catch { exception ->
-            if (exception is IOException) {
-                Log.e(TAG, "Error reading settings DataStore", exception)
-                emit(emptyPreferences())
-            } else {
-                throw exception
-            }
+        .nullWhileUnreadable()
+        .map { stored ->
+            (stored ?: emptyPreferences())
+                .toAppSettings { android.text.format.DateFormat.is24HourFormat(context) }
+                .copy(unreadable = stored == null)
         }
-        .map { it.toAppSettings { android.text.format.DateFormat.is24HourFormat(context) } }
         // The store also holds sync bookkeeping (dedup event ids, catch-up epochs) that is
         // rewritten constantly in the background; without this every such write re-emitted an
         // identical AppSettings to every collector (service reschedules, UI recompositions).

@@ -6,6 +6,7 @@ import com.locapeer.crypto.KeyManager
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -41,6 +42,8 @@ class CircleDisbandSender @Inject constructor(
                         crypto = crypto
                     )
                     relayClient.publishEvent(event)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e("CircleDisbandSender", "circle disband notice to $memberPub failed", e)
                 }

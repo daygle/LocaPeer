@@ -53,6 +53,7 @@ fun CircleEditScreen(
     // Editing also waits for the seed above: before it, the list shows no members, and saving would
     // remove everyone the editor had not shown yet. Creating a circle has nothing to wait for.
     val canEdit = circleEditEnabled(isEdit, seeded, isOwner)
+    val access = circleEditAccess(isEdit, existingCircle, myPub, isOwner)
 
     // Who owns this circle (edit/view mode only), shown so members can see who controls its name
     // and membership. "You" when this device is the owner, otherwise the contact's name (or Unknown
@@ -80,15 +81,18 @@ fun CircleEditScreen(
             TopAppBar(
                 colors = locaPeerTopAppBarColors(),
                 title = {
-                    Text(
-                        stringResource(
-                            when {
-                                !isOwner -> R.string.circles_view_title
-                                isEdit -> R.string.circles_edit_title
-                                else -> R.string.circles_new_title
-                            }
+                    // No title for the moment it takes to know which one is right.
+                    if (access != CircleEditAccess.LOADING) {
+                        Text(
+                            stringResource(
+                                when {
+                                    access == CircleEditAccess.VIEW_ONLY -> R.string.circles_view_title
+                                    isEdit -> R.string.circles_edit_title
+                                    else -> R.string.circles_new_title
+                                }
+                            )
                         )
-                    )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
@@ -123,7 +127,7 @@ fun CircleEditScreen(
         ) {
             // Read-only banner for a non-owner: explains why the fields below are locked. A
             // locked editor that is still loading stays quiet, so the owner does not read it.
-            if (isEdit && !isOwner) {
+            if (access == CircleEditAccess.VIEW_ONLY) {
                 Text(
                     stringResource(R.string.circles_owner_only),
                     style = MaterialTheme.typography.bodyMedium,

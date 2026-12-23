@@ -16,6 +16,19 @@ internal fun legacyNextPage(filter: NostrFilter, oldestCreatedAt: Long): NostrFi
 }
 
 /**
+ * The filter for the page after one that ended with [cursor]. A cursor that is malformed or does
+ * not lead further back can't be followed, so the next page is asked for by date instead (see
+ * [legacyNextPage]), from the oldest event so far. Null when that leads no further back either.
+ */
+internal fun cursorNextPage(filter: NostrFilter, cursor: HistoryCursor, oldestCreatedAt: Long): NostrFilter? {
+    val previous = filter.historyPage?.before
+    val usable = cursor.hasValidId() && cursor.createdAt >= (filter.since ?: 0L) &&
+        (previous == null || cursor.isBefore(previous))
+    return if (usable) filter.copy(historyPage = HistoryPage(cursor))
+    else legacyNextPage(filter.copy(historyPage = HistoryPage()), oldestCreatedAt)
+}
+
+/**
  * How far before a relay's resume point a live subscription asks again: gift wraps are dated up
  * to [GIFT_WRAP_MAX_BACKDATE_S] early, and a sender's clock may run a few minutes behind ours.
  */

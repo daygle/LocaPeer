@@ -274,14 +274,21 @@ interface MessageDao {
     )
     suspend fun getNewestUnread(conversationId: String, limit: Int): List<MessageEntity>
 
-    /** The next [limit] visible messages older than the given one, newest first. The search reads
-     *  through these itself: SQLite ignores case for A-Z only. */
+    /** The next [limit] visible messages older than the given one whose text or file name fits
+     *  [pattern] (see searchPattern), newest first. The search checks each one itself: SQLite
+     *  ignores case for A-Z only, so the pattern lets some through that don't match. */
     @Query(
         "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages WHERE isBlocked = 0 " +
+            "AND (content LIKE :pattern ESCAPE '\\' OR mediaFilename LIKE :pattern ESCAPE '\\') " +
             "AND (timestamp < :beforeTime OR (timestamp = :beforeTime AND id < :beforeId)) " +
             "ORDER BY timestamp DESC, id DESC LIMIT :limit"
     )
-    suspend fun getOlderThan(beforeTime: Long, beforeId: String, limit: Int): List<MessageEntity>
+    suspend fun getMatchingOlderThan(
+        pattern: String,
+        beforeTime: Long,
+        beforeId: String,
+        limit: Int
+    ): List<MessageEntity>
 
     /** How many of a conversation's newest messages include [messageId]; 0 if it is gone. */
     @Query(

@@ -54,7 +54,7 @@ class CircleReceiptTest {
 
     @After fun tearDown() = db.close()
 
-    private suspend fun state() = db.messageDao().getOlderThan(Long.MAX_VALUE, "", 1).single().deliveryState
+    private suspend fun state() = db.messageDao().getMatchingOlderThan("%", Long.MAX_VALUE, "", 1).single().deliveryState
 
     @Test fun `a copy that was never queued fails the message`() = runBlocking {
         val dao = db.circleReceiptDao()
@@ -189,7 +189,7 @@ class CircleReceiptTest {
     }
 
     @Test fun `a sent circle message is stored with its copies or not at all`() = runBlocking {
-        val message = db.messageDao().getOlderThan(Long.MAX_VALUE, "", 1).single().copy(id = "n")
+        val message = db.messageDao().getMatchingOlderThan("%", Long.MAX_VALUE, "", 1).single().copy(id = "n")
         db.circleReceiptDao().insertMessageWithCopies(message, listOf(CircleReceiptEntity("e3", "n", "alice", queuedAt = 1)))
         assertEquals(listOf("e3"), db.circleReceiptDao().getForMessage("n").map { it.eventId })
 
@@ -200,6 +200,6 @@ class CircleReceiptTest {
             )
         }.isFailure
         assertEquals(true, failed)
-        assertEquals(setOf("m", "n"), db.messageDao().getOlderThan(Long.MAX_VALUE, "", 9).map { it.id }.toSet())
+        assertEquals(setOf("m", "n"), db.messageDao().getMatchingOlderThan("%", Long.MAX_VALUE, "", 9).map { it.id }.toSet())
     }
 }
