@@ -39,37 +39,23 @@ import com.google.android.gms.location.Priority
 import com.locapeer.MainActivity
 import com.locapeer.R
 import com.locapeer.crypto.CryptoUtils
-import com.locapeer.crypto.KeyManager
-import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
-import com.locapeer.data.entity.HeartbeatEntity
-import com.locapeer.data.entity.PeerEntity
-import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.data.entity.ReadingStatus
 import com.locapeer.data.entity.RejectReason
-import com.locapeer.nostr.NostrEvent
-import com.locapeer.data.entity.effectivePrecision
-import com.locapeer.data.entity.scheduleRules
 import com.locapeer.sharing.SharingSchedule
-import com.locapeer.sharing.isActiveSupervisor
-import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import com.locapeer.util.GeoMath
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
-import kotlinx.serialization.json.Json
-import java.time.Instant
 import com.locapeer.sos.SosManager
 import java.util.TimeZone
 import javax.inject.Inject
@@ -86,51 +72,8 @@ const val ACTION_PULSE_CHECK = "com.locapeer.PULSE_CHECK"
 const val ACTION_LIVE_VIEW = "com.locapeer.LIVE_VIEW"
 const val ACTION_ACTIVITY_TRANSITION = "com.locapeer.ACTIVITY_TRANSITION"
 const val ACTION_REFRESH_ACTIVITY_RECOGNITION = "com.locapeer.REFRESH_ACTIVITY_RECOGNITION"
-
 /** Slack added to the doze-backstop alarm so the handler normally fires first. */
 private const val PULSE_BACKSTOP_SLACK_MS = 90_000L
-/**
- * Pulse delays at least this long arm the doze backstop for the pulse itself: the alarm
- * catches the pulse up if Doze holds the handler back. Shorter delays (moving, live)
- * don't need that - Doze doesn't engage on a moving device - so they arm it at
- * [WATCHDOG_MIN_DELAY_MS] instead (see [backstopDelayMs]). SOS has [SOS_BACKSTOP_DELAY_MS].
- */
-private const val DOZE_BACKSTOP_MIN_DELAY_MS = 300_000L
-/**
- * Shortest backstop alarm outside an SOS. Every pulse pushes the alarm out again, so it never fires
- * while the service is healthy; it fires only when pulses stop (the service was killed,
- * or the handler stalled), then revives the service. That makes it the service's only
- * watchdog - the 15-minute WorkManager check no longer duplicates it. Never shorter than
- * this, so a stray reschedule can't start a self-perpetuating chain of exact alarms
- * (alarm -> PULSE_CHECK -> reschedule -> alarm...) at a short cadence.
- */
-private const val WATCHDOG_MIN_DELAY_MS = 15 * 60_000L
-/** Re-arming the backstop is skipped when the armed alarm is at most this much earlier
- *  than wanted, so live pulses every few seconds don't re-set an exact alarm each time. */
-private const val BACKSTOP_REARM_TOLERANCE_MS = 60_000L
-
-/**
- * The backstop during an SOS. A phone lying still goes to sleep between the 15-second pulses, so
- * without a close alarm the position could go unsent for a quarter of an hour. A chain of such
- * alarms is wanted here, and every minute stays under the 72 an hour that Android 12+ allows an
- * app with the exact-alarm permission. Without it Android spaces them further apart.
- */
-private const val SOS_BACKSTOP_DELAY_MS = 60_000L
-/** Less than [SOS_BACKSTOP_DELAY_MS] by more than two pulses, so a running service keeps moving the
- *  alarm out before it fires. */
-private const val SOS_BACKSTOP_REARM_TOLERANCE_MS = 20_000L
-
-/** How far out to arm the backstop alarm for a pulse [pulseDelayMs] away. */
-internal fun backstopDelayMs(pulseDelayMs: Long, isSos: Boolean = false): Long = when {
-    isSos -> maxOf(pulseDelayMs, SOS_BACKSTOP_DELAY_MS)
-    pulseDelayMs >= DOZE_BACKSTOP_MIN_DELAY_MS -> pulseDelayMs
-    else -> WATCHDOG_MIN_DELAY_MS
-}
-
-/** Whether an alarm armed for [armedAtMs] (null = none) must be re-armed for [wantedAtMs]. */
-internal fun backstopNeedsRearm(armedAtMs: Long?, wantedAtMs: Long, isSos: Boolean = false): Boolean =
-    armedAtMs == null || armedAtMs > wantedAtMs ||
-        wantedAtMs - armedAtMs > if (isSos) SOS_BACKSTOP_REARM_TOLERANCE_MS else BACKSTOP_REARM_TOLERANCE_MS
 /** A pulse due within this much of the cadence still goes out, rather than re-posting a
  *  near-instant wait for the last couple of seconds (timer and scheduling jitter). */
 private const val CADENCE_EARLY_TOLERANCE_MS = 2_000L
@@ -155,17 +98,6 @@ private const val CLASSIFY_BOOST_MS = 45_000L
  * small, bounded battery cost. Auto-expires back to the stationary profile.
  */
 private const val STATIONARY_ANCHOR_BOOST_MS = 20_000L
-/** Stationary GPS poll when only GPS can notice a departure, for the first minutes of a
- *  stay (see [stationaryPollMs]). */
-private const val STATIONARY_POLL_MS = 30_000L
-/**
- * Stationary GPS poll while Activity Recognition's motion sensors confirm the device is
- * still. AR then detects the departure itself (STILL -> walking/vehicle re-raises the
- * cadence and GPS power at once), so the poll is only a backstop for a transition AR
- * misses. Stationary is where the device spends most of its time, so this is the
- * single biggest location-power saving.
- */
-private const val STATIONARY_AR_STILL_POLL_MS = 120_000L
 /**
  * Freshness bound on the fix requested by the Activity Recognition arrival fast path.
  * Zero forces a new fix: a cached reading from the last driving poll could be tens of
@@ -175,94 +107,6 @@ private const val ARRIVAL_FIX_MAX_AGE_MS = 0L
 /** How long the AR arrival fast path waits for that fresh fix before giving up (the
  *  normal GPS transition still covers the arrival at its slower pace). */
 private const val ARRIVAL_FIX_TIMEOUT_MS = 10_000L
-
-/**
- * Stationary poll steps while only GPS can notice a departure: how long the device has
- * been settled -> poll. A departure is most likely soon after arriving (a quick stop), so
- * the poll starts fast and relaxes over a long stay, ending at the AR-still backstop.
- */
-private val STATIONARY_POLL_STEPS = listOf(
-    10 * 60_000L to STATIONARY_POLL_MS,
-    30 * 60_000L to 60_000L,
-)
-
-/**
- * Stationary GPS poll. With Activity Recognition confirming stillness (or Battery Saver
- * on) it is the [STATIONARY_AR_STILL_POLL_MS] backstop. Without it, only GPS can notice a
- * departure, so it follows [STATIONARY_POLL_STEPS] by how long the device has been
- * settled ([stationaryForMs]), ending at the same backstop.
- */
-internal fun stationaryPollMs(arConfirmsStill: Boolean, powerSaving: Boolean, stationaryForMs: Long): Long {
-    if (arConfirmsStill || powerSaving) return STATIONARY_AR_STILL_POLL_MS
-    return STATIONARY_POLL_STEPS.firstOrNull { (until, _) -> stationaryForMs < until }?.second
-        ?: STATIONARY_AR_STILL_POLL_MS
-}
-
-/** When the stationary poll next relaxes, measured from settling; null once at its slowest. */
-internal fun nextStationaryPollStepMs(stationaryForMs: Long): Long? =
-    STATIONARY_POLL_STEPS.firstOrNull { (until, _) -> stationaryForMs < until }?.first
-
-/** Moving GPS poll while only the GPS classifier can notice a change of motion. */
-private const val MOVING_POLL_MS = 30_000L
-/**
- * On-foot and cycling GPS poll while Activity Recognition is live. AR's motion sensors
- * report a switch into a vehicle (or to STILL) themselves, so GPS no longer has to sample
- * at the rate the speed classifier would need to catch it alone. Still at least one fix
- * per default walking/running/cycling interval, so every pulse carries a fresh position.
- */
-private const val ON_FOOT_AR_POLL_MS = 60_000L
-/** Slowest driving GPS poll, for longer driving intervals (see [drivingPollMs]). Bounds how
- *  old the position a pulse carries can be, which matters most at driving speed. */
-private const val DRIVING_MAX_POLL_MS = 60_000L
-/** Bounds of the low-battery GPS poll (see [lowBatteryPollMs]). */
-private const val LOW_BATTERY_MIN_POLL_MS = 120_000L
-private const val LOW_BATTERY_MAX_POLL_MS = 600_000L
-
-/**
- * GPS poll below 20% battery: about three fixes per low-battery heartbeat instead of a
- * fixed 2-minute poll (15 fixes per default 30-minute heartbeat). Capped at 10 minutes so
- * a departure or geofence crossing is still noticed within one poll.
- */
-internal fun lowBatteryPollMs(lowBatteryCadenceMs: Long): Long =
-    (lowBatteryCadenceMs / 3).coerceIn(LOW_BATTERY_MIN_POLL_MS, LOW_BATTERY_MAX_POLL_MS)
-
-/**
- * GPS poll for a moving cadence state. Walking, running and cycling relax to
- * [ON_FOOT_AR_POLL_MS] while Activity Recognition is live ([arFeedLive]). UNKNOWN (no
- * classification yet) keeps the fast poll so the classifier settles quickly, and driving
- * has its own rule (see [drivingPollMs]).
- */
-internal fun movingPollMs(cadenceState: MotionState, arFeedLive: Boolean): Long = when (cadenceState) {
-    MotionState.WALKING, MotionState.RUNNING, MotionState.CYCLING ->
-        if (arFeedLive) ON_FOOT_AR_POLL_MS else MOVING_POLL_MS
-    else -> MOVING_POLL_MS
-}
-
-/**
- * GPS poll while driving: about four fixes per heartbeat, so a driving interval of up to two
- * minutes (the default) keeps [MOVING_POLL_MS] and a longer one relaxes, to
- * [DRIVING_MAX_POLL_MS] at most. Only while Activity Recognition says the device is in a
- * vehicle ([arConfirmsDriving]): its next transition then reports the stop. Otherwise GPS has
- * to notice the arrival itself, over several fixes, and the fast poll stays.
- */
-internal fun drivingPollMs(drivingCadenceMs: Long, arConfirmsDriving: Boolean): Long =
-    if (arConfirmsDriving) (drivingCadenceMs / 4).coerceIn(MOVING_POLL_MS, DRIVING_MAX_POLL_MS)
-    else MOVING_POLL_MS
-
-/**
- * Max age of the first fix after a location request is rebuilt. A rebuild that raises
- * accuracy or samples faster (or starts the stream) demands a genuinely fresh fix: the fix
- * the old profile would carry is exactly what the change exists to improve on. A rebuild
- * that only relaxes the profile - a boost ending, the stationary poll slowing - may reuse a
- * fix up to one old poll old, which the old stream would have delivered anyway, instead of
- * computing a new one on the spot. Priority constants grow as power falls.
- */
-internal fun firstFixMaxAgeMs(oldPriority: Int, oldPollMs: Long, newPriority: Int, newPollMs: Long): Long =
-    if (oldPollMs > 0L && newPriority >= oldPriority && newPollMs >= oldPollMs) oldPollMs else 0L
-
-/** One power policy for the location stream and one-shot arrival fixes. */
-internal fun accurateFixPriority(batterySaver: Boolean, lowBattery: Boolean, isSos: Boolean): Int =
-    if ((batterySaver || lowBattery) && !isSos) Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY
 
 @AndroidEntryPoint
 class HeartbeatService : LifecycleService() {
@@ -292,15 +136,14 @@ class HeartbeatService : LifecycleService() {
         }
     }
 
-    @Inject lateinit var keyManager: KeyManager
     @Inject lateinit var crypto: CryptoUtils
     @Inject lateinit var relayClient: NostrRelayClient
     @Inject lateinit var peerDao: PeerDao
     @Inject lateinit var sharingConfigDao: PeerSharingConfigDao
-    @Inject lateinit var heartbeatDao: HeartbeatDao
     @Inject lateinit var prefs: AppPreferences
     @Inject lateinit var sosManager: SosManager
     @Inject lateinit var arrivalAnnouncer: com.locapeer.geofence.ArrivalAnnouncer
+    @Inject lateinit var heartbeatSender: HeartbeatSender
     @Inject lateinit var intervalManager: AdaptiveIntervalManager
     @Inject lateinit var notificationManager: NotificationManager
 
@@ -356,12 +199,6 @@ class HeartbeatService : LifecycleService() {
             SharingSchedule.isActive(currentSettings.globalScheduleRules) || tempShareRunning() ||
                 supervisionOverridesSchedule(currentSettings)
             ))
-
-    /** While supervised, the overall schedule can't cut location off from the supervisor: a
-     *  schedule set before supervision began (or during an approved unlock) must not silently
-     *  defeat it, the same as the per-contact pause and schedule. */
-    private fun supervisionOverridesSchedule(settings: AppSettings): Boolean =
-        settings.supervisionActive && settings.supervisorPubkey.isNotEmpty()
     @Volatile private var isSos = false
     /** True once an explicit SOS on/off command arrived; blocks the persisted-state
      *  restore, which could otherwise read a stale flag mid-write and undo the command. */
@@ -2055,223 +1892,29 @@ class HeartbeatService : LifecycleService() {
         val captureOffsetMinutes = TimeZone.getDefault()
             .getOffset(if (fixCapturedAt > 0L) fixCapturedAt else attemptTimeMs) / 60_000
 
+        val reading = HeartbeatReading(
+            lat = fixLat,
+            lng = fixLng,
+            accuracy = fixAccuracy,
+            speed = fixSpeed,
+            bearing = fixBearing,
+            altitude = fixAltitude,
+            capturedAt = fixCapturedAt,
+            provider = fixProvider,
+            fixAgeSeconds = fixAgeSeconds,
+            hasFix = hasFix,
+            motionStateLabel = motionStateLabel,
+            attemptTimeMs = attemptTimeMs,
+            captureOffsetMinutes = captureOffsetMinutes,
+            battery = battery,
+            isSos = isSos,
+            cadencePulse = cadencePulse,
+            livePulse = livePulse,
+            liveViewers = liveViewers,
+            verdict = verdict,
+        )
         lifecycleScope.launch {
-            try {
-                val (_, pubHex) = keyManager.ensureKeypair()
-                // Decoded once per pulse rather than once per recipient.
-                val settings = prefs.settings.first()
-
-                val nowMs = attemptTimeMs
-                // Every contact - watching or not - is told the normal cadence. Live pulses
-                // are a bonus on top of it: once a watcher closes the map (or for contacts
-                // who never get the live pulses), their overdue pin and missed-update alert
-                // must wait for the next *cadence* pulse, not fire two minutes after the
-                // last 5s pulse. Watchers detect live streaming from the arrival gaps.
-                val cadenceIntervalSec = (if (isSos) intervalManager.getIntervalMillis(settings)
-                    else intervalManager.cadenceIntervalMillis(settings)) / 1000
-                // Every cadence attempt is stored, including the rejected ones, so the
-                // timeline has no hole and a gap can be explained from the stored reason.
-                // Live-only pulses still do not add history rows, exactly as before.
-                if (cadencePulse) heartbeatDao.insert(
-                    HeartbeatEntity(
-                        deviceId = pubHex,
-                        displayName = settings.displayName,
-                        timestamp = nowMs,
-                        lat = fixLat,
-                        lng = fixLng,
-                        accuracy = fixAccuracy,
-                        battery = battery,
-                        motionState = motionStateLabel,
-                        isSos = isSos,
-                        receivedAt = nowMs,
-                        pinColor = settings.pinColor,
-                        speed = fixSpeed,
-                        bearing = fixBearing,
-                        altitude = fixAltitude,
-                        expectedIntervalSeconds = cadenceIntervalSec,
-                        capturedAt = fixCapturedAt,
-                        capturedAtOffsetMinutes = captureOffsetMinutes,
-                        source = fixProvider,
-                        fixAgeSeconds = fixAgeSeconds,
-                        status = verdict.status.dbValue,
-                        rejectReason = verdict.rejectReason?.code
-                    )
-                )
-
-                // Egress gate: a rejected reading stays in history and logs, but must never
-                // enter a contacts/live-sharing payload.
-                if (!verdict.accepted) return@launch
-                // No position to share (an SOS attempt can reach here with no fix at all);
-                // broadcasting 0,0 would be worse than silence.
-                if (!hasFix) return@launch
-                // GPS just resumed after a schedule suspension: the cached position predates
-                // the window and must not be shipped stamped as current. The reading above is
-                // still kept, and the location callback pulses as soon as a live fix lands.
-                // SOS bypasses the hold - stale beats silent in an emergency.
-                if (!isSos && awaitingFreshFix) return@launch
-
-                // Skip remote broadcast if there's no network connection to avoid
-                // wasting battery on failed radio activity and crypto. SOS is exempt: the
-                // relay client queues undeliverable events and flushes them on reconnect,
-                // so an alert raised in a dead zone still goes out once coverage returns
-                // (receivers ignore SOS fixes older than 10 minutes).
-                if (!isSos && !relayClient.isOnline) {
-                    Log.d(TAG, "Heartbeat broadcast skipped: no network connection")
-                    return@launch
-                }
-
-                val (dayIndex, currentMinute) = SharingSchedule.nowDayMinute()
-
-                // Outside the overall schedule only contacts with a running temporary share get
-                // this heartbeat (a temporary share overrides the schedule; see tempShareEndsAtSec).
-                if (!isSos && !settings.heartbeatEnabled) {
-                    Log.d(TAG, "Heartbeat suppressed: location sharing is off")
-                    return@launch
-                }
-                val globalOpen = isSos || SharingSchedule.isActive(settings.globalScheduleRules, dayIndex, currentMinute)
-                // The supervisor is exempt from the overall schedule (checked per recipient below).
-                val supervised = supervisionOverridesSchedule(settings)
-                if (!globalOpen && !tempShareRunning() && !supervised) {
-                    Log.d(TAG, "Heartbeat suppressed: outside global schedule")
-                    return@launch
-                }
-
-                // Move peer fetching and target filtering to IO dispatcher to keep the
-                // main thread free for UI and location processing.
-                val (targetRecipients, configMap) = withContext(Dispatchers.IO) {
-                    val allPeers = peerDao.getAllPeers().first()
-                    val configs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
-                    val filtered = allPeers.filter { peer ->
-                        val cfg = configs[peer.deviceId]
-                        if (isSos) {
-                            cfg?.isSosContact == true
-                        } else {
-                            val roleAllows = peer.locationRole == PeerEntity.ROLE_SEND ||
-                                            peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE
-                            // A pause can't cut off the supervisor while supervised.
-                            val toSupervisor = isActiveSupervisor(
-                                settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex
-                            )
-                            roleAllows && (toSupervisor || (cfg?.sharingEnabled ?: true))
-                        }
-                    }
-                    // Between cadence pulses, only contacts actually watching get the
-                    // live update; everyone else waits for the next cadence pulse.
-                    val audience = if (cadencePulse) filtered else filtered.filter { peer ->
-                        peer.publicKeyHex in liveViewers || peer.deviceId in liveViewers
-                    }
-                    audience to configs
-                }
-
-                if (targetRecipients.isEmpty()) {
-                    Log.d(TAG, "No recipients for this heartbeat (isSos=$isSos, live=$livePulse)")
-                    return@launch
-                }
-
-                var sentCount = 0
-
-                // Encode and hash each contact's event on the Default dispatcher
-                // to avoid skipping frames on the main thread.
-                val nowSec = nowMs / 1000L
-                withContext(Dispatchers.Default) {
-                    targetRecipients.forEach { recipient ->
-                        val cfg = configMap[recipient.deviceId]
-                        val recipientTempShare = cfg?.temporaryShareEndsAtEpochSeconds?.let { it > nowSec } == true
-                        val toSupervisor = isActiveSupervisor(
-                            settings.supervisionActive, settings.supervisorPubkey, recipient.publicKeyHex
-                        )
-                        if (!globalOpen && !recipientTempShare && !toSupervisor) return@forEach
-
-                        val peerRules = if (isSos || toSupervisor) emptyList() else cfg?.scheduleRules().orEmpty()
-                        if (!isSos && cfg != null && !toSupervisor &&
-                            !SharingSchedule.isPeerSharingActive(
-                                peerRules, dayIndex, currentMinute,
-                                cfg.temporaryShareEndsAtEpochSeconds, nowSec
-                            )
-                        ) return@forEach
-
-                        // Suburb precision deliberately shares only an approximate area. Coarsen the
-                        // position AND drop the fine-grained fields that would otherwise undo it:
-                        // exact altitude is a strong location discriminator, and exact speed/bearing
-                        // let a recipient dead-reckon a finer track than the ~1 km grid implies.
-                        // The supervisor always gets the exact position while supervised.
-                        val suburb = cfg.effectivePrecision() == PrecisionMode.SUBURB && !isSos && !toSupervisor
-                        // Tell the recipient if updates stop on purpose before the next one is due
-                        // (their missed-update alert fires after twice the interval), so a schedule
-                        // window closing isn't mistaken for this device going dark.
-                        val quietUntil = if (isSos) 0L else SharingSchedule.quietUntilMs(
-                            // The supervisor is exempt from both schedules, so nothing should
-                            // announce a planned pause to them.
-                            globalRules = if (toSupervisor) emptyList() else settings.globalScheduleRules,
-                            peerRules = peerRules,
-                            tempEndsAtEpochSeconds = cfg?.temporaryShareEndsAtEpochSeconds,
-                            nowMs = nowMs,
-                            horizonMs = 2 * (cadenceIntervalSec * 1000L).coerceAtLeast(60_000L) + 60_000L,
-                            zone = java.time.ZoneId.systemDefault(),
-                        )
-                        val (sendLat, sendLng) = if (suburb) {
-                            SharingSchedule.toSuburbPrecision(fixLat, fixLng)
-                        } else {
-                            fixLat to fixLng
-                        }
-
-                        val payload = HeartbeatPayload(
-                            deviceId = pubHex,
-                            displayName = settings.displayName,
-                            timestamp = Instant.now().toString(),
-                            lat = sendLat,
-                            lng = sendLng,
-                            accuracy = if (suburb) 1100f else fixAccuracy,
-                            battery = battery,
-                            motionState = motionStateLabel,
-                            isSos = isSos,
-                            pinColor = settings.pinColor,
-                            speed = if (suburb) 0f else fixSpeed,
-                            bearing = if (suburb) 0f else fixBearing,
-                            altitude = if (suburb) 0.0 else fixAltitude,
-                            expectedIntervalSeconds = cadenceIntervalSec,
-                            live = !cadencePulse,
-                            quietUntilMs = quietUntil
-                        )
-                        // One recipient's failure (a malformed key, an encryption error) must not
-                        // stop the heartbeat reaching everyone after it in the list.
-                        try {
-                            val payloadJson = Json.encodeToString(payload)
-
-                            val kind = if (isSos) NostrEventKind.SOS_ALERT else NostrEventKind.HEARTBEAT
-                            val event = NostrEvent.rumor(
-                                pubKeyHex = pubHex,
-                                kind = kind,
-                                content = payloadJson,
-                                tags = buildList {
-                                    add(listOf("p", recipient.publicKeyHex))
-                                    add(listOf("t", "locapeer-heartbeat"))
-                                    // Let relays that honour NIP-40 drop it once it is no use:
-                                    // a live-only pulse after minutes (no dense live trail kept
-                                    // or replayed in catch-ups), a cadence pulse once it is past
-                                    // the 7-day catch-up window.
-                                    add(listOf("expiration", heartbeatExpirationSec(nowSec, cadencePulse).toString()))
-                                },
-                                crypto = crypto
-                            )
-                            // A live-only pulse is replaced seconds later, so it is sent now or
-                            // dropped. Queued for an offline relay, a watched drive would push
-                            // the regular heartbeats out of that relay's capped queue.
-                            relayClient.publishEvent(event, queueIfUndelivered = cadencePulse)
-                            sentCount++
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.e(TAG, "Failed to send heartbeat to ${recipient.publicKeyHex.take(8)}", e)
-                        }
-                    }
-                }
-                Log.d(TAG, "Heartbeat sent to $sentCount/${targetRecipients.size} recipients (isSos=$isSos)")
-            } catch (e: Exception) {
-                // A cancelled scope must not look like a send failure.
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.e(TAG, "Failed to send heartbeat", e)
-            }
+            heartbeatSender.send(reading, { awaitingFreshFix }, { tempShareRunning() })
         }
         // An attempt without any position does not count as a pulse: the location callback
         // pulses as soon as the first fix lands only while lastPulseElapsedMs is still 0, and

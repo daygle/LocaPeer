@@ -24,7 +24,7 @@ private const val TAG = "TrackResponse"
 /**
  * Builds and publishes TRACK_ACCEPT / TRACK_DECLINE responses. One implementation for
  * the places that answer a track request: the incoming-request screen, the pending
- * requests list, the notification decline action, and HeartbeatReceiver's auto-promote.
+ * requests list, the notification decline action, and the auto-promote in ContactEvents.
  *
  * The answer is recorded before it is published and kept until it has been handed to the
  * relay client, so a reply that could not be built (a key or crypto failure) or was cut off by

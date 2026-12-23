@@ -41,7 +41,6 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import okhttp3.ConnectionSpec
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -56,7 +55,6 @@ import javax.inject.Singleton
 import javax.net.ssl.SSLPeerUnverifiedException
 
 private const val TAG = "NostrRelayClient"
-
 /**
  * How often every connected relay is probed for liveness (see [keepAliveAction]). One shared
  * timer probes all sockets at once, so N relays cost one radio wake-up per interval instead
@@ -67,6 +65,7 @@ private const val TAG = "NostrRelayClient"
 private const val KEEPALIVE_INTERVAL_MS = 120_000L
 /** Subscription id of the keep-alive probe. Reused, so a REQ replaces the previous probe. */
 private const val KEEPALIVE_SUBSCRIPTION_ID = "lp-keepalive"
+
 /**
  * The keep-alive probe: a NIP-01 REQ for an event id that cannot exist. Every relay must
  * answer a REQ with EOSE (or CLOSED, e.g. auth-required), so any answer proves the socket
@@ -74,12 +73,12 @@ private const val KEEPALIVE_SUBSCRIPTION_ID = "lp-keepalive"
  */
 private val KEEPALIVE_PROBE_FRAME =
     "[\"REQ\",\"$KEEPALIVE_SUBSCRIPTION_ID\",{\"ids\":[\"${"0".repeat(64)}\"],\"limit\":1}]"
+
 private const val KEEPALIVE_CLOSE_FRAME = "[\"CLOSE\",\"$KEEPALIVE_SUBSCRIPTION_ID\"]"
 // A connection must stay open this long before a close resets the reconnect backoff.
 private const val STABLE_CONNECTION_NANOS = 60_000_000_000L
 // A relay silent this long during catch-up no longer holds back the catch-up checkpoint.
 private const val SILENT_RELAY_TIMEOUT_MS = 60_000L
-
 // Offline-queue bounds for HEARTBEAT events (see PendingMessageDao). Location beats are
 // self-superseding, so unlike queued messages they must not accumulate without limit
 // while offline: keep only recent, few per relay. SOS (a different kind) is exempt.
@@ -95,7 +94,6 @@ private const val SOS_QUEUE_MAX_AGE_MS = 60 * 60_000L // 1h
 // never answer must not keep events queued forever). See OutboxAckTracker.
 private const val OUTBOX_ACK_TIMEOUT_MS = 30_000L
 internal const val LEGACY_CATCH_UP_LIMIT = 1000
-
 /** Gift wrap ids remembered as opened; above a catch-up page, so one replay is all skipped. */
 private const val OPENED_WRAPS_CAP = 4000
 private const val WRAP_BUCKET = "gift-wrap"
@@ -130,6 +128,7 @@ private const val INBOUND_EVENT_QUEUE_RESUME_BYTES = 8 * 1024 * 1024L
 // The same hysteresis for the event count, so an overflow caused by many small events (well under
 // the byte budget) also waits for the backlog to shrink before replaying.
 private const val INBOUND_EVENT_QUEUE_RESUME_COUNT = INBOUND_EVENT_QUEUE_CAPACITY / 4
+
 // Approximate retained UTF-16 strings and collection overhead, including peer-controlled tags.
 // Keep the same estimate on enqueue and dequeue so the byte reservation is balanced.
 internal fun incomingEventBytes(event: NostrEvent): Long {
@@ -137,83 +136,6 @@ internal fun incomingEventBytes(event: NostrEvent): Long {
     return 256L + 2L * stringChars + event.tags.sumOf { tag ->
         32L + tag.sumOf { value -> 24L + 2L * value.length }
     }
-}
-
-/**
- * Most relays this device keeps a socket open to at once. Every entry costs a socket, a TLS
- * handshake and its own keep-alive ping, and contact relay URLs arrive from invites and from
- * restored backups, so the number is peer-influenced rather than chosen by the user.
- */
-internal const val MAX_LIVE_RELAYS = 32
-
-/** Longest relay URL accepted: far past any real wss:// endpoint, and cheap to refuse. */
-private const val MAX_RELAY_URL_CHARS = 2_048
-
-/**
- * Relay URLs arrive from invites and peer-controlled payloads as well as our own hardcoded list,
- * and OkHttp's newWebSocket accepts http(s)/ws(s) targets alike. Only secure WebSocket endpoints
- * are acceptable here: rejecting everything else keeps a crafted invite from pointing the client
- * at a cleartext ws:// relay or an arbitrary http(s) host (with the reconnect loop hammering it)
- * on the victim's network. Over-long URLs are refused for the same reason: they cannot be a real
- * endpoint, and handing one to OkHttp throws on every reconnect attempt.
- *
- * A URL is accepted only when OkHttp's own parser accepts it too, so nothing stored or selected
- * here can fail later in [RelayConnection.connect]. java.net.URI alone is not enough: it accepts
- * an out-of-range port such as `wss://relay.example:65536`, which OkHttp rejects.
- */
-internal fun isValidRelayUrl(url: String): Boolean {
-    if (url.length > MAX_RELAY_URL_CHARS) return false
-    val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
-    if (uri.rawUserInfo != null) return false
-    // URI() accepts scheme-less strings (scheme == null), so the safe-call is load-bearing.
-    if (uri.scheme?.equals("wss", ignoreCase = true) != true || uri.host.isNullOrBlank()) return false
-    // OkHttp maps wss: to https: before parsing (Request.Builder.url), and that parser is the one
-    // that decides whether the socket can open: it enforces the port range and legal characters.
-    return ("https" + url.substring(3)).toHttpUrlOrNull() != null
-}
-
-internal fun enabledOwnRelayUrls(own: List<String>, disabled: Set<String>): List<String> {
-    val excluded = disabled.mapTo(mutableSetOf()) { it.trimEnd('/') }
-    return wantedRelayUrls(own, emptyList()).filterNot { it in excluded }
-}
-
-/**
- * Every relay this device wants a socket to: our own enabled relays first, then the relays of our
- * contacts, with unusable URLs and duplicates removed. [selectLiveRelayUrls] is this list cut to
- * [MAX_LIVE_RELAYS], so a relay can be wanted and still have no slot.
- */
-internal fun wantedRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
-    (own.asSequence() + peerRelays.asSequence())
-        .filter { isValidRelayUrl(it) }
-        .map { it.trimEnd('/') }
-        .distinct()
-        .toList()
-
-/**
- * The live relay set: [wantedRelayUrls] capped at [MAX_LIVE_RELAYS]. The user's own relays always
- * win a slot. Past the cap a relay is not connected until a slot frees up. Its queued events are
- * kept, not deleted, so they drain when it comes back.
- */
-internal fun selectLiveRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
-    wantedRelayUrls(own, peerRelays).take(MAX_LIVE_RELAYS)
-
-/**
- * Whether a relay that is not live yet may open a socket, given [liveRelayCount] relays already
- * tracked. Direct `connect(url)` requests (invite replies, role changes, supervision notices) do
- * not come through [selectLiveRelayUrls], so the same cap is checked when the socket is added.
- */
-internal fun hasRelaySlot(liveRelayCount: Int): Boolean = liveRelayCount < MAX_LIVE_RELAYS
-
-/** The changes that make the live set equal [live]; [remove] is applied first, so the slots it
- *  frees are free for [add] in the same step. */
-internal data class RelayReconcile(val remove: List<String>, val add: List<String>)
-
-internal fun planRelayReconcile(current: Collection<String>, live: Collection<String>): RelayReconcile {
-    val wanted = live.toSet()
-    return RelayReconcile(
-        remove = current.filterNot { it in wanted },
-        add = live.filterNot { it in current },
-    )
 }
 
 /** What a keep-alive tick does for one relay. */
@@ -235,29 +157,6 @@ internal fun keepAliveAction(connected: Boolean, probeUnanswered: Boolean): Keep
 internal fun isExpired(event: NostrEvent, nowSec: Long): Boolean =
     event.tags.firstOrNull { it.size >= 2 && it[0] == "expiration" }?.get(1)?.toLongOrNull()
         ?.let { it <= nowSec } ?: false
-
-/** Which relays are whose: our own enabled ones, and each contact's (public key to relay URL). */
-internal data class RelayOwners(
-    val own: Set<String> = emptySet(),
-    val byContact: Map<String, String> = emptyMap(),
-)
-
-/**
- * The [live] relays an event for [recipient] goes to: all of them except those that are only here for
- * another contact. Our own relays and the recipient's are the ones they read; any other contact's
- * relay would only learn that we are in touch with them. When the recipient's relay is not known or
- * not live, nothing is left out, since a relay the two share by chance may be the only way there.
- */
-internal fun relaysFor(recipient: String?, live: Collection<String>, owners: RelayOwners): Set<String> {
-    val theirs = owners.byContact[recipient]
-    if (theirs == null || theirs !in live) return live.toSet()
-    return live.toSet() - (owners.byContact.values.toSet() - owners.own - theirs)
-}
-
-/** Relays removed from configuration, including those already evicted from the live set. */
-internal fun relaysToPrune(
-    previouslyWanted: Set<String>, removedLive: Collection<String>, wanted: Set<String>
-): Set<String> = (previouslyWanted + removedLive) - wanted
 
 /** Subscription id of the probe for contacts still on a release from before gift wrapping. */
 internal const val LEGACY_PROBE_SUBSCRIPTION_ID = "lp-legacy"
@@ -1791,112 +1690,3 @@ class NostrRelayClient @Inject constructor(
         }
     }
 }
-
-/**
- * Queue [frames], then [flush] if the relay is connected. The connection must be checked after the
- * inserts: a relay marks itself connected before it flushes, so either that flush reads the new
- * rows or this check sees the connection. Checked earlier, a row could miss both and stay queued.
- */
-internal suspend fun queueThenFlush(
-    frames: List<String>,
-    queue: suspend (String) -> Unit,
-    isConnected: () -> Boolean,
-    flush: () -> Unit
-) {
-    frames.forEach { queue(it) }
-    if (isConnected()) flush()
-}
-
-/** What came of wrapping an event for its recipient; see [wrapOutcome]. */
-internal sealed interface WrapOutcome {
-    data class Ready(val wrap: NostrEvent) : WrapOutcome
-    /** No later attempt can succeed either, so a queued row for the event can go. */
-    data object Impossible : WrapOutcome
-    /** The identity is intact but unreadable right now (a Keystore hiccup): try again later. */
-    data object KeyUnavailable : WrapOutcome
-}
-
-/**
- * Wraps [event] with [wrap] (given its recipient and the private key), telling an event that can
- * never be sent from a [keypair] (private, public) that is only missing for now: treating the
- * second as the first deleted every queued message on one Keystore error.
- */
-internal inline fun wrapOutcome(
-    event: NostrEvent,
-    keypair: Pair<String, String>?,
-    wrap: (recipient: String, privHex: String) -> NostrEvent
-): WrapOutcome {
-    val recipient = GiftWrap.recipientOf(event)
-    if (recipient == null) {
-        Log.w(TAG, "Not sending kind ${event.kind}: it names no recipient to wrap it for")
-        return WrapOutcome.Impossible
-    }
-    val (privHex, pubHex) = keypair ?: return WrapOutcome.KeyUnavailable
-    // A row queued under an identity since replaced can't be sealed: the seal would be signed
-    // by a key that is not the rumor's author, and the recipient rightly rejects that.
-    if (pubHex != event.pubkey) {
-        Log.w(TAG, "Not sending kind ${event.kind}: it was written by a previous identity")
-        return WrapOutcome.Impossible
-    }
-    return try {
-        WrapOutcome.Ready(wrap(recipient, privHex))
-    } catch (e: Exception) {
-        // Too large for NIP-44, or a recipient key that is not a real point.
-        Log.w(TAG, "Not sending kind ${event.kind}: it can't be wrapped (${e.javaClass.simpleName})")
-        WrapOutcome.Impossible
-    }
-}
-
-/** Send rows in order, one in memory at a time, skipping any purged since [rowIds] was read. */
-internal suspend fun PendingMessageDao.flushPendingBatch(
-    rowIds: List<Long>,
-    outboxMutex: Mutex,
-    isInFlight: (Long) -> Boolean,
-    beforeSend: suspend () -> Boolean = { true },
-    send: suspend (PendingMessageEntity) -> Boolean
-) {
-    for (id in rowIds) {
-        if (isInFlight(id)) continue
-        // Flow control, outside the lock: stop when the connection can take no more now.
-        if (!beforeSend()) break
-        // A purge must be ordered against both the database check and the socket send.
-        val canContinue = outboxMutex.withLock {
-            getById(id)?.let { send(it) } ?: true
-        }
-        if (!canContinue) break
-    }
-}
-
-/**
- * The filter for the catch-up page after one from a relay without cursors: the same request
- * with NIP-01 `until` at [oldestCreatedAt], the oldest event that page delivered. Null when
- * nothing was delivered or paging would not move further back, so a relay that keeps returning
- * the same second cannot loop.
- */
-internal fun legacyNextPage(filter: NostrFilter, oldestCreatedAt: Long): NostrFilter? {
-    if (oldestCreatedAt == Long.MAX_VALUE || oldestCreatedAt < (filter.since ?: 0L)) return null
-    val previous = filter.until
-    if (previous != null && oldestCreatedAt >= previous) return null
-    return filter.copy(until = oldestCreatedAt)
-}
-
-/**
- * How far before a relay's resume point a live subscription asks again: gift wraps are dated up
- * to [GIFT_WRAP_MAX_BACKDATE_S] early, and a sender's clock may run a few minutes behind ours.
- */
-internal const val LIVE_RESUME_MARGIN_S = 300L
-
-/**
- * [filter] as re-sent to a relay that had delivered everything up to [resumeAtSec]: its `since`
- * moved up to that point, less the backdating window and [LIVE_RESUME_MARGIN_S]. Unchanged when
- * there is no resume point, or the filter has no `since` to move.
- */
-internal fun resumedLiveFilter(filter: NostrFilter, resumeAtSec: Long?): NostrFilter {
-    val since = filter.since ?: return filter
-    resumeAtSec ?: return filter
-    return filter.copy(since = maxOf(since, resumeAtSec - GIFT_WRAP_MAX_BACKDATE_S - LIVE_RESUME_MARGIN_S))
-}
-
-/** Paths and query strings may contain private relay tokens. */
-internal fun relayLogHost(url: String): String =
-    runCatching { java.net.URI(url).host }.getOrNull() ?: "invalid relay"

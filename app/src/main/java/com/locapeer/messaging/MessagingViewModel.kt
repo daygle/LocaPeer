@@ -23,7 +23,6 @@ import com.locapeer.data.dao.CircleDao
 import com.locapeer.data.dao.MessageDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.entity.CircleEntity
-import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.nostr.NostrEvent
@@ -501,7 +500,7 @@ class MessagingViewModel @Inject constructor(
      * Recipients decode the outer wrapper first, then probe the inner [MediaWire] envelope so
      * the DB row is stored with contentType=IMAGE/AUDIO and a localised preview ("📷 Photo" /
      * "🎤 Voice message") - never the raw Base64 / magic-prefixed text. See
-     * [HeartbeatReceiver.processDmInBackground] for the matching receive path.
+     * [com.locapeer.subscriber.MessageEvents.processDmInBackground] for the matching receive path.
      */
     private suspend fun sendGroupMedia(
         circleId: String,
@@ -1344,7 +1343,7 @@ class MessagingViewModel @Inject constructor(
         // subscription, which carries every event addressed to us; relays can't tell a typing
         // wrap from any other, so a REQ of this screen's own would only fetch duplicates. This
         // screen just picks them out of the shared stream. Incoming DMs, receipts, acks and
-        // deletions are handled by HeartbeatReceiver itself and reach this screen through Room.
+        // deletions are handled by MessageEvents and reach this screen through Room.
         eventsJob?.cancel()
         eventsJob = relayClient.events
             .onEach { event ->

@@ -43,7 +43,7 @@ interface PendingRequestDao {
     @Query("SELECT COUNT(*) FROM pending_requests")
     fun observeCount(): Flow<Int>
 
-    /** Point-in-time count, for the incoming-request flood cap (see HeartbeatReceiver). */
+    /** Point-in-time count, for the incoming-request flood cap (see ContactEvents). */
     @Query("SELECT COUNT(*) FROM pending_requests")
     suspend fun count(): Int
 }

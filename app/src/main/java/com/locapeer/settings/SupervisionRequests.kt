@@ -1,6 +1,5 @@
 package com.locapeer.settings
 
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.MutablePreferences
 import kotlinx.serialization.Serializable
 

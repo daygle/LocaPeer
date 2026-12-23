@@ -31,7 +31,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * How long a queued add stays answerable. It must outlive the window in which
- * [com.locapeer.subscriber.HeartbeatReceiver] still accepts the supervisor's answer (300 s)
+ * [com.locapeer.subscriber.SupervisionEvents] still accepts the supervisor's answer (300 s)
  * plus relay slack: pruning the intent before its answer arrives makes an approved add
  * vanish silently, while the supervisor's device shows the approval as done. The old 60 s
  * timeout did exactly that for any supervisor who took longer than a minute.
@@ -305,7 +305,7 @@ class ContactAddApprovalManager @Inject constructor(
         }
     }
 
-    /** The supervisor's kind-1068 answer (delivered by HeartbeatReceiver). */
+    /** The supervisor's kind-1068 answer (delivered by SupervisionEvents). */
     fun handleResponse(requestId: String, approved: Boolean) {
         scope.launch {
             initialization.await()

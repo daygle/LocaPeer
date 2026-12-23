@@ -6,7 +6,6 @@ import com.locapeer.sharing.toSharingRules
 import com.locapeer.ui.ALL_NAV_SCREENS
 import com.locapeer.ui.DEFAULT_NAV_TAB_IDS
 import com.locapeer.util.normalizeHexColor
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Preserve insertion order and nonblank values exactly as stored. */

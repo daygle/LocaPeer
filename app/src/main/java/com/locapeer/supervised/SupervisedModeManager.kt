@@ -65,7 +65,7 @@ class SupervisedModeManager @Inject constructor(
     companion object {
         /**
          * How long the device waits for the supervisor's answer. The receiver drops an answer
-         * only once it is 300 s old (see HeartbeatReceiver's freshness window on both answer
+         * only once it is 300 s old (see SupervisionEvents' freshness window on both answer
          * paths), so a shorter wait here would report a timeout for an answer still on its way.
          */
         private const val ANSWER_TIMEOUT_MS = 300_000L

@@ -214,7 +214,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
          * Whether the 15-minute check has a job to do: watch a contact for missed updates
          * ([anyMissedAlertEnabled]; always on for a device we supervise). Restarting a
          * stopped heartbeat service is the service's own backstop alarm's job (see
-         * HeartbeatService.backstopDelayMs), which never fires while the service is
+         * backstopDelayMs), which never fires while the service is
          * healthy, so this check no longer wakes the phone just to duplicate it. While it
          * runs anyway, it still restarts the service if it finds it stopped.
          */

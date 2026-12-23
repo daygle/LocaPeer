@@ -653,7 +653,7 @@ class AppPreferences @Inject constructor(
      * Circles the local user has explicitly left, keyed by circle id, as a live flow. Each record
      * keeps the owner we knew and when we left, so an incoming message for one of these is ignored
      * unless it is a newer message from that same owner (see
-     * [com.locapeer.subscriber.HeartbeatReceiver], which reads these on circle messages only). Stored as a comma-separated string of
+     * [com.locapeer.subscriber.MessageEvents], which reads these on circle messages only). Stored as a comma-separated string of
      * `id:creator:leftAt` entries; circle ids are UUIDs so they contain neither a comma nor a colon.
      */
     val leftCircles: Flow<Map<String, LeftCircle>> = context.settingsStore.data

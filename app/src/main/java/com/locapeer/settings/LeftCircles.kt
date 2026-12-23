@@ -1,6 +1,6 @@
 package com.locapeer.settings
 
-import kotlinx.coroutines.flow.first
+
 
 /** A circle the user explicitly left: its owner at that moment, and when we left (epoch seconds). */
 data class LeftCircle(
