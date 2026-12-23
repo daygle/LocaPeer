@@ -1,28 +1,25 @@
 package com.locapeer.supervised
 
 import com.locapeer.crypto.CryptoUtils
-import com.locapeer.util.RetryingInit
-import com.locapeer.util.backgroundScope
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.PeerSharingConfigDao
+import com.locapeer.nostr.DurableRelayQueue
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.nostr.onRelayReachable
+import com.locapeer.nostr.unexpired
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.backgroundScope
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Supervisor side of supervised-mode approvals: what the supervised device is asking for
@@ -80,29 +77,25 @@ class SupervisionApprovalManager @Inject constructor(
 
     private val scope = backgroundScope("SupervisionApproval")
     private val json = Json { ignoreUnknownKeys = true }
-    /** Guards [answers]; mirrored to DataStore on every mutation. */
-    private val answerMutex = Mutex()
-    /** Serialises delivery passes; a click and a reconnect can both trigger one. */
-    private val deliverMutex = Mutex()
-    private val answers = mutableListOf<StoredAnswer>()
-
-    // Restoration must finish before a new answer is queued, otherwise the write could
-    // overwrite persisted answers that have not been read yet.
-    private val initialized = RetryingInit(scope) {
-        answerMutex.withLock { loadPersistedLocked() }
-    }
+    // Published BEFORE the supervisor drops its own supervision flag (onPublished). If the publish
+    // fails, both sides remain supervised - consistent, and the record is retried - whereas clearing
+    // first would leave the device gated with nobody left to answer it.
+    private val answers = DurableRelayQueue(
+        tag = TAG,
+        relayClient = relayClient,
+        serializer = StoredAnswer.serializer(),
+        read = prefs::getPendingSupervisionAnswersJson,
+        write = prefs::setPendingSupervisionAnswersJson,
+        // Older than the request windows they belong to.
+        prune = { stored, now ->
+            stored.unexpired(now, MAX_ANSWER_AGE_MS, MAX_STORED_ANSWERS, { it.recordedAt }) { it, at -> it.copy(recordedAt = at) }
+        },
+        onPublished = { applyApprovedRelease(it.request, it.approved) },
+        buildEvent = ::buildEvent,
+    )
 
     init {
-        // Retry recorded answers whenever a relay becomes reachable, not only at app start.
-        // StateFlow replays its current status, so a relay that is already connected at
-        // construction also delivers immediately.
-        scope.launch {
-            relayClient.relayStatus
-                .map { status -> status.values.any { connected -> connected } }
-                .distinctUntilChanged()
-                .filter { connected -> connected }
-                .collect { deliverPending() }
-        }
+        val _ = scope.onRelayReachable(relayClient, TAG) { answers.retryAll() }
     }
 
     // Deadlines are bounded by the sender's original five-minute request window.
@@ -170,68 +163,30 @@ class SupervisionApprovalManager @Inject constructor(
     fun respond(request: PendingRequest, approved: Boolean) {
         if (!claimPending(request)) return
         scope.launch {
-            // Record first: the answer must survive anything that happens before it is sent.
+            val answer = StoredAnswer(request, approved, System.currentTimeMillis())
             try {
-                recordAnswer(request, approved)
-            } catch (e: Exception) {
-                android.util.Log.w(TAG, "Failed to record supervision answer", e)
-            }
-            deliverPending()
-        }
-    }
-
-    private suspend fun recordAnswer(request: PendingRequest, approved: Boolean) {
-        initialized.await()
-        answerMutex.withLock {
-            if (answers.none { answerKey(it.request) == answerKey(request) }) {
-                answers.add(StoredAnswer(request, approved, System.currentTimeMillis()))
-                persistLocked()
-            }
-        }
-    }
-
-    private suspend fun deliverPending() {
-        try {
-            initialized.await()
-            deliverMutex.withLock {
-                val snapshot = answerMutex.withLock { answers.toList() }
-                snapshot.forEach { answer ->
-                    try {
-                        publishAnswer(answer)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        // Keep the record: they are retried on the next reconnect or start.
-                        android.util.Log.w(TAG, "Failed to publish supervision answer", e)
-                        return@forEach
+                // Record first: the answer must survive anything that happens before it is sent.
+                val stored = try {
+                    answers.update { pending ->
+                        if (pending.any { answerKey(it.request) == answerKey(request) }) pending else pending + answer
                     }
-                    try {
-                        applyApprovedRelease(answer.request, answer.approved)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        // The answer is already out; a duplicate is harmless, so keep the
-                        // record and retry the release alongside it.
-                        android.util.Log.w(TAG, "Failed to apply supervision answer", e)
-                        return@forEach
-                    }
-                    answerMutex.withLock {
-                        answers.remove(answer)
-                        persistLocked()
-                    }
+                    true
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.w(TAG, "Failed to record supervision answer", e)
+                    false
                 }
+                if (stored) answers.retryAll() else answers.sendUnstored(answer)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w(TAG, "Failed to deliver supervision answers", e)
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to deliver supervision answers", e)
         }
     }
 
-    /** Publish BEFORE the supervisor drops its own supervision flag. If the publish fails,
-     *  both sides remain supervised - consistent, and the record above retries - whereas
-     *  clearing first would leave the device gated with nobody left to answer it. */
-    private suspend fun publishAnswer(answer: StoredAnswer) {
+    private suspend fun buildEvent(answer: StoredAnswer): NostrEvent {
         val request = answer.request
         val (_, pubHex) = keyManager.ensureKeypair()
         val payload: String
@@ -256,32 +211,12 @@ class SupervisionApprovalManager @Inject constructor(
                 kind = NostrEventKind.CONTACT_ADD_RESPONSE
             }
         }
-        val event = NostrEvent.rumor(
+        return NostrEvent.rumor(
             pubKeyHex = pubHex,
             kind = kind,
             content = payload,
             tags = listOf(listOf("p", request.fromPubkey)),
             crypto = crypto
-        )
-        relayClient.publishEvent(event)
-    }
-
-    /** Load answers a previous process had not sent yet; unreadable state and answers older
-     *  than the request windows they belong to are dropped rather than replayed forever. */
-    private suspend fun loadPersistedLocked() {
-        val raw = prefs.getPendingSupervisionAnswersJson() ?: return
-        val stored = runCatching {
-            json.decodeFromString<List<StoredAnswer>>(raw)
-        }.getOrDefault(emptyList())
-        val cutoff = System.currentTimeMillis() - MAX_ANSWER_AGE_MS
-        answers.clear()
-        answers.addAll(stored.filter { it.recordedAt >= cutoff }.take(MAX_STORED_ANSWERS))
-        if (answers.size != stored.size || (answers.isEmpty() && raw.isNotBlank())) persistLocked()
-    }
-
-    private suspend fun persistLocked() {
-        prefs.setPendingSupervisionAnswersJson(
-            if (answers.isEmpty()) null else json.encodeToString(answers.toList())
         )
     }
 

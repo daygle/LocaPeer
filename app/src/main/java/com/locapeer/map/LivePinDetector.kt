@@ -16,7 +16,7 @@ import com.locapeer.data.entity.HeartbeatEntity
  *
  * Older app versions still report the live interval directly while streaming, so a
  * fresh heartbeat claiming a positive interval at or below the live floor also counts.
- * A missing cadence reads as 0 (see HeartbeatReceiver, which clamps the sender's value),
+ * A missing cadence reads as 0 (see LocationEvents, which clamps the sender's value),
  * and 0 is not a live cadence: without the lower bound every fresh beat from a sender that
  * omitted the field would show the badge and book a needless map refresh.
  */

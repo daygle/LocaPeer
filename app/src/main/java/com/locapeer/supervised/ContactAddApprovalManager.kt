@@ -8,16 +8,19 @@ import com.locapeer.invite.InviteData
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.nostr.onRelayReachable
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.RetryingInit
 import com.locapeer.util.backgroundScope
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -25,13 +28,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
-import java.util.UUID
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * How long a queued add stays answerable. It must outlive the window in which
- * [com.locapeer.subscriber.HeartbeatReceiver] still accepts the supervisor's answer (300 s)
+ * [com.locapeer.subscriber.SupervisionEvents] still accepts the supervisor's answer (300 s)
  * plus relay slack: pruning the intent before its answer arrives makes an approved add
  * vanish silently, while the supervisor's device shows the approval as done. The old 60 s
  * timeout did exactly that for any supervisor who took longer than a minute.
@@ -182,13 +182,7 @@ class ContactAddApprovalManager @Inject constructor(
         // whenever a relay becomes reachable, not just at the next start: the user should not
         // have to restart the app to deliver the answer. StateFlow replays its current status,
         // so a relay that is already connected at construction is covered too.
-        scope.launch {
-            relayClient.relayStatus
-                .map { status -> status.values.any { connected -> connected } }
-                .distinctUntilChanged()
-                .filter { connected -> connected }
-                .collect { retryOwedReplies() }
-        }
+        val _ = scope.onRelayReachable(relayClient, "ContactAddApproval") { retryOwedReplies() }
     }
 
     /**
@@ -311,7 +305,7 @@ class ContactAddApprovalManager @Inject constructor(
         }
     }
 
-    /** The supervisor's kind-1068 answer (delivered by HeartbeatReceiver). */
+    /** The supervisor's kind-1068 answer (delivered by SupervisionEvents). */
     fun handleResponse(requestId: String, approved: Boolean) {
         scope.launch {
             initialization.await()

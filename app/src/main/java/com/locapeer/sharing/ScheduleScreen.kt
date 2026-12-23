@@ -23,9 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
-import com.locapeer.supervised.SupervisionGate
-import com.locapeer.supervised.SupervisionGateLoading
-import com.locapeer.supervised.SupervisionGateViewModel
+import com.locapeer.supervised.supervisionAccessGranted
 import com.locapeer.ui.components.TimePickerDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,23 +32,7 @@ fun ScheduleScreen(
     onNavigateBack: () -> Unit,
     vm: ScheduleViewModel = hiltViewModel()
 ) {
-    val gateVm: SupervisionGateViewModel = hiltViewModel()
-    val supervisedModeEnabled by gateVm.supervisedModeEnabled.collectAsStateWithLifecycle()
-    val gateUnlockState by gateVm.unlockState.collectAsStateWithLifecycle()
-    var sessionUnlocked by remember { mutableStateOf(false) }
-    if (supervisedModeEnabled == null) {
-        SupervisionGateLoading()
-        return
-    }
-    if (supervisedModeEnabled == true && !sessionUnlocked) {
-        SupervisionGate(
-            unlockState = gateUnlockState,
-            onRequestAccess = gateVm::requestAccess,
-            onReset = gateVm::reset,
-            onNavigateBack = onNavigateBack
-        ) { sessionUnlocked = true }
-        return
-    }
+    if (!supervisionAccessGranted(onNavigateBack)) return
 
     val rules by vm.rules.collectAsStateWithLifecycle()
     val loaded by vm.loaded.collectAsStateWithLifecycle()

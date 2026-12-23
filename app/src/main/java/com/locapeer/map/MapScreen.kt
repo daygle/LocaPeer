@@ -88,14 +88,7 @@ fun MapScreen(
     val lastMapCenter by vm.lastMapCenter.collectAsStateWithLifecycle()
     val relayStatus by vm.relayStatus.collectAsStateWithLifecycle()
     val centerOnArgs by vm.centerOnArgs.collectAsStateWithLifecycle()
-    val myDisplayName by vm.myDisplayName.collectAsStateWithLifecycle()
-    val myPinColor by vm.myPinColor.collectAsStateWithLifecycle()
-    val mapStartZoom by vm.mapStartZoom.collectAsStateWithLifecycle()
-    val mapStartingPoint by vm.mapStartingPoint.collectAsStateWithLifecycle()
-    val mapFixedLat by vm.mapFixedLat.collectAsStateWithLifecycle()
-    val mapFixedLng by vm.mapFixedLng.collectAsStateWithLifecycle()
-    val showGeofences by vm.showGeofences.collectAsStateWithLifecycle()
-    val reverseGeocodingEnabled by vm.reverseGeocodingEnabled.collectAsStateWithLifecycle()
+    val mapSettings by vm.mapSettings.collectAsStateWithLifecycle()
     val watcherNames by vm.watcherNames.collectAsStateWithLifecycle()
     var showWatchers by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -195,9 +188,9 @@ fun MapScreen(
     val addressTarget = currentSelectedPin?.let { pin ->
         pin.peer.deviceId to pin.heartbeat?.let { hb -> (hb.lat * 1000).toInt() to (hb.lng * 1000).toInt() }
     }
-    LaunchedEffect(addressTarget, reverseGeocodingEnabled) {
+    LaunchedEffect(addressTarget, mapSettings.reverseGeocodingEnabled) {
         selectedPinAddress = null
-        if (!reverseGeocodingEnabled) return@LaunchedEffect
+        if (!mapSettings.reverseGeocodingEnabled) return@LaunchedEffect
         val hb = currentSelectedPin?.heartbeat ?: return@LaunchedEffect
         selectedPinAddress = Geocoding.reverseGeocode(context, hb.lat, hb.lng)
     }
@@ -205,9 +198,9 @@ fun MapScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         MainMapView(
                 pins = uiState.pins,
-                geofences = if (showGeofences) uiState.geofences else emptyList(),
+                geofences = if (mapSettings.showGeofences) uiState.geofences else emptyList(),
                 userLocation = userLocation,
-                myPinColor = myPinColor,
+                myPinColor = mapSettings.myPinColor,
                 isSosActive = isSosActive,
                 lastMapCenter = lastMapCenter,
                 centerOnUser = isFollowingUser,
@@ -215,10 +208,10 @@ fun MapScreen(
                 // Keep the selected contact centred as their position updates.
                 followPin = if (followSelected) currentSelectedPin?.heartbeat?.let { LatLng(it.lat, it.lng) } else null,
                 isDark = isDark,
-                mapStartZoom = mapStartZoom,
-                mapStartingPoint = mapStartingPoint,
-                mapFixedLat = mapFixedLat,
-                mapFixedLng = mapFixedLng,
+                mapStartZoom = mapSettings.startZoom,
+                mapStartingPoint = mapSettings.startingPoint,
+                mapFixedLat = mapSettings.fixedLat,
+                mapFixedLng = mapSettings.fixedLng,
                 hasExplicitTarget = hasExplicitTarget,
                 onCenteredOnPin = { centerOnPin = null; isFollowingUser = false },
                 onPinTapped = { selectedPin = it; followSelected = true; isFollowingUser = false },
@@ -316,11 +309,11 @@ fun MapScreen(
 
                 FloatingActionButton(
                     onClick = { vm.toggleGeofences() },
-                    containerColor = if (showGeofences) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                    contentColor = if (showGeofences) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                    containerColor = if (mapSettings.showGeofences) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                    contentColor = if (mapSettings.showGeofences) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                     modifier = Modifier.shadow(4.dp, CircleShape)
                 ) {
-                    Icon(Icons.Default.Fence, contentDescription = if (showGeofences) stringResource(R.string.map_cd_hide_geofences) else stringResource(R.string.map_cd_show_geofences))
+                    Icon(Icons.Default.Fence, contentDescription = if (mapSettings.showGeofences) stringResource(R.string.map_cd_hide_geofences) else stringResource(R.string.map_cd_show_geofences))
                 }
 
                 FloatingActionButton(
@@ -367,7 +360,7 @@ fun MapScreen(
             ) {
                 FriendListPanel(
                     pins = uiState.pins,
-                    myDisplayName = myDisplayName,
+                    myDisplayName = mapSettings.myDisplayName,
                     userLocation = userLocation,
                     onDismiss = { showFriendList = false },
                     onLocateMe = {

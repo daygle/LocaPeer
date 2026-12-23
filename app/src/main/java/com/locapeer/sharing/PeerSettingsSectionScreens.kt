@@ -26,10 +26,9 @@ import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.data.entity.effectivePrecision
 import com.locapeer.data.entity.scheduleRules
 import com.locapeer.proximity.ProximityScheduleDialog
-import com.locapeer.supervised.SupervisionGate
-import com.locapeer.supervised.SupervisionGateLoading
-import com.locapeer.supervised.SupervisionGateViewModel
+import com.locapeer.supervised.supervisionAccessGranted
 import com.locapeer.ui.components.CardDivider
+import com.locapeer.ui.components.rememberCountdownSeconds
 import com.locapeer.ui.components.ChoiceOption
 import com.locapeer.ui.components.RetentionRow
 import com.locapeer.ui.components.SettingsCard
@@ -38,7 +37,6 @@ import com.locapeer.ui.components.SingleChoiceDialog
 import com.locapeer.ui.components.SwitchRow
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,28 +46,7 @@ private fun PeerSharingSubScreen(
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val gateVm: SupervisionGateViewModel = hiltViewModel()
-    val supervisedModeEnabled by gateVm.supervisedModeEnabled.collectAsStateWithLifecycle()
-    val gateUnlockState by gateVm.unlockState.collectAsStateWithLifecycle()
-    var sessionUnlocked by remember { mutableStateOf(value = false) }
-
-    if (supervisedModeEnabled == null) {
-
-        SupervisionGateLoading()
-
-        return
-
-    }
-
-    if (supervisedModeEnabled == true && !sessionUnlocked) {
-        SupervisionGate(
-            unlockState = gateUnlockState,
-            onRequestAccess = gateVm::requestAccess,
-            onReset = gateVm::reset,
-            onNavigateBack = onNavigateBack,
-        ) { sessionUnlocked = true }
-        return
-    }
+    if (!supervisionAccessGranted(onNavigateBack)) return
 
     Scaffold(
         topBar = {
@@ -255,18 +232,7 @@ fun PeerPrivacyScreen(
     val supervisorLocked = state.supervisorLocked
     val precisionMode = cfg.effectivePrecision().name
     val tempShareEndsAt = cfg?.temporaryShareEndsAtEpochSeconds
-    // Tick the clock only while a temp share is pending; ticking unconditionally would
-    // recompose the whole screen every second even when there's nothing to count down.
-    var nowSec by remember { mutableLongStateOf(System.currentTimeMillis() / 1000L) }
-    LaunchedEffect(tempShareEndsAt) {
-        val endsAt = tempShareEndsAt ?: return@LaunchedEffect
-        while (true) {
-            val wallSec = System.currentTimeMillis() / 1000L
-            nowSec = wallSec
-            if (wallSec >= endsAt) break
-            kotlinx.coroutines.delay(1.seconds)
-        }
-    }
+    val nowSec = rememberCountdownSeconds(tempShareEndsAt)
     val tempShareActive = tempShareEndsAt?.takeIf { it > nowSec }
 
     var showPrecisionDialog by remember { mutableStateOf(value = false) }

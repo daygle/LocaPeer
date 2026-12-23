@@ -20,13 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
-import com.locapeer.supervised.SupervisionGate
-import com.locapeer.supervised.SupervisionGateLoading
-import com.locapeer.supervised.SupervisionGateViewModel
+import com.locapeer.supervised.supervisionAccessGranted
 import com.locapeer.ui.components.CardDivider
+import com.locapeer.ui.components.rememberCountdownSeconds
 import com.locapeer.ui.components.CategoryRow
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
-import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,41 +42,14 @@ fun PeerSharingScreen(
     onNavigateToRetention: () -> Unit = {},
     vm: PeerSharingViewModel = hiltViewModel(),
 ) {
-    val gateVm: SupervisionGateViewModel = hiltViewModel()
-    val supervisedModeEnabled by gateVm.supervisedModeEnabled.collectAsStateWithLifecycle()
-    val gateUnlockState by gateVm.unlockState.collectAsStateWithLifecycle()
-    var sessionUnlocked by remember { mutableStateOf(false) }
-    if (supervisedModeEnabled == null) {
-        SupervisionGateLoading()
-        return
-    }
-    if (supervisedModeEnabled == true && !sessionUnlocked) {
-        SupervisionGate(
-            unlockState = gateUnlockState,
-            onRequestAccess = gateVm::requestAccess,
-            onReset = gateVm::reset,
-            onNavigateBack = onNavigateBack,
-        ) { sessionUnlocked = true }
-        return
-    }
+    if (!supervisionAccessGranted(onNavigateBack)) return
 
     LaunchedEffect(peerId) { vm.init(peerId) }
 
     val state by vm.uiState.collectAsStateWithLifecycle()
     val cfg = state.config
     val tempShareEndsAt = cfg?.temporaryShareEndsAtEpochSeconds
-    // Tick the clock only while a temp share is pending; ticking unconditionally would
-    // recompose the whole screen every second even when there's nothing to count down.
-    var nowSec by remember { mutableLongStateOf(System.currentTimeMillis() / 1000L) }
-    LaunchedEffect(tempShareEndsAt) {
-        val endsAt = tempShareEndsAt ?: return@LaunchedEffect
-        while (true) {
-            val wallSec = System.currentTimeMillis() / 1000L
-            nowSec = wallSec
-            if (wallSec >= endsAt) break
-            kotlinx.coroutines.delay(1.seconds)
-        }
-    }
+    val nowSec = rememberCountdownSeconds(tempShareEndsAt)
     val tempShareActive = tempShareEndsAt?.takeIf { it > nowSec }
 
     Scaffold(

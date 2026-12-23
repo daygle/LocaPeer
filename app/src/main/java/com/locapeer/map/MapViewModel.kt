@@ -17,6 +17,7 @@ import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
+import com.locapeer.settings.AppSettings
 import com.locapeer.sos.SosManager
 import com.locapeer.util.GeoMath
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -99,6 +100,23 @@ private data class UiSnapshot(
     val myPubkey: String?
 )
 
+/** The user's settings the map screen draws with. */
+data class MapSettings(
+    val myDisplayName: String,
+    val myPinColor: String,
+    val startZoom: Double,
+    val startingPoint: String,
+    val fixedLat: Double,
+    val fixedLng: Double,
+    val showGeofences: Boolean,
+    /**
+     * Look up street addresses for tapped pins via the device geocoder. Off by default:
+     * like the History report, this sends the queried coordinates to the OS geocoding
+     * backend, so it stays behind the same explicit opt-in.
+     */
+    val reverseGeocodingEnabled: Boolean,
+)
+
 @HiltViewModel
 class MapViewModel @Inject constructor(
     private val peerDao: PeerDao,
@@ -119,46 +137,25 @@ class MapViewModel @Inject constructor(
 
     val relayStatus = relayClient.relayStatus
 
-    val myDisplayName: StateFlow<String> = appPreferences.settings
-        .map { it.displayName.ifBlank { appContext.getString(com.locapeer.R.string.fallback_me) } }
-        .stateIn(viewModelScope, SharingStarted.Lazily, appContext.getString(com.locapeer.R.string.fallback_me))
+    val mapSettings: StateFlow<MapSettings> = appPreferences.settings
+        .map { it.toMapSettings() }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Lazily, AppSettings().toMapSettings())
 
-    val myPinColor: StateFlow<String> = appPreferences.settings
-        .map { it.pinColor }
-        .stateIn(viewModelScope, SharingStarted.Lazily, "")
-
-    val mapStartZoom: StateFlow<Double> = appPreferences.settings
-        .map { it.mapStartZoom }
-        .stateIn(viewModelScope, SharingStarted.Lazily, 16.0)
-
-    val mapStartingPoint: StateFlow<String> = appPreferences.settings
-        .map { it.mapStartingPoint }
-        .stateIn(viewModelScope, SharingStarted.Lazily, "OWN_PIN")
-
-    val mapFixedLat: StateFlow<Double> = appPreferences.settings
-        .map { it.mapFixedLat }
-        .stateIn(viewModelScope, SharingStarted.Lazily, 0.0)
-
-    val mapFixedLng: StateFlow<Double> = appPreferences.settings
-        .map { it.mapFixedLng }
-        .stateIn(viewModelScope, SharingStarted.Lazily, 0.0)
-
-    val showGeofences: StateFlow<Boolean> = appPreferences.settings
-        .map { it.showGeofencesOnMap }
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
-    /**
-     * Look up street addresses for tapped pins via the device geocoder. Off by default:
-     * like the History report, this sends the queried coordinates to the OS geocoding
-     * backend, so it stays behind the same explicit opt-in.
-     */
-    val reverseGeocodingEnabled: StateFlow<Boolean> = appPreferences.settings
-        .map { it.reverseGeocodingEnabled }
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    private fun AppSettings.toMapSettings() = MapSettings(
+        myDisplayName = displayName.ifBlank { appContext.getString(com.locapeer.R.string.fallback_me) },
+        myPinColor = pinColor,
+        startZoom = mapStartZoom,
+        startingPoint = mapStartingPoint,
+        fixedLat = mapFixedLat,
+        fixedLng = mapFixedLng,
+        showGeofences = showGeofencesOnMap,
+        reverseGeocodingEnabled = reverseGeocodingEnabled,
+    )
 
     fun toggleGeofences() {
         viewModelScope.launch {
-            appPreferences.setShowGeofencesOnMap(!showGeofences.value)
+            appPreferences.setShowGeofencesOnMap(!mapSettings.value.showGeofences)
         }
     }
 

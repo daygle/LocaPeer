@@ -27,8 +27,8 @@ import com.locapeer.R
 import com.locapeer.supervised.SupervisionGate
 import com.locapeer.ui.Screen
 import com.locapeer.ui.components.CardDivider
+import com.locapeer.ui.components.rememberCountdownSeconds
 import com.locapeer.ui.components.CategoryRow
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Settings landing page. Rather than one long scroll of every control, this shows the profile
@@ -152,12 +152,9 @@ fun SettingsScreen(
                 item {
                     // One shared clock for the whole card instead of a per-share ticker,
                     // so N active shares don't spawn N coroutines all updating every second.
-                    val nowSec by produceState(initialValue = System.currentTimeMillis() / 1000L) {
-                        while (true) {
-                            value = System.currentTimeMillis() / 1000L
-                            kotlinx.coroutines.delay(1.seconds)
-                        }
-                    }
+                    val nowSec = rememberCountdownSeconds(
+                        activeTempShares.maxOfOrNull { (_, config) -> config.temporaryShareEndsAtEpochSeconds ?: 0L }
+                    )
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),

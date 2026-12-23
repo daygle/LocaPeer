@@ -1,0 +1,302 @@
+package com.locapeer.beacon
+
+import android.util.Log
+import com.locapeer.crypto.CryptoUtils
+import com.locapeer.crypto.KeyManager
+import com.locapeer.data.dao.HeartbeatDao
+import com.locapeer.data.dao.PeerDao
+import com.locapeer.data.dao.PeerSharingConfigDao
+import com.locapeer.data.entity.HeartbeatEntity
+import com.locapeer.data.entity.PeerEntity
+import com.locapeer.data.entity.PrecisionMode
+import com.locapeer.nostr.NostrEvent
+import com.locapeer.data.entity.effectivePrecision
+import com.locapeer.data.entity.scheduleRules
+import com.locapeer.sharing.SharingSchedule
+import com.locapeer.sharing.isActiveSupervisor
+import com.locapeer.nostr.NostrEventKind
+import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.settings.AppPreferences
+import com.locapeer.settings.AppSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import java.time.Instant
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private const val TAG = "HeartbeatSender"
+
+/** One attempt to report where we are, taken from the service's state at a single moment. */
+internal class HeartbeatReading(
+    val lat: Double,
+    val lng: Double,
+    val accuracy: Float,
+    val speed: Float,
+    val bearing: Float,
+    val altitude: Double,
+    val capturedAt: Long,
+    val provider: String,
+    val fixAgeSeconds: Long,
+    /** False when there is no position at all; [lat] and [lng] are then 0. */
+    val hasFix: Boolean,
+    val motionStateLabel: String,
+    val attemptTimeMs: Long,
+    val captureOffsetMinutes: Int,
+    val battery: Int,
+    val isSos: Boolean,
+    /** A regular update for everyone and for our own history, not only a live one for [liveViewers]. */
+    val cadencePulse: Boolean,
+    val livePulse: Boolean,
+    val liveViewers: Set<String>,
+    val verdict: QualityVerdict,
+)
+
+/** Stores a reading in our own history and sends it to the contacts who may have it now. */
+@Singleton
+class HeartbeatSender @Inject constructor(
+    private val keyManager: KeyManager,
+    private val crypto: CryptoUtils,
+    private val relayClient: NostrRelayClient,
+    private val peerDao: PeerDao,
+    private val sharingConfigDao: PeerSharingConfigDao,
+    private val heartbeatDao: HeartbeatDao,
+    private val prefs: AppPreferences,
+    private val intervalManager: AdaptiveIntervalManager
+) {
+    /**
+     * [awaitingFreshFix] and [tempShareRunning] are asked while sending, not read in advance: both
+     * can change while the reading is being stored.
+     */
+    internal suspend fun send(
+        reading: HeartbeatReading,
+        awaitingFreshFix: () -> Boolean,
+        tempShareRunning: () -> Boolean
+    ) {
+        try {
+            val (_, pubHex) = keyManager.ensureKeypair()
+            // Decoded once per pulse rather than once per recipient.
+            val settings = prefs.settings.first()
+
+            val nowMs = reading.attemptTimeMs
+            // Every contact - watching or not - is told the normal cadence. Live pulses
+            // are a bonus on top of it: once a watcher closes the map (or for contacts
+            // who never get the live pulses), their overdue pin and missed-update alert
+            // must wait for the next *cadence* pulse, not fire two minutes after the
+            // last 5s pulse. Watchers detect live streaming from the arrival gaps.
+            val cadenceIntervalSec = (if (reading.isSos) intervalManager.getIntervalMillis(settings)
+                else intervalManager.cadenceIntervalMillis(settings)) / 1000
+            // Every cadence attempt is stored, including the rejected ones, so the
+            // timeline has no hole and a gap can be explained from the stored reason.
+            // Live-only pulses still do not add history rows, exactly as before.
+            if (reading.cadencePulse) heartbeatDao.insert(
+                HeartbeatEntity(
+                    deviceId = pubHex,
+                    displayName = settings.displayName,
+                    timestamp = nowMs,
+                    lat = reading.lat,
+                    lng = reading.lng,
+                    accuracy = reading.accuracy,
+                    battery = reading.battery,
+                    motionState = reading.motionStateLabel,
+                    isSos = reading.isSos,
+                    receivedAt = nowMs,
+                    pinColor = settings.pinColor,
+                    speed = reading.speed,
+                    bearing = reading.bearing,
+                    altitude = reading.altitude,
+                    expectedIntervalSeconds = cadenceIntervalSec,
+                    capturedAt = reading.capturedAt,
+                    capturedAtOffsetMinutes = reading.captureOffsetMinutes,
+                    source = reading.provider,
+                    fixAgeSeconds = reading.fixAgeSeconds,
+                    status = reading.verdict.status.dbValue,
+                    rejectReason = reading.verdict.rejectReason?.code
+                )
+            )
+
+            // Egress gate: a rejected reading stays in history and logs, but must never
+            // enter a contacts/live-sharing payload.
+            if (!reading.verdict.accepted) return
+            // No position to share (an SOS attempt can reach here with no fix at all);
+            // broadcasting 0,0 would be worse than silence.
+            if (!reading.hasFix) return
+            // GPS just resumed after a schedule suspension: the cached position predates
+            // the window and must not be shipped stamped as current. The reading above is
+            // still kept, and the location callback pulses as soon as a live fix lands.
+            // SOS bypasses the hold - stale beats silent in an emergency.
+            if (!reading.isSos && awaitingFreshFix()) return
+
+            // Skip remote broadcast if there's no network connection to avoid
+            // wasting battery on failed radio activity and crypto. SOS is exempt: the
+            // relay client queues undeliverable events and flushes them on reconnect,
+            // so an alert raised in a dead zone still goes out once coverage returns
+            // (receivers ignore SOS fixes older than 10 minutes).
+            if (!reading.isSos && !relayClient.isOnline) {
+                Log.d(TAG, "Heartbeat broadcast skipped: no network connection")
+                return
+            }
+
+            val (dayIndex, currentMinute) = SharingSchedule.nowDayMinute()
+
+            // Outside the overall schedule only contacts with a running temporary share get
+            // this heartbeat (a temporary share overrides the schedule; see tempShareEndsAtSec).
+            if (!reading.isSos && !settings.heartbeatEnabled) {
+                Log.d(TAG, "Heartbeat suppressed: location sharing is off")
+                return
+            }
+            val globalOpen = reading.isSos || SharingSchedule.isActive(settings.globalScheduleRules, dayIndex, currentMinute)
+            // The supervisor is exempt from the overall schedule (checked per recipient below).
+            val supervised = supervisionOverridesSchedule(settings)
+            if (!globalOpen && !tempShareRunning() && !supervised) {
+                Log.d(TAG, "Heartbeat suppressed: outside global schedule")
+                return
+            }
+
+            // Move peer fetching and target filtering to IO dispatcher to keep the
+            // main thread free for UI and location processing.
+            val (targetRecipients, configMap) = withContext(Dispatchers.IO) {
+                val allPeers = peerDao.getAllPeers().first()
+                val configs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
+                val filtered = allPeers.filter { peer ->
+                    val cfg = configs[peer.deviceId]
+                    if (reading.isSos) {
+                        cfg?.isSosContact == true
+                    } else {
+                        val roleAllows = peer.locationRole == PeerEntity.ROLE_SEND ||
+                                        peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE
+                        // A pause can't cut off the supervisor while supervised.
+                        val toSupervisor = isActiveSupervisor(
+                            settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex
+                        )
+                        roleAllows && (toSupervisor || (cfg?.sharingEnabled ?: true))
+                    }
+                }
+                // Between cadence pulses, only contacts actually watching get the
+                // live update; everyone else waits for the next cadence pulse.
+                val audience = if (reading.cadencePulse) filtered else filtered.filter { peer ->
+                    peer.publicKeyHex in reading.liveViewers || peer.deviceId in reading.liveViewers
+                }
+                audience to configs
+            }
+
+            if (targetRecipients.isEmpty()) {
+                Log.d(TAG, "No recipients for this heartbeat (isSos=${reading.isSos}, live=${reading.livePulse})")
+                return
+            }
+
+            var sentCount = 0
+
+            // Encode and hash each contact's event on the Default dispatcher
+            // to avoid skipping frames on the main thread.
+            val nowSec = nowMs / 1000L
+            withContext(Dispatchers.Default) {
+                targetRecipients.forEach { recipient ->
+                    val cfg = configMap[recipient.deviceId]
+                    val recipientTempShare = cfg?.temporaryShareEndsAtEpochSeconds?.let { it > nowSec } == true
+                    val toSupervisor = isActiveSupervisor(
+                        settings.supervisionActive, settings.supervisorPubkey, recipient.publicKeyHex
+                    )
+                    if (!globalOpen && !recipientTempShare && !toSupervisor) return@forEach
+
+                    val peerRules = if (reading.isSos || toSupervisor) emptyList() else cfg?.scheduleRules().orEmpty()
+                    if (!reading.isSos && cfg != null && !toSupervisor &&
+                        !SharingSchedule.isPeerSharingActive(
+                            peerRules, dayIndex, currentMinute,
+                            cfg.temporaryShareEndsAtEpochSeconds, nowSec
+                        )
+                    ) return@forEach
+
+                    // Suburb precision deliberately shares only an approximate area. Coarsen the
+                    // position AND drop the fine-grained fields that would otherwise undo it:
+                    // exact altitude is a strong location discriminator, and exact speed/bearing
+                    // let a recipient dead-reckon a finer track than the ~1 km grid implies.
+                    // The supervisor always gets the exact position while supervised.
+                    val suburb = cfg.effectivePrecision() == PrecisionMode.SUBURB && !reading.isSos && !toSupervisor
+                    // Tell the recipient if updates stop on purpose before the next one is due
+                    // (their missed-update alert fires after twice the interval), so a schedule
+                    // window closing isn't mistaken for this device going dark.
+                    val quietUntil = if (reading.isSos) 0L else SharingSchedule.quietUntilMs(
+                        // The supervisor is exempt from both schedules, so nothing should
+                        // announce a planned pause to them.
+                        globalRules = if (toSupervisor) emptyList() else settings.globalScheduleRules,
+                        peerRules = peerRules,
+                        tempEndsAtEpochSeconds = cfg?.temporaryShareEndsAtEpochSeconds,
+                        nowMs = nowMs,
+                        horizonMs = 2 * (cadenceIntervalSec * 1000L).coerceAtLeast(60_000L) + 60_000L,
+                        zone = java.time.ZoneId.systemDefault(),
+                    )
+                    val (sendLat, sendLng) = if (suburb) {
+                        SharingSchedule.toSuburbPrecision(reading.lat, reading.lng)
+                    } else {
+                        reading.lat to reading.lng
+                    }
+
+                    val payload = HeartbeatPayload(
+                        deviceId = pubHex,
+                        displayName = settings.displayName,
+                        timestamp = Instant.now().toString(),
+                        lat = sendLat,
+                        lng = sendLng,
+                        accuracy = if (suburb) 1100f else reading.accuracy,
+                        battery = reading.battery,
+                        motionState = reading.motionStateLabel,
+                        isSos = reading.isSos,
+                        pinColor = settings.pinColor,
+                        speed = if (suburb) 0f else reading.speed,
+                        bearing = if (suburb) 0f else reading.bearing,
+                        altitude = if (suburb) 0.0 else reading.altitude,
+                        expectedIntervalSeconds = cadenceIntervalSec,
+                        live = !reading.cadencePulse,
+                        quietUntilMs = quietUntil
+                    )
+                    // One recipient's failure (a malformed key, an encryption error) must not
+                    // stop the heartbeat reaching everyone after it in the list.
+                    try {
+                        val payloadJson = Json.encodeToString(payload)
+
+                        val kind = if (reading.isSos) NostrEventKind.SOS_ALERT else NostrEventKind.HEARTBEAT
+                        val event = NostrEvent.rumor(
+                            pubKeyHex = pubHex,
+                            kind = kind,
+                            content = payloadJson,
+                            tags = buildList {
+                                add(listOf("p", recipient.publicKeyHex))
+                                add(listOf("t", "locapeer-heartbeat"))
+                                // Let relays that honour NIP-40 drop it once it is no use:
+                                // a live-only pulse after minutes (no dense live trail kept
+                                // or replayed in catch-ups), a cadence pulse once it is past
+                                // the 7-day catch-up window.
+                                add(listOf("expiration", heartbeatExpirationSec(nowSec, reading.cadencePulse).toString()))
+                            },
+                            crypto = crypto
+                        )
+                        // A live-only pulse is replaced seconds later, so it is sent now or
+                        // dropped. Queued for an offline relay, a watched drive would push
+                        // the regular heartbeats out of that relay's capped queue.
+                        relayClient.publishEvent(event, queueIfUndelivered = reading.cadencePulse)
+                        sentCount++
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed to send heartbeat to ${recipient.publicKeyHex.take(8)}", e)
+                    }
+                }
+            }
+            Log.d(TAG, "Heartbeat sent to $sentCount/${targetRecipients.size} recipients (isSos=${reading.isSos})")
+        } catch (e: Exception) {
+            // A cancelled scope must not look like a send failure.
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.e(TAG, "Failed to send heartbeat", e)
+        }
+    }
+}
+
+/**
+ * While supervised, the overall schedule can't cut location off from the supervisor: a schedule set
+ * before supervision began (or during an approved unlock) must not silently defeat it, the same as
+ * the per-contact pause and schedule.
+ */
+internal fun supervisionOverridesSchedule(settings: AppSettings): Boolean =
+    settings.supervisionActive && settings.supervisorPubkey.isNotEmpty()

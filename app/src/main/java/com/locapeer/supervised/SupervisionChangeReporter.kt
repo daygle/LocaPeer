@@ -5,21 +5,21 @@ import com.locapeer.crypto.KeyManager
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.nostr.reachable
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.RetryingInit
 import com.locapeer.util.backgroundScope
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Visibility layer for supervised mode (kind 1069): whenever the supervised device
@@ -82,9 +82,7 @@ class SupervisionChangeReporter @Inject constructor(
         // The initial state also runs a pass to discard stale entries. A reconnect
         // retries an interrupted publish without waiting for another settings change.
         scope.launch {
-            relayClient.relayStatus
-                .map { status -> status.values.any { connected -> connected } }
-                .distinctUntilChanged()
+            relayClient.reachable
                 .collect {
                     try {
                         flush()

@@ -76,8 +76,16 @@ class ContactAddApprovalTimeoutTest {
                 MutableStateFlow(emptyMap<String, Boolean>()) // offline; no startup retry pass
             } else org.mockito.Mockito.RETURNS_DEFAULTS.answer(invocation)
         })
+        var stored: String? = null
+        val prefs = mock(AppPreferences::class.java, org.mockito.stubbing.Answer { invocation ->
+            when (invocation.method.name) {
+                "getPendingSupervisionAnswersJson" -> stored
+                "setPendingSupervisionAnswersJson" -> stored = invocation.arguments[0] as String?
+                else -> org.mockito.Mockito.RETURNS_DEFAULTS.answer(invocation)
+            }
+        })
         val manager = SupervisionApprovalManager(
-            keyManager, crypto, relay, mock(AppPreferences::class.java), dao, mock(SupervisionEndedSender::class.java)
+            keyManager, crypto, relay, prefs, dao, mock(SupervisionEndedSender::class.java)
         )
         val disable = SupervisionApprovalManager.PendingRequest(
             "peer", "Device", "1", SupervisionApprovalManager.RequestType.DISABLE

@@ -51,29 +51,45 @@ class MessageSender @Inject constructor(
     ) {
         var result = TextSendResult.Failed
         try {
-            if (!fitsInlineTextMessage(content)) {
-                result = TextSendResult.TooLarge
-                return
-            }
-            val peer = peerDao.getPeer(peerId) ?: return
-            val (_, pubHex) = keyManager.ensureKeypair()
-            // Only a message of this conversation that the contact also holds can be quoted.
-            val quoted = replyTo?.takeIf {
-                it.groupId == null && it.peerId == peerId && it.nostrEventId.isNotBlank()
-            }
+            result = if (!fitsInlineTextMessage(content)) TextSendResult.TooLarge
+            else sendToPeer(peerId, content, replyTo) { it.copy(content = content) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.e(TAG, "sendMessage failed", e)
+        } finally {
+            onResult(result)
+        }
+    }
 
-            val event = withContext(Dispatchers.Default) {
-                NostrEvent.chatMessage(pubHex, peer.publicKeyHex, content, crypto)
-            }
-            // Store the row BEFORE publishing: a relay's OK can arrive within milliseconds,
-            // and if it lands before the insert the SENDING -> SENT update matches nothing
-            // and the message shows "sending" forever.
-            messageDao.insert(
+    /**
+     * Sends [text], a plain message or a media envelope, to a contact and stores it as one row.
+     * [fill] adds the content to that row.
+     */
+    internal suspend fun sendToPeer(
+        peerId: String,
+        text: String,
+        replyTo: MessageEntity?,
+        fill: (MessageEntity) -> MessageEntity
+    ): TextSendResult {
+        val peer = peerDao.getPeer(peerId) ?: return TextSendResult.Failed
+        val (_, pubHex) = keyManager.ensureKeypair()
+        // Only a message of this conversation that the contact also holds can be quoted.
+        val quoted = replyTo?.takeIf {
+            it.groupId == null && it.peerId == peerId && it.nostrEventId.isNotBlank()
+        }
+        val event = withContext(Dispatchers.Default) {
+            NostrEvent.chatMessage(pubHex, peer.publicKeyHex, text, crypto)
+        }
+        // Store the row BEFORE publishing: a relay's OK can arrive within milliseconds,
+        // and if it lands before the insert the SENDING -> SENT update matches nothing
+        // and the message shows "sending" forever.
+        messageDao.insert(
+            fill(
                 MessageEntity(
                     id = event.id,
                     peerId = peerId,
                     senderPublicKeyHex = pubHex,
-                    content = content,
+                    content = "",
                     timestamp = System.currentTimeMillis(),
                     isMine = true,
                     deliveryState = DeliveryState.SENDING.name,
@@ -81,21 +97,14 @@ class MessageSender @Inject constructor(
                     replyToId = quoted?.id
                 )
             )
-            // Auto-unarchive peer on send
-            peerDao.unarchive(peerId)
-            relayClient.publishEvent(event)
-            result = TextSendResult.Sent
-            // The reply went out as ordinary text, which older versions show as is; the link
-            // to the quoted message follows as its own event for versions that understand it.
-            if (quoted != null) {
-                sendReplyLink(peer.publicKeyHex, event.id, quoted.nostrEventId, pubHex)
-            }
-        } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            Log.e(TAG, "sendMessage failed", e)
-        } finally {
-            onResult(result)
-        }
+        )
+        // Auto-unarchive peer on send
+        peerDao.unarchive(peerId)
+        relayClient.publishEvent(event)
+        // The reply went out as ordinary text, which older versions show as is; the link
+        // to the quoted message follows as its own event for versions that understand it.
+        if (quoted != null) sendReplyLink(peer.publicKeyHex, event.id, quoted.nostrEventId, pubHex)
+        return TextSendResult.Sent
     }
 
     /** Sends [content] to a circle, for callers already in a job that runs to the end. */
@@ -336,3 +345,14 @@ class MessageSender @Inject constructor(
         }
     }
 }
+
+/** This row with the content of a photo, voice note or file; [preview] is its line in the chat list. */
+internal fun MessageEntity.withMedia(media: MediaMessage, contentType: String, preview: String) = copy(
+    content = preview,
+    contentType = contentType,
+    mediaBase64 = media.data,
+    mediaDurationMs = media.durationMs,
+    mediaFilename = media.filename,
+    mediaMimeType = media.mimeType,
+    mediaCaption = media.caption
+)
