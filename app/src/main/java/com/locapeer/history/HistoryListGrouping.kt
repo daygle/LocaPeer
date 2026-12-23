@@ -39,6 +39,8 @@ sealed interface HistoryListEntry {
         override val endMs: Long,
         override val readings: List<HeartbeatEntity>,
         override val key: Long,
+        /** The times are worked out from the readings before and after, not from its own. */
+        val isApproximate: Boolean = false,
     ) : Span
 
     data class Trip(

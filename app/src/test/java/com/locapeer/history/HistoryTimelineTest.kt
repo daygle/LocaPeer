@@ -4,6 +4,7 @@ import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.ReadingStatus
 import com.locapeer.data.entity.RejectReason
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +19,7 @@ class HistoryTimelineTest {
         accuracy: Float = 10f,
         reason: RejectReason? = null,
         sos: Boolean = false,
+        speed: Float = 0f,
     ): HeartbeatEntity {
         val noPosition = reason == RejectReason.NO_FIX || reason == RejectReason.PERMISSION_DENIED
         return HeartbeatEntity(
@@ -30,6 +32,7 @@ class HistoryTimelineTest {
             accuracy = accuracy,
             battery = 80,
             motionState = motion,
+            speed = speed,
             isSos = sos,
             expectedIntervalSeconds = 900,
             status = if (reason == null) ReadingStatus.ACCEPTED.dbValue else ReadingStatus.REJECTED.dbValue,
@@ -86,6 +89,115 @@ class HistoryTimelineTest {
         assertEquals(5000.0, trip.distanceM, 5.0)
         assertEquals("DRIVING", trip.motionState)
         assertEquals(3, trip.readings.size)
+    }
+
+    /** Home until minute 15, 8 km to the shops by minute 25, [visit], and home again from [leave]. */
+    private fun outing(leave: Int, vararg visit: HeartbeatEntity): List<HeartbeatEntity> =
+        listOf(at(0, 0.0), at(15, 0.0)) +
+            (16..24).map { at(it, (it - 15) * 800.0, "DRIVING") } +
+            visit +
+            (1..9).map { at(leave + it, 8000.0 - it * 800.0, "DRIVING") } +
+            listOf(at(leave + 10, 0.0), at(leave + 25, 0.0))
+
+    private fun motions(entries: List<HistoryListEntry>) =
+        entries.filterIsInstance<HistoryListEntry.Trip>().map { it.motionState }
+
+    @Test
+    fun `a short walk between two drives is a stop of its own`() {
+        val entries = HistoryTimeline.build(
+            outing(33, at(25, 8000.0, "DRIVING"), at(30, 8060.0, "WALKING"), at(33, 8000.0, "DRIVING"))
+        )
+        assertEquals(listOf("S0-15", "T15-25", "S25-33", "T33-43", "S43-58"), shape(entries))
+        assertEquals(listOf("DRIVING", "DRIVING"), motions(entries))
+        val visit = entries[2] as HistoryListEntry.Stop
+        assertEquals(3, visit.readings.size)
+        assertFalse(visit.isApproximate)
+    }
+
+    @Test
+    fun `a visit with one reading gets estimated times`() {
+        val entries = HistoryTimeline.build(outing(40, at(30, 8060.0, "WALKING")))
+        assertEquals(listOf("S0-15", "T15-25", "S25-39", "T39-50", "S50-65"), shape(entries))
+        val visit = entries[2] as HistoryListEntry.Stop
+        assertTrue(visit.isApproximate)
+        assertEquals(entries[1].let { (it as HistoryListEntry.Trip).endMs }, visit.startMs)
+        assertEquals(entries[3].let { (it as HistoryListEntry.Trip).startMs }, visit.endMs)
+    }
+
+    @Test
+    fun `attempts without a fix indoors belong to the visit`() {
+        val none = RejectReason.NO_FIX
+        val entries = HistoryTimeline.build(
+            outing(40, at(28, 8060.0, "WALKING"), at(33, 0.0, reason = none), at(38, 0.0, reason = none))
+        )
+        assertEquals(listOf("S0-15", "T15-25", "S25-39", "T39-50", "S50-65"), shape(entries))
+        assertEquals(3, (entries[2] as HistoryListEntry.Stop).readings.size)
+    }
+
+    @Test
+    fun `walking around a large centre is one stop`() {
+        val entries = HistoryTimeline.build(
+            outing(
+                45, at(25, 8000.0, "DRIVING"), at(30, 8250.0, "WALKING"), at(35, 8500.0, "WALKING"),
+                at(40, 8250.0, "WALKING"), at(45, 8000.0, "DRIVING")
+            )
+        )
+        assertEquals(5, entries.size)
+        assertEquals(3, (entries[2] as HistoryListEntry.Stop).readings.size)
+        assertEquals(listOf("DRIVING", "DRIVING"), motions(entries))
+    }
+
+    @Test
+    fun `a longer walk between two drives is a walking trip`() {
+        val entries = HistoryTimeline.build(
+            outing(
+                50, at(25, 8000.0, "DRIVING"), at(30, 8400.0, "WALKING"), at(35, 8800.0, "WALKING"),
+                at(40, 9200.0, "WALKING"), at(45, 8600.0, "WALKING"), at(50, 8000.0, "DRIVING")
+            )
+        )
+        assertEquals(5, entries.size)
+        assertEquals(listOf("DRIVING", "WALKING", "DRIVING"), motions(entries))
+        assertEquals(1400.0, (entries[2] as HistoryListEntry.Trip).distanceM, 5.0)
+    }
+
+    @Test
+    fun `a short drive whose only reading is at the visit is still a drive`() {
+        val entries = build(
+            at(0, 0.0), at(15, 0.0), at(18, 2000.0, "DRIVING"), at(22, 2060.0, "WALKING"),
+            at(27, 2000.0, "DRIVING"), at(30, 0.0), at(45, 0.0),
+        )
+        assertEquals(listOf("S0-15", "T15-18", "S18-27", "T27-30", "S30-45"), shape(entries))
+        assertEquals(listOf("DRIVING", "DRIVING"), motions(entries))
+    }
+
+    @Test
+    fun `traffic labelled as walking stays in the drive`() {
+        // Still covering ground, or still at driving speed.
+        val moving = HistoryTimeline.build(outing(30, at(25, 8000.0, "WALKING"), at(30, 8800.0, "DRIVING")))
+        assertEquals(listOf("S0-15", "T15-40", "S40-55"), shape(moving))
+        val fast = HistoryTimeline.build(outing(40, at(30, 8060.0, "WALKING", speed = 12f)))
+        assertEquals(listOf("S0-15", "T15-50", "S50-65"), shape(fast))
+    }
+
+    @Test
+    fun `a walk to or from the car stays in the drive`() {
+        val entries = build(
+            at(0, 0.0), at(15, 0.0), at(20, 300.0, "WALKING"),
+            at(25, 4000.0, "DRIVING"), at(30, 8000.0, "DRIVING"), at(35, 8300.0, "WALKING"),
+            at(40, 8700.0), at(55, 8700.0),
+        )
+        assertEquals(listOf("S0-15", "T15-40", "S40-55"), shape(entries))
+    }
+
+    @Test
+    fun `two visits on one outing are both shown, each reading once`() {
+        val pings = (0..5).map { at(it, it * 800.0, "DRIVING") } + at(10, 4600.0, "WALKING") +
+            (18..23).map { at(it, 4600.0 + (it - 17) * 800.0, "DRIVING") } + at(30, 9900.0, "WALKING") +
+            (38..42).map { at(it, 9900.0 + (it - 37) * 800.0, "DRIVING") }
+        val entries = HistoryTimeline.build(pings)
+        assertEquals(listOf("T", "S", "T", "S", "T"), shape(entries).map { it.take(1) })
+        assertEquals(pings.map { it.id }, entries.flatMap { (it as HistoryListEntry.Span).readings }.map { it.id })
+        assertEquals(entries.size, entries.map { (it is HistoryListEntry.Stop) to it.key }.toSet().size)
     }
 
     @Test
