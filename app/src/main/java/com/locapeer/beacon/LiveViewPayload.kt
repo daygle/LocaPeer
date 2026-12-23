@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
  * receipt (see the request handler): a valid signature already proves authorship, and this
  * cross-check keeps the semantics identical to the app's other control payloads.
  * [sentAtMs] is the sender's wall clock at send time, used only as a freshness guard so a
- * replayed old request can't silently re-trigger live mode.
+ * replayed old request can't silently re-trigger live mode (see [LiveRequestFreshness]).
  */
 @Serializable
 data class LiveViewPayload(

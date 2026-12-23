@@ -822,7 +822,7 @@ private fun HistoryMapTab(
 
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "%.5f°, %.5f°".format(ping.lat, ping.lng),
+                        coordinatesText(ping.lat, ping.lng),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1023,7 +1023,7 @@ private fun HistoryPingDetailDialog(
                     DetailRow(stringResource(R.string.history_detail_location), address)
                 }
                 if (ping.hasMappedPosition()) {
-                    DetailRow(stringResource(R.string.history_detail_coordinates), "%.5f°, %.5f°".format(ping.lat, ping.lng))
+                    DetailRow(stringResource(R.string.history_detail_coordinates), coordinatesText(ping.lat, ping.lng))
                 }
                 DetailRow(stringResource(R.string.map_stat_accuracy), stringResource(R.string.history_within, DisplayFormat.distanceValue(ping.accuracy.toDouble())))
                 DetailRow(stringResource(R.string.history_detail_movement), motionDescription(ping.motionState, ping.speed, ping.bearing, stringResource(R.string.history_movement_desc)))
@@ -1211,3 +1211,6 @@ private fun initialUtcTodayMs(): Long {
         set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 }
+
+/** Always with a decimal point: a decimal comma would run into the comma between the two. */
+internal fun coordinatesText(lat: Double, lng: Double): String = "%.5f°, %.5f°".format(Locale.US, lat, lng)
