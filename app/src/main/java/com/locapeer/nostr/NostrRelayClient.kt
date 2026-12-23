@@ -1050,11 +1050,11 @@ class NostrRelayClient @Inject constructor(
                             // kind now shares one catch-up, so a week of location updates alone can
                             // fill it: ask for the next page back with NIP-01 `until`, from the
                             // oldest event so far (inclusive, so a shared second is not skipped).
-                            // Without an older page to ask for, this was all the relay can give.
-                            legacyNextPage(request.filter, request.oldestCreatedAt)?.let {
-                                sendSubscription(id, it)
-                                return@synchronized false
-                            }
+                            // A full page that leads no further back may hide older events, so the
+                            // request stays incomplete: the checkpoint keeps its place and the
+                            // next catch-up asks for the gap again.
+                            legacyNextPage(request.filter, request.oldestCreatedAt)?.let { sendSubscription(id, it) }
+                            return@synchronized false
                         }
                         request.complete = true
                         val finished = catchUpFinishedEverywhere(id)
