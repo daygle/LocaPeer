@@ -162,4 +162,16 @@ class RelaySelectionTest {
             assertEquals(live.toSet(), relaysFor(recipient, live, owners))
         }
     }
+
+    @Test
+    fun `one relay has one spelling`() {
+        for (same in listOf("wss://Relay.Example", "WSS://relay.example/", "wss://relay.example:443", "wss://relay.example:443//")) {
+            assertEquals("wss://relay.example", canonicalRelayUrl(same))
+        }
+        // A path or query can depend on its case, and another port is another relay.
+        assertEquals("wss://relay.example/Room?Key=A", canonicalRelayUrl("wss://Relay.Example:443/Room?Key=A"))
+        assertEquals("wss://relay.example:4430", canonicalRelayUrl("wss://relay.example:4430"))
+        assertEquals("wss://[2001:db8::443]", canonicalRelayUrl("wss://[2001:DB8::443]"))
+        assertEquals("", canonicalRelayUrl(""))
+    }
 }

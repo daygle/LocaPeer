@@ -1,8 +1,15 @@
 package com.locapeer.settings
 
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
 
 /**
@@ -51,5 +58,21 @@ class AppLockManagerTest {
         manager.setUnlocked(true)
         assertEquals(true, a.value)
         assertEquals(true, b.value)
+    }
+
+    @Test
+    fun `unreadable lock settings lock the app once, not on every retry`() {
+        val reads = AtomicInteger()
+        val prefs = mock(AppPreferences::class.java)
+        `when`(prefs.lockSettings).thenReturn(flow { reads.incrementAndGet(); throw IOException("unreadable") })
+        val manager = AppLockManager(prefs)
+        manager.onAppStart(readRetryMs = 20)
+        fun awaitReads(count: Int) = runBlocking { withTimeout(5_000) { while (reads.get() < count) delay(5) } }
+        awaitReads(2)
+        assertEquals(false, manager.unlocked.value)
+        manager.setUnlocked(true)
+        // The read after next: the failure before it has been handled by then.
+        awaitReads(reads.get() + 2)
+        assertEquals(true, manager.unlocked.value)
     }
 }

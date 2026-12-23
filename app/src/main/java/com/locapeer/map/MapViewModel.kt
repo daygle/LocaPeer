@@ -1,8 +1,11 @@
 package com.locapeer.map
 
 import android.content.Context
+import android.util.Log
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -41,9 +44,14 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.maplibre.android.geometry.LatLng
+import java.io.IOException
 import javax.inject.Inject
 
-private val Context.mapPrefs by preferencesDataStore(name = "map_prefs")
+// A damaged file only loses the saved camera position, so it is replaced instead of failing every read.
+private val Context.mapPrefs by preferencesDataStore(
+    name = "map_prefs",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /** Drops the map's saved camera position; part of "Delete Identity & Erase All Data". */
 internal suspend fun clearMapPrefs(context: Context) {
@@ -256,7 +264,12 @@ class MapViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            val prefs = appContext.mapPrefs.data.first()
+            val prefs = try {
+                appContext.mapPrefs.data.first()
+            } catch (e: IOException) {
+                Log.w("MapViewModel", "Could not read the saved map position", e)
+                emptyPreferences()
+            }
             val lat = prefs[KEY_LAT]
             val lng = prefs[KEY_LNG]
             val zoom = prefs[KEY_ZOOM]
@@ -292,10 +305,14 @@ class MapViewModel @Inject constructor(
 
     fun saveMapPosition(lat: Double, lng: Double, zoom: Double) {
         viewModelScope.launch {
-            appContext.mapPrefs.edit { prefs ->
-                prefs[KEY_LAT] = lat
-                prefs[KEY_LNG] = lng
-                prefs[KEY_ZOOM] = zoom
+            try {
+                appContext.mapPrefs.edit { prefs ->
+                    prefs[KEY_LAT] = lat
+                    prefs[KEY_LNG] = lng
+                    prefs[KEY_ZOOM] = zoom
+                }
+            } catch (e: IOException) {
+                Log.w("MapViewModel", "Could not save the map position", e)
             }
         }
     }

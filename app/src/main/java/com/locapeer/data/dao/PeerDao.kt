@@ -48,6 +48,24 @@ interface PeerDao {
         return peer
     }
 
+    @Query("UPDATE peers SET relayUrl = :relayUrl, locationRole = :role WHERE deviceId = :deviceId")
+    suspend fun setRelayAndRole(deviceId: String, relayUrl: String, role: String)
+
+    /**
+     * Applies a contact's answer to our request, worked out by [relayOf] and [roleOf] from the row as
+     * it is now. Returns that row and the new one, or null when the contact is gone: writing back a
+     * row read earlier would add a contact again that the user had just removed.
+     */
+    @Transaction
+    suspend fun applyTrackAccept(
+        deviceId: String, relayOf: (PeerEntity) -> String, roleOf: (PeerEntity) -> String
+    ): Pair<PeerEntity, PeerEntity>? {
+        val before = getPeer(deviceId) ?: return null
+        val after = before.copy(relayUrl = relayOf(before), locationRole = roleOf(before))
+        setRelayAndRole(deviceId, after.relayUrl, after.locationRole)
+        return before to after
+    }
+
     /** Promote only the receive bit of the current role, even if sending changed concurrently. */
     @Query(
         "UPDATE peers SET locationRole = CASE locationRole WHEN 'SEND' THEN 'SEND_RECEIVE' ELSE 'RECEIVE' END " +

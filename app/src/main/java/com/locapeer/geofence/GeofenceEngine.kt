@@ -145,14 +145,23 @@ class GeofenceEngine @Inject constructor(
     }
 
     suspend fun evaluate(current: HeartbeatEntity, previous: HeartbeatEntity?) {
-        val generation = cacheGeneration.get()
-        val fences = fencesCache[current.deviceId]
-            ?: geofenceAssignmentDao.getActiveGeofencesForDevice(current.deviceId).also {
-                // Put, then re-check: a clear landing between a check and the put would
-                // otherwise still let the stale list in.
-                fencesCache[current.deviceId] = it
-                if (cacheGeneration.get() != generation) fencesCache.remove(current.deviceId, it)
+        var generation = cacheGeneration.get()
+        var fences = fencesCache[current.deviceId]
+        while (fences == null) {
+            val loaded = geofenceAssignmentDao.getActiveGeofencesForDevice(current.deviceId)
+            // Put, then re-check: a clear landing between a check and the put would
+            // otherwise still let the stale list in.
+            fencesCache[current.deviceId] = loaded
+            val now = cacheGeneration.get()
+            if (now == generation) {
+                fences = loaded
+            } else {
+                // An alert or area changed during the load. Read again: the list may still hold
+                // an alert that was just switched off.
+                fencesCache.remove(current.deviceId, loaded)
+                generation = now
             }
+        }
         fences.forEach { fence ->
             val key = "${fence.id}:${current.deviceId}"
             // A polygon's ring, or null for a circle. A malformed stored ring is cached as

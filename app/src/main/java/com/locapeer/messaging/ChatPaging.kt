@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import com.locapeer.R
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.MessageType
+import com.locapeer.util.badgeCount
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -110,7 +111,7 @@ internal fun JumpToNewestButton(listState: LazyListState, messages: List<Message
     LaunchedEffect(nearBottom, newestId) { if (nearBottom) seenId = newestId }
     if (nearBottom) return
     val arrived = newSince(messages, seenId)
-    BadgedBox(badge = { if (arrived > 0) Badge { Text("$arrived") } }) {
+    BadgedBox(badge = { if (arrived > 0) Badge { Text(badgeCount(arrived)) } }) {
         SmallFloatingActionButton(
             onClick = { scope.launch { if (messages.isNotEmpty()) listState.scrollToItem(messages.size - 1) } }
         ) {

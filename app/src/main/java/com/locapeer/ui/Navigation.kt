@@ -141,7 +141,11 @@ fun LocaPeerNavHost(
     onNavTargetConsumed: () -> Unit = {},
     prefs: AppPreferences
 ) {
-    val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
+    val loadedSettings by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
+    // Nothing is built until the settings are read. The start tab is part of the navigation graph,
+    // and replacing the graph closes every open screen: with a start tab other than Map, the chat
+    // a notification had just opened was closed again as soon as the settings arrived.
+    val settings = loadedSettings ?: return
     // A peer with no name still needs a title, and every screen shows the same word for it.
     // Read here because route building happens in plain lambdas, not composables.
     val unnamedPeer = stringResource(R.string.fallback_unknown)
@@ -149,15 +153,14 @@ fun LocaPeerNavHost(
     val backstackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backstackEntry?.destination?.route
 
-    val bottomNavItems = remember(settings?.navTabIds) {
-        val ids = settings?.navTabIds ?: DEFAULT_NAV_TAB_IDS
+    val bottomNavItems = remember(settings.navTabIds) {
         // Map is always present and pinned to the first position.
-        val ordered = ids.mapNotNull { SCREEN_BY_ROUTE[it] }
+        val ordered = settings.navTabIds.mapNotNull { SCREEN_BY_ROUTE[it] }
         listOf(Screen.Map) + ordered.filterNot { it.route == Screen.Map.route }
     }
 
-    val startDestination = remember(settings?.startRoute, bottomNavItems) {
-        val preferred = settings?.startRoute ?: Screen.Map.route
+    val startDestination = remember(settings.startRoute, bottomNavItems) {
+        val preferred = settings.startRoute
         // Fall back to Map if the preferred start tab is no longer active
         if (bottomNavItems.any { it.route == preferred }) preferred else Screen.Map.route
     }
@@ -165,7 +168,7 @@ fun LocaPeerNavHost(
     val baseRoute = currentRoute?.substringBefore('?')
     val inSettings = baseRoute == Screen.Settings.route || baseRoute?.startsWith("settings/") == true ||
         baseRoute in SETTINGS_DETAIL_ROUTES
-    val session = remember(inSettings, settings?.supervisionActive, settings?.supervisorPubkey) {
+    val session = remember(inSettings, settings.supervisionActive, settings.supervisorPubkey) {
         SettingsAccessSession()
     }
     val settingsAccess by rememberUpdatedState(session)

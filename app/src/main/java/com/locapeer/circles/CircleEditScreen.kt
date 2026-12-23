@@ -142,7 +142,7 @@ fun CircleEditScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             )
             Text(
-                stringResource(R.string.circles_members_header, selected.size),
+                stringResource(R.string.circles_members_header, selected.count { it != myPub } + 1),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )

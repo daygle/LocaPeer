@@ -36,6 +36,20 @@ internal fun isValidRelayUrl(url: String): Boolean {
     return ("https" + url.substring(3)).toHttpUrlOrNull() != null
 }
 
+/**
+ * One spelling for the same relay: scheme and host in lower case, without the default port or a
+ * trailing slash. Applied where a new address is stored, not where relays are matched: the outbox
+ * is keyed by the stored spelling, so changing that would strand messages already queued.
+ */
+internal fun canonicalRelayUrl(url: String): String {
+    val trimmed = url.trimEnd('/')
+    val hostStart = trimmed.indexOf("://") + 3
+    if (hostStart < 3) return trimmed
+    val hostEnd = trimmed.indexOfAny(charArrayOf('/', '?', '#'), hostStart).let { if (it < 0) trimmed.length else it }
+    return trimmed.substring(0, hostEnd).lowercase(java.util.Locale.ROOT).removeSuffix(":443") +
+        trimmed.substring(hostEnd)
+}
+
 internal fun enabledOwnRelayUrls(own: List<String>, disabled: Set<String>): List<String> {
     val excluded = disabled.mapTo(mutableSetOf()) { it.trimEnd('/') }
     return wantedRelayUrls(own, emptyList()).filterNot { it in excluded }

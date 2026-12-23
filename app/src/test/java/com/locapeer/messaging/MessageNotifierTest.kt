@@ -104,4 +104,20 @@ class MessageNotifierTest {
         AppNotifications.cancelConversation(app, "alice")
         assertEquals(emptyList<String>(), reactions())
     }
+
+    @Test fun `deleting a message clears only the reactions to it`() {
+        val prefix = AppNotifications.reactionTag("alice", "a", "alice")
+        val other = AppNotifications.reactionTag("alice", "ab", "alice")
+        for (tag in listOf(prefix, other)) {
+            manager.notify(
+                tag, AppNotifications.ID_REACTION,
+                NotificationCompat.Builder(app, AppNotifications.CHANNEL_MESSAGES)
+                    .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(tag).build()
+            )
+        }
+        AppNotifications.cancelReactionsTo(app, "alice", "a")
+        assertEquals(listOf(other), manager.activeNotifications.map { it.tag })
+        AppNotifications.cancelConversation(app, "alice")
+        assertTrue(manager.activeNotifications.isEmpty())
+    }
 }

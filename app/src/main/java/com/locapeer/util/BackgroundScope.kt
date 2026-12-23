@@ -62,6 +62,17 @@ fun BroadcastReceiver.launchForBroadcast(tag: String, block: suspend CoroutineSc
  * once the exit transition ends - at once with system animations off - which could stop a
  * deletion or a per-member notice half-way. Only for bounded work: nothing in [block] can be
  * cancelled once it starts.
+ *
+ * A failure is logged, as in [backgroundScope]: [viewModelScope] has no handler, so a failed
+ * database write or a Keystore error in any of these actions crashed the app.
  */
 fun ViewModel.launchToCompletion(block: suspend CoroutineScope.() -> Unit): Job =
-    viewModelScope.launch { withContext(NonCancellable, block) }
+    viewModelScope.launch {
+        try {
+            withContext(NonCancellable, block)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(this@launchToCompletion.javaClass.simpleName, "Action failed", e)
+        }
+    }

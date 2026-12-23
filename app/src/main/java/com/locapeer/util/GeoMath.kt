@@ -123,8 +123,8 @@ object GeoMath {
         return inside
     }
 
-    /** Longitude delta wrapped into [-180, 180), so a ring can cross the antimeridian. */
-    private fun normaliseLngDelta(delta: Double): Double =
+    /** Longitude delta wrapped into [-180, 180), so positions either side of the antimeridian compare as neighbours. */
+    internal fun normaliseLngDelta(delta: Double): Double =
         if (delta >= -180.0 && delta < 180.0) delta else ((delta + 540.0) % 360.0) - 180.0
 
     /**

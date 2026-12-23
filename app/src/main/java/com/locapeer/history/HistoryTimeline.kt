@@ -140,7 +140,7 @@ object HistoryTimeline {
                 end++
                 val count = end - start + 1
                 lat += (points[end].lat - lat) / count
-                lng += (points[end].lng - lng) / count
+                lng += GeoMath.normaliseLngDelta(points[end].lng - lng) / count
             }
             if (points[end].timestamp - points[start].timestamp >= MIN_STOP_MS) {
                 stops += start..end
@@ -292,8 +292,13 @@ object HistoryTimeline {
         return GeoMath.haversineMetres(lat, lng, ping.lat, ping.lng) <= STOP_RADIUS_M + allowance
     }
 
-    private fun centre(points: List<HeartbeatEntity>): Pair<Double, Double> =
-        points.map { it.lat }.average() to points.map { it.lng }.average()
+    private fun centre(points: List<HeartbeatEntity>): Pair<Double, Double> {
+        // Averaged as offsets from the first one: around 180° a plain average lands on the other
+        // side of the world.
+        val base = points.first().lng
+        return points.map { it.lat }.average() to
+            base + points.map { GeoMath.normaliseLngDelta(it.lng - base) }.average()
+    }
 
     private fun stop(points: List<HeartbeatEntity>, rows: List<HeartbeatEntity>) = HistoryListEntry.Stop(
         startMs = points.first().timestamp,

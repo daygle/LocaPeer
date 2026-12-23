@@ -196,7 +196,7 @@ fun ContactsScreen(
                             Icon(Icons.Default.CheckBoxOutlineBlank, contentDescription = stringResource(R.string.contacts_cd_select_all))
                         }
                         BadgedBox(
-                            badge = { if (pendingCount > 0) Badge { Text("$pendingCount") } }
+                            badge = { if (pendingCount > 0) Badge { Text(com.locapeer.util.badgeCount(pendingCount)) } }
                         ) {
                             IconButton(onClick = onNavigateToPendingRequests) {
                                 Icon(Icons.Default.Inbox, contentDescription = stringResource(R.string.contacts_cd_pending_requests))

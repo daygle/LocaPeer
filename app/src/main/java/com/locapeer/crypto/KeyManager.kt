@@ -78,11 +78,13 @@ class KeyManager @Inject constructor(
     val publicKeyHexFlow: StateFlow<String?> = _publicKeyFlow.asStateFlow()
 
     /**
-     * The unwrapped private key, kept after the first read. Inbound events each need it, and
-     * a DataStore read plus a hardware Keystore unwrap per event made catch-up bursts slow.
+     * The unwrapped private key with its public key, kept after the first read. One value, so a
+     * reader during an import can never pair the new key with the old one. Inbound events each
+     * need it, and a DataStore read plus a hardware Keystore unwrap per event made catch-up bursts
+     * slow.
      * Updated by [saveKeypair] and cleared by [eraseAll].
      */
-    @Volatile private var cachedPrivHex: String? = null
+    @Volatile private var cachedPair: Pair<String, String>? = null
 
     init {
         scope.launch { getPublicKeyHex() }
@@ -178,10 +180,8 @@ class KeyManager @Inject constructor(
                         // still be another identity's key, and publishing it would send every
                         // contact the wrong key while the private key stays the right one.
                         val derived = crypto.bytesToHex(crypto.getXOnlyPublicKey(scalar))
-                        // The public key first, and both before the write below suspends:
-                        // [loadedKeypair] must never pair this private key with a wrong one.
                         _publicKeyFlow.value = derived
-                        cachedPrivHex = privHex
+                        cachedPair = privHex to derived
                         if (publicKeyNeedsRepair(pubHex, derived)) {
                             Log.w(TAG, "Stored public key missing or not this identity's; repaired it")
                             context.keyStore.edit { prefs -> prefs[KEY_PUBLIC_METADATA] = derived }
@@ -190,7 +190,7 @@ class KeyManager @Inject constructor(
                     }
                     // Not hex, or not a scalar inside (0, curve order): nothing to derive from.
                     Log.w(TAG, "Stored private key is unusable - generating a new one")
-                    cachedPrivHex = null
+                    cachedPair = null
                 }
             }
 
@@ -237,7 +237,7 @@ class KeyManager @Inject constructor(
             prefs[KEY_PRIVATE_ENCRYPTED] = encrypt(privHex)
             prefs[KEY_PUBLIC_METADATA] = pubHex
         }
-        cachedPrivHex = privHex
+        cachedPair = privHex to pubHex
         _publicKeyFlow.value = pubHex
     }
 
@@ -276,11 +276,7 @@ class KeyManager @Inject constructor(
      * suspending; null until then. For relay socket threads, which open every incoming gift
      * wrap and cannot wait on the Keystore.
      */
-    fun loadedKeypair(): Pair<String, String>? {
-        val priv = cachedPrivHex ?: return null
-        val pub = _publicKeyFlow.value ?: return null
-        return priv to pub
-    }
+    fun loadedKeypair(): Pair<String, String>? = cachedPair
 
     /**
      * The stored private key, or null when this device has none. A transient Keystore failure
@@ -290,8 +286,8 @@ class KeyManager @Inject constructor(
      * Cancellation is rethrown: [decryptStoredKey] delays between attempts, and swallowing that
      * would report "no key" for a call whose caller has already stopped waiting.
      */
-    suspend fun getPrivateKeyHex(): String? = cachedPrivHex ?: mutex.withLock {
-        cachedPrivHex ?: readPrivateKey()
+    suspend fun getPrivateKeyHex(): String? = cachedPair?.first ?: mutex.withLock {
+        cachedPair?.first ?: readPrivateKey()
     }
 
     private suspend fun readPrivateKey(): String? = withContext(Dispatchers.IO) {
@@ -299,7 +295,9 @@ class KeyManager @Inject constructor(
             val enc = context.keyStore.data.first()[KEY_PRIVATE_ENCRYPTED] ?: return@withContext null
             // Same rule as [ensureKeypair]: only a 64-char value can be a key. Anything else
             // is reported as no key rather than handed to signing and decryption to fail there.
-            decryptStoredKey(enc)?.takeIf { it.length == 64 }?.also { cachedPrivHex = it }
+            decryptStoredKey(enc)?.takeIf { it.length == 64 }?.also {
+                cachedPair = it to crypto.bytesToHex(crypto.getXOnlyPublicKey(crypto.hexToBytes(it)))
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: KeyStoreUnavailableException) {
@@ -406,7 +404,7 @@ class KeyManager @Inject constructor(
      * mid-life state (services, ViewModels) still references the now-deleted key.
      */
     suspend fun eraseAll() = mutex.withLock {
-        cachedPrivHex = null
+        cachedPair = null
         withContext(Dispatchers.IO) {
             try {
                 context.keyStore.edit { it.clear() }

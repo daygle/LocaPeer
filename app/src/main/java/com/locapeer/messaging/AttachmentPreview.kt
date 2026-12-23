@@ -111,6 +111,10 @@ internal fun rememberAttachmentActions(
 
     val drafts by vm.drafts.drafts.collectAsStateWithLifecycle()
     val draft = drafts[conversationId]
+    val returned by vm.drafts.returned.collectAsStateWithLifecycle()
+    returned[conversationId]?.let { text ->
+        LaunchedEffect(text) { vm.drafts.takeReturned(conversationId)?.let(currentOnText) }
+    }
     if (draft != null && draft.attachments.isEmpty()) {
         LaunchedEffect(draft) {
             vm.drafts.remove(conversationId)

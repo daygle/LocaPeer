@@ -176,4 +176,19 @@ class CircleReceiptTest {
         assertEquals(expected.toSet(), created.toSet())
         old.close()
     }
+
+    @Test fun `a sent circle message is stored with its copies or not at all`() = runBlocking {
+        val message = db.messageDao().getOlderThan(Long.MAX_VALUE, "", 1).single().copy(id = "n")
+        db.circleReceiptDao().insertMessageWithCopies(message, listOf(CircleReceiptEntity("e3", "n", "alice", queuedAt = 1)))
+        assertEquals(listOf("e3"), db.circleReceiptDao().getForMessage("n").map { it.eventId })
+
+        db.openHelper.writableDatabase.execSQL("DROP TABLE circle_receipts")
+        val failed = runCatching {
+            db.circleReceiptDao().insertMessageWithCopies(
+                message.copy(id = "o"), listOf(CircleReceiptEntity("e4", "o", "alice", queuedAt = 1))
+            )
+        }.isFailure
+        assertEquals(true, failed)
+        assertEquals(setOf("m", "n"), db.messageDao().getOlderThan(Long.MAX_VALUE, "", 9).map { it.id }.toSet())
+    }
 }

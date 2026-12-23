@@ -9,6 +9,7 @@ import androidx.core.content.IntentCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import java.io.File
 import javax.inject.Inject
@@ -55,6 +56,25 @@ class AttachmentDrafts @Inject constructor() {
 
     fun setTypedText(conversationId: String, text: String) {
         if (text.isEmpty()) typed.remove(conversationId) else typed[conversationId] = text
+    }
+
+    private val _returned = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** Captions that could not be sent, on their way back to the message box. Apart from [drafts]:
+     *  the user may have picked new attachments meanwhile, and those must stay. */
+    val returned: StateFlow<Map<String, String>> = _returned.asStateFlow()
+
+    fun returnText(conversationId: String, text: String) =
+        _returned.update { it + (conversationId to listOfNotNull(it[conversationId], text).joinToString("\n")) }
+
+    fun takeReturned(conversationId: String): String? =
+        _returned.getAndUpdate { it - conversationId }[conversationId]
+
+    /** Forgets everything unsent in a conversation that is being deleted. */
+    fun forget(context: Context, conversationId: String) {
+        typed.remove(conversationId)
+        takeReturned(conversationId)
+        _drafts.getAndUpdate { it - conversationId }[conversationId]
+            ?.attachments?.forEach { CameraCaptures.delete(context, it.uri) }
     }
 
     fun put(conversationId: String, draft: AttachmentDraft) = _drafts.update { it + (conversationId to draft) }

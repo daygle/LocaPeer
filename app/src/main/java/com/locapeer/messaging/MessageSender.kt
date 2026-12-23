@@ -146,7 +146,7 @@ class MessageSender @Inject constructor(
         }
         // Stored BEFORE publishing: a relay's answer can arrive within milliseconds and must find
         // the rows it updates.
-        messageDao.insert(
+        circleReceiptDao.insertMessageWithCopies(
             fill(
                 MessageEntity(
                     id = messageId,
@@ -161,9 +161,9 @@ class MessageSender @Inject constructor(
                     nostrEventIdsByMember = copies.idsByMember(),
                     replyToId = quoted?.id,
                 )
-            )
+            ),
+            copies.receipts(messageId)
         )
-        circleReceiptDao.insertAll(copies.receipts(messageId))
         copies.events.forEach { (_, event) -> relayClient.publishEvent(event) }
         // Posting into an archived circle brings it back, as sending does for a 1:1 chat.
         circleDao.unarchive(circleId)

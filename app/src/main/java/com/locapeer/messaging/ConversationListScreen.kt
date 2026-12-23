@@ -58,6 +58,7 @@ import com.locapeer.data.entity.PeerEntity
 import com.locapeer.settings.AppPreferences
 import com.locapeer.ui.components.ConversationShimmerRow
 import com.locapeer.ui.components.EmptyState
+import com.locapeer.util.badgeCount
 
 private enum class LoadState { LOADING, EMPTY, CONTENT }
 
@@ -677,7 +678,7 @@ private fun mergeConversationRows(
 /**
  * A sub-tab label with a trailing unread badge. Lets the Chats / Circles tabs surface unread that
  * lives on a tab the user isn't currently viewing, mirroring the per-row unread badges. The badge
- * is hidden at zero; counts above 99 collapse to "99+".
+ * is hidden at zero.
  */
 @Composable
 private fun TabLabelWithBadge(label: String, unread: Int) {
@@ -688,7 +689,7 @@ private fun TabLabelWithBadge(label: String, unread: Int) {
         Text(label)
         if (unread > 0) {
             Badge(containerColor = MaterialTheme.colorScheme.primary) {
-                Text(if (unread > 99) "99+" else "$unread")
+                Text(badgeCount(unread))
             }
         }
     }
@@ -779,7 +780,7 @@ private fun CircleRow(
                     }
                     if (group.unread > 0) {
                         Badge(containerColor = MaterialTheme.colorScheme.primary) {
-                            Text(if (group.unread > 99) "99+" else "${group.unread}")
+                            Text(badgeCount(group.unread))
                         }
                     }
                 }
@@ -995,7 +996,7 @@ private fun ConversationRow(
                     color = if (hasUnread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (hasUnread) {
-                    Badge(containerColor = MaterialTheme.colorScheme.primary) { Text("$unreadCount") }
+                    Badge(containerColor = MaterialTheme.colorScheme.primary) { Text(badgeCount(unreadCount)) }
                 }
             }
         },

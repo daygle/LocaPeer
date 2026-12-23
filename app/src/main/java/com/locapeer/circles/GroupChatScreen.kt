@@ -380,7 +380,7 @@ fun GroupChatScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                stringResource(R.string.circles_member_count, members.size),
+                                stringResource(R.string.circles_member_count, members.count { it != myPub } + 1),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,

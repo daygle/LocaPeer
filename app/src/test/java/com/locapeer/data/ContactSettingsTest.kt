@@ -102,4 +102,19 @@ class ContactSettingsTest {
             assertEquals(peer.copy(locationRole = "RECEIVE"), dao.getPeer("peer"))
         }
     }
+
+    @Test
+    fun `an accepted request changes only the relay and role, and never adds a removed contact`() = runBlocking {
+        val dao = db.peerDao()
+        val peer = PeerEntity("peer", "Renamed meanwhile", "key", "wss://old.example", "SEND")
+        dao.upsertPeer(peer)
+        val change = dao.applyTrackAccept("peer", relayOf = { "wss://new.example" }, roleOf = { "SEND_RECEIVE" })
+        val expected = peer.copy(relayUrl = "wss://new.example", locationRole = "SEND_RECEIVE")
+        assertEquals(peer to expected, change)
+        assertEquals(expected, dao.getPeer("peer"))
+
+        dao.deletePeerById("peer")
+        assertEquals(null, dao.applyTrackAccept("peer", { "wss://new.example" }, { "RECEIVE" }))
+        assertEquals(null, dao.getPeer("peer"))
+    }
 }

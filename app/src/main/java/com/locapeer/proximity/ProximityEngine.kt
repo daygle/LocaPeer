@@ -30,12 +30,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
 
+/** Limits on waiting for Play services to answer. A request it never answers would otherwise hold
+ *  [ProximityEngine]'s location lock, and with it every proximity alert, until the app restarts. */
+private const val LAST_FIX_TIMEOUT_MS = 10_000L
+/** Longer than the 15 s the request itself may take. */
+private const val CURRENT_FIX_TIMEOUT_MS = 20_000L
 private const val COOLDOWN_MS = 10 * 60 * 1000L // 10 minutes per peer
 // Paired with a per-peer tag (notify(tag, id, ...)) since two peers' deviceId hashCodes can
 // collide and silently overwrite each other's notification.
@@ -360,16 +366,18 @@ class ProximityEngine @Inject constructor(
 
     @SuppressLint("MissingPermission")
     private suspend fun fetchLastLocation(): android.location.Location? = try {
-        suspendCancellableCoroutine<android.location.Location?> { cont ->
-            fusedLocation.lastLocation
-                .addOnSuccessListener { cont.resume(it) }
-                .addOnFailureListener {
-                    if (isDeadObject(it)) {
-                        fusedLocation = LocationServices.getFusedLocationProviderClient(context)
+        withTimeoutOrNull(LAST_FIX_TIMEOUT_MS) {
+            suspendCancellableCoroutine<android.location.Location?> { cont ->
+                fusedLocation.lastLocation
+                    .addOnSuccessListener { cont.resume(it) }
+                    .addOnFailureListener {
+                        if (isDeadObject(it)) {
+                            fusedLocation = LocationServices.getFusedLocationProviderClient(context)
+                        }
+                        cont.resume(null)
                     }
-                    cont.resume(null)
-                }
-                .addOnCanceledListener { cont.resume(null) }
+                    .addOnCanceledListener { cont.resume(null) }
+            }
         }
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
@@ -389,21 +397,23 @@ class ProximityEngine @Inject constructor(
      */
     @SuppressLint("MissingPermission")
     private suspend fun fetchCurrentLocation(): android.location.Location? = try {
-        suspendCancellableCoroutine<android.location.Location?> { cont ->
-            val request = com.google.android.gms.location.CurrentLocationRequest.Builder()
-                .setPriority(com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY)
-                .setMaxUpdateAgeMillis(OWN_FIX_STALE_MS)
-                .setDurationMillis(15_000L)
-                .build()
-            fusedLocation.getCurrentLocation(request, null)
-                .addOnSuccessListener { cont.resume(it) }
-                .addOnFailureListener {
-                    if (isDeadObject(it)) {
-                        fusedLocation = LocationServices.getFusedLocationProviderClient(context)
+        withTimeoutOrNull(CURRENT_FIX_TIMEOUT_MS) {
+            suspendCancellableCoroutine<android.location.Location?> { cont ->
+                val request = com.google.android.gms.location.CurrentLocationRequest.Builder()
+                    .setPriority(com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                    .setMaxUpdateAgeMillis(OWN_FIX_STALE_MS)
+                    .setDurationMillis(15_000L)
+                    .build()
+                fusedLocation.getCurrentLocation(request, null)
+                    .addOnSuccessListener { cont.resume(it) }
+                    .addOnFailureListener {
+                        if (isDeadObject(it)) {
+                            fusedLocation = LocationServices.getFusedLocationProviderClient(context)
+                        }
+                        cont.resume(null)
                     }
-                    cont.resume(null)
-                }
-                .addOnCanceledListener { cont.resume(null) }
+                    .addOnCanceledListener { cont.resume(null) }
+            }
         }
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
