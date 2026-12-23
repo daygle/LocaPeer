@@ -175,9 +175,6 @@ private const val MAX_EXPECTED_INTERVAL_S = 24 * 60 * 60L
 private const val HB_EPOCH_SAVE_INTERVAL_S = 300L
 // Clock-skew allowance when matching a supervisor's response to the request it answers.
 private const val SUPERVISION_RESPONSE_SKEW_S = 3600L
-// A live-view request older than this (by the sender's own clock, tolerant of skew both
-// ways) is a stale replay and must not silently re-arm the fast broadcast cadence.
-private const val LIVE_VIEW_FRESHNESS_MS = 60_000L
 // Ceiling on a decrypted DM. The largest legitimate payload is a capped image nested in a
 // circle envelope (~210 KB of Base64 + JSON); anything far beyond that is hostile. Without a
 // bound, a contact could store a multi-megabyte row that overflows Android's 2 MB
@@ -908,9 +905,12 @@ class HeartbeatReceiver @Inject constructor(
         } catch (e: Exception) { return }
         // Anti-spoof: the payload identity must match the signer.
         if (payload.deviceId != event.pubkey) return
-        // Freshness guard against replays of an old request.
-        val now = System.currentTimeMillis()
-        if (payload.sentAtMs !in (now - LIVE_VIEW_FRESHNESS_MS)..(now + LIVE_VIEW_FRESHNESS_MS)) return
+        // A stale replay must not silently re-arm the fast broadcast cadence.
+        if (!liveRequestFreshness.isFresh(
+                event.pubkey, payload.sentAtMs,
+                System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime()
+            )
+        ) return
 
         val newWatcher = !liveViewRegistry.isViewing(event.pubkey)
         // grant() reports the inactive -> active transition; only then must we wake the
@@ -925,6 +925,8 @@ class HeartbeatReceiver @Inject constructor(
         if (newWatcher) alertNewWatcher(peer)
         Log.d(TAG, "Live-view request granted for ${event.pubkey}")
     }
+
+    private val liveRequestFreshness = com.locapeer.beacon.LiveRequestFreshness()
 
     // viewer pubkey -> elapsedRealtime of the last "watching you" alert, for the cooldown.
     private val lastWatchAlertAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -1626,7 +1628,10 @@ class HeartbeatReceiver @Inject constructor(
     private fun earlyDeletionKey(senderPubkey: String, eventId: String) = "$senderPubkey:$eventId"
 
     private suspend fun processReadReceiptInBackground(event: NostrEvent) {
-        peerDao.getPeer(event.pubkey) ?: return
+        val sender = peerDao.getPeer(event.pubkey) ?: return
+        // Like their reactions, a contact's receipts don't show up while messaging is off for them.
+        // Delivery acks still count: they are about our own message reaching a device.
+        if (!sender.messagingEnabled) return
         val receipt = try { json.decodeFromString<ReadReceiptPayload>(event.content) } catch (e: Exception) { return }
         // Bounded: each id is a database update, and the list is contact-controlled.
         receipt.eventIds.asSequence().distinct().take(ReadReceiptPayload.MAX_IDS).forEach { eventId ->
@@ -1735,6 +1740,8 @@ class HeartbeatReceiver @Inject constructor(
 
     /** Kind 1074: links a contact's 1:1 reply to the message it quotes. */
     private suspend fun processMessageReply(event: NostrEvent) {
+        // Also linked while messaging is off for them: the hidden reply shows up, with its quote,
+        // once messaging is turned on again.
         peerDao.getPeer(event.pubkey) ?: return
         val payload = try {
             json.decodeFromString<MessageReplyPayload>(event.content)
