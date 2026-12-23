@@ -229,6 +229,15 @@ interface MessageDao {
     )
     suspend fun markFailedOlderThan(before: Long)
 
+    /** Messages from before [before] that no relay took and that are not queued either: the app died
+     *  before it could send them. A circle message follows its copies. */
+    @Query(
+        "UPDATE messages SET deliveryState = 'FAILED' WHERE isMine = 1 AND deliveryState = 'SENDING' " +
+            "AND nostrEventId != '' AND timestamp < :before AND id NOT IN (SELECT messageId FROM circle_receipts) " +
+            "AND NOT EXISTS(SELECT 1 FROM pending_messages WHERE instr(substr(content, 1, 400), nostrEventId) > 0)"
+    )
+    suspend fun markLostFailed(before: Long)
+
     /** A retry didn't go out: the message can be retried again. */
     @Query("UPDATE messages SET deliveryState = 'FAILED' WHERE id = :id AND deliveryState = 'SENDING'")
     suspend fun releaseFailed(id: String)

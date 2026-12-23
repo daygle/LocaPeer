@@ -103,6 +103,16 @@ interface CircleReceiptDao {
         }
     }
 
+    /** As [MessageDao.markLostFailed], for the copies of circle messages. */
+    @Transaction
+    suspend fun markLostFailed(before: Long) = lostCopies(before).forEach { markFailed(it) }
+
+    @Query(
+        "SELECT eventId FROM circle_receipts WHERE state = 'SENDING' AND queuedAt < :before " +
+            "AND NOT EXISTS(SELECT 1 FROM pending_messages WHERE instr(substr(content, 1, 400), eventId) > 0)"
+    )
+    suspend fun lostCopies(before: Long): List<String>
+
     @Query("SELECT DISTINCT messageId FROM circle_receipts WHERE state = 'SENDING' AND queuedAt < :before")
     suspend fun messagesStillSending(before: Long): List<String>
 

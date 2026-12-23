@@ -10,6 +10,7 @@ import com.locapeer.data.entity.CircleEntity
 import com.locapeer.data.entity.CircleReceiptEntity
 import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
+import com.locapeer.data.entity.PendingMessageEntity
 import com.locapeer.data.entity.overallState
 import com.locapeer.di.DatabaseModule
 import kotlinx.coroutines.flow.first
@@ -54,6 +55,16 @@ class CircleReceiptTest {
     @After fun tearDown() = db.close()
 
     private suspend fun state() = db.messageDao().getOlderThan(Long.MAX_VALUE, "", 1).single().deliveryState
+
+    @Test fun `a copy that was never queued fails the message`() = runBlocking {
+        val dao = db.circleReceiptDao()
+        db.pendingMessageDao().insert(PendingMessageEntity(relayUrl = "wss://a", content = """["EVENT",{"id":"e1"}]"""))
+        dao.markLostFailed(before = 1)
+        assertEquals("SENDING", state())
+        dao.markLostFailed(before = 5)
+        assertEquals("FAILED", state())
+        assertEquals(listOf("e2"), dao.getForMessage("m").filter { it.state == "FAILED" }.map { it.eventId })
+    }
 
     @Test fun `the message follows its least advanced copy`() = runBlocking {
         val dao = db.circleReceiptDao()

@@ -58,6 +58,18 @@ class FailedMessageTest {
         assertEquals(listOf("FAILED", "READ", "SENDING"), listOf(state("old"), state("read"), state("new")))
     }
 
+    @Test fun `a message the app died on before queueing it becomes failed`() = runBlocking {
+        val lost = "ab".repeat(32)
+        val queued = "cd".repeat(32)
+        val new = "ef".repeat(32)
+        insert(lost, DeliveryState.SENDING, timestamp = 1)
+        insert(queued, DeliveryState.SENDING, timestamp = 1)
+        insert(new, DeliveryState.SENDING, timestamp = 10)
+        db.pendingMessageDao().insert(PendingMessageEntity(relayUrl = "wss://a", content = """["EVENT",{"id":"$queued"}]"""))
+        db.messageDao().markLostFailed(5)
+        assertEquals(listOf("FAILED", "SENDING", "SENDING"), listOf(state(lost), state(queued), state(new)))
+    }
+
     @Test fun `a failed message is retried once per tap`() = runBlocking {
         insert("a", DeliveryState.FAILED)
         assertEquals(1, db.messageDao().claimFailed("a"))
