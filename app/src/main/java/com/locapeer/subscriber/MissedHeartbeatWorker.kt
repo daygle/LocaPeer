@@ -38,6 +38,18 @@ internal const val NOTIF_ID_MISSED_HEARTBEAT = 5000
 // episode alerts once instead of on every 15-minute run until the contact reappears.
 private const val ALERT_STATE_PREFS = "missed_heartbeat_alerts"
 
+/** Shortest silence that counts as overdue: a tunnel or a patch without signal lasts minutes. */
+private const val MIN_OVERDUE_MS = 4 * 60_000L
+/** The same during an SOS, where a gap matters sooner; long enough to ride out relay jitter. */
+private const val MIN_SOS_OVERDUE_MS = 2 * 60_000L
+
+/**
+ * How long after a contact's last update they are overdue, for the missed-update alert and the
+ * map pin alike: twice the interval they report, but never less than the minimum above.
+ */
+internal fun overdueAfterMs(expectedIntervalSeconds: Long, isSos: Boolean): Long =
+    (expectedIntervalSeconds * 2_000L).coerceAtLeast(if (isSos) MIN_SOS_OVERDUE_MS else MIN_OVERDUE_MS)
+
 /** Storage key of the last ping [deviceId] was alerted for. */
 internal fun missedHeartbeatAlertKey(deviceId: String) = "at:$deviceId"
 
@@ -95,10 +107,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             if (config?.notifyOnMissedHeartbeat != true) continue
             if (!alertsAllowed) continue
             val latest = heartbeatDao.getLatestReceivedHeartbeat(peer.deviceId) ?: continue
-            // The sender reports its own interval in every ping. The 60s floor keeps
-            // SOS-rate (15s) senders from alerting on mere relay jitter - combined
-            // with the ×2 threshold below that means 2 min of silence.
-            val expected = (latest.expectedIntervalSeconds * 1000L).coerceAtLeast(60_000L)
+            val overdueAfter = overdueAfterMs(latest.expectedIntervalSeconds, latest.isSos)
             // Use receivedAt (stamped by the receiver's own clock at insertion) rather than
             // timestamp (the sender's clock) to avoid false alerts from inter-device clock skew.
             val elapsed = now - latest.receivedAt
@@ -113,7 +122,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
                     respectPlannedPauses = prefs.respectsPlannedPauses(peer.deviceId),
                     announcedQuietUntilMs = PeerQuietPeriods.quietUntil(applicationContext, peer.deviceId),
                     nowMs = now,
-                    graceMs = expected * 2
+                    graceMs = overdueAfter
                 )
             ) continue
             // Already alerted for this exact last-known ping: the contact is still silent, so
@@ -121,7 +130,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             // Keyed on the ping's arrival time, not its row id: SQLite reuses row ids, so after
             // a contact is removed and re-added a new ping could match the old alert's id.
             val alertKey = missedHeartbeatAlertKey(peer.deviceId)
-            if (elapsed > expected * 2 && alertState.getLong(alertKey, -1L) != latest.receivedAt) {
+            if (elapsed > overdueAfter && alertState.getLong(alertKey, -1L) != latest.receivedAt) {
                 alertState.edit { putLong(alertKey, latest.receivedAt) }
                 val minutesAgo = elapsed / 60_000
                 // A contact with no name would make the title read "<blank> went quiet".

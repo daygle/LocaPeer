@@ -19,6 +19,7 @@ import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import com.locapeer.sos.SosManager
+import com.locapeer.subscriber.overdueAfterMs
 import com.locapeer.util.GeoMath
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -406,11 +407,10 @@ class MapViewModel @Inject constructor(
         val now = System.currentTimeMillis()
         val pins = snapshot.peers.filter { it.deviceId != snapshot.myPubkey }.map { peer ->
             val hb = heartbeatMap[peer.deviceId]
-            val intervalSec = hb?.expectedIntervalSeconds ?: 900L
             // Use receivedAt (stamped by the receiver's own clock at insertion) rather than
             // timestamp (the sender's device clock) to avoid false overdue flags caused by
             // inter-device clock skew.
-            val overdue = hb != null && (now - hb.receivedAt) > (intervalSec * 1000L * 2).coerceAtLeast(120_000L)
+            val overdue = hb != null && (now - hb.receivedAt) > overdueAfterMs(hb.expectedIntervalSeconds, hb.isSos)
             // Live = broadcasting at the fast live-view floor with a genuinely fresh fix.
             // The freshness window (a few live intervals) keeps the badge from lingering
             // once their re-sends stop, well before the much later overdue threshold.
