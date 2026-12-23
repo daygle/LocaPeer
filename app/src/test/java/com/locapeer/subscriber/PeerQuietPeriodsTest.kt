@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * Whether an announced pause holds back the missed-update alert: decided by the contact's
- * "Respect planned pauses" switch, never applied to a device this user supervises.
+ * "Respect Planned Pauses" switch, never applied to a device this user supervises.
  */
 class PeerQuietPeriodsTest {
 

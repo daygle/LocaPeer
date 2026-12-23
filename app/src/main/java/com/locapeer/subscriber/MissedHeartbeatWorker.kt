@@ -105,7 +105,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             // The contact's app said updates stop on purpose (paused, or outside their schedule):
             // not a missed update. Skipped without recording, so an alert can still follow if the
             // gap ends and nothing arrives within the usual window. Honoured only while this
-            // contact's "Respect planned pauses" is on (the default, and it covers an indefinite
+            // contact's "Respect Planned Pauses" is on (the default, and it covers an indefinite
             // pause). Off, the normal alert timing applies. Never for a device we supervise: its
             // alert is forced on because it is the signal that the device went dark.
             if (holdsAlertForAnnouncedPause(
