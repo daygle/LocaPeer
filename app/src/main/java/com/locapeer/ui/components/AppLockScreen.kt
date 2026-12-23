@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.locapeer.R
 
 /**
@@ -70,17 +71,22 @@ fun AppLockScreen(
     // nothing to check, so the auto-prompt never fires and the unlock button would only
     // error. Detect it up front to show an actionable message instead of a silent
     // dead-end (the user removed their screen lock after enabling app-lock).
-    // canAuthenticate() is a binder call: ask once per host activity, not on every
+    // canAuthenticate() is a binder call: ask once per host activity and again on each resume
+    // (the user may just have set a screen lock in the system settings), not on every
     // recomposition (the lock screen recomposes on every biometric error message).
-    val canAuth = remember(activity) { activity != null && canAuthenticate(activity) }
+    var canAuth by remember(activity) { mutableStateOf(activity != null && canAuthenticate(activity)) }
+    LifecycleResumeEffect(activity) {
+        canAuth = activity != null && canAuthenticate(activity)
+        onPauseOrDispose {}
+    }
     val noCredential = activity != null && !canAuth
 
-    // Auto-attempt on first composition whenever the device *can* authenticate - the
+    // Auto-attempt once, as soon as the device *can* authenticate - the
     // visible button is only a retry affordance, since most unlocks should be one tap.
-    // Keyed on Unit and guarded inside: keying on authAttempted cancelled and restarted the
+    // Keyed on canAuth and guarded inside: keying on authAttempted cancelled and restarted the
     // effect on the very state write it makes, so any suspension before prompt() would have
     // silently dropped the automatic prompt.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(canAuth) {
         if (!authAttempted && canAuth) {
             authAttempted = true
             activity?.let { prompt(it, keyManager, onUnlocked) { msg -> lastError = msg } }

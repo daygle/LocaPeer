@@ -1000,8 +1000,11 @@ private fun GeofenceAreaDialog(
                         SmallFloatingActionButton(
                             onClick = {
                                 loadingMyLocation = true
-                                fusedLocation.lastLocation.addOnSuccessListener { loc ->
+                                // Complete covers success, failure and cancellation, so the
+                                // spinner always stops.
+                                fusedLocation.lastLocation.addOnCompleteListener { task ->
                                     loadingMyLocation = false
+                                    val loc = if (task.isSuccessful) task.result else null
                                     if (loc != null) {
                                         if (shape == GeofenceShape.CIRCLE) {
                                             latText = formatCoord(loc.latitude)
@@ -1009,7 +1012,7 @@ private fun GeofenceAreaDialog(
                                         }
                                         recenterTo = LatLng(loc.latitude, loc.longitude)
                                     }
-                                }.addOnFailureListener { loadingMyLocation = false }
+                                }
                             },
                             containerColor = MaterialTheme.colorScheme.secondaryContainer
                         ) {

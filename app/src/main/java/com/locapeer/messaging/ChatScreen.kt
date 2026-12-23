@@ -624,7 +624,7 @@ private fun SwipeToDeleteMessage(
         // `.fillMaxWidth()` makes the long-press hit area cover the whole row, and
         // `combinedClickable` lives OUTSIDE the SwipeToDismissBox's `pointerInput`
         // capture so long-press isn't intercepted by the swipe detector. Inner-content
-        // taps (image / voice / location pin / delivery-row long-press) still route
+        // taps (image / voice / location pin / delivery row) still route
         // through their own nested gesture modifiers on `MessageBubble`.
         Box(
             modifier = Modifier
@@ -887,7 +887,7 @@ private fun MessageBubble(
                 // wrapper's `pointerInput` blocks nested combinedClickable long-press detection;
                 // long-press on the message body is owned by the wrapper's outer Box (above
                 // the swipe detector). Inner-content taps (image / voice / location pin) and
-                // the delivery-row long-press (delivery status sheet) keep their own nested
+                // a tap on the delivery row (delivery status sheet) keep their own nested
                 // gesture modifiers.
                 .background(
                     bubbleBg,
@@ -1477,12 +1477,17 @@ internal fun detectLocationPin(content: String): LocationPin? {
     return null
 }
 
+/** The hosts whose `mlat`/`mlon` links count as a shared location. */
+private val MAP_LINK_HOSTS = setOf("openstreetmap.org", "www.openstreetmap.org", "osm.org", "www.osm.org")
+
 /**
- * The `mlat`/`mlon` pair of a map link, or null when absent or not a real coordinate. The text is
+ * The `mlat`/`mlon` pair of an OpenStreetMap link, or null when absent or not a real coordinate. Any
+ * other site's link stays an ordinary link, which opens where it says it does. The text is
  * peer-controlled and `toDoubleOrNull` accepts "NaN", "Infinity" and out-of-range values, all of
  * which make MapLibre's `LatLng` throw - so tapping such a "location" would crash the map.
  */
 private fun mapCoordinatesOf(uri: android.net.Uri): Pair<Double, Double>? {
+    if (uri.host?.lowercase() !in MAP_LINK_HOSTS) return null
     val lat = uri.getQueryParameter("mlat")?.toDoubleOrNull() ?: return null
     val lng = uri.getQueryParameter("mlon")?.toDoubleOrNull() ?: return null
     return if (com.locapeer.util.GeoMath.isValidCoordinate(lat, lng)) lat to lng else null
@@ -1544,7 +1549,7 @@ internal fun LocationPinCard(
 }
 
 /**
- * Bottom-sheet shown on long-press of a sent message's delivery row. Surfaces the
+ * Bottom-sheet shown on a tap on a sent message's delivery row. Surfaces the
  * state machine the small checkmark icon encodes so the user can confirm exactly
  * what "delivered" or "read" means (relay accepted vs. delivered vs. read receipt),
  * and so a "SENDING…" bubble that's been stuck gives a clear "failed / queued"
