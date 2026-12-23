@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- ── 通知チャンネルとフォアグラウンドサービス ─────────────────────── -->
     <string name="channel_name_heartbeat">位置情報の配信</string>
     <string name="channel_desc_heartbeat">承認された連絡先に現在地を配信します</string>
@@ -622,7 +622,7 @@
     <string name="geo_basic_info">基本情報</string>
     <string name="geo_search_title">住所で検索</string>
     <string name="geo_search_label">住所または場所</string>
-    <string name="geo_search_placeholder">例: 東京都千代田区1–1</string>
+    <string name="geo_search_placeholder" tools:ignore="TypographyDashes">例: 東京都千代田区1-1</string>
     <string name="geo_search_no_results">一致する住所が見つかりません</string>
     <string name="geo_cd_search">検索</string>
     <string name="geo_name_placeholder">例：自宅、職場</string>

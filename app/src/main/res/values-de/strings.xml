@@ -1002,7 +1002,7 @@
     <string name="change_sos">• SOS-Kontakt-Status für %1$s geändert</string>
     <string name="change_temp_end">• Temporäre Freigabe beendet</string>
     <string name="change_temp_start">• Temporäre Freigabe mit %1$s gestartet</string>
-    <string name="circle_leave_supervised">Diesen Kreis zu verlassen erfordert deine Betreuungsperson – bitte sie, ihn von deinem Gerät zu entfernen.</string>
+    <string name="circle_leave_supervised">Diesen Kreis zu verlassen erfordert deine Betreuungsperson - bitte sie, ihn von deinem Gerät zu entfernen.</string>
     <string name="contact_add_request_message">Dein betreutes Gerät möchte „%1$s“ als neuen Standort-Teilen-Kontakt hinzufügen. Die Zustimmung startet den Teilen-Handshake.</string>
     <string name="contact_add_request_title">Neuen Teilen-Kontakt erlauben?</string>
     <string name="conv_cd_muted">Mitteilungen stumm</string>
