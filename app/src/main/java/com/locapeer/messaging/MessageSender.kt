@@ -63,14 +63,7 @@ class MessageSender @Inject constructor(
             }
 
             val event = withContext(Dispatchers.Default) {
-                val tags = listOf(listOf("p", peer.publicKeyHex))
-                NostrEvent.rumor(
-                    pubKeyHex = pubHex,
-                    kind = NostrEventKind.ENCRYPTED_DM,
-                    content = content,
-                    tags = tags,
-                    crypto = crypto
-                )
+                NostrEvent.chatMessage(pubHex, peer.publicKeyHex, content, crypto)
             }
             // Store the row BEFORE publishing: a relay's OK can arrive within milliseconds,
             // and if it lands before the insert the SENDING -> SENT update matches nothing
@@ -227,13 +220,7 @@ class MessageSender @Inject constructor(
         val recipients = members.filter { !it.equals(pubHex, ignoreCase = true) && (only == null || it in only) }
         val events = withContext(Dispatchers.Default) {
             recipients.map { member ->
-                member to NostrEvent.rumor(
-                    pubKeyHex = pubHex,
-                    kind = NostrEventKind.ENCRYPTED_DM,
-                    content = envelope,
-                    tags = listOf(listOf("p", member)),
-                    crypto = crypto
-                )
+                member to NostrEvent.chatMessage(pubHex, member, envelope, crypto)
             }
         }
         return CircleCopies.Ready(pubHex, events)
@@ -316,9 +303,11 @@ class MessageSender @Inject constructor(
         // Serialized: the chat screen marks read on open and on each arrival, and two overlapping
         // read-then-mark passes would send the same read receipts twice.
         val unread = markReadMutex.withLock {
-            messageDao.getUnreadFromPeer(peerId).also { messageDao.markAllReadForPeer(peerId) }
+            messageDao.getUnreadEventIds(peerId).also { messageDao.markAllReadForPeer(peerId) }
         }
-        if (unread.isNotEmpty() && prefs.settings.first().readReceiptsEnabled) sendReadReceipt(peerId, unread.map { it.nostrEventId }.filter { it.isNotEmpty() })
+        if (unread.isNotEmpty() && prefs.settings.first().readReceiptsEnabled) {
+            sendReadReceipt(peerId, unread.filter { it.isNotEmpty() })
+        }
     }
 
     private suspend fun sendReadReceipt(peerPubkey: String, eventIds: List<String>) {

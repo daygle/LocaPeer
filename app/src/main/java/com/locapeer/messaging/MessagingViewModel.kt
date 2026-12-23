@@ -468,7 +468,7 @@ class MessagingViewModel @Inject constructor(
     fun markReadGroup(circleId: String) {
         // Read on screen, so the system notification for it is done with too.
         com.locapeer.util.AppNotifications.cancelConversation(context, circleId)
-        viewModelScope.launch { sender.markGroupRead(circleId) }
+        launchToCompletion { sender.markGroupRead(circleId) }
     }
 
     /**
@@ -560,7 +560,7 @@ class MessagingViewModel @Inject constructor(
      * member - sees it on their copy of the message.
      */
     fun setReaction(msg: MessageEntity, emoji: String?) {
-        viewModelScope.launch {
+        launchToCompletion {
             messageDao.setReaction(msg.id, emoji)
             if (msg.groupId != null) {
                 // Circles keep one row per member, so several people can react to the same message
@@ -745,7 +745,7 @@ class MessagingViewModel @Inject constructor(
     fun markRead(peerId: String) {
         // Read on screen, so the system notification for it is done with too.
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
-        viewModelScope.launch { sender.markRead(peerId) }
+        launchToCompletion { sender.markRead(peerId) }
     }
 
     /**
@@ -756,7 +756,7 @@ class MessagingViewModel @Inject constructor(
      */
     fun markReadMultiple(peerIds: List<String>) {
         peerIds.forEach { com.locapeer.util.AppNotifications.cancelConversation(context, it) }
-        viewModelScope.launch {
+        launchToCompletion {
             peerIds.forEach { messageDao.markAllReadForPeer(it) }
         }
     }
@@ -767,7 +767,7 @@ class MessagingViewModel @Inject constructor(
      * unread and emits nothing to the sender.
      */
     fun markUnreadMultiple(peerIds: List<String>) {
-        viewModelScope.launch {
+        launchToCompletion {
             peerIds.forEach { messageDao.markLatestUnreadForPeer(it) }
         }
     }
@@ -845,10 +845,6 @@ class MessagingViewModel @Inject constructor(
             if (!msg.isMine || messageDao.claimFailed(msg.id) == 0) return@launchToCompletion
             var sent = false
             try {
-                // Event times are whole seconds, so the same content sent again within one second
-                // would get the same id, and removing the failed row would remove the new one.
-                val now = System.currentTimeMillis()
-                if (now / 1000 == msg.timestamp / 1000) delay(1000 - now % 1000)
                 if (msg.contentType == MessageType.TEXT) {
                     val quoted = msg.replyToId?.let { messageDao.observeQuoted(it).first().firstOrNull() }
                     sender.deliverMessage(msg.peerId, msg.content, quoted) { sent = it == TextSendResult.Sent }
@@ -1321,13 +1317,7 @@ class MessagingViewModel @Inject constructor(
             val (_, pubHex) = keyManager.ensureKeypair()
             val plaintext = MediaWire.encode(media)
             val event = withContext(Dispatchers.Default) {
-                NostrEvent.rumor(
-                    pubKeyHex = pubHex,
-                    kind = NostrEventKind.ENCRYPTED_DM,
-                    content = plaintext,
-                    tags = listOf(listOf("p", peer.publicKeyHex)),
-                    crypto = crypto
-                )
+                NostrEvent.chatMessage(pubHex, peer.publicKeyHex, plaintext, crypto)
             }
             // Insert before publishing so the relay OK always finds the row (see sendMessage).
             messageDao.insert(

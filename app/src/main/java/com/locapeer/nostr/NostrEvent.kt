@@ -2,6 +2,7 @@ package com.locapeer.nostr
 
 import com.locapeer.crypto.CryptoUtils
 import java.nio.charset.StandardCharsets
+import java.util.UUID
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -165,6 +166,21 @@ data class NostrEvent(
                 content = content
             )
         }
+
+        /**
+         * A chat message (kind [NostrEventKind.ENCRYPTED_DM]) to [recipient], whose id differs from
+         * that of every other message. Event times are whole seconds, so without the random tag two
+         * messages with the same text sent within one second would share an id, and the second
+         * would be dropped as a copy of the first on both devices.
+         */
+        fun chatMessage(pubKeyHex: String, recipient: String, content: String, crypto: CryptoUtils): NostrEvent =
+            rumor(
+                pubKeyHex = pubKeyHex,
+                kind = NostrEventKind.ENCRYPTED_DM,
+                content = content,
+                tags = listOf(listOf("p", recipient), listOf("nonce", UUID.randomUUID().toString())),
+                crypto = crypto
+            )
 
         /** A signed event, for what a relay or recipient verifies: seals, gift wraps and relay
          *  sign-in. Application events use [rumor]. */
