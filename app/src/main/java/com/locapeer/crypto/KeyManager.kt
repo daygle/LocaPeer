@@ -178,12 +178,14 @@ class KeyManager @Inject constructor(
                         // still be another identity's key, and publishing it would send every
                         // contact the wrong key while the private key stays the right one.
                         val derived = crypto.bytesToHex(crypto.getXOnlyPublicKey(scalar))
+                        // The public key first, and both before the write below suspends:
+                        // [loadedKeypair] must never pair this private key with a wrong one.
+                        _publicKeyFlow.value = derived
                         cachedPrivHex = privHex
                         if (publicKeyNeedsRepair(pubHex, derived)) {
                             Log.w(TAG, "Stored public key missing or not this identity's; repaired it")
                             context.keyStore.edit { prefs -> prefs[KEY_PUBLIC_METADATA] = derived }
                         }
-                        _publicKeyFlow.value = derived
                         return@withContext privHex to derived
                     }
                     // Not hex, or not a scalar inside (0, curve order): nothing to derive from.

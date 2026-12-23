@@ -34,6 +34,17 @@ private const val TAG = "LiveViewSender"
 const val LIVE_VIEW_RESEND_MS = 20_000L
 
 /**
+ * How long to hold the first request to [watched]: until each contact whose last session hit the
+ * cap has seen a long enough pause to start a new one (see [LIVE_VIEW_SESSION_GAP_MS]). Sooner,
+ * it would count as the capped session going on. [cappedAt] maps such a contact to the last
+ * request sent to them.
+ */
+internal fun liveViewResumeWaitMs(watched: Set<String>, cappedAt: Map<String, Long>, now: Long): Long =
+    watched.mapNotNull { cappedAt[it] }
+        .maxOfOrNull { it + LIVE_VIEW_SESSION_GAP_MS + 5_000L - now }
+        ?.coerceAtLeast(0L) ?: 0L
+
+/**
  * Viewer half of live tracking: while a contact's pin is selected on the map, periodically
  * tells *that contact* to broadcast at a live cadence (see [LiveViewRegistry] for the
  * recipient half). Contacts merely visible on the map are never boosted. Reduces to a no-op
@@ -61,10 +72,10 @@ class LiveViewSender @Inject constructor(
     private var loopJob: Job? = null
     private val targets = HashMap<Any, String>()
     private val lock = Any()
-    // When the running loop last tried to announce, and - once a session hit the cap - the
-    // last announce of that session, so a quick reselect waits out the session gap.
+    // When the running loop last tried to announce, and - for each contact whose session hit the
+    // cap - the last announce of that session, so a quick reselect waits out the session gap.
     @Volatile private var lastAnnounceAt = 0L
-    private var cappedLastAnnounceAt: Long? = null
+    private val cappedAt = HashMap<String, Long>()
 
     private val _sessionEnded = MutableStateFlow(false)
     /**
@@ -116,20 +127,17 @@ class LiveViewSender @Inject constructor(
         // Each loop is one viewing session: it starts when a pin is selected (a changed
         // target restarts it) and ends at LIVE_VIEW_MAX_SESSION_MS, after which the contact
         // falls back to their normal cadence until the pin is selected again.
-        // Reselecting right after a capped session: hold the first request until the
-        // contact's device has seen a long enough pause to start a new session (see
-        // LIVE_VIEW_SESSION_GAP_MS); sooner, it would count as the capped session going on.
-        val resumeAt = synchronized(lock) { cappedLastAnnounceAt }?.plus(LIVE_VIEW_SESSION_GAP_MS + 5_000L)
-        if (resumeAt != null) {
-            val wait = resumeAt - android.os.SystemClock.elapsedRealtime()
-            if (wait > 0) delay(wait)
+        // Reselecting a contact right after their capped session waits; another contact doesn't.
+        val wait = synchronized(lock) {
+            liveViewResumeWaitMs(targets.values.toSet(), cappedAt, android.os.SystemClock.elapsedRealtime())
         }
+        if (wait > 0) delay(wait)
         val sessionStart = android.os.SystemClock.elapsedRealtime()
         var requestedAny = false
         while (true) {
             if (android.os.SystemClock.elapsedRealtime() - sessionStart >= LIVE_VIEW_MAX_SESSION_MS) {
                 Log.d(TAG, "Live-view session reached its cap; no longer requesting live updates")
-                synchronized(lock) { cappedLastAnnounceAt = lastAnnounceAt }
+                synchronized(lock) { targets.values.forEach { cappedAt[it] = lastAnnounceAt } }
                 // Only a session that really asked for live updates has anything to report
                 // ending (not a contact who doesn't share with us).
                 if (requestedAny) _sessionEnded.value = true
@@ -187,12 +195,12 @@ class LiveViewSender @Inject constructor(
                     content = payloadJson,
                     tags = listOf(
                         listOf("p", recipient.publicKeyHex),
-                        // Stale within a minute; let NIP-40 relays discard it.
+                        // Only useful in the moment; let NIP-40 relays discard it.
                         listOf("expiration", (System.currentTimeMillis() / 1000 + LIVE_EVENT_RELAY_TTL_S).toString())
                     ),
                     crypto = crypto
                 )
-                // A live-view request expires within a minute; never queue it for later.
+                // A late request is worthless; never queue it for later.
                 relayClient.publishEvent(event, queueIfUndelivered = false)
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to send live-view request to ${recipient.deviceId}", e)

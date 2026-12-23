@@ -17,11 +17,53 @@ class BackupValidationTest {
 
     @Test
     fun `an older backup preserves the active supervisor's existing send grant only`() {
-        assertEquals("SEND", BackupValidation.restoreSupervisorRole("NONE", "SEND", true))
-        assertEquals("SEND_RECEIVE", BackupValidation.restoreSupervisorRole("RECEIVE", "SEND_RECEIVE", true))
-        assertEquals("RECEIVE", BackupValidation.restoreSupervisorRole("RECEIVE", "SEND", false))
-        assertEquals("NONE", BackupValidation.restoreSupervisorRole("NONE", null, true))
-        assertEquals("NONE", BackupValidation.restoreSupervisorRole("NONE", "RECEIVE", true))
+        fun role(file: String, existing: String?) =
+            BackupValidation.restoredRole(file, existing, supervisionActive = true, activeSupervisor = true)
+        assertEquals("SEND", role("NONE", "SEND"))
+        assertEquals("SEND_RECEIVE", role("RECEIVE", "SEND_RECEIVE"))
+        assertEquals("NONE", role("NONE", null))
+        assertEquals("NONE", role("NONE", "RECEIVE"))
+        assertEquals("SEND", role("SEND", null))
+    }
+
+    @Test
+    fun `a backup cannot share a supervised device's location with anyone new`() {
+        fun role(file: String, existing: String?) =
+            BackupValidation.restoredRole(file, existing, supervisionActive = true, activeSupervisor = false)
+        assertEquals("NONE", role("SEND", null))
+        assertEquals("RECEIVE", role("SEND_RECEIVE", null))
+        assertEquals("RECEIVE", role("SEND_RECEIVE", "RECEIVE"))
+        // Someone who already receives it keeps what the backup says.
+        assertEquals("SEND_RECEIVE", role("SEND_RECEIVE", "SEND"))
+        assertEquals("RECEIVE", role("RECEIVE", "SEND"))
+    }
+
+    @Test
+    fun `without supervision a contact gets the role in the backup`() {
+        listOf("NONE", "SEND", "RECEIVE", "SEND_RECEIVE").forEach { file ->
+            listOf(null, "NONE", "SEND_RECEIVE").forEach { existing ->
+                assertEquals(
+                    file,
+                    BackupValidation.restoredRole(file, existing, supervisionActive = false, activeSupervisor = false)
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `a fixed map location needs both coordinates`() {
+        assertEquals(-38.1 to 144.4, BackupValidation.mapFixedLocation(-38.1, 144.4))
+        assertNull(BackupValidation.mapFixedLocation(-38.1, null))
+        assertNull(BackupValidation.mapFixedLocation(null, 144.4))
+        assertNull(BackupValidation.mapFixedLocation(91.0, 0.0))
+        assertNull(BackupValidation.mapFixedLocation(Double.NaN, 0.0))
+    }
+
+    @Test
+    fun `a language this version does not have is not read as the system language`() {
+        assertNull(AppLanguage.fromTagOrNull("tlh"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTagOrNull(""))
+        assertEquals("zh-TW", AppLanguage.fromTagOrNull("zh-rTW")?.tag)
     }
 
     private fun area(

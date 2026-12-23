@@ -122,7 +122,10 @@ class MessageEvents @Inject constructor(
 
     suspend fun processDmInBackground(event: NostrEvent) {
         // Received rows are keyed by the event id itself, so this is an indexed PK lookup.
-        if (messageDao.existsById(event.id)) return
+        if (messageDao.existsById(event.id)) {
+            resendDeliveryAck(event)
+            return
+        }
         val sender = peerDao.getPeer(event.pubkey) ?: return
         // The sender already deleted this message (their deletion was replayed first).
         if (earlyDeletions.remove(earlyDeletionKey(event.pubkey, event.id))) return
@@ -552,6 +555,17 @@ class MessageEvents @Inject constructor(
         val target = messageDao.findDirectReactionTarget(targetEventId, senderPubkey) ?: return
         if (target.id == reply.id) return
         messageDao.setReplyTo(reply.id, target.id)
+    }
+
+    /**
+     * Answers a message that arrived again. The app can stop between storing it and acknowledging
+     * it, and the sender would then never see it delivered. Only an unread one needs this: reading
+     * it sent a receipt of its own.
+     */
+    private suspend fun resendDeliveryAck(event: NostrEvent) {
+        if (!messageDao.isUnreadFrom(event.id, event.pubkey)) return
+        if (peerDao.getPeer(event.pubkey)?.messagingEnabled != true) return
+        sendDeliveryAck(event.pubkey, event.id)
     }
 
     private suspend fun sendDeliveryAck(toPubkey: String, deliveredEventId: String) {

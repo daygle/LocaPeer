@@ -44,6 +44,14 @@ class OutdatedContactsTest {
     }
 
     @Test
+    fun `a malformed record is dropped rather than stopping the app from starting`() {
+        val prefs = context.getSharedPreferences("outdated_contacts", Context.MODE_PRIVATE)
+        prefs.edit().putLong("", now).putLong("l", now).putLong("x:$kept", now).commit()
+        assertTrue(OutdatedContacts(context).outdated.value.isEmpty())
+        assertTrue(prefs.all.isEmpty())
+    }
+
+    @Test
     fun `the full erase empties every store`() {
         OutdatedContacts(context).sawProtocol(kept, now, newer)
         PeerQuietPeriods.record(context, kept, quietUntilMs = 5L, announcedAtMs = 1L, explicit = true)

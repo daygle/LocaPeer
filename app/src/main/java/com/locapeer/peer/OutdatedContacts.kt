@@ -201,7 +201,7 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
         val now = nowSec()
         val stale = mutableListOf<String>()
         for ((key, value) in prefs.all) {
-            val pubkey = key.substring(2)
+            val pubkey = key.drop(2)
             if (key.startsWith(PROTOCOL_PREFIX)) {
                 val fields = (value as? String)?.split(',')?.mapNotNull { it.toLongOrNull() }
                 if (fields?.size == 3) {

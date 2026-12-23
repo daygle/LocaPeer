@@ -103,12 +103,19 @@ class GeofenceEngine @Inject constructor(
                     val key = "${a.geofenceId}:${a.trackedDeviceId}"
                     val before = wasActiveAssignment.put(key, a.active)
                     if (before == false && a.active) announceOnNextEvaluation += key
-                    if (!a.active) announceOnNextEvaluation -= key
+                    if (!a.active) {
+                        announceOnNextEvaluation -= key
+                        // Nobody watches the person meanwhile. Compared with where they were
+                        // now, switching it back on would report a crossing from days ago.
+                        insideState.remove(key)
+                    }
                 }
                 // Deleted assignments stop being tracked, so re-creating one never looks
-                // like a re-enable.
+                // like a re-enable, nor compares with where the person was before.
                 wasActiveAssignment.keys.retainAll(present)
                 announceOnNextEvaluation.retainAll(present)
+                insideState.keys.retainAll(present)
+                lastNotifiedAt.keys.removeIf { it.substringBeforeLast(':') !in present }
             }
         }
         scope.launch {

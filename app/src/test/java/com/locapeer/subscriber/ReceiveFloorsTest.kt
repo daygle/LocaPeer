@@ -2,6 +2,7 @@ package com.locapeer.subscriber
 
 import com.locapeer.nostr.NostrEventKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReceiveFloorsTest {
@@ -18,8 +19,37 @@ class ReceiveFloorsTest {
         assertEquals(10L, floors.floorFor(NostrEventKind.EVENT_DELETION))
     }
 
-    @Test fun `a live-view request only counts from the session start`() {
+    @Test fun `a live-view request has a window of its own`() {
         assertEquals(40L, floors.floorFor(NostrEventKind.LIVE_VIEW_REQUEST))
+    }
+
+    private val now = 1_800_000_000L
+    private val day = 24 * 3600L
+
+    @Test fun `a session starts just before the saved sync points`() {
+        assertEquals(
+            ReceiveFloors(control = now - 65, messages = now - 370, heartbeats = now - 85, liveOnly = now - 3600),
+            receiveFloorsAt(now, lastControl = now - 60, lastMessage = now - 70, lastHeartbeat = now - 80)
+        )
+    }
+
+    @Test fun `each window has its own limit`() {
+        val floors = receiveFloorsAt(now, lastControl = 0L, lastMessage = now - 90 * day, lastHeartbeat = 0L)
+        assertEquals(now - 30 * day, floors.control)
+        assertEquals(now - 30 * day, floors.messages)
+        assertEquals(now - 7 * day, floors.heartbeats)
+    }
+
+    @Test fun `sync points ahead of the clock do not hold back new events`() {
+        val floors = receiveFloorsAt(now, now + day, now + day, now + day)
+        listOf(NostrEventKind.HEARTBEAT, NostrEventKind.PEER_REMOVED, NostrEventKind.ENCRYPTED_DM).forEach {
+            assertTrue("kind $it", floors.floorFor(it) <= now)
+        }
+    }
+
+    @Test fun `a viewer whose clock is behind can still ask for a live view`() {
+        val floors = receiveFloorsAt(now, now, now, now)
+        assertTrue(now - 10 * 60 >= floors.floorFor(NostrEventKind.LIVE_VIEW_REQUEST))
     }
 
     @Test fun `nothing is held back before the subscriptions exist`() {

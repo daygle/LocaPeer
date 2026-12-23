@@ -57,5 +57,12 @@ data class PeerEntity(
             ROLE_RECEIVE -> ROLE_SEND_RECEIVE
             else -> current
         }
+
+        /** The location role once this peer no longer receives *our* location. */
+        fun roleWithoutSend(current: String): String = when (current) {
+            ROLE_SEND -> ROLE_NONE
+            ROLE_SEND_RECEIVE -> ROLE_RECEIVE
+            else -> current
+        }
     }
 }

@@ -631,9 +631,10 @@ class SettingsViewModel @Inject constructor(
                                 // does. Empty means "no direct relay", never a URL that cannot open.
                                 val existing = peerDao.getPeer(c.deviceId)
                                 val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl, existing?.relayUrl)
-                                val role = BackupValidation.restoreSupervisorRole(
-                                    restoredRole = c.locationRole,
+                                val role = BackupValidation.restoredRole(
+                                    fileRole = c.locationRole,
                                     existingRole = existing?.locationRole,
+                                    supervisionActive = localSettings.supervisionActive,
                                     activeSupervisor = com.locapeer.sharing.isActiveSupervisor(
                                         localSettings.supervisionActive, localSettings.supervisorPubkey, c.publicKeyHex
                                     )
@@ -798,13 +799,8 @@ class SettingsViewModel @Inject constructor(
                         // can make the map throw when it opens.
                         s.mapStartZoom?.takeIf { it.isFinite() }
                             ?.let { prefs.setMapStartZoom(it.coerceIn(MIN_RESTORED_ZOOM, MAX_RESTORED_ZOOM)) }
-                        if (s.mapFixedLat != null || s.mapFixedLng != null) {
-                            val lat = s.mapFixedLat ?: 0.0
-                            val lng = s.mapFixedLng ?: 0.0
-                            if (lat.isFinite() && lng.isFinite() && lat in -90.0..90.0 && lng in -180.0..180.0) {
-                                prefs.setMapFixedLocation(lat, lng)
-                            }
-                        }
+                        BackupValidation.mapFixedLocation(s.mapFixedLat, s.mapFixedLng)
+                            ?.let { (lat, lng) -> prefs.setMapFixedLocation(lat, lng) }
                         s.showGeofencesOnMap?.let { prefs.setShowGeofencesOnMap(it) }
                         s.allowLiveBoost?.let { prefs.setAllowLiveBoost(it) }
                         s.liveUpdateIntervalSeconds?.let { prefs.setLiveUpdateIntervalSeconds(it) }
@@ -824,8 +820,9 @@ class SettingsViewModel @Inject constructor(
                             )
                         }
                         // Reapply the in-app language (stored outside AppSettings). Skip when
-                        // the backup predates this field so existing backups don't reset it.
-                        s.appLanguageTag?.let { tag -> AppLanguage.apply(AppLanguage.fromTag(tag)) }
+                        // the backup predates this field, or names a language this version
+                        // doesn't have, so neither resets it.
+                        s.appLanguageTag?.let(AppLanguage::fromTagOrNull)?.let(AppLanguage::apply)
                         settingsRestored = true
                         restored += context.getString(com.locapeer.R.string.backup_section_settings)
                     } catch (e: Exception) {

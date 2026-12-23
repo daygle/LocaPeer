@@ -145,7 +145,8 @@ internal fun supervisionAccessGranted(onNavigateBack: () -> Unit): Boolean {
     val vm: SupervisionGateViewModel = hiltViewModel()
     val supervised by vm.supervisedModeEnabled.collectAsStateWithLifecycle()
     val unlockState by vm.unlockState.collectAsStateWithLifecycle()
-    var unlocked by remember { mutableStateOf(false) }
+    // An approval ends with the supervision it was given under.
+    var unlocked by remember(supervised) { mutableStateOf(false) }
     if (supervised == null) {
         SupervisionGateLoading()
         return false
