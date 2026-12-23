@@ -1,24 +1,21 @@
 package com.locapeer.supervised
 
+import android.util.Log
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
+import com.locapeer.nostr.DurableRelayQueue
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.nostr.onRelayReachable
+import com.locapeer.nostr.unexpired
 import com.locapeer.settings.AppPreferences
-import com.locapeer.util.RetryingInit
 import com.locapeer.util.backgroundScope
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 /**
  * Sends the answer to a supervision invite (kind 1062) - decline, or a refusal because this
@@ -55,29 +52,20 @@ class SupervisionInviteResponder @Inject constructor(
 
     private val scope = backgroundScope("SupervisionInviteResponse")
     private val json = Json { ignoreUnknownKeys = true }
-    /** Guards [pending]; mirrored to DataStore on every mutation. */
-    private val queueMutex = Mutex()
-    /** Serialises delivery passes; a decision and a reconnect can both trigger one. */
-    private val deliverMutex = Mutex()
-    private val pending = mutableListOf<PendingInviteResponse>()
-
-    // Restoration must finish before a new decision is queued, otherwise the write could
-    // overwrite persisted answers that have not been read yet.
-    private val initialized = RetryingInit(scope) {
-        queueMutex.withLock { loadPersistedLocked() }
-    }
+    private val queue = DurableRelayQueue(
+        tag = TAG,
+        relayClient = relayClient,
+        serializer = PendingInviteResponse.serializer(),
+        read = prefs::getPendingSupervisionInviteResponsesJson,
+        write = prefs::setPendingSupervisionInviteResponsesJson,
+        prune = { answers, now ->
+            answers.unexpired(now, MAX_ANSWER_AGE_MS, MAX_PENDING, { it.recordedAt }) { it, at -> it.copy(recordedAt = at) }
+        },
+        buildEvent = ::buildEvent,
+    )
 
     init {
-        // Retry recorded answers whenever a relay becomes reachable, not only at app start.
-        // StateFlow replays its current status, so a relay that is already connected at
-        // construction also delivers immediately.
-        scope.launch {
-            relayClient.relayStatus
-                .map { status -> status.values.any { connected -> connected } }
-                .distinctUntilChanged()
-                .filter { connected -> connected }
-                .collect { deliverPending() }
-        }
+        val _ = scope.onRelayReachable(relayClient, TAG) { queue.retryAll() }
     }
 
     /**
@@ -85,75 +73,28 @@ class SupervisionInviteResponder @Inject constructor(
      * record is made here, and anything left unsent stays owed across reconnects and restarts.
      */
     suspend fun respond(supervisorPubkey: String, accepted: Boolean) {
+        val response = PendingInviteResponse(supervisorPubkey, accepted, System.currentTimeMillis())
         try {
-            record(supervisorPubkey, accepted)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // A failed load leaves the queue unavailable for now. Attempt a direct
-            // send in that case. Persistence errors after enqueue are handled below.
-            android.util.Log.w(TAG, "Failed to record supervision invite response", e)
             try {
-                publish(PendingInviteResponse(supervisorPubkey, accepted, System.currentTimeMillis()))
-            } catch (c: CancellationException) {
-                throw c
-            } catch (publishFailure: Exception) {
-                android.util.Log.w(TAG, "Failed to publish supervision invite response", publishFailure)
-            }
-            return
-        }
-        deliverPending()
-    }
-
-    private suspend fun record(supervisorPubkey: String, accepted: Boolean) {
-        initialized.await()
-        queueMutex.withLock {
-            // One answer per supervisor: a later decision replaces the earlier, unsent one
-            // instead of sending a contradictory pair.
-            pending.removeAll { it.supervisorPubkey == supervisorPubkey }
-            pending.add(PendingInviteResponse(supervisorPubkey, accepted, System.currentTimeMillis()))
-            while (pending.size > MAX_PENDING) pending.removeAt(0)
-            // The answer is already queued in memory. If only persistence failed,
-            // let the normal delivery pass send it once and keep it on publish failure.
-            try {
-                persistLocked()
+                // One answer per supervisor: a later decision replaces the earlier, unsent one
+                // instead of sending a contradictory pair.
+                queue.update { pending -> pending.filterNot { it.supervisorPubkey == supervisorPubkey } + response }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                android.util.Log.w(TAG, "Invite response queued in memory only", e)
+                Log.w(TAG, "Failed to record supervision invite response", e)
+                queue.sendUnstored(response)
+                return
             }
-        }
-    }
-
-    private suspend fun deliverPending() {
-        try {
-            initialized.await()
-            deliverMutex.withLock {
-                val snapshot = queueMutex.withLock { pending.toList() }
-                snapshot.forEach { response ->
-                    try {
-                        publish(response)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        // Keep the record: it is retried on the next reconnect or start.
-                        android.util.Log.w(TAG, "Failed to publish supervision invite response", e)
-                        return@forEach
-                    }
-                    queueMutex.withLock {
-                        pending.remove(response)
-                        persistLocked()
-                    }
-                }
-            }
+            queue.retryAll()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to deliver supervision invite responses", e)
+            Log.w(TAG, "Failed to send supervision invite response", e)
         }
     }
 
-    private suspend fun publish(response: PendingInviteResponse) {
+    private suspend fun buildEvent(response: PendingInviteResponse): NostrEvent {
         val (_, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(
             SupervisedInviteResponsePayload(
@@ -161,33 +102,12 @@ class SupervisionInviteResponder @Inject constructor(
                 accepted = response.accepted
             )
         )
-        relayClient.publishEvent(
-            NostrEvent.rumor(
-                pubKeyHex = pubHex,
-                kind = NostrEventKind.SUPERVISED_INVITE_RESPONSE,
-                content = payload,
-                tags = listOf(listOf("p", response.supervisorPubkey)),
-                crypto = crypto
-            )
-        )
-    }
-
-    /** Load answers a previous process had not sent yet; unreadable state and answers older
-     *  than the invite notification they belong to are dropped rather than replayed forever. */
-    private suspend fun loadPersistedLocked() {
-        val raw = prefs.getPendingSupervisionInviteResponsesJson() ?: return
-        val stored = runCatching {
-            json.decodeFromString<List<PendingInviteResponse>>(raw)
-        }.getOrDefault(emptyList())
-        val cutoff = System.currentTimeMillis() - MAX_ANSWER_AGE_MS
-        pending.clear()
-        pending.addAll(stored.filter { it.recordedAt >= cutoff }.takeLast(MAX_PENDING))
-        if (pending.size != stored.size || (pending.isEmpty() && raw.isNotBlank())) persistLocked()
-    }
-
-    private suspend fun persistLocked() {
-        prefs.setPendingSupervisionInviteResponsesJson(
-            if (pending.isEmpty()) null else json.encodeToString(pending.toList())
+        return NostrEvent.rumor(
+            pubKeyHex = pubHex,
+            kind = NostrEventKind.SUPERVISED_INVITE_RESPONSE,
+            content = payload,
+            tags = listOf(listOf("p", response.supervisorPubkey)),
+            crypto = crypto
         )
     }
 

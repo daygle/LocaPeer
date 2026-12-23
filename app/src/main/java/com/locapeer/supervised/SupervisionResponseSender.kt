@@ -5,22 +5,20 @@ import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
+import com.locapeer.nostr.DurableRelayQueue
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.nostr.onRelayReachable
+import com.locapeer.nostr.unexpired
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.backgroundScope
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 private const val TAG = "SupervisionResponse"
 
@@ -63,34 +61,24 @@ class SupervisionResponseSender @Inject constructor(
     )
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val mutex = Mutex()
-    /** Serialises retry passes: app start and a reconnect can fire at the same time. */
-    private val retryMutex = Mutex()
     private val scope = backgroundScope("SupervisionResponse")
+    private val queue = DurableRelayQueue(
+        tag = TAG,
+        relayClient = relayClient,
+        serializer = PendingResponse.serializer(),
+        read = prefs::getPendingRegisterResponsesJson,
+        write = prefs::setPendingRegisterResponsesJson,
+        prune = { answers, now ->
+            answers.unexpired(now, MAX_ANSWER_AGE_MS, Int.MAX_VALUE, { it.recordedAt }) { it, at -> it.copy(recordedAt = at) }
+        },
+        same = ::sameRecord,
+        relayUrl = { it.requesterRelay },
+        buildEvent = ::buildEvent,
+    )
 
     init {
-        // Retry every time a relay becomes reachable, not only at process start: an answer
-        // recorded during an outage must go out as soon as the connection returns.
-        scope.launch {
-            try {
-                relayClient.relayStatus
-                    .map { status -> status.values.any { connected -> connected } }
-                    .distinctUntilChanged()
-                    .filter { connected -> connected }
-                    .collect {
-                        try {
-                            retryPendingNow()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Response retry pass failed", e)
-                        }
-                    }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Relay status observer failed", e)
-            }
+        val _ = scope.onRelayReachable(relayClient, TAG) {
+            queue.retryAll { !it.accepted || it.configApplied || configure(it) }
         }
     }
 
@@ -101,18 +89,8 @@ class SupervisionResponseSender @Inject constructor(
      */
     suspend fun accept(requesterPubkey: String, requesterRelay: String, requestCreatedAt: Long?): Boolean {
         val response = record(requesterPubkey, requesterRelay, true, requestCreatedAt, configApplied = false)
-        try {
-            applyAcceptConfiguration(requesterPubkey)
-            markConfigurationApplied(response)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Keep the unconfigured record: the next start finishes the configuration and
-            // only then tells the device it is supervised.
-            Log.w(TAG, "Failed to apply supervised-mode configuration", e)
-            return false
-        }
-        return deliver(response)
+        if (!configure(response)) return false
+        return queue.deliver(response)
     }
 
     /**
@@ -120,25 +98,21 @@ class SupervisionResponseSender @Inject constructor(
      * only when the answer was published; false means it stays queued for the next retry.
      */
     suspend fun decline(requesterPubkey: String, requesterRelay: String, requestCreatedAt: Long?): Boolean =
-        deliver(record(requesterPubkey, requesterRelay, false, requestCreatedAt, configApplied = true))
+        queue.deliver(record(requesterPubkey, requesterRelay, false, requestCreatedAt, configApplied = true))
 
-    private suspend fun retryPendingNow() {
-        retryMutex.withLock {
-            mutex.withLock { load() }.forEach { response ->
-                if (response.accepted && !response.configApplied) {
-                    try {
-                        applyAcceptConfiguration(response.requesterPubkey)
-                        markConfigurationApplied(response)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Failed to finish supervision configuration", e)
-                        return@forEach
-                    }
-                }
-                deliver(response)
-            }
-        }
+    /**
+     * Applies an accept's own side. On a failure the record stays unconfigured: the next pass
+     * finishes it, and only then is the device told that it is supervised.
+     */
+    private suspend fun configure(response: PendingResponse): Boolean = try {
+        applyAcceptConfiguration(response.requesterPubkey)
+        queue.update { pending -> pending.map { if (sameRecord(it, response)) it.copy(configApplied = true) else it } }
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Failed to apply supervised-mode configuration", e)
+        false
     }
 
     private suspend fun record(
@@ -156,22 +130,10 @@ class SupervisionResponseSender @Inject constructor(
             configApplied,
             recordedAt = System.currentTimeMillis(),
         )
-        mutex.withLock {
-            // Same requester + request time is one answer: a retried request or a second
-            // tap must not queue two.
-            save(load().filterNot { key(it) == key(response) } + response)
-        }
+        // Same requester + request time is one answer: a retried request or a second tap must not
+        // queue two.
+        queue.update { pending -> pending.filterNot { key(it) == key(response) } + response }
         return response
-    }
-
-    private suspend fun markConfigurationApplied(response: PendingResponse) {
-        mutex.withLock {
-            save(
-                load().map {
-                    if (sameRecord(it, response)) it.copy(configApplied = true) else it
-                }
-            )
-        }
     }
 
     /**
@@ -184,35 +146,6 @@ class SupervisionResponseSender @Inject constructor(
         }
         peerDao.enableReceive(requesterPubkey)
         prefs.setSupervisionStartedAt(requesterPubkey, System.currentTimeMillis() / 1000)
-    }
-
-    private suspend fun deliver(response: PendingResponse): Boolean {
-        // Build the event before taking the lock; the record check, publish and removal then
-        // happen as one step, so a record replaced or removed meanwhile is never sent late.
-        val event = try {
-            buildEvent(response)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to send supervision response", e)
-            return false
-        }
-        return try {
-            mutex.withLock {
-                val pending = load()
-                if (pending.none { sameRecord(it, response) }) return@withLock false
-                if (response.requesterRelay.isNotBlank()) relayClient.connect(response.requesterRelay)
-                relayClient.publishEvent(event)
-                save(pending.filterNot { sameRecord(it, response) })
-                true
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Keep the record: the next start sends it again.
-            Log.w(TAG, "Failed to send supervision response", e)
-            false
-        }
     }
 
     private suspend fun buildEvent(response: PendingResponse): NostrEvent {
@@ -241,32 +174,6 @@ class SupervisionResponseSender @Inject constructor(
     private fun sameRecord(a: PendingResponse, b: PendingResponse): Boolean =
         key(a) == key(b) && a.recordedAt == b.recordedAt &&
             a.accepted == b.accepted && a.requesterRelay == b.requesterRelay
-
-    /**
-     * Restore answers a previous process had not sent yet, dropping the ones past their expiry.
-     * Pruning happens here so it applies to every pass (start, reconnect, a new answer) rather
-     * than only at construction, and the shortened list is written back so an expired record
-     * cannot be read again. A record without a timestamp comes from an older build and is
-     * stamped now: it is owed an answer, just not forever.
-     */
-    private suspend fun load(): List<PendingResponse> {
-        val raw = prefs.getPendingRegisterResponsesJson() ?: return emptyList()
-        val stored = runCatching {
-            json.decodeFromString<List<PendingResponse>>(raw)
-        }.getOrDefault(emptyList())
-        val now = System.currentTimeMillis()
-        val kept = stored
-            .map { if (it.recordedAt <= 0) it.copy(recordedAt = now) else it }
-            .filter { now - it.recordedAt <= MAX_ANSWER_AGE_MS }
-        if (kept != stored) save(kept)
-        return kept
-    }
-
-    private suspend fun save(pending: List<PendingResponse>) {
-        prefs.setPendingRegisterResponsesJson(
-            if (pending.isEmpty()) null else json.encodeToString(pending)
-        )
-    }
 
     private companion object {
         /** Answers older than this belong to requests the device has given up on. */

@@ -1,24 +1,18 @@
 package com.locapeer.supervised
 
-import android.util.Log
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
+import com.locapeer.nostr.DurableRelayQueue
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.nostr.onRelayReachable
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.backgroundScope
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 private const val TAG = "SupervisionEnded"
 
@@ -53,38 +47,27 @@ class SupervisionEndedSender @Inject constructor(
 
     private val json = Json { ignoreUnknownKeys = true }
     private val scope = backgroundScope("SupervisionEnded")
-    private val mutex = Mutex()
-    /** Serialises delivery passes: app start and a reconnect can fire at the same time. */
-    private val retryMutex = Mutex()
+    private val queue = DurableRelayQueue(
+        tag = TAG,
+        relayClient = relayClient,
+        serializer = PendingEndNotice.serializer(),
+        read = prefs::getPendingSupervisionEndNoticesJson,
+        write = prefs::setPendingSupervisionEndNoticesJson,
+        relayUrl = { it.peerRelay },
+        buildEvent = ::buildEvent,
+    )
 
     init {
-        // Retry whenever a relay becomes reachable, not only at process start.
-        scope.launch {
-            try {
-                relayClient.relayStatus
-                    .map { status -> status.values.any { connected -> connected } }
-                    .distinctUntilChanged()
-                    .filter { connected -> connected }
-                    .collect {
-                        try {
-                            retryPendingNow()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Ended-notice retry pass failed", e)
-                        }
-                    }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Relay status observer failed", e)
-            }
-        }
+        val _ = scope.onRelayReachable(relayClient, TAG) { queue.retryAll() }
     }
 
     /** Record the notice, then try to send it. Safe to call from a UI action. */
     suspend fun send(peerPubkey: String, peerRelay: String) {
-        deliver(record(peerPubkey, peerRelay))
+        val notice = PendingEndNotice(peerPubkey, peerRelay, System.currentTimeMillis())
+        // Ending supervision twice for the same peer is still one notice; a queued one is
+        // refreshed rather than duplicated.
+        queue.update { pending -> (pending.filterNot { it.peerPubkey == peerPubkey } + notice).takeLast(MAX_PENDING) }
+        val _ = queue.deliver(notice)
     }
 
     /**
@@ -95,51 +78,7 @@ class SupervisionEndedSender @Inject constructor(
      * but the outbox keeps publish order, so it reaches the device before the new invite.
      */
     suspend fun cancel(peerPubkey: String) {
-        mutex.withLock { save(load().filterNot { it.peerPubkey == peerPubkey }) }
-    }
-
-    private suspend fun retryPendingNow() {
-        retryMutex.withLock {
-            mutex.withLock { load() }.forEach { notice -> deliver(notice) }
-        }
-    }
-
-    private suspend fun record(peerPubkey: String, peerRelay: String): PendingEndNotice {
-        val notice = PendingEndNotice(peerPubkey, peerRelay, System.currentTimeMillis())
-        mutex.withLock {
-            // Ending supervision twice for the same peer is still one notice; a queued
-            // notice is refreshed rather than duplicated.
-            val kept = load().filterNot { it.peerPubkey == peerPubkey } + notice
-            save(if (kept.size > MAX_PENDING) kept.takeLast(MAX_PENDING) else kept)
-        }
-        return notice
-    }
-
-    private suspend fun deliver(notice: PendingEndNotice) {
-        // Build before taking the lock; the record check, publish and removal then happen as
-        // one step, so a notice withdrawn while the event was built is never sent.
-        val event = try {
-            buildEvent(notice)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to send supervision-ended notice", e)
-            return
-        }
-        try {
-            mutex.withLock {
-                val pending = load()
-                if (pending.none { it == notice }) return
-                if (notice.peerRelay.isNotBlank()) relayClient.connect(notice.peerRelay)
-                relayClient.publishEvent(event)
-                save(pending.filterNot { it == notice })
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Keep the record: it is retried on the next start or reconnect.
-            Log.w(TAG, "Failed to send supervision-ended notice", e)
-        }
+        queue.update { pending -> pending.filterNot { it.peerPubkey == peerPubkey } }
     }
 
     private suspend fun buildEvent(notice: PendingEndNotice): NostrEvent {
@@ -151,20 +90,6 @@ class SupervisionEndedSender @Inject constructor(
             content = payload,
             tags = listOf(listOf("p", notice.peerPubkey)),
             crypto = crypto
-        )
-    }
-
-    /** Restore notices a previous process had not sent yet. */
-    private suspend fun load(): List<PendingEndNotice> {
-        val raw = prefs.getPendingSupervisionEndNoticesJson() ?: return emptyList()
-        return runCatching {
-            json.decodeFromString<List<PendingEndNotice>>(raw)
-        }.getOrDefault(emptyList())
-    }
-
-    private suspend fun save(pending: List<PendingEndNotice>) {
-        prefs.setPendingSupervisionEndNoticesJson(
-            if (pending.isEmpty()) null else json.encodeToString(pending)
         )
     }
 

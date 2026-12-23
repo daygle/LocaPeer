@@ -511,15 +511,7 @@ class MessagingViewModel @Inject constructor(
     ): Boolean {
         try {
             val result = sender.sendToCircle(circleId, MediaWire.encode(media), replyTo = null) {
-                it.copy(
-                    content = previewText,
-                    contentType = contentType,
-                    mediaBase64 = media.data,
-                    mediaDurationMs = media.durationMs,
-                    mediaFilename = media.filename,
-                    mediaMimeType = media.mimeType,
-                    mediaCaption = media.caption,
-                )
+                it.withMedia(media, contentType, previewText)
             }
             if (result == TextSendResult.Sent) return true
             // The member list travels with every circle message, so a photo can be too large for a
@@ -1320,34 +1312,10 @@ class MessagingViewModel @Inject constructor(
         previewText: String
     ): Boolean {
         try {
-            val peer = peerDao.getPeer(peerId) ?: return false
-            val (_, pubHex) = keyManager.ensureKeypair()
-            val plaintext = MediaWire.encode(media)
-            val event = withContext(Dispatchers.Default) {
-                NostrEvent.chatMessage(pubHex, peer.publicKeyHex, plaintext, crypto)
+            val result = sender.sendToPeer(peerId, MediaWire.encode(media), replyTo = null) {
+                it.withMedia(media, contentType, previewText)
             }
-            // Insert before publishing so the relay OK always finds the row (see sendMessage).
-            messageDao.insert(
-                MessageEntity(
-                    id = event.id,
-                    peerId = peerId,
-                    senderPublicKeyHex = pubHex,
-                    content = previewText,
-                    timestamp = System.currentTimeMillis(),
-                    isMine = true,
-                    deliveryState = DeliveryState.SENDING.name,
-                    nostrEventId = event.id,
-                    contentType = contentType,
-                    mediaBase64 = media.data,
-                    mediaDurationMs = media.durationMs,
-                    mediaFilename = media.filename,
-                    mediaMimeType = media.mimeType,
-                    mediaCaption = media.caption
-                )
-            )
-            peerDao.unarchive(peerId)
-            relayClient.publishEvent(event)
-            return true
+            return result == TextSendResult.Sent
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             Log.e("MessagingViewModel", "sendMediaMessage failed", e)

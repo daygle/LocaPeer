@@ -38,23 +38,48 @@ class ScanViewModel @Inject constructor(
     private val _scanState = MutableStateFlow(ScanState())
     val scanState: StateFlow<ScanState> = _scanState
 
-    /** One supervised contact-add waiting for the supervisor; identity tells retries apart. */
-    private class AwaitingAdd(val invite: InviteData)
+    /** One request to add a contact; identity tells a repeated request for the same invite apart. */
+    private class Attempt(val invite: InviteData)
 
-    /** Guards [awaitingAdd] and supervisor result transitions (callbacks run off the main thread). */
-    private val awaitingLock = Any()
+    /** Where the scan is. The camera and links are ignored in every step but [Ready] and [Failed]. */
+    private sealed interface Step {
+        /** Waiting for a scan. */
+        data object Ready : Step
+        /** An invite waits for the user's explicit confirmation. */
+        class Staged(val invite: InviteData) : Step
+        /** Confirmed: the add is running, or the supervisor is deciding it. */
+        class Adding(val attempt: Attempt) : Step
+        /** The user took the request back; it may still complete before that takes effect. */
+        class Withdrawing(val attempt: Attempt) : Step
+        /** The add was refused or went wrong. Another invite can be scanned. */
+        class Failed(val invite: InviteData) : Step
+        data object Added : Step
+    }
 
-    @Volatile private var processed = false
+    /** Guards [step] together with the state shown: results arrive off the main thread. */
+    private val lock = Any()
+    private var step: Step = Step.Ready
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Parsed invite held between scan/deep-link and the user's explicit confirmation. */
-    @Volatile private var pendingInvite: InviteData? = null
+    /** Moves to [next] and shows [shown], if the current step passes [from]. */
+    private inline fun move(next: Step, shown: ScanState, from: (Step) -> Boolean = { true }): Boolean =
+        synchronized(lock) {
+            if (!from(step)) return false
+            step = next
+            _scanState.value = shown
+            true
+        }
 
-    /** The add waiting for the supervisor, or null once decided or withdrawn. */
-    private var awaitingAdd: AwaitingAdd? = null
+    private fun acceptsScan(): Boolean = synchronized(lock) { step is Step.Ready || step is Step.Failed }
 
-    /** True while [confirmAdd] is running. Main thread only. */
-    private var confirming = false
+    private fun showError(message: Int) {
+        _scanState.value = ScanState(error = context.getString(message))
+    }
+
+    private fun confirmationOf(invite: InviteData) = ScanState(
+        pendingName = invite.displayName.ifBlank { null }
+            ?: context.getString(com.locapeer.R.string.scan_fallback_contact)
+    )
 
     /**
      * Parse and validate an invite, then stage it for explicit confirmation instead of
@@ -63,27 +88,24 @@ class ScanViewModel @Inject constructor(
      * link that a webpage or message could trigger, must not silently add a contact.
      */
     fun processQrCode(raw: String) {
-        if (processed) return
+        if (!acceptsScan()) return
         // A QR made from a shared invite link holds the link, not the JSON the app's own QR
         // holds; it used to be refused as an invalid invite.
         if (raw.startsWith("locapeer://")) {
             processInviteLink(raw)
             return
         }
-        processed = true
         // A deep link can carry any amount of text. Refuse an oversized one before the parser
         // allocates a tree for it: a real invite is a few hundred bytes.
         if (!isAcceptableInviteLength(raw)) {
             Log.w("ScanViewModel", "Refusing an invite of ${raw.length} characters")
-            _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_invalid_link))
-            processed = false
+            showError(com.locapeer.R.string.scan_error_invalid_link)
             return
         }
         try {
             val invite = json.decodeFromString<InviteData>(raw)
             if (!isValidPubKeyHex(invite.publicKeyHex) || !isValidPubKeyHex(invite.deviceId)) {
-                _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_bad_pubkey))
-                processed = false
+                showError(com.locapeer.R.string.scan_error_bad_pubkey)
                 return
             }
             // A device is identified by its Nostr key: deviceId and publicKeyHex must be the
@@ -91,8 +113,7 @@ class ScanViewModel @Inject constructor(
             // existing peer row (keyed by deviceId) while pointing publicKeyHex at an
             // attacker-controlled key - which would hijack whose key we encrypt to/verify from.
             if (!invite.publicKeyHex.equals(invite.deviceId, ignoreCase = true)) {
-                _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_key_mismatch))
-                processed = false
+                showError(com.locapeer.R.string.scan_error_key_mismatch)
                 return
             }
             // The relay URL decides where the new contact is reachable and it is
@@ -101,8 +122,7 @@ class ScanViewModel @Inject constructor(
             val relayUrl = inviteRelayUrlOrNull(invite.relayUrl)
             if (relayUrl == null) {
                 Log.w("ScanViewModel", "Refusing an invite with an unusable relay URL")
-                _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_invalid_link))
-                processed = false
+                showError(com.locapeer.R.string.scan_error_invalid_link)
                 return
             }
             // Nostr serializes pubkeys as lowercase hex; normalize so the stored peer row
@@ -110,22 +130,18 @@ class ScanViewModel @Inject constructor(
             val canonicalKey = invite.publicKeyHex.lowercase()
             // The display name is attacker-controlled (a deep link can carry anything); bound it
             // before it reaches the confirmation dialog, the contact row and notifications.
-            pendingInvite = invite.copy(
+            val staged = invite.copy(
                 publicKeyHex = canonicalKey,
                 deviceId = canonicalKey,
                 relayUrl = relayUrl,
                 displayName = invite.displayName.trim().take(MAX_INVITE_NAME_LENGTH),
             )
-            _scanState.value = ScanState(
-                pendingName = pendingInvite?.displayName?.ifBlank { null }
-                    ?: context.getString(com.locapeer.R.string.scan_fallback_contact)
-            )
+            val _ = move(Step.Staged(staged), confirmationOf(staged))
         } catch (e: Exception) {
             // The input is untrusted (a deep link can carry anything) and parser messages echo
             // it back verbatim, so log the detail and show the localised message instead.
             Log.w("ScanViewModel", "Invite could not be parsed", e)
-            _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_invalid_link))
-            processed = false
+            showError(com.locapeer.R.string.scan_error_invalid_link)
         }
     }
 
@@ -135,31 +151,29 @@ class ScanViewModel @Inject constructor(
      *  their answer - scanning a QR can no longer create a new sharing destination
      *  behind their back. */
     fun confirmAdd() {
-        val invite = pendingInvite ?: return
-        // A second tap while the first add runs would add again and send a second request.
-        if (confirming) return
-        confirming = true
+        val attempt = synchronized(lock) {
+            // Null for a second tap: adding again would send a second request.
+            val staged = step as? Step.Staged ?: return
+            Attempt(staged.invite).also { step = Step.Adding(it) }
+        }
+        val invite = attempt.invite
         // Runs to the end even if the user leaves the screen: cancelled between the contact row
         // and the track request, the add left a SEND_RECEIVE contact who was never asked, and
         // the roll-back below (which only runs on a failed send) never ran.
         launchToCompletion {
-            var currentAttempt: AwaitingAdd? = null
+            val isCurrent = { step: Step -> step is Step.Adding && step.attempt === attempt }
+            val awaitingSupervisor = ScanState(awaitingSupervisor = true)
             try {
                 // Adding yourself would make every heartbeat and message loop back to this device.
                 if (invite.publicKeyHex == keyManager.ensureKeypair().second) {
-                    pendingInvite = null
-                    processed = false
-                    _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_own_invite))
+                    val ownInvite = context.getString(com.locapeer.R.string.scan_error_own_invite)
+                    val _ = move(Step.Ready, ScanState(error = ownInvite), isCurrent)
                     return@launchToCompletion
                 }
                 // The manager runs an unsupervised add immediately and asks the supervisor while
                 // supervised; both report their outcome through the same callback.
-                val attempt = AwaitingAdd(invite)
-                currentAttempt = attempt
-                val supervised = prefs.settings.first().supervisionActive
-                synchronized(awaitingLock) {
-                    awaitingAdd = attempt
-                    if (supervised) _scanState.value = ScanState(awaitingSupervisor = true)
+                if (prefs.settings.first().supervisionActive) {
+                    val _ = move(Step.Adding(attempt), awaitingSupervisor, isCurrent)
                 }
                 contactAddApprovalManager.requestAdd(
                     contactPubkeyHex = invite.publicKeyHex,
@@ -170,59 +184,42 @@ class ScanViewModel @Inject constructor(
                 }
                 // No outcome yet means the request was queued for the supervisor (which can
                 // happen even when supervision began after the check above).
-                synchronized(awaitingLock) {
-                    if (awaitingAdd === attempt && !_scanState.value.awaitingSupervisor) {
-                        _scanState.value = ScanState(awaitingSupervisor = true)
-                    }
-                }
+                val _ = move(Step.Adding(attempt), awaitingSupervisor, isCurrent)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("ScanViewModel", "Adding the contact failed", e)
-                synchronized(awaitingLock) {
-                    if (currentAttempt != null && awaitingAdd === currentAttempt) awaitingAdd = null
-                    _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_unknown))
-                    processed = false
-                }
-            } finally {
-                confirming = false
+                val failed = context.getString(com.locapeer.R.string.scan_error_unknown)
+                val _ = move(Step.Failed(invite), ScanState(error = failed), isCurrent)
             }
         }
     }
 
-    /** Applies one supervisor outcome; ignores stale attempts and a withdrawn attempt's denial. */
-    private fun onSupervisorResult(attempt: AwaitingAdd, result: ContactAddApprovalManager.AddResult) {
-        synchronized(awaitingLock) {
-            val current = awaitingAdd
-            if (current !== attempt) {
-                // Withdrawing reports DENIED for the dropped request; the user cancelled, so
-                // don't show it as the supervisor's answer. A completed add still counts only
-                // while the same invite is still staged: a late result must not overwrite a
-                // newly scanned invite.
-                if (result != ContactAddApprovalManager.AddResult.COMPLETED ||
-                    current != null || pendingInvite != attempt.invite
-                ) {
-                    return
+    /** Applies the outcome of [attempt], unless the screen has moved on to something else. */
+    private fun onSupervisorResult(attempt: Attempt, result: ContactAddApprovalManager.AddResult) {
+        val invite = attempt.invite
+        // The manager reports completion only after the physical add finishes.
+        if (result == ContactAddApprovalManager.AddResult.COMPLETED) {
+            // Counts even when it was withdrawn too late or first seemed to fail, but only while the
+            // same invite is still here: a late result must not overwrite a newly scanned one.
+            val _ = move(Step.Added, ScanState(success = true, addedName = invite.displayName)) { step ->
+                when (step) {
+                    is Step.Adding -> step.attempt === attempt
+                    is Step.Withdrawing -> step.attempt === attempt
+                    is Step.Staged -> step.invite == invite
+                    is Step.Failed -> step.invite == invite
+                    Step.Ready, Step.Added -> false
                 }
             }
-            awaitingAdd = null
-            val invite = attempt.invite
-            // The manager reports completion only after the physical add finishes.
-            if (result == ContactAddApprovalManager.AddResult.COMPLETED) {
-                pendingInvite = null
-                processed = true
-                _scanState.value = ScanState(success = true, addedName = invite.displayName)
-            } else {
-                processed = false
-                _scanState.value = ScanState(
-                    error = context.getString(
-                        if (result == ContactAddApprovalManager.AddResult.DENIED)
-                            com.locapeer.R.string.scan_add_denied
-                        else com.locapeer.R.string.scan_error_unknown
-                    )
-                )
-            }
+            return
         }
+        // Withdrawing reports DENIED for the dropped request; the user cancelled, so only a request
+        // that is still running shows it as the supervisor's answer.
+        val message = context.getString(
+            if (result == ContactAddApprovalManager.AddResult.DENIED) com.locapeer.R.string.scan_add_denied
+            else com.locapeer.R.string.scan_error_unknown
+        )
+        val _ = move(Step.Failed(invite), ScanState(error = message)) { it is Step.Adding && it.attempt === attempt }
     }
 
     private fun isValidPubKeyHex(hex: String): Boolean =
@@ -230,7 +227,7 @@ class ScanViewModel @Inject constructor(
 
     fun processInviteLink(input: String) {
         // Also while an invite is staged, being added or added: a bad link must not replace that.
-        if (processed) return
+        if (!acceptsScan()) return
         try {
             val data = if (input.startsWith("locapeer://")) {
                 val uri = input.toUri()
@@ -243,7 +240,7 @@ class ScanViewModel @Inject constructor(
             // link from any app or web page must stay cheap.
             if (data.length > MAX_INVITE_LINK_DATA_CHARS) {
                 Log.w("ScanViewModel", "Refusing invite data of ${data.length} characters")
-                _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_invalid_link))
+                showError(com.locapeer.R.string.scan_error_invalid_link)
                 return
             }
             val decodedBytes = android.util.Base64.decode(data, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)
@@ -251,18 +248,17 @@ class ScanViewModel @Inject constructor(
             processQrCode(raw)
         } catch (e: Exception) {
             Log.e("ScanViewModel", "Invite link processing failed", e)
-            _scanState.value = ScanState(error = context.getString(com.locapeer.R.string.scan_error_invalid_link))
+            showError(com.locapeer.R.string.scan_error_invalid_link)
         }
     }
 
     /** Withdraws the add sent to the supervisor and returns to the confirmation step. */
     fun cancelSupervisorRequest() {
-        val pending = synchronized(awaitingLock) {
-            val current = awaitingAdd ?: return
-            awaitingAdd = null
-            current
+        val attempt = synchronized(lock) {
+            val adding = step as? Step.Adding ?: return
+            adding.attempt.also { step = Step.Withdrawing(it) }
         }
-        val invite = pending.invite
+        val invite = attempt.invite
         // Withdrawing runs to the end even if the screen closes: otherwise a still-pending
         // request could complete the add behind the user's back after they cancelled it.
         launchToCompletion {
@@ -273,25 +269,14 @@ class ScanViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("ScanViewModel", "Withdrawing the contact-add request failed", e)
             }
-            // A supervisor answer may have completed the add while cancelling; keep that
-            // final state instead of returning to the confirmation step over it.
-            synchronized(awaitingLock) {
-                if (_scanState.value.awaitingSupervisor) {
-                    _scanState.value = ScanState(
-                        pendingName = invite.displayName.ifBlank { null }
-                            ?: context.getString(com.locapeer.R.string.scan_fallback_contact)
-                    )
-                }
+            // Not when the add completed while cancelling: that result stays.
+            val _ = move(Step.Staged(invite), confirmationOf(invite)) {
+                it is Step.Withdrawing && it.attempt === attempt
             }
         }
     }
 
     fun reset() {
-        processed = false
-        pendingInvite = null
-        synchronized(awaitingLock) {
-            awaitingAdd = null
-            _scanState.value = ScanState()
-        }
+        val _ = move(Step.Ready, ScanState())
     }
 }

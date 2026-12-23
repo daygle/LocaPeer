@@ -1,28 +1,26 @@
 package com.locapeer.supervised
 
 import com.locapeer.crypto.CryptoUtils
-import com.locapeer.util.backgroundScope
 import com.locapeer.crypto.KeyManager
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.nostr.onRelayReachable
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.backgroundScope
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import java.util.UUID
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class SupervisedModeManager @Inject constructor(
@@ -95,29 +93,11 @@ class SupervisedModeManager @Inject constructor(
         // A registration publish interrupted by a process death, or lost to an outage, leaves
         // supervisionPending set with no answer on the way. Retry whenever a relay becomes
         // reachable - at start and on every reconnect - rather than only when the app opens.
-        scope.launch {
-            try {
-                relayClient.relayStatus
-                    .map { status -> status.values.any { connected -> connected } }
-                    .distinctUntilChanged()
-                    .filter { connected -> connected }
-                    .collect {
-                        try {
-                            retryPendingSupervisionRegistration()
-                            // A request published while every relay was down is still waiting for an
-                            // answer: send it again now that delivery is possible.
-                            retryPendingRequests()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            android.util.Log.w("SupervisedModeManager", "Register retry pass failed", e)
-                        }
-                    }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                android.util.Log.w("SupervisedModeManager", "Relay status observer failed", e)
-            }
+        val _ = scope.onRelayReachable(relayClient, "SupervisedModeManager") {
+            retryPendingSupervisionRegistration()
+            // A request published while every relay was down is still waiting for an answer: send
+            // it again now that delivery is possible.
+            retryPendingRequests()
         }
     }
 
