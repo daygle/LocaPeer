@@ -71,13 +71,13 @@ interface HeartbeatDao {
     // "Latest position" consumers (own pin, map centring, geofence/proximity baselines)
     // must only ever see an accepted reading: a rejected attempt is a record for history
     // and diagnostics, never a position to show or act on.
-    @Query("SELECT * FROM heartbeats WHERE deviceId = :deviceId AND status = 'accepted' ORDER BY timestamp DESC LIMIT 1")
+    @Query("SELECT * FROM heartbeats WHERE deviceId = :deviceId AND status = 'accepted' ORDER BY timestamp DESC, id DESC LIMIT 1")
     suspend fun getLatestHeartbeat(deviceId: String): HeartbeatEntity?
 
-    @Query("SELECT * FROM heartbeats WHERE deviceId = :deviceId AND status = 'accepted' ORDER BY receivedAt DESC, timestamp DESC LIMIT 1")
+    @Query("SELECT * FROM heartbeats WHERE deviceId = :deviceId AND status = 'accepted' ORDER BY receivedAt DESC, timestamp DESC, id DESC LIMIT 1")
     suspend fun getLatestReceivedHeartbeat(deviceId: String): HeartbeatEntity?
 
-    @Query("SELECT * FROM heartbeats WHERE deviceId = :deviceId AND status = 'accepted' ORDER BY timestamp DESC LIMIT 1")
+    @Query("SELECT * FROM heartbeats WHERE deviceId = :deviceId AND status = 'accepted' ORDER BY timestamp DESC, id DESC LIMIT 1")
     fun observeLatestHeartbeat(deviceId: String): Flow<HeartbeatEntity?>
 
     @Query("SELECT COUNT(*) FROM heartbeats WHERE deviceId = :deviceId AND timestamp = :timestamp")

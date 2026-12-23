@@ -230,9 +230,7 @@ private fun GlobalGeofencesScreen(
                     imported == null -> exchangeMessage = ExchangeMessage.FileError
                     imported.isEmpty() -> exchangeMessage = ExchangeMessage.NoAreas
                     else -> {
-                        imported.forEach {
-                            vm.createArea(it.name, it.lat, it.lng, it.radiusMetres, it.polygon)
-                        }
+                        vm.importAreas(imported)
                         exchangeMessage = ExchangeMessage.Imported(imported.size)
                     }
                 }
@@ -429,11 +427,11 @@ private fun ContactGeofencesScreen(
     onNavigateBack: () -> Unit
 ) {
     val areas by vm.geofences.collectAsStateWithLifecycle()
-    val broadcasters by vm.receiveContactsWithLocation.collectAsStateWithLifecycle()
+    val contacts by vm.receiveContacts.collectAsStateWithLifecycle()
     val assignments by remember(peerId) { vm.assignmentsForContact(peerId) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    val contactName = broadcasters.find { it.peer.deviceId == peerId }?.peer?.displayName
+    val contactName = contacts.find { it.deviceId == peerId }?.displayName
     val title = if (contactName != null) stringResource(R.string.geo_for_contact, contactName) else stringResource(R.string.settings_geofences)
 
     var showAssignDialog by remember { mutableStateOf(false) }

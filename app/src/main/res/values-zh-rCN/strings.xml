@@ -691,7 +691,7 @@
     <string name="about_version">版本 %1$s (内部版本 %2$d)</string>
     <string name="about_tagline">与您信任的人进行端到端加密的私密位置共享。无账号，无中央服务器，无追踪。基于开源软件和开放协议构建。</string>
     <string name="about_open_source">开源库</string>
-    <string name="about_lib_osmdroid_desc">基于 OpenStreetMap 的地图渲染</string>
+    <string name="about_lib_maplibre_desc">基于 OpenStreetMap 的地图渲染</string>
     <string name="about_lib_okhttp_desc">用于 Nostr 中继的 WebSocket 传输</string>
     <string name="about_lib_compose_desc">UI 框架</string>
     <string name="about_lib_hilt_desc">依赖注入</string>

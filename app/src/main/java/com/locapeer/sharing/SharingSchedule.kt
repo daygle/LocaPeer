@@ -153,6 +153,9 @@ object SharingSchedule {
             if (!sendingAt(expiry)) stopAt = expiry
         }
         if (stopAt < 0) return 0L
+        // A schedule without any day never allows sending again: no need to look at every minute.
+        fun neverActive(rules: List<ScheduleRule>) = rules.isNotEmpty() && rules.all { it.days and 0b1111111 == 0 }
+        if (neverActive(globalRules) || neverActive(peerRules)) return QUIET_INDEFINITELY
         val searchEnd = stopAt + 7 * 1440 * minuteMs
         t = (stopAt / minuteMs + 1) * minuteMs
         while (t <= searchEnd) {

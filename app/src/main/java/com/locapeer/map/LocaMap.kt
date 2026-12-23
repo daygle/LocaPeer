@@ -431,8 +431,8 @@ fun LocaMap(
 
     Box(modifier = modifier) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
-        val cam = camera
-        if (showScaleBar && cam != null) MapScaleBar(lat = cam.first, zoom = cam.second, isDark = isDark)
+        // Read inside, so a moving camera redraws the scale bar and not the whole map each frame.
+        if (showScaleBar) MapScaleBar(camera = { camera }, isDark = isDark)
         if (showCompass) DeviceCompass()
         MapAttribution(isDark = isDark)
         overlay()

@@ -704,7 +704,7 @@
     <string name="about_version">Versiya %1$s (build %2$d)</string>
     <string name="about_tagline">O‘zingiz ishonadigan odamlar bilan shaxsiy, uchdan-uchgacha shifrlangan joylashuv almashish. Akkauntsiz, markaziy serversiz, kuzatuvsiz. Ochiq kodli dasturlar va ochiq protokollar asosida qurilgan.</string>
     <string name="about_open_source">Ochiq kodli kutubxonalar</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap-ga asoslangan xarita renderlash</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap-ga asoslangan xarita renderlash</string>
     <string name="about_lib_okhttp_desc">Nostr releleri uchun WebSocket tashuvchisi</string>
     <string name="about_lib_compose_desc">UI freymvorki</string>
     <string name="about_lib_hilt_desc">Bog‘liqlik inyeksiyasi</string>

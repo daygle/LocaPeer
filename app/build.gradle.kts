@@ -354,7 +354,6 @@ dependencies {
 // Global resolution strategy to align versions and swap vulnerable artifact lines.
 // Versions come from the catalog's "Security-hardened versions" block so they can't drift.
 val pinnedBouncyCastle = libs.versions.bouncycastle.get()
-val pinnedBcprov = libs.versions.bouncycastleProv.get()
 val pinnedGuava = libs.versions.guava.get()
 val pinnedNetty = libs.versions.netty.get()
 val pinnedJdom2 = libs.versions.jdom2.get()
@@ -367,7 +366,7 @@ configurations.all {
             // Force all Bouncy Castle artifacts to the jdk18on line and latest version
             if (requested.group == "org.bouncycastle" && (requested.name.startsWith("bcprov-jdk") || requested.name.startsWith("bcpkix-jdk") || requested.name.startsWith("bcutil-jdk"))) {
                 val artifact = if (requested.name.startsWith("bcprov")) "bcprov-jdk18on" else if (requested.name.startsWith("bcpkix")) "bcpkix-jdk18on" else "bcutil-jdk18on"
-                useTarget("org.bouncycastle:$artifact:${if (artifact == "bcprov-jdk18on") pinnedBcprov else pinnedBouncyCastle}")
+                useTarget("org.bouncycastle:$artifact:$pinnedBouncyCastle")
                 because("Consolidate on maintained jdk18on artifact line and patch critical vulnerabilities")
             }
             // Force the patched Guava release (the Hilt/Dagger compiler chain resolves

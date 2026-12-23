@@ -1,6 +1,7 @@
 package com.locapeer.util
 
 import android.annotation.SuppressLint
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -34,6 +35,8 @@ import java.util.Locale
 object AppLocale {
     private const val PREFS_NAME = "app_locale"
     private const val KEY_TAG = "tag"
+    /** Where AppCompat keeps the chosen language below API 33 (its AppLocalesStorageHelper). */
+    private const val APPCOMPAT_LOCALE_FILE = "androidx.appcompat.app.AppCompatDelegate.application_locales_record_file"
 
     // Application-scoped by construction: this is the Application or its base context, which
     // outlives every caller, never an Activity.
@@ -103,6 +106,19 @@ object AppLocale {
         val previous = snapshot?.tag
         snapshot = build(app, tag)
         if (previous != tag) _changes.value += 1
+    }
+
+    /**
+     * Forgets the chosen language on disk, for "erase all data". Written before it returns: the
+     * process ends right after, and the next one starts in the system language.
+     */
+    fun eraseStored(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit(commit = true) { clear() }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.getSystemService(LocaleManager::class.java)?.applicationLocales = LocaleList.getEmptyLocaleList()
+        } else {
+            val _ = context.deleteFile(APPCOMPAT_LOCALE_FILE)
+        }
     }
 
     /**

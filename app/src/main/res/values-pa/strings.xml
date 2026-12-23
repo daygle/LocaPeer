@@ -704,7 +704,7 @@
     <string name="about_version">ਵਰਜਨ %1$s (ਬਿਲਡ %2$d)</string>
     <string name="about_tagline">ਉਹਨਾਂ ਲੋਕਾਂ ਨਾਲ ਨਿੱਜੀ, ਐਂਡ-ਟੂ-ਐਂਡ ਇਨਕ੍ਰਿਪਟਡ ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰਨਾ ਜਿਨ੍ਹਾਂ \'ਤੇ ਤੁਸੀਂ ਭਰੋਸਾ ਕਰਦੇ ਹੋ। ਕੋਈ ਖਾਤਾ ਨਹੀਂ, ਕੋਈ ਕੇਂਦਰੀ ਸਰਵਰ ਨਹੀਂ, ਕੋਈ ਟਰੈਕਿੰਗ ਨਹੀਂ। ਓਪਨ ਸੋਰਸ ਅਤੇ ਖੁੱਲ੍ਹੇ ਪ੍ਰੋਟੋਕੋਲਾਂ \'ਤੇ ਬਣਿਆ।</string>
     <string name="about_open_source">ਓਪਨ ਸੋਰਸ ਲਾਇਬ੍ਰੇਰੀਆਂ</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap ਅਧਾਰਤ ਨਕਸ਼ਾ ਰੈਂਡਰਿੰਗ</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap ਅਧਾਰਤ ਨਕਸ਼ਾ ਰੈਂਡਰਿੰਗ</string>
     <string name="about_lib_okhttp_desc">Nostr ਰੀਲੇਅ ਲਈ WebSocket ਆਵਾਜਾਈ</string>
     <string name="about_lib_compose_desc">UI ਫਰੇਮਵਰਕ</string>
     <string name="about_lib_hilt_desc">ਡਿਪੈਂਡੈਂਸੀ ਇੰਜੈਕਸ਼ਨ</string>

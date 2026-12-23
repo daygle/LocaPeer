@@ -704,7 +704,7 @@
     <string name="about_version">نسخه %1$s (build %2$d)</string>
     <string name="about_tagline">له هغو خلکو سره د ځای شخصي او له سر څخه تر پایه کوډ شوی شریکول چې تاسو پرې باور لرئ. بې حسابه، بې مرکزي سرور، بې تعقیبه. پر خلاصې سرچینې او خلاصو پروتوکولونو جوړ شوی.</string>
     <string name="about_open_source">د خلاصې سرچینې کتابتونونه</string>
-    <string name="about_lib_osmdroid_desc">د نقشې رینډرینګ د OpenStreetMap پر بنسټ</string>
+    <string name="about_lib_maplibre_desc">د نقشې رینډرینګ د OpenStreetMap پر بنسټ</string>
     <string name="about_lib_okhttp_desc">د Nostr ریلیو لپاره د WebSocket لیږد</string>
     <string name="about_lib_compose_desc">UI چوکاټ</string>
     <string name="about_lib_hilt_desc">تزریق انحصار</string>

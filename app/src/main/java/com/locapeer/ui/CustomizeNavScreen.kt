@@ -18,7 +18,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.locapeer.R
 import com.locapeer.settings.AppPreferences
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,8 +35,9 @@ fun CustomizeNavScreen(
     // Build ordered list with visible flag. Map is always visible and pinned first.
     val currentIds = settings?.navTabIds ?: DEFAULT_NAV_TAB_IDS
 
-    // State: ordered list of (Screen, visible)
-    val items = remember(currentIds) {
+    // State: ordered list of (Screen, visible). Built once the saved tabs are loaded and then only
+    // changed here: rebuilding it on every save would undo a tap made while saving.
+    val items = remember(settings != null) {
         val visibleSet = currentIds.toSet()
         // Start with the user's saved order for visible items
         val orderedVisible = currentIds.mapNotNull { SCREEN_BY_ROUTE[it] }
@@ -149,5 +153,8 @@ private fun persist(
     scope: kotlinx.coroutines.CoroutineScope
 ) {
     val ids = items.filter { it.second }.map { it.first.route }
-    scope.launch { prefs.setNavTabIds(ids) }
+    // Started at once and not cancelled, so the last tap is saved even when the screen closes.
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        withContext(NonCancellable) { prefs.setNavTabIds(ids) }
+    }
 }

@@ -704,7 +704,7 @@
     <string name="about_version">Verzió: %1$s (build %2$d)</string>
     <string name="about_tagline">Privát, végpontok között titkosított helymegosztás azokkal, akikben megbízik. Nincsenek fiókok, nincs központi szerver, nincs követés. Nyílt forráskódra és nyílt protokollokra épül.</string>
     <string name="about_open_source">Nyílt forráskódú könyvtárak</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMap-alapú térképmegjelenítés</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMap-alapú térképmegjelenítés</string>
     <string name="about_lib_okhttp_desc">WebSocket-átvitel a Nostr relékhez</string>
     <string name="about_lib_compose_desc">Felületi keretrendszer</string>
     <string name="about_lib_hilt_desc">Függőséginjektálás</string>

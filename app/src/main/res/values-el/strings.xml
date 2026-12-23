@@ -704,7 +704,7 @@
     <string name="about_version">Έκδοση %1$s (build %2$d)</string>
     <string name="about_tagline">Ιδιωτική κοινοποίηση τοποθεσίας με κρυπτογράφηση από άκρο σε άκρο, με άτομα που εμπιστεύεστε. Χωρίς λογαριασμούς, χωρίς κεντρικό διακομιστή, χωρίς παρακολούθηση. Βασισμένο σε ανοιχτό λογισμικό και ανοιχτά πρωτόκολλα.</string>
     <string name="about_open_source">Βιβλιοθήκες ανοιχτού κώδικα</string>
-    <string name="about_lib_osmdroid_desc">Απόδοση χαρτών βασισμένη στο OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Απόδοση χαρτών βασισμένη στο OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">Μεταφορά WebSocket για τους αναμεταδότες Nostr</string>
     <string name="about_lib_compose_desc">Πλαίσιο διεπαφής χρήστη</string>
     <string name="about_lib_hilt_desc">Έγχυση εξαρτήσεων</string>

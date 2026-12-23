@@ -47,10 +47,12 @@ private const val SCALE_BAR_MAX_DP = 100.0
 
 /**
  * Distance scale in the top-right corner, under the compass, sized for the current zoom at the map's
- * centre latitude, in the user's distance unit.
+ * centre latitude, in the user's distance unit. [camera] gives that latitude and zoom, or null
+ * before the map is ready.
  */
 @Composable
-internal fun BoxScope.MapScaleBar(lat: Double, zoom: Double, isDark: Boolean) {
+internal fun BoxScope.MapScaleBar(camera: () -> Pair<Double, Double>?, isDark: Boolean) {
+    val (lat, zoom) = camera() ?: return
     val metresPerDp = MapGeometry.metresPerDp(lat, zoom)
     if (!metresPerDp.isFinite() || metresPerDp <= 0.0) return
     val (metres, label) = MapGeometry.scaleBar(SCALE_BAR_MAX_DP * metresPerDp, DisplayFormat.useImperialDistance)

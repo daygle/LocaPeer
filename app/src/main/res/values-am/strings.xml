@@ -705,7 +705,7 @@
     <string name="about_tagline">ከሚያምኗቸው ሰዎች ጋር የግል፣ ከጫፍ እስከ ጫፍ የተመሰጠረ አካባቢ ማጋራት። ምንም መለያ የለም፣ ማዕከላዊ አገልጋይ የለም፣ ክትትልም የለም። በክፍት ምንጭ እና በክፍት ፕሮቶኮሎች ላይ የተገነባ።</string>
 
     <string name="about_open_source">ክፍት ምንጭ ላይብረሪዎች</string>
-    <string name="about_lib_osmdroid_desc">በOpenStreetMap ላይ የተመሰረተ የካርታ አቀራረብ</string>
+    <string name="about_lib_maplibre_desc">በOpenStreetMap ላይ የተመሰረተ የካርታ አቀራረብ</string>
     <string name="about_lib_okhttp_desc">ለNostr ሪሌዮች የWebSocket ማጓጓዣ</string>
     <string name="about_lib_compose_desc">የUI መዋቅር</string>
     <string name="about_lib_hilt_desc">የጥገኝነት መርፌ</string>

@@ -1100,6 +1100,9 @@ class SettingsViewModel @Inject constructor(
                 //    (tiles map visited locations out of the device just like history would).
                 val _ = runCatching { context.cacheDir?.deleteRecursively() }
                 val _ = runCatching { com.locapeer.map.deleteMapTileCache(context) }
+                //    The app language is kept outside the settings store. Late, since changing it
+                //    can recreate the open screen.
+                val _ = runCatching { com.locapeer.util.AppLocale.eraseStored(context) }
 
                 // 6. Relaunch into onboarding and kill this process: Hilt singletons, service
                 //    connections and DataStore instances were built around the erased state,

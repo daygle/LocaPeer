@@ -691,7 +691,7 @@
     <string name="about_version">バージョン %1$s (ビルド %2$d)</string>
     <string name="about_tagline">信頼できる人と、エンドツーエンドで暗号化されたプライベートな位置共有。アカウントなし、中央サーバーなし、追跡なし。オープンソースとオープンなプロトコルで構築されています。</string>
     <string name="about_open_source">オープンソースライブラリ</string>
-    <string name="about_lib_osmdroid_desc">OpenStreetMapベースのマップレンダリング</string>
+    <string name="about_lib_maplibre_desc">OpenStreetMapベースのマップレンダリング</string>
     <string name="about_lib_okhttp_desc">NostrリレーのためのWebSocketトランスポート</string>
     <string name="about_lib_compose_desc">UIフレームワーク</string>
     <string name="about_lib_hilt_desc">依存関係注入</string>

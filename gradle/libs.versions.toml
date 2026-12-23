@@ -11,7 +11,6 @@ jose4j = "0.9.7"
 commonsLang3 = "3.22.0"
 httpclient = "4.5.14"
 bouncycastle = "1.87"
-bouncycastleProv = "1.87"
 
 # Project versions
 # Kotlin has no catalog entry: the Kotlin Gradle plugin version lives in
@@ -59,7 +58,7 @@ jdom2 = { group = "org.jdom", name = "jdom2", version.ref = "jdom2" }
 jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "jose4j" }
 commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "commonsLang3" }
 httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version.ref = "httpclient" }
-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "bouncycastleProv" }
+bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "bouncycastle" }
 bcpkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", version.ref = "bouncycastle" }
 bcutil = { group = "org.bouncycastle", name = "bcutil-jdk18on", version.ref = "bouncycastle" }
 

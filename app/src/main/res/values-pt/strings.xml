@@ -703,7 +703,7 @@
     <string name="about_version">Versão %1$s (compilação %2$d)</string>
     <string name="about_tagline">Compartilhamento privado de localização, com criptografia de ponta a ponta, com pessoas em quem você confia. Sem contas, sem servidor central e sem rastreamento. Feito com código aberto e protocolos abertos.</string>
     <string name="about_open_source">Bibliotecas de Código Aberto</string>
-    <string name="about_lib_osmdroid_desc">Renderização de mapas baseada no OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Renderização de mapas baseada no OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">Transporte WebSocket para os relays Nostr</string>
     <string name="about_lib_compose_desc">Framework de UI</string>
     <string name="about_lib_hilt_desc">Injeção de dependência</string>

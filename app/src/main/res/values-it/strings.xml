@@ -704,7 +704,7 @@
     <string name="about_version">Versione %1$s (build %2$d)</string>
     <string name="about_tagline">Condivisione privata della posizione, crittografata end-to-end, con persone di cui ti fidi. Nessun account, nessun server centrale e nessun tracciamento. Basato su software open source e protocolli aperti.</string>
     <string name="about_open_source">Librerie Open Source</string>
-    <string name="about_lib_osmdroid_desc">Rendering mappe basato su OpenStreetMap</string>
+    <string name="about_lib_maplibre_desc">Rendering mappe basato su OpenStreetMap</string>
     <string name="about_lib_okhttp_desc">Trasporto WebSocket per i relay Nostr</string>
     <string name="about_lib_compose_desc">Framework UI</string>
     <string name="about_lib_hilt_desc">Iniezione di dipendenze</string>
