@@ -19,6 +19,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -133,9 +135,34 @@ fun SupervisionGate(
     }
 }
 
+/**
+ * True once a supervised device may show the calling screen: at once when supervision does not
+ * apply, else after the supervisor approves. Until then this draws the gate, and the caller must
+ * draw nothing: `if (!supervisionAccessGranted(onNavigateBack)) return`.
+ */
+@Composable
+internal fun supervisionAccessGranted(onNavigateBack: () -> Unit): Boolean {
+    val vm: SupervisionGateViewModel = hiltViewModel()
+    val supervised by vm.supervisedModeEnabled.collectAsStateWithLifecycle()
+    val unlockState by vm.unlockState.collectAsStateWithLifecycle()
+    var unlocked by remember { mutableStateOf(false) }
+    if (supervised == null) {
+        SupervisionGateLoading()
+        return false
+    }
+    if (supervised == false || unlocked) return true
+    SupervisionGate(
+        unlockState = unlockState,
+        onRequestAccess = vm::requestAccess,
+        onReset = vm::reset,
+        onNavigateBack = onNavigateBack
+    ) { unlocked = true }
+    return false
+}
+
 /** Shown by a gated screen until it knows whether supervision applies (see SupervisionGateViewModel). */
 @Composable
-fun SupervisionGateLoading() {
+private fun SupervisionGateLoading() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 }
 

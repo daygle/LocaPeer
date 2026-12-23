@@ -64,9 +64,7 @@ import androidx.core.graphics.drawable.DrawableCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.android.gms.location.LocationServices
 import com.locapeer.R
-import com.locapeer.supervised.SupervisionGate
-import com.locapeer.supervised.SupervisionGateLoading
-import com.locapeer.supervised.SupervisionGateViewModel
+import com.locapeer.supervised.supervisionAccessGranted
 import com.locapeer.data.dao.AssignmentWithArea
 import com.locapeer.data.entity.GeofenceAnnouncementEntity
 import com.locapeer.data.entity.GeofenceEntity
@@ -113,23 +111,7 @@ fun GeofenceListScreen(
     onNavigateBack: () -> Unit,
     vm: GeofenceViewModel = hiltViewModel()
 ) {
-    val gateVm: SupervisionGateViewModel = hiltViewModel()
-    val supervisedModeEnabled by gateVm.supervisedModeEnabled.collectAsStateWithLifecycle()
-    val gateUnlockState by gateVm.unlockState.collectAsStateWithLifecycle()
-    var sessionUnlocked by remember { mutableStateOf(false) }
-    if (supervisedModeEnabled == null) {
-        SupervisionGateLoading()
-        return
-    }
-    if (supervisedModeEnabled == true && !sessionUnlocked) {
-        SupervisionGate(
-            unlockState = gateUnlockState,
-            onRequestAccess = gateVm::requestAccess,
-            onReset = gateVm::reset,
-            onNavigateBack = onNavigateBack
-        ) { sessionUnlocked = true }
-        return
-    }
+    if (!supervisionAccessGranted(onNavigateBack)) return
 
     if (peerId == null) {
         GlobalGeofencesScreen(
