@@ -1,17 +1,10 @@
 package com.locapeer.subscriber
 
-import android.Manifest
-import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.core.net.toUri
-import android.os.Build
-import android.os.SystemClock
-import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
@@ -22,6 +15,7 @@ import androidx.work.WorkerParameters
 import com.locapeer.MainActivity
 import com.locapeer.R
 import com.locapeer.beacon.HeartbeatService
+import com.locapeer.beacon.PulseBackstop
 import com.locapeer.beacon.SharingStoppedNotice
 import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.PeerDao
@@ -182,41 +176,15 @@ class MissedHeartbeatWorker @AssistedInject constructor(
      * Watchdog: the heartbeat service is sticky and restarted on boot, but an OEM
      * task killer can take it down without either hook firing - tracking would then
      * silently stop until the app is next opened. This worker already runs every
-     * 15 minutes, so re-assert the service here. Started via an alarm PendingIntent
-     * because a background worker may not launch a foreground service directly on
-     * Android 12+, while EXACT alarm delivery grants the temporary allowlist that
-     * can. Inexact delivery gets the FGS-not-allowed allowlist on 12+ and the
-     * restart is silently dropped, so fall back to it only when the exact-alarm
-     * permission is missing (still correct pre-12, and harmless otherwise).
+     * 15 minutes, so re-assert the service here, via the backstop alarm: a
+     * background worker may not launch a foreground service directly on Android 12+.
      */
     private suspend fun ensureHeartbeatServiceRunning(serviceWanted: Boolean) {
         if (!serviceWanted || HeartbeatService.isRunning) return
-        val ctx = applicationContext
-        if (!PermissionManager.canRestartUnattended(ctx)) stoppedNotice.show().join()
-        val hasLocation =
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (!hasLocation) return
-        try {
-            val intent = Intent(ctx, HeartbeatService::class.java).apply {
-                setPackage(ctx.packageName)
-            }
-            val pi = PendingIntent.getForegroundService(
-                ctx, 0,
-                intent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            )
-            val alarmManager = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val triggerAt = SystemClock.elapsedRealtime() + 1000L
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi)
-                Log.i("MissedHeartbeatWorker", "Heartbeat service not running; scheduled restart")
-            } else {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi)
-                Log.w("MissedHeartbeatWorker", "Heartbeat service not running; exact-alarm permission missing, restart may be blocked")
-            }
-        } catch (e: Exception) {
-            Log.e("MissedHeartbeatWorker", "Failed to schedule heartbeat service restart", e)
+        if (PermissionManager.canRestartUnattended(applicationContext)) {
+            PulseBackstop(applicationContext).armRestart(1_000L)
+        } else {
+            stoppedNotice.show().join()
         }
     }
 

@@ -132,6 +132,11 @@
         </provider>
 
         <!-- Boot / app-update receiver to restart heartbeat service -->
+        <!-- Back-up alarm that wakes or restarts the heartbeat service -->
+        <receiver
+            android:name=".beacon.BackstopReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".beacon.BootReceiver"
             android:enabled="true"

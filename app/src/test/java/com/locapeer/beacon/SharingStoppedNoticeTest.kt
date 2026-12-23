@@ -21,6 +21,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
+import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [35])
@@ -65,6 +66,19 @@ class SharingStoppedNoticeTest {
 
     @Test fun `an SOS counts with sharing off`() = runBlocking {
         val notice = notice(sharing = false, sos = true)
+        notice.onServiceRunning().join()
+        notice.show().join()
+        assertTrue(shown() != null)
+    }
+
+    @Test fun `unreadable settings count as on, unless the service was switched off`() = runBlocking {
+        val prefs = mock(AppPreferences::class.java)
+        `when`(prefs.heartbeatEnabledStrict()).thenAnswer { throw IOException("unreadable") }
+        val notice = SharingStoppedNotice(app, prefs)
+        notice.onServiceRunning().join()
+        notice.onServiceSwitchedOff().join()
+        notice.show().join()
+        assertNull(shown())
         notice.onServiceRunning().join()
         notice.show().join()
         assertTrue(shown() != null)

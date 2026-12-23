@@ -266,8 +266,8 @@ class HeartbeatService : LifecycleService() {
     private val isStarted get() = stage != ServiceStage.STOPPED
     private val mayCollect get() = stage.mayCollect(isSos)
     private var startedByAlarm = false
-    /** This start failed, but a later one can work: leave an alarm behind when the service stops. */
-    private var restartLater = false
+    /** The service stops although it should run. */
+    private var startFailed = false
 
     private val streamHealth = LocationStreamHealth()
     private var recoveryBoostUntilMs = 0L
@@ -832,13 +832,7 @@ class HeartbeatService : LifecycleService() {
         // the command (an SOS or live-view request would otherwise run without a service).
         if (!foreground) {
             sosManager.onServiceStartRefused(intent?.action)
-            restartLater = intent?.action != ACTION_STOP && canRunInBackground()
-            // Otherwise the alarm is about to try again, and is expected to succeed.
-            if (intent?.action != ACTION_STOP &&
-                (startedByAlarm || !PermissionManager.canRestartUnattended(this))
-            ) {
-                val _ = stoppedNotice.show()
-            }
+            if (intent?.action != ACTION_STOP) onStartFailed()
             return START_NOT_STICKY
         }
         
@@ -889,7 +883,7 @@ class HeartbeatService : LifecycleService() {
                 isSos = false
                 intervalManager.setSosMode(enabled = false)
                 sosManager.onServiceSosChanged(false)
-                restartLater = false
+                startFailed = false
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -922,9 +916,13 @@ class HeartbeatService : LifecycleService() {
         return START_STICKY
     }
 
-    /** Without "Allow all the time" the system refuses every start that isn't made from the open app. */
-    private fun canRunInBackground(): Boolean =
-        PermissionManager.hasLocationPermission(this) && PermissionManager.hasBackgroundLocation(this)
+    private fun onStartFailed() {
+        startFailed = true
+        // Unless a permission is missing, the alarm is about to try again, and is expected to succeed.
+        if (startedByAlarm || !PermissionManager.canRestartUnattended(this)) {
+            val _ = stoppedNotice.show()
+        }
+    }
 
     /** Returns false when the service could not go foreground and has stopped itself. */
     @SuppressLint("MissingPermission")
@@ -990,7 +988,7 @@ class HeartbeatService : LifecycleService() {
                 // would leak location the user had switched off.
                 Log.e(TAG, "Failed to load settings; refusing to start location sharing", e)
                 currentSettings = AppSettings(heartbeatEnabled = false)
-                restartLater = canRunInBackground()
+                onStartFailed()
             }
             // The service is sticky and restarts with a null intent after process
             // death, so an active SOS must be restored from the persisted flag.
@@ -1642,6 +1640,9 @@ class HeartbeatService : LifecycleService() {
     override fun onDestroy() {
         sosManager.onServiceDestroyed()
         isRunning = false
+        if (!startFailed) {
+            val _ = stoppedNotice.onServiceSwitchedOff()
+        }
         stage = ServiceStage.STOPPED
         if (::arrivalAnnouncer.isInitialized) arrivalAnnouncer.reset()
         stopLocationWatchdog()
@@ -1656,7 +1657,11 @@ class HeartbeatService : LifecycleService() {
         }
         stopActivityRecognition()
         try {
-            if (restartLater) backstop.armRestart(restartDelayMs(startedByAlarm)) else backstop.cancel()
+            if (startFailed && PermissionManager.canLocateWhenClosed(this)) {
+                backstop.armRestart(restartDelayMs(startedByAlarm))
+            } else {
+                backstop.cancel()
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to update the backstop alarm", e)
         }

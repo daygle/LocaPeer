@@ -208,6 +208,18 @@ class HeartbeatReceiver @Inject constructor(
                 }
             }
             .launchIn(scope)
+        scope.launch {
+            // Everything a running app is sending is newer, or waits in the outbox.
+            val startedAt = System.currentTimeMillis() -
+                (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime())
+            try {
+                messageDao.markLostFailed(startedAt)
+                circleReceiptDao.markLostFailed(startedAt)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Log.w(TAG, "Failed to mark the messages that were never sent", e)
+            }
+        }
         // Channel names are user-visible: rebuild them when the app language changes.
         com.locapeer.util.AppLocale.changes.drop(1)
             .onEach { com.locapeer.util.AppNotifications.ensureChannels(context) }

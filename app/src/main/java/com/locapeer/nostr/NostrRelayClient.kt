@@ -320,7 +320,7 @@ class NostrRelayClient @Inject constructor(
     internal val legacySightings: SharedFlow<LegacySighting> = _legacySightings
 
     private val _okEvents by lazy { MutableSharedFlow<String>(extraBufferCapacity = 64) }
-    /** Emits Nostr event IDs that any relay accepted (OK true). */
+    /** Emits Nostr event IDs that any relay accepted (OK true), or took without ever answering. */
     val okEvents: SharedFlow<String> by lazy { _okEvents }
 
     private val _refusedEvents = MutableSharedFlow<String>(extraBufferCapacity = 64)
@@ -1370,12 +1370,17 @@ class NostrRelayClient @Inject constructor(
                 ok
             }
 
-        /** Drops the outbox rows of events assumed delivered; see [OutboxAckTracker.expire]. */
+        /** Settles events assumed delivered, as an OK would; see [OutboxAckTracker.expire]. */
         private fun removeExpiredAcks() {
             // Same clock as the stamp in sendTracked. A wall clock set forward would expire
             // every in-flight send at once, deleting outbox rows for events no relay accepted.
-            val rows = acks.expire(android.os.SystemClock.elapsedRealtime()).mapNotNull { it.pendingRowId }
-            if (rows.isNotEmpty()) scope.launch { rows.forEach { pendingMessageDao.deleteById(it) } }
+            val arrived = acks.expire(android.os.SystemClock.elapsedRealtime())
+            if (arrived.isNotEmpty()) scope.launch {
+                arrived.forEach { entry ->
+                    entry.pendingRowId?.let { pendingMessageDao.deleteById(it) }
+                    _okEvents.emit(entry.innerId)
+                }
+            }
         }
 
         /** The relay answered OK for [eventId]: settle its outbox row, or keep it for retry.
