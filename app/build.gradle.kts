@@ -187,6 +187,9 @@ android {
             // release. Granting native access to the unnamed module keeps the screenshot tests
             // working once that happens and removes the warning from every test run.
             it.jvmArgs("--enable-native-access=ALL-UNNAMED")
+            // PlayStoreTextTest reads these, so a changed text must run the tests again.
+            it.inputs.files(rootProject.fileTree("play-store") { include("**/*.txt") })
+                .withPathSensitivity(PathSensitivity.RELATIVE)
             it.systemProperty("roborazzi.test.record", recordScreenshots.toString())
             it.systemProperty("roborazzi.test.verify", (!recordScreenshots).toString())
         }

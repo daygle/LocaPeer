@@ -1,0 +1,50 @@
+LocaPeer lets you share your location with family and friends, and nobody else. Everything you share is encrypted on your phone and can only be opened by the person you sent it to. There is no account to create, no phone number or email to give, no ads and no analytics.
+
+Get started in a minute
+• Show your QR code or send an invite link
+• The other person accepts, and you both choose who shares with whom
+• See each other on the map
+
+You stay in control
+• Choose for each contact whether you send your location, receive theirs, both or neither
+• Share your exact position or only the approximate area
+• Share for a limited time, from 15 minutes to 12 hours
+• Set the days and hours when you share
+• Pause a contact at any time
+• Be told when someone gets an alert about your movements
+
+Know that everyone is OK
+• SOS sends your live location to the contacts you choose until you turn it off
+• Get an alert when a contact arrives at or leaves a place
+• Let chosen contacts know when you arrive somewhere, without showing them where it is
+• Get an alert when a contact is nearby, or when their updates stop
+
+Chat privately
+• Send messages, photos, short voice notes, small files and location pins
+• Create circles for your family, friends or a trip
+• Reply, react, edit and delete
+
+Look back
+• See past days on a map, or as a list of stops and trips
+• Decide how long your history is kept
+
+Private by design
+• End-to-end encrypted, with the data on your phone encrypted too
+• No central LocaPeer server holding your data. Encrypted updates travel through independent relays, and you can add your own
+• Lock the app with your fingerprint, face or screen lock
+• Open source, so anyone can check how it works
+
+Made for everyday use
+• Updates more often when you move and less often when you are still, to save battery
+• Light and dark themes, metric and imperial units
+• Available in more than 50 languages
+
+Location in the background
+LocaPeer uses your location in the background so your contacts can see where you are while the app is closed or not in use. This only happens while sharing or an SOS is on, and a notification is shown the whole time. You can turn sharing off whenever you like.
+
+Please note
+• SOS alerts your chosen contacts. It does not call emergency services
+• Both people need LocaPeer and an internet connection
+• Only share locations with the knowledge and agreement of everyone involved
+
+Map data © OpenStreetMap contributors

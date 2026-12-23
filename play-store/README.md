@@ -1,0 +1,18 @@
+# Play Store listing
+
+The text and images of the LocaPeer listing on Google Play. Nothing here is part of the app, and nothing is uploaded automatically: after a change, copy it into Play Console.
+
+Each language has a folder named after its Play Console code, such as `en-AU`.
+
+| File | Where it goes in Play Console | Limit |
+|---|---|---|
+| `title.txt` | App name | 30 characters |
+| `short-description.txt` | Short description | 80 characters |
+| `full-description.txt` | Full description | 4,000 characters |
+| `release-notes/<version>.txt` | Release notes of that version | 500 characters |
+| `feature-graphic.png` | Feature graphic | 1024 x 500 px |
+| `screenshots/` | Phone screenshots | 2 to 8 images |
+
+`PlayStoreTextTest` checks the limits, and that the texts use normal dashes.
+
+`StoreScreenshotsTest` draws the chat, message list, contacts and settings screenshots. Its comments explain how to run it, and how the map and history ones are taken.

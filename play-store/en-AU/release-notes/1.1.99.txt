@@ -1,0 +1,5 @@
+• Location sharing and an active SOS now recover better after a restart or if the app is closed suddenly
+• You are told if location sharing has stopped and can't restart by itself
+• Messages sent on a bad connection are kept and sent again
+• Set-up now asks for "Alarms & reminders" on phones that need it
+• Many smaller fixes in contacts, chats, alerts and location history

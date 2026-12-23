@@ -43,14 +43,14 @@ import org.robolectric.annotation.GraphicsMode
  * Renders real screens of the app with a fabricated cast of contacts, messages and locations, for
  * use as store images on Google Play and daygle.net.
  *
- * This is not a golden-image test: it writes PNGs into `store-screenshots/phone/` at the repository
+ * This is not a golden-image test: it writes PNGs into `play-store/en-AU/screenshots/` at the repository
  * root and never compares them, so run it by name:
  *
  *     ./gradlew :app:testDebugUnitTest --tests 'com.locapeer.store.StoreScreenshotsTest' \
  *         -Proborazzi.test.record=true
  *
  * 411x731dp at xxhdpi is 1233x2193 px (9:16). The emulator route captures the map screens at the
- * same `wm size 1233x2193` / `wm density 480`, so every store image in `store-screenshots/phone/`
+ * same `wm size 1233x2193` / `wm density 480`, so every store image in `play-store/en-AU/screenshots/`
  * shares one viewport. Each screen is composed standalone and fed a mocked ViewModel holding the
  * fake data below, so no database, relay or network is involved. The bottom navigation bar is part of
  * the app's NavHost (it needs a NavController and a settings flow), so it is not in these images,
@@ -63,7 +63,7 @@ import org.robolectric.annotation.GraphicsMode
  * for that debug run only:
  *
  *     adb shell am start -n com.locapeer/.store.DemoSeedActivity --ez seed true
- *     adb exec-out screencap -p > store-screenshots/phone/map.png
+ *     adb exec-out screencap -p > play-store/en-AU/screenshots/map.png
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -148,7 +148,7 @@ class StoreScreenshotsTest {
     private fun capture(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
         compose.setContent(content)
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage("../store-screenshots/phone/$name.png")
+        compose.onRoot().captureRoboImage("../play-store/en-AU/screenshots/$name.png")
     }
 
     /** "Just now" / "12 min ago" / "1 hour ago", mirroring DisplayFormat.relativeTimestamp. */
