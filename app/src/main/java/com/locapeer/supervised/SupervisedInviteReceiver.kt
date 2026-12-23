@@ -16,6 +16,8 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 const val ACTION_SUPERVISED_INVITE_ACCEPT = "com.locapeer.SUPERVISED_INVITE_ACCEPT"
@@ -71,15 +73,19 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
                     // Refuse if this device is already supervised or has a pending request:
                     // supervision is one-to-one, and accepting a second supervisor would
                     // silently orphan the first relationship.
-                    val settings = ep.prefs().settings.first()
-                    if (settings.supervisedModeEnabled) {
+                    // One accept at a time, so that two together can't both pass this check.
+                    val alreadySupervised = acceptMutex.withLock {
+                        val supervised = ep.prefs().settings.first().supervisedModeEnabled
+                        if (!supervised) ep.prefs().setSupervisedMode(enabled = true, supervisorPubkey = supervisorPubkey)
+                        supervised
+                    }
+                    if (alreadySupervised) {
                         withContext(Dispatchers.Main) {
                             Toast.makeText(localized, localized.getString(R.string.toast_already_supervised), Toast.LENGTH_SHORT).show()
                         }
                         ep.supervisionInviteResponder().respond(supervisorPubkey, accepted = false)
                         return@launchForBroadcast
                     }
-                    ep.prefs().setSupervisedMode(enabled = true, supervisorPubkey = supervisorPubkey)
                     // Supervision only works if the supervisor receives this device's
                     // location: promote the SEND role on their contact row (mirrors
                     // SettingsViewModel.enableSupervisedMode).
@@ -110,5 +116,6 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
 
     private companion object {
         const val TAG = "SupervisedInviteReceiver"
+        val acceptMutex = Mutex()
     }
 }

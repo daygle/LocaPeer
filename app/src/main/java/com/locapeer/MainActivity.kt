@@ -332,17 +332,17 @@ class MainActivity : AppCompatActivity() {
         if (navigateTo == "share-request") {
             // Only the sender's key is taken from the intent: the review screen loads the stored
             // request (name, relay, requested role) by that key, so nothing else here is trusted.
-            val pubkey = intent.getStringExtra(EXTRA_SENDER_PUBKEY) ?: return
+            val pubkey = intent.idExtra(EXTRA_SENDER_PUBKEY) ?: return
             pendingNavTarget.value = NavTarget("share-request", pubkey)
         } else if (navigateTo == "groupchat") {
             // Circle-message notification: peerId carries the circle id so Navigation deep-links
             // into the group chat (groupchat/{circleId}) rather than any 1:1 conversation.
-            val circleId = intent.getStringExtra("openCircle") ?: ""
+            val circleId = intent.idExtra("openCircle") ?: ""
             if (circleId.isNotEmpty()) {
                 pendingNavTarget.value = NavTarget("groupchat", circleId)
             }
         } else {
-            val peerId = intent.getStringExtra("openChat") ?: intent.getStringExtra("highlightPeer")
+            val peerId = intent.idExtra("openChat") ?: intent.idExtra("highlightPeer")
             // Exported entry point: a caller cannot supply the identity shown in chat.
             pendingNavTarget.value = NavTarget(navigateTo, peerId)
         }
@@ -350,6 +350,14 @@ class MainActivity : AppCompatActivity() {
         setIntent(Intent(intent).apply { removeExtra("navigateTo") })
     }
 }
+
+/** Longest contact or circle id taken from an intent; real ones are at most 64 characters. */
+private const val MAX_ID_EXTRA_CHARS = 128
+
+/** The id in extra [name], or null when missing or too long: any app can start this activity, and
+ *  the value becomes part of a navigation route. */
+internal fun Intent.idExtra(name: String): String? =
+    getStringExtra(name)?.takeIf { it.length <= MAX_ID_EXTRA_CHARS }
 
 data class NavTarget(
     val route: String,
