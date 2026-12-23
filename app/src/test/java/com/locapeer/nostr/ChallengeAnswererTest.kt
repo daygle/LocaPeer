@@ -2,7 +2,6 @@ package com.locapeer.nostr
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -12,14 +11,15 @@ class ChallengeAnswererTest {
     private val answers = mutableListOf<String>()
 
     private fun CoroutineScope.answerer(works: (String) -> Boolean = { true }) =
-        ChallengeAnswerer<String>(this, minIntervalMs = 1) { socket, challenge ->
+        ChallengeAnswerer<String>(this, minIntervalMs = 0) { socket, challenge ->
             answers += "$socket:$challenge"
             works(challenge)
         }
 
     private suspend fun ChallengeAnswerer<String>.send(socket: String, challenge: String) {
         onChallenge(socket, challenge)
-        delay(20)
+        // One thread and no waiting: a few turns are enough for the answer.
+        repeat(5) { yield() }
     }
 
     @Test fun `a challenge is answered once per socket`() {

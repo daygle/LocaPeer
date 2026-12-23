@@ -89,17 +89,21 @@ class ArrivalAnnouncerTest {
         announcer.onOwnFix(lat, 0.0, 10f, SystemClock.elapsedRealtimeNanos())
     }
 
-    /** Leaves and comes back until the setup, which is read in the background, has been noticed. */
-    private fun arriveHome(): NostrEvent? {
-        repeat(50) {
-            // Forget the last round, so that it starts outside: a departure sent from here could
-            // arrive after its caller has cleared [sent].
-            announcer.reset()
-            fix(0.05); fix(0.05)
-            fix(0.0); fix(0.0)
-            sent.poll(200, TimeUnit.MILLISECONDS)?.let { return it }
+    /** The setup is read in the background: waits until it has been noticed. */
+    private fun awaitAreas(loaded: Boolean) {
+        val areas = ArrivalAnnouncer::class.java.getDeclaredField("areas").apply { isAccessible = true }
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while ((areas.get(announcer) as List<*>).isNotEmpty() != loaded) {
+            assertTrue("the setup was not noticed", System.nanoTime() < deadline)
+            Thread.sleep(5)
         }
-        return null
+    }
+
+    /** Comes home once, and returns what was sent about it. */
+    private fun arriveHome(): NostrEvent? {
+        awaitAreas(loaded = true)
+        fix(0.05); fix(0.05); fix(0.0); fix(0.0)
+        return sent.poll(10, TimeUnit.SECONDS)
     }
 
     @Test
@@ -123,8 +127,7 @@ class ArrivalAnnouncerTest {
             db.geofenceAnnouncementDao().deleteForRecipient(friend)
             assertTrue(db.geofenceAnnouncementDao().observeAll().first().isEmpty())
         }
-        Thread.sleep(300)
-        sent.clear()
+        awaitAreas(loaded = false)
         fix(0.05); fix(0.05); fix(0.0); fix(0.0)
         assertNull(sent.poll(300, TimeUnit.MILLISECONDS))
     }
@@ -132,8 +135,7 @@ class ArrivalAnnouncerTest {
     @Test
     fun `an old cached fix is not taken for the current position`() {
         tell(friend)
-        arriveHome()
-        sent.clear()
+        assertTrue(arriveHome() != null)
         repeat(2) {
             ShadowSystemClock.advanceBy(Duration.ofMinutes(5))
             announcer.onOwnFix(0.05, 0.0, 10f, SystemClock.elapsedRealtimeNanos() - 180_000_000_000L)
