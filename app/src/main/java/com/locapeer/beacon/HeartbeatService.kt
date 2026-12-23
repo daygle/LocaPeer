@@ -832,7 +832,7 @@ class HeartbeatService : LifecycleService() {
         // the command (an SOS or live-view request would otherwise run without a service).
         if (!foreground) {
             sosManager.onServiceStartRefused(intent?.action)
-            restartLater = intent?.action != ACTION_STOP && canRunInBackground()
+            restartLater = intent?.action != ACTION_STOP && PermissionManager.canLocateWhenClosed(this)
             // Otherwise the alarm is about to try again, and is expected to succeed.
             if (intent?.action != ACTION_STOP &&
                 (startedByAlarm || !PermissionManager.canRestartUnattended(this))
@@ -922,10 +922,6 @@ class HeartbeatService : LifecycleService() {
         return START_STICKY
     }
 
-    /** Without "Allow all the time" the system refuses every start that isn't made from the open app. */
-    private fun canRunInBackground(): Boolean =
-        PermissionManager.hasLocationPermission(this) && PermissionManager.hasBackgroundLocation(this)
-
     /** Returns false when the service could not go foreground and has stopped itself. */
     @SuppressLint("MissingPermission")
     private fun startForegroundAndBroadcast(): Boolean {
@@ -990,7 +986,7 @@ class HeartbeatService : LifecycleService() {
                 // would leak location the user had switched off.
                 Log.e(TAG, "Failed to load settings; refusing to start location sharing", e)
                 currentSettings = AppSettings(heartbeatEnabled = false)
-                restartLater = canRunInBackground()
+                restartLater = PermissionManager.canLocateWhenClosed(this@HeartbeatService)
             }
             // The service is sticky and restarts with a null intent after process
             // death, so an active SOS must be restored from the persisted flag.

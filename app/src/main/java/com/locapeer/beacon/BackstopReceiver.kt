@@ -25,9 +25,8 @@ class BackstopReceiver : BroadcastReceiver() {
 
 /** Starts the service, or passes the alarm on to it. Returns false when it stays down. */
 internal fun wakeService(context: Context, isRunning: Boolean, isRetry: Boolean): Boolean {
-    // Started without these, the service could not go foreground and the app would crash.
-    val permitted = PermissionManager.hasLocationPermission(context) && PermissionManager.hasBackgroundLocation(context)
-    if (!isRunning && !permitted) return false
+    // From Android 14 the service could not go foreground, and the app would crash.
+    if (!isRunning && !PermissionManager.canLocateWhenClosed(context)) return false
     return try {
         context.startForegroundService(Intent(context, HeartbeatService::class.java).setAction(ACTION_PULSE_CHECK)) != null
     } catch (e: IllegalStateException) {

@@ -6,6 +6,7 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.ContextWrapper
 import android.content.Intent
+import com.locapeer.onboarding.PermissionManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -69,6 +70,13 @@ class PulseBackstopTest {
         grantLocation()
         assertTrue(wakeService(phone, isRunning = false, isRetry = false))
         assertEquals(1, phone.starts)
+    }
+
+    @Config(sdk = [29])
+    @Test fun `Android 10 restarts with location while using the app`() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        assertTrue(wakeService(app(refuses = false), isRunning = false, isRetry = false))
+        assertTrue(PermissionManager.canRestartUnattended(app))
     }
 
     @Test fun `a refused start is retried once with an exact alarm`() {

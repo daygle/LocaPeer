@@ -68,13 +68,18 @@ object PermissionManager {
         }
     }
 
+    /** Whether a location service started while the app is closed gets the location. Android 10
+     *  gives it with "While using the app" too; later versions need "Allow all the time". */
+    fun canLocateWhenClosed(context: Context): Boolean =
+        hasLocationPermission(context) &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || hasBackgroundLocation(context))
+
     /**
-     * Whether the location service can come back by itself after it died. Android refuses that
-     * without "Allow all the time", and from Android 12 also unless an exact alarm starts it or
-     * battery optimisation is off.
+     * Whether the location service can come back by itself after it died. From Android 12 the
+     * system refuses that unless an exact alarm starts it or battery optimisation is off.
      */
     fun canRestartUnattended(context: Context): Boolean =
-        hasLocationPermission(context) && hasBackgroundLocation(context) &&
+        canLocateWhenClosed(context) &&
             (canScheduleExactAlarms(context) || isIgnoringBatteryOptimizations(context))
 
     fun hasLocationPermission(context: Context): Boolean =
