@@ -104,6 +104,9 @@ private const val STATIONARY_ANCHOR_BOOST_MS = 20_000L
  * seconds old and hundreds of metres behind where the device actually stopped.
  */
 private const val ARRIVAL_FIX_MAX_AGE_MS = 0L
+/** How long startup waits for the system's last known position before it schedules the first
+ *  heartbeat anyway. The first live fix sends one by itself. */
+private const val LAST_KNOWN_FIX_TIMEOUT_MS = 2_000L
 /** How long the AR arrival fast path waits for that fresh fix before giving up (the
  *  normal GPS transition still covers the arrival at its slower pace). */
 private const val ARRIVAL_FIX_TIMEOUT_MS = 10_000L
@@ -302,14 +305,10 @@ class HeartbeatService : LifecycleService() {
      */
     @Volatile private var awaitingFreshFix = false
 
-    private var isStarted = false
-    /** Set once startup has loaded settings and restored any persisted SOS. */
-    @Volatile private var startupComplete = false
-
-    /** The stored settings are in [currentSettings] and allow the service to run. Until then only an
-     *  SOS may start GPS or send: the defaults say that sharing is on with no schedule. */
-    private var settingsApplied = false
-    private val mayRun get() = settingsApplied || isSos
+    /** Read and changed on the main thread only. */
+    private var stage = ServiceStage.STOPPED
+    private val isStarted get() = stage != ServiceStage.STOPPED
+    private val mayCollect get() = stage.mayCollect(isSos)
 
     private val streamHealth = LocationStreamHealth()
     private var recoveryBoostUntilMs = 0L
@@ -730,9 +729,8 @@ class HeartbeatService : LifecycleService() {
             // Backstop against posts that land after onDestroy (which clears pending
             // callbacks before this could be re-posted): without it one stale post
             // re-arms the self-rescheduling loop in a destroyed service.
-            if (!isStarted) return
-            // Startup schedules a pulse of its own once the settings are in.
-            if (!mayRun) return
+            // While the settings are loading it is dropped too: startup schedules its own pulse.
+            if (!mayCollect) return
             // Consumed by every run, so a forced pulse that ends early can't leak the flag.
             val forced = forcePulse
             forcePulse = false
@@ -945,7 +943,7 @@ class HeartbeatService : LifecycleService() {
                 // Until startup has loaded settings and restored a persisted SOS, a change seen
                 // here can't be judged: "sharing is off" would otherwise stop an SOS that is
                 // about to be restored. Startup applies the settings it loads itself.
-                if (!isStarted || !startupComplete) return@collect
+                if (stage != ServiceStage.RUNNING) return@collect
 
                 var needsRequestUpdate = false
                 var needsReschedule = false
@@ -1074,7 +1072,7 @@ class HeartbeatService : LifecycleService() {
                 // A viewer's lease just went active. Switch GPS to the fast/high-accuracy
                 // live profile and pulse now instead of waiting out the current interval.
                 // Before the settings are in, the lease is kept and startup's own pulse applies it.
-                if (isStarted && mayRun) {
+                if (mayCollect) {
                     // Record the state the request is being rebuilt for, so the pulse this
                     // triggers doesn't see a "transition" and reboot GPS a second time
                     // (each reboot waits afresh for an accurate first fix).
@@ -1084,7 +1082,7 @@ class HeartbeatService : LifecycleService() {
                 }
             }
             ACTION_ACTIVITY_TRANSITION -> {
-                if (!startupComplete && arGeneration == 0L && hasActivityRecognitionPermission()) {
+                if (stage == ServiceStage.LOADING && arGeneration == 0L && hasActivityRecognitionPermission()) {
                     // Only the latest ENTER describes the current activity.
                     startupTransition = intent
                 } else {
@@ -1141,81 +1139,70 @@ class HeartbeatService : LifecycleService() {
         }
 
         if (isStarted) return true
-        isStarted = true
+        stage = ServiceStage.LOADING
 
         lifecycleScope.launch {
-            // Released on every exit (normal finish, the early stop, a throw, cancellation), so
-            // the settings collector's startup gate can never stay closed for the service's life.
             try {
-                try {
-                    // Strict read: prefs.settings substitutes defaults (sharing ON) if the
-                    // DataStore read fails, so a failure here must stop the service instead.
-                    // AND both reads so a stale or defaulted ON can never override a stored OFF.
-                    val heartbeatStored = prefs.heartbeatEnabledStrict()
-                    val loaded = prefs.settings.first()
-                    currentSettings = loaded.copy(
-                        heartbeatEnabled = loaded.heartbeatEnabled && heartbeatStored
-                    )
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Fail closed: starting location sharing because settings could not be read
-                    // would leak location the user had switched off.
-                    Log.e(TAG, "Failed to load settings; refusing to start location sharing", e)
-                    currentSettings = AppSettings(heartbeatEnabled = false)
-                }
-                // The service is sticky and restarts with a null intent after process
-                // death, so an active SOS must be restored from the persisted flag.
-                if (!sosCommandReceived && sosManager.shouldResumeSos(currentSettings.sosActive)) {
-                    val hasRecipient = sharingConfigDao.getAll().any { it.isSosContact }
-                    // Loading the contacts suspends. An explicit command may have arrived meanwhile.
-                    if (!sosCommandReceived && isStarted) {
-                        if (hasRecipient) {
-                            isSos = true
-                            intervalManager.setSosMode(enabled = true)
-                            sosManager.onServiceSosChanged(true)
-                            updateLocationRequest()
-                            updateServiceNotification()
-                        } else {
-                            Log.w(TAG, "Persisted SOS state disabled: no SOS contacts configured")
-                            sosManager.onServiceSosChanged(false)
-                        }
+                // Strict read: prefs.settings substitutes defaults (sharing ON) if the
+                // DataStore read fails, so a failure here must stop the service instead.
+                // AND both reads so a stale or defaulted ON can never override a stored OFF.
+                val heartbeatStored = prefs.heartbeatEnabledStrict()
+                val loaded = prefs.settings.first()
+                currentSettings = loaded.copy(
+                    heartbeatEnabled = loaded.heartbeatEnabled && heartbeatStored
+                )
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Fail closed: starting location sharing because settings could not be read
+                // would leak location the user had switched off.
+                Log.e(TAG, "Failed to load settings; refusing to start location sharing", e)
+                currentSettings = AppSettings(heartbeatEnabled = false)
+            }
+            // The service is sticky and restarts with a null intent after process
+            // death, so an active SOS must be restored from the persisted flag.
+            if (!sosCommandReceived && sosManager.shouldResumeSos(currentSettings.sosActive)) {
+                val hasRecipient = sharingConfigDao.getAll().any { it.isSosContact }
+                // Loading the contacts suspends. An explicit command may have arrived meanwhile.
+                if (!sosCommandReceived && isStarted) {
+                    if (hasRecipient) {
+                        isSos = true
+                        intervalManager.setSosMode(enabled = true)
+                        sosManager.onServiceSosChanged(true)
+                        updateLocationRequest()
+                        updateServiceNotification()
+                    } else {
+                        Log.w(TAG, "Persisted SOS state disabled: no SOS contacts configured")
+                        sosManager.onServiceSosChanged(false)
                     }
                 }
-                // A sticky restart (or a stale start) with sharing off and no SOS has nothing to do.
-                if (!currentSettings.heartbeatEnabled && !isSos) {
-                    Log.i(TAG, "Location sharing is off and SOS is not active: stopping")
-                    stopSelf()
-                    return@launch
-                }
-                settingsApplied = true
-                // Start GPS and activity recognition only now that the real settings are loaded:
-                // with the defaults (sharing on, no schedule) a sticky restart with sharing off
-                // would briefly switch GPS on before stopping.
-                if (ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                    ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                    updateLocationRequest()
-                } else {
-                    Log.e(TAG, "Cannot start location updates: permission missing")
-                }
-                startActivityRecognition()
-                startupTransition?.let { handleActivityTransition(it) }
-                startupTransition = null
-                relayClient.connect()
-                // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
-                // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.
-                kotlinx.coroutines.withTimeoutOrNull(5_000L) { seedLocationFromLastKnown() }
-                reschedulePulse()
-            } finally {
-                startupTransition = null
-                startupComplete = true
             }
-            // Sharing switched off while startup was loading: the settings collector skipped
-            // that change behind its startup gate, so apply it now (an SOS keeps running).
-            if (isStarted && !currentSettings.heartbeatEnabled && !isSos) {
-                Log.i(TAG, "Location sharing was switched off during startup: stopping")
+            // A sticky restart (or a stale start) with sharing off and no SOS has nothing to do.
+            if (!currentSettings.heartbeatEnabled && !isSos) {
+                Log.i(TAG, "Location sharing is off and SOS is not active: stopping")
                 stopSelf()
+                return@launch
             }
+            // From here the settings collector applies every change. One made while they were
+            // loading is in [currentSettings] already.
+            stage = ServiceStage.RUNNING
+            // Start GPS and activity recognition only now that the real settings are loaded:
+            // with the defaults (sharing on, no schedule) a sticky restart with sharing off
+            // would briefly switch GPS on before stopping.
+            if (ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(this@HeartbeatService, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                updateLocationRequest()
+            } else {
+                Log.e(TAG, "Cannot start location updates: permission missing")
+            }
+            startActivityRecognition()
+            startupTransition?.let { handleActivityTransition(it) }
+            startupTransition = null
+            relayClient.connect()
+            // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
+            // by the lastLat/lastLng == 0.0 guard before the location callback has a chance to fire.
+            kotlinx.coroutines.withTimeoutOrNull(LAST_KNOWN_FIX_TIMEOUT_MS) { seedLocationFromLastKnown() }
+            reschedulePulse()
         }
         return true
     }
@@ -1346,7 +1333,7 @@ class HeartbeatService : LifecycleService() {
 
     @SuppressLint("MissingPermission")
     private fun updateLocationRequest() {
-        if (!mayRun) return
+        if (!mayCollect) return
         // If the global schedule is inactive, don't start location updates.
         // The heartbeatRunnable will re-check and resume them when the schedule re-opens.
         if (!sharingWindowOpen()) {
@@ -1512,7 +1499,7 @@ class HeartbeatService : LifecycleService() {
      * the foreground refresh is cheap.
      */
     private fun refreshActivityRecognition() {
-        if (!startupComplete) return // Startup reads the current permission before subscribing.
+        if (stage != ServiceStage.RUNNING) return // Startup reads the current permission before subscribing.
         when (arRegistrationAction(
             granted = hasActivityRecognitionPermission(),
             registered = activityRecognitionRegistered
@@ -2036,8 +2023,7 @@ class HeartbeatService : LifecycleService() {
     override fun onDestroy() {
         sosManager.onServiceDestroyed()
         isRunning = false
-        isStarted = false
-        settingsApplied = false
+        stage = ServiceStage.STOPPED
         if (::arrivalAnnouncer.isInitialized) arrivalAnnouncer.reset()
         stopLocationWatchdog()
         handler.removeCallbacks(heartbeatRunnable)
