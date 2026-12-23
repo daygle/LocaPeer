@@ -6,28 +6,19 @@ import com.locapeer.data.dao.AssignmentWithArea
 import com.locapeer.data.dao.GeofenceAnnouncementDao
 import com.locapeer.data.dao.GeofenceAssignmentDao
 import com.locapeer.data.dao.GeofenceDao
-import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.entity.GeofenceAnnouncementEntity
 import com.locapeer.data.entity.GeofenceAssignmentEntity
 import com.locapeer.data.entity.GeofenceEntity
-import com.locapeer.data.entity.HeartbeatEntity
-import com.locapeer.data.entity.PeerEntity
 import com.locapeer.settings.AppPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import com.locapeer.util.launchToCompletion
 import java.util.UUID
 import javax.inject.Inject
-
-data class BroadcasterWithLocation(
-    val peer: PeerEntity,
-    val lastHeartbeat: HeartbeatEntity?
-)
 
 @HiltViewModel
 class GeofenceViewModel @Inject constructor(
@@ -35,7 +26,6 @@ class GeofenceViewModel @Inject constructor(
     private val assignmentDao: GeofenceAssignmentDao,
     private val announcementDao: GeofenceAnnouncementDao,
     private val peerDao: PeerDao,
-    private val heartbeatDao: HeartbeatDao,
     appPreferences: AppPreferences
 ) : ViewModel() {
 
@@ -66,48 +56,39 @@ class GeofenceViewModel @Inject constructor(
     val receiveContacts = peerDao.getReceiveContacts()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    val receiveContactsWithLocation = combine(
-        peerDao.getReceiveContacts(),
-        heartbeatDao.getLatestHeartbeatPerDevice()
-    ) { peers, heartbeats ->
-        val hbMap = heartbeats.associateBy { it.deviceId }
-        peers.map { peer -> BroadcasterWithLocation(peer, hbMap[peer.deviceId]) }
-        // Stop re-querying on every incoming heartbeat once the screen is off-screen.
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     /** Assignments (area + trigger) that watch a single tracked contact. */
     fun assignmentsForContact(deviceId: String): Flow<List<AssignmentWithArea>> =
         assignmentDao.observeAssignmentsForContact(deviceId)
 
     // --- Geofence areas ---
-    // Writes run to completion: an import queues one create per area and the user may leave
-    // right after, and deleting an area is two steps that must not stop halfway.
+    // Writes run to completion: the user may leave right after starting one.
 
     fun createArea(name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String? = null) {
+        launchToCompletion { geofenceDao.upsert(newArea(name, lat, lng, radiusMetres, polygon)) }
+    }
+
+    internal fun importAreas(areas: List<GeofenceExchange.ImportedArea>) {
         launchToCompletion {
-            geofenceDao.upsert(
-                GeofenceEntity(
-                    id = UUID.randomUUID().toString(),
-                    name = capAreaName(name),
-                    lat = lat,
-                    lng = lng,
-                    radiusMetres = radiusMetres,
-                    polygon = polygon
-                )
-            )
+            geofenceDao.upsertAll(areas.map { newArea(it.name, it.lat, it.lng, it.radiusMetres, it.polygon) })
         }
     }
+
+    private fun newArea(name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String?) =
+        GeofenceEntity(
+            id = UUID.randomUUID().toString(),
+            name = capAreaName(name),
+            lat = lat,
+            lng = lng,
+            radiusMetres = radiusMetres,
+            polygon = polygon
+        )
 
     fun updateArea(area: GeofenceEntity) {
         launchToCompletion { geofenceDao.upsert(area.copy(name = capAreaName(area.name))) }
     }
 
     fun deleteArea(area: GeofenceEntity) {
-        launchToCompletion {
-            assignmentDao.deleteForGeofence(area.id)
-            announcementDao.deleteForGeofence(area.id)
-            geofenceDao.delete(area)
-        }
+        launchToCompletion { geofenceDao.deleteWithUses(area) }
     }
 
     // --- Telling contacts about this user ---
