@@ -215,7 +215,7 @@ class HeartbeatSender @Inject constructor(
                     // The supervisor always gets the exact position while supervised.
                     val suburb = cfg.effectivePrecision() == PrecisionMode.SUBURB && !reading.isSos && !toSupervisor
                     // Tell the recipient if updates stop on purpose before the next one is due
-                    // (their missed-update alert fires after twice the interval), so a schedule
+                    // (see overdueAfterMs for when their missed-update alert fires), so a schedule
                     // window closing isn't mistaken for this device going dark.
                     val quietUntil = if (reading.isSos) 0L else SharingSchedule.quietUntilMs(
                         // The supervisor is exempt from both schedules, so nothing should
