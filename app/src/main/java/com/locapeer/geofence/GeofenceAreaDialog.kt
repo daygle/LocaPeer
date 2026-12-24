@@ -2,12 +2,10 @@ package com.locapeer.geofence
 
 import android.Manifest
 import android.widget.Toast
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.core.app.ActivityCompat
 import com.locapeer.onboarding.PermissionManager
+import com.locapeer.onboarding.rememberPermissionRefusal
 import com.locapeer.ui.components.AppSlider
 import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
@@ -162,18 +160,13 @@ internal fun GeofenceAreaDialog(
         }
     }
 
-    val activity = LocalActivity.current
-    var rationaleBefore by rememberSaveable { mutableStateOf(false) }
-    fun locationRationale() = activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
-        activity, Manifest.permission.ACCESS_FINE_LOCATION
-    )
+    val locationRefusal = rememberPermissionRefusal(Manifest.permission.ACCESS_FINE_LOCATION)
     val askForLocation = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { granted ->
         when {
             granted.values.any { it } -> goToMyLocation()
-            PermissionManager.refusedWithoutAsking(rationaleBefore, locationRationale()) ->
-                PermissionManager.openAppDetailsSettings(context)
+            locationRefusal.onRefused() -> PermissionManager.openAppDetailsSettings(context)
         }
     }
 
@@ -378,7 +371,7 @@ internal fun GeofenceAreaDialog(
                             onClick = {
                                 if (PermissionManager.hasLocationPermission(context)) goToMyLocation()
                                 else {
-                                    rationaleBefore = locationRationale()
+                                    locationRefusal.onAsk()
                                     askForLocation.launch(
                                         arrayOf(
                                             Manifest.permission.ACCESS_FINE_LOCATION,

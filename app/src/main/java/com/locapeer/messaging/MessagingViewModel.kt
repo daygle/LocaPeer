@@ -839,13 +839,21 @@ class MessagingViewModel @Inject constructor(
                     sent = media != null && sendMediaMessage(msg.peerId, media, msg.contentType, msg.content)
                 }
             } finally {
-                if (sent) messageDao.deleteById(msg.id) else messageDao.releaseFailed(msg.id)
+                if (sent) {
+                    messageDao.deleteById(msg.id)
+                    mediaCache.dropDeleted()
+                } else messageDao.releaseFailed(msg.id)
             }
         }
     }
 
     /** The message [id] quotes, as a list that is empty once that message is gone. */
     fun observeQuoted(id: String): Flow<List<MessageEntity>> = messageDao.observeQuoted(id)
+
+    /** Returns once the message [id] is no longer stored. */
+    suspend fun awaitDeleted(id: String) {
+        val _ = messageDao.observeQuoted(id).first { it.isEmpty() }
+    }
 
     /**
      * Replace the text of one of the user's own text messages, here and for the contact (or every

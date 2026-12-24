@@ -210,6 +210,11 @@ fun GroupChatScreen(
     }
 
     fullscreenImage?.let { msg ->
+        // Closed when the photo is deleted meanwhile, by its sender for example.
+        LaunchedEffect(msg.id) {
+            vm.awaitDeleted(msg.id)
+            fullscreenImage = null
+        }
         ImageViewerDialog(
             base64 = msg.mediaBase64.orEmpty(),
             onSave = { saveAttachment(msg) },
