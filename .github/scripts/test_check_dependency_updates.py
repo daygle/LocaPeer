@@ -118,6 +118,19 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(vulnerabilities, [])
         self.assertEqual(failures, ["OSV vulnerability scan: expected one result per query"])
 
+    def test_empty_osv_result_is_reported_alongside_known_findings(self):
+        payloads = vulnerable_responses()
+        batch = json.loads(payloads[OSV_QUERYBATCH_URL])
+        clean = next(i for i, result in enumerate(batch["results"]) if not result.get("vulns"))
+        batch["results"][clean] = None
+        payloads[OSV_QUERYBATCH_URL] = json.dumps(batch)
+
+        _, vulnerabilities, failures, _ = run_checker(REPO_CLEAN, payloads)
+
+        self.assertEqual(len(vulnerabilities), 1)
+        self.assertEqual(len(failures), 1)
+        self.assertIn("malformed result", failures[0])
+
     def test_osv_continuation_is_reported_alongside_known_findings(self):
         payloads = vulnerable_responses()
         batch = json.loads(payloads[OSV_QUERYBATCH_URL])
