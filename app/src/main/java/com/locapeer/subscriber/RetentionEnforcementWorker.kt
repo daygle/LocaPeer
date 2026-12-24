@@ -63,6 +63,8 @@ class RetentionEnforcementWorker @AssistedInject constructor(
         // TTL cleanup were skipped with no retry.
         return try {
             val settings = prefs.settings.first()
+            // The defaults would delete what the user may have chosen to keep.
+            if (settings.unreadable) return Result.retry()
             val peers = peerDao.getAllPeers().first()
             // Every contact, not only those with a stored settings row: the row is created the
             // first time any per-contact setting is changed, so a contact never touched has none.

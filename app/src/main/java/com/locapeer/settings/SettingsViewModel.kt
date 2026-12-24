@@ -597,7 +597,7 @@ class SettingsViewModel @Inject constructor(
                             val locallySupervised = sharingConfigDao.getAll()
                                 .filter { it.isMySupervised }
                                 .mapTo(HashSet()) { it.peerDeviceId.lowercase(Locale.ROOT) }
-                            val validContacts = BackupValidation.uniqueContacts(backup.contacts
+                            val validContacts = backup.contacts
                                 .filter { c ->
                                     PUBKEY_REGEX.matches(c.publicKeyHex.lowercase(Locale.ROOT)) &&
                                         c.deviceId.equals(c.publicKeyHex, ignoreCase = true)
@@ -622,9 +622,9 @@ class SettingsViewModel @Inject constructor(
                                             )
                                         }
                                     )
-                                })
+                                }
                             if (validContacts.size != backup.contacts.size) {
-                                Log.w(TAG, "Skipped ${backup.contacts.size - validContacts.size} malformed or repeated contact(s) in backup")
+                                Log.w(TAG, "Skipped ${backup.contacts.size - validContacts.size} malformed contact(s) in backup")
                             }
                             validContacts.forEach { c ->
                                 // The file's URL wins when it is usable; otherwise the contact keeps
@@ -672,7 +672,9 @@ class SettingsViewModel @Inject constructor(
                                     }
                                 }
                             }
-                            validContacts.size
+                            // A contact listed twice is restored entry by entry, so that what only
+                            // the first one holds, such as a pause, stays. It counts once.
+                            validContacts.distinctBy { it.deviceId }.size
                         }
                         // Re-arm the expiry worker for every restored temp share: without it a
                         // restored share would stay on past its deadline until manually cleared.

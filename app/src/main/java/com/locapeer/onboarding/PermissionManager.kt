@@ -108,6 +108,15 @@ object PermissionManager {
         startSettings(context, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
     }
 
+    /**
+     * Whether a refused request was most likely answered by Android itself, because the permission
+     * was refused for good before, so only its settings can allow it now. Someone who refuses in the
+     * dialog has a rationale due before or after it. Both are the answers of
+     * shouldShowRequestPermissionRationale; closing the very first dialog looks the same.
+     */
+    fun refusedWithoutAsking(rationaleBefore: Boolean, rationaleAfter: Boolean): Boolean =
+        !rationaleBefore && !rationaleAfter
+
     /** Open the app's own system-settings page, where "Allow all the time" (background
      *  location) lives on Android 11+. A runtime request for the background permission
      *  is silently denied there, so settings is the only reliable route. */

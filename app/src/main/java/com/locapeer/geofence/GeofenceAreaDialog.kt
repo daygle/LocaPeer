@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.app.ActivityCompat
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.ui.components.AppSlider
@@ -162,15 +163,17 @@ internal fun GeofenceAreaDialog(
     }
 
     val activity = LocalActivity.current
+    var rationaleBefore by rememberSaveable { mutableStateOf(false) }
+    fun locationRationale() = activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
+        activity, Manifest.permission.ACCESS_FINE_LOCATION
+    )
     val askForLocation = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { granted ->
         when {
             granted.values.any { it } -> goToMyLocation()
-            // Refused for good: Android no longer asks, so only its settings can allow it.
-            activity != null && !ActivityCompat.shouldShowRequestPermissionRationale(
-                activity, Manifest.permission.ACCESS_FINE_LOCATION
-            ) -> PermissionManager.openAppDetailsSettings(context)
+            PermissionManager.refusedWithoutAsking(rationaleBefore, locationRationale()) ->
+                PermissionManager.openAppDetailsSettings(context)
         }
     }
 
@@ -374,12 +377,15 @@ internal fun GeofenceAreaDialog(
                         SmallFloatingActionButton(
                             onClick = {
                                 if (PermissionManager.hasLocationPermission(context)) goToMyLocation()
-                                else askForLocation.launch(
-                                    arrayOf(
-                                        Manifest.permission.ACCESS_FINE_LOCATION,
-                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                else {
+                                    rationaleBefore = locationRationale()
+                                    askForLocation.launch(
+                                        arrayOf(
+                                            Manifest.permission.ACCESS_FINE_LOCATION,
+                                            Manifest.permission.ACCESS_COARSE_LOCATION
+                                        )
                                     )
-                                )
+                                }
                             },
                             containerColor = MaterialTheme.colorScheme.secondaryContainer
                         ) {

@@ -133,7 +133,7 @@ class MessageNotifier @Inject constructor(
         // Tag a circle so it doesn't read as a 1:1 from someone named after the circle.
         if (isCircle) builder.setSubText(context.getString(R.string.circles_title))
         // With app lock on, nothing can be sent or changed without unlocking the app first.
-        if (!prefs.settings.first().appLockEnabled) {
+        if (!prefs.settings.first().needsAppUnlock) {
             builder.addAction(replyAction(conversationId, isCircle))
             builder.addAction(markReadAction(conversationId, isCircle))
         }

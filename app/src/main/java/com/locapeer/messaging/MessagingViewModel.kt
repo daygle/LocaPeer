@@ -363,7 +363,7 @@ class MessagingViewModel @Inject constructor(
             // user has already chosen to delete sitting in their list.
             try {
                 prefs.addLeftCircle(circleId, creator)
-                deletingMedia { messageDao.deleteAllForGroup(circleId) }
+                messageDao.deleteAllForGroup(circleId)
                 messageReactionDao.deleteOrphans()
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
@@ -412,7 +412,7 @@ class MessagingViewModel @Inject constructor(
                     // circles are disbanded, not left - but still record the removal. Without it a
                     // member's straggler would silently re-create a circle the user removed.
                     prefs.addLeftCircle(circleId, owner)
-                    deletingMedia { messageDao.deleteAllForGroup(circleId) }
+                    messageDao.deleteAllForGroup(circleId)
                     messageReactionDao.deleteOrphans()
                     circleDao.clearMembers(circleId)
                     circleDao.deleteCircle(circleId)
@@ -445,7 +445,7 @@ class MessagingViewModel @Inject constructor(
                 // Remember we left so an incoming straggler can't re-materialise the circle.
                 prefs.addLeftCircle(circleId, circle.creatorPubkey)
                 // Drop our local copy of the circle, its membership and its messages.
-                deletingMedia { messageDao.deleteAllForGroup(circleId) }
+                messageDao.deleteAllForGroup(circleId)
                 messageReactionDao.deleteOrphans()
                 circleDao.clearMembers(circleId)
                 circleDao.deleteCircle(circleId)
@@ -533,36 +533,19 @@ class MessagingViewModel @Inject constructor(
     /** The newest [limit] messages of a 1:1 thread, without media bytes (see [loadMedia]). */
     fun getMessages(peerId: String, limit: Int) = messageDao.getRecentMessagesForPeer(peerId, limit)
 
-    /**
-     * Media bytes of recently shown bubbles, keyed by message id and bounded by size (characters
-     * of Base64), so scrolling back over a photo doesn't re-read it from the database each time.
-     * Entries for deleted messages are dropped with them; the whole cache goes with the screen.
-     */
-    private val mediaReadMutex = kotlinx.coroutines.sync.Mutex()
-    private val mediaCache = object : android.util.LruCache<String, String>(MEDIA_CACHE_CHARS) {
-        override fun sizeOf(key: String, value: String): Int = value.length
+    /** Media of the bubbles shown on this screen. Messages can be deleted from anywhere (the other
+     *  side, a disbanded circle, the retention run), so it follows [MediaCache.deletions]. */
+    private val mediaCache = ChatMediaCache(messageDao, MEDIA_CACHE_CHARS)
+
+    init {
+        viewModelScope.launch { MediaCache.deletions.collect { mediaCache.dropDeleted() } }
     }
 
     /** Synchronous cache peek for a bubble's first frame. */
-    fun cachedMedia(messageId: String): String? = mediaCache.get(messageId)
+    fun cachedMedia(messageId: String): String? = mediaCache.peek(messageId)
 
     /** A message's media bytes: from the cache, else read once from the database. */
-    suspend fun loadMedia(messageId: String): String? =
-        mediaCache.get(messageId) ?: mediaReadMutex.withLock {
-            mediaCache.get(messageId) ?: messageDao.getMediaBase64(messageId)?.also { mediaCache.put(messageId, it) }
-        }
-
-    /**
-     * Runs [delete] and drops the media of the messages it removed. Other conversations stay
-     * cached, and a read that began before can't put deleted bytes back.
-     */
-    private suspend fun deletingMedia(delete: suspend () -> Unit) = mediaReadMutex.withLock {
-        delete()
-        for (ids in mediaCache.snapshot().keys.chunked(500)) {
-            val retained = messageDao.existingMessageIds(ids).toHashSet()
-            ids.filterNot { it in retained }.forEach { mediaCache.remove(it) }
-        }
-    }
+    suspend fun loadMedia(messageId: String): String? = mediaCache.load(messageId)
 
     /**
      * Set (or clear, when [emoji] is null) this user's reaction on a message. The row updates
@@ -643,15 +626,14 @@ class MessagingViewModel @Inject constructor(
     }
 
     fun deleteMessage(msg: MessageEntity) {
-        val imageData = (msg.mediaBase64 ?: mediaCache.get(msg.id))
+        val imageData = (msg.mediaBase64 ?: mediaCache.peek(msg.id))
             ?.takeIf { msg.contentType == MessageType.IMAGE }
-        mediaCache.remove(msg.id)
         // Stop playback first: the player points at bytes of the row being removed.
         if (playingMessageId.value == msg.id) stopAudio()
         // Reactions to it are quoted in the tray, with the deleted text.
         com.locapeer.util.AppNotifications.cancelReactionsTo(context, msg.peerId, msg.id)
         launchToCompletion {
-            deletingMedia { messageDao.delete(msg) }
+            messageDao.delete(msg)
             // Reactions on the deleted row would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
             // Drop this message's decoded thumbnail and stale staged copies; a file open in
@@ -728,7 +710,7 @@ class MessagingViewModel @Inject constructor(
         drafts.forget(context, peerId)
         com.locapeer.util.AppNotifications.cancelConversation(context, peerId)
         launchToCompletion {
-            deletingMedia { messageDao.deleteAllForPeer(peerId) }
+            messageDao.deleteAllForPeer(peerId)
             // No reaction sweep here: `message_reactions` only ever holds circle rows, and a 1:1
             // thread's rows are not referenced by any of them.
             // Purge any decrypted attachments/voice notes staged in the cache.
@@ -1429,7 +1411,7 @@ class MessagingViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        mediaCache.evictAll()
+        mediaCache.clear()
         // Discards (and deletes) an in-progress recording instead of leaking its temp file.
         cancelRecording()
         releaseRecorder()

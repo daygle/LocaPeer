@@ -86,7 +86,7 @@ class MessageActionReceiver : BroadcastReceiver() {
     /** The notification may be older than app lock being turned on. Then its buttons do nothing,
      *  and it is posted again without them. */
     private suspend fun isLocked(app: MessageActionReceiverEntryPoint, conversationId: String): Boolean {
-        if (!app.prefs().settings.first().appLockEnabled) return false
+        if (!app.prefs().settings.first().needsAppUnlock) return false
         app.messageNotifier().refresh(conversationId)
         return true
     }

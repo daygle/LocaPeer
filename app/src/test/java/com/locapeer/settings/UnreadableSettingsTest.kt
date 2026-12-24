@@ -42,9 +42,11 @@ class UnreadableSettingsTest {
         }
     }
 
-    @Test fun `the supervisor's locks hold while nothing can be read`() {
+    @Test fun `the supervisor's locks and the app lock hold while nothing can be read`() {
         val unknown = AppSettings(unreadable = true)
         assertTrue(unknown.supervisionActive)
+        assertTrue(unknown.needsAppUnlock)
+        assertFalse(AppSettings().needsAppUnlock)
         assertTrue(unknown.mayBeSupervisedBy("anyone"))
         assertFalse(AppSettings().supervisionActive)
         assertFalse(AppSettings().mayBeSupervisedBy("anyone"))

@@ -406,13 +406,4 @@ class BackupValidationTest {
         assertEquals(1_000L, BackupValidation.pastTime(5_000L, nowMs = 1_000L))
         assertEquals(400L, BackupValidation.pastTime(400L, nowMs = 1_000L))
     }
-
-    @Test
-    fun `a contact listed twice is restored once, as it stands last`() {
-        fun contact(id: String, name: String) = ContactBackup(
-            deviceId = id, displayName = name, publicKeyHex = id, relayUrl = "", locationRole = "NONE", messagingEnabled = true
-        )
-        val unique = BackupValidation.uniqueContacts(listOf(contact("a", "Old"), contact("b", "Bo"), contact("a", "New")))
-        assertEquals(listOf("New", "Bo"), unique.map { it.displayName })
-    }
 }

@@ -276,10 +276,12 @@ interface MessageDao {
 
     /** The next [limit] visible messages older than the given one whose text or file name fits
      *  [pattern] (see searchPattern), newest first. The search checks each one itself: SQLite
-     *  ignores case for A-Z only, so the pattern lets some through that don't match. */
+     *  ignores case for A-Z only, so the pattern lets some through that don't match. SQLite
+     *  also stops at a NUL character, so texts with one always go through. */
     @Query(
         "SELECT " + MESSAGE_COLUMNS_WITHOUT_MEDIA + " FROM messages WHERE isBlocked = 0 " +
-            "AND (content LIKE :pattern ESCAPE '\\' OR mediaFilename LIKE :pattern ESCAPE '\\') " +
+            "AND (content LIKE :pattern ESCAPE '\\' OR mediaFilename LIKE :pattern ESCAPE '\\' " +
+            "OR instr(content, char(0)) > 0 OR instr(mediaFilename, char(0)) > 0) " +
             "AND (timestamp < :beforeTime OR (timestamp = :beforeTime AND id < :beforeId)) " +
             "ORDER BY timestamp DESC, id DESC LIMIT :limit"
     )

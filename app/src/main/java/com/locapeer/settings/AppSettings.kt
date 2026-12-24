@@ -187,6 +187,12 @@ data class AppSettings(
      * file must not lift the supervisor's locks.
      */
     val supervisionActive: Boolean get() = unreadable || (supervisedModeEnabled && !supervisionPending)
+
+    /**
+     * Whether something must wait for the app to be unlocked. Also true while the settings can't be
+     * read, as the app itself stays locked then (see [AppLockManager]).
+     */
+    val needsAppUnlock: Boolean get() = unreadable || appLockEnabled
 }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }

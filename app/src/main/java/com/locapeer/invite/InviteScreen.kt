@@ -1,6 +1,7 @@
 package com.locapeer.invite
 
 import android.content.Intent
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.core.app.ActivityCompat
 import com.google.accompanist.permissions.shouldShowRationale
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
@@ -195,7 +197,16 @@ private fun MyInviteTab(vm: InviteViewModel, context: android.content.Context) {
 private fun AddContactTab(vm: ScanViewModel, onDone: () -> Unit) {
     val context = LocalContext.current
     var askedForCamera by rememberSaveable { mutableStateOf(false) }
-    val cameraPermission = rememberPermissionState(android.Manifest.permission.CAMERA) { askedForCamera = true }
+    var rationaleBefore by rememberSaveable { mutableStateOf(false) }
+    val activity = LocalActivity.current
+    fun cameraRationale() = activity != null &&
+        ActivityCompat.shouldShowRequestPermissionRationale(activity, android.Manifest.permission.CAMERA)
+    val cameraPermission = rememberPermissionState(android.Manifest.permission.CAMERA) { granted ->
+        askedForCamera = true
+        if (!granted && PermissionManager.refusedWithoutAsking(rationaleBefore, cameraRationale())) {
+            PermissionManager.openAppDetailsSettings(context)
+        }
+    }
     val scanState by vm.scanState.collectAsStateWithLifecycle()
     var pasteText by remember { mutableStateOf("") }
     var cameraUnavailable by remember { mutableStateOf(false) }
@@ -277,7 +288,10 @@ private fun AddContactTab(vm: ScanViewModel, onDone: () -> Unit) {
                             Text(stringResource(R.string.onboarding_bg_open_settings))
                         }
                     } else {
-                        Button(onClick = { cameraPermission.launchPermissionRequest() }) {
+                        Button(onClick = {
+                            rationaleBefore = cameraRationale()
+                            cameraPermission.launchPermissionRequest()
+                        }) {
                             Text(stringResource(R.string.scan_grant_permission))
                         }
                     }

@@ -456,7 +456,9 @@ class SupervisionEvents @Inject constructor(
         // Only a peer this device already knows can ask; invites from strangers are
         // dropped (registration as a stranger was never surfaced either).
         peerDao.getPeer(event.pubkey) ?: return
-        // Supervision is one-to-one and cannot be changed while active or pending.
+        // Supervision is one-to-one and cannot be changed while active or pending. While the
+        // settings can't be read the invite is still shown rather than lost: accepting it checks
+        // the stored file again (see SupervisedInviteReceiver).
         if (prefs.settings.first().supervisedModeEnabled) return
         // Suppress relay retransmissions while the invite notification is still active.
         if (notificationManager.activeNotifications.any {

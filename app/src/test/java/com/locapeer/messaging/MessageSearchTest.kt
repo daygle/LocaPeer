@@ -115,5 +115,8 @@ class MessageSearchTest {
         db.messageDao().insert(message("emoji", "see 😀 \\o/ you"))
         assertEquals(listOf("emoji"), search("SEE 😀 \\O/"))
         assertTrue(search("q".repeat(60_000)).isEmpty())
+        db.messageDao().insert(message("nul", "before\u0000after"))
+        assertEquals(listOf("nul"), search("AFTER"))
+        assertEquals(listOf("nul"), search("e\u0000a"))
     }
 }
