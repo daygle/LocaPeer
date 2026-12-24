@@ -116,6 +116,27 @@ class PendingMessageOutboxTest {
     }
 
     @Test
+    fun `the queue clean-up drops old and excess heartbeats and nothing else`() = runBlocking {
+        val dao = db.pendingMessageDao()
+        val pattern = PendingMessageDao.kindPattern(NostrEventKind.HEARTBEAT)
+        val toOther = """[["p","$other"]]"""
+        suspend fun queueAt(id: String, kind: Int, createdAt: Long) {
+            // As long as a real key and id make it, so the kind sits where it does in the app.
+            val content = event(id.padEnd(64, '0'), toOther, kind)
+            val _ = dao.insert(PendingMessageEntity(relayUrl = "wss://a", content = content, createdAt = createdAt))
+        }
+        queueAt("old", NostrEventKind.HEARTBEAT, 1)
+        queueAt("message", NostrEventKind.ENCRYPTED_DM, 1)
+        for (id in listOf("first", "second", "third")) queueAt(id, NostrEventKind.HEARTBEAT, 10)
+
+        dao.deleteStaleHeartbeats("wss://a", pattern, cutoff = 5)
+        assertEquals(listOf("message", "first", "second", "third"), queuedIds().map { it.id().trimEnd('0') })
+
+        dao.capHeartbeats("wss://a", pattern, keep = 2)
+        assertEquals(listOf("message", "second", "third"), queuedIds().map { it.id().trimEnd('0') })
+    }
+
+    @Test
     fun `a flush skips a purged row and continues until a send fails`() = runBlocking {
         val dao = db.pendingMessageDao()
         queue("wss://a", event("removed", """[["p","$removed"]]"""))

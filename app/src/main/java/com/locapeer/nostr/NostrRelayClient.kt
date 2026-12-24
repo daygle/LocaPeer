@@ -528,7 +528,7 @@ class NostrRelayClient @Inject constructor(
                 val wanted = wantedRelayUrls(enabled, peerRelays.map { (_, relay) -> relay })
                 // Both lists travel together: the live set is capped, the wanted set is not, so
                 // a removal can tell a relay dropped by the cap from one that is truly gone.
-                wanted.take(MAX_LIVE_RELAYS) to wanted.toSet()
+                liveRelayUrls(wanted) to wanted.toSet()
             }.distinctUntilChanged().collect { (live, wanted) ->
                 updateRelays(live, wanted)
             }
@@ -575,7 +575,7 @@ class NostrRelayClient @Inject constructor(
      * Adds [url] to the live set, or returns the connection already tracked for it. Returns null
      * when there is no free slot: every entry costs a socket and a keep-alive ping, and relay
      * URLs also arrive from invites and peers, so the cap must hold here too and not only in
-     * [selectLiveRelayUrls]. A refused relay is simply not connected; events for its contact are
+     * [liveRelayUrls]. A refused relay is simply not connected; events for its contact are
      * then published to every live relay, so one that shares any is still reached.
      */
     private fun addRelay(url: String): RelayConnection? = synchronized(relaySetLock) {
@@ -1188,7 +1188,7 @@ class NostrRelayClient @Inject constructor(
         // threads (a publish on IO plus the network callback) could both see no socket
         // and open duplicate WebSockets, leaking one.
         private val connectLock = Any()
-        // Touched from OkHttp callback threads, sendToAll callers and the reconnect
+        // Touched from OkHttp callback threads, sendEvent callers and the reconnect
         // coroutine; guarded by reconnectLock so concurrent scheduleReconnect calls
         // can't both pass the isActive check and arm duplicate backoff timers.
         private val reconnectLock = Any()

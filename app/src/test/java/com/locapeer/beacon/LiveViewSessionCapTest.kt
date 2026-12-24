@@ -22,17 +22,17 @@ class LiveViewSessionCapTest {
     @Test
     fun `requests are granted until the session cap`() {
         val t = requestEvery20s("v", from = 1_000L, until = 1_000L + cap)
-        assertTrue(registry.isViewing("v", now = t - LIVE_VIEW_RESEND_MS))
+        assertTrue("v" in registry.activeViewers(now = t - LIVE_VIEW_RESEND_MS))
         registry.grant("v", now = t)
         // Refused: the lease is not extended and lapses on its own.
-        assertFalse(registry.isViewing("v", now = t + LIVE_VIEW_LEASE_MS))
+        assertFalse("v" in registry.activeViewers(now = t + LIVE_VIEW_LEASE_MS))
     }
 
     @Test
     fun `a capped viewer that keeps asking stays refused`() {
         var t = requestEvery20s("v", from = 1_000L, until = 1_000L + cap + 60_000L)
         t = requestEvery20s("v", from = t, until = t + 10 * 60_000L)
-        assertFalse(registry.isViewing("v", now = t))
+        assertFalse("v" in registry.activeViewers(now = t))
     }
 
     @Test
@@ -40,7 +40,7 @@ class LiveViewSessionCapTest {
         val t = requestEvery20s("v", from = 1_000L, until = 1_000L + cap + 60_000L)
         val resume = t + LIVE_VIEW_SESSION_GAP_MS + 5_000L
         registry.grant("v", now = resume)
-        assertTrue(registry.isViewing("v", now = resume))
+        assertTrue("v" in registry.activeViewers(now = resume))
     }
 
     @Test
@@ -48,7 +48,7 @@ class LiveViewSessionCapTest {
         val t = requestEvery20s("v", from = 1_000L, until = 1_000L + 10 * 60_000L)
         // Short pause, then asking again: still the session that began at 1_000.
         val end = requestEvery20s("v", from = t + 5_000L, until = 1_000L + cap + 60_000L)
-        assertFalse(registry.isViewing("v", now = end))
+        assertFalse("v" in registry.activeViewers(now = end))
     }
 
     @Test
@@ -58,7 +58,7 @@ class LiveViewSessionCapTest {
         var t = 1_000L
         while (t - 1_000L < LIVE_VIEW_MAX_SESSION_MS) {
             registry.grant("v", now = t)
-            assertTrue(registry.isViewing("v", now = t))
+            assertTrue("v" in registry.activeViewers(now = t))
             t += LIVE_VIEW_RESEND_MS
         }
     }
@@ -77,7 +77,7 @@ class LiveViewSessionCapTest {
         val t = 1_000L + cap + 60_000L
         registry.revoke("v")
         registry.grant("v", now = t)
-        assertTrue(registry.isViewing("v", now = t))
+        assertTrue("v" in registry.activeViewers(now = t))
     }
 
     @Test
@@ -88,6 +88,6 @@ class LiveViewSessionCapTest {
         // Refused, although the lease from the last granted request is still running.
         val t = requestEvery20s("c", from = 1_000L, until = 1_000L + cap)
         assertEquals(LiveViewRegistry.Grant.REFUSED, registry.grant("c", now = t))
-        assertTrue(registry.isViewing("c", now = t))
+        assertTrue("c" in registry.activeViewers(now = t))
     }
 }

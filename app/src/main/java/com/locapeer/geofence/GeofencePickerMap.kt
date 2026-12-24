@@ -124,6 +124,7 @@ internal fun GeofencePickerMap(
     val currentOnVertexMoved by rememberUpdatedState(onVertexMoved)
     val currentOnVertexDragStart by rememberUpdatedState(onVertexDragStart)
     val draggedVertex = remember { intArrayOf(-1) }
+    val dragMoved = remember { booleanArrayOf(false) }
 
     LaunchedEffect(recenterTo, map) {
         val mv = map ?: return@LaunchedEffect
@@ -225,7 +226,7 @@ internal fun GeofencePickerMap(
                         draggedVertex[0] = nearestVertexIndex(
                             controller, vertices, event.x, event.y, currentTouchRadiusPx
                         ) ?: -1
-                        if (draggedVertex[0] >= 0) currentOnVertexDragStart()
+                        dragMoved[0] = false
                         draggedVertex[0] >= 0
                     }
                     MotionEvent.ACTION_MOVE -> {
@@ -233,6 +234,11 @@ internal fun GeofencePickerMap(
                         if (index !in vertices.indices) {
                             false
                         } else {
+                            // Only now is it an edit: a tap on a vertex changes nothing to undo.
+                            if (!dragMoved[0]) {
+                                dragMoved[0] = true
+                                currentOnVertexDragStart()
+                            }
                             val point = controller.map.projection
                                 .fromScreenLocation(PointF(event.x, event.y))
                             currentOnVertexMoved(index, point.latitude, point.longitude)

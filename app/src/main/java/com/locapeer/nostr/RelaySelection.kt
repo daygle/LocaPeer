@@ -57,7 +57,7 @@ internal fun enabledOwnRelayUrls(own: List<String>, disabled: Set<String>): List
 
 /**
  * Every relay this device wants a socket to: our own enabled relays first, then the relays of our
- * contacts, with unusable URLs and duplicates removed. [selectLiveRelayUrls] is this list cut to
+ * contacts, with unusable URLs and duplicates removed. [liveRelayUrls] is this list cut to
  * [MAX_LIVE_RELAYS], so a relay can be wanted and still have no slot.
  */
 internal fun wantedRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
@@ -68,17 +68,16 @@ internal fun wantedRelayUrls(own: List<String>, peerRelays: List<String>): List<
         .toList()
 
 /**
- * The live relay set: [wantedRelayUrls] capped at [MAX_LIVE_RELAYS]. The user's own relays always
- * win a slot. Past the cap a relay is not connected until a slot frees up. Its queued events are
- * kept, not deleted, so they drain when it comes back.
+ * The live relay set: [wanted] (see [wantedRelayUrls]) capped at [MAX_LIVE_RELAYS]. The user's own
+ * relays come first, so they always win a slot. Past the cap a relay is not connected until a slot
+ * frees up. Its queued events are kept, not deleted, so they drain when it comes back.
  */
-internal fun selectLiveRelayUrls(own: List<String>, peerRelays: List<String>): List<String> =
-    wantedRelayUrls(own, peerRelays).take(MAX_LIVE_RELAYS)
+internal fun liveRelayUrls(wanted: List<String>): List<String> = wanted.take(MAX_LIVE_RELAYS)
 
 /**
  * Whether a relay that is not live yet may open a socket, given [liveRelayCount] relays already
  * tracked. Direct `connect(url)` requests (invite replies, role changes, supervision notices) do
- * not come through [selectLiveRelayUrls], so the same cap is checked when the socket is added.
+ * not come through [liveRelayUrls], so the same cap is checked when the socket is added.
  */
 internal fun hasRelaySlot(liveRelayCount: Int): Boolean = liveRelayCount < MAX_LIVE_RELAYS
 

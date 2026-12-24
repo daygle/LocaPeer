@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -1111,7 +1112,9 @@ fun BackupSettingsScreen(
     var showKeyDialog by remember { mutableStateOf(false) }
     var exportedKey by remember { mutableStateOf("") }
     var showExportDialog by remember { mutableStateOf(false) }
-    var exportSections by remember { mutableStateOf(setOf(BackupSection.PRIVATE_KEY, BackupSection.CONTACTS, BackupSection.GEOFENCES, BackupSection.SETTINGS)) }
+    // Saved like the password below: a restart while the file picker is open would otherwise export
+    // sections the user left out.
+    var exportSections by rememberSaveable { mutableStateOf(setOf(BackupSection.PRIVATE_KEY, BackupSection.CONTACTS, BackupSection.GEOFENCES, BackupSection.SETTINGS)) }
     // Held in a TextFieldState for the secure (obscured) password field below.
     val exportPasswordState = androidx.compose.foundation.text.input.rememberTextFieldState()
     val exportPassword = exportPasswordState.text.toString()

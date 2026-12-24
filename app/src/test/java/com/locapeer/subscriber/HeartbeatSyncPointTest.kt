@@ -35,16 +35,41 @@ class HeartbeatSyncPointTest {
         Unit
     })
 
+    private fun position(timestamp: Long) = HeartbeatEntity(
+        deviceId = "alice", displayName = "Alice", timestamp = timestamp, lat = 1.0, lng = 1.0, accuracy = 5f,
+        battery = 80, motionState = "STILL", expectedIntervalSeconds = 60
+    )
+
+    @Test fun `a burst while writes fail does not use up the retries`() = runBlocking {
+        val store = HeartbeatStore(dao, prefs)
+        store.catchUpStarted(at = 10_000, savedEpoch = 1_000)
+        (1L..60L).forEach { store.enqueueHeartbeat(position(it), liveOnly = false) }
+        // The full batch was tried once; the rest waits for the retry timer.
+        assertEquals(1, writes.get())
+        assertEquals(60L, store.latestPending("alice")?.timestamp)
+    }
+
+    @Test fun `it stays when positions were given up on`() = runBlocking {
+        val store = HeartbeatStore(dao, prefs)
+        store.catchUpStarted(at = 10_000, savedEpoch = 1_000)
+        store.enqueueHeartbeat(position(1), liveOnly = false)
+        // Each call tries to write once more, until the batch is dropped.
+        repeat(5) { store.catchUpFinished() }
+        assertEquals(null, store.latestPending("alice"))
+        failing = false
+        store.catchUpFinished()
+        store.advanceHeartbeatBaseline(20_000)
+        assertEquals(emptyList<Long>(), saved)
+
+        store.catchUpStarted(at = 30_000, savedEpoch = 1_000)
+        store.catchUpFinished()
+        assertEquals(listOf(30_000L), saved)
+    }
+
     @Test fun `it moves once the retry has written the last positions`() = runBlocking {
         val store = HeartbeatStore(dao, prefs)
         store.catchUpStarted(at = 10_000, savedEpoch = 1_000)
-        store.enqueueHeartbeat(
-            HeartbeatEntity(
-                deviceId = "alice", displayName = "Alice", timestamp = 1, lat = 1.0, lng = 1.0, accuracy = 5f,
-                battery = 80, motionState = "STILL", expectedIntervalSeconds = 60
-            ),
-            liveOnly = false
-        )
+        store.enqueueHeartbeat(position(1), liveOnly = false)
         store.catchUpFinished()
         assertTrue(writes.get() > 0)
         assertEquals(emptyList<Long>(), saved)

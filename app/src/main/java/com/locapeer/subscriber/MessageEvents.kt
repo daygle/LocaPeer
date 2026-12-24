@@ -12,6 +12,7 @@ import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.messaging.DeliveryAckPayload
+import com.locapeer.messaging.MAX_MESSAGE_ID_CHARS
 import com.locapeer.messaging.MessageEditPayload
 import com.locapeer.messaging.isAcceptableEdit
 import com.locapeer.messaging.isEditableBySigner
@@ -84,6 +85,9 @@ class MessageEvents @Inject constructor(
      * and only the signer's own replies can be linked. Touched only from the ordered collector.
      */
     private val earlyReplyLinks = LinkedHashMap<String, String>()
+
+    /** Edits and reactions that arrived out of order. Touched only from the ordered collector. */
+    private val earlyEvents = EarlyMessageEvents()
 
     suspend fun processMsgPurgeRequest(event: NostrEvent) {
         peerDao.getPeer(event.pubkey) ?: return
@@ -286,6 +290,7 @@ class MessageEvents @Inject constructor(
                         replyToId = replyToId,
                     )
                 )
+                logicalId?.let { applyEarlyEvents(group.gid, it) }
                 messageNotifier.announce(group.gid, isCircle = true)
                 sendDeliveryAck(event.pubkey, event.id)
                 return
@@ -310,6 +315,7 @@ class MessageEvents @Inject constructor(
                     replyToId = replyToId
                 )
             )
+            logicalId?.let { applyEarlyEvents(group.gid, it) }
             messageNotifier.announce(group.gid, isCircle = true)
             sendDeliveryAck(event.pubkey, event.id)
             return
@@ -345,6 +351,7 @@ class MessageEvents @Inject constructor(
             }
             messageDao.insert(mediaMsg)
             applyEarlyReplyLink(event.pubkey, event.id)
+            applyEarlyEvents(groupId = null, targetId = event.id)
             if (!isBlocked) {
                 messageNotifier.announce(event.pubkey, isCircle = false)
                 sendDeliveryAck(event.pubkey, event.id)
@@ -376,6 +383,7 @@ class MessageEvents @Inject constructor(
         }
         messageDao.insert(msg)
         applyEarlyReplyLink(event.pubkey, event.id)
+        applyEarlyEvents(groupId = null, targetId = event.id)
         if (!isBlocked) {
             messageNotifier.announce(event.pubkey, isCircle = false)
             sendDeliveryAck(event.pubkey, event.id)
@@ -445,7 +453,8 @@ class MessageEvents @Inject constructor(
     /**
      * Emoji reaction (kind 1070). Only a known contact may react, a circle reaction only applies
      * while the sender is still a member of that circle, and the target row must belong to the
-     * thread the payload claims. An empty emoji clears the reaction.
+     * thread the payload claims. An empty emoji clears the reaction. One that arrives before its
+     * target waits for it, and one older than the reaction already shown is ignored.
      */
     suspend fun processReaction(event: NostrEvent) {
         val sender = peerDao.getPeer(event.pubkey) ?: return
@@ -456,21 +465,25 @@ class MessageEvents @Inject constructor(
             json.decodeFromString<ReactionPayload>(event.content)
         } catch (e: Exception) { return }
         if (payload.emoji.length > ReactionPayload.MAX_EMOJI_CHARS) return
-        if (payload.targetId.isBlank()) return
+        if (payload.targetId.isBlank() || payload.targetId.length > MAX_MESSAGE_ID_CHARS) return
         val groupId = payload.groupId
+        val target = findTarget(payload.targetId, groupId, event.pubkey)
+        if (target == null) {
+            earlyEvents.hold(event, groupId, payload.targetId, event.createdAt * 1000L)
+            return
+        }
+        // A circle reaction counts only while its sender is a member.
+        if (groupId != null && !circleDao.getMemberPubkeys(groupId).contains(event.pubkey)) return
+        // Clamped to now, so a fast clock can't block the reactions that follow.
+        val reactedAt = minOf(event.createdAt, Instant.now().epochSecond)
+        if (!earlyEvents.isNewestReaction(event.pubkey, target.id, reactedAt)) return
         if (groupId == null) {
-            // 1:1: the target must be a 1:1 row in the sender's own thread. The lookup is scoped
-            // to that thread, so a circle row whose sender-chosen logical id happens to equal the
-            // target can never shadow it.
-            val target = messageDao.findDirectReactionTarget(payload.targetId, event.pubkey) ?: return
             messageDao.setPeerReaction(target.id, payload.emoji.ifBlank { null })
             if (target.isMine && payload.emoji != target.peerReaction.orEmpty()) {
                 messageNotifier.announceReaction(target, event.pubkey, payload.emoji)
             }
         } else {
             // Circle: one row per member, so every reactor keeps their own emoji.
-            if (!circleDao.getMemberPubkeys(groupId).contains(event.pubkey)) return
-            val target = messageDao.findCircleReactionTarget(payload.targetId, groupId) ?: return
             val previous = messageReactionDao.getEmoji(target.id, event.pubkey).orEmpty()
             if (payload.emoji.isBlank()) {
                 messageReactionDao.delete(target.id, event.pubkey)
@@ -493,7 +506,7 @@ class MessageEvents @Inject constructor(
     /**
      * Kind 1073: a contact edited one of their own text messages. The target is addressed like a
      * reaction's, and only a text row that the signer sent can change, so nobody can rewrite a
-     * message they didn't write.
+     * message they didn't write. An edit that arrives before its message waits for it.
      */
     suspend fun processMessageEdit(event: NostrEvent) {
         val sender = peerDao.getPeer(event.pubkey) ?: return
@@ -505,20 +518,37 @@ class MessageEvents @Inject constructor(
         } catch (e: Exception) { return }
         if (!isAcceptableEdit(payload.targetId, payload.text, MAX_DM_PLAINTEXT_CHARS)) return
         val groupId = payload.groupId
-        val target = if (groupId == null) {
-            messageDao.findDirectReactionTarget(payload.targetId, event.pubkey)
-        } else {
-            // Circle edits come only from current members, like circle reactions.
-            if (!circleDao.getMemberPubkeys(groupId).contains(event.pubkey)) return
-            messageDao.findCircleReactionTarget(payload.targetId, groupId)
-        } ?: return
-        if (!isEditableBySigner(target, event.pubkey)) return
         // The newest edit wins. The author's millisecond time orders edits made within one
         // second; it is only trusted near the signed event time, and clamped like a message's
         // timestamp so a fast clock can't freeze the text against later edits.
         val editedAt = minOf(editOrderingTime(event.createdAt, payload.editedAt), System.currentTimeMillis())
+        val target = findTarget(payload.targetId, groupId, event.pubkey)
+        if (target == null) {
+            earlyEvents.hold(event, groupId, payload.targetId, editedAt)
+            return
+        }
+        // Circle edits come only from current members, like circle reactions.
+        if (groupId != null && !circleDao.getMemberPubkeys(groupId).contains(event.pubkey)) return
+        if (!isEditableBySigner(target, event.pubkey)) return
         messageDao.applyEdit(target.id, payload.text, editedAt)
         messageNotifier.refresh(target.peerId)
+    }
+
+    /**
+     * The message an edit or reaction from [senderPubkey] is about. The 1:1 lookup is scoped to the
+     * sender's own thread, so a circle row whose sender-chosen logical id happens to equal
+     * [targetId] can never shadow it.
+     */
+    private suspend fun findTarget(targetId: String, groupId: String?, senderPubkey: String): MessageEntity? =
+        if (groupId == null) messageDao.findDirectReactionTarget(targetId, senderPubkey)
+        else messageDao.findCircleReactionTarget(targetId, groupId)
+
+    /** Applies the edits and reactions that arrived before the message [targetId] was stored. */
+    private suspend fun applyEarlyEvents(groupId: String?, targetId: String) {
+        // Edits first, so a reaction is never shown on text that is about to change.
+        earlyEvents.take(groupId, targetId).sortedByDescending { it.kind }.forEach {
+            if (it.kind == NostrEventKind.MESSAGE_EDIT) processMessageEdit(it) else processReaction(it)
+        }
     }
 
     /** Kind 1074: links a contact's 1:1 reply to the message it quotes. */

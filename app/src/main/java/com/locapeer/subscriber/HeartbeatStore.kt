@@ -61,6 +61,10 @@ class HeartbeatStore @Inject constructor(
      *  the retry has written them. Guarded by [batchMutex]. */
     private var finishAfterFlush = false
 
+    /** Positions were given up on since the catch-up started, so the sync point must stay until the
+     *  next one asks for them again. Guarded by [batchMutex]. */
+    private var positionsLost = false
+
     // Buffer for batched heartbeat inserts (see HB_BATCH_* constants). Guarded by
     // batchMutex. pendingKeys mirrors the buffer's (deviceId, timestamp) pairs so a
     // duplicate arriving from a second relay within the same flush window is dropped
@@ -80,7 +84,10 @@ class HeartbeatStore @Inject constructor(
 
     /** A session starts asking the relays for what was sent since [savedEpoch], at epoch second [at]. */
     suspend fun catchUpStarted(at: Long, savedEpoch: Long) {
-        batchMutex.withLock { finishAfterFlush = false }
+        batchMutex.withLock {
+            finishAfterFlush = false
+            positionsLost = false
+        }
         syncPointMutex.withLock {
             heartbeatCatchUpEpoch = at
             lastPersistedHbEpoch = savedEpoch
@@ -97,6 +104,7 @@ class HeartbeatStore @Inject constructor(
     suspend fun catchUpFinished() {
         flushBatch(fromTimer = false)
         val written = batchMutex.withLock {
+            if (positionsLost) return
             val empty = pendingHeartbeats.isEmpty()
             if (empty) heartbeatsInSync = true else finishAfterFlush = true
             empty
@@ -170,7 +178,8 @@ class HeartbeatStore @Inject constructor(
     /**
      * Add a heartbeat to the pending batch. Flushes immediately once HB_BATCH_MAX_SIZE
      * are queued; otherwise arms a timer so a trickle of live heartbeats still lands
-     * within HB_BATCH_MAX_DELAY_MS. Callers must have de-duplicated via
+     * within HB_BATCH_MAX_DELAY_MS. After a failed flush only its retry timer flushes: new
+     * arrivals would otherwise use up every attempt at once. Callers must have de-duplicated via
      * [isDuplicateHeartbeat] first.
      */
     suspend fun enqueueHeartbeat(entity: HeartbeatEntity, liveOnly: Boolean) {
@@ -190,7 +199,7 @@ class HeartbeatStore @Inject constructor(
                     flushBatch(fromTimer = true)
                 }
             }
-            pendingHeartbeats.size >= HB_BATCH_MAX_SIZE
+            flushFailures == 0 && pendingHeartbeats.size >= HB_BATCH_MAX_SIZE
         }
         if (flushNow) flushBatch(fromTimer = false)
     }
@@ -228,8 +237,10 @@ class HeartbeatStore @Inject constructor(
                     pendingKeys.clear()
                     pendingDeletes.clear()
                     flushFailures = 0
-                    // The sync point stays, so the next start asks for the dropped positions again.
+                    // The sync point stays, so the next catch-up asks for the dropped positions again.
+                    positionsLost = true
                     finishAfterFlush = false
+                    heartbeatsInSync = false
                     return
                 }
                 Log.e(TAG, "Failed to flush heartbeat batch (${pendingHeartbeats.size}), retrying in ${retryMs}ms", e)
