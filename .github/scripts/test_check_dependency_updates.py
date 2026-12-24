@@ -109,6 +109,27 @@ def run_checker(
 
 
 class CheckTests(unittest.TestCase):
+    def test_incomplete_osv_batch_cannot_report_a_clean_scan(self):
+        payloads = responses()
+        payloads[OSV_QUERYBATCH_URL] = json.dumps({"results": [{}]})
+
+        _, vulnerabilities, failures, _ = run_checker(REPO_CLEAN, payloads)
+
+        self.assertEqual(vulnerabilities, [])
+        self.assertEqual(failures, ["OSV vulnerability scan: expected one result per query"])
+
+    def test_osv_continuation_is_reported_alongside_known_findings(self):
+        payloads = vulnerable_responses()
+        batch = json.loads(payloads[OSV_QUERYBATCH_URL])
+        next(result for result in batch["results"] if result.get("vulns"))["next_page_token"] = "more"
+        payloads[OSV_QUERYBATCH_URL] = json.dumps(batch)
+
+        _, vulnerabilities, failures, _ = run_checker(REPO_CLEAN, payloads)
+
+        self.assertEqual(len(vulnerabilities), 1)
+        self.assertEqual(len(failures), 1)
+        self.assertIn("more results are available", failures[0])
+
     def test_current_repository_reports_nothing(self):
         outdated, vulnerabilities, failures, checked = run_checker(
             REPO_CLEAN, responses()
@@ -181,8 +202,10 @@ class CheckTests(unittest.TestCase):
         )
 
         requests: list[tuple[str, dict | None]] = []
+        payloads = responses()
+        payloads[OSV_QUERYBATCH_URL] = json.dumps({"results": [{}] * 6})
         outdated, vulnerabilities, failures, checked = run_checker(
-            REPO_ACTION_PINS, responses(), requests=requests
+            REPO_ACTION_PINS, payloads, requests=requests
         )
 
         self.assertEqual(vulnerabilities, [])
@@ -257,6 +280,7 @@ class CheckTests(unittest.TestCase):
             )
             payloads = responses()
             payloads[KOTLIN_URL] = http_fixture("kotlin-gradle-plugin.xml")
+            payloads[OSV_QUERYBATCH_URL] = json.dumps({"results": [{}] * 6})
 
             outdated, vulnerabilities, failures, checked = run_checker(repo, payloads)
 

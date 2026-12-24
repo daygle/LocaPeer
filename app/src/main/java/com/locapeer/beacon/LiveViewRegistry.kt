@@ -1,7 +1,6 @@
 package com.locapeer.beacon
 
 import android.os.SystemClock
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,18 +45,16 @@ class LiveViewRegistry @Inject constructor() {
         FIRST_VIEWER,
     }
 
-    // viewer pubkey -> lease expiry (elapsedRealtime millis). ConcurrentHashMap so the
-    // grant path (relay IO thread) and the read path (heartbeat main-thread loop) never
-    // need a shared lock.
-    private val leases = ConcurrentHashMap<String, Long>()
+    // The registry monitor guards lease expiry, revocation and session updates together.
+    private val leases = HashMap<String, Long>()
 
     // Per-viewer session bookkeeping (elapsedRealtime millis), so one viewing session can be
     // capped at [LIVE_VIEW_MAX_SESSION_MS]. A session is an unbroken run of requests: a gap
     // longer than [LIVE_VIEW_SESSION_GAP_MS] (pin deselected, map left, screen off) ends it.
-    private val sessionStarts = ConcurrentHashMap<String, Long>()
-    private val lastRequests = ConcurrentHashMap<String, Long>()
+    private val sessionStarts = HashMap<String, Long>()
+    private val lastRequests = HashMap<String, Long>()
     // Viewers whose current session reached the cap: refused until their requests pause.
-    private val capped = ConcurrentHashMap.newKeySet<String>()
+    private val capped = HashSet<String>()
 
     // Bumped whenever a viewer starts watching (a lease appears for a pubkey that had none),
     // so observers such as the service notification can react at once instead of polling
@@ -76,6 +73,7 @@ class LiveViewRegistry @Inject constructor() {
      * not extended and lapses on its own), and stays refused until the viewer's requests
      * pause for longer than [LIVE_VIEW_SESSION_GAP_MS].
      */
+    @Synchronized
     fun grant(
         viewerPubkey: String,
         leaseMs: Long = LIVE_VIEW_LEASE_MS,
@@ -122,6 +120,7 @@ class LiveViewRegistry @Inject constructor() {
      * switched off): their live pulses would be withheld anyway, so the fast, high-accuracy
      * GPS profile must not keep running until the lease would have lapsed on its own.
      */
+    @Synchronized
     fun revoke(viewerPubkey: String) {
         leases.remove(viewerPubkey)
         sessionStarts.remove(viewerPubkey)
@@ -130,23 +129,26 @@ class LiveViewRegistry @Inject constructor() {
     }
 
     /** True when [viewerPubkey] holds an unexpired lease (is watching right now). */
+    @Synchronized
     fun isViewing(viewerPubkey: String, now: Long = SystemClock.elapsedRealtime()): Boolean =
         (leases[viewerPubkey] ?: return false) > now
 
     /** Pubkeys of every viewer holding an unexpired lease right now. Prunes expired entries. */
+    @Synchronized
     fun activeViewers(now: Long = SystemClock.elapsedRealtime()): Set<String> {
-        isActive(now)
+        pruneExpiredLeases(now)
         return leases.keys.toSet()
     }
 
     /** True when at least one unexpired lease exists. Prunes expired entries as it scans. */
+    @Synchronized
     fun isActive(now: Long = SystemClock.elapsedRealtime()): Boolean {
-        var active = false
-        val it = leases.entries.iterator()
-        while (it.hasNext()) {
-            if (it.next().value <= now) it.remove() else active = true
-        }
-        return active
+        pruneExpiredLeases(now)
+        return leases.isNotEmpty()
+    }
+
+    private fun pruneExpiredLeases(now: Long) {
+        leases.values.removeAll { it <= now }
     }
 }
 

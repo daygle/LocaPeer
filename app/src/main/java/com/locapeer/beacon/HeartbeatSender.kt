@@ -12,6 +12,7 @@ import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.data.entity.effectivePrecision
 import com.locapeer.data.entity.scheduleRules
+import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sharing.isActiveSupervisor
 import com.locapeer.nostr.NostrEventKind
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -142,8 +144,8 @@ class HeartbeatSender @Inject constructor(
 
             // Outside the overall schedule only contacts with a running temporary share get
             // this heartbeat (a temporary share overrides the schedule; see tempShareEndsAtSec).
-            if (!reading.isSos && !settings.heartbeatEnabled) {
-                Log.d(TAG, "Heartbeat suppressed: location sharing is off")
+            if (!reading.isSos && !settings.canShareRoutineLocation) {
+                Log.d(TAG, "Heartbeat suppressed: location sharing is off or its settings are unavailable")
                 return
             }
             val globalOpen = reading.isSos || SharingSchedule.isActive(settings.globalScheduleRules, dayIndex, currentMinute)
@@ -192,19 +194,23 @@ class HeartbeatSender @Inject constructor(
             // to avoid skipping frames on the main thread.
             val nowSec = nowMs / 1000L
             withContext(Dispatchers.Default) {
+                // Contacts with the same schedule would otherwise repeat the same minute scan.
+                val plannedPauses = mutableMapOf<Pair<List<ScheduleRule>, Long?>, Long>()
+                val zone = ZoneId.systemDefault()
+                val horizonMs = 2 * (cadenceIntervalSec * 1000L).coerceAtLeast(60_000L) + 60_000L
                 targetRecipients.forEach { recipient ->
                     val cfg = configMap[recipient.deviceId]
-                    val recipientTempShare = cfg?.temporaryShareEndsAtEpochSeconds?.let { it > nowSec } == true
+                    val tempShareEnd = cfg?.temporaryShareEndsAtEpochSeconds?.takeIf { it > nowSec }
                     val toSupervisor = isActiveSupervisor(
                         settings.supervisionActive, settings.supervisorPubkey, recipient.publicKeyHex
                     )
-                    if (!globalOpen && !recipientTempShare && !toSupervisor) return@forEach
+                    if (!globalOpen && tempShareEnd == null && !toSupervisor) return@forEach
 
                     val peerRules = if (reading.isSos || toSupervisor) emptyList() else cfg?.scheduleRules().orEmpty()
                     if (!reading.isSos && cfg != null && !toSupervisor &&
                         !SharingSchedule.isPeerSharingActive(
                             peerRules, dayIndex, currentMinute,
-                            cfg.temporaryShareEndsAtEpochSeconds, nowSec
+                            tempShareEnd, nowSec
                         )
                     ) return@forEach
 
@@ -217,16 +223,13 @@ class HeartbeatSender @Inject constructor(
                     // Tell the recipient if updates stop on purpose before the next one is due
                     // (see overdueAfterMs for when their missed-update alert fires), so a schedule
                     // window closing isn't mistaken for this device going dark.
-                    val quietUntil = if (reading.isSos) 0L else SharingSchedule.quietUntilMs(
-                        // The supervisor is exempt from both schedules, so nothing should
-                        // announce a planned pause to them.
-                        globalRules = if (toSupervisor) emptyList() else settings.globalScheduleRules,
-                        peerRules = peerRules,
-                        tempEndsAtEpochSeconds = cfg?.temporaryShareEndsAtEpochSeconds,
-                        nowMs = nowMs,
-                        horizonMs = 2 * (cadenceIntervalSec * 1000L).coerceAtLeast(60_000L) + 60_000L,
-                        zone = java.time.ZoneId.systemDefault(),
-                    )
+                    val quietUntil = if (reading.isSos || toSupervisor) 0L else {
+                        plannedPauses.getOrPut(peerRules to tempShareEnd) {
+                            SharingSchedule.quietUntilMs(
+                                settings.globalScheduleRules, peerRules, tempShareEnd, nowMs, horizonMs, zone
+                            )
+                        }
+                    }
                     val (sendLat, sendLng) = if (suburb) {
                         SharingSchedule.toSuburbPrecision(reading.lat, reading.lng)
                     } else {

@@ -58,4 +58,10 @@ class UnreadableSettingsTest {
         assertFalse(supervised.mayBeSupervisedBy("cd"))
         assertFalse(supervised.copy(supervisionPending = true).mayBeSupervisedBy("ab"))
     }
+
+    @Test fun `routine location sharing requires readable settings and the enable switch`() {
+        assertTrue(AppSettings().canShareRoutineLocation)
+        assertFalse(AppSettings(heartbeatEnabled = false).canShareRoutineLocation)
+        assertFalse(AppSettings(unreadable = true).canShareRoutineLocation)
+    }
 }

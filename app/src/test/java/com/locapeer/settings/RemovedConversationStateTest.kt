@@ -27,7 +27,7 @@ class RemovedConversationStateTest {
         assertEquals(setOf(AppPreferences.circleMuteKey("kept")), prefs.mutedConversationIds.first())
 
         val supervisor = "b".repeat(64)
-        prefs.setSupervisedMode(enabled = true, supervisorPubkey = supervisor)
+        assertTrue(prefs.startSupervisionIfNone(supervisor))
         val requestedAt = prefs.settings.first { it.supervisorPubkey == supervisor }.supervisionRequestedAt
         assertTrue(prefs.markSupervisionRequestSent(supervisor, requestedAt))
         prefs.markSupervisionReleaseApproved()

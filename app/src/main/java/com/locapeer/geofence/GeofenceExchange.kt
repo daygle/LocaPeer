@@ -237,15 +237,16 @@ object GeofenceExchange {
         require(!hasDoctype(text)) { "KML with a document type declaration is not accepted" }
         val document = secureDocumentBuilderFactory().newDocumentBuilder()
             .parse(InputSource(StringReader(text)))
-        val placemarks = document.getElementsByTagName("*").let { nodes ->
-            (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
-                .filter { it.localNameOrTag() == "Placemark" }
-        }
-        // Same bounded loop as the GeoJSON path: see parseGeoJson.
-        val imported = ArrayList<ImportedArea>(minOf(placemarks.size, MAX_IMPORTED_AREAS))
-        for ((index, placemark) in placemarks.withIndex()) {
-            if (imported.size >= MAX_IMPORTED_AREAS) break
-            areaFromPlacemark(placemark, index, fallbackBase)?.let { imported += it }
+        val nodes = document.getElementsByTagName("*")
+        val imported = mutableListOf<ImportedArea>()
+        var nodeIndex = 0
+        var index = 0
+        while (imported.size < MAX_IMPORTED_AREAS) {
+            val node = nodes.item(nodeIndex++) ?: break
+            val element = node as? Element ?: continue
+            if (element.localNameOrTag() == "Placemark") {
+                areaFromPlacemark(element, index++, fallbackBase)?.let { imported += it }
+            }
         }
         return imported
     }

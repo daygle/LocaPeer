@@ -16,16 +16,17 @@ internal fun legacyNextPage(filter: NostrFilter, oldestCreatedAt: Long): NostrFi
 }
 
 /**
- * The filter for the page after one that ended with [cursor]. A cursor that is malformed or does
- * not lead further back can't be followed, so the next page is asked for by date instead (see
+ * The filter for a continuation. An unreadable [cursor] or one that cannot lead further back
+ * falls back to requesting the next page by date (see
  * [legacyNextPage]), from the oldest event so far. Null when that leads no further back either.
  */
-internal fun cursorNextPage(filter: NostrFilter, cursor: HistoryCursor, oldestCreatedAt: Long): NostrFilter? {
+internal fun cursorNextPage(filter: NostrFilter, cursor: HistoryCursor?, oldestCreatedAt: Long): NostrFilter? {
     val previous = filter.historyPage?.before
-    val usable = cursor.hasValidId() && cursor.createdAt >= (filter.since ?: 0L) &&
+    if (cursor != null && cursor.hasValidId() &&
+        cursor.createdAt in (filter.since ?: 0L)..(filter.until ?: Long.MAX_VALUE) &&
         (previous == null || cursor.isBefore(previous))
-    return if (usable) filter.copy(historyPage = HistoryPage(cursor))
-    else legacyNextPage(filter.copy(historyPage = HistoryPage()), oldestCreatedAt)
+    ) return filter.copy(historyPage = HistoryPage(cursor))
+    return legacyNextPage(filter.copy(historyPage = HistoryPage()), oldestCreatedAt)
 }
 
 /**

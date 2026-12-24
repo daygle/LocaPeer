@@ -1,5 +1,6 @@
 package com.locapeer.geofence
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locapeer.data.dao.AssignmentWithArea
@@ -12,6 +13,7 @@ import com.locapeer.data.entity.GeofenceAssignmentEntity
 import com.locapeer.data.entity.GeofenceEntity
 import com.locapeer.settings.AppPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -67,9 +69,18 @@ class GeofenceViewModel @Inject constructor(
         launchToCompletion { geofenceDao.upsert(newArea(name, lat, lng, radiusMetres, polygon)) }
     }
 
-    internal fun importAreas(areas: List<GeofenceExchange.ImportedArea>) {
+    internal fun importAreas(areas: List<GeofenceExchange.ImportedArea>, onResult: (Boolean) -> Unit) {
         launchToCompletion {
-            geofenceDao.upsertAll(areas.map { newArea(it.name, it.lat, it.lng, it.radiusMetres, it.polygon) })
+            val saved = try {
+                geofenceDao.upsertAll(areas.map { newArea(it.name, it.lat, it.lng, it.radiusMetres, it.polygon) })
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("GeofenceViewModel", "Could not save imported areas", e)
+                false
+            }
+            onResult(saved)
         }
     }
 

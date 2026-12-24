@@ -71,12 +71,14 @@ class ScanViewModel @Inject constructor(
             true
         }
 
-    private fun acceptsScan(): Boolean = synchronized(lock) { step is Step.Ready || step is Step.Failed }
+    private fun Step.acceptsScan(): Boolean = this is Step.Ready || this is Step.Failed
+
+    private fun acceptsScan(): Boolean = synchronized(lock) { step.acceptsScan() }
 
     /** Shows why a scan was refused, unless something else has happened since it was read. */
     private fun showError(message: Int) {
         val shown = ScanState(error = context.getString(message))
-        synchronized(lock) { if (acceptsScan()) _scanState.value = shown }
+        synchronized(lock) { if (step.acceptsScan()) _scanState.value = shown }
     }
 
     private fun confirmationOf(invite: InviteData) = ScanState(
@@ -139,7 +141,7 @@ class ScanViewModel @Inject constructor(
                 relayUrl = relayUrl,
                 displayName = invite.displayName.trim().take(MAX_INVITE_NAME_LENGTH),
             )
-            val _ = move(Step.Staged(staged), confirmationOf(staged))
+            val _ = move(Step.Staged(staged), confirmationOf(staged)) { it.acceptsScan() }
         } catch (e: Exception) {
             // The input is untrusted (a deep link can carry anything) and parser messages echo
             // it back verbatim, so log the detail and show the localised message instead.

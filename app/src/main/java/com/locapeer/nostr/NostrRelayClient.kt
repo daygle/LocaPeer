@@ -36,7 +36,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
@@ -965,22 +964,23 @@ class NostrRelayClient @Inject constructor(
             }
         }
 
-        private fun endOfPage(socket: WebSocket, wireId: String, page: HistoryPage?) {
+        private fun endOfPage(socket: WebSocket, wireId: String, page: HistoryPage?, unreadablePage: Boolean) {
             val (id, request) = synchronized(subsLock) {
                 historyRequests.entries.firstOrNull { it.value.wireId == wireId && !it.value.endQueued }
                     ?.toPair()
                     ?.also { (_, request) -> request.endQueued = true }
             } ?: return
             val cursor = page?.before
+            val hasContinuation = cursor != null || unreadablePage
             val frame = InboundFrame.EndOfPage {
                 // Bound continuation traffic and let the ordered consumer catch up before
                 // requesting another page. Each continuation uses CLOSE plus REQ.
-                if (cursor != null) delay(50)
+                if (hasContinuation) delay(50)
                 val done = synchronized(subsLock) {
                     if (webSocket !== socket || historyRequests[id] !== request || inboundBackpressured) {
                         return@synchronized false
                     }
-                    if (cursor == null) {
+                    if (!hasContinuation) {
                         if (request.complete) return@synchronized false
                         if (page == null && request.received >= LEGACY_CATCH_UP_LIMIT) {
                             // A relay without cursors sent a full page of the newest events. Every
@@ -1626,15 +1626,17 @@ class NostrRelayClient @Inject constructor(
                                 return
                             }
                             liveSubscriptionSynced(subId)
-                            val page = arr.getOrNull(2)?.takeUnless { it == JsonNull }?.let {
-                                // An unreadable cursor is treated as none, so the page still ends.
+                            // Cursor metadata is an object. NIP-67 hint arrays use this slot too.
+                            val pageData = arr.getOrNull(2) as? JsonObject
+                            val page = pageData?.let {
                                 try {
                                     json.decodeFromJsonElement<HistoryPage>(it)
                                 } catch (_: IllegalArgumentException) {
                                     null
                                 }
                             }
-                            endOfPage(webSocket, subId, page)
+                            // A malformed extension can still mean more history is available.
+                            endOfPage(webSocket, subId, page, unreadablePage = pageData != null && page == null)
                         }
                         "AUTH" -> {
                             val challenge = (arr.getOrNull(1) as? JsonPrimitive)

@@ -188,6 +188,9 @@ data class AppSettings(
      */
     val supervisionActive: Boolean get() = unreadable || (supervisedModeEnabled && !supervisionPending)
 
+    /** Routine location sharing requires the stored enable switch and schedules to be available. */
+    val canShareRoutineLocation: Boolean get() = !unreadable && heartbeatEnabled
+
     /**
      * Whether something must wait for the app to be unlocked. Also true while the settings can't be
      * read, as the app itself stays locked then (see [AppLockManager]).

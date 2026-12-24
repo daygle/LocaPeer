@@ -98,10 +98,6 @@ class AppPreferences @Inject constructor(
         }
     }
 
-    suspend fun setSupervisedMode(enabled: Boolean, supervisorPubkey: String) {
-        context.settingsStore.edit { writeSupervisedMode(it, enabled, supervisorPubkey) }
-    }
-
     /**
      * Asks [supervisorPubkey] to supervise this device unless someone already does or has been
      * asked to, and says whether it did. Checked against the stored file in the same step: a
@@ -109,24 +105,17 @@ class AppPreferences @Inject constructor(
      */
     suspend fun startSupervisionIfNone(supervisorPubkey: String): Boolean {
         var started = false
-        context.settingsStore.edit {
-            started = it[KEY_SUPERVISED_MODE] != true
-            if (started) writeSupervisedMode(it, enabled = true, supervisorPubkey)
+        context.settingsStore.edit { stored ->
+            if (stored[KEY_SUPERVISED_MODE] == true) return@edit
+            stored[KEY_SUPERVISED_MODE] = true
+            stored[KEY_SUPERVISOR_PUBKEY] = supervisorPubkey
+            // Settings stay accessible until the supervisor accepts the request.
+            stored[KEY_SUPERVISION_PENDING] = true
+            stored[KEY_SUPERVISION_REQUESTED_AT] = System.currentTimeMillis() / 1000
+            stored[KEY_SUPERVISION_REQUEST_SENT] = false
+            started = true
         }
         return started
-    }
-
-    private fun writeSupervisedMode(prefs: MutablePreferences, enabled: Boolean, supervisorPubkey: String) {
-        // Record the registration being dropped before its fields are overwritten, so a
-        // late accept from that supervisor can still be matched and declined.
-        if (!enabled) recordWithdrawnRequest(prefs)
-        prefs[KEY_SUPERVISED_MODE] = enabled
-        prefs[KEY_SUPERVISOR_PUBKEY] = supervisorPubkey
-        // A new request waits for the supervisor's acceptance before it gates anything.
-        prefs[KEY_SUPERVISION_PENDING] = enabled
-        prefs[KEY_SUPERVISION_REQUESTED_AT] = if (enabled) System.currentTimeMillis() / 1000 else 0L
-        // Nothing has been published yet for this request; the send marks it.
-        prefs[KEY_SUPERVISION_REQUEST_SENT] = false
     }
 
     /** Apply a registration answer only if the same request is still pending. */

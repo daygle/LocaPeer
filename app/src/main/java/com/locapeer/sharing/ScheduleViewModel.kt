@@ -39,7 +39,7 @@ class ScheduleViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             _rules.value = if (scope == "global") {
-                prefs.settings.first().globalScheduleRules
+                prefs.settings.first { !it.unreadable }.globalScheduleRules
             } else {
                 configDao.getForPeer(peerId)?.scheduleRules() ?: emptyList()
             }
