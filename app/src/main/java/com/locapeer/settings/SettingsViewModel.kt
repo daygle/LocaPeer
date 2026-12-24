@@ -975,10 +975,9 @@ class SettingsViewModel @Inject constructor(
         // Runs to completion: stopped after the first write, the device would wait for a
         // supervisor who was never asked and never gets its location.
         launchToCompletion {
-            if (!prefs.startSupervisionIfNone(supervisorPubkey)) {
-                android.widget.Toast.makeText(context, com.locapeer.R.string.toast_already_supervised, android.widget.Toast.LENGTH_SHORT).show()
-                return@launchToCompletion
-            }
+            // Someone else's invite can be accepted while the setup dialog is open. The settings
+            // screen shows that supervision in place of the switch, so nothing more is said here.
+            if (!prefs.startSupervisionIfNone(supervisorPubkey)) return@launchToCompletion
             // Supervision only works if the supervisor receives this device's location, so
             // promote the supervisor contact's role to also send (NONE -> SEND,
             // RECEIVE -> SEND_RECEIVE), leaving any existing RECEIVE capability intact.
