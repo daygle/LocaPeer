@@ -359,14 +359,23 @@ def scan_vulnerabilities(packages: list[dict]) -> tuple[list[dict], list[str]]:
     except Exception as error:  # noqa: BLE001 - report, keep checking
         return findings, [f"OSV vulnerability scan: {error}"]
 
-    results = batch.get("results") or []
+    results = batch.get("results") if isinstance(batch, dict) else None
+    if not isinstance(results, list) or len(results) != len(queries):
+        return findings, ["OSV vulnerability scan: expected one result per query"]
+
     matches: list[tuple[dict, str]] = []
     advisory_ids: list[str] = []
-    for index, package in enumerate(packages):
-        result = results[index] if index < len(results) else {}
-        for entry in result.get("vulns") or []:
-            advisory_id = entry.get("id")
-            if not advisory_id:
+    for package, result in zip(packages, results, strict=True):
+        source = f"OSV vulnerability scan for {package['package']} {package['version']}"
+        if not isinstance(result, dict) or not isinstance(result.get("vulns", []), list):
+            failures.append(f"{source}: malformed result")
+            continue
+        if result.get("next_page_token"):
+            failures.append(f"{source}: more results are available")
+        for entry in result.get("vulns", []):
+            advisory_id = entry.get("id") if isinstance(entry, dict) else None
+            if not isinstance(advisory_id, str) or not advisory_id:
+                failures.append(f"{source}: malformed advisory entry")
                 continue
             matches.append((package, advisory_id))
             if advisory_id not in advisory_ids:

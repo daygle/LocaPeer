@@ -68,10 +68,13 @@ class HistoryPageTest {
         assertEquals(second, cursorNextPage(first, good, oldestCreatedAt = 500))
         // Repeated, malformed or before the start: on from the oldest event, without a cursor.
         assertEquals(first.copy(until = 450), cursorNextPage(second, good, oldestCreatedAt = 450))
+        assertEquals(first.copy(until = 450), cursorNextPage(second, null, oldestCreatedAt = 450))
         assertEquals(first.copy(until = 450), cursorNextPage(first, HistoryCursor(400, "nonsense"), oldestCreatedAt = 450))
         assertEquals(first.copy(until = 450), cursorNextPage(first, HistoryCursor(99, "a".repeat(64)), oldestCreatedAt = 450))
+        assertEquals(first.copy(until = 425), cursorNextPage(first.copy(until = 450), good, oldestCreatedAt = 425))
         // No further back by date either: stop, so a relay that repeats itself can't loop.
         assertEquals(null, cursorNextPage(second.copy(until = 450), good, oldestCreatedAt = 450))
         assertEquals(null, cursorNextPage(second, good, oldestCreatedAt = Long.MAX_VALUE))
+        assertEquals(null, cursorNextPage(second, null, oldestCreatedAt = Long.MAX_VALUE))
     }
 }

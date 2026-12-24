@@ -155,9 +155,8 @@ private fun GlobalGeofencesScreen(
                 when {
                     imported == null -> exchangeMessage = ExchangeMessage.FileError
                     imported.isEmpty() -> exchangeMessage = ExchangeMessage.NoAreas
-                    else -> {
-                        vm.importAreas(imported)
-                        exchangeMessage = ExchangeMessage.Imported(imported.size)
+                    else -> vm.importAreas(imported) { saved ->
+                        exchangeMessage = if (saved) ExchangeMessage.Imported(imported.size) else ExchangeMessage.FileError
                     }
                 }
             }

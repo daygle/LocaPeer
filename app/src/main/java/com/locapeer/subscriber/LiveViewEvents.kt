@@ -47,11 +47,10 @@ class LiveViewEvents @Inject constructor(
      */
     suspend fun processLiveViewRequest(event: NostrEvent) {
         val settings = prefs.settings.first()
-        if (!settings.allowLiveBoost) return
         // Not sharing at all right now (sharing off, or outside the global schedule): no
         // live updates can flow, so there is no lease to grant - and nothing to tell the
         // user ("watched live") that wouldn't be false.
-        if (!settings.heartbeatEnabled) return
+        if (!settings.allowLiveBoost || !settings.canShareRoutineLocation) return
         val peer = peerDao.getPeer(event.pubkey) ?: return
         // Only meaningful for a contact we send location to; boosting for anyone else
         // would change nothing they can see.

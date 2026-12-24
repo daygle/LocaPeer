@@ -975,7 +975,10 @@ class SettingsViewModel @Inject constructor(
         // Runs to completion: stopped after the first write, the device would wait for a
         // supervisor who was never asked and never gets its location.
         launchToCompletion {
-            prefs.setSupervisedMode(enabled = true, supervisorPubkey = supervisorPubkey)
+            if (!prefs.startSupervisionIfNone(supervisorPubkey)) {
+                android.widget.Toast.makeText(context, com.locapeer.R.string.toast_already_supervised, android.widget.Toast.LENGTH_SHORT).show()
+                return@launchToCompletion
+            }
             // Supervision only works if the supervisor receives this device's location, so
             // promote the supervisor contact's role to also send (NONE -> SEND,
             // RECEIVE -> SEND_RECEIVE), leaving any existing RECEIVE capability intact.

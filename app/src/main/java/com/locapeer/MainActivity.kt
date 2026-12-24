@@ -57,6 +57,7 @@ import com.locapeer.util.AppLocale
 import com.locapeer.util.NotificationCancelToken
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -163,7 +164,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val onboardingComplete by remember(prefs) {
-                    prefs.settings.map { it.onboardingComplete }
+                    prefs.settings.filterNot { it.unreadable }.map { it.onboardingComplete }
                 }.collectAsStateWithLifecycle(initialValue = null)
 
                 val navTarget by pendingNavTarget

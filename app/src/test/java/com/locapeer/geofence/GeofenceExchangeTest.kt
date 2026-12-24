@@ -196,6 +196,21 @@ class GeofenceExchangeTest {
     }
 
     @Test
+    fun `kml counts only usable placemarks toward the cap and keeps fallback numbering`() {
+        val kml = buildString {
+            append("<kml><Document><Placemark/>")
+            repeat(MAX_IMPORTED_AREAS + 1) {
+                append("<Placemark><Point><coordinates>1,2</coordinates></Point></Placemark>")
+            }
+            append("</Document></kml>")
+        }
+        val parsed = GeofenceExchange.parse(kml)
+        assertEquals(MAX_IMPORTED_AREAS, parsed.size)
+        assertEquals("Area 2", parsed.first().name)
+        assertEquals("Area ${MAX_IMPORTED_AREAS + 1}", parsed.last().name)
+    }
+
+    @Test
     fun `a geojson feature with malformed coordinates is skipped, not the whole file`() {
         val text = """
             {"type":"FeatureCollection","features":[
