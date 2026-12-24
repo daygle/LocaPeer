@@ -41,7 +41,7 @@ class MessageSearchTest {
     private val family = CircleEntity(id = "g", name = "Family")
 
     private suspend fun hits(query: String, peer: PeerEntity = alice) =
-        findMessages(query, listOf(peer), listOf(family), db.messageDao()::getOlderThan)
+        findMessages(query, listOf(peer), listOf(family), db.messageDao()::getMatchingOlderThan)
 
     private suspend fun search(query: String) = hits(query).map { it.message.id }
 
@@ -101,5 +101,22 @@ class MessageSearchTest {
         assertEquals(1, newSince(list, "a"))
         assertEquals(0, newSince(list, "c"))
         assertEquals(0, newSince(list, null))
+    }
+
+    @Test fun `the pattern fits whatever the search itself matches, in any case`() = runBlocking {
+        // Every letter that Kotlin takes for an A-Z letter, such as the Turkish dotted capital I.
+        val letters = (0x80..0xFFFF).map { it.toChar() }.filter { c -> ('a'..'z').any { it.equals(c, ignoreCase = true) } }
+        assertTrue(letters.isNotEmpty())
+        letters.forEachIndexed { i, c ->
+            db.messageDao().insert(message("m$i", "x${c}y"))
+            val plain = ('a'..'z').first { it.equals(c, ignoreCase = true) }
+            assertTrue("$c", "m$i" in search("x${plain}y"))
+        }
+        db.messageDao().insert(message("emoji", "see 😀 \\o/ you"))
+        assertEquals(listOf("emoji"), search("SEE 😀 \\O/"))
+        assertTrue(search("q".repeat(60_000)).isEmpty())
+        db.messageDao().insert(message("nul", "before\u0000after"))
+        assertEquals(listOf("nul"), search("AFTER"))
+        assertEquals(listOf("nul"), search("e\u0000a"))
     }
 }

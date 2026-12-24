@@ -156,7 +156,9 @@ object SharingSchedule {
         // A schedule without any day never allows sending again: no need to look at every minute.
         fun neverActive(rules: List<ScheduleRule>) = rules.isNotEmpty() && rules.all { it.days and 0b1111111 == 0 }
         if (neverActive(globalRules) || neverActive(peerRules)) return QUIET_INDEFINITELY
-        val searchEnd = stopAt + 7 * 1440 * minuteMs
+        // Two hours past a week: when the clocks go back, the same local time next week is more
+        // than seven days away.
+        val searchEnd = stopAt + (7 * 1440 + 120) * minuteMs
         t = (stopAt / minuteMs + 1) * minuteMs
         while (t <= searchEnd) {
             if (sendingAt(t)) return t

@@ -3,6 +3,10 @@ package com.locapeer.messaging
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -13,8 +17,17 @@ import java.io.File
  */
 object MediaCache {
 
+    private val _deletions = MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+
+    /** Fires after messages have been deleted, wherever that was done, for open chats to drop
+     *  the media they hold of them. */
+    val deletions: SharedFlow<Unit> = _deletions.asSharedFlow()
+
     /** Runs on the IO dispatcher: it walks and deletes directory trees. */
     suspend fun clearDecryptedMedia(context: Context) = withContext(Dispatchers.IO) {
+        _deletions.tryEmit(Unit)
         MediaUtils.clearThumbnailCache()
         try {
             File(context.cacheDir, "attachments").listFiles()?.forEach { it.deleteRecursively() }
@@ -37,6 +50,7 @@ object MediaCache {
         thumbnailData: String? = null,
         clearAllThumbnails: Boolean = true
     ) {
+        _deletions.tryEmit(Unit)
         if (thumbnailData != null) MediaUtils.removeThumbnail(thumbnailData)
         else if (clearAllThumbnails) MediaUtils.clearThumbnailCache()
         sweepOpenedAttachments(context)

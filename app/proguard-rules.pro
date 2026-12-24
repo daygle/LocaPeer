@@ -1,13 +1,10 @@
-# Keep Nostr serialization models
--keep class com.locapeer.nostr.** { *; }
--keep class com.locapeer.beacon.HeartbeatPayload { *; }
--keep class com.locapeer.invite.InviteData { *; }
+# @Serializable classes need no rules here: kotlinx.serialization ships its own.
 
 # secp256k1
 -keep class fr.acinq.secp256k1.** { *; }
 
-# Bouncy Castle
--keep class org.bouncycastle.** { *; }
+# Bouncy Castle: the app calls the cipher and hash classes directly, never by name, so
+# R8 can drop the rest of the library.
 -dontwarn org.bouncycastle.**
 
 # OkHttp

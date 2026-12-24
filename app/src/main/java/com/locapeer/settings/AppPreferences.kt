@@ -12,12 +12,14 @@ import com.locapeer.util.backgroundScope
 import com.locapeer.util.normalizeHexColor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.serialization.json.Json
 import java.io.IOException
@@ -26,6 +28,20 @@ import javax.inject.Singleton
 
 private val Context.settingsStore by preferencesDataStore(name = "locapeer_settings")
 private const val TAG = "AppPreferences"
+private const val READ_RETRY_MS = 5_000L
+
+/**
+ * The stored preferences, or null while the file can't be read. Reading goes on until it works, so
+ * one failed read at start doesn't leave the app on default settings until it is restarted.
+ */
+internal fun Flow<Preferences>.nullWhileUnreadable(retryMs: Long = READ_RETRY_MS): Flow<Preferences?> =
+    map<Preferences, Preferences?> { it }.retryWhen { cause, _ ->
+        if (cause !is IOException) return@retryWhen false
+        Log.e(TAG, "Error reading settings DataStore", cause)
+        emit(null)
+        delay(retryMs)
+        true
+    }
 
 // Matches EventIdDedupCache's default global cap.
 internal const val MAX_PERSISTED_EVENT_IDS = 2000
@@ -48,15 +64,12 @@ class AppPreferences @Inject constructor(
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data
-        .catch { exception ->
-            if (exception is IOException) {
-                Log.e(TAG, "Error reading settings DataStore", exception)
-                emit(emptyPreferences())
-            } else {
-                throw exception
-            }
+        .nullWhileUnreadable()
+        .map { stored ->
+            (stored ?: emptyPreferences())
+                .toAppSettings { android.text.format.DateFormat.is24HourFormat(context) }
+                .copy(unreadable = stored == null)
         }
-        .map { it.toAppSettings { android.text.format.DateFormat.is24HourFormat(context) } }
         // The store also holds sync bookkeeping (dedup event ids, catch-up epochs) that is
         // rewritten constantly in the background; without this every such write re-emitted an
         // identical AppSettings to every collector (service reschedules, UI recompositions).
@@ -86,18 +99,34 @@ class AppPreferences @Inject constructor(
     }
 
     suspend fun setSupervisedMode(enabled: Boolean, supervisorPubkey: String) {
+        context.settingsStore.edit { writeSupervisedMode(it, enabled, supervisorPubkey) }
+    }
+
+    /**
+     * Asks [supervisorPubkey] to supervise this device unless someone already does or has been
+     * asked to, and says whether it did. Checked against the stored file in the same step: a
+     * supervisor must not be replaced because [settings] couldn't be read, or by a second accept.
+     */
+    suspend fun startSupervisionIfNone(supervisorPubkey: String): Boolean {
+        var started = false
         context.settingsStore.edit {
-            // Record the registration being dropped before its fields are overwritten, so a
-            // late accept from that supervisor can still be matched and declined.
-            if (!enabled) recordWithdrawnRequest(it)
-            it[KEY_SUPERVISED_MODE] = enabled
-            it[KEY_SUPERVISOR_PUBKEY] = supervisorPubkey
-            // A new request waits for the supervisor's acceptance before it gates anything.
-            it[KEY_SUPERVISION_PENDING] = enabled
-            it[KEY_SUPERVISION_REQUESTED_AT] = if (enabled) System.currentTimeMillis() / 1000 else 0L
-            // Nothing has been published yet for this request; the send marks it.
-            it[KEY_SUPERVISION_REQUEST_SENT] = false
+            started = it[KEY_SUPERVISED_MODE] != true
+            if (started) writeSupervisedMode(it, enabled = true, supervisorPubkey)
         }
+        return started
+    }
+
+    private fun writeSupervisedMode(prefs: MutablePreferences, enabled: Boolean, supervisorPubkey: String) {
+        // Record the registration being dropped before its fields are overwritten, so a
+        // late accept from that supervisor can still be matched and declined.
+        if (!enabled) recordWithdrawnRequest(prefs)
+        prefs[KEY_SUPERVISED_MODE] = enabled
+        prefs[KEY_SUPERVISOR_PUBKEY] = supervisorPubkey
+        // A new request waits for the supervisor's acceptance before it gates anything.
+        prefs[KEY_SUPERVISION_PENDING] = enabled
+        prefs[KEY_SUPERVISION_REQUESTED_AT] = if (enabled) System.currentTimeMillis() / 1000 else 0L
+        // Nothing has been published yet for this request; the send marks it.
+        prefs[KEY_SUPERVISION_REQUEST_SENT] = false
     }
 
     /** Apply a registration answer only if the same request is still pending. */

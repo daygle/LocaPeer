@@ -3,7 +3,10 @@ package com.locapeer.subscriber
 import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.settings.AppPreferences
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -48,5 +51,24 @@ class HeartbeatSyncPointTest {
         failing = false
         withTimeout(5_000) { while (saved.isEmpty()) delay(10) }
         assertEquals(listOf(10_000L), saved)
+    }
+
+    @Test fun `two events at once never save the older one last`() = runBlocking {
+        val slow = mock(AppPreferences::class.java, Answer {
+            if (it.method.name == "setLastHeartbeatSubEpoch") {
+                // The older event's write takes longest.
+                if (it.getArgument<Long>(0) == 20_000L) Thread.sleep(200)
+                saved += it.getArgument<Long>(0)
+            }
+            Unit
+        })
+        val store = HeartbeatStore(dao, slow)
+        store.catchUpStarted(at = 10_000, savedEpoch = 1_000)
+        store.catchUpFinished()
+        val older = launch(Dispatchers.IO) { store.advanceHeartbeatBaseline(20_000) }
+        delay(50)
+        val newer = launch(Dispatchers.IO) { store.advanceHeartbeatBaseline(30_000) }
+        joinAll(older, newer)
+        assertEquals(listOf(10_000L, 20_000L, 30_000L), saved)
     }
 }

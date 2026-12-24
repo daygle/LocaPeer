@@ -33,6 +33,19 @@ import javax.inject.Singleton
 @Singleton
 class LiveViewRegistry @Inject constructor() {
 
+    /** What a request changed; see [grant]. */
+    enum class Grant {
+        /** The session reached its cap. A lease from before that may still be running out. */
+        REFUSED,
+        /** Someone already watching keeps watching. */
+        RENEWED,
+        /** Someone starts watching while others already are. */
+        NEW_VIEWER,
+        /** Someone starts watching and nobody else was, so the heartbeat service must be woken
+         *  from its long sleep instead of noticing up to a full interval later. */
+        FIRST_VIEWER,
+    }
+
     // viewer pubkey -> lease expiry (elapsedRealtime millis). ConcurrentHashMap so the
     // grant path (relay IO thread) and the read path (heartbeat main-thread loop) never
     // need a shared lock.
@@ -54,39 +67,37 @@ class LiveViewRegistry @Inject constructor() {
     val newViewerEvents: StateFlow<Long> = _newViewerEvents.asStateFlow()
 
     /**
-     * Record (or refresh) a live-view lease for [viewerPubkey], valid for [leaseMs].
-     * Returns true when this call transitions the registry from having no active lease to
-     * having one, so the caller can nudge the heartbeat service to break out of a long
-     * sleep and start broadcasting immediately rather than waiting up to a full interval.
+     * Record (or refresh) a live-view lease for [viewerPubkey], valid for [leaseMs], and say
+     * what that changed (see [Grant]).
      *
      * A viewer's unbroken session is capped at [maxSessionMs]: live mode keeps GPS at high
      * accuracy and pulses every few seconds, so a map left open on our pin must not hold
      * this device there indefinitely. Past the cap the request is refused (the lease is
      * not extended and lapses on its own), and stays refused until the viewer's requests
-     * pause for longer than [LIVE_VIEW_SESSION_GAP_MS]. Check [isViewing] afterwards to
-     * tell a refusal apart.
+     * pause for longer than [LIVE_VIEW_SESSION_GAP_MS].
      */
     fun grant(
         viewerPubkey: String,
         leaseMs: Long = LIVE_VIEW_LEASE_MS,
         now: Long = SystemClock.elapsedRealtime(),
         maxSessionMs: Long = LIVE_VIEW_MAX_SESSION_MS + LIVE_VIEW_SESSION_CAP_SLACK_MS,
-    ): Boolean {
+    ): Grant {
         val wasActive = isActive(now)
         val last = lastRequests.put(viewerPubkey, now)
         val continuing = last != null && now - last in 0..LIVE_VIEW_SESSION_GAP_MS
         if (!continuing) capped.remove(viewerPubkey)
-        if (viewerPubkey in capped) return false
+        if (viewerPubkey in capped) return Grant.REFUSED
         val sessionStart = if (continuing) sessionStarts[viewerPubkey] ?: now else now
         if (now - sessionStart >= maxSessionMs) {
             capped.add(viewerPubkey)
             sessionStarts.remove(viewerPubkey)
-            return false
+            return Grant.REFUSED
         }
         sessionStarts[viewerPubkey] = sessionStart
         // isActive() above pruned expired leases, so a null here means a genuinely new viewer.
-        if (leases.put(viewerPubkey, now + leaseMs) == null) _newViewerEvents.update { it + 1 }
-        return !wasActive
+        if (leases.put(viewerPubkey, now + leaseMs) != null) return Grant.RENEWED
+        _newViewerEvents.update { it + 1 }
+        return if (wasActive) Grant.NEW_VIEWER else Grant.FIRST_VIEWER
     }
 
     /**

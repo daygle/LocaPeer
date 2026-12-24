@@ -24,6 +24,21 @@ internal fun circleEditSeed(
     return CircleEditSeed(circle.name, members.toSet())
 }
 
+/** Who may use the editor. [LOADING] until that is known, so an owner is never told they aren't. */
+internal enum class CircleEditAccess { LOADING, EDIT, VIEW_ONLY }
+
+/** [ownerMayEdit] is only an answer once the circle and, for one with an owner, our own key are here. */
+internal fun circleEditAccess(
+    isEdit: Boolean,
+    circle: CircleEntity?,
+    myPubkey: String,
+    ownerMayEdit: Boolean
+): CircleEditAccess = when {
+    !isEdit || ownerMayEdit -> CircleEditAccess.EDIT
+    circle == null || myPubkey.isBlank() -> CircleEditAccess.LOADING
+    else -> CircleEditAccess.VIEW_ONLY
+}
+
 /**
  * Whether the editor accepts changes. Creating a circle waits for nothing, but editing waits for
  * the seed: until the real membership has arrived the editor shows an unchecked list, and a save

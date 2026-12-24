@@ -37,6 +37,14 @@ class RemovedConversationStateTest {
         assertFalse(released.supervisedModeEnabled)
         assertFalse(released.supervisionRequestSent)
 
+        // Accepting an invite never replaces a supervisor, whatever the caller last read.
+        assertTrue(prefs.startSupervisionIfNone(supervisor))
+        assertFalse(prefs.startSupervisionIfNone("c".repeat(64)))
+        val asked = prefs.settings.first { it.supervisedModeEnabled }
+        assertEquals(supervisor, asked.supervisorPubkey)
+        assertTrue(asked.supervisionPending)
+        prefs.clearSupervisedMode()
+
         // When this device began supervising each contact, forgotten one by one.
         assertEquals(0L, prefs.supervisionStartedAt("first"))
         prefs.setSupervisionStartedAt("first", 100L)

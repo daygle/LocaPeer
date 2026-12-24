@@ -124,10 +124,12 @@ internal fun rememberAttachmentActions(
     if (draft != null && draft.attachments.isNotEmpty()) {
         AttachmentPreviewDialog(
             draft = draft,
-            onRemove = { vm.drafts.put(conversationId, draft.copy(attachments = draft.attachments - it)) },
+            onRemove = { vm.drafts.leaveOut(context, conversationId, it) },
+            onCompressed = vm.drafts::keepCompressed,
             onSend = { caption ->
+                val compressed = vm.drafts.compressedOf(draft.attachments)
                 vm.drafts.remove(conversationId)
-                vm.sendAttachments(target, draft.attachments, caption)
+                vm.sendAttachments(target, draft.attachments, caption, compressed)
             },
             onDismiss = {
                 vm.drafts.remove(conversationId)
@@ -156,11 +158,17 @@ private sealed interface Preview {
     data class Problem(@param:StringRes val message: Int) : Preview
 }
 
-/** Reads the attachment as it would be sent, so the preview also catches one that can't be. */
-private suspend fun loadPreview(context: Context, uri: Uri, isImage: Boolean): Preview =
+/** Reads the attachment as it would be sent, so the preview also catches one that can't be. A
+ *  photo is handed to [onCompressed] for the sending. */
+private suspend fun loadPreview(
+    context: Context,
+    uri: Uri,
+    isImage: Boolean,
+    onCompressed: (Uri, String) -> Unit
+): Preview =
     if (isImage) withContext(Dispatchers.Default) {
         MediaUtils.compressImageToBase64(context, uri)
-            ?.let { MediaUtils.decodeBase64ToBitmap(it) }
+            ?.let { base64 -> MediaUtils.decodeBase64ToBitmap(base64)?.also { onCompressed(uri, base64) } }
             ?.let { Preview.Photo(it) }
             ?: Preview.Problem(R.string.chat_file_unreadable)
     } else withContext(Dispatchers.IO) {
@@ -176,6 +184,7 @@ private suspend fun loadPreview(context: Context, uri: Uri, isImage: Boolean): P
 private fun AttachmentPreviewDialog(
     draft: AttachmentDraft,
     onRemove: (Attachment) -> Unit,
+    onCompressed: (Uri, String) -> Unit,
     onSend: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -193,7 +202,7 @@ private fun AttachmentPreviewDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (single != null) {
-                    AttachmentPreview(single, maxHeight = 320.dp) { singleReady = it }
+                    AttachmentPreview(single, maxHeight = 320.dp, onCompressed) { singleReady = it }
                 } else {
                     // Lazy: only the photos on screen are read and held in memory.
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -202,7 +211,7 @@ private fun AttachmentPreviewDialog(
                                 modifier = Modifier.width(140.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                AttachmentPreview(attachment, maxHeight = 160.dp)
+                                AttachmentPreview(attachment, maxHeight = 160.dp, onCompressed)
                                 TextButton(onClick = { onRemove(attachment) }) {
                                     Text(stringResource(R.string.common_remove))
                                 }
@@ -239,11 +248,19 @@ private fun AttachmentPreviewDialog(
 
 /** One attachment as it would be sent. [onLoaded] says whether it can be. */
 @Composable
-private fun AttachmentPreview(attachment: Attachment, maxHeight: Dp, onLoaded: (Boolean) -> Unit = {}) {
+private fun AttachmentPreview(
+    attachment: Attachment,
+    maxHeight: Dp,
+    onCompressed: (Uri, String) -> Unit,
+    onLoaded: (Boolean) -> Unit = {}
+) {
     val context = LocalContext.current
     val currentOnLoaded by rememberUpdatedState(onLoaded)
+    val currentOnCompressed by rememberUpdatedState(onCompressed)
     val preview by produceState<Preview>(Preview.Loading, attachment) {
-        val loaded = loadPreview(context, attachment.uri, attachment.isImage)
+        val loaded = loadPreview(context, attachment.uri, attachment.isImage) { uri, base64 ->
+            currentOnCompressed(uri, base64)
+        }
         value = loaded
         currentOnLoaded(loaded is Preview.Photo || loaded is Preview.Document)
     }

@@ -672,7 +672,9 @@ class SettingsViewModel @Inject constructor(
                                     }
                                 }
                             }
-                            validContacts.size
+                            // A contact listed twice is restored entry by entry, so that what only
+                            // the first one holds, such as a pause, stays. It counts once.
+                            validContacts.distinctBy { it.deviceId }.size
                         }
                         // Re-arm the expiry worker for every restored temp share: without it a
                         // restored share would stay on past its deadline until manually cleared.

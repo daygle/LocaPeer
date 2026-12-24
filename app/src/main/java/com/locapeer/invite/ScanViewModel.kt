@@ -60,6 +60,7 @@ class ScanViewModel @Inject constructor(
     private val lock = Any()
     private var step: Step = Step.Ready
     private val json = Json { ignoreUnknownKeys = true }
+    private var openedLink: String? = null
 
     /** Moves to [next] and shows [shown], if the current step passes [from]. */
     private inline fun move(next: Step, shown: ScanState, from: (Step) -> Boolean = { true }): Boolean =
@@ -72,8 +73,10 @@ class ScanViewModel @Inject constructor(
 
     private fun acceptsScan(): Boolean = synchronized(lock) { step is Step.Ready || step is Step.Failed }
 
+    /** Shows why a scan was refused, unless something else has happened since it was read. */
     private fun showError(message: Int) {
-        _scanState.value = ScanState(error = context.getString(message))
+        val shown = ScanState(error = context.getString(message))
+        synchronized(lock) { if (acceptsScan()) _scanState.value = shown }
     }
 
     private fun confirmationOf(invite: InviteData) = ScanState(
@@ -224,6 +227,14 @@ class ScanViewModel @Inject constructor(
 
     private fun isValidPubKeyHex(hex: String): Boolean =
         hex.length == 64 && hex.all { it in '0'..'9' || it.lowercaseChar() in 'a'..'f' }
+
+    /** The link this screen was opened with. Read once: turning the phone builds the screen again,
+     *  and must not bring back an invite the user has cancelled. */
+    fun processOpenedLink(link: String) {
+        if (link == openedLink) return
+        openedLink = link
+        processInviteLink(link)
+    }
 
     fun processInviteLink(input: String) {
         // Also while an invite is staged, being added or added: a bad link must not replace that.

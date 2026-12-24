@@ -29,7 +29,6 @@ import com.locapeer.supervised.ContactAddRequestPayload
 import com.locapeer.supervised.ContactAddResponsePayload
 import com.locapeer.supervised.SettingsChangeSummaryPayload
 import com.locapeer.supervised.SupervisionResponseSender
-import com.locapeer.supervised.SupervisionChangeReporter
 import com.locapeer.supervised.SettingsChangeLines
 import com.locapeer.supervised.mergeSettingsChangeLines
 import com.locapeer.supervised.settingsChangeLine
@@ -345,6 +344,8 @@ class SupervisionEvents @Inject constructor(
 
     suspend fun processRegisterResponse(event: NostrEvent, accepted: Boolean) {
         val settings = prefs.settings.first()
+        // The supervisor's key isn't known: a wanted answer would be taken for a stray one.
+        if (settings.unreadable) return
         if (accepted && isStraySupervisionAccept(
                 settings.supervisorPubkey, settings.supervisionPending, settings.supervisionActive, event.pubkey
             )
@@ -455,7 +456,9 @@ class SupervisionEvents @Inject constructor(
         // Only a peer this device already knows can ask; invites from strangers are
         // dropped (registration as a stranger was never surfaced either).
         peerDao.getPeer(event.pubkey) ?: return
-        // Supervision is one-to-one and cannot be changed while active or pending.
+        // Supervision is one-to-one and cannot be changed while active or pending. While the
+        // settings can't be read the invite is still shown rather than lost: accepting it checks
+        // the stored file again (see SupervisedInviteReceiver).
         if (prefs.settings.first().supervisedModeEnabled) return
         // Suppress relay retransmissions while the invite notification is still active.
         if (notificationManager.activeNotifications.any {

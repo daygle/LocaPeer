@@ -69,17 +69,53 @@ class AttachmentDrafts @Inject constructor() {
     fun takeReturned(conversationId: String): String? =
         _returned.getAndUpdate { it - conversationId }[conversationId]
 
+    // Photos the preview has already compressed, so that sending doesn't do the same work again.
+    // Only for photos in [drafts], which hold at most a few of 150 KB each.
+    private val compressed = java.util.concurrent.ConcurrentHashMap<Uri, String>()
+
+    fun keepCompressed(uri: Uri, base64: String) {
+        compressed[uri] = base64
+        // The draft may be gone by the time the photo is ready.
+        dropUnusedCompressed()
+    }
+
+    /** What [keepCompressed] holds of [attachments]. Read it before removing their draft. */
+    fun compressedOf(attachments: List<Attachment>): Map<Uri, String> =
+        attachments.mapNotNull { a -> compressed[a.uri]?.let { a.uri to it } }.toMap()
+
+    private fun dropUnusedCompressed() {
+        val used = _drafts.value.values.flatMapTo(HashSet()) { draft -> draft.attachments.map { it.uri } }
+        compressed.keys.retainAll(used)
+    }
+
+    /** Leaves [attachment] out of a conversation's draft and deletes the photo if it was taken for it. */
+    fun leaveOut(context: Context, conversationId: String, attachment: Attachment) {
+        _drafts.update { all ->
+            val draft = all[conversationId] ?: return@update all
+            all + (conversationId to draft.copy(attachments = draft.attachments - attachment))
+        }
+        dropUnusedCompressed()
+        CameraCaptures.delete(context, attachment.uri)
+    }
+
     /** Forgets everything unsent in a conversation that is being deleted. */
     fun forget(context: Context, conversationId: String) {
         typed.remove(conversationId)
         takeReturned(conversationId)
         _drafts.getAndUpdate { it - conversationId }[conversationId]
             ?.attachments?.forEach { CameraCaptures.delete(context, it.uri) }
+        dropUnusedCompressed()
     }
 
-    fun put(conversationId: String, draft: AttachmentDraft) = _drafts.update { it + (conversationId to draft) }
+    fun put(conversationId: String, draft: AttachmentDraft) {
+        _drafts.update { it + (conversationId to draft) }
+        dropUnusedCompressed()
+    }
 
-    fun remove(conversationId: String) = _drafts.update { it - conversationId }
+    fun remove(conversationId: String) {
+        _drafts.update { it - conversationId }
+        dropUnusedCompressed()
+    }
 
     /** Holds what another app shared until the user picks who gets it. */
     fun receiveShared(draft: AttachmentDraft) { shared = draft }

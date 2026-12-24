@@ -15,9 +15,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 const val ACTION_SUPERVISED_INVITE_ACCEPT = "com.locapeer.SUPERVISED_INVITE_ACCEPT"
@@ -73,13 +70,7 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
                     // Refuse if this device is already supervised or has a pending request:
                     // supervision is one-to-one, and accepting a second supervisor would
                     // silently orphan the first relationship.
-                    // One accept at a time, so that two together can't both pass this check.
-                    val alreadySupervised = acceptMutex.withLock {
-                        val supervised = ep.prefs().settings.first().supervisedModeEnabled
-                        if (!supervised) ep.prefs().setSupervisedMode(enabled = true, supervisorPubkey = supervisorPubkey)
-                        supervised
-                    }
-                    if (alreadySupervised) {
+                    if (!ep.prefs().startSupervisionIfNone(supervisorPubkey)) {
                         withContext(Dispatchers.Main) {
                             Toast.makeText(localized, localized.getString(R.string.toast_already_supervised), Toast.LENGTH_SHORT).show()
                         }
@@ -116,6 +107,5 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
 
     private companion object {
         const val TAG = "SupervisedInviteReceiver"
-        val acceptMutex = Mutex()
     }
 }

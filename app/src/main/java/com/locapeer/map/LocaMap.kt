@@ -105,7 +105,6 @@ data class MapLine(val points: List<LatLng>, val argb: Int, val widthDp: Float =
  * values with [MapGeometry.fromLegacyZoom].
  */
 class LocaMapController internal constructor(val map: MapLibreMap, val view: MapView) {
-    val target: LatLng? get() = map.cameraPosition.target
     val zoom: Double get() = map.cameraPosition.zoom
 
     fun animateTo(lat: Double, lng: Double, zoom: Double? = null) {

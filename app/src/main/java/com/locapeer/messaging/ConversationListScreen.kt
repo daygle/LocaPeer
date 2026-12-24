@@ -101,7 +101,8 @@ fun ConversationListScreen(
     // circle and back: opening a circle chat disposes this screen's composition, and a plain
     // remember would reset the user to the Chats tab on return instead of the Circles tab.
     var selectedTab by rememberSaveable { mutableIntStateOf(MessagesTab.CHATS.ordinal) }
-    var showSearch by remember { mutableStateOf(false) }
+    // Kept with the query, so going back from a found message returns to the results.
+    var showSearch by rememberSaveable { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showSortMenu by remember { mutableStateOf(false) }
     var showBulkDeleteDialog by remember { mutableStateOf(false) }
@@ -122,11 +123,13 @@ fun ConversationListScreen(
     val currentGroups = groupConversations
     val currentArchivedGroups = archivedGroupConversations
 
-    // Switching tabs is treated as a "fresh context": drop any in-progress search and
+    // Switching tabs (not coming back to this screen) is treated as a "fresh context": drop any in-progress search and
     // selection mode, otherwise users would see a stale search bar / selection state
     // on a list that no longer matches. The query itself is shared screen state, so it is
     // cleared rather than carried across tabs (search and sort do apply to every tab).
-    LaunchedEffect(selectedTab) {
+    fun selectTab(tab: MessagesTab) {
+        if (tab == currentTab) return
+        selectedTab = tab.ordinal
         selectedIds = emptySet()
         showSearch = false
         vm.setSearchQuery("")
@@ -347,17 +350,17 @@ fun ConversationListScreen(
                 SecondaryTabRow(selectedTabIndex = selectedTab) {
                     Tab(
                         selected = currentTab == MessagesTab.CHATS,
-                        onClick = { selectedTab = MessagesTab.CHATS.ordinal },
+                        onClick = { selectTab(MessagesTab.CHATS) },
                         text = { TabLabelWithBadge(stringResource(R.string.conv_tab_chats), chatsUnreadTotal) }
                     )
                     Tab(
                         selected = currentTab == MessagesTab.CIRCLES,
-                        onClick = { selectedTab = MessagesTab.CIRCLES.ordinal },
+                        onClick = { selectTab(MessagesTab.CIRCLES) },
                         text = { TabLabelWithBadge(stringResource(R.string.conv_tab_circles), circlesUnreadTotal) }
                     )
                     Tab(
                         selected = currentTab == MessagesTab.ARCHIVED,
-                        onClick = { selectedTab = MessagesTab.ARCHIVED.ordinal },
+                        onClick = { selectTab(MessagesTab.ARCHIVED) },
                         text = { Text(stringResource(R.string.conv_tab_archived)) }
                     )
                 }

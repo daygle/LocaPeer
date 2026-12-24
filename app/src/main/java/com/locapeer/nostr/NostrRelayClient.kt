@@ -700,10 +700,7 @@ class NostrRelayClient @Inject constructor(
 
     /** [event] in a fresh NIP-59 gift wrap for its recipient, or why there is none. */
     private suspend fun wrapForRelay(event: NostrEvent, ephemeral: Boolean): WrapOutcome {
-        val keypair = keyManager.loadedKeypair() ?: keyManager.getPrivateKeyHex()?.let { privHex ->
-            keyManager.getPublicKeyHex()?.let { privHex to it }
-        }
-        return wrapOutcome(event, keypair) { recipient, privHex ->
+        return wrapOutcome(event, keyManager.storedKeypair()) { recipient, privHex ->
             GiftWrap.wrap(event, recipient, privHex, crypto, ephemeral)
         }
     }
@@ -1023,11 +1020,10 @@ class NostrRelayClient @Inject constructor(
                         }
                         return@synchronized finished
                     }
-                    val previous = request.filter.historyPage?.before
-                    if (cursor.hasValidId() && cursor.createdAt >= (request.filter.since ?: 0L) &&
-                        (previous == null || cursor.isBefore(previous))) {
-                        sendSubscription(id, request.filter.copy(historyPage = HistoryPage(cursor)))
-                    }
+                    // Without a next page the request stays incomplete, as for a relay without
+                    // cursors: the next catch-up asks for the rest again.
+                    cursorNextPage(request.filter, cursor, request.oldestCreatedAt)
+                        ?.let { sendSubscription(id, it) }
                     false
                 }
                 if (done) _updates.emit(RelayUpdate.CatchUpComplete(id))
@@ -1530,7 +1526,10 @@ class NostrRelayClient @Inject constructor(
                             // relay retransmit, a resubscribe replay), so steady-state duplicates
                             // cost neither a signature check nor a decryption.
                             if (synchronized(recentEventLock) { openedWraps.isKnown(WRAP_BUCKET, wrap.id) }) {
-                                noteHistoryDate(wireId, wrap)
+                                // The id covers the date, so a matching one is as good as the
+                                // signature that was checked when the wrap was first opened.
+                                if (wireId.startsWith(HISTORY_SUBSCRIPTION_PREFIX) &&
+                                    NostrEvent.idMatches(wrap, crypto)) noteHistoryDate(wireId, wrap)
                                 return
                             }
                             // Verify the signature BEFORE recording the id. The event id is a hash

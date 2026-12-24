@@ -9,6 +9,34 @@ internal const val MAX_SEARCH_HITS = 200
 internal const val SEARCH_PAGE_SIZE = 500
 private const val SNIPPET_LEAD_CHARS = 30
 
+/** Query characters used in a [searchPattern]: enough to narrow it down, within SQLite's limit. */
+private const val MAX_PATTERN_CHARS = 100
+
+/** Letters that a letter outside A-Z equals when case is ignored: dotted and dotless i, the
+ *  Kelvin sign and the long s. SQLite doesn't know about those. */
+private const val LETTERS_WITH_OTHER_FORMS = "iksIKS"
+
+/**
+ * An SQL LIKE pattern, with \ as its escape, that fits every text containing [query] whatever the
+ * case. SQLite ignores case for A-Z only, so every other character that may differ stands for any
+ * character, and some texts that don't contain [query] fit too.
+ */
+internal fun searchPattern(query: String): String = buildString {
+    append('%')
+    var at = 0
+    var count = 0
+    while (at < query.length && count++ < MAX_PATTERN_CHARS) {
+        val char = query.codePointAt(at)
+        at += Character.charCount(char)
+        when {
+            char > 0x7F || char.toChar() in LETTERS_WITH_OTHER_FORMS -> append('_')
+            char.toChar() in "%_\\" -> append('\\').append(char.toChar())
+            else -> append(char.toChar())
+        }
+    }
+    append('%')
+}
+
 /** One message found by the search, with the conversation it belongs to. */
 data class MessageHit(
     val message: MessageEntity,
@@ -30,13 +58,14 @@ internal val MessageHit.section: HitSection
 /**
  * The newest [MAX_SEARCH_HITS] messages of each section whose text or file name contains [query],
  * whatever the case. A message whose conversation is gone, or with a contact whose messages are
- * blocked, is left out. [olderThan] returns the page of messages after the given one.
+ * blocked, is left out. [matchingOlderThan] returns the page of messages after the given one that fit
+ * a [searchPattern].
  */
 internal suspend fun findMessages(
     query: String,
     peers: List<PeerEntity>,
     circles: List<CircleEntity>,
-    olderThan: suspend (time: Long, id: String, limit: Int) -> List<MessageEntity>,
+    matchingOlderThan: suspend (pattern: String, time: Long, id: String, limit: Int) -> List<MessageEntity>,
 ): List<MessageHit> {
     val peerById = peers.filter { it.messagingEnabled }.associateBy { it.deviceId }
     val circleById = circles.associateBy { it.id }
@@ -53,8 +82,9 @@ internal suspend fun findMessages(
     val hits = HitSection.entries.associateWith { mutableListOf<MessageHit>() }
     var time = Long.MAX_VALUE
     var id = ""
+    val pattern = searchPattern(query)
     do {
-        val page = olderThan(time, id, SEARCH_PAGE_SIZE)
+        val page = matchingOlderThan(pattern, time, id, SEARCH_PAGE_SIZE)
         page.forEach { msg ->
             val hit = hitOf(msg) ?: return@forEach
             val list = hits.getValue(hit.section)

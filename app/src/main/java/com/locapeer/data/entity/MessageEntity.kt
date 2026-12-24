@@ -41,10 +41,9 @@ data class MessageEntity(
      *   "abcdef0123...:deadbeef...,deadbeef...:cafebabe..."
      * Both halves are exactly 64-char lowercase hex so the `:` and `,` delimiters cannot
      * collide with payload contents. Empty string when the row is a 1:1 message or the
-     * fan-out recorded nothing (e.g. only-self circle). Populated at send time by
-     * [com.locapeer.messaging.MessagingViewModel.sendGroupMessage] /
-     * [com.locapeer.messaging.MessagingViewModel.sendGroupMedia], then read at delete
-     * time by [com.locapeer.messaging.MessagingViewModel.deleteMessageFromRemote] to
+     * fan-out recorded nothing (e.g. only-self circle). Written by
+     * [com.locapeer.messaging.MessageSender] when it sends or retries the message, then read at
+     * delete time by [com.locapeer.messaging.MessagingViewModel.deleteMessageFromRemote] to
      * publish N separate NIP-09 kind-5 events (one per recipient).
      *
      * Note: the tracking key is just `memberPub` rather than the `(circleId, memberPub)`
