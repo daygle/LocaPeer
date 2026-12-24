@@ -198,12 +198,12 @@ class AdaptiveIntervalManagerTest {
     }
 
     @Test
-    fun `isViewing is true only while the viewer's lease is unexpired`() {
-        assertFalse(liveViewRegistry.isViewing("sam"))
+    fun `a viewer is active only while the viewer's lease is unexpired`() {
+        assertFalse("sam" in liveViewRegistry.activeViewers())
         liveViewRegistry.grant("sam")
-        assertTrue(liveViewRegistry.isViewing("sam"))
+        assertTrue("sam" in liveViewRegistry.activeViewers())
         liveViewRegistry.grant("alex", leaseMs = 0L)
-        assertFalse(liveViewRegistry.isViewing("alex"))
+        assertFalse("alex" in liveViewRegistry.activeViewers())
     }
 
     @Test

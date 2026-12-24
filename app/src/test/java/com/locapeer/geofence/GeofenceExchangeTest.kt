@@ -58,6 +58,8 @@ class GeofenceExchangeTest {
         assertEquals(51.5, parsed[0].lat, 1e-9)
         assertEquals(250, parsed[0].radiusMetres)
         assertEquals(polygon.polygon, parsed[1].polygon)
+        // The bounding radius, as for an area drawn in the editor or restored from a backup.
+        assertEquals(786, parsed[1].radiusMetres)
     }
 
     @Test

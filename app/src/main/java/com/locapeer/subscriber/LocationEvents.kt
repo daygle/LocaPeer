@@ -118,10 +118,6 @@ class LocationEvents @Inject constructor(
                 Log.w(TAG, "Dropping heartbeat from ${event.pubkey}: out-of-range coords")
                 return
             }
-            if (isSos) {
-                // Keep contacts who raise a verified SOS visible in the contacts UI.
-                peerDao.unarchive(event.pubkey)
-            }
             // Use event.pubkey (canonical 64-char Nostr pubkey) so the heartbeat always
             // matches the peer row regardless of what the payload.deviceId contains.
             val canonicalDeviceId = event.pubkey
@@ -137,6 +133,11 @@ class LocationEvents @Inject constructor(
                 return
             }
             val timestampMs = rawTimestampMs.coerceAtMost(now + HEARTBEAT_FUTURE_SKEW_MS)
+            // Keep contacts who raise a verified SOS visible in the contacts UI. Like a message, an
+            // SOS from before the contact was archived doesn't undo that when it is replayed.
+            if (isSos && broadcaster.isArchived && timestampMs > broadcaster.archivedAt) {
+                peerDao.unarchive(event.pubkey)
+            }
             // Catch-up subscriptions can replay events already stored (relay overlap,
             // dedupe-cache eviction across restarts) - never insert the same ping twice.
             // Also drops duplicates still sitting in the un-flushed batch buffer.

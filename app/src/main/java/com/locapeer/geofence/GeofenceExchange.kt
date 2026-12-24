@@ -292,7 +292,7 @@ object GeofenceExchange {
         if (open.any { !validPoint(it.first, it.second) }) return null
         if (!GeoMath.isRingSimple(open)) return null
         val (lat, lng) = GeoMath.ringCentroid(open)
-        val radius = clampRadius(GeoMath.ringEffectiveRadiusMetres(open))
+        val radius = clampRadius(GeoMath.ringBoundingRadiusMetres(open))
         return ImportedArea(name, lat, lng, radius, GeofencePolygon.encode(open))
     }
 

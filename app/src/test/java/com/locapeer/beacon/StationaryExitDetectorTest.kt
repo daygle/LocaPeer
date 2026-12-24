@@ -27,7 +27,6 @@ class StationaryExitDetectorTest {
     fun `fix inside the exit threshold is held`() {
         val d = anchored()
         assertEquals(Verdict.HELD, d.evaluate(latOffsetForMetres(100.0), 0.0, 30f, ns(300)))
-        assertTrue(d.hasAnchor)
         assertFalse(d.hasPendingCandidate)
     }
 
@@ -48,7 +47,6 @@ class StationaryExitDetectorTest {
         // 15s later, 100m further along: implied speed from the candidate is
         // (100 - 30 - 30) / 15 ≈ 2.7 m/s - travel-consistent, so the exit is real.
         assertEquals(Verdict.EXIT, d.evaluate(latOffsetForMetres(600.0), 0.0, 30f, ns(315)))
-        assertFalse(d.hasAnchor)
         assertFalse(d.hasPendingCandidate)
         // With the anchor cleared, later fixes carry no verdict.
         assertEquals(Verdict.NO_ANCHOR, d.evaluate(latOffsetForMetres(700.0), 0.0, 30f, ns(330)))

@@ -61,7 +61,7 @@ class RelaySelectionTest {
     fun `own relays win the slots and the set is capped`() {
         val own = listOf("wss://own-a.example", "wss://own-b.example")
         val peers = List(100) { "wss://peer-$it.example" }
-        val picked = selectLiveRelayUrls(own, peers)
+        val picked = liveRelayUrls(wantedRelayUrls(own, peers))
         assertEquals(MAX_LIVE_RELAYS, picked.size)
         assertEquals(own, picked.take(own.size))
     }
@@ -78,8 +78,8 @@ class RelaySelectionTest {
     fun `a relay dropped only by the cap keeps its queued messages`() {
         val own = listOf("wss://own.example")
         val peers = List(MAX_LIVE_RELAYS + 3) { "wss://peer-$it.example" }
-        val live = selectLiveRelayUrls(own, peers)
         val wanted = wantedRelayUrls(own, peers)
+        val live = liveRelayUrls(wanted)
 
         val dropped = wanted.toSet() - live.toSet()
         assertEquals(wanted.size - MAX_LIVE_RELAYS, dropped.size)
@@ -91,13 +91,6 @@ class RelaySelectionTest {
         // Later it leaves the wanted set while still absent from the live set.
         val gone = dropped.first()
         assertEquals(setOf(gone), relaysToPrune(wantedSet, emptyList(), wantedSet - gone))
-    }
-
-    @Test
-    fun `the live set is the head of the wanted set`() {
-        val own = listOf("wss://own.example", "ws://cleartext.example")
-        val peers = List(MAX_LIVE_RELAYS + 3) { "wss://peer-$it.example" }
-        assertEquals(wantedRelayUrls(own, peers).take(MAX_LIVE_RELAYS), selectLiveRelayUrls(own, peers))
     }
 
     @Test
@@ -116,7 +109,7 @@ class RelaySelectionTest {
 
     @Test
     fun `a reconcile that changes nothing plans no work`() {
-        val live = selectLiveRelayUrls(listOf("wss://own.example"), listOf("wss://peer.example"))
+        val live = liveRelayUrls(wantedRelayUrls(listOf("wss://own.example"), listOf("wss://peer.example")))
         val plan = planRelayReconcile(live, live)
         assertTrue(plan.remove.isEmpty())
         assertTrue(plan.add.isEmpty())
@@ -124,7 +117,7 @@ class RelaySelectionTest {
 
     @Test
     fun `invalid and duplicate relays are dropped`() {
-        val picked = selectLiveRelayUrls(
+        val picked = wantedRelayUrls(
             listOf("wss://relay.example/", "ws://cleartext.example"),
             listOf("wss://relay.example", "wss://peer.example")
         )

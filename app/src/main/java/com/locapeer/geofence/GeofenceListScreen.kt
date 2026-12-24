@@ -132,7 +132,8 @@ private fun GlobalGeofencesScreen(
         scope.launch {
             val written = withContext(Dispatchers.IO) {
                 runCatching {
-                    context.contentResolver.openOutputStream(uri)
+                    // "wt" also shortens an existing file the user chose to replace.
+                    context.contentResolver.openOutputStream(uri, "wt")
                         ?.bufferedWriter()?.use { it.write(payload()) } != null
                 }.getOrDefault(false)
             }

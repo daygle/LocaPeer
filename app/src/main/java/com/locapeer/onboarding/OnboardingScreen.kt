@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -161,7 +162,11 @@ private fun IdentityStep(state: OnboardingState, vm: OnboardingViewModel) {
                         textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace),
                         isError = state.importError != null,
                         supportingText = state.importError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                        // Password type, so the keyboard neither learns nor suggests the key.
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            keyboardType = KeyboardType.Password
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

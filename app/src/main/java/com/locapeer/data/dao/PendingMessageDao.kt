@@ -76,18 +76,19 @@ interface PendingMessageDao {
      * marker, so queued DMs and SOS alerts are never touched - a stale location is
      * worthless once superseded, but a message must still be delivered. Matched by
      * content substring because pending rows store the raw event JSON (no typed kind
-     * column), and the serializer emits compact, stable JSON. The relay client also passes
+     * column), and the serializer emits compact, stable JSON. The kind comes before the event's
+     * content, so a queued photo is not searched. The relay client also passes
      * the SOS kind's pattern here to age out stale queued SOS repeats.
      */
-    @Query("DELETE FROM pending_messages WHERE relayUrl = :relayUrl AND content LIKE :heartbeatPattern AND createdAt < :cutoff")
+    @Query("DELETE FROM pending_messages WHERE relayUrl = :relayUrl AND substr(content, 1, 400) LIKE :heartbeatPattern AND createdAt < :cutoff")
     suspend fun deleteStaleHeartbeats(relayUrl: String, heartbeatPattern: String, cutoff: Long)
 
     /** Cap queued heartbeat events per relay to the newest [keep], so a long offline
      *  stretch can't grow the table without bound. Only heartbeat rows are pruned. */
     @Query(
-        "DELETE FROM pending_messages WHERE relayUrl = :relayUrl AND content LIKE :heartbeatPattern " +
+        "DELETE FROM pending_messages WHERE relayUrl = :relayUrl AND substr(content, 1, 400) LIKE :heartbeatPattern " +
             "AND id NOT IN (SELECT id FROM pending_messages WHERE relayUrl = :relayUrl " +
-            "AND content LIKE :heartbeatPattern ORDER BY id DESC LIMIT :keep)"
+            "AND substr(content, 1, 400) LIKE :heartbeatPattern ORDER BY id DESC LIMIT :keep)"
     )
     suspend fun capHeartbeats(relayUrl: String, heartbeatPattern: String, keep: Int)
 

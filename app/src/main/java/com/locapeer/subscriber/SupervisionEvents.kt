@@ -511,9 +511,8 @@ class SupervisionEvents @Inject constructor(
     /** Supervisor side (kind 1062): answer to an invite we sent. */
     suspend fun processSupervisedInviteResponse(event: NostrEvent) {
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
-        // Invite answers only exist in our supervisor role (device-side 1057 decline is
-        // handled by processRegisterResponse, which requires OUR supervisor pubkey).
-        if (prefs.settings.first().supervisorPubkey.isNotEmpty()) return
+        // Invite answers only exist in our supervisor role, which the check below establishes. We
+        // may be supervised ourselves at the same time, so our own supervisor says nothing here.
         peerDao.getPeer(event.pubkey) ?: return
         if (sharingConfigDao.getForPeer(event.pubkey)?.isMySupervised != true) return
         val payload = try {

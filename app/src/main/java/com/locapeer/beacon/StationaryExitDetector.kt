@@ -69,9 +69,6 @@ class StationaryExitDetector {
      *  boosted through this window so the corroborating fix arrives quickly. */
     val hasPendingCandidate: Boolean get() = candidateSet
 
-    /** True while a stationary stay is anchored (cleared by a confirmed exit). */
-    val hasAnchor: Boolean get() = anchorSet
-
     /** Anchor the current stay at the reported resting position. */
     fun setAnchor(lat: Double, lng: Double, accuracyM: Float) {
         anchorSet = true
