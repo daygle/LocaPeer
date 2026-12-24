@@ -7,7 +7,11 @@ import com.locapeer.crypto.KeyManager
 import com.locapeer.data.AppDatabase
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.settings.AppPreferences
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
@@ -32,7 +36,7 @@ import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** The app dies after sending an event, before the relay confirmed it. */
+/** Relay behavior exercised through a fake WebSocket. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [35])
 class UnconfirmedEventTest {
@@ -53,6 +57,7 @@ class UnconfirmedEventTest {
     /** A relay that takes every event and answers only when told to. */
     private class Relay : WebSocket.Factory {
         val eventIds = CopyOnWriteArrayList<String>()
+        val requestIds = CopyOnWriteArrayList<String>()
         private lateinit var socket: WebSocket
         private lateinit var listener: WebSocketListener
 
@@ -63,8 +68,9 @@ class UnconfirmedEventTest {
                 override fun queueSize() = 0L
                 override fun send(text: String): Boolean {
                     val frame = Json.parseToJsonElement(text).jsonArray
-                    if (frame[0].jsonPrimitive.content == "EVENT") {
-                        eventIds += frame[1].jsonObject.getValue("id").jsonPrimitive.content
+                    when (frame[0].jsonPrimitive.content) {
+                        "EVENT" -> eventIds += frame[1].jsonObject.getValue("id").jsonPrimitive.content
+                        "REQ" -> requestIds += frame[1].jsonPrimitive.content
                     }
                     return true
                 }
@@ -81,6 +87,9 @@ class UnconfirmedEventTest {
         )
 
         fun confirm(eventId: String) = listener.onMessage(socket, """["OK","$eventId",true,""]""")
+
+        fun endHistory(wireId: String, metadata: String) =
+            listener.onMessage(socket, """["EOSE","$wireId",$metadata]""")
     }
 
     /** A freshly started app, connected to [relay]. */
@@ -139,5 +148,23 @@ class UnconfirmedEventTest {
         app.publishEvent(event(NostrEventKind.ENCRYPTED_DM))
         until { relay.eventIds.size == 2 }
         assertEquals(1, queued())
+    }
+
+    @Test fun `EOSE with NIP-67 hints completes catch-up and a malformed cursor does not`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        val completion = async(start = CoroutineStart.UNDISPATCHED) {
+            withTimeout(10_000L) { app.updates.filterIsInstance<RelayUpdate.CatchUpComplete>().first() }
+        }
+        val history = NostrFilter(historyPage = HistoryPage())
+        app.subscribe("malformed", history)
+        app.subscribe("finished", history)
+        val (malformed, finished) = relay.requestIds
+
+        // The inbound queue handles the malformed cursor before the finish hint.
+        relay.endHistory(malformed, """{"before":5}""")
+        relay.endHistory(finished, """["finish"]""")
+
+        assertEquals(RelayUpdate.CatchUpComplete("finished"), completion.await())
     }
 }

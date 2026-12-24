@@ -36,7 +36,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
@@ -1627,7 +1626,8 @@ class NostrRelayClient @Inject constructor(
                                 return
                             }
                             liveSubscriptionSynced(subId)
-                            val pageData = arr.getOrNull(2)?.takeUnless { it == JsonNull }
+                            // Cursor metadata is an object. NIP-67 hint arrays use this slot too.
+                            val pageData = arr.getOrNull(2) as? JsonObject
                             val page = pageData?.let {
                                 try {
                                     json.decodeFromJsonElement<HistoryPage>(it)
