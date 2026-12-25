@@ -2,14 +2,11 @@
 
 A private, peer-to-peer location sharing Android app built on the [Nostr](https://nostr.com) protocol. No accounts, no central server, and no tracking. Nostr relays route events between devices, but all location data, messages, and control payloads are end-to-end encrypted before they leave your device - every event is then gift-wrapped (NIP-59), so relays see only opaque ciphertext under a one-time key, not who sent it or what kind of event it is.
 
-## Closed testing on Google Play
+## Get LocaPeer
 
-LocaPeer is in **closed testing** on Google Play while it works towards its public release. Testers receive the current build through Play and help decide what ships. Joining takes two steps, both with the Google account you use on your Android device:
+Install LocaPeer from [Google Play](https://play.google.com/store/apps/details?id=com.locapeer). It runs on Android 8.0 and later.
 
-1. **Join the tester group** - <https://groups.google.com/g/locapeer>. Anyone can join; set the group subscription to *No email* if you only want access.
-2. **Become a tester** - open <https://play.google.com/apps/testing/com.locapeer> and tap the opt-in button, then install LocaPeer from Google Play (or from the link on the opt-in page).
-
-Being in the group is not enough on its own, and Google sends no invitation email. The same account must be joined to the group, opted in, and signed in to the Play Store on the device, and the test is only offered in the countries selected for the track - anything else looks like the app not being found. Feedback belongs in [GitHub Issues](https://github.com/daygle/LocaPeer/issues); testers cannot leave public Play reviews.
+Bug reports and feature requests belong in [GitHub Issues](https://github.com/daygle/LocaPeer/issues).
 
 ## Features
 
