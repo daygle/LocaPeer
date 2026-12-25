@@ -65,6 +65,9 @@ data class HeartbeatEntity(
     /** True when this reading passed the sharing quality gate. */
     val isAccepted: Boolean get() = status == ReadingStatus.ACCEPTED.dbValue
 
+    /** When the person was at this position, as far as known: [timestamp] is when it was sent. */
+    val positionTimeMs: Long get() = if (capturedAt > 0L) capturedAt else timestamp
+
     /** The parsed reject reason, or null for an accepted/legacy row. */
     val parsedRejectReason: RejectReason? get() = RejectReason.fromCode(rejectReason)
 }

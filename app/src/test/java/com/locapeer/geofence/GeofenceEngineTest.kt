@@ -258,6 +258,26 @@ class GeofenceEngineTest {
         assertEquals(false, insideState(engine)["fence-1:$deviceId"])
     }
 
+    @Test
+    fun `an old position in a recent heartbeat does not seed`() {
+        activeFences = listOf(fence())
+        seedGeofenceRow()
+        val engine = engine()
+        val now = System.currentTimeMillis()
+
+        runBlocking {
+            // Sent a minute ago, but the person was there twenty minutes ago.
+            engine.evaluate(
+                heartbeat(0.05, 0.05, accuracy = 10f, timestamp = now),
+                previous = heartbeat(0.005, 0.005, accuracy = 20f, timestamp = now - 60_000)
+                    .copy(capturedAt = now - 20 * 60_000L)
+            )
+        }
+
+        assertTrue(notifiedKeys(engine).isEmpty())
+        assertEquals(false, insideState(engine)["fence-1:$deviceId"])
+    }
+
     /** Sees the person inside, takes the alert away, brings it back and sees them far outside. */
     private fun leaveWhileUnwatched(without: List<GeofenceAssignmentEntity>): GeofenceEngine {
         val key = "fence-1:$deviceId"

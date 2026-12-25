@@ -218,7 +218,10 @@ class LocationEvents @Inject constructor(
                 notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
                 if (isSos) sendSosNotification(canonicalDeviceId, broadcaster.displayName, payload)
             }
-            if (isFresh && !outOfOrder) {
+            // An old position sent just now is as stale as one that arrived late: it says where
+            // they were. The next real fix decides, so a crossing is reported then, not lost.
+            val positionFresh = System.currentTimeMillis() - entity.positionTimeMs < FRESH_HEARTBEAT_MS
+            if (isFresh && positionFresh && !outOfOrder) {
                 // Alerts name the contact as saved locally, not by the payload's
                 // self-reported (peer-controlled) display name.
                 // A contact with no name at all reads "Unknown", not "  is nearby".

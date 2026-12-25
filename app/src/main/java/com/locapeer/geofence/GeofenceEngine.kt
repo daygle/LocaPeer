@@ -184,7 +184,7 @@ class GeofenceEngine @Inject constructor(
             val wasInside = insideState[key]
                 ?: previous?.takeIf {
                     it.accuracy <= fenceSizeMetres.toFloat() &&
-                        GeoMath.canSeedFromPrevious(current.timestamp, it.timestamp, SEED_MAX_GAP_MS)
+                        GeoMath.canSeedFromPrevious(current.positionTimeMs, it.positionTimeMs, SEED_MAX_GAP_MS)
                 }?.let { prev ->
                     if (ring != null) {
                         GeoMath.pointInRing(prev.lat, prev.lng, ring)
@@ -270,7 +270,7 @@ class GeofenceEngine @Inject constructor(
                     personName = current.displayName,
                     personDeviceId = current.deviceId,
                     title = title,
-                    subtitle = context.getString(R.string.notif_geofence_subtitle, formatTime(current.timestamp))
+                    subtitle = context.getString(R.string.notif_geofence_subtitle, formatTime(current.positionTimeMs))
                 )
                 // An "is inside" report follows a settings change, not a crossing, so the
                 // peer's "you entered or exited a fence" alert would be false.
