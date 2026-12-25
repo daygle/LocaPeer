@@ -1100,4 +1100,8 @@
     <string name="db_unencrypted_message">LocaPeer enweghị ike izo nchekwa data ya, ya mere a na-echekwa kọntaktị gị, ozi gị na akụkọ ebe ị nọ n\'enweghị nzuzo na ngwaọrụ a ugbu a. Ọ ga-anwale ọzọ mgbe ngwa ahụ malitere ọzọ. Ịtọhapụ ebe nchekwa nwere ike inye aka.</string>
     <string name="peer_respect_pauses">Kwanyere oge nkwụsị a haziri ahazi ùgwù</string>
     <string name="peer_respect_pauses_sub">Enweghị ọkwa mgbe %1$s kwụsịrị ike ịkekọrịta. Agbanyụọ: oge ọkwa nkịtị na-emetụta.</string>
+    <string name="notif_history_title">Akụkọ Ihe Mere na Ọkwa</string>
+    <string name="notif_history_subtitle">Ọkwa ndị gara aga na ụbọchị na oge ha. Ozi na-anọ na nkata gị.</string>
+    <string name="notif_history_empty">Enwebeghị ọkwa ọ bụla</string>
+    <string name="notif_history_clear_title">Hichapụ akụkọ ihe mere na ọkwa?</string>
 </resources>

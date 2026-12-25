@@ -1143,4 +1143,8 @@
     <string name="db_unencrypted_message">LocaPeer не удалось зашифровать базу данных, поэтому ваши контакты, сообщения и история местоположений пока хранятся на этом устройстве без шифрования. Попытка повторится при следующем запуске приложения. Освобождение места в памяти может помочь.</string>
     <string name="peer_respect_pauses">Уважать запланированные паузы</string>
     <string name="peer_respect_pauses_sub">Без оповещения, пока %1$s намеренно приостанавливает общий доступ. Выключено: действует обычное время оповещения.</string>
+    <string name="notif_history_title">История уведомлений</string>
+    <string name="notif_history_subtitle">Прошлые оповещения с датой и временем. Сообщения остаются в чатах.</string>
+    <string name="notif_history_empty">Уведомлений пока нет</string>
+    <string name="notif_history_clear_title">Очистить историю уведомлений?</string>
 </resources>

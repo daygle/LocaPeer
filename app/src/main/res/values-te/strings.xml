@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer తన డేటాబేస్‌ను ఎన్‌క్రిప్ట్ చేయలేకపోయింది, కాబట్టి మీ కాంటాక్ట్‌లు, మెసేజ్‌లు మరియు లొకేషన్ హిస్టరీ ప్రస్తుతానికి ఈ పరికరంలో ఎన్‌క్రిప్షన్ లేకుండా స్టోర్ చేయబడ్డాయి. తర్వాతిసారి యాప్ ప్రారంభమైనప్పుడు మళ్లీ ప్రయత్నిస్తుంది. స్టోరేజ్ ఖాళీ చేయడం సహాయపడవచ్చు.</string>
     <string name="peer_respect_pauses">ప్రణాళికాబద్ధ విరామాలను గౌరవించు</string>
     <string name="peer_respect_pauses_sub">%1$s ఉద్దేశపూర్వకంగా షేరింగ్ నిలిపివేస్తున్నప్పుడు హెచ్చరిక లేదు. ఆఫ్ చేస్తే సాధారణ హెచ్చరిక సమయం వర్తిస్తుంది.</string>
+    <string name="notif_history_title">నోటిఫికేషన్ చరిత్ర</string>
+    <string name="notif_history_subtitle">తేదీ మరియు సమయంతో గత హెచ్చరికలు. సందేశాలు మీ చాట్‌లలోనే ఉంటాయి.</string>
+    <string name="notif_history_empty">ఇంకా నోటిఫికేషన్‌లు లేవు</string>
+    <string name="notif_history_clear_title">నోటిఫికేషన్ చరిత్రను తొలగించాలా?</string>
 </resources>

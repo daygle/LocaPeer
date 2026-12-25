@@ -60,6 +60,9 @@ private fun finiteInRange(value: Float, minimum: Float, maximum: Float, fallback
 private fun finiteInRange(value: Double, minimum: Double, maximum: Double, fallback: Double = 0.0): Double =
     value.takeIf { it.isFinite() && it in minimum..maximum } ?: fallback
 
+/** The longest position age a sender may claim (their own limit is an hour while moving). */
+private const val MAX_POSITION_AGE_S = 24 * 3600L
+
 private const val NOTIF_ID_SOS = 1
 private const val NOTIF_ID_TRACKING_ALERT = 80000
 private const val NOTIF_ID_ARRIVAL = 82000
@@ -79,7 +82,9 @@ class LocationEvents @Inject constructor(
     private val geofenceEngine: GeofenceEngine,
     private val proximityEngine: ProximityEngine,
     private val notificationManager: NotificationManager,
-    private val heartbeatStore: HeartbeatStore
+    private val heartbeatStore: HeartbeatStore,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory,
+    private val notificationRecordDao: com.locapeer.data.dao.NotificationRecordDao
 ) {
     private val scope = backgroundScope(TAG)
     private val json = Json { ignoreUnknownKeys = true }
@@ -90,6 +95,8 @@ class LocationEvents @Inject constructor(
         if (payload.deviceId != event.pubkey) return
         heartbeatStore.discardPendingHeartbeats(payload.deviceId, payload.deleteOlderThanMs)
         heartbeatDao.deleteOlderThanForDevice(payload.deviceId, payload.deleteOlderThanMs)
+        // Past alerts say where they were too.
+        notificationRecordDao.deleteForContact(payload.deviceId, payload.deleteOlderThanMs)
         Log.d(TAG, "Purged ${payload.deviceId} heartbeats before ${payload.deleteOlderThanMs}ms")
     }
 
@@ -145,6 +152,7 @@ class LocationEvents @Inject constructor(
                 heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
                 return
             }
+            val positionAgeSeconds = payload.positionAgeSeconds.coerceIn(0L, MAX_POSITION_AGE_S)
             val entity = HeartbeatEntity(
                 deviceId = canonicalDeviceId,
                 displayName = payload.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS),
@@ -165,11 +173,11 @@ class LocationEvents @Inject constructor(
                 // overflow or push the alert threshold so far out that a peer could silently
                 // suppress their own missed-location alerts by claiming a huge interval.
                 expectedIntervalSeconds = payload.expectedIntervalSeconds.coerceIn(0L, MAX_EXPECTED_INTERVAL_S),
-                // Quality metadata for a received reading: the sender's own timestamp is the
-                // closest thing to a capture time we get, so the age is measured from it.
+                // Quality metadata for a received reading: the sender stamps the send time and
+                // says how old the position was then (0 from older senders and at rest).
                 // Provider and device offset are not part of the wire payload and stay empty.
-                capturedAt = timestampMs,
-                fixAgeSeconds = ((now - timestampMs) / 1000L).coerceAtLeast(0L)
+                capturedAt = timestampMs - positionAgeSeconds * 1000L,
+                fixAgeSeconds = ((now - timestampMs) / 1000L).coerceAtLeast(0L) + positionAgeSeconds
             )
             // Replayed (old) heartbeats are history backfill: recording them is correct,
             // but alerting on them is not - the situation they describe is long over.
@@ -214,7 +222,10 @@ class LocationEvents @Inject constructor(
                 notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
                 if (isSos) sendSosNotification(canonicalDeviceId, broadcaster.displayName, payload)
             }
-            if (isFresh && !outOfOrder) {
+            // An old position sent just now is as stale as one that arrived late: it says where
+            // they were. The next real fix decides, so a crossing is reported then, not lost.
+            val positionFresh = System.currentTimeMillis() - entity.positionTimeMs < FRESH_HEARTBEAT_MS
+            if (isFresh && positionFresh && !outOfOrder) {
                 // Alerts name the contact as saved locally, not by the payload's
                 // self-reported (peer-controlled) display name.
                 // A contact with no name at all reads "Unknown", not "  is nearby".
@@ -227,7 +238,7 @@ class LocationEvents @Inject constructor(
                 // event pipeline so it can't stall every other incoming event meanwhile.
                 scope.launch {
                     try {
-                        proximityEngine.evaluate(alertEntity)
+                        proximityEngine.evaluate(alertEntity, positionAgeSeconds * 1000L)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -283,7 +294,7 @@ class LocationEvents @Inject constructor(
             .build()
         // Tag by the signer, never the payload's self-declared deviceId: a contact could
         // otherwise name another contact's id and replace that contact's live SOS alert.
-        notificationManager.notify(senderPubkey, NOTIF_ID_SOS, notification)
+        notificationHistory.post(senderPubkey, NOTIF_ID_SOS, notification, senderPubkey)
     }
 
     /** Kind 1072: the contact stopped (or resumed) sending us their location on purpose. */
@@ -335,13 +346,17 @@ class LocationEvents @Inject constructor(
             .setSmallIcon(R.drawable.ic_notif_location)
             .setContentTitle(title)
             .setContentText(message)
+            // A phone that was offline can get this up to a day late: show when it happened,
+            // so it doesn't read as something happening now.
+            .setWhen(minOf(event.createdAt * 1000L, System.currentTimeMillis()))
+            .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pi)
             .setAutoCancel(true)
             // Names in the body are hidden on a locked screen.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        notificationManager.notify(event.pubkey, NOTIF_ID_TRACKING_ALERT, notification)
+        notificationHistory.post(event.pubkey, NOTIF_ID_TRACKING_ALERT, notification, event.pubkey)
     }
 
     /** A contact chose to tell this user that they arrived at or left a place (kind 1077). */
@@ -392,6 +407,6 @@ class LocationEvents @Inject constructor(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
         // One per place, so "left Home" replaces "arrived at Home".
-        notificationManager.notify("${areaName.hashCode()}:${event.pubkey}", NOTIF_ID_ARRIVAL, notification)
+        notificationHistory.post("${areaName.hashCode()}:${event.pubkey}", NOTIF_ID_ARRIVAL, notification, event.pubkey)
     }
 }

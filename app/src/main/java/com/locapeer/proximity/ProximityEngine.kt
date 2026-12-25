@@ -2,7 +2,6 @@ package com.locapeer.proximity
 
 import android.annotation.SuppressLint
 import com.locapeer.util.backgroundScope
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -52,11 +51,11 @@ class ProximityEngine @Inject constructor(
     @ApplicationContext private val context: Context,
     private val proximityAlertDao: ProximityAlertDao,
     private val proximityStateStore: ProximityStateStore,
-    private val notificationManager: NotificationManager,
     private val relayClient: NostrRelayClient,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
-    private val prefs: AppPreferences
+    private val prefs: AppPreferences,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory
 ) {
     private val scope = backgroundScope("ProximityEngine")
     private var fusedLocation = LocationServices.getFusedLocationProviderClient(context)
@@ -93,6 +92,9 @@ class ProximityEngine @Inject constructor(
     // Peers whose alert was just re-enabled: the next evaluation reports the current state
     // instead of seeding silently.
     private val announceOnNextEvaluation = ConcurrentHashMap.newKeySet<String>()
+    // Send time of the newest heartbeat seen per peer. Evaluations run beside each other and can
+    // wait half a minute for an own fix, so an older one may get to decide after its successor.
+    private val newestHeartbeatAt = ConcurrentHashMap<String, Long>()
 
     init {
         scope.launch {
@@ -130,9 +132,11 @@ class ProximityEngine @Inject constructor(
         }
     }
 
+    /** [positionAgeMs] is how old the peer's position already was when they sent it. */
     @SuppressLint("MissingPermission")
-    suspend fun evaluate(peerHeartbeat: HeartbeatEntity) {
+    suspend fun evaluate(peerHeartbeat: HeartbeatEntity, positionAgeMs: Long = 0L) {
         val peerKey = peerHeartbeat.deviceId
+        newestHeartbeatAt.merge(peerKey, peerHeartbeat.timestamp) { a, b -> maxOf(a, b) }
         val generation = alertsCacheGeneration.get()
         val alert = (alertsCache[peerKey]
             ?: CachedAlert(proximityAlertDao.getForPeer(peerKey)).also {
@@ -167,8 +171,11 @@ class ProximityEngine @Inject constructor(
         val uncertainty = GeoMath.proximityUncertaintyM(
             ownAccuracyM = ownLocation.accuracy.toDouble(),
             peerAccuracyM = peerHeartbeat.accuracy.toDouble(),
-            peerSpeedMps = peerHeartbeat.speed.coerceAtLeast(0f).toDouble(),
-            peerFixAgeMs = peerFixAgeMs
+            peerSpeedMps = peerHeartbeat.speed.toDouble(),
+            peerFixAgeMs = peerFixAgeMs,
+            peerPositionAgeMs = positionAgeMs,
+            ownSpeedMps = if (ownLocation.hasSpeed()) ownLocation.speed.toDouble() else 0.0,
+            ownFixAgeMs = ownLocation.ageMs()
         )
 
         val distanceMetres = GeoMath.haversineMetres(
@@ -178,6 +185,8 @@ class ProximityEngine @Inject constructor(
 
         val notificationSnapshot = decisionMutex.withLock {
             val peerId = peerHeartbeat.deviceId
+            // A newer position arrived while this one waited; that one decides.
+            if (peerHeartbeat.timestamp < (newestHeartbeatAt[peerId] ?: 0L)) return@withLock null
             // Loading the persisted state here (not at process start) keeps a restart
             // from re-alerting an arrival that already fired or forgetting a cooldown.
             val snapshot = stateCache.snapshot(peerId)
@@ -197,7 +206,8 @@ class ProximityEngine @Inject constructor(
                 cooldownMs = COOLDOWN_MS,
                 // Only notify if the current time matches the alert's schedule.
                 // Empty schedule defaults to active (all days/times).
-                scheduleActive = SharingSchedule.isActive(alert.scheduleRules.toScheduleRules())
+                scheduleActive = SharingSchedule.isActive(alert.scheduleRules.toScheduleRules()),
+                travelMetres = GeoMath.peerTravelM(peerHeartbeat.speed.toDouble(), peerFixAgeMs)
             )
             // Hold: this reading can't decide, so keep the state (and any pending
             // re-enable announcement) for a sharper beat.
@@ -229,6 +239,7 @@ class ProximityEngine @Inject constructor(
      */
     suspend fun onPeerRemoved(deviceId: String) {
         announceOnNextEvaluation.remove(deviceId)
+        newestHeartbeatAt.remove(deviceId)
         stateCache.remove(deviceId)
     }
 
@@ -312,7 +323,7 @@ class ProximityEngine @Inject constructor(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
         if (!stateCache.isCurrent(personDeviceId, snapshot)) return
-        notificationManager.notify(personDeviceId, NOTIF_ID_PROXIMITY, notification)
+        notificationHistory.post(personDeviceId, NOTIF_ID_PROXIMITY, notification, personDeviceId)
     }
 
     private fun isDeadObject(e: Throwable): Boolean {
@@ -325,8 +336,10 @@ class ProximityEngine @Inject constructor(
     }
 
     // Fused fixes and elapsedRealtimeNanos share the same boot-relative clock.
-    private fun android.location.Location.isFreshForProximity(): Boolean =
-        isOwnFixFresh((SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000L)
+    private fun android.location.Location.ageMs(): Long =
+        (SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000L
+
+    private fun android.location.Location.isFreshForProximity(): Boolean = isOwnFixFresh(ageMs())
 
     @SuppressLint("MissingPermission")
     private suspend fun getFreshOwnLocation(): android.location.Location? = ownLocationMutex.withLock {

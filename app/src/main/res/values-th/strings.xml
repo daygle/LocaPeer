@@ -1100,4 +1100,8 @@
     <string name="db_unencrypted_message">LocaPeer ไม่สามารถเข้ารหัสฐานข้อมูลได้ รายชื่อติดต่อ ข้อความ และประวัติตำแหน่งของคุณจึงถูกจัดเก็บไว้ในอุปกรณ์นี้โดยไม่ได้เข้ารหัสในขณะนี้ แอปจะลองอีกครั้งเมื่อเปิดครั้งถัดไป การเพิ่มพื้นที่เก็บข้อมูลว่างอาจช่วยได้</string>
     <string name="peer_respect_pauses">เคารพการหยุดที่วางแผนไว้</string>
     <string name="peer_respect_pauses_sub">ไม่แจ้งเตือนขณะ %1$s หยุดแชร์โดยเจตนา หากปิด จะใช้เวลาการแจ้งเตือนปกติ</string>
+    <string name="notif_history_title">ประวัติการแจ้งเตือน</string>
+    <string name="notif_history_subtitle">การแจ้งเตือนที่ผ่านมาพร้อมวันที่และเวลา ข้อความจะยังอยู่ในแชทของคุณ</string>
+    <string name="notif_history_empty">ยังไม่มีการแจ้งเตือน</string>
+    <string name="notif_history_clear_title">ล้างประวัติการแจ้งเตือนไหม</string>
 </resources>

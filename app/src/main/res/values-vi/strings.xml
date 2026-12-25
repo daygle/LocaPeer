@@ -1100,4 +1100,8 @@
     <string name="db_unencrypted_message">LocaPeer không thể mã hóa cơ sở dữ liệu, vì vậy danh bạ, tin nhắn và lịch sử vị trí của bạn hiện đang được lưu trên thiết bị này mà không mã hóa. Ứng dụng sẽ thử lại vào lần khởi động tiếp theo. Giải phóng dung lượng bộ nhớ có thể giúp ích.</string>
     <string name="peer_respect_pauses">Tôn trọng khoảng tạm dừng đã định</string>
     <string name="peer_respect_pauses_sub">Không báo khi %1$s chủ động tạm dừng chia sẻ. Tắt: dùng thời gian báo bình thường.</string>
+    <string name="notif_history_title">Lịch sử thông báo</string>
+    <string name="notif_history_subtitle">Các cảnh báo trước đây kèm ngày và giờ. Tin nhắn vẫn nằm trong cuộc trò chuyện của bạn.</string>
+    <string name="notif_history_empty">Chưa có thông báo nào</string>
+    <string name="notif_history_clear_title">Xóa lịch sử thông báo?</string>
 </resources>

@@ -1111,4 +1111,8 @@
     <string name="db_unencrypted_message">LocaPeer kunde inte kryptera sin databas, så dina kontakter, meddelanden och din platshistorik lagras tills vidare okrypterade på den här enheten. Det görs ett nytt försök nästa gång appen startar. Att frigöra lagringsutrymme kan hjälpa.</string>
     <string name="peer_respect_pauses">Respektera planerade pauser</string>
     <string name="peer_respect_pauses_sub">Ingen varning medan %1$s avsiktligt pausar delningen. Av: den vanliga varningstiden gäller.</string>
+    <string name="notif_history_title">Aviseringshistorik</string>
+    <string name="notif_history_subtitle">Tidigare varningar med datum och tid. Meddelanden finns kvar i dina chattar.</string>
+    <string name="notif_history_empty">Inga aviseringar ännu</string>
+    <string name="notif_history_clear_title">Rensa aviseringshistoriken?</string>
 </resources>

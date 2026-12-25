@@ -1100,4 +1100,8 @@
     <string name="db_unencrypted_message">LocaPeer가 데이터베이스를 암호화하지 못해 연락처, 메시지, 위치 기록이 당분간 이 기기에 암호화되지 않은 상태로 저장됩니다. 다음에 앱을 시작할 때 다시 시도합니다. 저장 공간을 확보하면 도움이 될 수 있습니다.</string>
     <string name="peer_respect_pauses">예정된 일시 중지 존중</string>
     <string name="peer_respect_pauses_sub">%1$s이(가) 의도적으로 공유를 멈추는 동안 알리지 않습니다. 끄면 일반 알림 시점이 적용됩니다.</string>
+    <string name="notif_history_title">알림 기록</string>
+    <string name="notif_history_subtitle">지난 알림을 날짜 및 시간과 함께 표시합니다. 메시지는 채팅에 남아 있습니다.</string>
+    <string name="notif_history_empty">아직 알림이 없습니다</string>
+    <string name="notif_history_clear_title">알림 기록을 지울까요?</string>
 </resources>

@@ -78,6 +78,7 @@ class PeerManager @Inject constructor(
     private val contactAdds: ContactAddApprovalManager,
     private val liveViewRegistry: LiveViewRegistry,
     private val attachmentDrafts: AttachmentDrafts,
+    private val notificationRecordDao: com.locapeer.data.dao.NotificationRecordDao,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -136,6 +137,7 @@ class PeerManager @Inject constructor(
         geofenceAssignmentDao.deleteForTrackedDevice(deviceId)
         geofenceAnnouncementDao.deleteForRecipient(deviceId)
         proximityAlertDao.deleteForPeer(deviceId)
+        notificationRecordDao.deleteForContact(publicKeyHex ?: deviceId)
         pendingRequestDao.deleteByPubkey(deviceId)
         // Queued events addressed to them: messages, reactions and alerts still waiting for a
         // relay must not reach a contact the user has just removed. The relay client owns the
@@ -234,6 +236,8 @@ class PeerManager @Inject constructor(
     /** Called when we receive DELETE_MY_LOCATION - wipe all heartbeats from that device. */
     suspend fun handleDeleteMyLocation(senderDeviceId: String) {
         heartbeatDao.deleteAllForDevice(senderDeviceId)
+        // Past alerts say where they were too.
+        notificationRecordDao.deleteForContact(senderDeviceId)
         Log.i(TAG, "Deleted all location data from $senderDeviceId at their request")
     }
 

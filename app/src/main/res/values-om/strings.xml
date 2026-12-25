@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer kuusaa deetaa isaa iccitaa\'uu hin dandeenye, kanaaf qunnamtiiwwan, ergaawwan fi seenaan bakka keessanii yeroof meeshaa kana irratti osoo hin iccitaa\'in kuufamaniiru. Yeroo appichi itti aanee jalqabu irra deebi\'ee yaala. Bakka kuusaa bilisa gochuun gargaaruu danda\'a.</string>
     <string name="peer_respect_pauses">Yeroo dhaabbii karoorfame kabajuu</string>
     <string name="peer_respect_pauses_sub">Yeroo %1$s kaayyoo qabaatee qoodinsa dhaabu akeekkachiisni hin jiru. Cufaa: yeroon akeekkachiisaa idilee hojjeta.</string>
+    <string name="notif_history_title">Seenaa Beeksisaa</string>
+    <string name="notif_history_subtitle">Akeekkachiisa darban guyyaa fi yeroo isaanii wajjin. Ergaawwan haasaa keessan keessa turu.</string>
+    <string name="notif_history_empty">Hanga ammaatti beeksisni hin jiru</string>
+    <string name="notif_history_clear_title">Seenaa beeksisaa haquu?</string>
 </resources>

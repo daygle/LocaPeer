@@ -57,6 +57,8 @@ class SosUnarchiveTest {
             proximityEngine = mock(ProximityEngine::class.java),
             notificationManager = mock(NotificationManager::class.java),
             heartbeatStore = HeartbeatStore(heartbeatDao, prefs),
+            notificationHistory = mock(com.locapeer.notifications.NotificationHistory::class.java),
+            notificationRecordDao = mock(com.locapeer.data.dao.NotificationRecordDao::class.java),
         ).processEvent(
             NostrEvent(
                 id = "sos", pubkey = alex, createdAt = sentAt / 1000, kind = NostrEventKind.SOS_ALERT, tags = emptyList(),

@@ -264,6 +264,16 @@ class MigrationTest {
         helper.runMigrationsAndValidate(TEST_DB, 28, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
+    /** v28 -> v29: the new `notification_history` table, validated against schemas/.../29.json. */
+    @Test
+    @Throws(IOException::class)
+    fun migrate28To29() {
+        helper.createDatabase(TEST_DB, 28).apply {
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 29, true, *DatabaseModule.ALL_MIGRATIONS)
+    }
+
     /** v13 -> v14: index changes only, validated against schemas/.../14.json. */
     @Test
     @Throws(IOException::class)

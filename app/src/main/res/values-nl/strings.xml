@@ -1111,4 +1111,8 @@
     <string name="db_unencrypted_message">LocaPeer kon zijn database niet versleutelen, dus je contacten, berichten en locatiegeschiedenis worden voorlopig onversleuteld op dit apparaat opgeslagen. Bij de volgende start van de app wordt het opnieuw geprobeerd. Opslagruimte vrijmaken kan helpen.</string>
     <string name="peer_respect_pauses">Geplande pauzes respecteren</string>
     <string name="peer_respect_pauses_sub">Geen melding terwijl %1$s opzettelijk pauzeert. Uit: de normale meldingstijd geldt.</string>
+    <string name="notif_history_title">Meldingsgeschiedenis</string>
+    <string name="notif_history_subtitle">Eerdere waarschuwingen met datum en tijd. Berichten blijven in je chats.</string>
+    <string name="notif_history_empty">Nog geen meldingen</string>
+    <string name="notif_history_clear_title">Meldingsgeschiedenis wissen?</string>
 </resources>

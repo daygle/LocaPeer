@@ -71,21 +71,37 @@ object GeoMath {
     private const val PEER_DRIFT_MPS = 1.5
 
     /**
+     * How far a peer could have travelled in the [ageMs] since they sent a position.
+     * [speedMps] covers a mover whose beats were delayed; the walking drift covers the gap
+     * between "was stationary at the last report" and "is moving now", which no reported
+     * value can reveal.
+     */
+    fun peerTravelM(speedMps: Double, ageMs: Long): Double =
+        (PEER_DRIFT_MPS + speedMps.coerceAtLeast(0.0)) * (ageMs.coerceAtLeast(0L) / 1000.0)
+
+    /**
      * Distance uncertainty for a proximity judgement: both accuracy circles, plus how far
-     * the peer could have travelled since their fix. [peerSpeedMps] covers a mover whose
-     * beats were delayed; the walking drift covers the gap between "was stationary at the
-     * last report" and "is moving now", which no reported value can reveal.
+     * the peer could have travelled since they sent their position ([peerFixAgeMs], see
+     * [peerTravelM]).
+     *
+     * [peerPositionAgeMs] is how old that position already was when they sent it. Only a moving
+     * device reports one, so it counts at the reported speed, or walking pace if that is higher.
+     * [ownFixAgeMs] counts at our own reported speed: driving away from a contact, an own fix a
+     * minute old is still beside them.
      */
     fun proximityUncertaintyM(
         ownAccuracyM: Double,
         peerAccuracyM: Double,
         peerSpeedMps: Double,
-        peerFixAgeMs: Long
-    ): Double {
-        val ageSeconds = peerFixAgeMs.coerceAtLeast(0L) / 1000.0
-        return ownAccuracyM + peerAccuracyM +
-            (PEER_DRIFT_MPS + peerSpeedMps.coerceAtLeast(0.0)) * ageSeconds
-    }
+        peerFixAgeMs: Long,
+        peerPositionAgeMs: Long = 0L,
+        ownSpeedMps: Double = 0.0,
+        ownFixAgeMs: Long = 0L
+    ): Double =
+        ownAccuracyM + peerAccuracyM +
+            peerTravelM(peerSpeedMps, peerFixAgeMs) +
+            maxOf(PEER_DRIFT_MPS, peerSpeedMps) * (peerPositionAgeMs.coerceAtLeast(0L) / 1000.0) +
+            ownSpeedMps.coerceAtLeast(0.0) * (ownFixAgeMs.coerceAtLeast(0L) / 1000.0)
 
     // ── Polygon geofences ────────────────────────────────────────────────────
     // Rings are lists of (lat, lng) pairs. The first point is not repeated at the

@@ -1512,7 +1512,8 @@ class HeartbeatService : LifecycleService() {
         // wobbling to each coarse poll, so that position can be old without becoming wrong:
         // the device provably has not moved. Age is still recorded on the reading; only the
         // staleness gate is lifted for this attempt. A moving device has no such excuse.
-        val gateThresholds = if (currentMotionState == MotionState.STATIONARY) {
+        val stationary = currentMotionState == MotionState.STATIONARY
+        val gateThresholds = if (stationary) {
             sharingThresholds.copy(maxFixAgeSeconds = 0)
         } else {
             sharingThresholds
@@ -1564,6 +1565,7 @@ class HeartbeatService : LifecycleService() {
             capturedAt = fix.capturedAtMs,
             provider = fix.provider,
             fixAgeSeconds = fixAgeSeconds,
+            stationary = stationary,
             hasFix = hasFix,
             motionStateLabel = motionStateLabel,
             attemptTimeMs = attemptTimeMs,

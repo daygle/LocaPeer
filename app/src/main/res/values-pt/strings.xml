@@ -1109,4 +1109,8 @@
     <string name="db_unencrypted_message">O LocaPeer não conseguiu encriptar a sua base de dados, por isso os seus contactos, mensagens e histórico de localização estão, por agora, guardados sem encriptação neste dispositivo. Tentará novamente no próximo arranque da aplicação. Libertar espaço de armazenamento pode ajudar.</string>
     <string name="peer_respect_pauses">Respeitar pausas planeadas</string>
     <string name="peer_respect_pauses_sub">Sem aviso enquanto %1$s pausa a partilha de propósito. Desligado: aplica-se o tempo de aviso normal.</string>
+    <string name="notif_history_title">Histórico de notificações</string>
+    <string name="notif_history_subtitle">Alertas anteriores com data e hora. As mensagens permanecem nas suas conversas.</string>
+    <string name="notif_history_empty">Ainda não há notificações</string>
+    <string name="notif_history_clear_title">Limpar o histórico de notificações?</string>
 </resources>

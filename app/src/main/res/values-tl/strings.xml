@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">Hindi ma-encrypt ng LocaPeer ang database nito, kaya ang iyong mga contact, mensahe at history ng lokasyon ay nakaimbak nang hindi naka-encrypt sa device na ito sa ngayon. Susubukan itong muli sa susunod na pagbukas ng app. Maaaring makatulong ang pagbakante ng storage.</string>
     <string name="peer_respect_pauses">Igalang ang mga planong paghinto</string>
     <string name="peer_respect_pauses_sub">Walang abiso habang sinasadya ng %1$s na ihinto ang pagbabahagi. Naka-off: gagamitin ang normal na oras ng abiso.</string>
+    <string name="notif_history_title">Kasaysayan ng Notipikasyon</string>
+    <string name="notif_history_subtitle">Mga nakaraang alerto na may petsa at oras. Nananatili ang mga mensahe sa iyong mga chat.</string>
+    <string name="notif_history_empty">Wala pang notipikasyon</string>
+    <string name="notif_history_clear_title">I-clear ang kasaysayan ng notipikasyon?</string>
 </resources>

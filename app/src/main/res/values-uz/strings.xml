@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer maʼlumotlar bazasini shifrlay olmadi, shuning uchun kontaktlaringiz, xabarlaringiz va joylashuv tarixingiz hozircha bu qurilmada shifrlanmagan holda saqlanmoqda. Ilova keyingi safar ishga tushganda yana urinib koʻradi. Xotirada joy boʻshatish yordam berishi mumkin.</string>
     <string name="peer_respect_pauses">Rejalashtirilgan tanaffuslarni hurmat qilish</string>
     <string name="peer_respect_pauses_sub">%1$s ataylab ulashishni to‘xtatsa, ogohlantirish yo‘q. O‘chirilgan: odatdagi ogohlantirish vaqti amal qiladi.</string>
+    <string name="notif_history_title">Bildirishnomalar tarixi</string>
+    <string name="notif_history_subtitle">Sana va vaqti ko\'rsatilgan oldingi ogohlantirishlar. Xabarlar chatlaringizda qoladi.</string>
+    <string name="notif_history_empty">Hozircha bildirishnomalar yo\'q</string>
+    <string name="notif_history_clear_title">Bildirishnomalar tarixi tozalansinmi?</string>
 </resources>

@@ -1100,4 +1100,8 @@
     <string name="db_unencrypted_message">LocaPeer kò lè pa àkójọ dátà rẹ̀ mọ́, nítorí náà a tọ́jú àwọn olùbásọ̀rọ̀, ìfiránṣẹ́ àti ìtàn ibi tí o wà láìsí ìpamọ́ lórí ẹ̀rọ yìí fún báyìí. Yóò tún gbìyànjú nígbà tí ohun èlò bá bẹ̀rẹ̀ lẹ́ẹ̀kan sí i. Ṣíṣe àyè sí ibi ìpamọ́ lè ṣèrànwọ́.</string>
     <string name="peer_respect_pauses">Bọ̀wọ̀ fún àwọn ìdádúró tí a gbèrò</string>
     <string name="peer_respect_pauses_sub">Kò sí ìkìlọ̀ nígbà tí %1$s dá ìpínpín dúró lófin. Ní ògbà: àkókò ìkìlọ̀ deede ló máa ń lò.</string>
+    <string name="notif_history_title">Ìtàn Ìfitónilétí</string>
+    <string name="notif_history_subtitle">Àwọn ìkìlọ̀ tó ti kọjá pẹ̀lú ọjọ́ àti àkókò wọn. Àwọn ìfiránṣẹ́ wà nínú àwọn ìjíròrò rẹ.</string>
+    <string name="notif_history_empty">Kò tíì sí ìfitónilétí</string>
+    <string name="notif_history_clear_title">Ṣé kí a pa ìtàn ìfitónilétí rẹ́?</string>
 </resources>

@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer نتوانست پایگاه داده‌اش را رمزگذاری کند، بنابراین مخاطبان، پیام‌ها و سابقه مکان شما فعلاً بدون رمزگذاری روی این دستگاه ذخیره شده‌اند. دفعه بعد که برنامه اجرا شود دوباره تلاش می‌کند. آزاد کردن فضای ذخیره‌سازی ممکن است کمک کند.</string>
     <string name="peer_respect_pauses">احترام توقفهای برنامهریزیشده</string>
     <string name="peer_respect_pauses_sub">هنگام توقف عمدی اشتراک‌گذاری %1$s هشداری نده. خاموش: زمان هشدار عادی اعمال می‌شود.</string>
+    <string name="notif_history_title">تاریخچه اعلان‌ها</string>
+    <string name="notif_history_subtitle">هشدارهای گذشته با تاریخ و ساعت. پیام‌ها در گفتگوهای شما می‌مانند.</string>
+    <string name="notif_history_empty">هنوز اعلانی وجود ندارد</string>
+    <string name="notif_history_clear_title">تاریخچه اعلان‌ها پاک شود؟</string>
 </resources>

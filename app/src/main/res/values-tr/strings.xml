@@ -1115,4 +1115,8 @@
     <string name="db_unencrypted_message">LocaPeer veritabanını şifreleyemedi; bu nedenle kişileriniz, mesajlarınız ve konum geçmişiniz şimdilik bu cihazda şifrelenmeden saklanıyor. Uygulama bir sonraki açılışında yeniden deneyecek. Depolama alanı açmak yardımcı olabilir.</string>
     <string name="peer_respect_pauses">Planlı duraklamalara saygı göster</string>
     <string name="peer_respect_pauses_sub">%1$s bilerek paylaşımı duraklattığında uyarı yok. Kapalı: normal uyarı zamanı geçerli.</string>
+    <string name="notif_history_title">Bildirim Geçmişi</string>
+    <string name="notif_history_subtitle">Tarih ve saatleriyle geçmiş uyarılar. Mesajlar sohbetlerinizde kalır.</string>
+    <string name="notif_history_empty">Henüz bildirim yok</string>
+    <string name="notif_history_clear_title">Bildirim geçmişi temizlensin mi?</string>
 </resources>

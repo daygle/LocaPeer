@@ -37,6 +37,7 @@ private const val KEY_HAS_RUN = "hasRun"
 class SharingStoppedNotice @Inject constructor(
     @ApplicationContext private val context: Context,
     private val prefs: AppPreferences,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory,
 ) {
     // One thread and a fair lock: a restart right after a refused start must clear its notice.
     private val scope = backgroundScope(TAG, Dispatchers.IO.limitedParallelism(1))
@@ -93,7 +94,7 @@ class SharingStoppedNotice @Inject constructor(
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()
-        context.getSystemService(NotificationManager::class.java).notify(NOTIF_ID_SHARING_STOPPED, notification)
+        notificationHistory.post(null, NOTIF_ID_SHARING_STOPPED, notification)
     }
 
     companion object {

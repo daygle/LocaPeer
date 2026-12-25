@@ -1110,4 +1110,8 @@
     <string name="db_unencrypted_message">LocaPeer non è riuscito a crittografare il suo database, quindi contatti, messaggi e cronologia delle posizioni sono per ora salvati senza crittografia su questo dispositivo. Riproverà al prossimo avvio dell\'app. Liberare spazio di archiviazione può aiutare.</string>
     <string name="peer_respect_pauses">Rispetta le pause pianificate</string>
     <string name="peer_respect_pauses_sub">Nessun avviso mentre %1$s sospende la condivisione di proposito. Disattivato: vale il tempo di avviso normale.</string>
+    <string name="notif_history_title">Cronologia notifiche</string>
+    <string name="notif_history_subtitle">Avvisi passati con data e ora. I messaggi restano nelle tue chat.</string>
+    <string name="notif_history_empty">Ancora nessuna notifica</string>
+    <string name="notif_history_clear_title">Cancellare la cronologia delle notifiche?</string>
 </resources>

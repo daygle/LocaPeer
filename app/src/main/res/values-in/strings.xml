@@ -1100,4 +1100,8 @@
     <string name="db_unencrypted_message">LocaPeer tidak dapat mengenkripsi database-nya, jadi kontak, pesan, dan riwayat lokasi Anda untuk sementara disimpan tanpa enkripsi di perangkat ini. Aplikasi akan mencoba lagi saat dibuka berikutnya. Mengosongkan ruang penyimpanan mungkin membantu.</string>
     <string name="peer_respect_pauses">Hormati jeda terjadwal</string>
     <string name="peer_respect_pauses_sub">Tanpa peringatan saat %1$s menjeda berbagi dengan sengaja. Nonaktif: waktu peringatan biasa berlaku.</string>
+    <string name="notif_history_title">Riwayat Notifikasi</string>
+    <string name="notif_history_subtitle">Peringatan sebelumnya beserta tanggal dan waktunya. Pesan tetap ada di obrolan Anda.</string>
+    <string name="notif_history_empty">Belum ada notifikasi</string>
+    <string name="notif_history_clear_title">Hapus riwayat notifikasi?</string>
 </resources>

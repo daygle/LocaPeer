@@ -15,6 +15,7 @@ import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.MessageDao
 import com.locapeer.data.dao.CircleReceiptDao
 import com.locapeer.data.dao.MessageReactionDao
+import com.locapeer.data.dao.NotificationRecordDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
 import com.locapeer.data.dao.PendingMessageDao
@@ -447,13 +448,29 @@ object DatabaseModule {
         }
     }
 
+    /** v29: the notifications that were shown, for the Notification History screen. */
+    private val MIGRATION_28_29 = object : Migration(28, 29) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `notification_history` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`shownAt` INTEGER NOT NULL, `title` TEXT NOT NULL, `text` TEXT NOT NULL, `contactId` TEXT)"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_notification_history_shownAt` ON `notification_history` (`shownAt`)"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_notification_history_contactId` ON `notification_history` (`contactId`)"
+            )
+        }
+    }
+
     val ALL_MIGRATIONS = arrayOf(
         MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
         MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
         MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
         MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
         MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26,
-        MIGRATION_26_27, MIGRATION_27_28
+        MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29
     )
 
     @Provides
@@ -490,6 +507,7 @@ object DatabaseModule {
     @Provides fun providePeerSharingConfigDao(db: AppDatabase): PeerSharingConfigDao = db.peerSharingConfigDao()
     @Provides fun providePendingMessageDao(db: AppDatabase): PendingMessageDao = db.pendingMessageDao()
     @Provides fun providePendingRequestDao(db: AppDatabase): PendingRequestDao = db.pendingRequestDao()
+    @Provides fun provideNotificationRecordDao(db: AppDatabase): NotificationRecordDao = db.notificationRecordDao()
     @Provides fun provideCircleDao(db: AppDatabase): CircleDao = db.circleDao()
 }
 

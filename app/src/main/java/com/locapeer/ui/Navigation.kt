@@ -126,6 +126,7 @@ private val SETTINGS_DETAIL_ROUTES = setOf(
     "customize-nav",
     "relays",
     "queued-messages",
+    "notification-history",
     "geofences",
     "schedule"
 )
@@ -412,7 +413,8 @@ fun LocaPeerNavHost(
             ) {
                 CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
                     NotificationSettingsScreen(
-                        onNavigateBack = { navController.popBackStack() }
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToHistory = { navController.navigate("notification-history") }
                     )
                 }
             }
@@ -502,6 +504,15 @@ fun LocaPeerNavHost(
                         onNavigateToQueuedMessages = { navController.navigate("queued-messages") },
                     )
                 }
+            }
+            composable(
+                "notification-history",
+                enterTransition = { slideEnter },
+                exitTransition = { slideExit },
+                popEnterTransition = { slidePopEnter },
+                popExitTransition = { slidePopExit }
+            ) {
+                com.locapeer.notifications.NotificationHistoryScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable(
                 "queued-messages",

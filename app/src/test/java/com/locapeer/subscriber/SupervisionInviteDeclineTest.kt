@@ -56,6 +56,7 @@ class SupervisionInviteDeclineTest {
                 contactAddApprovalManager = mock(ContactAddApprovalManager::class.java),
                 supervisionResponseSender = mock(SupervisionResponseSender::class.java),
                 supervisionInviteResponder = mock(SupervisionInviteResponder::class.java),
+                notificationHistory = mock(com.locapeer.notifications.NotificationHistory::class.java),
             ).processSupervisedInviteResponse(
                 NostrEvent(
                     id = "d", pubkey = alex, createdAt = System.currentTimeMillis() / 1000,

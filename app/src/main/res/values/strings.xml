@@ -1145,4 +1145,8 @@
     <string name="peer_supervise_awaiting">Invitation sent. Waiting for %1$s to accept on their device</string>
     <string name="db_unencrypted_title">Database Not Encrypted</string>
     <string name="db_unencrypted_message">LocaPeer couldn\'t encrypt its database, so your contacts, messages and location history are stored unencrypted on this device for now. It will try again the next time the app starts. Freeing up storage space may help.</string>
+    <string name="notif_history_title">Notification History</string>
+    <string name="notif_history_subtitle">Past alerts with their date and time. Messages stay in your chats.</string>
+    <string name="notif_history_empty">No notifications yet</string>
+    <string name="notif_history_clear_title">Clear notification history?</string>
 </resources>
