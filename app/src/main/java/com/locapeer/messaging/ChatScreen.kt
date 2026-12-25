@@ -201,15 +201,15 @@ fun ChatScreen(
     // entry gets its own), so it has to subscribe itself.
     LaunchedEffect(Unit) { vm.startTypingListener() }
     LaunchedEffect(peerId) { vm.markRead(peerId) }
+    // Also mark messages arriving while the screen is open, otherwise a conversation the user is
+    // actively reading still accrues an unread badge (and withholds the read receipt) for later.
+    // Mirrors GroupChatScreen.
+    MarkReadWhileOpen(messages) { vm.markRead(peerId) }
     // Keyed on the newest message, not the list size: loading an older page grows the list at
     // the top, and following that as an "arrival" would yank the reader to the bottom.
     var previousNewestId by remember(peerId) { mutableStateOf<String?>(null) }
     LaunchedEffect(messages.lastOrNull()?.id) {
         if (messages.isEmpty()) return@LaunchedEffect
-        // Also mark messages arriving while the screen is open, otherwise a conversation the
-        // user is actively reading still accrues an unread badge (and withholds the read
-        // receipt) for later. Mirrors GroupChatScreen.
-        vm.markRead(peerId)
         // Follow only from the bottom: every message used to yank the list down, so reading
         // back through history was interrupted by any incoming message.
         val nearBottom = listState.layoutInfo.visibleItemsInfo.lastOrNull()

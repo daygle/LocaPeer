@@ -377,10 +377,10 @@ fun MapScreen(
                         showFriendList = false
                         pin.heartbeat?.let { hb ->
                             centerOnPin = LatLng(hb.lat, hb.lng)
-                            isFollowingUser = false
                         }
                         selectedPin = pin
                         followSelected = true
+                        isFollowingUser = false
                     },
                     onMessageFriend = { peerId, peerName ->
                         showFriendList = false
@@ -390,6 +390,9 @@ fun MapScreen(
                         pin.heartbeat?.let { hb ->
                             centerOnPin = LatLng(hb.lat, hb.lng)
                             isFollowingUser = false
+                            // Still following someone else, the camera would jump back to them at
+                            // their next position.
+                            if (pin.peer.deviceId != selectedPeerId) followSelected = false
                             showFriendList = false
                         }
                     },

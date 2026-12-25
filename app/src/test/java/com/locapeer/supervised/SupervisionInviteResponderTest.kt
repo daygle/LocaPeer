@@ -136,4 +136,26 @@ class SupervisionInviteResponderTest {
 
     private fun persisted(store: Store): List<SupervisionInviteResponder.PendingInviteResponse> =
         Json.decodeFromString(store.json!!)
+
+    @Test fun `agreeing after all withdraws a decline that is still waiting`() = runBlocking {
+        val other = "d".repeat(64)
+        val store = Store()
+        val status = MutableStateFlow(mapOf("wss://relay.example" to false))
+        val failing = java.util.concurrent.atomic.AtomicBoolean(true)
+        val sentTo = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val responder = responder(store, relay(status) { event ->
+            if (failing.get()) throw IllegalStateException("relay down")
+            sentTo += event.tags.first { it[0] == "p" }[1]
+        })
+        responder.respond(supervisor, accepted = false)
+        responder.respond(other, accepted = false)
+
+        responder.cancel(supervisor)
+        assertEquals(listOf(other), persisted(store).map { it.supervisorPubkey })
+
+        failing.set(false)
+        status.value = mapOf("wss://relay.example" to true)
+        withTimeout(2_000) { while (store.json != null) delay(5) }
+        assertEquals(listOf(other), sentTo)
+    }
 }

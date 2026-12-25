@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.flatMapLatest
 import com.locapeer.messaging.CHAT_PAGE_SIZE
 import com.locapeer.messaging.LoadOlderMessagesAtTop
+import com.locapeer.messaging.MarkReadWhileOpen
 import com.locapeer.messaging.ChatPage
 import com.locapeer.messaging.chatPage
 import com.locapeer.messaging.withMedia
@@ -224,14 +225,14 @@ fun GroupChatScreen(
 
     VisibleConversation(circleId)
     LaunchedEffect(circleId) { vm.markReadGroup(circleId) }
+    // Also mark messages arriving while the screen is open, otherwise a circle the user is
+    // actively reading still accrues an unread badge for later.
+    MarkReadWhileOpen(messages) { vm.markReadGroup(circleId) }
     // Keyed on the newest message, not the list size: loading an older page grows the list at
     // the top, and following that as an "arrival" would yank the reader to the bottom.
     var previousNewestId by remember(circleId) { mutableStateOf<String?>(null) }
     LaunchedEffect(messages.lastOrNull()?.id) {
         if (messages.isEmpty()) return@LaunchedEffect
-        // Also mark messages arriving while the screen is open, otherwise a circle the user is
-        // actively reading still accrues an unread badge for later.
-        vm.markReadGroup(circleId)
         // Follow only from the bottom: every message used to yank the list down, so reading back
         // through the circle's history was interrupted by any incoming message.
         val nearBottom = listState.layoutInfo.visibleItemsInfo.lastOrNull()

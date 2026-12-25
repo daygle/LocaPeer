@@ -80,4 +80,22 @@ class CircleEditSeedTest {
         assertEquals(CircleEditAccess.VIEW_ONLY, circleEditAccess(true, circle, myPubkey = "bb", ownerMayEdit = false))
         assertEquals(CircleEditAccess.EDIT, circleEditAccess(false, circle = null, myPubkey = "", ownerMayEdit = true))
     }
+
+    @Test
+    fun `a circle everyone has left can still be renamed`() {
+        assertTrue(circleEditSavable(isEdit = true, name = "New", selected = emptySet(), currentMembers = emptyList()))
+    }
+
+    @Test
+    fun `a circle is not saved with nobody in it otherwise`() {
+        assertFalse(circleEditSavable(isEdit = false, name = "New", selected = emptySet(), currentMembers = emptyList()))
+        assertFalse(circleEditSavable(isEdit = true, name = "New", selected = emptySet(), currentMembers = listOf("bb")))
+        assertFalse(circleEditSavable(isEdit = true, name = "New", selected = emptySet(), currentMembers = null))
+    }
+
+    @Test
+    fun `a circle needs a name`() {
+        assertTrue(circleEditSavable(isEdit = false, name = "New", selected = setOf("bb"), currentMembers = emptyList()))
+        assertFalse(circleEditSavable(isEdit = false, name = " ", selected = setOf("bb"), currentMembers = emptyList()))
+    }
 }

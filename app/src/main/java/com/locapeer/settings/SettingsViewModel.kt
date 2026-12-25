@@ -70,6 +70,7 @@ class SettingsViewModel @Inject constructor(
     private val sharingConfigDao: com.locapeer.data.dao.PeerSharingConfigDao,
     private val qrGenerator: QrCodeGenerator,
     private val supervisedModeManager: SupervisedModeManager,
+    private val supervisionInviteResponder: com.locapeer.supervised.SupervisionInviteResponder,
     private val changeReporter: com.locapeer.supervised.SupervisionChangeReporter,
     private val workManager: WorkManager,
     private val appDatabase: com.locapeer.data.AppDatabase,
@@ -236,6 +237,8 @@ class SettingsViewModel @Inject constructor(
             messageDao.deleteAll()
             // Reactions on the wiped rows would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
+            // The notifications in the tray quote the deleted messages.
+            com.locapeer.util.AppNotifications.cancelAllConversations(context)
             // Decrypted attachments and voice notes staged for viewers go with the messages.
             com.locapeer.messaging.MediaCache.clearDecryptedMedia(context)
         }
@@ -978,6 +981,7 @@ class SettingsViewModel @Inject constructor(
             // Someone else's invite can be accepted while the setup dialog is open. The settings
             // screen shows that supervision in place of the switch, so nothing more is said here.
             if (!prefs.startSupervisionIfNone(supervisorPubkey)) return@launchToCompletion
+            supervisionInviteResponder.cancel(supervisorPubkey)
             // Supervision only works if the supervisor receives this device's location, so
             // promote the supervisor contact's role to also send (NONE -> SEND,
             // RECEIVE -> SEND_RECEIVE), leaving any existing RECEIVE capability intact.

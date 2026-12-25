@@ -168,4 +168,17 @@ class LocationFilterTest {
         f.withdrawLastAccepted()
         assertFalse(f.accept(baseLat + latOffsetForMetres(20_000.0), baseLng, 10f, ns(20)))
     }
+
+    @Test
+    fun `a far fix milliseconds after an accepted one is still a jump`() {
+        val f = seeded()
+        assertFalse(f.accept(baseLat + latOffsetForMetres(20_000.0), baseLng, 10f, 10_000_000L))
+        // The baseline is still the good position.
+        assertTrue(f.accept(baseLat, baseLng, 10f, ns(5)))
+    }
+
+    @Test
+    fun `two honest fixes milliseconds apart may differ by some metres`() {
+        assertTrue(seeded().accept(baseLat + latOffsetForMetres(28.0), baseLng, 10f, 1_000_000L))
+    }
 }

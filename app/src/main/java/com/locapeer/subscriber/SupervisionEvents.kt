@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
@@ -241,13 +242,17 @@ class SupervisionEvents @Inject constructor(
             prefs.setSupervisionInviteAwaiting(event.pubkey, false)
             return
         }
-        // Suppress relay retransmissions if the notification is still active
-        if (notificationManager.activeNotifications.any {
-                it.id == NOTIF_ID_SUPERVISED_REGISTER && it.tag == event.pubkey }) return
-
         val payload = try {
             json.decodeFromString<SupervisedRegisterPayload>(event.content)
         } catch (e: Exception) { return }
+        // Suppress relay retransmissions, and older requests delivered late, while the notification
+        // is still active. A newer request replaces it: the device withdrew the one shown and asked
+        // again, and it ignores an answer to a request it no longer waits for.
+        val requestedAt = payload.requestedAt ?: 0L
+        val shown = notificationManager.activeNotifications.firstOrNull {
+            it.id == NOTIF_ID_SUPERVISED_REGISTER && it.tag == event.pubkey
+        }
+        if (shown != null && requestedAt <= shown.notification.extras.getLong(EXTRA_REGISTER_REQUESTED_AT)) return
 
         // Choose the relay before it goes into the action intents and, from there, into the stored
         // answer (SupervisionResponseSender), which dials it. Only a URL the client can open is
@@ -264,7 +269,7 @@ class SupervisionEvents @Inject constructor(
             putExtra(EXTRA_REQUESTER_PUBKEY, event.pubkey)
             putExtra(EXTRA_REQUESTER_NAME, payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS))
             putExtra(EXTRA_REQUESTER_RELAY, requesterRelay)
-            putExtra(EXTRA_REGISTER_REQUESTED_AT, payload.requestedAt ?: 0L)
+            putExtra(EXTRA_REGISTER_REQUESTED_AT, requestedAt)
         }
         val declineIntent = Intent(context, SupervisedRegisterReceiver::class.java).apply {
             setPackage(context.packageName)
@@ -273,7 +278,7 @@ class SupervisionEvents @Inject constructor(
             putExtra(EXTRA_REQUESTER_PUBKEY, event.pubkey)
             putExtra(EXTRA_REQUESTER_NAME, payload.deviceName.take(MAX_PEER_DISPLAY_NAME_CHARS))
             putExtra(EXTRA_REQUESTER_RELAY, requesterRelay)
-            putExtra(EXTRA_REGISTER_REQUESTED_AT, payload.requestedAt ?: 0L)
+            putExtra(EXTRA_REGISTER_REQUESTED_AT, requestedAt)
         }
         val acceptPi = PendingIntent.getBroadcast(
             context, notifId, acceptIntent,
@@ -307,10 +312,15 @@ class SupervisionEvents @Inject constructor(
             .addAction(lockScreenProtectedAction(context.getString(R.string.notif_action_accept), acceptPi))
             .addAction(0, context.getString(R.string.common_decline), declinePi)
             .setAutoCancel(false)
+            // Replacing the one shown is no new alert: the same contact still wants the same thing.
+            .setOnlyAlertOnce(true)
+            .addExtras(Bundle().apply { putLong(EXTRA_REGISTER_REQUESTED_AT, requestedAt) })
             // Who is asking is hidden on a locked screen, like the other contact alerts.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        notificationHistory.post(event.pubkey, NOTIF_ID_SUPERVISED_REGISTER, notification, event.pubkey)
+        notificationHistory.post(
+            event.pubkey, NOTIF_ID_SUPERVISED_REGISTER, notification, event.pubkey, remember = shown == null
+        )
     }
 
     /**

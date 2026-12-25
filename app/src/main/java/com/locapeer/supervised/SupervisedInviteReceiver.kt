@@ -77,6 +77,7 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
                         ep.supervisionInviteResponder().respond(supervisorPubkey, accepted = false)
                         return@launchForBroadcast
                     }
+                    ep.supervisionInviteResponder().cancel(supervisorPubkey)
                     // Supervision only works if the supervisor receives this device's
                     // location: promote the SEND role on their contact row (mirrors
                     // SettingsViewModel.enableSupervisedMode).
