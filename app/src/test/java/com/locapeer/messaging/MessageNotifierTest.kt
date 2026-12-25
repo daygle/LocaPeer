@@ -120,4 +120,18 @@ class MessageNotifierTest {
         AppNotifications.cancelConversation(app, "alice")
         assertTrue(manager.activeNotifications.isEmpty())
     }
+
+    @Test fun `clearing all messages clears their notifications and no others`() = runBlocking {
+        receive("a", "one", 1)
+        notifier.announce("alice", isCircle = false)
+        val mine = MessageEntity(id = "m", peerId = "alice", senderPublicKeyHex = "me", content = "hi", timestamp = 2, isMine = true)
+        notifier.announceReaction(mine, "alice", "\uD83D\uDC4D")
+        val alert = NotificationCompat.Builder(app, AppNotifications.CHANNEL_ALERTS)
+            .setSmallIcon(com.locapeer.R.drawable.ic_notif_alert).setContentTitle("SOS").build()
+        manager.notify("alice", 7, alert)
+        assertEquals(3, manager.activeNotifications.size)
+
+        AppNotifications.cancelAllConversations(app)
+        assertEquals(listOf(7), manager.activeNotifications.map { it.id })
+    }
 }

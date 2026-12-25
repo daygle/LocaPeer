@@ -104,7 +104,7 @@ fun CircleEditScreen(
                     // read-only view (see the banner below), so there is nothing to save.
                     if (canEdit) {
                         TextButton(
-                            enabled = name.isNotBlank() && selected.isNotEmpty(),
+                            enabled = circleEditSavable(isEdit, name, selected, existingMembers),
                             onClick = {
                                 if (circleId != null) {
                                     vm.renameCircle(circleId, name)

@@ -16,6 +16,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
@@ -63,6 +64,18 @@ internal fun LoadOlderMessagesAtTop(
     LaunchedEffect(atTop, page.messages.size, page.hasOlder, ready) {
         if (ready && atTop && page.hasOlder && page.messages.size == limit.value) limit.value += CHAT_PAGE_SIZE
     }
+}
+
+/**
+ * Calls [markRead] whenever a message from someone else is on the open chat unread. Keyed on the
+ * unread messages rather than the newest one: a message delivered late is sorted in above newer
+ * ones, and would otherwise stay unread, with no notification either, while the user looks at it.
+ */
+@Composable
+internal fun MarkReadWhileOpen(messages: List<MessageEntity>, markRead: () -> Unit) {
+    val unread = remember(messages) { messages.filter { !it.isMine && !it.isRead }.map { it.id } }
+    val currentMarkRead by rememberUpdatedState(markRead)
+    LaunchedEffect(unread) { if (unread.isNotEmpty()) currentMarkRead() }
 }
 
 /**

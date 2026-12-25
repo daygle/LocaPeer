@@ -46,3 +46,15 @@ internal fun circleEditAccess(
  */
 internal fun circleEditEnabled(isEdit: Boolean, seeded: Boolean, ownerMayEdit: Boolean): Boolean =
     !isEdit || (seeded && ownerMayEdit)
+
+/**
+ * Whether the editor's fields can be saved. A circle needs someone in it, except one that everybody
+ * has already left ([currentMembers] empty): its owner can still rename it. [currentMembers] is null
+ * until the member list has loaded.
+ */
+internal fun circleEditSavable(
+    isEdit: Boolean,
+    name: String,
+    selected: Set<String>,
+    currentMembers: List<String>?
+): Boolean = name.isNotBlank() && (selected.isNotEmpty() || (isEdit && currentMembers?.isEmpty() == true))

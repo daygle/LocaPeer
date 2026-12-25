@@ -45,11 +45,7 @@ import com.locapeer.util.Geocoding
 import com.locapeer.util.GeofencePolygon
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlin.math.PI
-import kotlin.math.sin
-import kotlin.math.sqrt
 import org.maplibre.android.geometry.LatLng
-import com.locapeer.map.MapGeometry
 import kotlin.math.roundToInt
 
 /**
@@ -72,7 +68,8 @@ private data class PolygonEditorSnapshot(
     val points: List<Pair<Double, Double>>,
     val latText: String,
     val lngText: String,
-    val radiusText: String
+    val radiusText: String,
+    val leftRingAs: CircleFields?
 )
 
 /** Cap on undo depth: enough for a drawing session, bounded so state stays small. */
@@ -111,7 +108,12 @@ internal fun GeofenceAreaDialog(
     var undoStack by remember { mutableStateOf<List<PolygonEditorSnapshot>>(emptyList()) }
     var redoStack by remember { mutableStateOf<List<PolygonEditorSnapshot>>(emptyList()) }
 
-    fun snapshot() = PolygonEditorSnapshot(shape, polygonPoints, latText, lngText, radiusText)
+    // The circle fields as they were when the user last switched from the polygon to the circle.
+    var leftRingAs by remember { mutableStateOf<CircleFields?>(null) }
+
+    fun circleFields() = CircleFields(latText, lngText, radiusText)
+
+    fun snapshot() = PolygonEditorSnapshot(shape, polygonPoints, latText, lngText, radiusText, leftRingAs)
 
     fun recordEdit() {
         undoStack = (undoStack + snapshot()).takeLast(MAX_UNDO_STEPS)
@@ -124,6 +126,7 @@ internal fun GeofenceAreaDialog(
         latText = value.latText
         lngText = value.lngText
         radiusText = value.radiusText
+        leftRingAs = value.leftRingAs
     }
 
     fun undoEdit() {
@@ -224,24 +227,9 @@ internal fun GeofenceAreaDialog(
         GeofenceShape.POLYGON -> polygonValid
     }
 
-    /**
-     * Switching to a polygon keeps the user's circle intent by seeding a ring from it.
-     * The 24-gon is scaled so its area matches the circle's: an inscribed polygon is
-     * slightly smaller than the circle it approximates.
-     */
+    /** Switching to a polygon keeps the user's circle intent; see [ringForCircle]. */
     fun circleToPolygon() {
-        if (polygonPoints.isNotEmpty()) return
-        val cLat = lat ?: return
-        val cLng = lng ?: return
-        val segments = 24
-        val areaPreservingFactor = sqrt(
-            2 * PI / (segments * sin(2 * PI / segments))
-        )
-        // MapGeometry.circle repeats its first point to close the ring; the editor keeps
-        // rings open, with the closing edge implicit, so drop that duplicate.
-        polygonPoints = MapGeometry.circle(
-            cLat, cLng, radiusForMap * areaPreservingFactor, segments = segments
-        ).dropLast(1)
+        polygonPoints = ringForCircle(polygonPoints, leftRingAs, circleFields(), radiusForMap)
     }
 
     /**
@@ -249,14 +237,16 @@ internal fun GeofenceAreaDialog(
      * the same area. The bounding radius would almost double a long, thin area.
      */
     fun polygonToCircle() {
-        if (polygonPoints.size < 3) return
-        val (cLat, cLng) = GeoMath.ringCentroid(polygonPoints)
-        latText = formatCoord(cLat)
-        lngText = formatCoord(cLng)
-        radiusText = GeoMath.ringEffectiveRadiusMetres(polygonPoints)
-            .roundToInt()
-            .coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
-            .toString()
+        if (polygonPoints.size >= 3) {
+            val (cLat, cLng) = GeoMath.ringCentroid(polygonPoints)
+            latText = formatCoord(cLat)
+            lngText = formatCoord(cLng)
+            radiusText = GeoMath.ringEffectiveRadiusMetres(polygonPoints)
+                .roundToInt()
+                .coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
+                .toString()
+        }
+        leftRingAs = circleFields()
     }
 
     val initialCamera = remember { existing?.let { LatLng(it.lat, it.lng) } }

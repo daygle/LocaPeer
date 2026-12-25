@@ -94,6 +94,22 @@ class SupervisionInviteResponder @Inject constructor(
         }
     }
 
+    /**
+     * Drop a not-yet-published answer to [supervisorPubkey], because the user agreed to be
+     * supervised after all. A decline sent later would end the supervision on the supervisor's
+     * side while this device still counts as supervised. Never throws for a failed write: the
+     * agreement itself must still go out.
+     */
+    suspend fun cancel(supervisorPubkey: String) {
+        try {
+            queue.update { pending -> pending.filterNot { it.supervisorPubkey == supervisorPubkey } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to withdraw a supervision invite response", e)
+        }
+    }
+
     private suspend fun buildEvent(response: PendingInviteResponse): NostrEvent {
         val (_, pubHex) = keyManager.ensureKeypair()
         val payload = json.encodeToString(
