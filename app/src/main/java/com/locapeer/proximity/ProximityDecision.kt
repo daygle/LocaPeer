@@ -84,6 +84,10 @@ internal object ProximityDecisionPolicy {
     /** Minimum hysteresis buffer past the alert radius before the peer counts as gone. */
     internal const val MIN_EXIT_BUFFER_M = 100.0
 
+    /**
+     * [travelMetres] is how far the peer could have moved while this reading was on its way to
+     * us (already part of [uncertaintyMetres]).
+     */
     fun decide(
         distanceMetres: Double,
         radiusMetres: Double,
@@ -93,7 +97,8 @@ internal object ProximityDecisionPolicy {
         lastNotifiedAtMs: Long,
         nowMs: Long,
         cooldownMs: Long,
-        scheduleActive: Boolean
+        scheduleActive: Boolean,
+        travelMetres: Double = 0.0
     ): ProximityDecision {
         // Hysteresis: a peer who is already inside stays inside through the buffer,
         // so a fix jittering around the boundary neither leaves nor re-alerts.
@@ -109,6 +114,13 @@ internal object ProximityDecisionPolicy {
             uncertaintyMetres > radiusMetres &&
             distanceMetres + uncertaintyMetres > radiusMetres
         ) return ProximityDecision(nearby = null, notify = false, notifiedAtMs = lastNotifiedAtMs)
+
+        // A late reading must show the peer is near now, not that they were when it was sent.
+        // The rule above lets the uncertainty grow to the whole radius, so with a large radius
+        // a position from minutes ago would still ring after the peer had gone.
+        if (inside && wasNearby != true && distanceMetres + travelMetres > radiusMetres) {
+            return ProximityDecision(nearby = null, notify = false, notifiedAtMs = lastNotifiedAtMs)
+        }
 
         // First observation for a peer with no stored state: seed only. Someone who
         // was already nearby shouldn't re-alert every time the process starts.

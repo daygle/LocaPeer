@@ -60,6 +60,9 @@ private fun finiteInRange(value: Float, minimum: Float, maximum: Float, fallback
 private fun finiteInRange(value: Double, minimum: Double, maximum: Double, fallback: Double = 0.0): Double =
     value.takeIf { it.isFinite() && it in minimum..maximum } ?: fallback
 
+/** The longest position age a sender may claim (their own limit is an hour while moving). */
+private const val MAX_POSITION_AGE_S = 24 * 3600L
+
 private const val NOTIF_ID_SOS = 1
 private const val NOTIF_ID_TRACKING_ALERT = 80000
 private const val NOTIF_ID_ARRIVAL = 82000
@@ -145,6 +148,7 @@ class LocationEvents @Inject constructor(
                 heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
                 return
             }
+            val positionAgeSeconds = payload.positionAgeSeconds.coerceIn(0L, MAX_POSITION_AGE_S)
             val entity = HeartbeatEntity(
                 deviceId = canonicalDeviceId,
                 displayName = payload.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS),
@@ -165,11 +169,11 @@ class LocationEvents @Inject constructor(
                 // overflow or push the alert threshold so far out that a peer could silently
                 // suppress their own missed-location alerts by claiming a huge interval.
                 expectedIntervalSeconds = payload.expectedIntervalSeconds.coerceIn(0L, MAX_EXPECTED_INTERVAL_S),
-                // Quality metadata for a received reading: the sender's own timestamp is the
-                // closest thing to a capture time we get, so the age is measured from it.
+                // Quality metadata for a received reading: the sender stamps the send time and
+                // says how old the position was then (0 from older senders and at rest).
                 // Provider and device offset are not part of the wire payload and stay empty.
-                capturedAt = timestampMs,
-                fixAgeSeconds = ((now - timestampMs) / 1000L).coerceAtLeast(0L)
+                capturedAt = timestampMs - positionAgeSeconds * 1000L,
+                fixAgeSeconds = ((now - timestampMs) / 1000L).coerceAtLeast(0L) + positionAgeSeconds
             )
             // Replayed (old) heartbeats are history backfill: recording them is correct,
             // but alerting on them is not - the situation they describe is long over.
@@ -227,7 +231,7 @@ class LocationEvents @Inject constructor(
                 // event pipeline so it can't stall every other incoming event meanwhile.
                 scope.launch {
                     try {
-                        proximityEngine.evaluate(alertEntity)
+                        proximityEngine.evaluate(alertEntity, positionAgeSeconds * 1000L)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -335,6 +339,10 @@ class LocationEvents @Inject constructor(
             .setSmallIcon(R.drawable.ic_notif_location)
             .setContentTitle(title)
             .setContentText(message)
+            // A phone that was offline can get this up to a day late: show when it happened,
+            // so it doesn't read as something happening now.
+            .setWhen(minOf(event.createdAt * 1000L, System.currentTimeMillis()))
+            .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pi)
             .setAutoCancel(true)

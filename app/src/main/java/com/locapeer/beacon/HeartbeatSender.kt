@@ -41,6 +41,8 @@ internal class HeartbeatReading(
     val capturedAt: Long,
     val provider: String,
     val fixAgeSeconds: Long,
+    /** At rest: an old fix still describes where the device is. */
+    val stationary: Boolean,
     /** False when there is no position at all; [lat] and [lng] are then 0. */
     val hasFix: Boolean,
     val motionStateLabel: String,
@@ -252,7 +254,8 @@ class HeartbeatSender @Inject constructor(
                         altitude = if (suburb) 0.0 else reading.altitude,
                         expectedIntervalSeconds = cadenceIntervalSec,
                         live = !reading.cadencePulse,
-                        quietUntilMs = quietUntil
+                        quietUntilMs = quietUntil,
+                        positionAgeSeconds = if (reading.stationary) 0L else reading.fixAgeSeconds
                     )
                     // One recipient's failure (a malformed key, an encryption error) must not
                     // stop the heartbeat reaching everyone after it in the list.

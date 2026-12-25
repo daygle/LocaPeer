@@ -146,6 +146,33 @@ class GeoMathTest {
     }
 
     @Test
+    fun `proximity uncertainty counts how old both positions were`() {
+        // A driver's position was already a minute old when they sent it.
+        assertEquals(
+            30.0 + 15.0 * 60,
+            GeoMath.proximityUncertaintyM(10.0, 20.0, 15.0, 0L, peerPositionAgeMs = 60_000L),
+            0.001
+        )
+        // No speed reported: at least walking pace.
+        assertEquals(
+            30.0 + 1.5 * 60,
+            GeoMath.proximityUncertaintyM(10.0, 20.0, 0.0, 0L, peerPositionAgeMs = 60_000L),
+            0.001
+        )
+        // Our own fix is a minute old and we are the one driving; at rest its age costs nothing.
+        assertEquals(
+            30.0 + 25.0 * 60,
+            GeoMath.proximityUncertaintyM(10.0, 20.0, 0.0, 0L, ownSpeedMps = 25.0, ownFixAgeMs = 60_000L),
+            0.001
+        )
+        assertEquals(
+            30.0,
+            GeoMath.proximityUncertaintyM(10.0, 20.0, 0.0, 0L, ownFixAgeMs = 60_000L),
+            0.001
+        )
+    }
+
+    @Test
     fun `boundary jitter cannot flap membership`() {
         val radius = 100.0
         val buffer = 50.0

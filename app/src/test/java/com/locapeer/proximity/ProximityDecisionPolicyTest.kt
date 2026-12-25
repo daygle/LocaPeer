@@ -18,7 +18,8 @@ class ProximityDecisionPolicyTest {
         uncertainty: Double = 0.0,
         announce: Boolean = false,
         lastNotifiedAtMs: Long = 0L,
-        scheduleActive: Boolean = true
+        scheduleActive: Boolean = true,
+        travel: Double = 0.0
     ) = ProximityDecisionPolicy.decide(
         distanceMetres = distance,
         radiusMetres = radius,
@@ -28,7 +29,8 @@ class ProximityDecisionPolicyTest {
         lastNotifiedAtMs = lastNotifiedAtMs,
         nowMs = now,
         cooldownMs = cooldown,
-        scheduleActive = scheduleActive
+        scheduleActive = scheduleActive,
+        travelMetres = travel
     )
 
     @Test
@@ -185,6 +187,27 @@ class ProximityDecisionPolicyTest {
 
         assertEquals(true, decision.nearby)
         assertTrue(decision.notify)
+    }
+
+    @Test
+    fun `a late reading the peer could have left behind does not ring`() {
+        // Four minutes late at walking drift: 360 m of possible travel. The total uncertainty
+        // still fits the 500 m radius, which used to be enough to ring.
+        val decision = decide(distance = 300.0, wasNearby = false, uncertainty = 390.0, travel = 360.0)
+
+        assertNull(decision.nearby)
+        assertFalse(decision.notify)
+    }
+
+    @Test
+    fun `a late reading that is still inside after any travel rings`() {
+        assertTrue(decide(distance = 100.0, wasNearby = false, uncertainty = 390.0, travel = 360.0).notify)
+    }
+
+    @Test
+    fun `a prompt reading near the edge still rings`() {
+        // Accuracy alone does not hold an arrival back while it fits the radius.
+        assertTrue(decide(distance = 480.0, wasNearby = false, uncertainty = 45.0, travel = 7.5).notify)
     }
 
     @Test

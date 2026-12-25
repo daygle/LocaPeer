@@ -40,5 +40,11 @@ data class HeartbeatPayload(
      * [com.locapeer.sharing.SharingSchedule.QUIET_INDEFINITELY]. 0 (and absent, from older
      * senders) means updates continue. Lets the recipient hold back a missed-update alert.
      */
-    val quietUntilMs: Long = 0L
+    val quietUntilMs: Long = 0L,
+    /**
+     * How old the position already was when this heartbeat was sent, in seconds. [timestamp] is
+     * the send time, so without this a moving contact's older fix would read as current. 0 for a
+     * device at rest, whose held fix still describes where it is, and absent from older senders.
+     */
+    val positionAgeSeconds: Long = 0L
 )
