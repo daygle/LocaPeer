@@ -60,6 +60,8 @@ class StalePositionAlertTest {
             proximityEngine = mock(ProximityEngine::class.java, Answer { Unit }),
             notificationManager = mock(NotificationManager::class.java),
             heartbeatStore = HeartbeatStore(heartbeatDao, prefs),
+            notificationHistory = mock(com.locapeer.notifications.NotificationHistory::class.java),
+            notificationRecordDao = mock(com.locapeer.data.dao.NotificationRecordDao::class.java),
         ).processEvent(
             NostrEvent(
                 id = "beat", pubkey = alex, createdAt = sentAt / 1000, kind = NostrEventKind.HEARTBEAT, tags = emptyList(),

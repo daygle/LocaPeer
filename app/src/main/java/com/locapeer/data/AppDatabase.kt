@@ -21,9 +21,10 @@ import com.locapeer.data.entity.*
         CircleMemberEntity::class,
         ContactAddReceiptEntity::class,
         MessageReactionEntity::class,
-        CircleReceiptEntity::class
+        CircleReceiptEntity::class,
+        NotificationRecordEntity::class
     ],
-    version = 28,
+    version = 29,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -41,5 +42,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun pendingMessageDao(): PendingMessageDao
     abstract fun pendingRequestDao(): PendingRequestDao
     abstract fun circleDao(): CircleDao
+    abstract fun notificationRecordDao(): NotificationRecordDao
     abstract fun contactAddReceiptDao(): ContactAddReceiptDao
 }

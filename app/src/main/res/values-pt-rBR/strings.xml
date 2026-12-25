@@ -1109,5 +1109,9 @@
     <string name="db_unencrypted_message">O LocaPeer não conseguiu criptografar o banco de dados, então seus contatos, mensagens e histórico de localização estão, por enquanto, armazenados sem criptografia neste dispositivo. Ele tentará de novo na próxima vez que o app for aberto. Liberar espaço de armazenamento pode ajudar.</string>
     <string name="peer_respect_pauses">Respeitar pausas planejadas</string>
     <string name="peer_respect_pauses_sub">Sem aviso enquanto %1$s pausa o compartilhamento de propósito. Desativado: aplica-se o tempo de aviso normal.</string>
+    <string name="notif_history_title">Histórico de notificações</string>
+    <string name="notif_history_subtitle">Alertas anteriores com data e hora. As mensagens permanecem nas suas conversas.</string>
+    <string name="notif_history_empty">Nenhuma notificação ainda</string>
+    <string name="notif_history_clear_title">Limpar o histórico de notificações?</string>
 </resources>
 

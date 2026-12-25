@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer તેનો ડેટાબેઝ એન્ક્રિપ્ટ કરી શક્યું નહીં, તેથી તમારા સંપર્કો, સંદેશા અને સ્થાન ઇતિહાસ હાલ પૂરતા આ ડિવાઇસ પર એન્ક્રિપ્શન વિના સંગ્રહિત છે. આગલી વખતે ઍપ શરૂ થશે ત્યારે તે ફરી પ્રયાસ કરશે. સ્ટોરેજ ખાલી કરવાથી મદદ મળી શકે છે.</string>
     <string name="peer_respect_pauses">આયોજિત વિરામનું સન્માન કરો</string>
     <string name="peer_respect_pauses_sub">%1$s ઇરાદાપૂર્વક શેરિંગ થોડું કરે ત્યારે ચેતવણી નહીં. બંદ હોય તો સામાન્ય ચેતવણી સમય લાગુ પડે.</string>
+    <string name="notif_history_title">સૂચના ઇતિહાસ</string>
+    <string name="notif_history_subtitle">તારીખ અને સમય સાથે અગાઉની ચેતવણીઓ. સંદેશા તમારી ચેટમાં રહે છે.</string>
+    <string name="notif_history_empty">હજુ સુધી કોઈ સૂચના નથી</string>
+    <string name="notif_history_clear_title">સૂચના ઇતિહાસ સાફ કરીએ?</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.locapeer.subscriber
 
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -33,8 +32,8 @@ class LiveViewEvents @Inject constructor(
     private val peerDao: PeerDao,
     private val sharingConfigDao: PeerSharingConfigDao,
     private val prefs: AppPreferences,
-    private val notificationManager: NotificationManager,
-    private val liveViewRegistry: com.locapeer.beacon.LiveViewRegistry
+    private val liveViewRegistry: com.locapeer.beacon.LiveViewRegistry,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -153,7 +152,7 @@ class LiveViewEvents @Inject constructor(
             // The watcher's name is hidden on a locked screen.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        notificationManager.notify(peer.publicKeyHex, NOTIF_ID_LIVE_WATCH, notification)
+        notificationHistory.post(peer.publicKeyHex, NOTIF_ID_LIVE_WATCH, notification, peer.publicKeyHex)
     }
 
     /** Same threshold as [com.locapeer.beacon.AdaptiveIntervalManager.isLowBattery]. */

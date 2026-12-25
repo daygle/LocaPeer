@@ -2,7 +2,6 @@ package com.locapeer.proximity
 
 import android.annotation.SuppressLint
 import com.locapeer.util.backgroundScope
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -52,11 +51,11 @@ class ProximityEngine @Inject constructor(
     @ApplicationContext private val context: Context,
     private val proximityAlertDao: ProximityAlertDao,
     private val proximityStateStore: ProximityStateStore,
-    private val notificationManager: NotificationManager,
     private val relayClient: NostrRelayClient,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
-    private val prefs: AppPreferences
+    private val prefs: AppPreferences,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory
 ) {
     private val scope = backgroundScope("ProximityEngine")
     private var fusedLocation = LocationServices.getFusedLocationProviderClient(context)
@@ -324,7 +323,7 @@ class ProximityEngine @Inject constructor(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
         if (!stateCache.isCurrent(personDeviceId, snapshot)) return
-        notificationManager.notify(personDeviceId, NOTIF_ID_PROXIMITY, notification)
+        notificationHistory.post(personDeviceId, NOTIF_ID_PROXIMITY, notification, personDeviceId)
     }
 
     private fun isDeadObject(e: Throwable): Boolean {

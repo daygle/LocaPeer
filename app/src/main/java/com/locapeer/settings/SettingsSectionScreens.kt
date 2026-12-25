@@ -264,6 +264,7 @@ fun PrivacySettingsScreen(
 @Composable
 fun NotificationSettingsScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToHistory: () -> Unit,
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -312,6 +313,12 @@ fun NotificationSettingsScreen(
                     onClick = { showQuietEndPicker = true }
                 )
             }
+            CardDivider()
+            SettingsRow(
+                title = stringResource(R.string.notif_history_title),
+                subtitle = stringResource(R.string.notif_history_subtitle),
+                onClick = onNavigateToHistory
+            )
         }
     }
 

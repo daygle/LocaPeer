@@ -1,6 +1,5 @@
 package com.locapeer.geofence
 
-import android.app.NotificationManager
 import com.locapeer.util.backgroundScope
 import android.app.PendingIntent
 import android.content.Context
@@ -57,11 +56,11 @@ class GeofenceEngine @Inject constructor(
     @ApplicationContext private val context: Context,
     private val geofenceAssignmentDao: GeofenceAssignmentDao,
     private val geofenceDao: GeofenceDao,
-    private val notificationManager: NotificationManager,
     private val relayClient: NostrRelayClient,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
-    private val prefs: AppPreferences
+    private val prefs: AppPreferences,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory
 ) {
     private val scope = backgroundScope("GeofenceEngine")
     // Tracks the last time a notification was sent per fenceId to prevent GPS-jitter spam
@@ -381,7 +380,7 @@ class GeofenceEngine @Inject constructor(
             // Who arrived where is location data: redact it on a locked screen.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        notificationManager.notify("${fence.id}:$personDeviceId", NOTIF_ID_GEOFENCE, notification)
+        notificationHistory.post("${fence.id}:$personDeviceId", NOTIF_ID_GEOFENCE, notification, personDeviceId)
     }
 
     private fun formatTime(millis: Long): String =

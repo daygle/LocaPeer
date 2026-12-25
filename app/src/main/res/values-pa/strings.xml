@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer ਆਪਣਾ ਡਾਟਾਬੇਸ ਇਨਕ੍ਰਿਪਟ ਨਹੀਂ ਕਰ ਸਕਿਆ, ਇਸ ਲਈ ਤੁਹਾਡੇ ਸੰਪਰਕ, ਸੁਨੇਹੇ ਅਤੇ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਫ਼ਿਲਹਾਲ ਇਸ ਡੀਵਾਈਸ ਤੇ ਬਿਨਾਂ ਇਨਕ੍ਰਿਪਸ਼ਨ ਦੇ ਸਟੋਰ ਹਨ। ਅਗਲੀ ਵਾਰ ਐਪ ਸ਼ੁਰੂ ਹੋਣ ਤੇ ਇਹ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੇਗਾ। ਸਟੋਰੇਜ ਖਾਲੀ ਕਰਨ ਨਾਲ ਮਦਦ ਮਿਲ ਸਕਦੀ ਹੈ।</string>
     <string name="peer_respect_pauses">ਯੋਜਿਤ ਵਿਰਾਮਾਂ ਦਾ ਆਦਰ ਕਰੋ</string>
     <string name="peer_respect_pauses_sub">ਜਦੋਂ %1$s ਜਾਣ-ਬੁੱਝ ਕੇ ਸਾਂਝ ਰੋਕਦਾ ਹੈ ਤਾਂ ਕੋਈ ਚੇਤਾਵਨੀ ਨਹੀਂ। ਬੰਦ ਹੋਣ ਤੇ ਆਮ ਚੇਤਾਵਨੀ ਸਮਾਂ ਲਾਗੂ ਹੁੰਦਾ ਹੈ।</string>
+    <string name="notif_history_title">ਸੂਚਨਾ ਇਤਿਹਾਸ</string>
+    <string name="notif_history_subtitle">ਤਾਰੀਖ ਅਤੇ ਸਮੇਂ ਸਮੇਤ ਪਿਛਲੀਆਂ ਚੇਤਾਵਨੀਆਂ। ਸੁਨੇਹੇ ਤੁਹਾਡੀਆਂ ਚੈਟਾਂ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ।</string>
+    <string name="notif_history_empty">ਹਾਲੇ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ</string>
+    <string name="notif_history_clear_title">ਕੀ ਸੂਚਨਾ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰਨਾ ਹੈ?</string>
 </resources>

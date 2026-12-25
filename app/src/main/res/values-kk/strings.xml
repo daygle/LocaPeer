@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer дерекқорын шифрлай алмады, сондықтан контактілеріңіз, хабарларыңыз және орын тарихыңыз әзірге осы құрылғыда шифрланбай сақталған. Қолданба келесі жолы іске қосылғанда қайта әрекет етеді. Жадта орын босату көмектесуі мүмкін.</string>
     <string name="peer_respect_pauses">Жоспарланған үзілістерді құрметтеу</string>
     <string name="peer_respect_pauses_sub">%1$s әдейі бөлісуді тоқтатқанда ескерту жоқ. Өшірулі болса, әдеттегі ескерту уақыты қолданылады.</string>
+    <string name="notif_history_title">Хабарландырулар тарихы</string>
+    <string name="notif_history_subtitle">Күні мен уақыты көрсетілген бұрынғы ескертулер. Хабарлар чаттарыңызда қалады.</string>
+    <string name="notif_history_empty">Әзірге хабарландырулар жоқ</string>
+    <string name="notif_history_clear_title">Хабарландырулар тарихын тазалау керек пе?</string>
 </resources>

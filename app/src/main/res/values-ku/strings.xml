@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer nikarîbû danegeha xwe şîfre bike, ji ber vê yekê têkilî, peyam û dîroka cihê te niha bê şîfre li ser vê cîhazê têne tomarkirin. Gava sepan cara din dest pê bike, dê dîsa biceribîne. Valakirina cihê tomarkirinê dibe ku bibe alîkar.</string>
     <string name="peer_respect_pauses">ڕێزگرتن لە وەستانەکانی پلانکراو</string>
     <string name="peer_respect_pauses_sub">هیچ ئاگادارییەک نییە کاتێک %1$s بە ئەنقەست هاوبەشکردن دەوەستێنێت. ناچالاک: کاتی ئاگادارکردنەوەی ئاسایی جێبەجێ دەبێت.</string>
+    <string name="notif_history_title">Dîroka Agahdariyan</string>
+    <string name="notif_history_subtitle">Hişyariyên berê bi dîrok û demjimêrê. Peyam di sohbetên te de dimînin.</string>
+    <string name="notif_history_empty">Hêj agahdarî tune</string>
+    <string name="notif_history_clear_title">Dîroka agahdariyan were paqijkirin?</string>
 </resources>

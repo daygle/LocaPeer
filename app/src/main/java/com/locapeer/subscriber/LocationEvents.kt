@@ -82,7 +82,9 @@ class LocationEvents @Inject constructor(
     private val geofenceEngine: GeofenceEngine,
     private val proximityEngine: ProximityEngine,
     private val notificationManager: NotificationManager,
-    private val heartbeatStore: HeartbeatStore
+    private val heartbeatStore: HeartbeatStore,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory,
+    private val notificationRecordDao: com.locapeer.data.dao.NotificationRecordDao
 ) {
     private val scope = backgroundScope(TAG)
     private val json = Json { ignoreUnknownKeys = true }
@@ -93,6 +95,8 @@ class LocationEvents @Inject constructor(
         if (payload.deviceId != event.pubkey) return
         heartbeatStore.discardPendingHeartbeats(payload.deviceId, payload.deleteOlderThanMs)
         heartbeatDao.deleteOlderThanForDevice(payload.deviceId, payload.deleteOlderThanMs)
+        // Past alerts say where they were too.
+        notificationRecordDao.deleteForContact(payload.deviceId, payload.deleteOlderThanMs)
         Log.d(TAG, "Purged ${payload.deviceId} heartbeats before ${payload.deleteOlderThanMs}ms")
     }
 
@@ -290,7 +294,7 @@ class LocationEvents @Inject constructor(
             .build()
         // Tag by the signer, never the payload's self-declared deviceId: a contact could
         // otherwise name another contact's id and replace that contact's live SOS alert.
-        notificationManager.notify(senderPubkey, NOTIF_ID_SOS, notification)
+        notificationHistory.post(senderPubkey, NOTIF_ID_SOS, notification, senderPubkey)
     }
 
     /** Kind 1072: the contact stopped (or resumed) sending us their location on purpose. */
@@ -352,7 +356,7 @@ class LocationEvents @Inject constructor(
             // Names in the body are hidden on a locked screen.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        notificationManager.notify(event.pubkey, NOTIF_ID_TRACKING_ALERT, notification)
+        notificationHistory.post(event.pubkey, NOTIF_ID_TRACKING_ALERT, notification, event.pubkey)
     }
 
     /** A contact chose to tell this user that they arrived at or left a place (kind 1077). */
@@ -403,6 +407,6 @@ class LocationEvents @Inject constructor(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
         // One per place, so "left Home" replaces "arrived at Home".
-        notificationManager.notify("${areaName.hashCode()}:${event.pubkey}", NOTIF_ID_ARRIVAL, notification)
+        notificationHistory.post("${areaName.hashCode()}:${event.pubkey}", NOTIF_ID_ARRIVAL, notification, event.pubkey)
     }
 }

@@ -1099,4 +1099,8 @@
     <string name="db_unencrypted_message">LocaPeer 无法加密其数据库，因此你的联系人、消息和位置记录目前以未加密的形式存储在此设备上。下次启动应用时会重试。释放存储空间可能会有帮助。</string>
     <string name="peer_respect_pauses">遵循计划暂停</string>
     <string name="peer_respect_pauses_sub">%1$s 有意暂停共享时不提醒。关闭后，按正常的提醒时间。</string>
+    <string name="notif_history_title">通知历史</string>
+    <string name="notif_history_subtitle">过往提醒及其日期和时间。消息保留在聊天中。</string>
+    <string name="notif_history_empty">暂无通知</string>
+    <string name="notif_history_clear_title">清除通知历史？</string>
 </resources>

@@ -51,6 +51,7 @@ class RetentionEnforcementWorker @AssistedInject constructor(
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
     private val pendingRequestDao: PendingRequestDao,
     private val pendingMessageDao: PendingMessageDao,
+    private val notificationRecordDao: com.locapeer.data.dao.NotificationRecordDao,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
     private val relayClient: NostrRelayClient
@@ -86,6 +87,12 @@ class RetentionEnforcementWorker @AssistedInject constructor(
             // stranger cycling keys. Runs before the no-retention early-out below.
             pendingRequestDao.deleteOlderThan(
                 System.currentTimeMillis() - PENDING_REQUEST_TTL_DAYS * 24 * 3600 * 1000L
+            )
+
+            notificationRecordDao.deleteOlderThan(
+                com.locapeer.notifications.NotificationHistory.cutoff(
+                    System.currentTimeMillis(), settings.localLocationRetentionDays
+                )
             )
 
             val hasLocalWork =

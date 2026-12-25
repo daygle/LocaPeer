@@ -1,6 +1,5 @@
 package com.locapeer.geofence
 
-import android.app.NotificationManager
 import android.content.Context
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
@@ -46,7 +45,6 @@ class GeofenceEngineTest {
     private lateinit var context: Context
     private lateinit var assignmentDao: GeofenceAssignmentDao
     private lateinit var geofenceDao: GeofenceDao
-    private lateinit var notificationManager: NotificationManager
     private lateinit var relayClient: NostrRelayClient
     private lateinit var keyManager: KeyManager
     private lateinit var crypto: CryptoUtils
@@ -126,7 +124,6 @@ class GeofenceEngineTest {
         context = mock(Context::class.java)
         assignmentDao = mock(GeofenceAssignmentDao::class.java)
         geofenceDao = mock(GeofenceDao::class.java)
-        notificationManager = mock(NotificationManager::class.java)
         relayClient = mock(NostrRelayClient::class.java)
         keyManager = mock(KeyManager::class.java)
         crypto = mock(CryptoUtils::class.java)
@@ -151,11 +148,11 @@ class GeofenceEngineTest {
         context = context,
         geofenceAssignmentDao = assignmentDao,
         geofenceDao = geofenceDao,
-        notificationManager = notificationManager,
         relayClient = relayClient,
         keyManager = keyManager,
         crypto = crypto,
-        prefs = prefs
+        prefs = prefs,
+        notificationHistory = mock(com.locapeer.notifications.NotificationHistory::class.java)
     )
 
     private fun insideState(engine: GeofenceEngine): Map<*, *> = readField(engine, "insideState") as Map<*, *>

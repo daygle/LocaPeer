@@ -85,7 +85,8 @@ class ContactEvents @Inject constructor(
     private val pendingRequestDao: PendingRequestDao,
     private val notificationManager: NotificationManager,
     private val peerManager: PeerManager,
-    private val heartbeatStore: HeartbeatStore
+    private val heartbeatStore: HeartbeatStore,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -277,7 +278,7 @@ class ContactEvents @Inject constructor(
             .addAction(0, context.getString(R.string.common_review), reviewPi)
             .addAction(0, context.getString(R.string.common_decline), declinePi)
             .build()
-        notificationManager.notify(event.pubkey, NOTIF_ID_TRACK_REQUEST, notification)
+        notificationHistory.post(event.pubkey, NOTIF_ID_TRACK_REQUEST, notification, event.pubkey, remember = !repeated)
     }
 
     suspend fun processTrackAccept(event: NostrEvent) {
@@ -380,7 +381,7 @@ class ContactEvents @Inject constructor(
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()
-        notificationManager.notify(pubkey, NOTIF_ID_ACCEPT, notification)
+        notificationHistory.post(pubkey, NOTIF_ID_ACCEPT, notification, pubkey)
     }
 
     private fun sendDeclineNotification(pubkey: String, name: String) {
@@ -398,6 +399,6 @@ class ContactEvents @Inject constructor(
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()
-        notificationManager.notify(pubkey, NOTIF_ID_DECLINE, notification)
+        notificationHistory.post(pubkey, NOTIF_ID_DECLINE, notification, pubkey)
     }
 }

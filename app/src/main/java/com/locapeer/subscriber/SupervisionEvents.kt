@@ -120,7 +120,8 @@ class SupervisionEvents @Inject constructor(
     private val supervisionApprovalManager: SupervisionApprovalManager,
     private val contactAddApprovalManager: ContactAddApprovalManager,
     private val supervisionResponseSender: SupervisionResponseSender,
-    private val supervisionInviteResponder: com.locapeer.supervised.SupervisionInviteResponder
+    private val supervisionInviteResponder: com.locapeer.supervised.SupervisionInviteResponder,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -179,7 +180,7 @@ class SupervisionEvents @Inject constructor(
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .build()
-        notificationManager.notify("approval", NOTIF_APPROVAL, notification)
+        notificationHistory.post("approval", NOTIF_APPROVAL, notification, request.fromPubkey)
     }
 
     suspend fun processUnlockRequest(event: NostrEvent) {
@@ -309,7 +310,7 @@ class SupervisionEvents @Inject constructor(
             // Who is asking is hidden on a locked screen, like the other contact alerts.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        notificationManager.notify(event.pubkey, NOTIF_ID_SUPERVISED_REGISTER, notification)
+        notificationHistory.post(event.pubkey, NOTIF_ID_SUPERVISED_REGISTER, notification, event.pubkey)
     }
 
     /**
@@ -329,7 +330,7 @@ class SupervisionEvents @Inject constructor(
         val last = unknownRegisterNotifiedAt.get()
         if (nowS - last < UNKNOWN_REGISTER_NOTICE_INTERVAL_S) return
         if (!unknownRegisterNotifiedAt.compareAndSet(last, nowS)) return
-        notificationManager.notify(
+        notificationHistory.post(
             UNKNOWN_REGISTER_NOTIF_TAG,
             NOTIF_ID_SUPERVISED_REGISTER,
             NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
@@ -391,7 +392,7 @@ class SupervisionEvents @Inject constructor(
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build()
-            notificationManager.notify("supervised_register", NOTIF_ID_SUPERVISED_REGISTER, notification)
+            notificationHistory.post("supervised_register", NOTIF_ID_SUPERVISED_REGISTER, notification, event.pubkey)
         } else {
             supervisedModeManager.reset()
             val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
@@ -402,7 +403,7 @@ class SupervisionEvents @Inject constructor(
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build()
-            notificationManager.notify("supervised_register", NOTIF_ID_SUPERVISED_REGISTER, notification)
+            notificationHistory.post("supervised_register", NOTIF_ID_SUPERVISED_REGISTER, notification, event.pubkey)
         }
     }
 
@@ -492,7 +493,7 @@ class SupervisionEvents @Inject constructor(
             context, baseId + 1, declineIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        notificationManager.notify(
+        notificationHistory.post(
             event.pubkey,
             NOTIF_ID_SUPERVISED_INVITE,
             NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
@@ -504,7 +505,8 @@ class SupervisionEvents @Inject constructor(
                 .addAction(lockScreenProtectedAction(context.getString(R.string.notif_action_accept), acceptPi))
                 .addAction(0, context.getString(R.string.common_decline), declinePi)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-                .build()
+                .build(),
+            contactId = event.pubkey
         )
     }
 
@@ -554,7 +556,7 @@ class SupervisionEvents @Inject constructor(
             context, "supervised_ended".hashCode(), openAppIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        notificationManager.notify(
+        notificationHistory.post(
             "supervised_ended",
             NOTIF_ID_SUPERVISED_REGISTER,
             NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
@@ -564,7 +566,8 @@ class SupervisionEvents @Inject constructor(
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
-                .build()
+                .build(),
+            contactId = event.pubkey
         )
     }
 
@@ -619,7 +622,7 @@ class SupervisionEvents @Inject constructor(
             context, "supervised_wipe".hashCode(), openAppIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        notificationManager.notify(
+        notificationHistory.post(
             "supervised_wipe:${event.pubkey}",
             NOTIF_ID_SUPERVISED_REGISTER,
             NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
@@ -629,7 +632,8 @@ class SupervisionEvents @Inject constructor(
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
-                .build()
+                .build(),
+            contactId = event.pubkey
         )
     }
 
@@ -714,7 +718,7 @@ class SupervisionEvents @Inject constructor(
             context, "supervised_changes".hashCode(), openAppIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        notificationManager.notify(
+        notificationHistory.post(
             event.pubkey,
             NOTIF_ID_SUPERVISED_CHANGE,
             NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
@@ -725,7 +729,10 @@ class SupervisionEvents @Inject constructor(
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
-                .build()
+                .build(),
+            contactId = event.pubkey,
+            // Only the new lines: the earlier ones are already in the history.
+            text = arriving.distinct().joinToString("\n")
         )
     }
 }

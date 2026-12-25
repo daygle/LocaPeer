@@ -33,7 +33,7 @@ class SharingStoppedNoticeTest {
         val prefs = mock(AppPreferences::class.java)
         runBlocking { `when`(prefs.heartbeatEnabledStrict()).thenReturn(sharing) }
         `when`(prefs.settings).thenReturn(flowOf(AppSettings(heartbeatEnabled = sharing, sosActive = sos)))
-        return SharingStoppedNotice(app, prefs)
+        return SharingStoppedNotice(app, prefs, com.locapeer.notifications.NotificationHistory(tray, mock(com.locapeer.data.dao.NotificationRecordDao::class.java)))
     }
 
     private fun shown() = shadowOf(tray).getNotification(NOTIF_ID_SHARING_STOPPED)
@@ -74,7 +74,7 @@ class SharingStoppedNoticeTest {
     @Test fun `unreadable settings count as on, unless the service was switched off`() = runBlocking {
         val prefs = mock(AppPreferences::class.java)
         `when`(prefs.heartbeatEnabledStrict()).thenAnswer { throw IOException("unreadable") }
-        val notice = SharingStoppedNotice(app, prefs)
+        val notice = SharingStoppedNotice(app, prefs, com.locapeer.notifications.NotificationHistory(tray, mock(com.locapeer.data.dao.NotificationRecordDao::class.java)))
         notice.onServiceRunning().join()
         notice.onServiceSwitchedOff().join()
         notice.show().join()

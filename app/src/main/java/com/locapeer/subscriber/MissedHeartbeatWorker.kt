@@ -73,6 +73,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
     private val sharingConfigDao: PeerSharingConfigDao,
     private val prefs: AppPreferences,
     private val stoppedNotice: SharingStoppedNotice,
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -81,9 +82,6 @@ class MissedHeartbeatWorker @AssistedInject constructor(
         ensureHeartbeatServiceRunning(settings.heartbeatEnabled || settings.sosActive)
         val receiveContacts = peerDao.getReceiveContacts().first()
         val now = System.currentTimeMillis()
-
-        val notificationManager = applicationContext
-            .getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
 
         val alertConfigs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
         val alertState = applicationContext.getSharedPreferences(ALERT_STATE_PREFS, Context.MODE_PRIVATE)
@@ -166,7 +164,7 @@ class MissedHeartbeatWorker @AssistedInject constructor(
                     .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                     .setPublicVersion(publicVersion)
                     .build()
-                notificationManager.notify(peer.deviceId, NOTIF_ID_MISSED_HEARTBEAT, notification)
+                notificationHistory.post(peer.deviceId, NOTIF_ID_MISSED_HEARTBEAT, notification, peer.deviceId)
             }
         }
         return Result.success()

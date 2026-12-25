@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer no ha podido cifrar su base de datos, así que tus contactos, mensajes e historial de ubicaciones se guardan sin cifrar en este dispositivo por ahora. Lo volverá a intentar la próxima vez que se inicie la aplicación. Liberar espacio de almacenamiento puede ayudar.</string>
     <string name="peer_respect_pauses">Respetar pausas planificadas</string>
     <string name="peer_respect_pauses_sub">Sin aviso mientras %1$s pausa el uso compartido a propósito. Desactivado: se aplica el tiempo de aviso normal.</string>
+    <string name="notif_history_title">Historial de notificaciones</string>
+    <string name="notif_history_subtitle">Alertas anteriores con su fecha y hora. Los mensajes permanecen en tus chats.</string>
+    <string name="notif_history_empty">Aún no hay notificaciones</string>
+    <string name="notif_history_clear_title">¿Borrar el historial de notificaciones?</string>
 </resources>

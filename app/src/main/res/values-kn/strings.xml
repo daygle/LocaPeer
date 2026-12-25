@@ -1116,4 +1116,8 @@
     <string name="db_unencrypted_message">LocaPeer ತನ್ನ ಡೇಟಾಬೇಸ್ ಅನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಸಂಪರ್ಕಗಳು, ಸಂದೇಶಗಳು ಮತ್ತು ಸ್ಥಳ ಇತಿಹಾಸವನ್ನು ಸದ್ಯಕ್ಕೆ ಈ ಸಾಧನದಲ್ಲಿ ಎನ್‌ಕ್ರಿಪ್ಷನ್ ಇಲ್ಲದೆ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ. ಮುಂದಿನ ಬಾರಿ ಆ್ಯಪ್ ಪ್ರಾರಂಭವಾದಾಗ ಅದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ಸಂಗ್ರಹಣೆ ಸ್ಥಳವನ್ನು ಖಾಲಿ ಮಾಡುವುದು ಸಹಾಯ ಮಾಡಬಹುದು.</string>
     <string name="peer_respect_pauses">ಯೋಜಿತ ವಿರಾಮಗಳನ್ನು ಗೌರವಿಸಿ</string>
     <string name="peer_respect_pauses_sub">%1$s ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಿದಾಗ ಎಚ್ಚರಿಕೆ ಇಲ್ಲ. ಆಫ್ ಆದರೆ ಸಾಮಾನ್ಯ ಎಚ್ಚರಿಕೆ ಸಮಯ ಅನ್ವಯಿಸುತ್ತದೆ.</string>
+    <string name="notif_history_title">ಅಧಿಸೂಚನೆ ಇತಿಹಾಸ</string>
+    <string name="notif_history_subtitle">ದಿನಾಂಕ ಮತ್ತು ಸಮಯದೊಂದಿಗೆ ಹಿಂದಿನ ಎಚ್ಚರಿಕೆಗಳು. ಸಂದೇಶಗಳು ನಿಮ್ಮ ಚಾಟ್‌ಗಳಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.</string>
+    <string name="notif_history_empty">ಇನ್ನೂ ಯಾವುದೇ ಅಧಿಸೂಚನೆಗಳಿಲ್ಲ</string>
+    <string name="notif_history_clear_title">ಅಧಿಸೂಚನೆ ಇತಿಹಾಸವನ್ನು ಅಳಿಸಬೇಕೇ?</string>
 </resources>
