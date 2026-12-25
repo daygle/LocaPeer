@@ -2,14 +2,11 @@
 
 A private, peer-to-peer location sharing Android app built on the [Nostr](https://nostr.com) protocol. No accounts, no central server, and no tracking. Nostr relays route events between devices, but all location data, messages, and control payloads are end-to-end encrypted before they leave your device - every event is then gift-wrapped (NIP-59), so relays see only opaque ciphertext under a one-time key, not who sent it or what kind of event it is.
 
-## Closed testing on Google Play
+## Get LocaPeer
 
-LocaPeer is in **closed testing** on Google Play while it works towards its public release. Testers receive the current build through Play and help decide what ships. Joining takes two steps, both with the Google account you use on your Android device:
+Install LocaPeer from [Google Play](https://play.google.com/store/apps/details?id=com.locapeer). It runs on Android 8.0 and later.
 
-1. **Join the tester group** - <https://groups.google.com/g/locapeer>. Anyone can join; set the group subscription to *No email* if you only want access.
-2. **Become a tester** - open <https://play.google.com/apps/testing/com.locapeer> and tap the opt-in button, then install LocaPeer from Google Play (or from the link on the opt-in page).
-
-Being in the group is not enough on its own, and Google sends no invitation email. The same account must be joined to the group, opted in, and signed in to the Play Store on the device, and the test is only offered in the countries selected for the track - anything else looks like the app not being found. Feedback belongs in [GitHub Issues](https://github.com/daygle/LocaPeer/issues); testers cannot leave public Play reviews.
+Bug reports and feature requests belong in [GitHub Issues](https://github.com/daygle/LocaPeer/issues).
 
 ## Features
 
@@ -39,6 +36,7 @@ Being in the group is not enough on its own, and Google sends no invitation emai
 - **Location History** - Browse a contact's (or your own) past location data day-by-day, on an interactive OpenStreetMap view or as a list of stops and trips (when, how long, how far) that expand to the individual readings, each of which can be opened on the map. Getting out to walk for at least 5 minutes between two drives, such as a visit to a shop, gets its own row. An adjustable time-of-day range narrows the day. DST-aware day bounds (a 23 h or 25 h day stays anchored to local midnight), optional distance-thinning and accuracy filters declutter the trail, and street-address lookup is available as an explicit opt-in (off by default, since it queries the device geocoder).
 - **Supervised Mode** - Lock Settings behind remote Nostr-based approval. Supervised devices register with a supervisor via a two-sided consent handshake; unlock requests are approved or denied in real time with no static PIN to compromise. While supervised, location to the supervisor can't be paused, scheduled away or reduced to approximate precision.
 - **Application Lock** - Require biometric or device-credential authentication at launch, with a configurable re-lock grace period (immediate / 30 s / 1 min / 5 min). The lock tracks whole-process backgrounding, not per-Activity stop, so a transient system dialog does not lock you out mid-task.
+- **Support LocaPeer** - Optional tips through Google Play billing, under Settings → About LocaPeer. A tip unlocks nothing and can be given more than once. The three one-time products (`tip_small`, `tip_medium`, `tip_large`) and their prices are set up in Play Console; the screen offers whichever are active, cheapest first.
 - **Theme & Material You** - Light, dark, or follow-system theme with an independent toggle for Material You dynamic colours (Android 12+).
 - **Customizable Navigation & Units** - Choose which bottom-navigation tabs appear, reorder them, and set the screen shown on launch. Distances, speeds, elevation, and clock format follow your metric/imperial and 12/24-hour preferences, with sensible defaults taken from the device locale.
 - **Customizable Map** - Pick your map starting point (current location, fit-to-all contacts, a fixed location picked on the map, or restore the last position), set the default zoom level (3 - 18), and choose a pin colour from 12 preset swatches. A button on the map switches between light and dark styles (OpenStreetMap tiles, darkened on the device). No third-party API key is needed.
@@ -294,6 +292,7 @@ line instead, pass the same values as Gradle properties:
 | Alarms & reminders (exact alarms) | The backstop alarm that keeps sharing running in Doze |
 | Ignore battery optimisations (offered in Settings → Security → Permissions) | Keep sharing reliable on phones that stop background apps |
 | Biometrics | Application lock |
+| Google Play billing | Optional tips on the Support screen |
 | Foreground service, wake lock, start at boot, network | Run location sharing in the background and resume it after a restart |
 
 ## Privacy & Security
@@ -317,6 +316,7 @@ line instead, pass the same values as Gradle properties:
 - **Cross-Relay Suppression Defense**: Gift wraps already opened are remembered (up to 4,000), so copies from other relays are skipped without decrypting them again. Recent event IDs are cached only AFTER their Schnorr signature verifies (and an opened event's ID is computed on the device, never taken from the sender), so a forged-event attack can't poison the cache and silence a genuine event that arrives later. The recent-ID cache keeps a separate window of up to 500 IDs per sender (2,000 in total), so one peer flooding events can only push out its own entries; it is persisted in DataStore every 100 events.
 - **Application Lock**: Optional biometric or device-credential prompt at launch, with a user-chosen re-lock grace period. Whole-process backgrounding (via `ProcessLifecycleOwner`) - not per-Activity stop - controls re-lock, so a transient system permission dialog doesn't sign you out mid-task. No static PIN to compromise; the device's own biometrics are the only keys. On Android 11+ the unlock is bound to a per-use Android Keystore key: the app opens only after that key has actually been used, so a spoofed "success" callback isn't enough. Android 8–10 can't bind a device PIN to a key, so there the system prompt's result is trusted.
 - **UI Hardening**: `FLAG_SECURE` prevents screenshots and screen recordings across the whole app, and the private-key reveal screen warns the user to treat the key like a password.
+- **Tips Without Tracking**: Tips go through the Google Play Billing Library, which contacts Google Play and sends Google its own diagnostics while it is in use. The app connects to it only while the Support screen is open, or while a tip given on this phone still has to be finished. LocaPeer receives no card or identity details and sends nothing about a tip anywhere else.
 - **Open Attributions**: The About screen highlights the main open-source libraries (MapLibre, OkHttp, Jetpack Compose, Hilt, Room, SQLCipher, Bouncy Castle, secp256k1, ZXing), credits OpenStreetMap contributors for map data, and links to LocaPeer's MIT licence, source code and [privacy policy](https://daygle.net/privacy-policy.php#locapeer). **Open Source Licences** lists every open-source component the app ships with and its full licence text, generated at build time by [AboutLibraries](https://github.com/mikepenz/AboutLibraries) from the dependencies of the build.
 
 ## License

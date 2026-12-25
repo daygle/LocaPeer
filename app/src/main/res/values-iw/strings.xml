@@ -733,6 +733,13 @@
     <string name="about_source_code">קוד מקור</string>
     <string name="about_privacy_policy">מדיניות פרטיות</string>
     <string name="about_open_source_licences">רישיונות קוד פתוח</string>
+    <string name="support_title">תמיכה ב-LocaPeer</string>
+    <string name="support_body">LocaPeer חינמית, ללא פרסומות וללא מעקב. אם היא שימושית לך, אפשר להשאיר טיפ כדי לעזור במימון הפיתוח שלה.</string>
+    <string name="support_details">הטיפים הם רשות ואינם פותחים דבר. התשלום מתבצע דרך Google Play.</string>
+    <string name="support_thanks">תודה על התמיכה ב-LocaPeer!</string>
+    <string name="support_pending">התשלום שלך עדיין בעיבוד ב-Google Play.</string>
+    <string name="support_unavailable">אי אפשר להשאיר טיפ כרגע. יש לוודא שנכנסת לחשבון ב-Google Play ולנסות שוב.</string>
+    <string name="support_failed">לא ניתן היה להשלים את התשלום.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">אשר</string>

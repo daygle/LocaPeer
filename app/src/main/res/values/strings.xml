@@ -892,6 +892,13 @@
     <string name="about_source_code">Source Code</string>
     <string name="about_privacy_policy">Privacy Policy</string>
     <string name="about_open_source_licences">Open Source Licences</string>
+    <string name="support_title">Support LocaPeer</string>
+    <string name="support_body">LocaPeer is free, with no ads and no tracking. If you find it useful, you can leave a tip to help pay for its development.</string>
+    <string name="support_details">Tips are optional and don\'t unlock anything. Google Play handles the payment.</string>
+    <string name="support_thanks">Thank you for supporting LocaPeer!</string>
+    <string name="support_pending">Google Play is still processing your payment.</string>
+    <string name="support_unavailable">Tips aren\'t available right now. Check that you are signed in to Google Play, then try again.</string>
+    <string name="support_failed">The payment could not be completed.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Accept</string>

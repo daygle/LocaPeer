@@ -707,6 +707,13 @@
     <string name="about_source_code">ซอร์สโค้ด</string>
     <string name="about_privacy_policy">นโยบายความเป็นส่วนตัว</string>
     <string name="about_open_source_licences">สัญญาอนุญาตโอเพนซอร์ส</string>
+    <string name="support_title">สนับสนุน LocaPeer</string>
+    <string name="support_body">LocaPeer ใช้งานได้ฟรี ไม่มีโฆษณาและไม่มีการติดตาม หากคุณเห็นว่ามีประโยชน์ คุณสามารถให้ทิปเพื่อช่วยค่าใช้จ่ายในการพัฒนาได้</string>
+    <string name="support_details">การให้ทิปเป็นไปตามความสมัครใจและไม่ได้ปลดล็อกสิ่งใด Google Play เป็นผู้ดำเนินการชำระเงิน</string>
+    <string name="support_thanks">ขอบคุณที่สนับสนุน LocaPeer!</string>
+    <string name="support_pending">Google Play ยังคงดำเนินการชำระเงินของคุณอยู่</string>
+    <string name="support_unavailable">ขณะนี้ยังให้ทิปไม่ได้ โปรดตรวจสอบว่าคุณลงชื่อเข้าใช้ Google Play แล้ว จากนั้นลองอีกครั้ง</string>
+    <string name="support_failed">ไม่สามารถชำระเงินให้เสร็จสมบูรณ์ได้</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ยอมรับ</string>

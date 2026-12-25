@@ -721,6 +721,13 @@
     <string name="about_source_code">Code source</string>
     <string name="about_privacy_policy">Politique de confidentialité</string>
     <string name="about_open_source_licences">Licences open source</string>
+    <string name="support_title">Soutenir LocaPeer</string>
+    <string name="support_body">LocaPeer est gratuit, sans publicité et sans suivi. Si l\'application vous est utile, vous pouvez laisser un pourboire pour contribuer à son développement.</string>
+    <string name="support_details">Les pourboires sont facultatifs et ne débloquent rien. Google Play se charge du paiement.</string>
+    <string name="support_thanks">Merci de soutenir LocaPeer !</string>
+    <string name="support_pending">Google Play traite encore votre paiement.</string>
+    <string name="support_unavailable">Les pourboires ne sont pas disponibles pour le moment. Vérifiez que vous êtes connecté à Google Play, puis réessayez.</string>
+    <string name="support_failed">Le paiement n\'a pas pu être effectué.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Accepter</string>

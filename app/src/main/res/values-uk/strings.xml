@@ -746,6 +746,13 @@
     <string name="about_source_code">Вихідний код</string>
     <string name="about_privacy_policy">Політика конфіденційності</string>
     <string name="about_open_source_licences">Ліцензії відкритого ПЗ</string>
+    <string name="support_title">Підтримати LocaPeer</string>
+    <string name="support_body">LocaPeer безкоштовний, без реклами та відстеження. Якщо він вам корисний, ви можете залишити чайові, щоб допомогти оплатити його розробку.</string>
+    <string name="support_details">Чайові необов\'язкові й нічого не відкривають. Платіж обробляє Google Play.</string>
+    <string name="support_thanks">Дякуємо за підтримку LocaPeer!</string>
+    <string name="support_pending">Google Play ще обробляє ваш платіж.</string>
+    <string name="support_unavailable">Зараз залишити чайові не можна. Перевірте, чи ви ввійшли в Google Play, і спробуйте ще раз.</string>
+    <string name="support_failed">Не вдалося завершити платіж.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Прийняти</string>

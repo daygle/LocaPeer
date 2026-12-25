@@ -720,6 +720,13 @@
     <string name="about_source_code">Msimbo chanzo</string>
     <string name="about_privacy_policy">Sera ya faragha</string>
     <string name="about_open_source_licences">Leseni za programu huria</string>
+    <string name="support_title">Saidia LocaPeer</string>
+    <string name="support_body">LocaPeer ni ya bure, bila matangazo na bila ufuatiliaji. Ikiwa unaiona kuwa muhimu, unaweza kutoa bakshishi ili kusaidia kulipia uundaji wake.</string>
+    <string name="support_details">Bakshishi ni hiari na haifungui chochote. Google Play hushughulikia malipo.</string>
+    <string name="support_thanks">Asante kwa kusaidia LocaPeer!</string>
+    <string name="support_pending">Google Play bado inachakata malipo yako.</string>
+    <string name="support_unavailable">Bakshishi haipatikani kwa sasa. Hakikisha umeingia kwenye Google Play, kisha ujaribu tena.</string>
+    <string name="support_failed">Malipo hayakuweza kukamilishwa.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Kubali</string>

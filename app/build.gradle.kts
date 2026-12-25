@@ -320,6 +320,8 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.accompanist.permissions)
     implementation(libs.aboutlibraries.compose.m3)
+    // Optional tips on the Support screen.
+    implementation(libs.play.billing.ktx)
 
     // Kotlin Utilities
     implementation(libs.kotlinx.coroutines.android)

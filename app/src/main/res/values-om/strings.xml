@@ -720,6 +720,13 @@
     <string name="about_source_code">Koodii madda</string>
     <string name="about_privacy_policy">Imaammata iccitii</string>
     <string name="about_open_source_licences">Hayyamoota madda banaa</string>
+    <string name="support_title">LocaPeer Deeggaraa</string>
+    <string name="support_body">LocaPeer bilisa, beeksisa malee fi hordoffii malee. Yoo isin fayyade, guddina isaa gargaaruuf maallaqa deeggarsaa kennuu dandeessu.</string>
+    <string name="support_details">Deeggarsi filannoodha, waan tokkollee hin banu. Kaffaltii Google Play tu raawwata.</string>
+    <string name="support_thanks">LocaPeer deeggaruu keessaniif galatoomaa!</string>
+    <string name="support_pending">Google Play kaffaltii keessan ammallee adeemsisaa jira.</string>
+    <string name="support_unavailable">Ammaaf deeggarsa kennuun hin danda\'amu. Google Play seenuu keessan mirkaneessaatii irra deebi\'aa yaalaa.</string>
+    <string name="support_failed">Kaffaltiin xumuramuu hin dandeenye.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Simadhu</string>

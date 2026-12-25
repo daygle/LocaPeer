@@ -720,6 +720,13 @@
     <string name="about_source_code">மூலக் குறியீடு</string>
     <string name="about_privacy_policy">தனியுரிமைக் கொள்கை</string>
     <string name="about_open_source_licences">திறந்த மூல உரிமங்கள்</string>
+    <string name="support_title">LocaPeer-ஐ ஆதரிக்கவும்</string>
+    <string name="support_body">LocaPeer இலவசமானது, விளம்பரங்களும் கண்காணிப்பும் இல்லை. இது உங்களுக்குப் பயனுள்ளதாக இருந்தால், இதன் மேம்பாட்டுச் செலவுக்கு உதவ டிப்ஸ் வழங்கலாம்.</string>
+    <string name="support_details">டிப்ஸ் விருப்பத்திற்குரியது, அது எதையும் திறக்காது. கட்டணத்தை Google Play கையாளுகிறது.</string>
+    <string name="support_thanks">LocaPeer-ஐ ஆதரித்ததற்கு நன்றி!</string>
+    <string name="support_pending">Google Play இன்னும் உங்கள் கட்டணத்தைச் செயலாக்குகிறது.</string>
+    <string name="support_unavailable">தற்போது டிப்ஸ் வழங்க முடியாது. Google Play-இல் உள்நுழைந்துள்ளீர்களா எனச் சரிபார்த்து, மீண்டும் முயலவும்.</string>
+    <string name="support_failed">கட்டணத்தை நிறைவு செய்ய முடியவில்லை.</string>
 
     <!-- ── அறிவிப்புகள் ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ஏற்றுக்கொள்</string>

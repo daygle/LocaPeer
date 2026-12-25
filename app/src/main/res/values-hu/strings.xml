@@ -720,6 +720,13 @@
     <string name="about_source_code">Forráskód</string>
     <string name="about_privacy_policy">Adatvédelmi irányelvek</string>
     <string name="about_open_source_licences">Nyílt forráskódú licencek</string>
+    <string name="support_title">A LocaPeer támogatása</string>
+    <string name="support_body">A LocaPeer ingyenes, reklámok és nyomkövetés nélkül. Ha hasznosnak találja, borravalóval hozzájárulhat a fejlesztéséhez.</string>
+    <string name="support_details">A borravaló önkéntes, és semmit sem old fel. A fizetést a Google Play kezeli.</string>
+    <string name="support_thanks">Köszönjük, hogy támogatja a LocaPeert!</string>
+    <string name="support_pending">A Google Play még feldolgozza a fizetését.</string>
+    <string name="support_unavailable">A borravaló jelenleg nem érhető el. Ellenőrizze, hogy be van-e jelentkezve a Google Play áruházba, majd próbálja újra.</string>
+    <string name="support_failed">A fizetést nem sikerült végrehajtani.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Elfogadás</string>

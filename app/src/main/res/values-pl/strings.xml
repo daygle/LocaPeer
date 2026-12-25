@@ -746,6 +746,13 @@
     <string name="about_source_code">Kod źródłowy</string>
     <string name="about_privacy_policy">Polityka prywatności</string>
     <string name="about_open_source_licences">Licencje open source</string>
+    <string name="support_title">Wesprzyj LocaPeer</string>
+    <string name="support_body">LocaPeer jest bezpłatny, bez reklam i bez śledzenia. Jeśli uważasz go za przydatny, możesz zostawić napiwek i wesprzeć jego rozwój.</string>
+    <string name="support_details">Napiwki są dobrowolne i niczego nie odblokowują. Płatność obsługuje Google Play.</string>
+    <string name="support_thanks">Dziękujemy za wsparcie LocaPeer!</string>
+    <string name="support_pending">Google Play nadal przetwarza Twoją płatność.</string>
+    <string name="support_unavailable">Napiwki są teraz niedostępne. Sprawdź, czy zalogowano Cię w Google Play, i spróbuj ponownie.</string>
+    <string name="support_failed">Nie udało się zrealizować płatności.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Akceptuj</string>

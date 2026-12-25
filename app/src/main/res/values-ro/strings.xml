@@ -733,6 +733,13 @@
     <string name="about_source_code">Cod sursă</string>
     <string name="about_privacy_policy">Politica de confidențialitate</string>
     <string name="about_open_source_licences">Licențe open source</string>
+    <string name="support_title">Susțineți LocaPeer</string>
+    <string name="support_body">LocaPeer este gratuit, fără reclame și fără urmărire. Dacă vă este util, puteți lăsa un bacșiș pentru a contribui la dezvoltarea sa.</string>
+    <string name="support_details">Bacșișurile sunt opționale și nu deblochează nimic. Plata este gestionată de Google Play.</string>
+    <string name="support_thanks">Vă mulțumim că susțineți LocaPeer!</string>
+    <string name="support_pending">Google Play încă procesează plata dvs.</string>
+    <string name="support_unavailable">Bacșișurile nu sunt disponibile momentan. Verificați dacă sunteți conectat la Google Play, apoi încercați din nou.</string>
+    <string name="support_failed">Plata nu a putut fi finalizată.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Acceptați</string>

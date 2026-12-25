@@ -720,6 +720,13 @@
     <string name="about_source_code">Lambar tushe</string>
     <string name="about_privacy_policy">Manufar sirri</string>
     <string name="about_open_source_licences">Lasisin buɗaɗɗen tushe</string>
+    <string name="support_title">Tallafa wa LocaPeer</string>
+    <string name="support_body">LocaPeer kyauta ne, babu tallace-tallace kuma babu sa ido. Idan kun ga yana da amfani, kuna iya ba da kyautar kuɗi don taimakawa wajen haɓaka shi.</string>
+    <string name="support_details">Kyautar kuɗi zaɓi ne kuma ba ta buɗe komai. Google Play ne ke kula da biyan kuɗin.</string>
+    <string name="support_thanks">Mun gode da tallafa wa LocaPeer!</string>
+    <string name="support_pending">Google Play yana kan aiwatar da biyan kuɗinku.</string>
+    <string name="support_unavailable">Ba a iya ba da kyautar kuɗi a yanzu. Tabbatar kun shiga Google Play, sannan ku sake gwadawa.</string>
+    <string name="support_failed">Ba a iya kammala biyan kuɗin ba.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Amince</string>

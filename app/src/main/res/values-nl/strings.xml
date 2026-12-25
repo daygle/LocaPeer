@@ -720,6 +720,13 @@
     <string name="about_source_code">Broncode</string>
     <string name="about_privacy_policy">Privacybeleid</string>
     <string name="about_open_source_licences">Opensourcelicenties</string>
+    <string name="support_title">LocaPeer steunen</string>
+    <string name="support_body">LocaPeer is gratis, zonder advertenties en zonder tracking. Als je de app nuttig vindt, kun je een fooi geven om de ontwikkeling mee te betalen.</string>
+    <string name="support_details">Fooien zijn vrijwillig en ontgrendelen niets. Google Play verzorgt de betaling.</string>
+    <string name="support_thanks">Bedankt voor je steun aan LocaPeer!</string>
+    <string name="support_pending">Google Play verwerkt je betaling nog.</string>
+    <string name="support_unavailable">Een fooi geven kan nu niet. Controleer of je bent ingelogd bij Google Play en probeer het opnieuw.</string>
+    <string name="support_failed">De betaling kon niet worden voltooid.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Accepteren</string>

@@ -720,6 +720,13 @@
     <string name="about_source_code">ସୋର୍ସ କୋଡ୍</string>
     <string name="about_privacy_policy">ଗୋପନୀୟତା ନୀତି</string>
     <string name="about_open_source_licences">ଓପନ୍ ସୋର୍ସ ଲାଇସେନ୍ସ</string>
+    <string name="support_title">LocaPeerକୁ ସମର୍ଥନ କରନ୍ତୁ</string>
+    <string name="support_body">LocaPeer ମାଗଣା, ଏଥିରେ ବିଜ୍ଞାପନ କିମ୍ବା ଟ୍ରାକିଂ ନାହିଁ। ଏହା ଆପଣଙ୍କ ପାଇଁ ଉପଯୋଗୀ ହେଲେ, ଏହାର ବିକାଶ ଖର୍ଚ୍ଚରେ ସାହାଯ୍ୟ କରିବାକୁ ଆପଣ ଟିପ୍ ଦେଇପାରିବେ।</string>
+    <string name="support_details">ଟିପ୍ ଇଚ୍ଛାଧୀନ ଏବଂ ଏହା କିଛି ଅନଲକ୍ କରେ ନାହିଁ। ପେମେଣ୍ଟ Google Play ପରିଚାଳନା କରେ।</string>
+    <string name="support_thanks">LocaPeerକୁ ସମର୍ଥନ କରିଥିବାରୁ ଧନ୍ୟବାଦ!</string>
+    <string name="support_pending">Google Play ଏପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ପେମେଣ୍ଟ ପ୍ରକ୍ରିୟାକରଣ କରୁଛି।</string>
+    <string name="support_unavailable">ବର୍ତ୍ତମାନ ଟିପ୍ ଉପଲବ୍ଧ ନାହିଁ। ଆପଣ Google Playରେ ସାଇନ୍ ଇନ୍ କରିଛନ୍ତି କି ନାହିଁ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।</string>
+    <string name="support_failed">ପେମେଣ୍ଟ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇପାରିଲା ନାହିଁ।</string>
 
     <!-- ── ବିଜ୍ଞପ୍ତି ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ଗ୍ରହଣ କରନ୍ତୁ</string>

@@ -719,6 +719,13 @@
     <string name="about_source_code">Código-fonte</string>
     <string name="about_privacy_policy">Política de privacidade</string>
     <string name="about_open_source_licences">Licenças de código aberto</string>
+    <string name="support_title">Apoiar o LocaPeer</string>
+    <string name="support_body">O LocaPeer é gratuito, sem anúncios e sem rastreio. Se o considera útil, pode deixar uma gorjeta para ajudar a pagar o seu desenvolvimento.</string>
+    <string name="support_details">As gorjetas são opcionais e não desbloqueiam nada. O pagamento é tratado pelo Google Play.</string>
+    <string name="support_thanks">Obrigado por apoiar o LocaPeer!</string>
+    <string name="support_pending">O Google Play ainda está a processar o seu pagamento.</string>
+    <string name="support_unavailable">As gorjetas não estão disponíveis de momento. Verifique se tem sessão iniciada no Google Play e tente novamente.</string>
+    <string name="support_failed">Não foi possível concluir o pagamento.</string>
 
     <!-- ── Notificações ────────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Aceitar</string>

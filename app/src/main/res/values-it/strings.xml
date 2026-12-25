@@ -720,6 +720,13 @@
     <string name="about_source_code">Codice sorgente</string>
     <string name="about_privacy_policy">Informativa sulla privacy</string>
     <string name="about_open_source_licences">Licenze open source</string>
+    <string name="support_title">Sostieni LocaPeer</string>
+    <string name="support_body">LocaPeer è gratuito, senza pubblicità e senza tracciamento. Se lo trovi utile, puoi lasciare una mancia per contribuire al suo sviluppo.</string>
+    <string name="support_details">Le mance sono facoltative e non sbloccano nulla. Il pagamento è gestito da Google Play.</string>
+    <string name="support_thanks">Grazie per il tuo sostegno a LocaPeer!</string>
+    <string name="support_pending">Google Play sta ancora elaborando il pagamento.</string>
+    <string name="support_unavailable">Le mance non sono disponibili al momento. Verifica di aver eseguito l\'accesso a Google Play e riprova.</string>
+    <string name="support_failed">Impossibile completare il pagamento.</string>
 
     <!-- ── Notifiche ──────────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Accetta</string>

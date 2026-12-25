@@ -720,6 +720,13 @@
     <string name="about_source_code">Manba kodi</string>
     <string name="about_privacy_policy">Maxfiylik siyosati</string>
     <string name="about_open_source_licences">Ochiq kodli litsenziyalar</string>
+    <string name="support_title">LocaPeer’ni qo‘llab-quvvatlash</string>
+    <string name="support_body">LocaPeer bepul, reklamasiz va kuzatuvsiz. Agar u sizga foydali bo‘lsa, uni ishlab chiqish xarajatlariga yordam berish uchun choychaqa qoldirishingiz mumkin.</string>
+    <string name="support_details">Choychaqa ixtiyoriy va hech narsani ochmaydi. To‘lovni Google Play amalga oshiradi.</string>
+    <string name="support_thanks">LocaPeer’ni qo‘llab-quvvatlaganingiz uchun rahmat!</string>
+    <string name="support_pending">Google Play to‘lovingizni hali qayta ishlamoqda.</string>
+    <string name="support_unavailable">Hozircha choychaqa qoldirib bo‘lmaydi. Google Play’ga kirganingizni tekshirib, qayta urinib ko‘ring.</string>
+    <string name="support_failed">To‘lovni yakunlab bo‘lmadi.</string>
 
     <!-- ── Bildirishnomalar ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Qabul qilish</string>

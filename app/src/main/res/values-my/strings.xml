@@ -707,6 +707,13 @@
     <string name="about_source_code">ရင်းမြစ်ကုဒ်</string>
     <string name="about_privacy_policy">ကိုယ်ရေးကိုယ်တာမူဝါဒ</string>
     <string name="about_open_source_licences">Open source လိုင်စင်များ</string>
+    <string name="support_title">LocaPeer ကို ပံ့ပိုးပါ</string>
+    <string name="support_body">LocaPeer သည် အခမဲ့ဖြစ်ပြီး ကြော်ငြာမရှိ၊ ခြေရာခံခြင်းမရှိပါ။ အသုံးဝင်သည်ဟု ထင်ပါက ဖွံ့ဖြိုးရေးကုန်ကျစရိတ်အတွက် ဘောက်ဆူးငွေ ပေးနိုင်ပါသည်။</string>
+    <string name="support_details">ဘောက်ဆူးငွေသည် စိတ်ကြိုက်ဖြစ်ပြီး မည်သည့်အရာကိုမျှ ဖွင့်မပေးပါ။ ငွေပေးချေမှုကို Google Play က ဆောင်ရွက်ပါသည်။</string>
+    <string name="support_thanks">LocaPeer ကို ပံ့ပိုးပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။</string>
+    <string name="support_pending">Google Play သည် သင့်ငွေပေးချေမှုကို ဆောင်ရွက်နေဆဲဖြစ်သည်။</string>
+    <string name="support_unavailable">ယခု ဘောက်ဆူးငွေ ပေး၍မရသေးပါ။ Google Play သို့ လက်မှတ်ထိုးဝင်ထားကြောင်း စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။</string>
+    <string name="support_failed">ငွေပေးချေမှုကို အပြီးသတ်၍မရပါ။</string>
 
     <!-- ── အသိပေးချက်များ ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">လက်ခံရန်</string>

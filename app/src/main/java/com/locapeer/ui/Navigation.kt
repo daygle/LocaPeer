@@ -30,6 +30,7 @@ import androidx.navigation.navArgument
 import com.locapeer.NavTarget
 import com.locapeer.about.AboutScreen
 import com.locapeer.about.OpenSourceLicencesScreen
+import com.locapeer.support.SupportScreen
 import com.locapeer.geofence.GeofenceListScreen
 import com.locapeer.invite.IncomingShareRequestScreen
 import com.locapeer.invite.InviteScreen
@@ -120,6 +121,7 @@ internal fun navTabLabel(routeId: String): String =
 private val SETTINGS_DETAIL_ROUTES = setOf(
     "about",
     "open-source-licences",
+    "support",
     "permissions",
     "customize-nav",
     "relays",
@@ -638,8 +640,18 @@ fun LocaPeerNavHost(
                     onNavigateBack = { navController.popBackStack() },
                     versionName = com.locapeer.BuildConfig.VERSION_NAME,
                     versionCode = com.locapeer.BuildConfig.VERSION_CODE,
-                    onOpenLicences = { navController.navigate("open-source-licences") }
+                    onOpenLicences = { navController.navigate("open-source-licences") },
+                    onOpenSupport = { navController.navigate("support") { launchSingleTop = true } }
                 )
+            }
+            composable(
+                "support",
+                enterTransition = { slideEnter },
+                exitTransition = { slideExit },
+                popEnterTransition = { slidePopEnter },
+                popExitTransition = { slidePopExit }
+            ) {
+                SupportScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable(
                 "open-source-licences",
