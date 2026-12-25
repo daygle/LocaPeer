@@ -720,6 +720,13 @@
     <string name="about_source_code">Source code</string>
     <string name="about_privacy_policy">Patakaran sa privacy</string>
     <string name="about_open_source_licences">Mga lisensya ng open source</string>
+    <string name="support_title">Suportahan ang LocaPeer</string>
+    <string name="support_body">Libre ang LocaPeer, walang ad at walang pagsubaybay. Kung kapaki-pakinabang ito sa iyo, puwede kang magbigay ng tip para makatulong sa gastos sa pag-develop nito.</string>
+    <string name="support_details">Opsyonal ang mga tip at walang naa-unlock ang mga ito. Google Play ang humahawak sa pagbabayad.</string>
+    <string name="support_thanks">Salamat sa pagsuporta sa LocaPeer!</string>
+    <string name="support_pending">Pinoproseso pa ng Google Play ang iyong bayad.</string>
+    <string name="support_unavailable">Hindi available ang mga tip sa ngayon. Tiyaking naka-sign in ka sa Google Play, pagkatapos ay subukang muli.</string>
+    <string name="support_failed">Hindi nakumpleto ang pagbabayad.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Tanggapin</string>

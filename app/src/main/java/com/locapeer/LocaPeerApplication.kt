@@ -17,6 +17,7 @@ import com.locapeer.settings.AppPreferences
 import com.locapeer.subscriber.HeartbeatReceiver
 import com.locapeer.subscriber.MissedHeartbeatWorker
 import com.locapeer.subscriber.RetentionEnforcementWorker
+import com.locapeer.support.TipJar
 import com.locapeer.supervised.SupervisionApprovalManager
 import com.locapeer.supervised.SupervisionEndedSender
 import com.locapeer.supervised.SupervisionInviteResponder
@@ -47,6 +48,7 @@ class LocaPeerApplication : Application(), Configuration.Provider {
     @Inject lateinit var appPreferences: AppPreferences
     @Inject lateinit var sharingConfigDao: com.locapeer.data.dao.PeerSharingConfigDao
     @Inject lateinit var appLockManager: AppLockManager
+    @Inject lateinit var tipJar: TipJar
     // Injected (not used here) so the singleton is constructed at app start and retries any
     // register answer whose publish failed or was interrupted by a process death.
     @Inject lateinit var supervisionResponseSender: SupervisionResponseSender
@@ -114,6 +116,8 @@ class LocaPeerApplication : Application(), Configuration.Provider {
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_START) {
                     HeartbeatService.requestActivityRecognitionRefresh(this)
+                    // Does nothing unless a tip from this device is still to be finished.
+                    tipJar.onAppForeground()
                 }
             }
         )

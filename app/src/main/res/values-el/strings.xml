@@ -720,6 +720,13 @@
     <string name="about_source_code">Πηγαίος κώδικας</string>
     <string name="about_privacy_policy">Πολιτική απορρήτου</string>
     <string name="about_open_source_licences">Άδειες ανοιχτού κώδικα</string>
+    <string name="support_title">Υποστήριξη του LocaPeer</string>
+    <string name="support_body">Το LocaPeer είναι δωρεάν, χωρίς διαφημίσεις και χωρίς παρακολούθηση. Αν το βρίσκετε χρήσιμο, μπορείτε να αφήσετε ένα φιλοδώρημα για να βοηθήσετε στην ανάπτυξή του.</string>
+    <string name="support_details">Τα φιλοδωρήματα είναι προαιρετικά και δεν ξεκλειδώνουν τίποτα. Την πληρωμή διαχειρίζεται το Google Play.</string>
+    <string name="support_thanks">Ευχαριστούμε που υποστηρίζετε το LocaPeer!</string>
+    <string name="support_pending">Το Google Play επεξεργάζεται ακόμη την πληρωμή σας.</string>
+    <string name="support_unavailable">Τα φιλοδωρήματα δεν είναι διαθέσιμα αυτή τη στιγμή. Βεβαιωθείτε ότι έχετε συνδεθεί στο Google Play και δοκιμάστε ξανά.</string>
+    <string name="support_failed">Δεν ήταν δυνατή η ολοκλήρωση της πληρωμής.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Αποδοχή</string>

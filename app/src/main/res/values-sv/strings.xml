@@ -720,6 +720,13 @@
     <string name="about_source_code">Källkod</string>
     <string name="about_privacy_policy">Integritetspolicy</string>
     <string name="about_open_source_licences">Licenser för öppen källkod</string>
+    <string name="support_title">Stöd LocaPeer</string>
+    <string name="support_body">LocaPeer är gratis, utan annonser och utan spårning. Om du har nytta av appen kan du lämna dricks för att hjälpa till att betala för utvecklingen.</string>
+    <string name="support_details">Dricks är frivilligt och låser inte upp något. Google Play sköter betalningen.</string>
+    <string name="support_thanks">Tack för att du stöder LocaPeer!</string>
+    <string name="support_pending">Google Play behandlar fortfarande din betalning.</string>
+    <string name="support_unavailable">Det går inte att lämna dricks just nu. Kontrollera att du är inloggad på Google Play och försök igen.</string>
+    <string name="support_failed">Betalningen kunde inte slutföras.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Acceptera</string>

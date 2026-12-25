@@ -37,6 +37,7 @@ camerax = "1.7.0"
 biometric = "1.4.0"
 work = "2.12.0"
 playServicesLocation = "21.4.0"
+playBilling = "9.2.1"
 okhttp = "5.5.1"
 secp256k1 = "0.26.0"
 zxing = "3.6.0"
@@ -103,6 +104,7 @@ sqlcipher-android = { group = "net.zetetic", name = "sqlcipher-android", version
 
 # Networking, location, maps
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+play-billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "playBilling" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 maplibre-android = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibre" }
 

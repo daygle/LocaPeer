@@ -707,6 +707,13 @@
     <string name="about_source_code">Kóòdù orísun</string>
     <string name="about_privacy_policy">Ìlànà ìpamọ́</string>
     <string name="about_open_source_licences">Àwọn ìwé-àṣẹ orísun ṣíṣí</string>
+    <string name="support_title">Ṣàtìlẹ́yìn fún LocaPeer</string>
+    <string name="support_body">Ọ̀fẹ́ ni LocaPeer, kò sí ìpolówó, kò sí ìtọpinpin. Tí ó bá wúlò fún ọ, o lè fúnni ní owó ìmọrírì láti ṣèrànwọ́ fún ìdàgbàsókè rẹ̀.</string>
+    <string name="support_details">Owó ìmọrírì kì í ṣe dandan, kò sì ṣí ohunkóhun sílẹ̀. Google Play ló ń bójútó ìsanwó náà.</string>
+    <string name="support_thanks">A dúpẹ́ fún àtìlẹ́yìn rẹ fún LocaPeer!</string>
+    <string name="support_pending">Google Play ṣì ń ṣiṣẹ́ lórí ìsanwó rẹ.</string>
+    <string name="support_unavailable">Kò sí ààyè láti fúnni ní owó ìmọrírì báyìí. Rí i dájú pé o ti wọlé sí Google Play, lẹ́yìn náà gbìyànjú lẹ́ẹ̀kan sí i.</string>
+    <string name="support_failed">A kò lè parí ìsanwó náà.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Nabata</string>

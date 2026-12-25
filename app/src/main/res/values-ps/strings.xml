@@ -720,6 +720,13 @@
     <string name="about_source_code">سرچینه کوډ</string>
     <string name="about_privacy_policy">د محرمیت تګلاره</string>
     <string name="about_open_source_licences">د خلاصې سرچینې جوازونه</string>
+    <string name="support_title">د LocaPeer ملاتړ وکړئ</string>
+    <string name="support_body">LocaPeer وړیا دی، بې اعلاناتو او بې تعقیبه. که درته ګټور وي، کولی شئ د پراختیا په لګښت کې د مرستې لپاره بخشش ورکړئ.</string>
+    <string name="support_details">بخشش اختیاري دی او هېڅ شی نه خلاصوي. تادیه Google Play ترسره کوي.</string>
+    <string name="support_thanks">د LocaPeer د ملاتړ لپاره مننه!</string>
+    <string name="support_pending">Google Play لا هم ستاسو تادیه پروسس کوي.</string>
+    <string name="support_unavailable">اوس مهال بخشش ورکول ممکن نه دي. ډاډ ترلاسه کړئ چې Google Play ته ننوتلي یاست، بیا هڅه وکړئ.</string>
+    <string name="support_failed">تادیه بشپړه نه شوه.</string>
 
     <!-- ── خبرتیاوې ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">منل</string>

@@ -720,6 +720,13 @@
     <string name="about_source_code">کد منبع</string>
     <string name="about_privacy_policy">سیاست حریم خصوصی</string>
     <string name="about_open_source_licences">مجوزهای متن‌باز</string>
+    <string name="support_title">حمایت از LocaPeer</string>
+    <string name="support_body">LocaPeer رایگان، بدون تبلیغات و بدون ردیابی است. اگر برایتان مفید است، می‌توانید با پرداخت انعام به هزینهٔ توسعهٔ آن کمک کنید.</string>
+    <string name="support_details">انعام اختیاری است و هیچ قابلیتی را باز نمی‌کند. پرداخت را Google Play انجام می‌دهد.</string>
+    <string name="support_thanks">از حمایت شما از LocaPeer سپاسگزاریم!</string>
+    <string name="support_pending">Google Play هنوز در حال پردازش پرداخت شماست.</string>
+    <string name="support_unavailable">در حال حاضر پرداخت انعام ممکن نیست. مطمئن شوید که وارد Google Play شده‌اید و دوباره امتحان کنید.</string>
+    <string name="support_failed">پرداخت تکمیل نشد.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">پذیرش</string>

@@ -707,6 +707,13 @@
     <string name="about_source_code">ソースコード</string>
     <string name="about_privacy_policy">プライバシーポリシー</string>
     <string name="about_open_source_licences">オープンソースライセンス</string>
+    <string name="support_title">LocaPeer を支援</string>
+    <string name="support_body">LocaPeer は無料で、広告も追跡もありません。お役に立ちましたら、チップで開発費をご支援いただけます。</string>
+    <string name="support_details">チップは任意で、機能が追加されることはありません。お支払いは Google Play が処理します。</string>
+    <string name="support_thanks">LocaPeer をご支援いただきありがとうございます!</string>
+    <string name="support_pending">Google Play がお支払いを処理しています。</string>
+    <string name="support_unavailable">現在チップをご利用いただけません。Google Play にログインしていることを確認して、もう一度お試しください。</string>
+    <string name="support_failed">お支払いを完了できませんでした。</string>
 
     <!-- ── 通知 ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">承認</string>

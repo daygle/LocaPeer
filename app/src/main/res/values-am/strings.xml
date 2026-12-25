@@ -721,6 +721,13 @@
     <string name="about_source_code">የምንጭ ኮድ</string>
     <string name="about_privacy_policy">የግላዊነት መመሪያ</string>
     <string name="about_open_source_licences">የክፍት ምንጭ ፈቃዶች</string>
+    <string name="support_title">LocaPeerን ይደግፉ</string>
+    <string name="support_body">LocaPeer ነፃ ነው፣ ያለ ማስታወቂያ እና ያለ ክትትል። ጠቃሚ ሆኖ ካገኙት፣ ለልማቱ ወጪ የሚረዳ የድጋፍ ገንዘብ መስጠት ይችላሉ።</string>
+    <string name="support_details">ድጋፍ በፈቃደኝነት ነው፣ ምንም ተጨማሪ ነገር አይከፍትም። ክፍያውን Google Play ያስተናግዳል።</string>
+    <string name="support_thanks">LocaPeerን ስለደገፉ እናመሰግናለን!</string>
+    <string name="support_pending">Google Play ክፍያዎን አሁንም እያስኬደ ነው።</string>
+    <string name="support_unavailable">አሁን ድጋፍ መስጠት አይቻልም። ወደ Google Play መግባትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
+    <string name="support_failed">ክፍያው ሊጠናቀቅ አልቻለም።</string>
 
     <!-- ── ማሳወቂያዎች ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ተቀበል</string>

@@ -720,6 +720,13 @@
     <string name="about_source_code">ਸੋਰਸ ਕੋਡ</string>
     <string name="about_privacy_policy">ਪਰਦੇਦਾਰੀ ਨੀਤੀ</string>
     <string name="about_open_source_licences">ਓਪਨ ਸੋਰਸ ਲਾਇਸੈਂਸ</string>
+    <string name="support_title">LocaPeer ਦਾ ਸਮਰਥਨ ਕਰੋ</string>
+    <string name="support_body">LocaPeer ਮੁਫ਼ਤ ਹੈ, ਬਿਨਾਂ ਇਸ਼ਤਿਹਾਰਾਂ ਅਤੇ ਬਿਨਾਂ ਟ੍ਰੈਕਿੰਗ ਦੇ। ਜੇ ਇਹ ਤੁਹਾਡੇ ਲਈ ਲਾਭਦਾਇਕ ਹੈ, ਤਾਂ ਤੁਸੀਂ ਇਸਦੇ ਵਿਕਾਸ ਦੇ ਖਰਚੇ ਵਿੱਚ ਮਦਦ ਲਈ ਟਿਪ ਦੇ ਸਕਦੇ ਹੋ।</string>
+    <string name="support_details">ਟਿਪ ਵਿਕਲਪਿਕ ਹੈ ਅਤੇ ਇਸ ਨਾਲ ਕੁਝ ਵੀ ਅਨਲੌਕ ਨਹੀਂ ਹੁੰਦਾ। ਭੁਗਤਾਨ Google Play ਸੰਭਾਲਦਾ ਹੈ।</string>
+    <string name="support_thanks">LocaPeer ਦਾ ਸਮਰਥਨ ਕਰਨ ਲਈ ਧੰਨਵਾਦ!</string>
+    <string name="support_pending">Google Play ਅਜੇ ਤੁਹਾਡੇ ਭੁਗਤਾਨ ਦੀ ਪ੍ਰਕਿਰਿਆ ਕਰ ਰਿਹਾ ਹੈ।</string>
+    <string name="support_unavailable">ਇਸ ਵੇਲੇ ਟਿਪ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਜਾਂਚ ਕਰੋ ਕਿ ਤੁਸੀਂ Google Play ਵਿੱਚ ਸਾਈਨ ਇਨ ਹੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="support_failed">ਭੁਗਤਾਨ ਪੂਰਾ ਨਹੀਂ ਹੋ ਸਕਿਆ।</string>
 
     <!-- ── ਨੋਟੀਫਿਕੇਸ਼ਨ ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">ਸਵੀਕਾਰ ਕਰੋ</string>

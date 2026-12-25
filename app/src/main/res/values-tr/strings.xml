@@ -720,6 +720,13 @@
     <string name="about_source_code">Kaynak kodu</string>
     <string name="about_privacy_policy">Gizlilik politikası</string>
     <string name="about_open_source_licences">Açık kaynak lisansları</string>
+    <string name="support_title">LocaPeer\'ı destekleyin</string>
+    <string name="support_body">LocaPeer ücretsizdir, reklam ve takip içermez. Yararlı buluyorsanız geliştirme masraflarına yardımcı olmak için bahşiş bırakabilirsiniz.</string>
+    <string name="support_details">Bahşişler isteğe bağlıdır ve hiçbir özelliğin kilidini açmaz. Ödemeyi Google Play gerçekleştirir.</string>
+    <string name="support_thanks">LocaPeer\'ı desteklediğiniz için teşekkürler!</string>
+    <string name="support_pending">Google Play ödemenizi hâlâ işliyor.</string>
+    <string name="support_unavailable">Şu anda bahşiş bırakılamıyor. Google Play\'de oturum açtığınızdan emin olup tekrar deneyin.</string>
+    <string name="support_failed">Ödeme tamamlanamadı.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Kabul Et</string>

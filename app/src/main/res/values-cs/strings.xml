@@ -746,6 +746,13 @@
     <string name="about_source_code">Zdrojový kód</string>
     <string name="about_privacy_policy">Zásady ochrany osobních údajů</string>
     <string name="about_open_source_licences">Licence open source</string>
+    <string name="support_title">Podpořit LocaPeer</string>
+    <string name="support_body">LocaPeer je zdarma, bez reklam a bez sledování. Pokud je pro vás užitečný, můžete přispět na jeho vývoj.</string>
+    <string name="support_details">Příspěvky jsou dobrovolné a nic neodemykají. Platbu zajišťuje Google Play.</string>
+    <string name="support_thanks">Děkujeme, že podporujete LocaPeer!</string>
+    <string name="support_pending">Google Play vaši platbu stále zpracovává.</string>
+    <string name="support_unavailable">Přispět teď není možné. Zkontrolujte, zda jste přihlášeni ke Google Play, a zkuste to znovu.</string>
+    <string name="support_failed">Platbu se nepodařilo dokončit.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Přijmout</string>

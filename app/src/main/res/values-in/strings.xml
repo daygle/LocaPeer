@@ -707,6 +707,13 @@
     <string name="about_source_code">Kode sumber</string>
     <string name="about_privacy_policy">Kebijakan privasi</string>
     <string name="about_open_source_licences">Lisensi sumber terbuka</string>
+    <string name="support_title">Dukung LocaPeer</string>
+    <string name="support_body">LocaPeer gratis, tanpa iklan dan tanpa pelacakan. Jika bermanfaat bagi Anda, Anda dapat memberi tip untuk membantu membiayai pengembangannya.</string>
+    <string name="support_details">Tip bersifat opsional dan tidak membuka fitur apa pun. Pembayaran ditangani oleh Google Play.</string>
+    <string name="support_thanks">Terima kasih telah mendukung LocaPeer!</string>
+    <string name="support_pending">Google Play masih memproses pembayaran Anda.</string>
+    <string name="support_unavailable">Tip tidak tersedia saat ini. Pastikan Anda sudah masuk ke Google Play, lalu coba lagi.</string>
+    <string name="support_failed">Pembayaran tidak dapat diselesaikan.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Terima</string>

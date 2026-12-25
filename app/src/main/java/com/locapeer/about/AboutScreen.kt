@@ -41,6 +41,7 @@ fun AboutScreen(
     versionName: String,
     versionCode: Int,
     onOpenLicences: () -> Unit,
+    onOpenSupport: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
@@ -164,9 +165,10 @@ fun AboutScreen(
                 }
             }
 
-            // LocaPeer's own licence, source and privacy policy
+            // Tips, LocaPeer's own licence, source and privacy policy
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    AboutLinkRow(stringResource(R.string.support_title), "Google Play", onOpenSupport)
                     AboutLinkRow(stringResource(R.string.about_licence), "MIT") {
                         openLink(LICENCE_URL)
                     }

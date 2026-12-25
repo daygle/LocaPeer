@@ -720,6 +720,13 @@
     <string name="about_source_code">Бастапқы код</string>
     <string name="about_privacy_policy">Құпиялық саясаты</string>
     <string name="about_open_source_licences">Ашық бастапқы код лицензиялары</string>
+    <string name="support_title">LocaPeer-ді қолдау</string>
+    <string name="support_body">LocaPeer тегін, жарнамасыз және бақылаусыз. Егер ол сізге пайдалы болса, әзірлеу шығындарына көмектесу үшін шайпұл қалдыра аласыз.</string>
+    <string name="support_details">Шайпұл ерікті және ешқандай мүмкіндік ашпайды. Төлемді Google Play өңдейді.</string>
+    <string name="support_thanks">LocaPeer-ді қолдағаныңыз үшін рақмет!</string>
+    <string name="support_pending">Google Play төлеміңізді әлі өңдеп жатыр.</string>
+    <string name="support_unavailable">Қазір шайпұл қалдыру мүмкін емес. Google Play-ге кіргеніңізді тексеріп, қайталап көріңіз.</string>
+    <string name="support_failed">Төлемді аяқтау мүмкін болмады.</string>
 
     <!-- ── Хабарландырулар ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">Қабылдау</string>

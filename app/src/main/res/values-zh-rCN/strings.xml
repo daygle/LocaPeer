@@ -707,6 +707,13 @@
     <string name="about_source_code">源代码</string>
     <string name="about_privacy_policy">隐私政策</string>
     <string name="about_open_source_licences">开源许可证</string>
+    <string name="support_title">支持 LocaPeer</string>
+    <string name="support_body">LocaPeer 免费，无广告，无追踪。如果您觉得它有用，可以打赏以帮助支付开发费用。</string>
+    <string name="support_details">打赏完全自愿，不会解锁任何功能。付款由 Google Play 处理。</string>
+    <string name="support_thanks">感谢您支持 LocaPeer！</string>
+    <string name="support_pending">Google Play 仍在处理您的付款。</string>
+    <string name="support_unavailable">目前无法打赏。请确认您已登录 Google Play，然后重试。</string>
+    <string name="support_failed">付款未能完成。</string>
 
     <!-- ── 通知 ──────────────────────────────────────────────────── -->
     <string name="notif_action_accept">接受</string>
