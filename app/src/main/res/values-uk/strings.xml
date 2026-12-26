@@ -540,6 +540,11 @@
     <string name="map_sos_activate_msg">Ваше місцезнаходження передаватиметься кожні 15 секунд вибраним SOS-контактам до вимкнення.</string>
     <string name="map_sos_deactivate_msg">Пріоритетне передавання місцезнаходження екстреним контактам буде зупинено.</string>
     <string name="map_sos_deactivate_told">Ваші контакти для SOS отримають сповіщення про завершення.</string>
+    <string name="sos_not_started_title">SOS не запущено</string>
+    <string name="sos_not_started_message">Ваші контакти не отримують сповіщень. Спробуйте ще раз або викличте допомогу іншим способом.</string>
+    <string name="sos_not_sent_title">Сповіщення SOS не надсилаються</string>
+    <string name="sos_not_sent_message">LocaPeer продовжує спроби. Якщо можете, викличте допомогу іншим способом.</string>
+    <string name="sos_no_contacts">У вас немає контактів для SOS.</string>
     <string name="map_activate">Увімкнути</string>
     <string name="map_deactivate">Вимкнути</string>
     <string name="map_cd_style">Стиль мапи</string>

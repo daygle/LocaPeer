@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">دا به ستاسو د بندولو تر وخته ستاسو ځای په هرو ۱۵ ثانیو کې ستاسو ټاکل شوو SOS اړیکو ته واستوي.</string>
     <string name="map_sos_deactivate_msg">دا به ستاسو بیړنیو اړیکو ته د لوړ لومړیتوب د ځای لیږل بند کړي.</string>
     <string name="map_sos_deactivate_told">ستاسو د SOS اړیکو ته به وویل شي چې دا پای ته رسېدلی.</string>
+    <string name="sos_not_started_title">SOS پیل نه شو</string>
+    <string name="sos_not_started_message">ستاسو اړیکو ته خبرتیا نه ورکول کېږي. بیا هڅه وکړئ، یا په بله لار مرسته وغواړئ.</string>
+    <string name="sos_not_sent_title">د SOS خبرتیاوې نه لېږل کېږي</string>
+    <string name="sos_not_sent_message">LocaPeer هڅه کوي. که کولای شئ، په بله لار مرسته وغواړئ.</string>
+    <string name="sos_no_contacts">تاسو د SOS هېڅ اړیکه نه لرئ.</string>
     <string name="map_activate">فعالول</string>
     <string name="map_deactivate">بندول</string>
     <string name="map_cd_style">د نقشې ډول</string>

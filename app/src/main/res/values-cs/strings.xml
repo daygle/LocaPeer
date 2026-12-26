@@ -540,6 +540,11 @@
     <string name="map_sos_activate_msg">Vaše poloha se bude každých 15 sekund vysílat určeným SOS kontaktům, dokud SOS nedeaktivujete.</string>
     <string name="map_sos_deactivate_msg">Tímto se zastaví prioritní vysílání polohy vašim nouzovým kontaktům.</string>
     <string name="map_sos_deactivate_told">Vaše SOS kontakty budou informovány, že SOS skončilo.</string>
+    <string name="sos_not_started_title">SOS se nespustilo</string>
+    <string name="sos_not_started_message">Vaše kontakty nejsou upozorňovány. Zkuste to znovu, nebo si přivolejte pomoc jinak.</string>
+    <string name="sos_not_sent_title">Upozornění SOS se neodesílají</string>
+    <string name="sos_not_sent_message">LocaPeer to dál zkouší. Pokud můžete, přivolejte si pomoc jinak.</string>
+    <string name="sos_no_contacts">Nemáte žádné SOS kontakty.</string>
     <string name="map_activate">Aktivovat</string>
     <string name="map_deactivate">Deaktivovat</string>
     <string name="map_cd_style">Styl mapy</string>

@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">با این کار موقعیت شما هر ۱۵ ثانیه برای مخاطبین SOS تعیین‌شده ارسال می‌شود تا زمانی که غیرفعالش کنید.</string>
     <string name="map_sos_deactivate_msg">با این کار ارسال پراولویت موقعیت به مخاطبین اضطراری متوقف می‌شود.</string>
     <string name="map_sos_deactivate_told">به مخاطبین SOS شما اطلاع داده می‌شود که پایان یافته است.</string>
+    <string name="sos_not_started_title">SOS شروع نشد</string>
+    <string name="sos_not_started_message">به مخاطبین شما هشدار داده نمی‌شود. دوباره تلاش کنید یا از راه دیگری کمک بخواهید.</string>
+    <string name="sos_not_sent_title">هشدارهای SOS ارسال نمی‌شوند</string>
+    <string name="sos_not_sent_message">LocaPeer به تلاش ادامه می‌دهد. اگر می‌توانید از راه دیگری کمک بخواهید.</string>
+    <string name="sos_no_contacts">شما هیچ مخاطب SOS ندارید.</string>
     <string name="map_activate">فعال‌سازی</string>
     <string name="map_deactivate">غیرفعال‌سازی</string>
     <string name="map_cd_style">سبک نقشه</string>

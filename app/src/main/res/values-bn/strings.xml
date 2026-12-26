@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">এটি নিষ্ক্রিয় না করা পর্যন্ত প্রতি ১৫ সেকেন্ডে আপনার অবস্থান আপনার নির্ধারিত SOS পরিচিতিদের কাছে সম্প্রচার করবে।</string>
     <string name="map_sos_deactivate_msg">এটি আপনার জরুরি পরিচিতিদের কাছে উচ্চ-অগ্রাধিকার অবস্থান সম্প্রচার বন্ধ করবে।</string>
     <string name="map_sos_deactivate_told">আপনার SOS পরিচিতিদের জানানো হবে যে এটি শেষ হয়েছে।</string>
+    <string name="sos_not_started_title">SOS শুরু হয়নি</string>
+    <string name="sos_not_started_message">আপনার পরিচিতিদের সতর্ক করা হচ্ছে না। আবার চেষ্টা করুন, অথবা অন্য উপায়ে সাহায্য চান।</string>
+    <string name="sos_not_sent_title">SOS সতর্কতা পাঠানো যাচ্ছে না</string>
+    <string name="sos_not_sent_message">LocaPeer চেষ্টা চালিয়ে যাচ্ছে। সম্ভব হলে অন্য উপায়ে সাহায্য চান।</string>
+    <string name="sos_no_contacts">আপনার কোনো SOS পরিচিতি নেই।</string>
     <string name="map_activate">সক্রিয় করুন</string>
     <string name="map_deactivate">নিষ্ক্রিয় করুন</string>
     <string name="map_cd_style">ম্যাপ শৈলী</string>

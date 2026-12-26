@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Detta sänder din plats var 15:e sekund till dina utsedda SOS-kontakter tills det inaktiveras.</string>
     <string name="map_sos_deactivate_msg">Detta stoppar högprioritetssändningen av din plats till dina nödkontakter.</string>
     <string name="map_sos_deactivate_told">Dina SOS-kontakter får veta att det har avslutats.</string>
+    <string name="sos_not_started_title">SOS startade inte</string>
+    <string name="sos_not_started_message">Dina kontakter larmas inte. Försök igen eller kalla på hjälp på annat sätt.</string>
+    <string name="sos_not_sent_title">SOS-larm skickas inte</string>
+    <string name="sos_not_sent_message">LocaPeer fortsätter att försöka. Kalla på hjälp på annat sätt om du kan.</string>
+    <string name="sos_no_contacts">Du har inga SOS-kontakter.</string>
     <string name="map_activate">Aktivera</string>
     <string name="map_deactivate">Inaktivera</string>
     <string name="map_cd_style">Kartstil</string>

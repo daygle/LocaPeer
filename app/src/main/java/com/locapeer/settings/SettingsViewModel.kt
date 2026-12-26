@@ -955,6 +955,7 @@ class SettingsViewModel @Inject constructor(
                 val _ = runCatching { com.locapeer.subscriber.SeenArrivals.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.SosAlerts.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.SosEnds.clearAll(context) }
+                val _ = runCatching { com.locapeer.sos.AlertedContacts.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.PeerQuietPeriods.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.DeletedLocations.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.clearAllMissedHeartbeatAlertState(context) }

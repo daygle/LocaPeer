@@ -685,6 +685,11 @@
     <string name="map_sos_activate_msg">This will broadcast your location every 15 seconds to your designated SOS contacts until deactivated.</string>
     <string name="map_sos_deactivate_msg">This will stop the high-priority location broadcast to your emergency contacts.</string>
     <string name="map_sos_deactivate_told">Your SOS contacts will be told that it ended.</string>
+    <string name="sos_not_started_title">SOS did not start</string>
+    <string name="sos_not_started_message">Your contacts are not being alerted. Try again, or call for help another way.</string>
+    <string name="sos_not_sent_title">SOS alerts are not going out</string>
+    <string name="sos_not_sent_message">LocaPeer keeps trying. If you can, call for help another way.</string>
+    <string name="sos_no_contacts">You have no SOS contacts.</string>
     <string name="map_activate">Activate</string>
     <string name="map_deactivate">Deactivate</string>
     <string name="map_cd_style">Map Style</string>

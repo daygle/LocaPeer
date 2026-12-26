@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">Èyí yóò sọ ipò rẹ ní gbogbo ìṣẹ́jú àáyá 15 sí àwọn ojúlùmọ̀ SOS rẹ títí tí wàá fi pa á.</string>
     <string name="map_sos_deactivate_msg">Èyí yóò dá ìsọfúnni ipò pàjáwìrì sí àwọn ojúlùmọ̀ rẹ dúró.</string>
     <string name="map_sos_deactivate_told">A ó sọ fún àwọn ojúlùmọ̀ SOS rẹ pé ó ti parí.</string>
+    <string name="sos_not_started_title">SOS kò bẹ̀rẹ̀</string>
+    <string name="sos_not_started_message">A kò fi tó àwọn ojúlùmọ̀ rẹ létí. Gbìyànjú lẹ́ẹ̀kan sí i, tàbí pè fún ìrànlọ́wọ́ ní ọ̀nà míràn.</string>
+    <string name="sos_not_sent_title">Àwọn ìkìlọ̀ SOS kò jáde lọ</string>
+    <string name="sos_not_sent_message">LocaPeer ń gbìyànjú síwájú sí i. Bí ó bá ṣeé ṣe, pè fún ìrànlọ́wọ́ ní ọ̀nà míràn.</string>
+    <string name="sos_no_contacts">O kò ní ojúlùmọ̀ SOS kankan.</string>
     <string name="map_activate">Mú ṣiṣẹ́</string>
     <string name="map_deactivate">Mú kúrò</string>
     <string name="map_cd_style">Irú Máàpù</string>

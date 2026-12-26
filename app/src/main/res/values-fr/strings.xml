@@ -523,6 +523,11 @@
     <string name="map_sos_activate_msg">Cela diffusera votre localisation toutes les 15 secondes à vos contacts SOS désignés jusqu\'à désactivation.</string>
     <string name="map_sos_deactivate_msg">Cela arrêtera la diffusion de localisation haute priorité à vos contacts d\'urgence.</string>
     <string name="map_sos_deactivate_told">Vos contacts SOS seront informés qu\'il est terminé.</string>
+    <string name="sos_not_started_title">Le SOS n\'a pas démarré</string>
+    <string name="sos_not_started_message">Vos contacts ne sont pas alertés. Réessayez ou appelez à l\'aide par un autre moyen.</string>
+    <string name="sos_not_sent_title">Les alertes SOS ne partent pas</string>
+    <string name="sos_not_sent_message">LocaPeer continue d\'essayer. Si possible, appelez à l\'aide par un autre moyen.</string>
+    <string name="sos_no_contacts">Vous n\'avez aucun contact SOS.</string>
     <string name="map_activate">Activer</string>
     <string name="map_deactivate">Désactiver</string>
     <string name="map_cd_style">Style de carte</string>

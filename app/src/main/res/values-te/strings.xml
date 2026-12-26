@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">ఇది నిలిపివేయబడే వరకు ప్రతి 15 సెకన్లకు మీ నియమిత SOS పరిచయాలకు మీ స్థానాన్ని ప్రసారం చేస్తుంది.</string>
     <string name="map_sos_deactivate_msg">ఇది మీ అత్యవసర పరిచయాలకు అధిక-ప్రాధాన్యత స్థాన ప్రసారాన్ని ఆపివేస్తుంది.</string>
     <string name="map_sos_deactivate_told">అది ముగిసిందని మీ SOS పరిచయాలకు తెలియజేయబడుతుంది.</string>
+    <string name="sos_not_started_title">SOS ప్రారంభం కాలేదు</string>
+    <string name="sos_not_started_message">మీ పరిచయాలకు హెచ్చరిక వెళ్లడం లేదు. మళ్లీ ప్రయత్నించండి, లేదా మరో విధంగా సహాయం కోరండి.</string>
+    <string name="sos_not_sent_title">SOS హెచ్చరికలు వెళ్లడం లేదు</string>
+    <string name="sos_not_sent_message">LocaPeer ప్రయత్నిస్తూనే ఉంది. వీలైతే మరో విధంగా సహాయం కోరండి.</string>
+    <string name="sos_no_contacts">మీకు SOS పరిచయాలు లేవు.</string>
     <string name="map_activate">ప్రారంభించు</string>
     <string name="map_deactivate">నిలిపివేయి</string>
     <string name="map_cd_style">మ్యాప్ శైలి</string>

@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">비활성화할 때까지 15초마다 지정된 SOS 연락처에 내 위치를 전송합니다.</string>
     <string name="map_sos_deactivate_msg">긴급 연락처로의 고우선순위 위치 전송이 중단됩니다.</string>
     <string name="map_sos_deactivate_told">SOS 연락처에 종료되었음을 알립니다.</string>
+    <string name="sos_not_started_title">SOS가 시작되지 않았습니다</string>
+    <string name="sos_not_started_message">연락처에 알림이 전송되지 않고 있습니다. 다시 시도하거나 다른 방법으로 도움을 요청하세요.</string>
+    <string name="sos_not_sent_title">SOS 알림이 전송되지 않고 있습니다</string>
+    <string name="sos_not_sent_message">LocaPeer가 계속 시도하고 있습니다. 가능하면 다른 방법으로 도움을 요청하세요.</string>
+    <string name="sos_no_contacts">SOS 연락처가 없습니다.</string>
     <string name="map_activate">활성화</string>
     <string name="map_deactivate">비활성화</string>
     <string name="map_cd_style">지도 스타일</string>

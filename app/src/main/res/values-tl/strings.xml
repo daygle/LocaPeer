@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Ibro-broadcast nito ang iyong lokasyon kada 15 segundo sa iyong mga itinalagang SOS contact hanggang sa i-deactivate.</string>
     <string name="map_sos_deactivate_msg">Ihihinto nito ang high-priority na broadcast ng lokasyon sa iyong mga emergency contact.</string>
     <string name="map_sos_deactivate_told">Sasabihan ang iyong mga kontak sa SOS na tapos na ito.</string>
+    <string name="sos_not_started_title">Hindi nagsimula ang SOS</string>
+    <string name="sos_not_started_message">Hindi naaalertuhan ang iyong mga kontak. Subukan muli, o humingi ng tulong sa ibang paraan.</string>
+    <string name="sos_not_sent_title">Hindi naipapadala ang mga alerto ng SOS</string>
+    <string name="sos_not_sent_message">Patuloy na sinusubukan ng LocaPeer. Kung kaya mo, humingi ng tulong sa ibang paraan.</string>
+    <string name="sos_no_contacts">Wala kang mga kontak sa SOS.</string>
     <string name="map_activate">I-activate</string>
     <string name="map_deactivate">I-deactivate</string>
     <string name="map_cd_style">Estilo ng Mapa</string>

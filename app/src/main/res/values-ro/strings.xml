@@ -531,6 +531,11 @@
     <string name="map_sos_activate_msg">Aceasta vă va transmite locația la fiecare 15 secunde către contactele SOS desemnate, până la dezactivare.</string>
     <string name="map_sos_deactivate_msg">Aceasta va opri transmisia prioritară a locației către contactele de urgență.</string>
     <string name="map_sos_deactivate_told">Contactele SOS vor fi anunțate că s-a încheiat.</string>
+    <string name="sos_not_started_title">SOS nu a pornit</string>
+    <string name="sos_not_started_message">Contactele dvs. nu sunt alertate. Încercați din nou sau cereți ajutor pe altă cale.</string>
+    <string name="sos_not_sent_title">Alertele SOS nu sunt trimise</string>
+    <string name="sos_not_sent_message">LocaPeer continuă să încerce. Dacă puteți, cereți ajutor pe altă cale.</string>
+    <string name="sos_no_contacts">Nu aveți contacte SOS.</string>
     <string name="map_activate">Activați</string>
     <string name="map_deactivate">Dezactivați</string>
     <string name="map_cd_style">Stilul hărții</string>

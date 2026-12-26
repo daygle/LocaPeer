@@ -46,6 +46,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import com.locapeer.sos.SosManager
+import com.locapeer.sos.SosTroubles
+import com.locapeer.util.retryOnFailure
 import java.util.TimeZone
 import javax.inject.Inject
 
@@ -130,6 +132,7 @@ class HeartbeatService : LifecycleService() {
     @Inject lateinit var sharingConfigDao: PeerSharingConfigDao
     @Inject lateinit var prefs: AppPreferences
     @Inject lateinit var sosManager: SosManager
+    @Inject lateinit var sosTroubles: SosTroubles
     @Inject lateinit var stoppedNotice: SharingStoppedNotice
     @Inject lateinit var arrivalAnnouncer: com.locapeer.geofence.ArrivalAnnouncer
     @Inject lateinit var heartbeatSender: HeartbeatSender
@@ -744,6 +747,13 @@ class HeartbeatService : LifecycleService() {
                 if (isStarted) notification.update(isSos)
             }
         }
+        // The notification must not say that alerts go out while they don't.
+        lifecycleScope.launch {
+            sosTroubles.current.retryOnFailure(TAG).collect {
+                notification.sosTrouble = it
+                if (isStarted && isSos) notification.update(isSos = true)
+            }
+        }
         // Charger and battery-threshold events, so the low-battery profile engages and
         // releases promptly instead of waiting for the next (possibly distant) pulse.
         ContextCompat.registerReceiver(
@@ -870,7 +880,8 @@ class HeartbeatService : LifecycleService() {
                 // SOS starts the service even with location sharing switched off; once it
                 // ends, the service must not keep sharing on its own.
                 lifecycleScope.launch {
-                    if (wasSos) heartbeatSender.sendSosEnded()
+                    // After a restart this can come before the SOS was resumed.
+                    heartbeatSender.sendSosEnded(onlyAlerted = !wasSos)
                     val sharingOn = try {
                         prefs.settings.first().heartbeatEnabled
                     } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1018,6 +1029,9 @@ class HeartbeatService : LifecycleService() {
                     }
                 }
             }
+            // The app may have stopped before those alerted in the last SOS were told that it is
+            // over. If the settings couldn't be read, it may not be.
+            if (!isSos && !startFailed) heartbeatSender.sendSosEnded(onlyAlerted = true)
             // A sticky restart (or a stale start) with sharing off and no SOS has nothing to do.
             if (!currentSettings.heartbeatEnabled && !isSos) {
                 Log.i(TAG, "Location sharing is off and SOS is not active: stopping")

@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">解除されるまで、指定されたSOS連絡先に15秒ごとに現在地を配信します。</string>
     <string name="map_sos_deactivate_msg">緊急連絡先への優先度の高い位置配信を停止します。</string>
     <string name="map_sos_deactivate_told">SOS連絡先に終了が通知されます。</string>
+    <string name="sos_not_started_title">SOSを開始できませんでした</string>
+    <string name="sos_not_started_message">連絡先に通知されていません。もう一度試すか、別の方法で助けを求めてください。</string>
+    <string name="sos_not_sent_title">SOS通知が送信されていません</string>
+    <string name="sos_not_sent_message">LocaPeerは送信を続けています。可能なら別の方法で助けを求めてください。</string>
+    <string name="sos_no_contacts">SOS連絡先がありません。</string>
     <string name="map_activate">有効にする</string>
     <string name="map_deactivate">解除する</string>
     <string name="map_cd_style">マップスタイル</string>

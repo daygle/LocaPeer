@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">這會每 15 秒向您指定的 SOS 聯絡人廣播您的位置，直到停用為止。</string>
     <string name="map_sos_deactivate_msg">這會停止向您的緊急聯絡人進行高優先度位置廣播。</string>
     <string name="map_sos_deactivate_told">系統會通知您的 SOS 聯絡人 SOS 已結束。</string>
+    <string name="sos_not_started_title">SOS 未啟動</string>
+    <string name="sos_not_started_message">您的聯絡人沒有收到警報。請重試，或透過其他方式求助。</string>
+    <string name="sos_not_sent_title">SOS 警報未能發出</string>
+    <string name="sos_not_sent_message">LocaPeer 會繼續嘗試。如果可以，請透過其他方式求助。</string>
+    <string name="sos_no_contacts">您沒有 SOS 聯絡人。</string>
     <string name="map_activate">啟動</string>
     <string name="map_deactivate">停用</string>
     <string name="map_cd_style">地圖樣式</string>
