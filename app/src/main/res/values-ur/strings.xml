@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">یہ بند کیے جانے تک ہر 15 سیکنڈ میں آپ کا مقام آپ کے مقرر کردہ SOS رابطوں کو نشر کرے گا۔</string>
     <string name="map_sos_deactivate_msg">یہ آپ کے ہنگامی رابطوں کو اعلیٰ ترجیحی مقام کی نشریات بند کر دے گا۔</string>
     <string name="map_sos_deactivate_told">آپ کے SOS رابطوں کو بتایا جائے گا کہ یہ ختم ہو گیا ہے۔</string>
+    <string name="sos_not_started_title">SOS شروع نہیں ہوا</string>
+    <string name="sos_not_started_message">آپ کے رابطوں کو خبردار نہیں کیا جا رہا۔ دوبارہ کوشش کریں، یا کسی اور طریقے سے مدد بلائیں۔</string>
+    <string name="sos_not_sent_title">SOS الرٹس نہیں جا رہے</string>
+    <string name="sos_not_sent_message">LocaPeer کوشش جاری رکھے ہوئے ہے۔ اگر ہو سکے تو کسی اور طریقے سے مدد بلائیں۔</string>
+    <string name="sos_no_contacts">آپ کا کوئی SOS رابطہ نہیں ہے۔</string>
     <string name="map_activate">چالو کریں</string>
     <string name="map_deactivate">بند کریں</string>
     <string name="map_cd_style">نقشہ انداز</string>

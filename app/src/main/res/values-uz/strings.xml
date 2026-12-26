@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Bu o‘chirilmaguncha joylashuvingizni har 15 soniyada tayinlangan SOS kontaktlaringizga yuboradi.</string>
     <string name="map_sos_deactivate_msg">Bu favqulodda kontaktlaringizga yuqori ustuvorlikdagi joylashuv uzatishni to‘xtatadi.</string>
     <string name="map_sos_deactivate_told">SOS kontaktlaringizga uning tugagani haqida xabar beriladi.</string>
+    <string name="sos_not_started_title">SOS ishga tushmadi</string>
+    <string name="sos_not_started_message">Kontaktlaringiz ogohlantirilmayapti. Qayta urinib ko‘ring yoki boshqa yo‘l bilan yordam chaqiring.</string>
+    <string name="sos_not_sent_title">SOS ogohlantirishlari yuborilmayapti</string>
+    <string name="sos_not_sent_message">LocaPeer urinishda davom etmoqda. Iloji bo‘lsa, boshqa yo‘l bilan yordam chaqiring.</string>
+    <string name="sos_no_contacts">Sizda SOS kontaktlari yo‘q.</string>
     <string name="map_activate">Yoqish</string>
     <string name="map_deactivate">O‘chirish</string>
     <string name="map_cd_style">Xarita uslubi</string>

@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">ಇದು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸುವವರೆಗೆ ಪ್ರತಿ 15 ಸೆಕೆಂಡಿಗೊಮ್ಮೆ ನಿಮ್ಮ ಗೊತ್ತುಪಡಿಸಿದ SOS ಸಂಪರ್ಕಗಳಿಗೆ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪ್ರಸಾರ ಮಾಡುತ್ತದೆ.</string>
     <string name="map_sos_deactivate_msg">ಇದು ನಿಮ್ಮ ತುರ್ತು ಸಂಪರ್ಕಗಳಿಗೆ ಹೆಚ್ಚಿನ ಆದ್ಯತೆಯ ಸ್ಥಳ ಪ್ರಸಾರವನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ.</string>
     <string name="map_sos_deactivate_told">ಅದು ಮುಗಿದಿದೆ ಎಂದು ನಿಮ್ಮ SOS ಸಂಪರ್ಕಗಳಿಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="sos_not_started_title">SOS ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ</string>
+    <string name="sos_not_started_message">ನಿಮ್ಮ ಸಂಪರ್ಕಗಳಿಗೆ ಎಚ್ಚರಿಕೆ ಹೋಗುತ್ತಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಸಹಾಯ ಕೇಳಿ.</string>
+    <string name="sos_not_sent_title">SOS ಎಚ್ಚರಿಕೆಗಳು ಹೋಗುತ್ತಿಲ್ಲ</string>
+    <string name="sos_not_sent_message">LocaPeer ಪ್ರಯತ್ನಿಸುತ್ತಲೇ ಇದೆ. ಸಾಧ್ಯವಾದರೆ ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಸಹಾಯ ಕೇಳಿ.</string>
+    <string name="sos_no_contacts">ನಿಮಗೆ ಯಾವುದೇ SOS ಸಂಪರ್ಕಗಳಿಲ್ಲ.</string>
     <string name="map_activate">ಸಕ್ರಿಯಗೊಳಿಸಿ</string>
     <string name="map_deactivate">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ</string>
     <string name="map_cd_style">ನಕ್ಷೆಯ ಶೈಲಿ</string>

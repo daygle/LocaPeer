@@ -19,7 +19,9 @@ import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import com.locapeer.sharing.SharingSchedule
+import com.locapeer.sos.SosDelivery
 import com.locapeer.sos.SosEndedPayload
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -40,6 +42,12 @@ class HeartbeatSenderTest {
     private val sosContact = "a".repeat(64)
     private val friend = "c".repeat(64)
     private val paused = "d".repeat(64)
+
+    private val configs = mutableListOf(
+        PeerSharingConfig(peerDeviceId = sosContact, isSosContact = true),
+        PeerSharingConfig(peerDeviceId = paused, sharingEnabled = false),
+    )
+    private val delivery = SosDelivery(mock(NostrRelayClient::class.java, Answer { MutableSharedFlow<String>() }))
 
     private inner class Phone(
         val online: Boolean = true, val storageFull: Boolean = false, val settings: AppSettings = AppSettings()
@@ -67,29 +75,30 @@ class HeartbeatSenderTest {
                 })
             }),
             sharingConfigDao = mock(PeerSharingConfigDao::class.java, Answer {
-                listOf(
-                    PeerSharingConfig(peerDeviceId = sosContact, isSosContact = true),
-                    PeerSharingConfig(peerDeviceId = paused, sharingEnabled = false),
-                )
+                configs.toList()
             }),
             heartbeatDao = mock(HeartbeatDao::class.java, Answer {
                 if (storageFull) throw IllegalStateException("disk full") else Unit
             }),
             prefs = mock(AppPreferences::class.java, Answer { flowOf(settings) }),
             intervalManager = intervals,
+            sosDelivery = delivery,
         )
 
         fun endSos() = apply { runBlocking { sender.sendSosEnded() } }
 
-        fun send(isSos: Boolean = false, regularDuringSos: Boolean = false, live: Boolean = false) = apply {
+        fun send(
+            isSos: Boolean = false, regularDuringSos: Boolean = false, live: Boolean = false,
+            hasFix: Boolean = true, status: ReadingStatus = ReadingStatus.ACCEPTED
+        ) = apply {
             intervals.setSosMode(isSos)
             val reading = HeartbeatReading(
                 lat = 1.0, lng = 1.0, accuracy = 5f, speed = 0f, bearing = 0f, altitude = 0.0,
-                capturedAt = 1_000L, provider = "gps", fixAgeSeconds = 0L, stationary = false, hasFix = true,
+                capturedAt = 1_000L, provider = "gps", fixAgeSeconds = 0L, stationary = false, hasFix = hasFix,
                 motionStateLabel = "WALKING", attemptTimeMs = System.currentTimeMillis(), captureOffsetMinutes = 0,
                 battery = 80, isSos = isSos, cadencePulse = !live, livePulse = live,
                 liveViewers = if (live) setOf(friend) else emptySet(),
-                verdict = QualityVerdict(ReadingStatus.ACCEPTED, null), regularDuringSos = regularDuringSos,
+                verdict = QualityVerdict(status, null), regularDuringSos = regularDuringSos,
             )
             runBlocking { sender.send(reading, awaitingFreshFix = { false }, tempShareRunning = { false }) }
         }
@@ -137,6 +146,30 @@ class HeartbeatSenderTest {
         assertTrue(phone.ended().endedAtMs >= lastAlert)
     }
 
+    @Test fun `one who stops being an SOS contact during it is told that it ended, once`() {
+        val phone = Phone().send(isSos = true)
+        configs[0] = PeerSharingConfig(peerDeviceId = sosContact, isSosContact = false)
+        phone.send(isSos = true).send(isSos = true).endSos()
+        assertEquals(listOf(SOS_ALERT, SOS_ENDED), phone.sent.map { it.first.kind })
+        assertEquals(mapOf(sosContact to SOS_ENDED), phone.kinds())
+    }
+
+    @Test fun `an SOS without a position to send is known`() {
+        val phone = Phone().send(isSos = true, hasFix = false)
+        assertFalse(delivery.state.value.hasPosition)
+        phone.send(isSos = true)
+        assertTrue(delivery.state.value.hasPosition)
+        phone.send(isSos = true, status = ReadingStatus.REJECTED)
+        assertFalse(delivery.state.value.hasPosition)
+        assertEquals(1, phone.sent.size)
+    }
+
+    @Test fun `one unmarked just before the SOS is switched off is told too`() {
+        val phone = Phone().send(isSos = true)
+        configs[0] = PeerSharingConfig(peerDeviceId = sosContact, isSosContact = false)
+        assertEquals(mapOf(sosContact to SOS_ENDED), phone.endSos().kinds())
+    }
+
     @Test fun `the end of an SOS says whether regular updates follow`() {
         val sharing = Phone().endSos().ended()
         assertEquals(5 * 60L, sharing.expectedIntervalSeconds)
@@ -160,6 +193,7 @@ class HeartbeatSenderTest {
                 }),
                 prefs = mock(AppPreferences::class.java),
                 intervalManager = AdaptiveIntervalManager(LiveViewRegistry()),
+                sosDelivery = delivery,
             ).lastOwnPosition()
         }
         val row = HeartbeatEntity(

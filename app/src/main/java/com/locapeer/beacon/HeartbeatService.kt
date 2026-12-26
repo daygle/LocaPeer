@@ -46,6 +46,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import com.locapeer.sos.SosManager
+import com.locapeer.sos.SosTroubles
+import com.locapeer.util.retryOnFailure
 import java.util.TimeZone
 import javax.inject.Inject
 
@@ -130,6 +132,7 @@ class HeartbeatService : LifecycleService() {
     @Inject lateinit var sharingConfigDao: PeerSharingConfigDao
     @Inject lateinit var prefs: AppPreferences
     @Inject lateinit var sosManager: SosManager
+    @Inject lateinit var sosTroubles: SosTroubles
     @Inject lateinit var stoppedNotice: SharingStoppedNotice
     @Inject lateinit var arrivalAnnouncer: com.locapeer.geofence.ArrivalAnnouncer
     @Inject lateinit var heartbeatSender: HeartbeatSender
@@ -742,6 +745,13 @@ class HeartbeatService : LifecycleService() {
             com.locapeer.util.AppLocale.changes.drop(1).collect {
                 notification.createChannel()
                 if (isStarted) notification.update(isSos)
+            }
+        }
+        // The notification must not say that alerts go out while they don't.
+        lifecycleScope.launch {
+            sosTroubles.current.retryOnFailure(TAG).collect {
+                notification.sosTrouble = it
+                if (isStarted && isSos) notification.update(isSos = true)
             }
         }
         // Charger and battery-threshold events, so the low-battery profile engages and

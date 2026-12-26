@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Hii itatangaza eneo lako kila baada ya sekunde 15 kwa anwani zako za SOS zilizoteuliwa hadi itakapozimwa.</string>
     <string name="map_sos_deactivate_msg">Hii itasimamisha utangazaji wa eneo la kipaumbele cha juu kwa anwani zako za dharura.</string>
     <string name="map_sos_deactivate_told">Anwani zako za SOS zitaarifiwa kuwa imeisha.</string>
+    <string name="sos_not_started_title">SOS haikuanza</string>
+    <string name="sos_not_started_message">Anwani zako hazipati tahadhari. Jaribu tena, au omba msaada kwa njia nyingine.</string>
+    <string name="sos_not_sent_title">Tahadhari za SOS hazitumwi</string>
+    <string name="sos_not_sent_message">LocaPeer inaendelea kujaribu. Ukiweza, omba msaada kwa njia nyingine.</string>
+    <string name="sos_no_contacts">Huna anwani za SOS.</string>
     <string name="map_activate">Washa</string>
     <string name="map_deactivate">Zima</string>
     <string name="map_cd_style">Mtindo wa Ramani</string>

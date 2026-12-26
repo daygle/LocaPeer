@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">Nke a ga-agbasa ebe ị nọ kwa sekọnd 15 gaa na kọntaktị SOS gị a họpụtara ruo mgbe agbanyụrụ ya.</string>
     <string name="map_sos_deactivate_msg">Nke a ga-akwụsị mgbasa ozi ebe kacha mkpa gaa na kọntaktị mberede gị.</string>
     <string name="map_sos_deactivate_told">A ga-agwa ndị kọntaktị SOS gị na ọ gwụla.</string>
+    <string name="sos_not_started_title">SOS amaliteghị</string>
+    <string name="sos_not_started_message">A naghị eme ka ndị kọntaktị gị mara. Nwaa ọzọ, ma ọ bụ jiri ụzọ ọzọ kpọọ maka enyemaka.</string>
+    <string name="sos_not_sent_title">Ọkwa SOS anaghị apụ</string>
+    <string name="sos_not_sent_message">LocaPeer ka na-anwa. Ọ bụrụ na ị nwere ike, jiri ụzọ ọzọ kpọọ maka enyemaka.</string>
+    <string name="sos_no_contacts">Ị nweghị kọntaktị SOS.</string>
     <string name="map_activate">Gbanye</string>
     <string name="map_deactivate">Gbanyụọ</string>
     <string name="map_cd_style">Ụdị Map</string>

@@ -558,6 +558,11 @@
     <string name="map_sos_activate_msg">سيبث هذا موقعك كل 15 ثانية إلى جهات اتصال SOS المحددة حتى يتم الإيقاف.</string>
     <string name="map_sos_deactivate_msg">سيوقف هذا بث الموقع عالي الأولوية إلى جهات اتصال الطوارئ.</string>
     <string name="map_sos_deactivate_told">سيتم إبلاغ جهات اتصال SOS بانتهائه.</string>
+    <string name="sos_not_started_title">لم يبدأ SOS</string>
+    <string name="sos_not_started_message">لا يتم تنبيه جهات اتصالك. حاول مرة أخرى، أو اطلب المساعدة بطريقة أخرى.</string>
+    <string name="sos_not_sent_title">لا يتم إرسال تنبيهات SOS</string>
+    <string name="sos_not_sent_message">يواصل LocaPeer المحاولة. إن أمكن، اطلب المساعدة بطريقة أخرى.</string>
+    <string name="sos_no_contacts">ليس لديك جهات اتصال SOS.</string>
     <string name="map_activate">تفعيل</string>
     <string name="map_deactivate">إيقاف</string>
     <string name="map_cd_style">نمط الخريطة</string>

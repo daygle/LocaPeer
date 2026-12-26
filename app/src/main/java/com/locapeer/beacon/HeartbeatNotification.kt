@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.locapeer.MainActivity
 import com.locapeer.R
+import com.locapeer.sos.SosTrouble
 
 private const val CHANNEL_ID_HEARTBEAT = "locapeer_heartbeat"
 internal const val NOTIFICATION_ID_HEARTBEAT = 1001
@@ -21,6 +22,9 @@ internal class HeartbeatNotification(
     private val context: Context,
     private val notificationManager: NotificationManager,
 ) {
+    /** What is wrong with the SOS that is on, if anything. */
+    var sosTrouble: SosTrouble? = null
+
     fun build(isSos: Boolean): Notification {
         val intent = Intent(context, MainActivity::class.java).apply {
             setPackage(context.packageName)
@@ -29,7 +33,9 @@ internal class HeartbeatNotification(
             context, 0, intent, PendingIntent.FLAG_IMMUTABLE
         )
         val title = if (isSos) context.getString(R.string.notif_sos_active_title) else context.getString(R.string.notification_heartbeat_title)
-        val text = if (isSos) context.getString(R.string.notif_sos_active_text) else context.getString(R.string.notification_heartbeat_text)
+        val text = context.getString(
+            if (isSos) sosTrouble?.title ?: R.string.notif_sos_active_text else R.string.notification_heartbeat_text
+        )
         val icon = if (isSos) R.drawable.ic_notif_alert else R.drawable.ic_notif_location
         val color = if (isSos) 0xFFD32F2F.toInt() else 0xFF1976D2.toInt()
 

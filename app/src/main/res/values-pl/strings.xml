@@ -540,6 +540,11 @@
     <string name="map_sos_activate_msg">Twoja lokalizacja będzie nadawana co 15 sekund do wyznaczonych kontaktów SOS aż do dezaktywacji.</string>
     <string name="map_sos_deactivate_msg">Priorytetowe nadawanie lokalizacji do kontaktów alarmowych zostanie zatrzymane.</string>
     <string name="map_sos_deactivate_told">Twoje kontakty SOS otrzymają informację, że SOS się zakończyło.</string>
+    <string name="sos_not_started_title">SOS się nie uruchomiło</string>
+    <string name="sos_not_started_message">Twoje kontakty nie są powiadamiane. Spróbuj ponownie lub wezwij pomoc w inny sposób.</string>
+    <string name="sos_not_sent_title">Alerty SOS nie są wysyłane</string>
+    <string name="sos_not_sent_message">LocaPeer nadal próbuje. Jeśli możesz, wezwij pomoc w inny sposób.</string>
+    <string name="sos_no_contacts">Nie masz kontaktów SOS.</string>
     <string name="map_activate">Aktywuj</string>
     <string name="map_deactivate">Dezaktywuj</string>
     <string name="map_cd_style">Styl mapy</string>

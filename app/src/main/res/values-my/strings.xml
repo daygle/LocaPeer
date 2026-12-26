@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">၎င်းသည် သင်ပြန်မပိတ်မချင်း ၁၅ စက္ကန့်တိုင်းတွင် သင်သတ်မှတ်ထားသော SOS အဆက်အသွယ်များထံ သင့်တည်နေရာကို ထုတ်လွှင့်ပေးပါမည်။</string>
     <string name="map_sos_deactivate_msg">၎င်းသည် အရေးပေါ် အဆက်အသွယ်များထံ တည်နေရာ ထုတ်လွှင့်မှုကို ရပ်တန့်ပါမည်။</string>
     <string name="map_sos_deactivate_told">ပြီးဆုံးသွားကြောင်း သင်၏ SOS အဆက်အသွယ်များကို အသိပေးပါမည်။</string>
+    <string name="sos_not_started_title">SOS မစတင်ပါ</string>
+    <string name="sos_not_started_message">သင့်အဆက်အသွယ်များထံ သတိပေးချက် မရောက်ပါ။ ထပ်ကြိုးစားပါ သို့မဟုတ် အခြားနည်းဖြင့် အကူအညီတောင်းပါ။</string>
+    <string name="sos_not_sent_title">SOS သတိပေးချက်များ မထွက်ပါ</string>
+    <string name="sos_not_sent_message">LocaPeer ဆက်လက် ကြိုးစားနေသည်။ ဖြစ်နိုင်လျှင် အခြားနည်းဖြင့် အကူအညီတောင်းပါ။</string>
+    <string name="sos_no_contacts">သင့်တွင် SOS အဆက်အသွယ် မရှိပါ။</string>
     <string name="map_activate">ဖွင့်ရန်</string>
     <string name="map_deactivate">ပိတ်ရန်</string>
     <string name="map_cd_style">မြေပုံ စတိုင်</string>

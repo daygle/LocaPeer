@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">இது முடக்கப்படும் வரை உங்கள் இருப்பிடத்தை ஒவ்வொரு 15 வினாடிக்கும் உங்கள் நியமிக்கப்பட்ட SOS தொடர்புகளுக்கு ஒளிபரப்பும்.</string>
     <string name="map_sos_deactivate_msg">இது உங்கள் அவசரத் தொடர்புகளுக்கான உயர் முன்னுரிமை இருப்பிட ஒளிபரப்பை நிறுத்தும்.</string>
     <string name="map_sos_deactivate_told">அது முடிந்துவிட்டதாக உங்கள் SOS தொடர்புகளுக்குத் தெரிவிக்கப்படும்.</string>
+    <string name="sos_not_started_title">SOS தொடங்கவில்லை</string>
+    <string name="sos_not_started_message">உங்கள் தொடர்புகளுக்கு எச்சரிக்கை செல்லவில்லை. மீண்டும் முயலவும், அல்லது வேறு வழியில் உதவி கேளுங்கள்.</string>
+    <string name="sos_not_sent_title">SOS எச்சரிக்கைகள் செல்லவில்லை</string>
+    <string name="sos_not_sent_message">LocaPeer தொடர்ந்து முயல்கிறது. முடிந்தால் வேறு வழியில் உதவி கேளுங்கள்.</string>
+    <string name="sos_no_contacts">உங்களுக்கு SOS தொடர்புகள் இல்லை.</string>
     <string name="map_activate">செயல்படுத்து</string>
     <string name="map_deactivate">முடக்கு</string>
     <string name="map_cd_style">வரைபட நடை</string>

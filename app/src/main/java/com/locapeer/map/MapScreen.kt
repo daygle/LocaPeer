@@ -85,6 +85,7 @@ fun MapScreen(
     var showSosConfirm by remember { mutableStateOf(false) }
     val isSosActive by vm.isSosActive.collectAsStateWithLifecycle()
     val isSosStarting by vm.isSosStarting.collectAsStateWithLifecycle()
+    val sosTrouble by vm.sosTrouble.collectAsStateWithLifecycle()
     val hasSosContacts by vm.hasSosContacts.collectAsStateWithLifecycle()
     val userLocation by vm.userLocation.collectAsStateWithLifecycle()
     val lastMapCenter by vm.lastMapCenter.collectAsStateWithLifecycle()
@@ -94,11 +95,6 @@ fun MapScreen(
     val watcherNames by vm.watcherNames.collectAsStateWithLifecycle()
     var showWatchers by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    // SOS needs a location fix. Asking here stops an activate tap from doing nothing when the
-    // permission was revoked after onboarding.
-    val sosPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { granted -> if (granted.values.any { it }) vm.activateSos() }
     var isFollowingUser by remember { mutableStateOf(false) }
     var centerOnPin by remember { mutableStateOf<LatLng?>(null) }
     var selectedPinAddress by remember { mutableStateOf<String?>(null) }
@@ -128,6 +124,24 @@ fun MapScreen(
     ) { granted ->
         if (granted.values.none { it } && locationRefusal.onRefused()) PermissionManager.openAppDetailsSettings(context)
         refreshWarning()
+    }
+    // SOS needs a location fix. Asking here stops an activate tap from doing nothing when the
+    // permission was revoked after onboarding.
+    val sosPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        if (granted.values.any { it }) {
+            vm.activateSos()
+        } else {
+            vm.onSosPermissionRefused()
+            if (locationRefusal.onRefused()) PermissionManager.openAppDetailsSettings(context)
+        }
+    }
+    val activateSos = {
+        if (!vm.activateSos() && !PermissionManager.hasLocationPermission(context)) {
+            locationRefusal.onAsk()
+            sosPermissionLauncher.launch(PermissionManager.LOCATION_PERMISSIONS.toTypedArray())
+        }
     }
 
     // Live updates are requested only for the contact whose pin is selected, and only while
@@ -232,7 +246,14 @@ fun MapScreen(
 
             // The SOS button goes below a warning, never under it.
             Column(Modifier.align(Alignment.TopStart).fillMaxWidth()) {
-                MapWarningBanner(
+                val trouble = sosTrouble
+                if (trouble != null) SosTroubleBanner(
+                    trouble = trouble,
+                    locationOff = !PermissionManager.isLocationServicesEnabled(context),
+                    onTryAgain = activateSos,
+                    onOpenLocationSettings = { PermissionManager.openLocationSettings(context) },
+                    onGiveUp = vm::dropFailedSos
+                ) else MapWarningBanner(
                     warning = warning,
                     onFix = {
                         when (it) {
@@ -260,7 +281,7 @@ fun MapScreen(
                         onClick = { showSosConfirm = true },
                         modifier = Modifier
                             // A warning already keeps clear of the status bar.
-                            .then(if (warning != null) Modifier else Modifier.statusBarsPadding())
+                            .then(if (warning != null || trouble != null) Modifier else Modifier.statusBarsPadding())
                             .padding(16.dp)
                     )
                 }
@@ -301,10 +322,8 @@ fun MapScreen(
                                 showSosConfirm = false
                                 if (isSosActive) {
                                     vm.deactivateSos()
-                                } else if (!vm.activateSos() && !PermissionManager.hasLocationPermission(context)) {
-                                    sosPermissionLauncher.launch(
-                                        PermissionManager.LOCATION_PERMISSIONS.toTypedArray()
-                                    )
+                                } else {
+                                    activateSos()
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = SosRed)

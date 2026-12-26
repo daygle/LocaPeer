@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">Thao tác này sẽ phát vị trí của bạn mỗi 15 giây tới các liên hệ SOS đã chỉ định cho đến khi hủy kích hoạt.</string>
     <string name="map_sos_deactivate_msg">Thao tác này sẽ dừng phát vị trí ưu tiên cao tới các liên hệ khẩn cấp.</string>
     <string name="map_sos_deactivate_told">Các liên hệ SOS của bạn sẽ được báo rằng SOS đã kết thúc.</string>
+    <string name="sos_not_started_title">SOS chưa bắt đầu</string>
+    <string name="sos_not_started_message">Các liên hệ của bạn không được cảnh báo. Hãy thử lại hoặc gọi trợ giúp bằng cách khác.</string>
+    <string name="sos_not_sent_title">Cảnh báo SOS không gửi đi được</string>
+    <string name="sos_not_sent_message">LocaPeer vẫn đang thử. Nếu có thể, hãy gọi trợ giúp bằng cách khác.</string>
+    <string name="sos_no_contacts">Bạn không có liên hệ SOS nào.</string>
     <string name="map_activate">Kích hoạt</string>
     <string name="map_deactivate">Hủy kích hoạt</string>
     <string name="map_cd_style">Kiểu bản đồ</string>

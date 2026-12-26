@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">ይህ እስኪጠፋ ድረስ አካባቢዎን በየ15 ሰከንዱ ለተመረጡት የSOS እውቂያዎችዎ ያስተላልፋል።</string>
     <string name="map_sos_deactivate_msg">ይህ ከፍተኛ ቅድሚያ የሚሰጠውን የአካባቢ ስርጭት ለአደጋ ጊዜ እውቂያዎችዎ ያቆማል።</string>
     <string name="map_sos_deactivate_told">ማብቃቱ ለSOS እውቂያዎችዎ ይነገራቸዋል።</string>
+    <string name="sos_not_started_title">SOS አልተጀመረም</string>
+    <string name="sos_not_started_message">እውቂያዎችዎ ማንቂያ እየደረሳቸው አይደለም። እንደገና ይሞክሩ፣ ወይም በሌላ መንገድ እርዳታ ይጥሩ።</string>
+    <string name="sos_not_sent_title">የSOS ማንቂያዎች እየተላኩ አይደለም</string>
+    <string name="sos_not_sent_message">LocaPeer መሞከሩን ይቀጥላል። ከቻሉ በሌላ መንገድ እርዳታ ይጥሩ።</string>
+    <string name="sos_no_contacts">ምንም የSOS እውቂያ የለዎትም።</string>
     <string name="map_activate">አብራ</string>
     <string name="map_deactivate">አጥፋ</string>
     <string name="map_cd_style">የካርታ አይነት</string>

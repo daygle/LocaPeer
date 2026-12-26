@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Questo trasmetterà la tua posizione ogni 15 secondi ai tuoi contatti SOS designati fino alla disattivazione.</string>
     <string name="map_sos_deactivate_msg">Questo interromperà la trasmissione della posizione ad alta priorità ai tuoi contatti di emergenza.</string>
     <string name="map_sos_deactivate_told">I tuoi contatti SOS saranno informati che è terminato.</string>
+    <string name="sos_not_started_title">L\'SOS non è partito</string>
+    <string name="sos_not_started_message">I tuoi contatti non vengono avvisati. Riprova o chiedi aiuto in un altro modo.</string>
+    <string name="sos_not_sent_title">Gli avvisi SOS non vengono inviati</string>
+    <string name="sos_not_sent_message">LocaPeer continua a provare. Se puoi, chiedi aiuto in un altro modo.</string>
+    <string name="sos_no_contacts">Non hai contatti SOS.</string>
     <string name="map_activate">Attiva</string>
     <string name="map_deactivate">Disattiva</string>
     <string name="map_cd_style">Stile mappa</string>

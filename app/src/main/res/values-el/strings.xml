@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Αυτό θα μεταδίδει την τοποθεσία σας κάθε 15 δευτερόλεπτα στις καθορισμένες επαφές SOS μέχρι να απενεργοποιηθεί.</string>
     <string name="map_sos_deactivate_msg">Αυτό θα σταματήσει τη μετάδοση υψηλής προτεραιότητας στις επαφές έκτακτης ανάγκης.</string>
     <string name="map_sos_deactivate_told">Οι επαφές SOS θα ενημερωθούν ότι έληξε.</string>
+    <string name="sos_not_started_title">Το SOS δεν ξεκίνησε</string>
+    <string name="sos_not_started_message">Οι επαφές σας δεν ειδοποιούνται. Δοκιμάστε ξανά ή καλέστε βοήθεια με άλλον τρόπο.</string>
+    <string name="sos_not_sent_title">Οι ειδοποιήσεις SOS δεν αποστέλλονται</string>
+    <string name="sos_not_sent_message">Το LocaPeer συνεχίζει να προσπαθεί. Αν μπορείτε, καλέστε βοήθεια με άλλον τρόπο.</string>
+    <string name="sos_no_contacts">Δεν έχετε επαφές SOS.</string>
     <string name="map_activate">Ενεργοποίηση</string>
     <string name="map_deactivate">Απενεργοποίηση</string>
     <string name="map_cd_style">Στυλ χάρτη</string>

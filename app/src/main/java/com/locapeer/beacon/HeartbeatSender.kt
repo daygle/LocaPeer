@@ -20,6 +20,7 @@ import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
+import com.locapeer.sos.SosDelivery
 import com.locapeer.sos.SosEndedPayload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -74,7 +75,8 @@ class HeartbeatSender @Inject constructor(
     private val sharingConfigDao: PeerSharingConfigDao,
     private val heartbeatDao: HeartbeatDao,
     private val prefs: AppPreferences,
-    private val intervalManager: AdaptiveIntervalManager
+    private val intervalManager: AdaptiveIntervalManager,
+    private val sosDelivery: SosDelivery,
 ) {
     /** The last position in our own history, for an SOS when the system has none. */
     internal suspend fun lastOwnPosition(): ReportedFix? = try {
@@ -104,48 +106,54 @@ class HeartbeatSender @Inject constructor(
     /** One at a time, so no SOS alert is dated or sent after the notice that the SOS ended. */
     private val sending = Mutex()
 
+    /** Device ids of the contacts alerted in this SOS. Guarded by [sending]. */
+    private val alerted = mutableSetOf<String>()
+
     /** Tells the SOS contacts that the SOS was switched off. */
     internal suspend fun sendSosEnded() = sending.withLock {
         try {
-            val (_, pubHex) = keyManager.ensureKeypair()
-            val settings = prefs.settings.first()
-            val nowMs = System.currentTimeMillis()
-            val intervalMs = intervalManager.cadenceIntervalMillis(settings)
-            val peers = peerDao.getAllPeers().first().associateBy { it.deviceId }
-            for (cfg in sharingConfigDao.getAll()) {
-                val peer = peers[cfg.peerDeviceId]?.takeIf { cfg.isSosContact } ?: continue
-                val quietUntilMs = when {
-                    !settings.canShareRoutineLocation || !sharesRoutinely(peer, cfg, settings) ->
-                        SharingSchedule.QUIET_INDEFINITELY
-                    isActiveSupervisor(settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex) -> 0L
-                    else -> SharingSchedule.quietUntilMs(
-                        settings.globalScheduleRules, cfg.scheduleRules(),
-                        cfg.temporaryShareEndsAtEpochSeconds?.takeIf { it > nowMs / 1000L },
-                        nowMs, quietHorizonMs(intervalMs), ZoneId.systemDefault()
-                    )
-                }
-                try {
-                    relayClient.publishEvent(
-                        NostrEvent.rumor(
-                            pubKeyHex = pubHex,
-                            kind = NostrEventKind.SOS_ENDED,
-                            content = Json.encodeToString(
-                                SosEndedPayload(pubHex, nowMs, intervalMs / 1000L, quietUntilMs)
-                            ),
-                            tags = listOf(listOf("p", peer.publicKeyHex)),
-                            crypto = crypto
-                        )
-                    )
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.e(TAG, "Failed to tell ${peer.publicKeyHex.take(8)} that the SOS ended", e)
-                }
-            }
+            val configs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
+            val told = alerted + configs.values.filter { it.isSosContact }.map { it.peerDeviceId }
+            alerted.clear()
+            val peers = peerDao.getAllPeers().first().filter { it.deviceId in told }
+            publishSosEnded(peers, configs, prefs.settings.first(), keyManager.ensureKeypair().second)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to tell the SOS contacts that the SOS ended", e)
+        }
+    }
+
+    private fun publishSosEnded(
+        recipients: List<PeerEntity>, configs: Map<String, PeerSharingConfig>, settings: AppSettings, pubHex: String
+    ) {
+        val nowMs = System.currentTimeMillis()
+        val intervalMs = intervalManager.cadenceIntervalMillis(settings)
+        for (peer in recipients) try {
+            val cfg = configs[peer.deviceId]
+            val quietUntilMs = when {
+                !settings.canShareRoutineLocation || !sharesRoutinely(peer, cfg, settings) ->
+                    SharingSchedule.QUIET_INDEFINITELY
+                isActiveSupervisor(settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex) -> 0L
+                else -> SharingSchedule.quietUntilMs(
+                    settings.globalScheduleRules, cfg?.scheduleRules().orEmpty(),
+                    cfg?.temporaryShareEndsAtEpochSeconds?.takeIf { it > nowMs / 1000L },
+                    nowMs, quietHorizonMs(intervalMs), ZoneId.systemDefault()
+                )
+            }
+            relayClient.publishEvent(
+                NostrEvent.rumor(
+                    pubKeyHex = pubHex,
+                    kind = NostrEventKind.SOS_ENDED,
+                    content = Json.encodeToString(SosEndedPayload(pubHex, nowMs, intervalMs / 1000L, quietUntilMs)),
+                    tags = listOf(listOf("p", peer.publicKeyHex)),
+                    crypto = crypto
+                )
+            )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to tell ${peer.publicKeyHex.take(8)} that the SOS ended", e)
         }
     }
 
@@ -203,6 +211,7 @@ class HeartbeatSender @Inject constructor(
                 Log.e(TAG, "Could not store our own reading", e)
             }
 
+            if (reading.isSos) sosDelivery.onDue(hasPosition = reading.hasFix && reading.verdict.accepted)
             // Egress gate: a rejected reading stays in history and logs, but must never
             // enter a contacts/live-sharing payload.
             if (!reading.verdict.accepted) return
@@ -247,6 +256,14 @@ class HeartbeatSender @Inject constructor(
             val (targetRecipients, configMap) = withContext(Dispatchers.IO) {
                 val allPeers = peerDao.getAllPeers().first()
                 val configs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
+                // One who is no longer an SOS contact gets no more alerts, so for them the SOS is over.
+                if (reading.isSos) {
+                    val dropped = alerted.filterTo(HashSet()) { configs[it]?.isSosContact != true }
+                    if (dropped.isNotEmpty()) {
+                        alerted -= dropped
+                        publishSosEnded(allPeers.filter { it.deviceId in dropped }, configs, settings, pubHex)
+                    }
+                }
                 val filtered = allPeers.filter { peer ->
                     val cfg = configs[peer.deviceId]
                     if (reading.isSos && cfg?.isSosContact == true) {
@@ -363,6 +380,10 @@ class HeartbeatSender @Inject constructor(
                         // A live-only pulse is replaced seconds later, so it is sent now or
                         // dropped. Queued for an offline relay, a watched drive would push
                         // the regular heartbeats out of that relay's capped queue.
+                        if (isSos) {
+                            sosDelivery.onSending(event.id)
+                            alerted += recipient.deviceId
+                        }
                         relayClient.publishEvent(event, queueIfUndelivered = reading.cadencePulse)
                         sentCount++
                     } catch (e: kotlinx.coroutines.CancellationException) {

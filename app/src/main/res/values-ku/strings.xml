@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Ev dê heya ku were seqetkirin her 15 saniyan cihê we ji têkiliyên weyên SOS ên diyarkirî re biweşîne.</string>
     <string name="map_sos_deactivate_msg">Ev dê weşandina cihê ya bi pêşîniya bilind ji têkiliyên weyên acîl re rawestîne.</string>
     <string name="map_sos_deactivate_told">Dê ji têkiliyên weyên SOS re were gotin ku ew bi dawî bûye.</string>
+    <string name="sos_not_started_title">SOS dest pê nekir</string>
+    <string name="sos_not_started_message">Têkiliyên we nayên hişyarkirin. Dîsa biceribînin, an bi rêyeke din alîkariyê bixwazin.</string>
+    <string name="sos_not_sent_title">Hişyariyên SOS naçin</string>
+    <string name="sos_not_sent_message">LocaPeer berdewam diceribîne. Heke hûn dikarin, bi rêyeke din alîkariyê bixwazin.</string>
+    <string name="sos_no_contacts">Têkiliyên we yên SOS tune ne.</string>
     <string name="map_activate">Çalak bike</string>
     <string name="map_deactivate">Seqet bike</string>
     <string name="map_cd_style">Şêweya Nexşeyê</string>

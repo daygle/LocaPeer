@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Ez 15 másodpercenként sugározza helyzetét a kijelölt SOS-partnereknek, amíg ki nem kapcsolja.</string>
     <string name="map_sos_deactivate_msg">Ez leállítja a kiemelt prioritású helysugárzást a vészhelyzeti partnerei felé.</string>
     <string name="map_sos_deactivate_told">Az SOS-partnerei értesítést kapnak arról, hogy véget ért.</string>
+    <string name="sos_not_started_title">Az SOS nem indult el</string>
+    <string name="sos_not_started_message">A partnerei nem kapnak riasztást. Próbálja újra, vagy hívjon segítséget más módon.</string>
+    <string name="sos_not_sent_title">Az SOS-riasztások nem mennek ki</string>
+    <string name="sos_not_sent_message">A LocaPeer tovább próbálkozik. Ha tud, hívjon segítséget más módon.</string>
+    <string name="sos_no_contacts">Nincsenek SOS-partnerei.</string>
     <string name="map_activate">Aktiválás</string>
     <string name="map_deactivate">Kikapcsolás</string>
     <string name="map_cd_style">Térképstílus</string>

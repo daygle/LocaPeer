@@ -147,6 +147,7 @@ class MapViewModel @Inject constructor(
     geofenceAnnouncementDao: com.locapeer.data.dao.GeofenceAnnouncementDao,
     private val sharingConfigDao: PeerSharingConfigDao,
     private val sosManager: SosManager,
+    sosTroubles: com.locapeer.sos.SosTroubles,
     private val liveViewSender: com.locapeer.beacon.LiveViewSender,
     private val liveViewRegistry: com.locapeer.beacon.LiveViewRegistry,
     private val keyManager: KeyManager,
@@ -333,6 +334,13 @@ class MapViewModel @Inject constructor(
     fun activateSos(): Boolean = sosManager.activateSos()
 
     fun deactivateSos() = sosManager.deactivateSos()
+
+    fun onSosPermissionRefused() = sosManager.onPermissionRefused()
+
+    fun dropFailedSos() = sosManager.dropFailedStart()
+
+    internal val sosTrouble: StateFlow<com.locapeer.sos.SosTrouble?> =
+        sosTroubles.current.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * Emits [Unit] once per minute so [uiState] re-evaluates overdue flags even when

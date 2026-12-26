@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Dit zendt je locatie elke 15 seconden uit naar je aangewezen SOS-contacten totdat het wordt gedeactiveerd.</string>
     <string name="map_sos_deactivate_msg">Dit stopt de locatie-uitzending met hoge prioriteit naar je noodcontacten.</string>
     <string name="map_sos_deactivate_told">Je SOS-contacten krijgen bericht dat de SOS is beëindigd.</string>
+    <string name="sos_not_started_title">SOS is niet gestart</string>
+    <string name="sos_not_started_message">Je contacten worden niet gewaarschuwd. Probeer het opnieuw of roep op een andere manier hulp in.</string>
+    <string name="sos_not_sent_title">SOS-meldingen worden niet verstuurd</string>
+    <string name="sos_not_sent_message">LocaPeer blijft het proberen. Roep als het kan op een andere manier hulp in.</string>
+    <string name="sos_no_contacts">Je hebt geen SOS-contacten.</string>
     <string name="map_activate">Activeren</string>
     <string name="map_deactivate">Deactiveren</string>
     <string name="map_cd_style">Kaartstijl</string>

@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">Ini akan menyiarkan lokasi anda setiap 15 saat kepada kenalan SOS yang ditetapkan sehingga dinyahaktifkan.</string>
     <string name="map_sos_deactivate_msg">Ini akan menghentikan siaran lokasi keutamaan tinggi kepada kenalan kecemasan anda.</string>
     <string name="map_sos_deactivate_told">Kenalan SOS anda akan dimaklumkan bahawa SOS telah tamat.</string>
+    <string name="sos_not_started_title">SOS tidak bermula</string>
+    <string name="sos_not_started_message">Kenalan anda tidak dimaklumkan. Cuba lagi, atau minta bantuan dengan cara lain.</string>
+    <string name="sos_not_sent_title">Amaran SOS tidak dihantar</string>
+    <string name="sos_not_sent_message">LocaPeer terus mencuba. Jika boleh, minta bantuan dengan cara lain.</string>
+    <string name="sos_no_contacts">Anda tiada kenalan SOS.</string>
     <string name="map_activate">Aktifkan</string>
     <string name="map_deactivate">Nyahaktifkan</string>
     <string name="map_cd_style">Gaya Peta</string>

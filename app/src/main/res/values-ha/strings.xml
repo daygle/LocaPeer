@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Wannan zai yada wurin ku kowane bayan daƙiƙa 15 ga lambobinku na SOS da aka zaɓa har sai an kashe shi.</string>
     <string name="map_sos_deactivate_msg">Wannan zai dakatar da yada wurin zama mai mahimmanci ga lambobinku na gaggawa.</string>
     <string name="map_sos_deactivate_told">Za a sanar da lambobin SOS ɗinku cewa ya ƙare.</string>
+    <string name="sos_not_started_title">SOS bai fara ba</string>
+    <string name="sos_not_started_message">Ba a faɗakar da lambobinku. Sake gwadawa, ko ku nemi taimako ta wata hanya.</string>
+    <string name="sos_not_sent_title">Faɗakarwar SOS ba ta fita</string>
+    <string name="sos_not_sent_message">LocaPeer yana ci gaba da ƙoƙari. Idan za ku iya, ku nemi taimako ta wata hanya.</string>
+    <string name="sos_no_contacts">Ba ku da lambobin SOS.</string>
     <string name="map_activate">Kunna</string>
     <string name="map_deactivate">Kashe</string>
     <string name="map_cd_style">Nau\'in Taswira</string>

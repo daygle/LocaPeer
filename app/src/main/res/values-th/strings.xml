@@ -513,6 +513,11 @@
     <string name="map_sos_activate_msg">จะส่งตำแหน่งของคุณทุก 15 วินาทีไปยังผู้ติดต่อ SOS ที่กำหนดจนกว่าจะปิดใช้งาน</string>
     <string name="map_sos_deactivate_msg">จะหยุดการส่งตำแหน่งความสำคัญสูงไปยังผู้ติดต่อฉุกเฉินของคุณ</string>
     <string name="map_sos_deactivate_told">ผู้ติดต่อ SOS ของคุณจะได้รับแจ้งว่าสิ้นสุดแล้ว</string>
+    <string name="sos_not_started_title">SOS ไม่เริ่มทำงาน</string>
+    <string name="sos_not_started_message">ผู้ติดต่อของคุณไม่ได้รับการแจ้งเตือน ลองอีกครั้งหรือขอความช่วยเหลือด้วยวิธีอื่น</string>
+    <string name="sos_not_sent_title">การแจ้งเตือน SOS ไม่ถูกส่งออกไป</string>
+    <string name="sos_not_sent_message">LocaPeer กำลังพยายามต่อไป หากทำได้ ให้ขอความช่วยเหลือด้วยวิธีอื่น</string>
+    <string name="sos_no_contacts">คุณไม่มีผู้ติดต่อ SOS</string>
     <string name="map_activate">เปิดใช้งาน</string>
     <string name="map_deactivate">ปิดใช้งาน</string>
     <string name="map_cd_style">สไตล์แผนที่</string>

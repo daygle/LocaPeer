@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Kun hamma ati cufutti bakka ati jirtu sekondii 15 hundatti quunnamtiiwwan SOS keetiif ni tamsaasa.</string>
     <string name="map_sos_deactivate_msg">Kun tamsaasa bakka jiranii kan dursa argatu quunnamtiiwwan hatattamaa keetiif dhaaba.</string>
     <string name="map_sos_deactivate_told">Quunnamtiiwwan SOS keetiif akka xumurame ni himama.</string>
+    <string name="sos_not_started_title">SOS hin jalqabne</string>
+    <string name="sos_not_started_message">Quunnamtiiwwan keessan hin akeekkachiifamne. Irra deebi\'aa yaalaa, yookaan karaa biraatiin gargaarsa gaafadhaa.</string>
+    <string name="sos_not_sent_title">Akeekkachiisni SOS hin ergamaa jiru</string>
+    <string name="sos_not_sent_message">LocaPeer yaaluu itti fufa. Yoo dandeessan, karaa biraatiin gargaarsa gaafadhaa.</string>
+    <string name="sos_no_contacts">Quunnamtii SOS hin qabdan.</string>
     <string name="map_activate">Bani</string>
     <string name="map_deactivate">Cufi</string>
     <string name="map_cd_style">Bifa Kaartaa</string>

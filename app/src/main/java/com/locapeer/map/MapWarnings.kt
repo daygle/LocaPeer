@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationDisabled
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -33,12 +34,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
 import com.locapeer.R
 import com.locapeer.onboarding.PermissionManager
+import com.locapeer.sos.SosTrouble
 
 private const val PREFS = "map_warnings"
 private const val DISMISSED_MS = 7 * 24 * 60 * 60_000L // a week
@@ -122,53 +127,106 @@ internal fun MapWarningBanner(
 ) {
     AnimatedContent(warning, modifier.fillMaxWidth(), label = "map_warning") { shown ->
         if (shown == null) return@AnimatedContent
-        val colors = MaterialTheme.colorScheme
-        Surface(
-            color = if (shown.dismissible) colors.tertiaryContainer else colors.errorContainer,
-            contentColor = if (shown.dismissible) colors.onTertiaryContainer else colors.onErrorContainer,
-            modifier = Modifier.fillMaxWidth()
+        WarningCard(
+            title = stringResource(shown.title),
+            message = stringResource(shown.message),
+            icon = shown.icon,
+            serious = !shown.dismissible,
+            onClose = if (shown.dismissible) ({ onDismiss(shown, false) }) else null,
+            onNever = if (shown.dismissible) ({ onDismiss(shown, true) }) else null,
+            action = stringResource(shown.action),
+            onAction = { onFix(shown) }
+        )
+    }
+}
+
+/** Shows what is wrong with the user's own SOS, in the same place and before anything else. */
+@Composable
+internal fun SosTroubleBanner(
+    trouble: SosTrouble,
+    /** The device's own location switch is off, which can be the reason. */
+    locationOff: Boolean,
+    onTryAgain: () -> Unit,
+    onOpenLocationSettings: () -> Unit,
+    onGiveUp: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val notStarted = trouble == SosTrouble.NOT_STARTED
+    val openSettings = trouble == SosTrouble.NO_LOCATION && locationOff
+    WarningCard(
+        title = stringResource(trouble.title),
+        message = listOfNotNull(
+            if (openSettings) R.string.map_location_off_title else trouble.reason, trouble.advice
+        ).map { stringResource(it) }.joinToString("\n"),
+        icon = Icons.Default.Warning,
+        serious = true,
+        onClose = if (notStarted) onGiveUp else null,
+        action = when {
+            notStarted -> stringResource(R.string.common_try_again)
+            openSettings -> stringResource(R.string.map_location_off_action)
+            else -> null
+        },
+        onAction = if (notStarted) onTryAgain else onOpenLocationSettings,
+        // Read out at once by a screen reader.
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Assertive }
+    )
+}
+
+@Composable
+private fun WarningCard(
+    title: String,
+    message: String,
+    icon: ImageVector,
+    serious: Boolean,
+    onClose: (() -> Unit)?,
+    action: String?,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    onNever: (() -> Unit)? = null
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        color = if (serious) colors.errorContainer else colors.tertiaryContainer,
+        contentColor = if (serious) colors.onErrorContainer else colors.onTertiaryContainer,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            Modifier
+                .statusBarsPadding()
+                .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = if (action == null) 12.dp else 4.dp)
         ) {
-            Column(
-                Modifier
-                    .statusBarsPadding()
-                    .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(message, style = MaterialTheme.typography.bodySmall)
+                }
+                if (onClose != null) {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.history_cd_dismiss))
+                    }
+                }
+            }
+            if (action == null) return@Column
+            // The labels are long in some languages: one goes below the other if need be.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(shown.icon, contentDescription = null, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(shown.title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(stringResource(shown.message), style = MaterialTheme.typography.bodySmall)
-                    }
-                    if (shown.dismissible) {
-                        IconButton(onClick = { onDismiss(shown, false) }) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.history_cd_dismiss))
-                        }
-                    }
+                if (onNever != null) {
+                    TextButton(
+                        onClick = onNever,
+                        colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)
+                    ) { Text(stringResource(R.string.map_warning_never)) }
                 }
-                // The labels are long in some languages: one goes below the other if need be.
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-                ) {
-                    if (shown.dismissible) {
-                        TextButton(
-                            onClick = { onDismiss(shown, true) },
-                            colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)
-                        ) { Text(stringResource(R.string.map_warning_never)) }
-                    }
-                    Button(
-                        onClick = { onFix(shown) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (shown.dismissible) colors.tertiary else colors.error,
-                            contentColor = if (shown.dismissible) colors.onTertiary else colors.onError
-                        )
-                    ) { Text(stringResource(shown.action)) }
-                }
+                Button(
+                    onClick = onAction,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (serious) colors.error else colors.tertiary,
+                        contentColor = if (serious) colors.onError else colors.onTertiary
+                    )
+                ) { Text(action) }
             }
         }
     }

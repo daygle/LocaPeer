@@ -531,6 +531,11 @@
     <string name="map_sos_activate_msg">פעולה זו תשדר את מיקומך כל 15 שניות לאנשי הקשר של SOS שהוגדרו עד לביטול.</string>
     <string name="map_sos_deactivate_msg">פעולה זו תעצור את שידור המיקום בעדיפות גבוהה לאנשי הקשר לשעת חירום.</string>
     <string name="map_sos_deactivate_told">אנשי הקשר ל-SOS יקבלו הודעה שהוא הסתיים.</string>
+    <string name="sos_not_started_title">‏SOS לא הופעל</string>
+    <string name="sos_not_started_message">אנשי הקשר לא מקבלים התראה. נסו שוב, או הזעיקו עזרה בדרך אחרת.</string>
+    <string name="sos_not_sent_title">התראות SOS לא נשלחות</string>
+    <string name="sos_not_sent_message">‏LocaPeer ממשיך לנסות. אם אפשר, הזעיקו עזרה בדרך אחרת.</string>
+    <string name="sos_no_contacts">אין לכם אנשי קשר ל-SOS.</string>
     <string name="map_activate">הפעל</string>
     <string name="map_deactivate">בטל</string>
     <string name="map_cd_style">סגנון מפה</string>

@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">Бұл өшірілгенге дейін орналасқан жеріңізді әр 15 секунд сайын тағайындалған SOS контактілеріне көрсетеді.</string>
     <string name="map_sos_deactivate_msg">Бұл төтенше жағдай контактілеріне жоғары басымдықты орын көрсетуді тоқтатады.</string>
     <string name="map_sos_deactivate_told">SOS контактілеріңізге оның аяқталғаны хабарланады.</string>
+    <string name="sos_not_started_title">SOS іске қосылмады</string>
+    <string name="sos_not_started_message">Контактілеріңізге хабар берілмей жатыр. Қайталап көріңіз немесе көмекті басқа жолмен шақырыңыз.</string>
+    <string name="sos_not_sent_title">SOS хабарландырулары жіберілмей жатыр</string>
+    <string name="sos_not_sent_message">LocaPeer әрекетін жалғастыруда. Мүмкін болса, көмекті басқа жолмен шақырыңыз.</string>
+    <string name="sos_no_contacts">Сізде SOS контактілері жоқ.</string>
     <string name="map_activate">Қосу</string>
     <string name="map_deactivate">Өшіру</string>
     <string name="map_cd_style">Карта стилі</string>

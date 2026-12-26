@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.MainThread
 import com.locapeer.beacon.ACTION_SOS_OFF
@@ -32,13 +33,22 @@ class SosManager @Inject constructor(
     val isSosActive = _isSosActive.asStateFlow()
     private val _isSosStarting = MutableStateFlow(false)
     val isSosStarting = _isSosStarting.asStateFlow()
+    private val _activeSinceMs = MutableStateFlow<Long?>(null)
+    /** When the SOS went on, on the clock that runs since boot; null while it is off. */
+    internal val activeSinceMs = _activeSinceMs.asStateFlow()
+    private val _startFailed = MutableStateFlow(false)
+    /** An SOS was asked for, or was on, and isn't running. */
+    internal val startFailed = _startFailed.asStateFlow()
 
     // The service and map run in the same process. Runtime acknowledgments update the UI
     // immediately; DataStore is only the restart record, written when the user presses the button,
     // so the app may die before the service acts on it. A single writer preserves command order.
     private val restartUpdates = Channel<Boolean>(Channel.CONFLATED)
     private var latestRestartState: Boolean? = null
-    private val startTimeout = Runnable { _isSosStarting.value = false }
+    private val startTimeout = Runnable {
+        _isSosStarting.value = false
+        _startFailed.value = true
+    }
 
     init {
         backgroundScope(TAG).launch {
@@ -59,11 +69,28 @@ class SosManager @Inject constructor(
     fun activateSos(): Boolean {
         if (_isSosActive.value || _isSosStarting.value) return true
         if (!PermissionManager.hasLocationPermission(context)) return false
-        if (!startService(ACTION_SOS_ON)) return false
+        if (!startService(ACTION_SOS_ON)) {
+            _startFailed.value = true
+            return false
+        }
+        _startFailed.value = false
         saveForRestart(true)
         _isSosStarting.value = true
         handler.postDelayed(startTimeout, SOS_CONFIRM_WINDOW_MS)
         return true
+    }
+
+    /** The user was asked for the location permission that an SOS needs, and refused it. */
+    @MainThread
+    fun onPermissionRefused() {
+        _startFailed.value = true
+    }
+
+    /** The user gives up on an SOS that didn't start: it must not start by itself later. */
+    @MainThread
+    fun dropFailedStart() {
+        _startFailed.value = false
+        if (!_isSosActive.value) saveForRestart(false)
     }
 
     @MainThread
@@ -75,6 +102,8 @@ class SosManager @Inject constructor(
     @MainThread
     internal fun onServiceSosChanged(active: Boolean) {
         _isSosActive.value = active
+        _activeSinceMs.value = if (active) _activeSinceMs.value ?: SystemClock.elapsedRealtime() else null
+        _startFailed.value = false
         clearStarting()
         saveForRestart(active)
     }
@@ -99,6 +128,8 @@ class SosManager @Inject constructor(
     @MainThread
     internal fun onServiceDestroyed() {
         _isSosActive.value = false
+        _activeSinceMs.value = null
+        if (latestRestartState == true) _startFailed.value = true
         clearStarting()
     }
 
@@ -117,7 +148,7 @@ class SosManager @Inject constructor(
 
     private companion object {
         const val TAG = "SosManager"
-        // Only dismisses the pending indicator. A late service acknowledgment still lights SOS.
+        // A late service acknowledgment still lights SOS, and takes the warning back.
         const val SOS_CONFIRM_WINDOW_MS = 5_000L
     }
 }

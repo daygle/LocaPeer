@@ -522,6 +522,11 @@
     <string name="map_sos_activate_msg">അപ്രാപ്തമാക്കുന്നത് വരെ ഇത് ഓരോ 15 സെക്കൻഡിലും നിങ്ങളുടെ നിയുക്ത SOS കോൺടാക്റ്റുകളിലേക്ക് നിങ്ങളുടെ ലൊക്കേഷൻ പ്രക്ഷേപണം ചെയ്യും.</string>
     <string name="map_sos_deactivate_msg">ഇത് നിങ്ങളുടെ അടിയന്തര കോൺടാക്റ്റുകളിലേക്കുള്ള ഉയർന്ന മുൻഗണനയുള്ള ലൊക്കേഷൻ പ്രക്ഷേപണം നിർത്തും.</string>
     <string name="map_sos_deactivate_told">ഇത് അവസാനിച്ചതായി നിങ്ങളുടെ SOS കോൺടാക്റ്റുകളെ അറിയിക്കും.</string>
+    <string name="sos_not_started_title">SOS ആരംഭിച്ചില്ല</string>
+    <string name="sos_not_started_message">നിങ്ങളുടെ കോൺടാക്റ്റുകൾക്ക് മുന്നറിയിപ്പ് ലഭിക്കുന്നില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ മറ്റൊരു വഴിയിൽ സഹായം തേടുക.</string>
+    <string name="sos_not_sent_title">SOS മുന്നറിയിപ്പുകൾ പോകുന്നില്ല</string>
+    <string name="sos_not_sent_message">LocaPeer ശ്രമം തുടരുന്നു. കഴിയുമെങ്കിൽ മറ്റൊരു വഴിയിൽ സഹായം തേടുക.</string>
+    <string name="sos_no_contacts">നിങ്ങൾക്ക് SOS കോൺടാക്റ്റുകളൊന്നുമില്ല.</string>
     <string name="map_activate">പ്രവർത്തനക്ഷമമാക്കുക</string>
     <string name="map_deactivate">അപ്രാപ്തമാക്കുക</string>
     <string name="map_cd_style">മാപ്പ് ശൈലി</string>
