@@ -100,7 +100,7 @@
         <item quantity="other">%1$d aturan</item>
     </plurals>
     <string name="settings_geofences">Geofence</string>
-    <string name="settings_geofences_subtitle">Kelola area geofence bersama</string>
+    <string name="settings_geofences_subtitle">Dapatkan peringatan saat kontak tiba di atau meninggalkan suatu tempat</string>
     <string name="settings_notify_when_tracked">Beri Tahu Saat Dilacak</string>
     <string name="settings_notify_when_tracked_subtitle">Dapatkan notifikasi saat peringatan jarak dekat atau geofence kontak tentang Anda terpicu.</string>
     <string name="settings_notify_when_watched">Beri Tahu Saat Dilihat</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">Lingkaran baru</string>
     <string name="circles_no_contacts">Tambahkan kontak dulu, lalu kelompokkan ke dalam lingkaran.</string>
     <string name="circles_title">Lingkaran</string>
-    <string name="geo_section_areas">Area bersama</string>
+    <string name="geo_section_areas">Area Anda</string>
+    <string name="geo_areas_private">Kontak tidak dapat melihat letak area Anda di peta.</string>
     <string name="geo_section_assignments">Geofence yang ditetapkan</string>
     <string name="onboarding_backup_confirm">Saya telah menyimpan kunci privat saya di tempat aman</string>
     <string name="onboarding_backup_continue">Lanjutkan</string>

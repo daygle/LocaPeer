@@ -101,7 +101,7 @@
         <item quantity="other">%1$d नियम</item>
     </plurals>
     <string name="settings_geofences">जियोफ़ेंस</string>
-    <string name="settings_geofences_subtitle">साझा जियोफ़ेंस क्षेत्रों का प्रबंधन करें</string>
+    <string name="settings_geofences_subtitle">संपर्कों के किसी जगह पहुँचने या वहाँ से निकलने पर अलर्ट पाएँ</string>
     <string name="settings_notify_when_tracked">ट्रैक होने पर सूचित करें</string>
     <string name="settings_notify_when_tracked_subtitle">जब किसी संपर्क का आपके बारे में निकटता या जियोफ़ेंस अलर्ट सक्रिय होता है, तो सूचना पाएँ।</string>
     <string name="settings_notify_when_watched">देखे जाने पर सूचित करें</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">नई मंडली</string>
     <string name="circles_no_contacts">पहले संपर्क जोड़ें, फिर उन्हें एक मंडली में समूहित करें।</string>
     <string name="circles_title">मंडलियाँ</string>
-    <string name="geo_section_areas">साझा क्षेत्र</string>
+    <string name="geo_section_areas">आपके क्षेत्र</string>
+    <string name="geo_areas_private">संपर्क यह नहीं देख सकते कि आपके क्षेत्र मानचित्र पर कहाँ हैं।</string>
     <string name="geo_section_assignments">निर्दिष्ट जियोफेंस</string>
     <string name="onboarding_backup_confirm">मैंने अपनी निजी कुंजी सुरक्षित जगह पर सहेज ली है</string>
     <string name="onboarding_backup_continue">जारी रखें</string>

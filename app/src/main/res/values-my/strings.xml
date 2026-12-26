@@ -100,7 +100,7 @@
         <item quantity="other">စည်းမျဉ်း %1$d ခု</item>
     </plurals>
     <string name="settings_geofences">ဂျီအိုခြံစည်းရိုးများ</string>
-    <string name="settings_geofences_subtitle">မျှဝေထားသော ဂျီအိုခြံစည်းရိုး ဧရိယာများကို စီမံခန့်ခွဲပါ</string>
+    <string name="settings_geofences_subtitle">အဆက်အသွယ်များ နေရာတစ်ခုသို့ ရောက်ရှိချိန် သို့မဟုတ် ထွက်ခွာချိန်တွင် သတိပေးချက် ရယူပါ</string>
     <string name="settings_notify_when_tracked">ခြေရာခံခံရပါက အသိပေးရန်</string>
     <string name="settings_notify_when_tracked_subtitle">အဆက်အသွယ်တစ်ခု၏ နီးကပ်မှု သို့မဟုတ် ဂျီအိုခြံစည်းရိုး သတိပေးချက် သင့်အတွက် အလုပ်လုပ်သောအခါ အသိပေးချက် ရယူပါ။</string>
     <string name="settings_notify_when_watched">ကြည့်သည့်အခါ အသိပေးရန်</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">စက်ဝိုင်းအသစ်</string>
     <string name="circles_no_contacts">ဦးစွာ အဆက်အသွယ်များ ထည့်ပါ၊ ထို့နောက် ၎င်းတို့ကို စက်ဝိုင်းတစ်ခုအဖြစ် စုစည်းပါ။</string>
     <string name="circles_title">စက်ဝိုင်းများ</string>
-    <string name="geo_section_areas">မျှဝေထားသော ဧရိယာများ</string>
+    <string name="geo_section_areas">သင့်ဧရိယာများ</string>
+    <string name="geo_areas_private">သင့်ဧရိယာများ မြေပုံပေါ်တွင် မည်သည့်နေရာ၌ ရှိသည်ကို အဆက်အသွယ်များ မမြင်ရပါ။</string>
     <string name="geo_section_assignments">သတ်မှတ်ထားသော geofence များ</string>
     <string name="onboarding_backup_confirm">ကျွန်ုပ်၏ သီးသန့်သော့ကို လုံခြုံသောနေရာတွင် သိမ်းဆည်းပြီးပြီ</string>
     <string name="onboarding_backup_continue">ဆက်လက်လုပ်ဆောင်ရန်</string>

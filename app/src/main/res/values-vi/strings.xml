@@ -100,7 +100,7 @@
         <item quantity="other">%1$d quy tắc</item>
     </plurals>
     <string name="settings_geofences">Hàng rào địa lý</string>
-    <string name="settings_geofences_subtitle">Quản lý các khu vực hàng rào địa lý được chia sẻ</string>
+    <string name="settings_geofences_subtitle">Nhận cảnh báo khi liên hệ đến hoặc rời khỏi một địa điểm</string>
     <string name="settings_notify_when_tracked">Thông báo khi bị theo dõi</string>
     <string name="settings_notify_when_tracked_subtitle">Nhận thông báo khi cảnh báo khoảng cách gần hoặc hàng rào địa lý của một liên hệ về bạn được kích hoạt.</string>
     <string name="settings_notify_when_watched">Thông báo khi bị xem</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">Vòng kết nối mới</string>
     <string name="circles_no_contacts">Trước tiên hãy thêm liên hệ, sau đó nhóm họ vào một vòng kết nối.</string>
     <string name="circles_title">Vòng kết nối</string>
-    <string name="geo_section_areas">Khu vực đã chia sẻ</string>
+    <string name="geo_section_areas">Khu vực của bạn</string>
+    <string name="geo_areas_private">Các liên hệ không thể thấy khu vực của bạn nằm ở đâu trên bản đồ.</string>
     <string name="geo_section_assignments">Hàng rào địa lý đã gán</string>
     <string name="onboarding_backup_confirm">Tôi đã lưu khóa riêng tư của mình ở nơi an toàn</string>
     <string name="onboarding_backup_continue">Tiếp tục</string>

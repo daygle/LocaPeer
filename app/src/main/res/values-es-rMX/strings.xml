@@ -101,7 +101,7 @@
         <item quantity="other">%1$d reglas</item>
     </plurals>
     <string name="settings_geofences">Geovallas</string>
-    <string name="settings_geofences_subtitle">Administrar áreas de geovallas compartidas</string>
+    <string name="settings_geofences_subtitle">Reciba alertas cuando los contactos lleguen a un lugar o salgan de él</string>
     <string name="settings_notify_when_tracked">Notificar cuando sea rastreado</string>
     <string name="settings_notify_when_tracked_subtitle">Reciba una notificación cuando se active una alerta de proximidad o geovalla de un contacto para usted.</string>
     <string name="settings_notify_when_watched">Avisar al ser observado</string>
@@ -871,7 +871,8 @@
     <string name="circles_new_title">Nuevo círculo</string>
     <string name="circles_no_contacts">Añade contactos primero y luego agrúpalos en un círculo.</string>
     <string name="circles_title">Círculos</string>
-    <string name="geo_section_areas">Áreas compartidas</string>
+    <string name="geo_section_areas">Sus áreas</string>
+    <string name="geo_areas_private">Los contactos no pueden ver dónde están sus áreas en el mapa.</string>
     <string name="geo_section_assignments">Geocercas asignadas</string>
     <string name="onboarding_backup_confirm">He guardado mi clave privada en un lugar seguro</string>
     <string name="onboarding_backup_continue">Continuar</string>

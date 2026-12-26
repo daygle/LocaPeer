@@ -101,7 +101,7 @@
         <item quantity="other">%1$d regole</item>
     </plurals>
     <string name="settings_geofences">Geofence</string>
-    <string name="settings_geofences_subtitle">Gestisci le aree geofence condivise</string>
+    <string name="settings_geofences_subtitle">Ricevi avvisi quando i contatti arrivano in un luogo o lo lasciano</string>
     <string name="settings_notify_when_tracked">Notifica quando tracciato</string>
     <string name="settings_notify_when_tracked_subtitle">Ricevi una notifica quando viene attivato un avviso di prossimità o di geofence di un contatto per te.</string>
     <string name="settings_notify_when_watched">Avvisa se mi guardano</string>
@@ -871,7 +871,8 @@
     <string name="circles_new_title">Nuova cerchia</string>
     <string name="circles_no_contacts">Aggiungi prima i contatti, poi raggruppali in una cerchia.</string>
     <string name="circles_title">Cerchie</string>
-    <string name="geo_section_areas">Aree condivise</string>
+    <string name="geo_section_areas">Le tue aree</string>
+    <string name="geo_areas_private">I contatti non possono vedere dove si trovano le tue aree sulla mappa.</string>
     <string name="geo_section_assignments">Geofence assegnati</string>
     <string name="onboarding_backup_confirm">Ho salvato la mia chiave privata in un luogo sicuro</string>
     <string name="onboarding_backup_continue">Continua</string>

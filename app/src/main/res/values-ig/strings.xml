@@ -100,7 +100,7 @@
         <item quantity="other">Iwu %1$d</item>
     </plurals>
     <string name="settings_geofences">Geofences</string>
-    <string name="settings_geofences_subtitle">Jikwaa ebe geofence ekerịtara</string>
+    <string name="settings_geofences_subtitle">Nweta ọkwa mgbe kọntaktị rutere ebe ma ọ bụ si ebe ahụ pụọ</string>
     <string name="settings_notify_when_tracked">Gwa m Mgbe a na-achọ m</string>
     <string name="settings_notify_when_tracked_subtitle">Nweta ọkwa mgbe kọntaktị nọ nso ma ọ bụ geofence mkpu maka gị na-amalite.</string>
     <string name="settings_notify_when_watched">Kọọ Mgbe A Na-ele</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">Okirikiri ọhụrụ</string>
     <string name="circles_no_contacts">Buru ụzọ tinye kọntaktị, wee chịkọta ha n\'ime otu okirikiri.</string>
     <string name="circles_title">Okirikiri</string>
-    <string name="geo_section_areas">Mpaghara e kekọrịtara</string>
+    <string name="geo_section_areas">Mpaghara gị</string>
+    <string name="geo_areas_private">Kọntaktị enweghị ike ịhụ ebe mpaghara gị dị na maapụ.</string>
     <string name="geo_section_assignments">Geofence e kenyere</string>
     <string name="onboarding_backup_confirm">Echekwaala m igodo nzuzo m n\'ebe dị nchebe</string>
     <string name="onboarding_backup_continue">Gaa n\'ihu</string>

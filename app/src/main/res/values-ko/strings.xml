@@ -100,7 +100,7 @@
         <item quantity="other">규칙 %1$d개</item>
     </plurals>
     <string name="settings_geofences">지오펜스</string>
-    <string name="settings_geofences_subtitle">공유된 지오펜스 영역 관리</string>
+    <string name="settings_geofences_subtitle">연락처가 장소에 도착하거나 떠날 때 알림 받기</string>
     <string name="settings_notify_when_tracked">추적 시 알림</string>
     <string name="settings_notify_when_tracked_subtitle">연락처의 근접 또는 지오펜스 알림이 나에 대해 작동하면 알림을 받습니다.</string>
     <string name="settings_notify_when_watched">보고 있을 때 알림</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">새 서클</string>
     <string name="circles_no_contacts">먼저 연락처를 추가한 다음 서클로 묶으세요.</string>
     <string name="circles_title">서클</string>
-    <string name="geo_section_areas">공유 영역</string>
+    <string name="geo_section_areas">내 영역</string>
+    <string name="geo_areas_private">연락처는 내 영역이 지도에서 어디에 있는지 볼 수 없습니다.</string>
     <string name="geo_section_assignments">지정된 지오펜스</string>
     <string name="onboarding_backup_confirm">개인 키를 안전한 곳에 저장했습니다</string>
     <string name="onboarding_backup_continue">계속</string>

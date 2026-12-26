@@ -101,7 +101,7 @@
         <item quantity="other">%1$d qoida</item>
     </plurals>
     <string name="settings_geofences">Geozonalar</string>
-    <string name="settings_geofences_subtitle">Baham ko‘rilgan geozonalarni boshqarish</string>
+    <string name="settings_geofences_subtitle">Kontaktlar biror joyga kelganida yoki u yerdan ketganida ogohlantirish oling</string>
     <string name="settings_notify_when_tracked">Kuzatilganda xabar berish</string>
     <string name="settings_notify_when_tracked_subtitle">Kontaktning yaqinligi yoki siz uchun geozona ogohlantirishi ishga tushganda bildirishnoma oling.</string>
     <string name="settings_notify_when_watched">Kuzatilganda xabar berish</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Yangi doira</string>
     <string name="circles_no_contacts">Avval kontaktlar qo\'shing, so\'ng ularni doiraga birlashtiring.</string>
     <string name="circles_title">Doiralar</string>
-    <string name="geo_section_areas">Ulashilgan hududlar</string>
+    <string name="geo_section_areas">Sizning hududlaringiz</string>
+    <string name="geo_areas_private">Kontaktlar hududlaringiz xaritada qayerda ekanini ko‘ra olmaydi.</string>
     <string name="geo_section_assignments">Tayinlangan geofenceslar</string>
     <string name="onboarding_backup_confirm">Maxfiy kalitimni xavfsiz joyga saqladim</string>
     <string name="onboarding_backup_continue">Davom etish</string>

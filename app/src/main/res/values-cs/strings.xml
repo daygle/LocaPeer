@@ -103,7 +103,7 @@
         <item quantity="other">%1$d pravidel</item>
     </plurals>
     <string name="settings_geofences">Geofence</string>
-    <string name="settings_geofences_subtitle">Správa sdílených oblastí geofence</string>
+    <string name="settings_geofences_subtitle">Upozornění, když kontakty dorazí na místo nebo ho opustí</string>
     <string name="settings_notify_when_tracked">Upozornit při sledování</string>
     <string name="settings_notify_when_tracked_subtitle">Dostávat oznámení, když se u kontaktu spustí upozornění na blízkost nebo geofence týkající se vás.</string>
     <string name="settings_notify_when_watched">Upozornit při sledování</string>
@@ -902,7 +902,8 @@
     <string name="circles_new_title">Nový kruh</string>
     <string name="circles_no_contacts">Nejprve přidejte kontakty a poté je seskupte do kruhu.</string>
     <string name="circles_title">Kruhy</string>
-    <string name="geo_section_areas">Sdílené oblasti</string>
+    <string name="geo_section_areas">Vaše oblasti</string>
+    <string name="geo_areas_private">Kontakty nevidí, kde na mapě se vaše oblasti nacházejí.</string>
     <string name="geo_section_assignments">Přiřazené geofence</string>
     <string name="onboarding_backup_confirm">Uložil jsem svůj soukromý klíč na bezpečné místo</string>
     <string name="onboarding_backup_continue">Pokračovat</string>

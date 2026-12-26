@@ -102,7 +102,7 @@
         <item quantity="other">%1$d כללים</item>
     </plurals>
     <string name="settings_geofences">גדרות גאוגרפיות</string>
-    <string name="settings_geofences_subtitle">ניהול אזורי גדר גאוגרפית משותפים</string>
+    <string name="settings_geofences_subtitle">קבלת התראות כשאנשי קשר מגיעים למקום או עוזבים אותו</string>
     <string name="settings_notify_when_tracked">התראה במעקב</string>
     <string name="settings_notify_when_tracked_subtitle">קבל התראה כאשר התראת קרבה או גדר גאוגרפית של איש קשר לגביך מופעלת.</string>
     <string name="settings_notify_when_watched">התראה כשצופים בי</string>
@@ -887,7 +887,8 @@
     <string name="circles_new_title">מעגל חדש</string>
     <string name="circles_no_contacts">הוסף תחילה אנשי קשר, ואז קבץ אותם למעגל.</string>
     <string name="circles_title">מעגלים</string>
-    <string name="geo_section_areas">אזורים משותפים</string>
+    <string name="geo_section_areas">האזורים שלך</string>
+    <string name="geo_areas_private">אנשי הקשר לא יכולים לראות היכן האזורים שלך נמצאים במפה.</string>
     <string name="geo_section_assignments">גדרות גיאוגרפיות שהוקצו</string>
     <string name="onboarding_backup_confirm">שמרתי את המפתח הפרטי שלי במקום בטוח</string>
     <string name="onboarding_backup_continue">המשך</string>

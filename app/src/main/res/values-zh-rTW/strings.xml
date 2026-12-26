@@ -100,7 +100,7 @@
         <item quantity="other">%1$d 條規則</item>
     </plurals>
     <string name="settings_geofences">地理圍欄</string>
-    <string name="settings_geofences_subtitle">管理共用的地理圍欄區域</string>
+    <string name="settings_geofences_subtitle">聯絡人抵達或離開某個地點時收到警示</string>
     <string name="settings_notify_when_tracked">被追蹤時通知</string>
     <string name="settings_notify_when_tracked_subtitle">當聯絡人針對您的鄰近或地理圍欄警示被觸發時收到通知。</string>
     <string name="settings_notify_when_watched">被查看時通知</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">新增圈子</string>
     <string name="circles_no_contacts">請先新增聯絡人，然後將他們分組為一個圈子。</string>
     <string name="circles_title">圈子</string>
-    <string name="geo_section_areas">共享區域</string>
+    <string name="geo_section_areas">您的區域</string>
+    <string name="geo_areas_private">聯絡人看不到您的區域在地圖上的位置。</string>
     <string name="geo_section_assignments">已指派的地理圍欄</string>
     <string name="onboarding_backup_confirm">我已將私鑰儲存在安全的地方</string>
     <string name="onboarding_backup_continue">繼續</string>

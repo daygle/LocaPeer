@@ -102,7 +102,7 @@
         <item quantity="other">%1$d de reguli</item>
     </plurals>
     <string name="settings_geofences">Perimetre virtuale</string>
-    <string name="settings_geofences_subtitle">Gestionați zonele de perimetru virtual partajate</string>
+    <string name="settings_geofences_subtitle">Primiți alerte când contactele ajung într-un loc sau îl părăsesc</string>
     <string name="settings_notify_when_tracked">Notificare la urmărire</string>
     <string name="settings_notify_when_tracked_subtitle">Primiți o notificare când se declanșează o alertă de proximitate sau de perimetru a unui contact referitoare la dvs.</string>
     <string name="settings_notify_when_watched">Notifică la urmărire</string>
@@ -887,7 +887,8 @@
     <string name="circles_new_title">Cerc nou</string>
     <string name="circles_no_contacts">Adaugă mai întâi contacte, apoi grupează-le într-un cerc.</string>
     <string name="circles_title">Cercuri</string>
-    <string name="geo_section_areas">Zone partajate</string>
+    <string name="geo_section_areas">Zonele dvs.</string>
+    <string name="geo_areas_private">Contactele nu pot vedea unde se află zonele dvs. pe hartă.</string>
     <string name="geo_section_assignments">Geofence atribuite</string>
     <string name="onboarding_backup_confirm">Mi-am salvat cheia privată într-un loc sigur</string>
     <string name="onboarding_backup_continue">Continuă</string>

@@ -101,7 +101,7 @@
         <item quantity="other">%1$d నియమాలు</item>
     </plurals>
     <string name="settings_geofences">జియోఫెన్సులు</string>
-    <string name="settings_geofences_subtitle">భాగస్వామ్య జియోఫెన్స్ ప్రాంతాలను నిర్వహించండి</string>
+    <string name="settings_geofences_subtitle">పరిచయాలు ఒక ప్రదేశానికి చేరుకున్నప్పుడు లేదా అక్కడి నుండి వెళ్ళినప్పుడు అలర్ట్‌లు పొందండి</string>
     <string name="settings_notify_when_tracked">ట్రాక్ చేసినప్పుడు తెలియజేయండి</string>
     <string name="settings_notify_when_tracked_subtitle">మీ కోసం కాంటాక్ట్ యొక్క సామీప్యత లేదా జియోఫెన్స్ అలర్ట్ ట్రిగ్గర్ అయినప్పుడు నోటిఫికేషన్ పొందండి.</string>
     <string name="settings_notify_when_watched">చూస్తున్నప్పుడు తెలియజేయి</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">కొత్త సర్కిల్</string>
     <string name="circles_no_contacts">ముందుగా పరిచయాలను జోడించి, ఆపై వాటిని ఒక సర్కిల్‌గా సమూహపరచండి.</string>
     <string name="circles_title">సర్కిల్‌లు</string>
-    <string name="geo_section_areas">భాగస్వామ్య ప్రాంతాలు</string>
+    <string name="geo_section_areas">మీ ప్రాంతాలు</string>
+    <string name="geo_areas_private">మీ ప్రాంతాలు మ్యాప్‌లో ఎక్కడ ఉన్నాయో పరిచయాలు చూడలేవు.</string>
     <string name="geo_section_assignments">కేటాయించిన జియోఫెన్స్‌లు</string>
     <string name="onboarding_backup_confirm">నా ప్రైవేట్ కీని సురక్షిత స్థలంలో సేవ్ చేశాను</string>
     <string name="onboarding_backup_continue">కొనసాగించండి</string>

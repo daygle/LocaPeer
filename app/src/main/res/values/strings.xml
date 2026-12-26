@@ -122,7 +122,7 @@
         <item quantity="other">%1$d rules</item>
     </plurals>
     <string name="settings_geofences">Geofences</string>
-    <string name="settings_geofences_subtitle">Manage shared geofence areas</string>
+    <string name="settings_geofences_subtitle">Get alerts when contacts arrive at or leave a place</string>
     <string name="settings_notify_when_tracked">Notify When Tracked</string>
     <string name="settings_notify_when_tracked_subtitle">Alert when contacts receive proximity or geofence notifications for you.</string>
     <string name="settings_notify_when_watched">Notify When Watched</string>
@@ -784,7 +784,8 @@
     <string name="geo_empty_contact_sub">Tap + to assign a geofence area and choose whether to alert on arrival, departure, or both.</string>
     <string name="geo_no_areas_title">No Geofences Yet</string>
     <string name="geo_no_areas_msg">Create a geofence area first from the Geofences screen, then assign it here.</string>
-    <string name="geo_section_areas">Shared Areas</string>
+    <string name="geo_section_areas">Your Areas</string>
+    <string name="geo_areas_private">Contacts can\'t see where your areas are on the map.</string>
     <string name="geo_section_assignments">Assigned Geofences</string>
     <string name="geo_radius_label">%1$s radius</string>
     <string name="geo_contacts_label">Alerts about: %1$s</string>

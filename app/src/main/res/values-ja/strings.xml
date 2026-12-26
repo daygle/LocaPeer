@@ -100,7 +100,7 @@
         <item quantity="other">%1$d 個のルール</item>
     </plurals>
     <string name="settings_geofences">ジオフェンス</string>
-    <string name="settings_geofences_subtitle">共有ジオフェンスエリアを管理</string>
+    <string name="settings_geofences_subtitle">連絡先が場所に到着または出発したときにアラートを受け取る</string>
     <string name="settings_notify_when_tracked">追跡時に通知</string>
     <string name="settings_notify_when_tracked_subtitle">連絡先の近接またはジオフェンスアラートが自分に対してトリガーされたときに通知を受け取ります。</string>
     <string name="settings_notify_when_watched">閲覧時に通知</string>
@@ -856,7 +856,8 @@
     <string name="circles_new_title">新しいサークル</string>
     <string name="circles_no_contacts">先に連絡先を追加してから、サークルにまとめてください。</string>
     <string name="circles_title">サークル</string>
-    <string name="geo_section_areas">共有エリア</string>
+    <string name="geo_section_areas">あなたのエリア</string>
+    <string name="geo_areas_private">あなたのエリアが地図上のどこにあるかは、連絡先には表示されません。</string>
     <string name="geo_section_assignments">割り当て済みジオフェンス</string>
     <string name="onboarding_backup_confirm">秘密鍵を安全な場所に保存しました</string>
     <string name="onboarding_backup_continue">続行</string>

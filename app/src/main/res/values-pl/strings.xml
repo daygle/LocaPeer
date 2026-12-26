@@ -103,7 +103,7 @@
         <item quantity="other">%1$d reguły</item>
     </plurals>
     <string name="settings_geofences">Geoogrodzenia</string>
-    <string name="settings_geofences_subtitle">Zarządzaj współdzielonymi obszarami geoogrodzeń</string>
+    <string name="settings_geofences_subtitle">Otrzymuj alerty, gdy kontakty przybywają do jakiegoś miejsca lub je opuszczają</string>
     <string name="settings_notify_when_tracked">Powiadamiaj o śledzeniu</string>
     <string name="settings_notify_when_tracked_subtitle">Otrzymuj powiadomienie, gdy u kontaktu uruchomi się dotyczący Ciebie alert zbliżeniowy lub geoogrodzenia.</string>
     <string name="settings_notify_when_watched">Powiadamiaj o obserwowaniu</string>
@@ -902,7 +902,8 @@
     <string name="circles_new_title">Nowy krąg</string>
     <string name="circles_no_contacts">Najpierw dodaj kontakty, a następnie pogrupuj je w krąg.</string>
     <string name="circles_title">Kręgi</string>
-    <string name="geo_section_areas">Udostępnione obszary</string>
+    <string name="geo_section_areas">Twoje obszary</string>
+    <string name="geo_areas_private">Kontakty nie widzą, gdzie na mapie znajdują się Twoje obszary.</string>
     <string name="geo_section_assignments">Przypisane geofence</string>
     <string name="onboarding_backup_confirm">Zapisałem swój klucz prywatny w bezpiecznym miejscu</string>
     <string name="onboarding_backup_continue">Kontynuuj</string>

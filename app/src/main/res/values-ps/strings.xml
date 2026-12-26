@@ -101,7 +101,7 @@
         <item quantity="other">%1$d قواعد</item>
     </plurals>
     <string name="settings_geofences">جیو فینسونه</string>
-    <string name="settings_geofences_subtitle">شریک شوي جیو فینس سیمې اداره کړئ</string>
+    <string name="settings_geofences_subtitle">کله چې اړیکې یو ځای ته ورسېږي یا ترې ووځي خبرتیا ترلاسه کړئ</string>
     <string name="settings_notify_when_tracked">کله چې تعقیب شي خبر ورکړئ</string>
     <string name="settings_notify_when_tracked_subtitle">کله چې ستاسو لپاره د یوې اړیکې نږدېوالی یا جیو فینس خبرتیا پیل شي نو خبرتیا ترلاسه کړئ.</string>
     <string name="settings_notify_when_watched">د کتلو پر وخت خبر کړئ</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">نوې حلقه</string>
     <string name="circles_no_contacts">لومړی اړیکې اضافه کړئ، بیا یې په یوه حلقه کې سره یوځای کړئ.</string>
     <string name="circles_title">حلقې</string>
-    <string name="geo_section_areas">شریکې سیمې</string>
+    <string name="geo_section_areas">ستاسو سیمې</string>
+    <string name="geo_areas_private">اړیکې نه شي لیدلی چې ستاسو سیمې په نقشه کې چیرته دي.</string>
     <string name="geo_section_assignments">ټاکل شوي جیو فینسونه</string>
     <string name="onboarding_backup_confirm">ما خپله شخصي کیلي په خوندي ځای کې ساتلې ده</string>
     <string name="onboarding_backup_continue">دوام ورکړئ</string>
