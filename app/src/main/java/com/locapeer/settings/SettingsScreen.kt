@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import com.locapeer.ui.components.readableOn
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,6 +30,7 @@ import com.locapeer.ui.Screen
 import com.locapeer.ui.components.CardDivider
 import com.locapeer.ui.components.rememberCountdownSeconds
 import com.locapeer.ui.components.CategoryRow
+import com.locapeer.util.nameInitial
 
 /**
  * Settings landing page. Rather than one long scroll of every control, this shows the profile
@@ -97,10 +99,10 @@ fun SettingsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            settings.displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                            nameInitial(settings.displayName),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (settings.pinColor.isNotEmpty()) Color.White
+                            color = if (settings.pinColor.isNotEmpty()) readableOn(avatarColor)
                             else MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }

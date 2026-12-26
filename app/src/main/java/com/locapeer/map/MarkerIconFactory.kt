@@ -7,10 +7,14 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.util.LruCache
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.toColorInt
+import com.locapeer.ui.components.readableOn
+import com.locapeer.util.nameInitial
 import com.locapeer.util.normalizeHexColor
 import kotlin.math.asin
 
@@ -120,9 +124,9 @@ object MarkerIconFactory {
             }
 
             // Initials
-            val initial = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+            val initial = nameInitial(displayName)
             val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0xFFFFFFFF.toInt()
+                color = readableOn(Color(fillColor)).toArgb()
                 textSize = sizePx * 0.42f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 textAlign = Paint.Align.CENTER
@@ -378,7 +382,7 @@ object MarkerIconFactory {
         bitmap.applyCanvas {
             val cx = sizePx / 2f
 
-            val baseColor = if (isSos) "#D32F2F".toColorInt()
+            val baseColor = if (isSos) SOS_PIN_COLOR.toColorInt()
                 else normalizeHexColor(pinColor).takeIf { it.isNotEmpty() }?.toColorInt()
                     ?: 0xFF4285F4.toInt()
             val haloArgb = (baseColor and 0x00FFFFFF) or 0x33000000

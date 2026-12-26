@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -46,8 +45,9 @@ internal fun <T> ColorDotPicker(
     onSelected: (T) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            title()
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Wraps where it is long, and leaves room for the name.
+            Box(Modifier.weight(1f)) { title() }
             // The dots say their own names to a screen reader.
             dots.firstOrNull { it.value == selected }?.let {
                 Text(
@@ -89,8 +89,7 @@ private fun Dot(dot: ColorDot<*>, isSelected: Boolean, modifier: Modifier, onCli
                 Icon(
                     Icons.Default.Check,
                     contentDescription = null,
-                    // Black where white would be hard to see, as on yellow.
-                    tint = if (dot.color.luminance() > 0.3f) Color.Black else Color.White,
+                    tint = readableOn(dot.color),
                     modifier = Modifier.size(20.dp)
                 )
             }

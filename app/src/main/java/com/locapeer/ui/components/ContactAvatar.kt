@@ -10,12 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.locapeer.map.contactColor
+import com.locapeer.util.nameInitial
 
 /**
  * A contact's initial on a circle in the colour of their pin on the map. [pinColor] is the one
@@ -35,11 +35,10 @@ internal fun ContactAvatar(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            name.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+            nameInitial(name),
             style = style,
             fontWeight = FontWeight.Bold,
-            // Black where white would be hard to read, as on yellow.
-            color = if (color.luminance() > 0.3f) Color.Black else Color.White
+            color = readableOn(color)
         )
     }
 }

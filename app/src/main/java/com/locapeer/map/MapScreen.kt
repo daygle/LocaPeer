@@ -18,7 +18,6 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,29 +27,31 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.locapeer.ui.components.ContactAvatar
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.locapeer.R
 import com.locapeer.data.entity.GeofenceEntity
 import com.locapeer.geofence.GeofenceColor
-import com.locapeer.R
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.onboarding.rememberPermissionRefusal
+import com.locapeer.ui.components.ContactAvatar
 import com.locapeer.ui.components.RelayStatusChip
+import com.locapeer.ui.components.rememberRelativeTimeClock
+import com.locapeer.ui.theme.*
 import com.locapeer.util.DisplayFormat
 import com.locapeer.util.GeoMath
 import com.locapeer.util.Geocoding
 import com.locapeer.util.GeofencePolygon
 import com.locapeer.util.motionLabelResource
-import com.locapeer.ui.theme.*
-import com.locapeer.ui.components.rememberRelativeTimeClock
+import com.locapeer.util.nameInitial
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 
@@ -553,7 +554,7 @@ private fun MeItem(displayName: String, hasLocation: Boolean, onLocate: () -> Un
             modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Text(displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "M", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Text(if (displayName.isBlank()) "M" else nameInitial(displayName), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
