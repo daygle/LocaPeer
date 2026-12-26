@@ -87,6 +87,18 @@ class OutboxAckTrackerTest {
         assertFalse(tracker.isAwaiting("event"))
     }
 
+    @Test fun `unanswered events are given time to leave on a slow link`() {
+        val tracker = OutboxAckTracker(ackTimeoutMs = 1_000)
+        assertEquals(0L, tracker.sendTimeMs())
+        tracker.sent("photo", "m", pendingRowId = 1, nowMs = 0, bytes = 400 * 1024)
+        tracker.sent("text", "m", pendingRowId = 2, nowMs = 0, bytes = 2 * 1024)
+        assertEquals(201_000L, tracker.sendTimeMs())
+        tracker.acknowledged("photo")
+        assertEquals(1_000L, tracker.sendTimeMs())
+        tracker.sent("video", "m", pendingRowId = 3, nowMs = 0, bytes = 100 * 1024 * 1024)
+        assertEquals("the wait has a limit", 600_000L, tracker.sendTimeMs())
+    }
+
     @Test fun `a duplicate answer counts as sent`() {
         assertTrue(OutboxAckTracker.isDuplicate("duplicate: have it"))
         assertFalse(OutboxAckTracker.isDuplicate("blocked: duplicate"))

@@ -1,5 +1,9 @@
 package com.locapeer.nostr
 
+/** The slowest upload allowed for, and the longest time allowed; see [OutboxAckTracker.sendTimeMs]. */
+private const val SLOW_UPLOAD_BYTES_PER_SECOND = 2 * 1024L
+private const val MAX_SEND_TIME_MS = 10 * 60_000L
+
 /**
  * Tracks queueable events handed to one relay's socket until the relay answers with an
  * `OK` (NIP-01). `WebSocket.send` returning true only means OkHttp buffered the frame, so a
@@ -17,13 +21,15 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
 
     /** [pendingRowId] is the outbox row the event was flushed from, or null for a live send.
      *  [eventId] is the id the relay answers for (the gift wrap's); [innerId] is the app event's
-     *  own id inside it, and [message] the frame the outbox keeps for that event. */
+     *  own id inside it, and [message] the frame the outbox keeps for that event. [bytes] is the
+     *  size of the frame that was sent. */
     data class InFlight(
         val eventId: String,
         val message: String,
         val pendingRowId: Long?,
         val sentAtMs: Long,
         val innerId: String = eventId,
+        val bytes: Int = message.length,
     )
 
     private val inFlight = LinkedHashMap<String, InFlight>()
@@ -36,9 +42,21 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
     }
 
     @Synchronized
-    fun sent(eventId: String, message: String, pendingRowId: Long?, nowMs: Long, innerId: String = eventId) {
-        inFlight[eventId] = InFlight(eventId, message, pendingRowId, nowMs, innerId)
+    fun sent(
+        eventId: String, message: String, pendingRowId: Long?, nowMs: Long, innerId: String = eventId,
+        bytes: Int = message.length
+    ) {
+        inFlight[eventId] = InFlight(eventId, message, pendingRowId, nowMs, innerId, bytes)
     }
+
+    /**
+     * How long the unanswered events may still take to leave on a very slow link. Anything sent
+     * now waits behind them, and nothing tells how far they got: the system takes a whole photo
+     * into its send buffer at once.
+     */
+    @Synchronized
+    fun sendTimeMs(): Long =
+        minOf(MAX_SEND_TIME_MS, inFlight.values.sumOf { it.bytes.toLong() } * 1_000L / SLOW_UPLOAD_BYTES_PER_SECOND)
 
     /** Events sent and still awaiting the relay's answer. */
     @Synchronized

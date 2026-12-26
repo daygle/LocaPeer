@@ -9,11 +9,13 @@ import com.locapeer.data.dao.PeerDao
 import com.locapeer.settings.AppPreferences
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -26,6 +28,8 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
@@ -58,6 +62,8 @@ class UnconfirmedEventTest {
     private class Relay : WebSocket.Factory {
         val eventIds = CopyOnWriteArrayList<String>()
         val requestIds = CopyOnWriteArrayList<String>()
+        @Volatile var eventBytes = 0
+        @Volatile var cancelled = false
         private lateinit var socket: WebSocket
         private lateinit var listener: WebSocketListener
 
@@ -69,14 +75,17 @@ class UnconfirmedEventTest {
                 override fun send(text: String): Boolean {
                     val frame = Json.parseToJsonElement(text).jsonArray
                     when (frame[0].jsonPrimitive.content) {
-                        "EVENT" -> eventIds += frame[1].jsonObject.getValue("id").jsonPrimitive.content
+                        "EVENT" -> {
+                            eventBytes += text.length
+                            eventIds += frame[1].jsonObject.getValue("id").jsonPrimitive.content
+                        }
                         "REQ" -> requestIds += frame[1].jsonPrimitive.content
                     }
                     return true
                 }
                 override fun send(bytes: ByteString) = false
                 override fun close(code: Int, reason: String?) = true
-                override fun cancel() = Unit
+                override fun cancel() { cancelled = true }
             }
             return socket
         }
@@ -90,6 +99,9 @@ class UnconfirmedEventTest {
 
         fun endHistory(wireId: String, metadata: String) =
             listener.onMessage(socket, """["EOSE","$wireId",$metadata]""")
+
+        /** Part of a message arrives. */
+        fun receive(bytes: Long) = checkNotNull(socket.request().tag(ReceivedBytes::class)).add(bytes)
     }
 
     /** A freshly started app, connected to [relay]. */
@@ -110,8 +122,8 @@ class UnconfirmedEventTest {
 
     private suspend fun queued() = db.pendingMessageDao().getIdsForRelay(url).size
 
-    private fun event(kind: Int) =
-        NostrEvent.rumor(me.second, kind, "hello", listOf(listOf("p", contact.second)), crypto)
+    private fun event(kind: Int, content: String = "hello") =
+        NostrEvent.rumor(me.second, kind, content, listOf(listOf("p", contact.second)), crypto)
 
     @Test fun `a message is sent again by the next start, and forgotten once confirmed`() = runBlocking {
         val before = Relay()
@@ -166,5 +178,64 @@ class UnconfirmedEventTest {
         relay.endHistory(finished, """["finish"]""")
 
         assertEquals(RelayUpdate.CatchUpComplete("finished"), completion.await())
+    }
+
+    @Test fun `a photo still on its way out keeps the socket until it had time to arrive`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        app.publishEvent(event(NostrEventKind.ENCRYPTED_DM, content = "x".repeat(200_000)))
+        until { relay.eventIds.isNotEmpty() }
+        // At 2 KB/s the photo needs more than one keep-alive interval, but less than three.
+        assertTrue("${relay.eventBytes} bytes", relay.eventBytes in 250_000..700_000)
+
+        app.keepAliveTick()
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        app.keepAliveTick()
+        assertFalse(relay.cancelled)
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(4))
+        app.keepAliveTick()
+        assertTrue(relay.cancelled)
+    }
+
+    /** Connects a second relay, whose history ends first after [silence] from [relay]. Returns
+     *  whether catch-up then waits for [relay], and completes once that is done too. */
+    private suspend fun catchUpWaitsFor(relay: Relay, app: NostrRelayClient, silence: () -> Unit): Boolean = coroutineScope {
+        val other = Relay()
+        app.sockets = { other }
+        app.connect("wss://other.example")
+        other.open()
+        val completion = async(start = CoroutineStart.UNDISPATCHED) {
+            withTimeout(10_000L) { app.updates.filterIsInstance<RelayUpdate.CatchUpComplete>().first() }
+        }
+        app.subscribe("catch-up", NostrFilter(historyPage = HistoryPage()))
+        silence()
+        other.endHistory(other.requestIds.last(), """["finish"]""")
+        val waited = withTimeoutOrNull(500L) { completion.join() } == null
+        relay.endHistory(relay.requestIds.last(), """["finish"]""")
+        assertEquals(RelayUpdate.CatchUpComplete("catch-up"), completion.await())
+        waited
+    }
+
+    @Test fun `catch-up does not wait for a relay that sends nothing`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        assertFalse(catchUpWaitsFor(relay, app) { ShadowSystemClock.advanceBy(Duration.ofMinutes(2)) })
+    }
+
+    @Test fun `catch-up waits for a relay in the middle of a large message`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        assertTrue(catchUpWaitsFor(relay, app) {
+            relay.receive(100_000)
+            ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        })
+    }
+
+    @Test fun `catch-up waits for a relay whose request is behind a photo`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        app.publishEvent(event(NostrEventKind.ENCRYPTED_DM, content = "x".repeat(200_000)))
+        until { relay.eventIds.isNotEmpty() }
+        assertTrue(catchUpWaitsFor(relay, app) { ShadowSystemClock.advanceBy(Duration.ofMinutes(2)) })
     }
 }
