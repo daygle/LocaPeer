@@ -23,6 +23,13 @@ private val PIN_COLORS = listOf(
 // remainder first also avoids abs(Int.MIN_VALUE) staying negative.
 internal fun pinColorIndex(hashCode: Int): Int = Math.abs(hashCode % PIN_COLORS.size)
 
+/**
+ * The contact's own colour: [pinColor] as they chose it, or one picked from their name. The map
+ * greys a pin out or turns it red on top of this.
+ */
+internal fun contactColor(displayName: String, pinColor: String): Int =
+    normalizeHexColor(pinColor).ifEmpty { PIN_COLORS[pinColorIndex(displayName.hashCode())] }.toColorInt()
+
 /** Pin geometry, in dp. The arrow layer's offset is derived from the same numbers. */
 private const val PIN_SIZE_DP = 48f
 private const val SELECTED_PIN_SIZE_DP = 60f
@@ -143,8 +150,7 @@ object MarkerIconFactory {
         when {
             isSos -> "#D32F2F".toColorInt()
             isOverdue -> "#9E9E9E".toColorInt()
-            safePinColor.isNotEmpty() -> safePinColor.toColorInt()
-            else -> PIN_COLORS[pinColorIndex(displayName.hashCode())].toColorInt()
+            else -> contactColor(displayName, safePinColor)
         }
 
     // MapLibre style pixels are density-independent. Negative Y moves the

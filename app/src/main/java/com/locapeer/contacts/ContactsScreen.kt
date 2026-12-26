@@ -20,6 +20,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
 import com.locapeer.data.entity.PeerEntity
+import com.locapeer.map.contactColor
 import com.locapeer.map.hasMapPin
 import com.locapeer.ui.components.EmptyState
 import com.locapeer.ui.components.rememberRelativeTimeClock
@@ -476,14 +479,13 @@ private fun ContactRow(
             onLongClick = if (isSelectionMode) null else onEnterSelectionMode
         ),
         leadingContent = {
+            // The colour of their pin on the map. Opaque, as a contact can send any hex colour.
+            val avatarColor = Color(contactColor(item.peer.displayName, hb?.pinColor.orEmpty())).copy(alpha = 1f)
             Box(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(
-                        if (isSelected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.primaryContainer
-                    ),
+                    .background(if (isSelected) MaterialTheme.colorScheme.primary else avatarColor),
                 contentAlignment = Alignment.Center
             ) {
                 if (isSelected) {
@@ -493,7 +495,8 @@ private fun ContactRow(
                         item.peer.displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        // Black where white would be hard to read, as on yellow.
+                        color = if (avatarColor.luminance() > 0.3f) Color.Black else Color.White
                     )
                 }
             }
