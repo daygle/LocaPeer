@@ -22,7 +22,8 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
     /** [pendingRowId] is the outbox row the event was flushed from, or null for a live send.
      *  [eventId] is the id the relay answers for (the gift wrap's); [innerId] is the app event's
      *  own id inside it, and [message] the frame the outbox keeps for that event. [bytes] is the
-     *  size of the frame that was sent. */
+     *  size of the frame that was sent, and [arrivesByMs] when even a very slow link has delivered
+     *  it. */
     data class InFlight(
         val eventId: String,
         val message: String,
@@ -30,6 +31,7 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
         val sentAtMs: Long,
         val innerId: String = eventId,
         val bytes: Int = message.length,
+        val arrivesByMs: Long = sentAtMs,
     )
 
     private val inFlight = LinkedHashMap<String, InFlight>()
@@ -46,7 +48,9 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
         eventId: String, message: String, pendingRowId: Long?, nowMs: Long, innerId: String = eventId,
         bytes: Int = message.length
     ) {
-        inFlight[eventId] = InFlight(eventId, message, pendingRowId, nowMs, innerId, bytes)
+        // It waits behind the events already on their way.
+        val arrivesByMs = nowMs + sendTimeMs(extraBytes = bytes)
+        inFlight[eventId] = InFlight(eventId, message, pendingRowId, nowMs, innerId, bytes, arrivesByMs)
     }
 
     /**
@@ -55,8 +59,10 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
      * into its send buffer at once.
      */
     @Synchronized
-    fun sendTimeMs(): Long =
-        minOf(MAX_SEND_TIME_MS, inFlight.values.sumOf { it.bytes.toLong() } * 1_000L / SLOW_UPLOAD_BYTES_PER_SECOND)
+    fun sendTimeMs(extraBytes: Int = 0): Long {
+        val bytes = extraBytes + inFlight.values.sumOf { it.bytes.toLong() }
+        return minOf(MAX_SEND_TIME_MS, bytes * 1_000L / SLOW_UPLOAD_BYTES_PER_SECOND)
+    }
 
     /** Events sent and still awaiting the relay's answer. */
     @Synchronized
@@ -73,13 +79,14 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
     @Synchronized
     fun acknowledged(eventId: String): InFlight? = inFlight.remove(eventId)
 
-    /** A flush retries timed-out durable rows. Live sends have no row to retry. */
+    /** A flush retries timed-out durable rows. Live sends have no row to retry. One that may still
+     *  be on its way is not timed out: sending a photo twice makes a slow link slower. */
     @Synchronized
     fun releaseTimedOutRows(nowMs: Long) {
         val entries = inFlight.values.iterator()
         while (entries.hasNext()) {
             val entry = entries.next()
-            if (entry.pendingRowId != null && nowMs - entry.sentAtMs >= ackTimeoutMs) entries.remove()
+            if (entry.pendingRowId != null && nowMs - entry.arrivesByMs >= ackTimeoutMs) entries.remove()
         }
     }
 

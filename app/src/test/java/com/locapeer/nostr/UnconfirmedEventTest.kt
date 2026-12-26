@@ -197,6 +197,22 @@ class UnconfirmedEventTest {
         assertTrue(relay.cancelled)
     }
 
+    @Test fun `a queue flush sends a photo again only once it had time to arrive`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        app.publishEvent(event(NostrEventKind.ENCRYPTED_DM, content = "x".repeat(200_000)))
+        until { relay.eventIds.size == 1 }
+
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        app.flushAllPending()
+        delay(500) // The flush runs in the background, and must not send anything.
+        assertEquals(1, relay.eventIds.size)
+
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(6))
+        app.flushAllPending()
+        until { relay.eventIds.size == 2 }
+    }
+
     /** Connects a second relay, whose history ends first after [silence] from [relay]. Returns
      *  whether catch-up then waits for [relay], and completes once that is done too. */
     private suspend fun catchUpWaitsFor(relay: Relay, app: NostrRelayClient, silence: () -> Unit): Boolean = coroutineScope {
