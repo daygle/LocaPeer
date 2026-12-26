@@ -288,10 +288,10 @@
         <item quantity="other">연락처 %1$d개를 제거할까요? 위치 기록도 이 기기에서 삭제됩니다.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">%1$d명의 연락처 기기에서 내가 보낸 모든 메시지를 원격 삭제할까요? 되돌릴 수 없습니다.</item>
+        <item quantity="other">내가 보낸 모든 메시지를 연락처 %1$d명의 기기에서 원격 삭제할까요? 되돌릴 수 없습니다.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">%1$d명의 연락처 기기에서 내가 공유한 모든 위치 기록을 원격 삭제할까요? 되돌릴 수 없습니다.</item>
+        <item quantity="other">내가 공유한 모든 위치 기록을 연락처 %1$d명의 기기에서 원격 삭제할까요? 되돌릴 수 없습니다.</item>
     </plurals>
 
     <string name="common_continue">계속</string>

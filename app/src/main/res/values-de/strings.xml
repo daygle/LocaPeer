@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Kontakt umbenennen</string>
     <string name="contacts_remove_contact_body">%1$s aus Ihren Kontakten entfernen? Der Standortverlauf wird lokal ebenfalls gelöscht.</string>
     <string name="contacts_leave_body">Dies entfernt Sie aus den Kontakten von %1$s und löscht alle Ihre Nachrichten und Standortdaten von seinem Gerät. Sie verlieren auch den Zugriff auf seinen Standort.</string>
-    <string name="contacts_delete_my_messages_body">Dies löscht alle Nachrichten, die Sie vom Gerät von %1$s gesendet haben. Dies kann nicht rückgängig gemacht werden.</string>
-    <string name="contacts_delete_locations_body">Dies löscht alle Standortdaten, die Sie vom Gerät von %1$s geteilt haben. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="contacts_delete_my_messages_body">Alle Nachrichten, die Sie gesendet haben, werden vom Gerät von %1$s gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="contacts_delete_locations_body">Alle Standortdaten, die Sie geteilt haben, werden vom Gerät von %1$s gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Kontakt entfernen</item>
         <item quantity="other">%1$d Kontakte entfernen</item>
@@ -292,12 +292,12 @@
         <item quantity="other">%1$d Kontakte entfernen? Der Standortverlauf wird lokal ebenfalls gelöscht.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Alle vom Gerät dieses Kontakts gesendeten Nachrichten remote löschen? Dies kann nicht rückgängig gemacht werden.</item>
-        <item quantity="other">Alle von den Geräten von %1$d Kontakten gesendeten Nachrichten remote löschen? Dies kann nicht rückgängig gemacht werden.</item>
+        <item quantity="one">Alle Nachrichten, die Sie gesendet haben, werden vom Gerät dieses Kontakts gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
+        <item quantity="other">Alle Nachrichten, die Sie gesendet haben, werden von den Geräten von %1$d Kontakten gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Den gesamten vom Gerät dieses Kontakts geteilten Standortverlauf remote löschen? Dies kann nicht rückgängig gemacht werden.</item>
-        <item quantity="other">Den gesamten von den Geräten von %1$d Kontakten geteilten Standortverlauf remote löschen? Dies kann nicht rückgängig gemacht werden.</item>
+        <item quantity="one">Alle Standortdaten, die Sie geteilt haben, werden vom Gerät dieses Kontakts gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
+        <item quantity="other">Alle Standortdaten, die Sie geteilt haben, werden von den Geräten von %1$d Kontakten gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
     </plurals>
 
     <string name="common_continue">Fortfahren</string>

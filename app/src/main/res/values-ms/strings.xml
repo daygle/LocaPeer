@@ -279,8 +279,8 @@
     <string name="contacts_rename_title">Namakan Semula Kenalan</string>
     <string name="contacts_remove_contact_body">Alih keluar %1$s daripada kenalan anda? Sejarah lokasinya juga akan dipadamkan secara setempat.</string>
     <string name="contacts_leave_body">Ini akan mengalih keluar anda daripada kenalan %1$s dan memadamkan semua mesej serta data lokasi anda daripada perantinya. Anda juga akan hilang akses kepada lokasinya.</string>
-    <string name="contacts_delete_my_messages_body">Ini akan memadamkan semua mesej yang anda hantar daripada peranti %1$s. Ini tidak boleh dibuat asal.</string>
-    <string name="contacts_delete_locations_body">Ini akan memadamkan semua data lokasi yang anda kongsi daripada peranti %1$s. Ini tidak boleh dibuat asal.</string>
+    <string name="contacts_delete_my_messages_body">Semua mesej yang anda hantar akan dipadamkan daripada peranti %1$s. Ini tidak boleh dibuat asal.</string>
+    <string name="contacts_delete_locations_body">Semua data lokasi yang anda kongsi akan dipadamkan daripada peranti %1$s. Ini tidak boleh dibuat asal.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Alih Keluar %1$d Kenalan</item>
     </plurals>
@@ -288,10 +288,10 @@
         <item quantity="other">Alih keluar %1$d kenalan? Sejarah lokasi mereka juga akan dipadamkan secara setempat.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">Padam jauh semua mesej yang anda hantar daripada peranti %1$d kenalan? Ini tidak boleh dibuat asal.</item>
+        <item quantity="other">Semua mesej yang anda hantar akan dipadamkan daripada peranti %1$d kenalan. Ini tidak boleh dibuat asal.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">Padam jauh semua sejarah lokasi yang anda kongsi daripada peranti %1$d kenalan? Ini tidak boleh dibuat asal.</item>
+        <item quantity="other">Semua data lokasi yang anda kongsi akan dipadamkan daripada peranti %1$d kenalan. Ini tidak boleh dibuat asal.</item>
     </plurals>
 
     <string name="common_continue">Teruskan</string>

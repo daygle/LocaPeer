@@ -283,8 +283,8 @@
     <string name="contacts_rename_title">שנה שם איש קשר</string>
     <string name="contacts_remove_contact_body">להסיר את %1$s מאנשי הקשר שלך? היסטוריית המיקום שלו תימחק גם מקומית.</string>
     <string name="contacts_leave_body">פעולה זו תסיר אותך מאנשי הקשר של %1$s ותמחק את כל ההודעות ונתוני המיקום שלך מהמכשיר שלו. תאבד גם את הגישה למיקום שלו.</string>
-    <string name="contacts_delete_my_messages_body">פעולה זו תמחק את כל ההודעות ששלחת מהמכשיר של %1$s. לא ניתן לבטל.</string>
-    <string name="contacts_delete_locations_body">פעולה זו תמחק את כל נתוני המיקום ששיתפת מהמכשיר של %1$s. לא ניתן לבטל.</string>
+    <string name="contacts_delete_my_messages_body">כל ההודעות ששלחת יימחקו מהמכשיר של %1$s. לא ניתן לבטל.</string>
+    <string name="contacts_delete_locations_body">כל נתוני המיקום ששיתפת יימחקו מהמכשיר של %1$s. לא ניתן לבטל.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">הסר איש קשר</item>
         <item quantity="two">הסר %1$d אנשי קשר</item>
@@ -296,14 +296,14 @@
         <item quantity="other">להסיר %1$d אנשי קשר? היסטוריית המיקום שלהם תימחק גם מקומית.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">למחוק מרחוק את כל ההודעות ששלחת מהמכשיר של איש הקשר הזה? לא ניתן לבטל.</item>
-        <item quantity="two">למחוק מרחוק את כל ההודעות ששלחת מהמכשירים של %1$d אנשי קשר? לא ניתן לבטל.</item>
-        <item quantity="other">למחוק מרחוק את כל ההודעות ששלחת מהמכשירים של %1$d אנשי קשר? לא ניתן לבטל.</item>
+        <item quantity="one">כל ההודעות ששלחת יימחקו מהמכשיר של איש הקשר הזה. לא ניתן לבטל.</item>
+        <item quantity="two">כל ההודעות ששלחת יימחקו מהמכשירים של %1$d אנשי קשר. לא ניתן לבטל.</item>
+        <item quantity="other">כל ההודעות ששלחת יימחקו מהמכשירים של %1$d אנשי קשר. לא ניתן לבטל.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">למחוק מרחוק את כל היסטוריית המיקום ששיתפת מהמכשיר של איש הקשר הזה? לא ניתן לבטל.</item>
-        <item quantity="two">למחוק מרחוק את כל היסטוריית המיקום ששיתפת מהמכשירים של %1$d אנשי קשר? לא ניתן לבטל.</item>
-        <item quantity="other">למחוק מרחוק את כל היסטוריית המיקום ששיתפת מהמכשירים של %1$d אנשי קשר? לא ניתן לבטל.</item>
+        <item quantity="one">כל נתוני המיקום ששיתפת יימחקו מהמכשיר של איש הקשר הזה. לא ניתן לבטל.</item>
+        <item quantity="two">כל נתוני המיקום ששיתפת יימחקו מהמכשירים של %1$d אנשי קשר. לא ניתן לבטל.</item>
+        <item quantity="other">כל נתוני המיקום ששיתפת יימחקו מהמכשירים של %1$d אנשי קשר. לא ניתן לבטל.</item>
     </plurals>
 
     <string name="common_continue">המשך</string>

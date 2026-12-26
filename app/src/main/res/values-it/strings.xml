@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Rinomina contatto</string>
     <string name="contacts_remove_contact_body">Rimuovere %1$s dai tuoi contatti? Anche la sua cronologia delle posizioni verrà eliminata localmente.</string>
     <string name="contacts_leave_body">Questo ti rimuoverà dai contatti di %1$s ed eliminerà tutti i tuoi messaggi e dati sulla posizione dal suo dispositivo. Perderai inoltre l\'accesso alla sua posizione.</string>
-    <string name="contacts_delete_my_messages_body">Tutti i messaggi inviati dal dispositivo di %1$s verranno eliminati. L\'azione non può essere annullata.</string>
-    <string name="contacts_delete_locations_body">Tutti i dati sulla posizione condivisi dal dispositivo di %1$s verranno eliminati. L\'azione non può essere annullata.</string>
+    <string name="contacts_delete_my_messages_body">Tutti i messaggi che hai inviato verranno eliminati dal dispositivo di %1$s. L\'azione non può essere annullata.</string>
+    <string name="contacts_delete_locations_body">Tutti i dati sulla posizione che hai condiviso verranno eliminati dal dispositivo di %1$s. L\'azione non può essere annullata.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Rimuovi contatto</item>
         <item quantity="other">Rimuovi %1$d contatti</item>
@@ -292,12 +292,12 @@
         <item quantity="other">Rimuovere %1$d contatti? Anche le loro cronologie delle posizioni verranno eliminate localmente.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Eliminare da remoto tutti i messaggi inviati dal dispositivo di questo contatto? L\'azione non può essere annullata.</item>
-        <item quantity="other">Eliminare da remoto tutti i messaggi inviati dai dispositivi di %1$d contatti? L\'azione non può essere annullata.</item>
+        <item quantity="one">Tutti i messaggi che hai inviato verranno eliminati dal dispositivo di questo contatto. L\'azione non può essere annullata.</item>
+        <item quantity="other">Tutti i messaggi che hai inviato verranno eliminati dai dispositivi di %1$d contatti. L\'azione non può essere annullata.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Eliminare da remoto tutta la cronologia delle posizioni condivisa dal dispositivo di questo contatto? L\'azione non può essere annullata.</item>
-        <item quantity="other">Eliminare da remoto tutta la cronologia delle posizioni condivisa dai dispositivi di %1$d contatti? L\'azione non può essere annullata.</item>
+        <item quantity="one">Tutti i dati sulla posizione che hai condiviso verranno eliminati dal dispositivo di questo contatto. L\'azione non può essere annullata.</item>
+        <item quantity="other">Tutti i dati sulla posizione che hai condiviso verranno eliminati dai dispositivi di %1$d contatti. L\'azione non può essere annullata.</item>
     </plurals>
 
     <string name="common_continue">Continua</string>

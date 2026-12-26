@@ -300,16 +300,16 @@
         <item quantity="other">Odebrat %1$d kontaktů? Historie jejich polohy bude také lokálně smazána.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Vzdáleně smazat všechny odeslané zprávy ze zařízení tohoto kontaktu? Nelze to vrátit zpět.</item>
-        <item quantity="few">Vzdáleně smazat všechny odeslané zprávy ze zařízení %1$d kontaktů? Nelze to vrátit zpět.</item>
-        <item quantity="many">Vzdáleně smazat všechny odeslané zprávy ze zařízení %1$d kontaktů? Nelze to vrátit zpět.</item>
-        <item quantity="other">Vzdáleně smazat všechny odeslané zprávy ze zařízení %1$d kontaktů? Nelze to vrátit zpět.</item>
+        <item quantity="one">Vzdáleně smazat ze zařízení tohoto kontaktu všechny zprávy, které jste odeslali? Nelze to vrátit zpět.</item>
+        <item quantity="few">Vzdáleně smazat ze zařízení %1$d kontaktů všechny zprávy, které jste odeslali? Nelze to vrátit zpět.</item>
+        <item quantity="many">Vzdáleně smazat ze zařízení %1$d kontaktů všechny zprávy, které jste odeslali? Nelze to vrátit zpět.</item>
+        <item quantity="other">Vzdáleně smazat ze zařízení %1$d kontaktů všechny zprávy, které jste odeslali? Nelze to vrátit zpět.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Vzdáleně smazat celou sdílenou historii polohy ze zařízení tohoto kontaktu? Nelze to vrátit zpět.</item>
-        <item quantity="few">Vzdáleně smazat celou sdílenou historii polohy ze zařízení %1$d kontaktů? Nelze to vrátit zpět.</item>
-        <item quantity="many">Vzdáleně smazat celou sdílenou historii polohy ze zařízení %1$d kontaktů? Nelze to vrátit zpět.</item>
-        <item quantity="other">Vzdáleně smazat celou sdílenou historii polohy ze zařízení %1$d kontaktů? Nelze to vrátit zpět.</item>
+        <item quantity="one">Vzdáleně smazat ze zařízení tohoto kontaktu celou historii polohy, kterou jste sdíleli? Nelze to vrátit zpět.</item>
+        <item quantity="few">Vzdáleně smazat ze zařízení %1$d kontaktů celou historii polohy, kterou jste sdíleli? Nelze to vrátit zpět.</item>
+        <item quantity="many">Vzdáleně smazat ze zařízení %1$d kontaktů celou historii polohy, kterou jste sdíleli? Nelze to vrátit zpět.</item>
+        <item quantity="other">Vzdáleně smazat ze zařízení %1$d kontaktů celou historii polohy, kterou jste sdíleli? Nelze to vrátit zpět.</item>
     </plurals>
 
     <string name="common_continue">Pokračovat</string>

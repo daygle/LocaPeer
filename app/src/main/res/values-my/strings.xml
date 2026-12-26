@@ -279,8 +279,8 @@
     <string name="contacts_rename_title">အမည်ပြောင်းရန်</string>
     <string name="contacts_remove_contact_body">%1$s ကို သင့်အဆက်အသွယ်များမှ ဖယ်ရှားမလား။ သူတို့၏ တည်နေရာမှတ်တမ်းကိုလည်း စက်ထဲမှ ဖျက်ပစ်ပါမည်။</string>
     <string name="contacts_leave_body">၎င်းသည် သင့်ကို %1$s ၏ အဆက်အသွယ်များမှ ဖယ်ရှားမည်ဖြစ်ပြီး သင့်မက်ဆေ့ဂျ်များနှင့် တည်နေရာဒေတာ အားလုံးကို သူတို့၏စက်မှ ဖျက်ပစ်ပါမည်။ သင်လည်း သူတို့၏ တည်နေရာကို မြင်ရတော့မည် မဟုတ်ပါ။</string>
-    <string name="contacts_delete_my_messages_body">%1$s ၏ စက်ပစ္စည်းမှ သင်ပေးပို့ထားသော မက်ဆေ့ဂျ်များ အားလုံးကို ဖျက်ပစ်ပါမည်။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</string>
-    <string name="contacts_delete_locations_body">%1$s ၏ စက်ပစ္စည်းသို့ သင်မျှဝေထားသော တည်နေရာဒေတာ အားလုံးကို ဖျက်ပစ်ပါမည်။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</string>
+    <string name="contacts_delete_my_messages_body">သင်ပေးပို့ထားသော မက်ဆေ့ဂျ်များ အားလုံးကို %1$s ၏ စက်ပစ္စည်းမှ ဖျက်ပစ်ပါမည်။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</string>
+    <string name="contacts_delete_locations_body">သင်မျှဝေထားသော တည်နေရာဒေတာ အားလုံးကို %1$s ၏ စက်ပစ္စည်းမှ ဖျက်ပစ်ပါမည်။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">အဆက်အသွယ် %1$d ခုကို ဖယ်ရှားရန်</item>
     </plurals>
@@ -288,10 +288,10 @@
         <item quantity="other">ဤအဆက်အသွယ် %1$d ခုကို ဖယ်ရှားမလား။ သူတို့၏ တည်နေရာမှတ်တမ်းကိုလည်း စက်ထဲမှ ဖျက်ပစ်ပါမည်။</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">ဤအဆက်အသွယ် %1$d ဦး၏ စက်ပစ္စည်းများမှ သင်ပေးပို့ထားသော မက်ဆေ့ဂျ်များ အားလုံးကို ဖျက်ပစ်မလား။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</item>
+        <item quantity="other">သင်ပေးပို့ထားသော မက်ဆေ့ဂျ်များ အားလုံးကို အဆက်အသွယ် %1$d ဦး၏ စက်ပစ္စည်းများမှ ဖျက်ပစ်ပါမည်။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">ဤအဆက်အသွယ် %1$d ဦး၏ စက်ပစ္စည်းများသို့ သင်မျှဝေထားသော တည်နေရာမှတ်တမ်း အားလုံးကို ဖျက်ပစ်မလား။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</item>
+        <item quantity="other">သင်မျှဝေထားသော တည်နေရာဒေတာ အားလုံးကို အဆက်အသွယ် %1$d ဦး၏ စက်ပစ္စည်းများမှ ဖျက်ပစ်ပါမည်။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</item>
     </plurals>
 
     <string name="common_continue">ရှေ့သို့</string>

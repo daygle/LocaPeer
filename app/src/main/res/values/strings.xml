@@ -337,8 +337,8 @@
     <string name="contacts_rename_title">Rename Contact</string>
     <string name="contacts_remove_contact_body">Remove %1$s from your contacts? Their location history will also be deleted locally.</string>
     <string name="contacts_leave_body">This will remove you from %1$s\'s contacts and delete all your messages and location data from their device. You will also lose access to their location.</string>
-    <string name="contacts_delete_my_messages_body">This will delete all messages you sent from %1$s\'s device. This cannot be undone.</string>
-    <string name="contacts_delete_locations_body">This will delete all location data you have shared from %1$s\'s device. This cannot be undone.</string>
+    <string name="contacts_delete_my_messages_body">All messages you sent will be deleted from %1$s\'s device. This cannot be undone.</string>
+    <string name="contacts_delete_locations_body">All location data you shared will be deleted from %1$s\'s device. This cannot be undone.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Remove Contact</item>
         <item quantity="other">Remove %1$d Contacts</item>
@@ -348,12 +348,12 @@
         <item quantity="other">Remove %1$d contacts? Their location history will also be deleted locally.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Remote delete all messages you sent from this contact\'s device? This cannot be undone.</item>
-        <item quantity="other">Remote delete all messages you sent from %1$d contacts\' devices? This cannot be undone.</item>
+        <item quantity="one">All messages you sent will be deleted from this contact\'s device. This cannot be undone.</item>
+        <item quantity="other">All messages you sent will be deleted from %1$d contacts\' devices. This cannot be undone.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Remote delete all location history you shared from this contact\'s device? This cannot be undone.</item>
-        <item quantity="other">Remote delete all location history you shared from %1$d contacts\' devices? This cannot be undone.</item>
+        <item quantity="one">All location data you shared will be deleted from this contact\'s device. This cannot be undone.</item>
+        <item quantity="other">All location data you shared will be deleted from %1$d contacts\' devices. This cannot be undone.</item>
     </plurals>
 
     <string name="common_continue">Continue</string>

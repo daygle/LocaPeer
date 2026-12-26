@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Canza Sunan Lamba</string>
     <string name="contacts_remove_contact_body">Shin kuna cire %1$s daga lambobinku? Tarihinsa na wuri kuma za a share shi a cikin na\'urar.</string>
     <string name="contacts_leave_body">Wannan zai cire ku daga lambobin %1$s kuma zai share dukkan saƙonku da bayanan wurinku daga na\'urarsa. Haka kuma ba za ku sake samun damar shiga wurinsa ba.</string>
-    <string name="contacts_delete_my_messages_body">Wannan zai share dukkan saƙon da kuka aika daga na\'urar %1$s. Wannan ba za a iya soke shi ba.</string>
-    <string name="contacts_delete_locations_body">Wannan zai share dukkan bayanan wurin da kuka raba daga na\'urar %1$s. Wannan ba za a iya soke shi ba.</string>
+    <string name="contacts_delete_my_messages_body">Dukkan saƙonnin da kuka aika za a share su daga na\'urar %1$s. Wannan ba za a iya soke shi ba.</string>
+    <string name="contacts_delete_locations_body">Dukkan bayanan wurin da kuka raba za a share su daga na\'urar %1$s. Wannan ba za a iya soke shi ba.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Cire Lamba</item>
         <item quantity="other">Cire Lambobi %1$d</item>
@@ -292,12 +292,12 @@
         <item quantity="other">Cire lambobi %1$d? Tarihinsu na wuri kuma za a share su a cikin na\'urar.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Share dukkan saƙon da kuka aika daga na\'urar wannan lamba daga nesa? Wannan ba za a iya soke shi ba.</item>
-        <item quantity="other">Share dukkan saƙon da kuka aika daga na\'urorin lambobi %1$d daga nesa? Wannan ba za a iya soke shi ba.</item>
+        <item quantity="one">Dukkan saƙonnin da kuka aika za a share su daga na\'urar wannan lamba. Wannan ba za a iya soke shi ba.</item>
+        <item quantity="other">Dukkan saƙonnin da kuka aika za a share su daga na\'urorin lambobi %1$d. Wannan ba za a iya soke shi ba.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Share dukkan tarihin wurin da kuka raba daga na\'urar wannan lamba daga nesa? Wannan ba za a iya soke shi ba.</item>
-        <item quantity="other">Share dukkan tarihin wurin da kuka raba daga na\'urorin lambobi %1$d daga nesa? Wannan ba za a iya soke shi ba.</item>
+        <item quantity="one">Dukkan bayanan wurin da kuka raba za a share su daga na\'urar wannan lamba. Wannan ba za a iya soke shi ba.</item>
+        <item quantity="other">Dukkan bayanan wurin da kuka raba za a share su daga na\'urorin lambobi %1$d. Wannan ba za a iya soke shi ba.</item>
     </plurals>
 
     <string name="common_continue">Ci gaba</string>

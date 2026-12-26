@@ -279,8 +279,8 @@
     <string name="contacts_rename_title">เปลี่ยนชื่อผู้ติดต่อ</string>
     <string name="contacts_remove_contact_body">นำ %1$s ออกจากรายชื่อผู้ติดต่อของคุณ? ประวัติตำแหน่งของเขาจะถูกลบออกจากเครื่องนี้ด้วย</string>
     <string name="contacts_leave_body">การดำเนินการนี้จะนำคุณออกจากรายชื่อผู้ติดต่อของ %1$s และลบข้อความและข้อมูลตำแหน่งทั้งหมดของคุณออกจากอุปกรณ์ของเขา คุณจะไม่สามารถเห็นตำแหน่งของเขาอีกด้วย</string>
-    <string name="contacts_delete_my_messages_body">การดำเนินการนี้จะลบข้อความทั้งหมดที่คุณส่งออกจากอุปกรณ์ของ %1$s ไม่สามารถเลิกทำได้</string>
-    <string name="contacts_delete_locations_body">การดำเนินการนี้จะลบข้อมูลตำแหน่งทั้งหมดที่คุณแชร์ออกจากอุปกรณ์ของ %1$s ไม่สามารถเลิกทำได้</string>
+    <string name="contacts_delete_my_messages_body">ข้อความทั้งหมดที่คุณส่งจะถูกลบออกจากอุปกรณ์ของ %1$s ไม่สามารถเลิกทำได้</string>
+    <string name="contacts_delete_locations_body">ข้อมูลตำแหน่งทั้งหมดที่คุณแชร์จะถูกลบออกจากอุปกรณ์ของ %1$s ไม่สามารถเลิกทำได้</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">นำผู้ติดต่อ %1$d รายออก</item>
     </plurals>
@@ -288,10 +288,10 @@
         <item quantity="other">นำผู้ติดต่อ %1$d รายออก? ประวัติตำแหน่งของพวกเขาจะถูกลบออกจากเครื่องนี้ด้วย</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">ลบข้อความทั้งหมดที่คุณส่งจากอุปกรณ์ของผู้ติดต่อ %1$d รายจากระยะไกล? ไม่สามารถเลิกทำได้</item>
+        <item quantity="other">ข้อความทั้งหมดที่คุณส่งจะถูกลบออกจากอุปกรณ์ของผู้ติดต่อ %1$d ราย ไม่สามารถเลิกทำได้</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">ลบประวัติตำแหน่งทั้งหมดที่คุณแชร์จากอุปกรณ์ของผู้ติดต่อ %1$d รายจากระยะไกล? ไม่สามารถเลิกทำได้</item>
+        <item quantity="other">ข้อมูลตำแหน่งทั้งหมดที่คุณแชร์จะถูกลบออกจากอุปกรณ์ของผู้ติดต่อ %1$d ราย ไม่สามารถเลิกทำได้</item>
     </plurals>
 
     <string name="common_continue">ดำเนินการต่อ</string>
