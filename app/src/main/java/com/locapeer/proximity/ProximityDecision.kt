@@ -24,6 +24,19 @@ internal const val MAX_OWN_FIX_AGE_MS = OWN_FIX_STALE_MS + OWN_FIX_CACHE_MS
  */
 internal const val OWN_FIX_REFINE_INTERVAL_MS = 5 * 60_000L
 
+/**
+ * Whether an own fix is precise enough to judge a contact [distanceMetres] from it. Half the radius
+ * leaves the other half for how imprecise the contact's position is. Far away from them any fix will
+ * do: a better one costs power and could only say the same.
+ */
+internal fun isOwnFixPreciseEnough(
+    ownAccuracyM: Double,
+    peerAccuracyM: Double,
+    distanceMetres: Double,
+    radiusMetres: Double
+): Boolean = ownAccuracyM <= radiusMetres / 2 ||
+    distanceMetres - radiusMetres > 2 * (ownAccuracyM + peerAccuracyM)
+
 /** Whether an own fix of this age (negative on clock skew) can still judge proximity. */
 internal fun isOwnFixFresh(fixAgeMs: Long): Boolean = fixAgeMs <= MAX_OWN_FIX_AGE_MS
 

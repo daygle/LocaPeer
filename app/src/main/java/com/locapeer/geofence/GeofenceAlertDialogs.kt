@@ -128,6 +128,7 @@ internal fun AssignmentDialog(
 /** One area to pick from; without [onClick] it is shown but can't be picked. */
 @Composable
 private fun AreaChoice(area: GeofenceEntity, selected: Boolean, onClick: (() -> Unit)?) {
+    val ring = remember(area.polygon) { GeofencePolygon.decode(area.polygon) }
     Surface(
         onClick = onClick ?: {},
         enabled = onClick != null,
@@ -151,9 +152,8 @@ private fun AreaChoice(area: GeofenceEntity, selected: Boolean, onClick: (() -> 
             Column {
                 Text(area.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 Text(
-                    GeofencePolygon.decode(area.polygon)?.let {
-                        stringResource(R.string.geo_polygon_summary, it.size)
-                    } ?: com.locapeer.util.DisplayFormat.distanceValue(area.radiusMetres.toDouble()),
+                    if (ring != null) stringResource(R.string.geo_polygon_summary, ring.size)
+                    else com.locapeer.util.DisplayFormat.distanceValue(area.radiusMetres.toDouble()),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

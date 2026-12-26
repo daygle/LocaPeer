@@ -102,7 +102,7 @@ class ProximityEngineTest {
     }
 
     /** The active fetches made for two positions in a row, when the last known fix has [passiveAccuracyM]. */
-    private fun activeFetches(passiveAccuracyM: Float, activeAccuracyM: Float?): Int {
+    private fun activeFetches(passiveAccuracyM: Float, activeAccuracyM: Float?, peer: HeartbeatEntity = besideUs()): Int {
         var fetches = 0
         val client = mock(FusedLocationProviderClient::class.java) { call ->
             when (call.method.name) {
@@ -123,7 +123,7 @@ class ProximityEngineTest {
         field("fusedLocation").set(engine, client)
         val main = shadowOf(Looper.getMainLooper())
         repeat(2) {
-            val done = CoroutineScope(Dispatchers.IO).launch { engine.evaluate(besideUs()) }
+            val done = CoroutineScope(Dispatchers.IO).launch { engine.evaluate(peer) }
             while (!done.isCompleted) main.idle()
         }
         return fetches
@@ -178,4 +178,11 @@ class ProximityEngineTest {
     @Test
     fun `someone already near when the schedule starts is not reported without the switch`() =
         assertEquals(0, shownInWindow(reportAtStart = false))
+
+    @Test
+    fun `an imprecise own fix will do for someone far away`() {
+        // ~111 km from us, then ~5.6 km, which 2 km either way still leaves open.
+        assertEquals(0, activeFetches(passiveAccuracyM = 2000f, activeAccuracyM = 30f, peer = besideUs().copy(lat = 1.0)))
+        assertEquals(1, activeFetches(passiveAccuracyM = 3000f, activeAccuracyM = 30f, peer = besideUs().copy(lat = 0.05)))
+    }
 }

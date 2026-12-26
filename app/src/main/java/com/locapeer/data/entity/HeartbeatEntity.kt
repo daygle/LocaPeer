@@ -76,14 +76,17 @@ data class HeartbeatEntity(
 
     /**
      * Whether this was sent before [other], from the same contact. The sender's clock decides, unless
-     * it ran ahead for [other] and is right now: until it had caught up with the time [other] claims,
-     * everything since would count as older. [other] was sent by the time it was received.
+     * it ran ahead for one of the two and was right for the other: until it had caught up with the time
+     * that one claims, everything since would count as older. It was sent by the time it was received.
      */
     fun isSentBefore(other: HeartbeatEntity): Boolean {
-        val clockCorrected = other.timestamp - other.receivedAt > CLOCK_AHEAD_MS &&
-            abs(timestamp - receivedAt) <= CLOCK_RIGHT_MS
-        return timestamp < if (clockCorrected) other.receivedAt else other.timestamp
+        val sentBy = if (clockWasAhead && other.clockWasRight) receivedAt else timestamp
+        val otherSentBy = if (other.clockWasAhead && clockWasRight) other.receivedAt else other.timestamp
+        return sentBy < otherSentBy
     }
+
+    private val clockWasAhead: Boolean get() = timestamp - receivedAt > CLOCK_AHEAD_MS
+    private val clockWasRight: Boolean get() = abs(timestamp - receivedAt) <= CLOCK_RIGHT_MS
 
     /** The parsed reject reason, or null for an accepted/legacy row. */
     val parsedRejectReason: RejectReason? get() = RejectReason.fromCode(rejectReason)

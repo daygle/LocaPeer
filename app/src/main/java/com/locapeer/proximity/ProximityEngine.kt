@@ -171,8 +171,13 @@ class ProximityEngine @Inject constructor(
         val radiusMetres = activeAlertFor(peerId)?.radiusMetres ?: return
         scheduleStart.watch(peerId, previous?.timestamp, System.currentTimeMillis())
 
-        // Half the radius leaves the other half for how imprecise the peer's position is.
-        val ownLocation = getFreshOwnLocation(neededAccuracyM = radiusMetres / 2f) ?: return
+        fun metresFrom(own: Location) =
+            GeoMath.haversineMetres(own.latitude, own.longitude, peerHeartbeat.lat, peerHeartbeat.lng)
+        val ownLocation = getFreshOwnLocation { own ->
+            isOwnFixPreciseEnough(
+                own.accuracy.toDouble(), peerHeartbeat.accuracy.toDouble(), metresFrom(own), radiusMetres.toDouble()
+            )
+        } ?: return
         // Read again: the alert may have been switched off, resized or deleted while the
         // own-location fetch was suspended.
         val alert = activeAlertFor(peerId) ?: return
@@ -200,10 +205,7 @@ class ProximityEngine @Inject constructor(
             ownFixAgeMs = ownLocation.ageMs()
         )
 
-        val distanceMetres = GeoMath.haversineMetres(
-            ownLocation.latitude, ownLocation.longitude,
-            peerHeartbeat.lat, peerHeartbeat.lng
-        )
+        val distanceMetres = metresFrom(ownLocation)
 
         val notificationSnapshot = decisionMutex.withLock {
             // A newer position arrived while this one waited; that one decides.
@@ -291,13 +293,13 @@ class ProximityEngine @Inject constructor(
 
     private fun Location.isFreshForProximity(): Boolean = isOwnFixFresh(ageMs())
 
-    private suspend fun getFreshOwnLocation(neededAccuracyM: Float): Location? = ownLocationMutex.withLock {
+    private suspend fun getFreshOwnLocation(preciseEnough: (Location) -> Boolean): Location? = ownLocationMutex.withLock {
         val now = SystemClock.elapsedRealtime()
         // A more precise fix was asked for just now and there was none.
         val refinedLately = lastImpreciseFetchAt != 0L && now - lastImpreciseFetchAt < OWN_FIX_REFINE_INTERVAL_MS
         val cached = cachedOwnLocation
         if (cached != null && now - lastOwnLocationFetchAt < OWN_FIX_CACHE_MS &&
-            cached.isFreshForProximity() && (cached.accuracy <= neededAccuracyM || refinedLately)
+            cached.isFreshForProximity() && (preciseEnough(cached) || refinedLately)
         ) {
             return@withLock cached
         }
@@ -313,7 +315,7 @@ class ProximityEngine @Inject constructor(
         // too, return null so this beat is skipped rather than measured from an old
         // place (which re-armed the alert while the user stood next to the peer).
         val passive = fetchLastLocation()?.takeIf { it.isFreshForProximity() }
-        val location = if (passive != null && (passive.accuracy <= neededAccuracyM || refinedLately)) {
+        val location = if (passive != null && (preciseEnough(passive) || refinedLately)) {
             passive
         } else {
             // A fix too imprecise for this alert counts as none, but it is kept in case the
@@ -322,7 +324,7 @@ class ProximityEngine @Inject constructor(
                 ?.takeIf { it.isFreshForProximity() }
             listOfNotNull(active, passive).minByOrNull { it.accuracy }.also {
                 lastImpreciseFetchAt =
-                    if (it != null && it.accuracy > neededAccuracyM) SystemClock.elapsedRealtime() else 0L
+                    if (it != null && !preciseEnough(it)) SystemClock.elapsedRealtime() else 0L
             }
         }
         cachedOwnLocation = location

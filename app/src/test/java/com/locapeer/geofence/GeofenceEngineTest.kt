@@ -487,4 +487,25 @@ class GeofenceEngineTest {
         assertTrue(reportedInWindow(reportAtStart = true, triggerOn = "EXIT").isEmpty())
         assertTrue(reportedInWindow(reportAtStart = true, startedMinutesAgo = 60).isEmpty())
     }
+
+    @Test
+    fun `a fix that can not tell does not report someone as inside when the schedule starts`() {
+        activeFences = listOf(
+            fence().copy(scheduleRules = Json.encodeToString(listOf(windowAroundNow(3))), reportAtStart = true)
+        )
+        seedGeofenceRow()
+        val engine = engine()
+        val now = System.currentTimeMillis()
+        val before = heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now - 5 * 60_000L)
+        // 40 m past the edge, then in the middle but give or take 2 km.
+        val past = heartbeat(0.01036, 0.005, accuracy = 10f, timestamp = now - 20_000L)
+        val coarse = heartbeat(0.005, 0.005, accuracy = 2_000f, timestamp = now - 10_000L)
+        runBlocking {
+            engine.evaluate(past, previous = before)
+            engine.evaluate(coarse, previous = past)
+            assertTrue(notifiedKeys(engine).isEmpty())
+            engine.evaluate(heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now), previous = coarse)
+        }
+        assertEquals(setOf("fence-1:$deviceId:enter"), notifiedKeys(engine))
+    }
 }

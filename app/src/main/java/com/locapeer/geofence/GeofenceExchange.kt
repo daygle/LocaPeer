@@ -291,11 +291,9 @@ object GeofenceExchange {
     }
 
     private fun areaForRing(name: String, points: List<Pair<Double, Double>>?): ImportedArea? {
-        val drawn = if (points != null && points.size >= 2 && points.first() == points.last()) {
-            points.dropLast(1)
-        } else {
-            points.orEmpty()
-        }
+        // Closed rings repeat the first point at the end, and a traced one may repeat any point.
+        val all = points.orEmpty()
+        val drawn = all.filterIndexed { i, point -> point != all[(i + 1) % all.size] }
         if (drawn.size < 3 || drawn.any { !validPoint(it.first, it.second) }) return null
         // A traced boundary can have thousands of points; the engine and the editor take fewer.
         val open = GeoMath.simplifyRing(drawn, GeofencePolygon.MAX_POINTS)

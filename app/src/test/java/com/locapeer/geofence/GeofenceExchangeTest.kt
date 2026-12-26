@@ -294,4 +294,13 @@ class GeofenceExchangeTest {
         assertEquals(MAX_IMPORTED_AREAS, json.areas.size)
         assertEquals(4, json.skipped)
     }
+
+    @Test
+    fun `a boundary that repeats points is imported without the repeats`() {
+        val kml = "<kml><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>" +
+            "0,0 0,0 0.01,0 0.01,0.01 0.01,0.01 0,0.01 0,0 0,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>"
+        assertEquals(4, GeofencePolygon.decode(GeofenceExchange.parse(kml).areas.single().polygon)?.size)
+        val onePoint = kml.replace(Regex("<coordinates>.*</coordinates>"), "<coordinates>0,0 0,0 0,0</coordinates>")
+        assertEquals(1, GeofenceExchange.parse(onePoint).skipped)
+    }
 }

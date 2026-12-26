@@ -189,9 +189,8 @@ class GeofenceEngine @Inject constructor(
             // sharper fix. Only "inside" is gated; if a fix is far enough away to be
             // "outside" even with its accuracy buffer, it is accepted so EXIT alerts fire
             // even during poor GPS reception.
-            if (inNow && wasInside != true &&
-                current.accuracy > maxOf(shape.sizeMetres * ENTER_ACCURACY_FACTOR, ENTER_ACCURACY_FLOOR_M)
-            ) {
+            val tooCoarse = current.accuracy > maxOf(shape.sizeMetres * ENTER_ACCURACY_FACTOR, ENTER_ACCURACY_FLOOR_M)
+            if (inNow && wasInside != true && tooCoarse) {
                 // Keep an "outside" seeded from the previous heartbeat. By the next one, this
                 // coarse fix is the previous heartbeat and can't seed anything, so the sharper
                 // fix would count as a first observation and the arrival would go unreported.
@@ -207,10 +206,17 @@ class GeofenceEngine @Inject constructor(
             // An assignment switched back on reports the visit that is already happening;
             // a first-ever observation (restart, brand-new assignment) still seeds silently. One
             // whose schedule has started since the last look reports it too, if the user asked for that.
-            val rules = fence.scheduleRules.toScheduleRules()
-            val started = fence.reportAtStart && scheduleStart.isDue(key, rules, nowMs)
-            val announce = announceOnNextEvaluation.remove(key) || started
-            scheduleStart.judged(key, nowMs)
+            val rules by lazy(LazyThreadSafetyMode.NONE) { fence.scheduleRules.toScheduleRules() }
+            val pending = announceOnNextEvaluation.contains(key) ||
+                (fence.reportAtStart && scheduleStart.isDue(key, rules, nowMs))
+            // Someone who counts as inside only because this fix can't show that they left is not
+            // reported as being there. The report waits for a fix that can tell.
+            val canTell = !inNow || (metresOutside == 0.0 && !tooCoarse)
+            val announce = pending && canTell
+            if (canTell) {
+                announceOnNextEvaluation -= key
+                scheduleStart.judged(key, nowMs)
+            }
             insideState[key] = inNow
             // First reliable observation for this fence+person: seed only - we don't
             // know where they came from, so neither entered nor exited can fire.
