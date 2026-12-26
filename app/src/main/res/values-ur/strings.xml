@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS بند کریں؟</string>
     <string name="map_sos_activate_msg">یہ بند کیے جانے تک ہر 15 سیکنڈ میں آپ کا مقام آپ کے مقرر کردہ SOS رابطوں کو نشر کرے گا۔</string>
     <string name="map_sos_deactivate_msg">یہ آپ کے ہنگامی رابطوں کو اعلیٰ ترجیحی مقام کی نشریات بند کر دے گا۔</string>
+    <string name="map_sos_deactivate_told">آپ کے SOS رابطوں کو بتایا جائے گا کہ یہ ختم ہو گیا ہے۔</string>
     <string name="map_activate">چالو کریں</string>
     <string name="map_deactivate">بند کریں</string>
     <string name="map_cd_style">نقشہ انداز</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">کوئی</string>
     <string name="notif_sos_title">%1$s کی طرف سے SOS!</string>
     <string name="notif_sos_text">%1$s نے (%2$s, %3$s) پر SOS چالو کیا</string>
+    <string name="notif_sos_ended_title">SOS ختم ہو گیا: %1$s</string>
+    <string name="notif_sos_ended_text">ان کے فون پر SOS بند کر دیا گیا ہے۔ سب ٹھیک ہے یا نہیں، یہ جاننے کے لیے رابطہ کریں۔</string>
     <string name="notif_supervisor_request_title">%1$s چاہتا ہے کہ آپ اس کے نگران بنیں</string>
     <string name="notif_supervisor_request_text">اس آلے سے ان لاک منظوری کی درخواستوں کی اجازت دینے کے لیے قبول کریں</string>
     <string name="notif_supervisor_request_big">زیرِ نگرانی موڈ فعال ہونے پر %1$s کو آپ کو ان لاک منظوری کی درخواستیں بھیجنے کی اجازت دینے کے لیے قبول کریں۔</string>

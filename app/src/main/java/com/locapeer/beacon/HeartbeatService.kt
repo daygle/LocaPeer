@@ -861,6 +861,7 @@ class HeartbeatService : LifecycleService() {
             ACTION_SOS_OFF -> {
                 Log.i(TAG, "SOS Mode DEACTIVATED")
                 sosCommandReceived = true
+                val wasSos = isSos
                 isSos = false
                 intervalManager.setSosMode(enabled = false)
                 sosManager.onServiceSosChanged(false)
@@ -869,6 +870,7 @@ class HeartbeatService : LifecycleService() {
                 // SOS starts the service even with location sharing switched off; once it
                 // ends, the service must not keep sharing on its own.
                 lifecycleScope.launch {
+                    if (wasSos) heartbeatSender.sendSosEnded()
                     val sharingOn = try {
                         prefs.settings.first().heartbeatEnabled
                     } catch (e: kotlinx.coroutines.CancellationException) {

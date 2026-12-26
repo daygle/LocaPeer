@@ -16,7 +16,10 @@ import com.locapeer.nostr.NostrEventKind
 import com.locapeer.notifications.NotificationHistory
 import com.locapeer.proximity.ProximityEngine
 import com.locapeer.settings.AppPreferences
+import com.locapeer.sharing.SharingSchedule
+import com.locapeer.sos.SosEndedPayload
 import com.locapeer.util.DisplayFormat
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -66,7 +69,7 @@ class SosAlertTest {
         heartbeatStore = HeartbeatStore(heartbeatDao, prefs),
         notificationHistory = mock(NotificationHistory::class.java, Answer {
             if (it.method.name == "post") shown += it.getArgument<Notification>(2) to it.getArgument<Boolean>(5)
-            Unit
+            null
         }),
         notificationRecordDao = mock(NotificationRecordDao::class.java),
     )
@@ -85,6 +88,17 @@ class SosAlertTest {
             )
         )
     }
+
+    private fun receiveEnd(endedAt: Long, quietUntilMs: Long = 0) = runBlocking {
+        events.processSosEnded(
+            NostrEvent(
+                id = "end$endedAt", pubkey = alex, createdAt = endedAt / 1000, kind = NostrEventKind.SOS_ENDED,
+                tags = emptyList(), content = Json.encodeToString(SosEndedPayload(alex, endedAt, 300, quietUntilMs))
+            )
+        )
+    }
+
+    private fun titles() = shown.map { it.first.extras.getCharSequence(Notification.EXTRA_TITLE).toString() }
 
     private fun Notification.text() = extras.getCharSequence(Notification.EXTRA_TEXT).toString()
 
@@ -137,6 +151,60 @@ class SosAlertTest {
         assertTrue(shown.isEmpty())
         receive(now - 30 * minute)
         assertEquals(1, shown.size)
+    }
+
+    @Test fun `the end of an SOS replaces its alert, and a repeat that comes after it is not shown`() {
+        receive(now - 30_000)
+        receiveEnd(now - 10_000)
+        receiveEnd(now - 10_000)
+        receive(now - 15_000)
+        assertEquals(listOf("SOS from Alex!", "SOS ended: Alex"), titles())
+        // Raised again at once: a new SOS, in the history too.
+        receive(now)
+        assertEquals("SOS from Alex!", titles().last())
+        assertEquals(listOf(true, true, true), shown.map { it.second })
+    }
+
+    @Test fun `an SOS that began and ended while this phone was off is told once`() {
+        receiveEnd(now - 60 * minute)
+        receive(now - 61 * minute)
+        assertEquals(listOf("SOS ended: Alex"), titles())
+        assertEquals(now - 60 * minute, shown.single().first.`when`)
+    }
+
+    @Test fun `the end of an earlier SOS leaves the alert of a new one`() {
+        receive(now)
+        receiveEnd(now - 60 * minute)
+        assertEquals(listOf("SOS from Alex!"), titles())
+    }
+
+    @Test fun `the end says if updates stop, which the SOS had taken back`() {
+        receive(now - 30_000)
+        receiveEnd(now, quietUntilMs = SharingSchedule.QUIET_INDEFINITELY)
+        assertEquals(
+            SharingSchedule.QUIET_INDEFINITELY, PeerQuietPeriods.quietUntil(RuntimeEnvironment.getApplication(), alex)
+        )
+    }
+
+    private fun sos(sentAt: Long, receivedAt: Long = sentAt) = HeartbeatEntity(
+        deviceId = alex, displayName = "", timestamp = sentAt, receivedAt = receivedAt, lat = 1.0, lng = 1.0,
+        accuracy = 5f, battery = 50, motionState = "WALKING", expectedIntervalSeconds = 15, isSos = true
+    )
+
+    @Test fun `an ended SOS no longer counts as one on the map`() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        assertTrue(listOf(sos(now)).withSosEnds(SosEnds.observe(context).first()).single().isSos)
+        receiveEnd(now)
+        val ends = SosEnds.observe(context).first()
+        val over = listOf(sos(now - 5_000)).withSosEnds(ends).single()
+        assertEquals(false to 300L, over.isSos to over.expectedIntervalSeconds)
+        assertTrue(listOf(sos(now + 5_000)).withSosEnds(ends).single().isSos)
+    }
+
+    @Test fun `a new SOS counts even if the sender's clock was ahead when the last one ended`() {
+        val end = SosEnd(endedAtMs = now + 40 * minute, receivedAtMs = now, intervalSeconds = 300)
+        assertTrue("the SOS that ended", end.covers(now + 39 * minute, receivedAtMs = now - minute))
+        assertEquals(false, end.covers(now + 10 * minute, receivedAtMs = now + 10 * minute))
     }
 
     @Test fun `a new SOS goes into the history again`() {

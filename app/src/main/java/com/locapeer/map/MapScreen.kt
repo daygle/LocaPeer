@@ -290,7 +290,8 @@ fun MapScreen(
                     title = { Text(if (isSosActive) stringResource(R.string.map_sos_deactivate_title) else stringResource(R.string.map_sos_activate_title)) },
                     text = {
                         Text(
-                            if (isSosActive) stringResource(R.string.map_sos_deactivate_msg)
+                            if (isSosActive) stringResource(R.string.map_sos_deactivate_msg) +
+                                "\n\n" + stringResource(R.string.map_sos_deactivate_told)
                             else stringResource(R.string.map_sos_activate_msg)
                         )
                     },

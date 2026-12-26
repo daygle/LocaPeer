@@ -136,6 +136,7 @@ private val CONTROL_KINDS = listOf(
     NostrEventKind.CIRCLE_DISBAND,
     NostrEventKind.SHARING_PAUSED,
     NostrEventKind.ARRIVAL,
+    NostrEventKind.SOS_ENDED,
     NostrEventKind.EVENT_DELETION
 )
 
@@ -396,6 +397,7 @@ class HeartbeatReceiver @Inject constructor(
                     NostrEventKind.LIVE_VIEW_REQUEST -> scope.launch { liveViewEvents.processLiveViewRequest(event) }
                     NostrEventKind.SHARING_PAUSED -> locationEvents.processSharingPaused(event)
                     NostrEventKind.ARRIVAL -> locationEvents.processArrival(event)
+                    NostrEventKind.SOS_ENDED -> locationEvents.processSosEnded(event)
                     NostrEventKind.EVENT_DELETION -> messageEvents.processDeletionEvent(event)
                 }
                 relayClient.rememberProcessed(event, saveNow = late)

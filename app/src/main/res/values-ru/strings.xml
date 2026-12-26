@@ -539,6 +539,7 @@
     <string name="map_sos_deactivate_title">Выключить SOS?</string>
     <string name="map_sos_activate_msg">Ваше местоположение будет передаваться каждые 15 секунд выбранным SOS-контактам до отключения.</string>
     <string name="map_sos_deactivate_msg">Приоритетная передача местоположения экстренным контактам будет остановлена.</string>
+    <string name="map_sos_deactivate_told">Ваши контакты для SOS получат уведомление о завершении.</string>
     <string name="map_activate">Включить</string>
     <string name="map_deactivate">Выключить</string>
     <string name="map_cd_style">Стиль карты</string>
@@ -759,6 +760,8 @@
     <string name="notif_someone">Кто-то</string>
     <string name="notif_sos_title">SOS от %1$s!</string>
     <string name="notif_sos_text">%1$s включил(а) SOS в точке (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS завершён: %1$s</string>
+    <string name="notif_sos_ended_text">SOS отключён на телефоне контакта. Свяжитесь, чтобы убедиться, что всё в порядке.</string>
     <string name="notif_supervisor_request_title">%1$s просит вас стать супервизором</string>
     <string name="notif_supervisor_request_text">Примите, чтобы разрешить запросы на одобрение разблокировки с этого устройства</string>
     <string name="notif_supervisor_request_big">Примите, чтобы %1$s мог(ла) отправлять вам запросы на одобрение разблокировки в контролируемом режиме.</string>

@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">Inaktivera SOS?</string>
     <string name="map_sos_activate_msg">Detta sänder din plats var 15:e sekund till dina utsedda SOS-kontakter tills det inaktiveras.</string>
     <string name="map_sos_deactivate_msg">Detta stoppar högprioritetssändningen av din plats till dina nödkontakter.</string>
+    <string name="map_sos_deactivate_told">Dina SOS-kontakter får veta att det har avslutats.</string>
     <string name="map_activate">Aktivera</string>
     <string name="map_deactivate">Inaktivera</string>
     <string name="map_cd_style">Kartstil</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Någon</string>
     <string name="notif_sos_title">SOS från %1$s!</string>
     <string name="notif_sos_text">%1$s har aktiverat SOS vid (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS avslutat: %1$s</string>
+    <string name="notif_sos_ended_text">SOS stängdes av på kontaktens telefon. Hör av dig för att kontrollera att allt är bra.</string>
     <string name="notif_supervisor_request_title">%1$s vill att du blir dennes tillsynsperson</string>
     <string name="notif_supervisor_request_text">Acceptera för att tillåta förfrågningar om upplåsningsgodkännande från denna enhet</string>
     <string name="notif_supervisor_request_big">Acceptera för att låta %1$s skicka förfrågningar om upplåsningsgodkännande till dig när övervakat läge är aktivt.</string>

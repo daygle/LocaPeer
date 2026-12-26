@@ -17,6 +17,7 @@ class ReceiveFloorsTest {
         assertEquals(10L, floors.floorFor(NostrEventKind.PEER_REMOVED))
         assertEquals(10L, floors.floorFor(NostrEventKind.CIRCLE_LEAVE))
         assertEquals(10L, floors.floorFor(NostrEventKind.ARRIVAL))
+        assertEquals(10L, floors.floorFor(NostrEventKind.SOS_ENDED))
         assertEquals(10L, floors.floorFor(NostrEventKind.EVENT_DELETION))
     }
 

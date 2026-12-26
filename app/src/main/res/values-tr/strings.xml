@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS devre dışı bırakılsın mı?</string>
     <string name="map_sos_activate_msg">Bu, devre dışı bırakılana kadar konumunuzu her 15 saniyede bir belirlenen SOS kişilerinize yayınlar.</string>
     <string name="map_sos_deactivate_msg">Bu, acil durum kişilerinize yapılan yüksek öncelikli konum yayınını durdurur.</string>
+    <string name="map_sos_deactivate_told">SOS kişilerinize sona erdiği bildirilecek.</string>
     <string name="map_activate">Etkinleştir</string>
     <string name="map_deactivate">Devre Dışı Bırak</string>
     <string name="map_cd_style">Harita Stili</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Birisi</string>
     <string name="notif_sos_title">%1$s kişisinden SOS!</string>
     <string name="notif_sos_text">%1$s, (%2$s, %3$s) konumunda SOS etkinleştirdi</string>
+    <string name="notif_sos_ended_title">SOS sona erdi: %1$s</string>
+    <string name="notif_sos_ended_text">Kişinin telefonunda SOS kapatıldı. Her şeyin yolunda olduğundan emin olmak için iletişime geçin.</string>
     <string name="notif_supervisor_request_title">%1$s denetleyicisi olmanızı istiyor</string>
     <string name="notif_supervisor_request_text">Bu cihazdan kilit açma onay isteklerine izin vermek için kabul edin</string>
     <string name="notif_supervisor_request_big">Denetimli mod etkinken %1$s kişisinin size kilit açma onay istekleri göndermesine izin vermek için kabul edin.</string>

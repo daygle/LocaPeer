@@ -684,6 +684,7 @@
     <string name="map_sos_deactivate_title">Deactivate SOS?</string>
     <string name="map_sos_activate_msg">This will broadcast your location every 15 seconds to your designated SOS contacts until deactivated.</string>
     <string name="map_sos_deactivate_msg">This will stop the high-priority location broadcast to your emergency contacts.</string>
+    <string name="map_sos_deactivate_told">Your SOS contacts will be told that it ended.</string>
     <string name="map_activate">Activate</string>
     <string name="map_deactivate">Deactivate</string>
     <string name="map_cd_style">Map Style</string>
@@ -906,6 +907,8 @@
     <string name="notif_someone">Someone</string>
     <string name="notif_sos_title">SOS from %1$s!</string>
     <string name="notif_sos_text">%1$s has activated SOS at (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS ended: %1$s</string>
+    <string name="notif_sos_ended_text">The SOS was turned off on their phone. Get in touch to check that all is well.</string>
     <string name="notif_supervisor_request_title">%1$s wants you to be their supervisor</string>
     <string name="notif_supervisor_request_text">Accept to allow unlock approval requests from this device</string>
     <string name="notif_supervisor_request_big">Accept to allow %1$s to send you unlock approval requests when supervised mode is active.</string>

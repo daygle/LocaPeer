@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS അപ്രാപ്തമാക്കണോ?</string>
     <string name="map_sos_activate_msg">അപ്രാപ്തമാക്കുന്നത് വരെ ഇത് ഓരോ 15 സെക്കൻഡിലും നിങ്ങളുടെ നിയുക്ത SOS കോൺടാക്റ്റുകളിലേക്ക് നിങ്ങളുടെ ലൊക്കേഷൻ പ്രക്ഷേപണം ചെയ്യും.</string>
     <string name="map_sos_deactivate_msg">ഇത് നിങ്ങളുടെ അടിയന്തര കോൺടാക്റ്റുകളിലേക്കുള്ള ഉയർന്ന മുൻഗണനയുള്ള ലൊക്കേഷൻ പ്രക്ഷേപണം നിർത്തും.</string>
+    <string name="map_sos_deactivate_told">ഇത് അവസാനിച്ചതായി നിങ്ങളുടെ SOS കോൺടാക്റ്റുകളെ അറിയിക്കും.</string>
     <string name="map_activate">പ്രവർത്തനക്ഷമമാക്കുക</string>
     <string name="map_deactivate">അപ്രാപ്തമാക്കുക</string>
     <string name="map_cd_style">മാപ്പ് ശൈലി</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">ഒരാൾ</string>
     <string name="notif_sos_title">%1$s-ൽ നിന്നുള്ള SOS!</string>
     <string name="notif_sos_text">%1$s (%2$s, %3$s)-ൽ SOS സജീവമാക്കി</string>
+    <string name="notif_sos_ended_title">SOS അവസാനിച്ചു: %1$s</string>
+    <string name="notif_sos_ended_text">അവരുടെ ഫോണിൽ SOS ഓഫാക്കി. എല്ലാം ശരിയാണോ എന്നറിയാൻ ബന്ധപ്പെടുക.</string>
     <string name="notif_supervisor_request_title">%1$s നിങ്ങളുടെ മേൽനോട്ടക്കാരനാകാൻ ആഗ്രഹിക്കുന്നു</string>
     <string name="notif_supervisor_request_text">ഈ ഉപകരണത്തിൽ നിന്നുള്ള അൺലോക്ക് അംഗീകാര അഭ്യർത്ഥനകൾ അനുവദിക്കാൻ അംഗീകരിക്കുക</string>
     <string name="notif_supervisor_request_big">മേൽനോട്ട മോഡ് സജീവമായിരിക്കുമ്പോൾ %1$s-ന് നിങ്ങൾക്ക് അൺലോക്ക് അംഗീകാര അഭ്യർത്ഥനകൾ അയയ്ക്കാൻ അനുവദിക്കുന്നതിന് അംഗീകരിക്കുക.</string>

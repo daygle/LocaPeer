@@ -13,12 +13,15 @@ internal object SosAlerts {
     /** The alert to show for an SOS sent at [sentAtMs], which is then taken as shown, or null for none. */
     fun next(context: Context, pubkey: String, sentAtMs: Long, nowMs: Long, isFresh: Boolean): SosAlert? {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val shown = sp.getString(pubkey, null)?.split(',')?.mapNotNull { it.toLongOrNull() }
-            ?.takeIf { it.size == 2 }?.let { ShownSos(it[0], it[1]) }
-        val alert = nextSosAlert(shown, sentAtMs, nowMs, isFresh) ?: return null
+        val alert = nextSosAlert(lastShown(context, pubkey), sentAtMs, nowMs, isFresh) ?: return null
         sp.edit { putString(pubkey, "$sentAtMs,$nowMs") }
         return alert
     }
+
+    fun lastShown(context: Context, pubkey: String): ShownSos? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(pubkey, null)
+            ?.split(',')?.mapNotNull { it.toLongOrNull() }
+            ?.takeIf { it.size == 2 }?.let { ShownSos(it[0], it[1]) }
 
     fun clear(context: Context, pubkey: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { remove(pubkey) }

@@ -124,6 +124,11 @@ object NostrEventKind {
      *  Older versions don't subscribe to this kind and simply never see it. */
     const val ARRIVAL = 1077
 
+    /** Contact -> contact (kind 1078): the sender switched their SOS off. Sent to their SOS contacts.
+     *  The content is a JSON [com.locapeer.sos.SosEndedPayload], with no position. Older versions
+     *  don't subscribe to this kind and keep showing the SOS. */
+    const val SOS_ENDED = 1078
+
     /** NIP-42 client authentication (kind 22242), sent only in an `["AUTH", ...]` frame in
      *  answer to a relay's challenge, never published as an event. */
     const val CLIENT_AUTH = 22242

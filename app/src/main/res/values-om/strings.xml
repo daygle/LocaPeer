@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS Cufuu?</string>
     <string name="map_sos_activate_msg">Kun hamma ati cufutti bakka ati jirtu sekondii 15 hundatti quunnamtiiwwan SOS keetiif ni tamsaasa.</string>
     <string name="map_sos_deactivate_msg">Kun tamsaasa bakka jiranii kan dursa argatu quunnamtiiwwan hatattamaa keetiif dhaaba.</string>
+    <string name="map_sos_deactivate_told">Quunnamtiiwwan SOS keetiif akka xumurame ni himama.</string>
     <string name="map_activate">Bani</string>
     <string name="map_deactivate">Cufi</string>
     <string name="map_cd_style">Bifa Kaartaa</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Nama tokko</string>
     <string name="notif_sos_title">SOS %1$s irraa!</string>
     <string name="notif_sos_text">%1$s bakka (%2$s, %3$s) irratti SOS baneera</string>
+    <string name="notif_sos_ended_title">SOS xumurameera: %1$s</string>
+    <string name="notif_sos_ended_text">SOS bilbila isaanii irratti dhaamfameera. Hundi nagaa ta\'uu mirkaneeffachuuf isaan qunnamaa.</string>
     <string name="notif_supervisor_request_title">%1$s to\'ataa kee ta\'uu barbaada</string>
     <string name="notif_supervisor_request_text">Gaaffiiwwan baninsaa meeshaa kana irraa dhufan hayyamuuf simadhu</string>
     <string name="notif_supervisor_request_big">Yeroo modiin to\'annoo hojjetutti %1$s akka siif gaaffii baninsaa ergu hayyamuuf simadhu.</string>

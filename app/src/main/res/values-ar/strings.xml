@@ -557,6 +557,7 @@
     <string name="map_sos_deactivate_title">إيقاف SOS؟</string>
     <string name="map_sos_activate_msg">سيبث هذا موقعك كل 15 ثانية إلى جهات اتصال SOS المحددة حتى يتم الإيقاف.</string>
     <string name="map_sos_deactivate_msg">سيوقف هذا بث الموقع عالي الأولوية إلى جهات اتصال الطوارئ.</string>
+    <string name="map_sos_deactivate_told">سيتم إبلاغ جهات اتصال SOS بانتهائه.</string>
     <string name="map_activate">تفعيل</string>
     <string name="map_deactivate">إيقاف</string>
     <string name="map_cd_style">نمط الخريطة</string>
@@ -785,6 +786,8 @@
     <string name="notif_someone">شخص ما</string>
     <string name="notif_sos_title">SOS من %1$s!</string>
     <string name="notif_sos_text">فعّل %1$s وضع SOS عند (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">انتهى SOS: %1$s</string>
+    <string name="notif_sos_ended_text">تم إيقاف SOS على هاتف جهة الاتصال. تواصل معها للتأكد من أن كل شيء على ما يرام.</string>
     <string name="notif_supervisor_request_title">يريد %1$s أن تكون مشرفه</string>
     <string name="notif_supervisor_request_text">اقبل للسماح بطلبات الموافقة على إلغاء القفل من هذا الجهاز</string>
     <string name="notif_supervisor_request_big">اقبل للسماح لـ %1$s بإرسال طلبات الموافقة على إلغاء القفل إليك عندما يكون الوضع الخاضع للإشراف مفعّلًا.</string>

@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">SOS를 비활성화할까요?</string>
     <string name="map_sos_activate_msg">비활성화할 때까지 15초마다 지정된 SOS 연락처에 내 위치를 전송합니다.</string>
     <string name="map_sos_deactivate_msg">긴급 연락처로의 고우선순위 위치 전송이 중단됩니다.</string>
+    <string name="map_sos_deactivate_told">SOS 연락처에 종료되었음을 알립니다.</string>
     <string name="map_activate">활성화</string>
     <string name="map_deactivate">비활성화</string>
     <string name="map_cd_style">지도 스타일</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">누군가</string>
     <string name="notif_sos_title">%1$s 님의 SOS!</string>
     <string name="notif_sos_text">%1$s 님이 (%2$s, %3$s)에서 SOS를 활성화했습니다</string>
+    <string name="notif_sos_ended_title">SOS 종료: %1$s</string>
+    <string name="notif_sos_ended_text">상대방의 휴대전화에서 SOS가 꺼졌습니다. 연락하여 괜찮은지 확인하세요.</string>
     <string name="notif_supervisor_request_title">%1$s 님이 나를 감독자로 요청합니다</string>
     <string name="notif_supervisor_request_text">이 기기의 잠금 해제 승인 요청을 허용하려면 수락하세요</string>
     <string name="notif_supervisor_request_big">감독 모드가 활성화된 동안 %1$s 님이 잠금 해제 승인 요청을 보낼 수 있도록 수락하세요.</string>

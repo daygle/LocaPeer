@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS deactiveren?</string>
     <string name="map_sos_activate_msg">Dit zendt je locatie elke 15 seconden uit naar je aangewezen SOS-contacten totdat het wordt gedeactiveerd.</string>
     <string name="map_sos_deactivate_msg">Dit stopt de locatie-uitzending met hoge prioriteit naar je noodcontacten.</string>
+    <string name="map_sos_deactivate_told">Je SOS-contacten krijgen bericht dat de SOS is beëindigd.</string>
     <string name="map_activate">Activeren</string>
     <string name="map_deactivate">Deactiveren</string>
     <string name="map_cd_style">Kaartstijl</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Iemand</string>
     <string name="notif_sos_title">SOS van %1$s!</string>
     <string name="notif_sos_text">%1$s heeft SOS geactiveerd op (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS beëindigd: %1$s</string>
+    <string name="notif_sos_ended_text">De SOS is uitgezet op de telefoon van je contact. Neem contact op om te controleren of alles in orde is.</string>
     <string name="notif_supervisor_request_title">%1$s wil dat jij toezichthouder wordt</string>
     <string name="notif_supervisor_request_text">Accepteer om ontgrendelverzoeken van dit apparaat toe te staan</string>
     <string name="notif_supervisor_request_big">Accepteer zodat %1$s je goedkeuringsverzoeken voor ontgrendeling kan sturen wanneer de toezichtmodus actief is.</string>

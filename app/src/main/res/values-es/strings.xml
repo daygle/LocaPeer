@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">¿Desactivar SOS?</string>
     <string name="map_sos_activate_msg">Esto transmitirá su ubicación cada 15 segundos a sus contactos SOS designados hasta que se desactive.</string>
     <string name="map_sos_deactivate_msg">Esto detendrá la transmisión de ubicación de alta prioridad a sus contactos de emergencia.</string>
+    <string name="map_sos_deactivate_told">Se avisará a sus contactos SOS de que ha finalizado.</string>
     <string name="map_activate">Activar</string>
     <string name="map_deactivate">Desactivar</string>
     <string name="map_cd_style">Estilo de mapa</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Alguien</string>
     <string name="notif_sos_title">¡SOS de %1$s!</string>
     <string name="notif_sos_text">%1$s ha activado SOS en (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS finalizado: %1$s</string>
+    <string name="notif_sos_ended_text">El SOS se ha desactivado en el teléfono del contacto. Póngase en contacto para comprobar que todo va bien.</string>
     <string name="notif_supervisor_request_title">%1$s quiere ser su supervisor</string>
     <string name="notif_supervisor_request_text">Acepte para permitir solicitudes de aprobación de desbloqueo desde este dispositivo</string>
     <string name="notif_supervisor_request_big">Acepte para permitir que %1$s le envíe solicitudes de aprobación de desbloqueo cuando el modo supervisado esté activo.</string>

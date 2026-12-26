@@ -22,6 +22,8 @@ import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import com.locapeer.sos.SosManager
+import com.locapeer.subscriber.SosEnds
+import com.locapeer.subscriber.withSosEnds
 import com.locapeer.subscriber.overdueAfterMs
 import com.locapeer.util.GeoMath
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -345,7 +347,9 @@ class MapViewModel @Inject constructor(
 
     private val snapshotFlow = combine(
         peerDao.getAllPeers(),
-        heartbeatDao.getLatestHeartbeatPerDevice(),
+        heartbeatDao.getLatestHeartbeatPerDevice().combine(SosEnds.observe(appContext)) { latest, ends ->
+            latest.withSosEnds(ends)
+        },
         geofenceDao.getAllGeofences(),
         geofenceAssignmentDao.observeAll(),
         // Cached public-key flow instead of ensureKeypair() so a new heartbeat doesn't

@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">Kikapcsolja az SOS-t?</string>
     <string name="map_sos_activate_msg">Ez 15 másodpercenként sugározza helyzetét a kijelölt SOS-partnereknek, amíg ki nem kapcsolja.</string>
     <string name="map_sos_deactivate_msg">Ez leállítja a kiemelt prioritású helysugárzást a vészhelyzeti partnerei felé.</string>
+    <string name="map_sos_deactivate_told">Az SOS-partnerei értesítést kapnak arról, hogy véget ért.</string>
     <string name="map_activate">Aktiválás</string>
     <string name="map_deactivate">Kikapcsolás</string>
     <string name="map_cd_style">Térképstílus</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Valaki</string>
     <string name="notif_sos_title">SOS %1$s partnertől!</string>
     <string name="notif_sos_text">%1$s SOS-t aktivált itt: (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS vége: %1$s</string>
+    <string name="notif_sos_ended_text">Az SOS-t kikapcsolták a partner telefonján. Vegye fel a kapcsolatot, hogy megtudja, minden rendben van-e.</string>
     <string name="notif_supervisor_request_title">%1$s azt szeretné, hogy Ön legyen a felügyelője</string>
     <string name="notif_supervisor_request_text">Fogadja el, hogy engedélyezze a feloldás-jóváhagyási kérelmeket erről az eszközről</string>
     <string name="notif_supervisor_request_big">Fogadja el, hogy %1$s feloldás-jóváhagyási kérelmeket küldhessen Önnek, amikor a felügyelt mód aktív.</string>

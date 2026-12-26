@@ -8,6 +8,7 @@ import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.PeerEntity
+import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.data.entity.effectivePrecision
@@ -19,8 +20,11 @@ import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
+import com.locapeer.sos.SosEndedPayload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.time.Instant
@@ -92,6 +96,60 @@ class HeartbeatSender @Inject constructor(
      * can change while the reading is being stored.
      */
     internal suspend fun send(
+        reading: HeartbeatReading,
+        awaitingFreshFix: () -> Boolean,
+        tempShareRunning: () -> Boolean
+    ) = sending.withLock { sendNow(reading, awaitingFreshFix, tempShareRunning) }
+
+    /** One at a time, so no SOS alert is dated or sent after the notice that the SOS ended. */
+    private val sending = Mutex()
+
+    /** Tells the SOS contacts that the SOS was switched off. */
+    internal suspend fun sendSosEnded() = sending.withLock {
+        try {
+            val (_, pubHex) = keyManager.ensureKeypair()
+            val settings = prefs.settings.first()
+            val nowMs = System.currentTimeMillis()
+            val intervalMs = intervalManager.cadenceIntervalMillis(settings)
+            val peers = peerDao.getAllPeers().first().associateBy { it.deviceId }
+            for (cfg in sharingConfigDao.getAll()) {
+                val peer = peers[cfg.peerDeviceId]?.takeIf { cfg.isSosContact } ?: continue
+                val quietUntilMs = when {
+                    !settings.canShareRoutineLocation || !sharesRoutinely(peer, cfg, settings) ->
+                        SharingSchedule.QUIET_INDEFINITELY
+                    isActiveSupervisor(settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex) -> 0L
+                    else -> SharingSchedule.quietUntilMs(
+                        settings.globalScheduleRules, cfg.scheduleRules(),
+                        cfg.temporaryShareEndsAtEpochSeconds?.takeIf { it > nowMs / 1000L },
+                        nowMs, quietHorizonMs(intervalMs), ZoneId.systemDefault()
+                    )
+                }
+                try {
+                    relayClient.publishEvent(
+                        NostrEvent.rumor(
+                            pubKeyHex = pubHex,
+                            kind = NostrEventKind.SOS_ENDED,
+                            content = Json.encodeToString(
+                                SosEndedPayload(pubHex, nowMs, intervalMs / 1000L, quietUntilMs)
+                            ),
+                            tags = listOf(listOf("p", peer.publicKeyHex)),
+                            crypto = crypto
+                        )
+                    )
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to tell ${peer.publicKeyHex.take(8)} that the SOS ended", e)
+                }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to tell the SOS contacts that the SOS ended", e)
+        }
+    }
+
+    private suspend fun sendNow(
         reading: HeartbeatReading,
         awaitingFreshFix: () -> Boolean,
         tempShareRunning: () -> Boolean
@@ -196,13 +254,7 @@ class HeartbeatSender @Inject constructor(
                     } else if (!shareRegular) {
                         false
                     } else {
-                        val roleAllows = peer.locationRole == PeerEntity.ROLE_SEND ||
-                                        peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE
-                        // A pause can't cut off the supervisor while supervised.
-                        val toSupervisor = isActiveSupervisor(
-                            settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex
-                        )
-                        roleAllows && (toSupervisor || (cfg?.sharingEnabled ?: true))
+                        sharesRoutinely(peer, cfg, settings)
                     }
                 }
                 // Between cadence pulses, only contacts actually watching get the
@@ -227,7 +279,7 @@ class HeartbeatSender @Inject constructor(
                 // Contacts with the same schedule would otherwise repeat the same minute scan.
                 val plannedPauses = mutableMapOf<Pair<List<ScheduleRule>, Long?>, Long>()
                 val zone = ZoneId.systemDefault()
-                val horizonMs = 2 * (cadenceIntervalSec * 1000L).coerceAtLeast(60_000L) + 60_000L
+                val horizonMs = quietHorizonMs(cadenceIntervalSec * 1000L)
                 targetRecipients.forEach { recipient ->
                     val cfg = configMap[recipient.deviceId]
                     // In an SOS the other contacts still get their regular update, not the alert.
@@ -328,6 +380,17 @@ class HeartbeatSender @Inject constructor(
         }
     }
 }
+
+/** Whether regular updates go to [peer] while sharing is on, schedules aside. */
+private fun sharesRoutinely(peer: PeerEntity, cfg: PeerSharingConfig?, settings: AppSettings): Boolean {
+    val roleAllows = peer.locationRole == PeerEntity.ROLE_SEND || peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE
+    // A pause can't cut off the supervisor while supervised.
+    val toSupervisor = isActiveSupervisor(settings.supervisionActive, settings.supervisorPubkey, peer.publicKeyHex)
+    return roleAllows && (toSupervisor || (cfg?.sharingEnabled ?: true))
+}
+
+/** How far ahead a planned pause is announced: past when the contact would call an update missed. */
+private fun quietHorizonMs(intervalMs: Long): Long = 2 * intervalMs.coerceAtLeast(60_000L) + 60_000L
 
 /**
  * While supervised, the overall schedule can't cut location off from the supervisor: a schedule set

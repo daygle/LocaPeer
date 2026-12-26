@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import com.locapeer.MainActivity
 import com.locapeer.R
+import com.locapeer.beacon.HEARTBEAT_RELAY_TTL_S
 import com.locapeer.beacon.HeartbeatPayload
 import com.locapeer.beacon.PurgeRequestPayload
 import com.locapeer.data.dao.HeartbeatDao
@@ -23,6 +24,7 @@ import com.locapeer.proximity.ProximityEngine
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.settings.AppPreferences
+import com.locapeer.sos.SosEndedPayload
 import com.locapeer.util.DisplayFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -229,9 +231,11 @@ class LocationEvents @Inject constructor(
             val outOfOrder = prevHeartbeat != null && entity.isSentBefore(prevHeartbeat)
             // They're updating again: a "hasn't updated" alert for them is now wrong.
             if (isFresh) notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
-            // Not one from before the contact was archived, nor one that a newer SOS has overtaken.
+            // Not one from before the contact was archived, nor one that a newer SOS has overtaken, nor
+            // one of an SOS that is known to be over: its end was announced.
             if (isSos && (isFresh || !broadcaster.isArchived || timestampMs > broadcaster.archivedAt) &&
-                !(outOfOrder && prevHeartbeat.isSos)
+                !(outOfOrder && prevHeartbeat.isSos) &&
+                SosEnds.get(context, canonicalDeviceId)?.covers(timestampMs, now) != true
             ) {
                 val alert = SosAlerts.next(context, canonicalDeviceId, timestampMs, now, isFresh)
                 if (alert != null) sendSosNotification(broadcaster.displayName, entity, isFresh, alert.remember)
@@ -275,13 +279,48 @@ class LocationEvents @Inject constructor(
         }
     }
 
-    private fun sendSosNotification(savedName: String, sos: HeartbeatEntity, isFresh: Boolean, remember: Boolean) {
-        // The signer (see processEvent), not the payload's own claim.
-        val senderPubkey = sos.deviceId
-        // A contact saved with no name would otherwise read "SOS from !".
-        val name = savedName.ifBlank { context.getString(R.string.fallback_unknown) }
-        // Opens the map on the person in trouble, not the app's start screen. The unique data
-        // URI keeps each sender's PendingIntent separate (extras don't take part in matching).
+    /** Kind 1078: the contact switched their SOS off. */
+    suspend fun processSosEnded(event: NostrEvent) {
+        val peer = peerDao.getPeer(event.pubkey) ?: return
+        val payload = try { json.decodeFromString<SosEndedPayload>(event.content) } catch (e: Exception) { return }
+        if (payload.deviceId != event.pubkey) return
+        val now = System.currentTimeMillis()
+        // Bounded like the SOS alerts it is compared with.
+        val endedAt = payload.endedAtMs.coerceAtMost(now + HEARTBEAT_FUTURE_SKEW_MS)
+        val end = SosEnd(endedAt, now, payload.expectedIntervalSeconds.coerceIn(0L, MAX_EXPECTED_INTERVAL_S))
+        if (!SosEnds.record(context, event.pubkey, end)) return
+        // The SOS alerts said that updates continue. After it, sharing may be off or paused again.
+        PeerQuietPeriods.record(context, event.pubkey, payload.quietUntilMs, endedAt, explicit = true)
+
+        if (now - endedAt > HEARTBEAT_RELAY_TTL_S * 1000L) return
+        if (peer.isArchived && endedAt <= peer.archivedAt) return
+        // They have raised another since: that alert stays.
+        val shown = SosAlerts.lastShown(context, event.pubkey)
+        if (shown != null && shown.sentAtMs > endedAt) return
+        // Their next one is a new SOS, however soon it comes.
+        SosAlerts.clear(context, event.pubkey)
+
+        val name = peer.displayName.ifBlank { context.getString(R.string.fallback_unknown) }
+        val text = context.getString(R.string.notif_sos_ended_text)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
+            .setSmallIcon(R.drawable.ic_notif_alert)
+            .setContentTitle(context.getString(R.string.notif_sos_ended_title, name))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setWhen(minOf(endedAt, now))
+            .setShowWhen(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(openOnMap(event.pubkey))
+            .setAutoCancel(true)
+            // No position in it, and the SOS alert it replaces showed the name on a locked screen too.
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .build()
+        notificationHistory.post(event.pubkey, NOTIF_ID_SOS, notification, event.pubkey)
+    }
+
+    /** Opens the map on the person in trouble, not the app's start screen. The unique data URI keeps
+     *  each sender's PendingIntent separate (extras don't take part in matching). */
+    private fun openOnMap(senderPubkey: String): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             setPackage(context.packageName)
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -289,10 +328,17 @@ class LocationEvents @Inject constructor(
             putExtra("navigateTo", "map")
             putExtra("highlightPeer", senderPubkey)
         }
-        val pi = PendingIntent.getActivity(
+        return PendingIntent.getActivity(
             context, "sos:$senderPubkey".hashCode(), intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+    }
+
+    private fun sendSosNotification(savedName: String, sos: HeartbeatEntity, isFresh: Boolean, remember: Boolean) {
+        // The signer (see processEvent), not the payload's own claim.
+        val senderPubkey = sos.deviceId
+        // A contact saved with no name would otherwise read "SOS from !".
+        val name = savedName.ifBlank { context.getString(R.string.fallback_unknown) }
         // Shown when it was sent, so one that arrives late doesn't read as happening now.
         val sentAt = minOf(sos.timestamp, System.currentTimeMillis())
         val positionAt = minOf(sos.positionTimeMs, sentAt)
@@ -323,7 +369,7 @@ class LocationEvents @Inject constructor(
             .setOnlyAlertOnce(!isFresh)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setContentIntent(pi)
+            .setContentIntent(openOnMap(senderPubkey))
             .setAutoCancel(true)
             // Redact the coordinate-bearing text on a locked screen; show publicVersion instead.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)

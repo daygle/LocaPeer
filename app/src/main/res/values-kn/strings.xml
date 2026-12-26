@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಬೇಕೇ?</string>
     <string name="map_sos_activate_msg">ಇದು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸುವವರೆಗೆ ಪ್ರತಿ 15 ಸೆಕೆಂಡಿಗೊಮ್ಮೆ ನಿಮ್ಮ ಗೊತ್ತುಪಡಿಸಿದ SOS ಸಂಪರ್ಕಗಳಿಗೆ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪ್ರಸಾರ ಮಾಡುತ್ತದೆ.</string>
     <string name="map_sos_deactivate_msg">ಇದು ನಿಮ್ಮ ತುರ್ತು ಸಂಪರ್ಕಗಳಿಗೆ ಹೆಚ್ಚಿನ ಆದ್ಯತೆಯ ಸ್ಥಳ ಪ್ರಸಾರವನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ.</string>
+    <string name="map_sos_deactivate_told">ಅದು ಮುಗಿದಿದೆ ಎಂದು ನಿಮ್ಮ SOS ಸಂಪರ್ಕಗಳಿಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="map_activate">ಸಕ್ರಿಯಗೊಳಿಸಿ</string>
     <string name="map_deactivate">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ</string>
     <string name="map_cd_style">ನಕ್ಷೆಯ ಶೈಲಿ</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">ಯಾರೋ ಒಬ್ಬರು</string>
     <string name="notif_sos_title">%1$s ರಿಂದ SOS!</string>
     <string name="notif_sos_text">%1$s ಅವರು (%2$s, %3$s) ನಲ್ಲಿ SOS ಸಕ್ರಿಯಗೊಳಿಸಿದ್ದಾರೆ</string>
+    <string name="notif_sos_ended_title">SOS ಮುಗಿದಿದೆ: %1$s</string>
+    <string name="notif_sos_ended_text">ಅವರ ಫೋನ್‌ನಲ್ಲಿ SOS ಆಫ್ ಮಾಡಲಾಗಿದೆ. ಎಲ್ಲವೂ ಸರಿಯಾಗಿದೆಯೇ ಎಂದು ತಿಳಿಯಲು ಸಂಪರ್ಕಿಸಿ.</string>
     <string name="notif_supervisor_request_title">%1$s ನಿಮ್ಮ ಮೇಲ್ವಿಚಾರಕರಾಗಲು ಬಯಸುತ್ತಾರೆ</string>
     <string name="notif_supervisor_request_text">ಈ ಸಾಧನದಿಂದ ಅನ್‌ಲಾಕ್ ಅನುಮೋದನೆ ವಿನಂತಿಗಳನ್ನು ಅನುಮತಿಸಲು ಒಪ್ಪಿಕೊಳ್ಳಿ</string>
     <string name="notif_supervisor_request_big">ಮೇಲ್ವಿಚಾರಣಾ ಮೋಡ್ ಸಕ್ರಿಯವಾಗಿದ್ದಾಗ %1$s ನಿಮಗೆ ಅನ್‌ಲಾಕ್ ಅನುಮೋದನೆ ವಿನಂತಿಗಳನ್ನು ಕಳುಹಿಸಲು ಅನುಮತಿಸಲು ಒಪ್ಪಿಕೊಳ್ಳಿ.</string>

@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS নিষ্ক্রিয় করবেন?</string>
     <string name="map_sos_activate_msg">এটি নিষ্ক্রিয় না করা পর্যন্ত প্রতি ১৫ সেকেন্ডে আপনার অবস্থান আপনার নির্ধারিত SOS পরিচিতিদের কাছে সম্প্রচার করবে।</string>
     <string name="map_sos_deactivate_msg">এটি আপনার জরুরি পরিচিতিদের কাছে উচ্চ-অগ্রাধিকার অবস্থান সম্প্রচার বন্ধ করবে।</string>
+    <string name="map_sos_deactivate_told">আপনার SOS পরিচিতিদের জানানো হবে যে এটি শেষ হয়েছে।</string>
     <string name="map_activate">সক্রিয় করুন</string>
     <string name="map_deactivate">নিষ্ক্রিয় করুন</string>
     <string name="map_cd_style">ম্যাপ শৈলী</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">কেউ একজন</string>
     <string name="notif_sos_title">%1$s থেকে SOS!</string>
     <string name="notif_sos_text">%1$s (%2$s, %3$s)-এ SOS সক্রিয় করেছেন</string>
+    <string name="notif_sos_ended_title">SOS শেষ হয়েছে: %1$s</string>
+    <string name="notif_sos_ended_text">তাদের ফোনে SOS বন্ধ করা হয়েছে। সব ঠিক আছে কি না জানতে যোগাযোগ করুন।</string>
     <string name="notif_supervisor_request_title">%1$s চান আপনি তাদের তত্ত্বাবধায়ক হন</string>
     <string name="notif_supervisor_request_text">এই ডিভাইস থেকে আনলক অনুমোদন অনুরোধের অনুমতি দিতে গ্রহণ করুন</string>
     <string name="notif_supervisor_request_big">তত্ত্বাবধায়িত মোড সক্রিয় থাকাকালীন %1$s-কে আপনার কাছে আনলক অনুমোদন অনুরোধ পাঠাতে দিতে গ্রহণ করুন।</string>

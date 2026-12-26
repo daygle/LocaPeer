@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS Seqet Bikim?</string>
     <string name="map_sos_activate_msg">Ev dê heya ku were seqetkirin her 15 saniyan cihê we ji têkiliyên weyên SOS ên diyarkirî re biweşîne.</string>
     <string name="map_sos_deactivate_msg">Ev dê weşandina cihê ya bi pêşîniya bilind ji têkiliyên weyên acîl re rawestîne.</string>
+    <string name="map_sos_deactivate_told">Dê ji têkiliyên weyên SOS re were gotin ku ew bi dawî bûye.</string>
     <string name="map_activate">Çalak bike</string>
     <string name="map_deactivate">Seqet bike</string>
     <string name="map_cd_style">Şêweya Nexşeyê</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Kesek</string>
     <string name="notif_sos_title">SOS ji %1$s!</string>
     <string name="notif_sos_text">%1$s li (%2$s, %3$s) SOS çalak kir</string>
+    <string name="notif_sos_ended_title">SOS bi dawî bû: %1$s</string>
+    <string name="notif_sos_ended_text">SOS li ser telefona wan hate girtin. Bi wan re têkilî daynin da ku hûn bizanin her tişt baş e.</string>
     <string name="notif_supervisor_request_title">%1$s dixwaze bibe çavdêrê we</string>
     <string name="notif_supervisor_request_text">Ji bo ku destûr bidin daxwazên vekirinê ji vê amûrê, qebûl bikin</string>
     <string name="notif_supervisor_request_big">Dema moda çavdêriyê çalak be qebûl bikin da ku bila %1$s daxwazên pejirandina vekirinê ji we re bişîne.</string>

@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS ይጠፋ?</string>
     <string name="map_sos_activate_msg">ይህ እስኪጠፋ ድረስ አካባቢዎን በየ15 ሰከንዱ ለተመረጡት የSOS እውቂያዎችዎ ያስተላልፋል።</string>
     <string name="map_sos_deactivate_msg">ይህ ከፍተኛ ቅድሚያ የሚሰጠውን የአካባቢ ስርጭት ለአደጋ ጊዜ እውቂያዎችዎ ያቆማል።</string>
+    <string name="map_sos_deactivate_told">ማብቃቱ ለSOS እውቂያዎችዎ ይነገራቸዋል።</string>
     <string name="map_activate">አብራ</string>
     <string name="map_deactivate">አጥፋ</string>
     <string name="map_cd_style">የካርታ አይነት</string>
@@ -734,6 +735,8 @@
     <string name="notif_someone">አንድ ሰው</string>
     <string name="notif_sos_title">SOS ከ%1$s!</string>
     <string name="notif_sos_text">%1$s በ(%2$s, %3$s) SOS አብርተዋል</string>
+    <string name="notif_sos_ended_title">SOS አብቅቷል፦ %1$s</string>
+    <string name="notif_sos_ended_text">SOS በስልካቸው ላይ ጠፍቷል። ሁሉም ነገር ደህና መሆኑን ለማረጋገጥ ያነጋግሯቸው።</string>
     <string name="notif_supervisor_request_title">%1$s የእርስዎ ተቆጣጣሪ መሆን ይፈልጋሉ</string>
     <string name="notif_supervisor_request_text">ከዚህ መሣሪያ የመክፈቻ ጥያቄዎችን ለመፍቀድ ይቀበሉ</string>
     <string name="notif_supervisor_request_big">የቁጥጥር ሁነታ ንቁ ሲሆን %1$s የመክፈቻ ጥያቄዎችን እንዲልክልዎ ለመፍቀድ ይቀበሉ።</string>

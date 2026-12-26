@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">Nyahaktifkan SOS?</string>
     <string name="map_sos_activate_msg">Ini akan menyiarkan lokasi anda setiap 15 saat kepada kenalan SOS yang ditetapkan sehingga dinyahaktifkan.</string>
     <string name="map_sos_deactivate_msg">Ini akan menghentikan siaran lokasi keutamaan tinggi kepada kenalan kecemasan anda.</string>
+    <string name="map_sos_deactivate_told">Kenalan SOS anda akan dimaklumkan bahawa SOS telah tamat.</string>
     <string name="map_activate">Aktifkan</string>
     <string name="map_deactivate">Nyahaktifkan</string>
     <string name="map_cd_style">Gaya Peta</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">Seseorang</string>
     <string name="notif_sos_title">SOS daripada %1$s!</string>
     <string name="notif_sos_text">%1$s telah mengaktifkan SOS di (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS tamat: %1$s</string>
+    <string name="notif_sos_ended_text">SOS telah dimatikan pada telefon mereka. Hubungi mereka untuk memastikan semuanya baik.</string>
     <string name="notif_supervisor_request_title">%1$s mahu anda menjadi penyelianya</string>
     <string name="notif_supervisor_request_text">Terima untuk membenarkan permintaan kelulusan buka kunci daripada peranti ini</string>
     <string name="notif_supervisor_request_big">Terima untuk membenarkan %1$s menghantar permintaan kelulusan buka kunci kepada anda apabila mod diselia aktif.</string>

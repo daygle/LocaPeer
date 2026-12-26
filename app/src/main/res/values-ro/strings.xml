@@ -530,6 +530,7 @@
     <string name="map_sos_deactivate_title">Dezactivați SOS?</string>
     <string name="map_sos_activate_msg">Aceasta vă va transmite locația la fiecare 15 secunde către contactele SOS desemnate, până la dezactivare.</string>
     <string name="map_sos_deactivate_msg">Aceasta va opri transmisia prioritară a locației către contactele de urgență.</string>
+    <string name="map_sos_deactivate_told">Contactele SOS vor fi anunțate că s-a încheiat.</string>
     <string name="map_activate">Activați</string>
     <string name="map_deactivate">Dezactivați</string>
     <string name="map_cd_style">Stilul hărții</string>
@@ -746,6 +747,8 @@
     <string name="notif_someone">Cineva</string>
     <string name="notif_sos_title">SOS de la %1$s!</string>
     <string name="notif_sos_text">%1$s a activat SOS la (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS încheiat: %1$s</string>
+    <string name="notif_sos_ended_text">SOS a fost dezactivat pe telefonul contactului. Luați legătura pentru a verifica dacă totul este în regulă.</string>
     <string name="notif_supervisor_request_title">%1$s vrea să îi fiți supraveghetor</string>
     <string name="notif_supervisor_request_text">Acceptați pentru a permite cereri de aprobare a deblocării de pe acest dispozitiv</string>
     <string name="notif_supervisor_request_big">Acceptați pentru a permite lui %1$s să vă trimită cereri de aprobare a deblocării când modul supravegheat este activ.</string>

@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS-ті өшіру керек пе?</string>
     <string name="map_sos_activate_msg">Бұл өшірілгенге дейін орналасқан жеріңізді әр 15 секунд сайын тағайындалған SOS контактілеріне көрсетеді.</string>
     <string name="map_sos_deactivate_msg">Бұл төтенше жағдай контактілеріне жоғары басымдықты орын көрсетуді тоқтатады.</string>
+    <string name="map_sos_deactivate_told">SOS контактілеріңізге оның аяқталғаны хабарланады.</string>
     <string name="map_activate">Қосу</string>
     <string name="map_deactivate">Өшіру</string>
     <string name="map_cd_style">Карта стилі</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Біреу</string>
     <string name="notif_sos_title">%1$s-ден SOS!</string>
     <string name="notif_sos_text">%1$s (%2$s, %3$s) нүктесінде SOS сигналын қосты</string>
+    <string name="notif_sos_ended_title">SOS аяқталды: %1$s</string>
+    <string name="notif_sos_ended_text">Контактінің телефонында SOS өшірілді. Бәрі жақсы екенін білу үшін хабарласыңыз.</string>
     <string name="notif_supervisor_request_title">%1$s сіздің бақылаушыңыз болғысы келеді</string>
     <string name="notif_supervisor_request_text">Осы құрылғыдан құлыпты ашу сұрауларын мақұлдауға келісу</string>
     <string name="notif_supervisor_request_big">Бақылау режимі белсенді болғанда %1$s-ге құлыпты ашу сұрауларын жіберуге рұқсат беру үшін қабылдаңыз.</string>
