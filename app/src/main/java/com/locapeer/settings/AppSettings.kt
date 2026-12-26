@@ -117,7 +117,7 @@ data class AppSettings(
     val notifyOnTrackingAlerts: Boolean = false,
     /** Alert when a contact starts watching this device live (selects our pin). */
     val notifyWhenWatched: Boolean = false,
-    /** Let two fingers turn the main map. Off keeps north at the top, with no compass. */
+    /** Let the main map turn and tilt. Off keeps it flat with north at the top, and no compass or 2D/3D button. */
     val mapRotationEnabled: Boolean = true,
     /** Draw geofence circles on the map. Off by default so the map stays uncluttered. */
     val showGeofencesOnMap: Boolean = false,

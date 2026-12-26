@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">स्थान सेट केलेले नाही</string>
     <string name="settings_pick_location_on_map">नकाशावर स्थान निवडा</string>
     <string name="settings_default_zoom_level">डीफॉल्ट झूम स्तर</string>
-    <string name="settings_map_rotation">नकाशा फिरवण्याची परवानगी द्या</string>
-    <string name="settings_map_rotation_subtitle">दोन बोटांनी नकाशा फिरवा</string>
+    <string name="settings_map_rotation">नकाशा फिरवण्याची आणि कलवण्याची परवानगी द्या</string>
+    <string name="settings_map_rotation_subtitle">दोन बोटांनी नकाशा फिरवा किंवा कलवा</string>
     <string name="settings_map_pin_colour">नकाशा पिन रंग</string>
 
     <!-- बॅटरी आणि कार्यक्षमता -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">जिओफेन्सेस लपवा</string>
     <string name="map_cd_follow">माझे अनुसरण करा</string>
     <string name="map_cd_face_north">नकाशा उत्तरेकडे फिरवा</string>
+    <string name="map_cd_view_3d">3D दृश्य</string>
+    <string name="map_cd_view_2d">2D दृश्य</string>
     <string name="map_cd_friends">मित्र</string>
     <string name="map_no_friends">अद्याप कोणत्याही मित्रांचा मागोवा घेतला जात नाही</string>
     <string name="map_you">तुम्ही</string>

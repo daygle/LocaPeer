@@ -8,12 +8,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -23,12 +26,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import com.google.gson.JsonArray
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.gestures.RotateGestureDetector
+import org.maplibre.android.gestures.ShoveGestureDetector
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
@@ -50,6 +55,8 @@ import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.atan2
+import kotlin.math.roundToInt
 
 /** Where a marker's icon sits relative to its coordinate. */
 enum class MarkerAnchor(internal val value: String) { BOTTOM(Property.ICON_ANCHOR_BOTTOM), CENTER(Property.ICON_ANCHOR_CENTER) }
@@ -110,39 +117,77 @@ data class MapLine(val points: List<LatLng>, val argb: Int, val widthDp: Float =
 class LocaMapController internal constructor(val map: MapLibreMap, val view: MapView) {
     val zoom: Double get() = map.cameraPosition.zoom
 
-    /** The user asked for north at the top, and has not turned the map by hand since. */
-    private var facingNorth = false
+    /** The angles the user asked for with a button, until they turn or tilt the map by hand. */
+    private var bearingGoal: Double? = null
+    private var tiltGoal: Double? = null
 
     init {
         map.addOnRotateListener(object : MapLibreMap.OnRotateListener {
-            override fun onRotateBegin(detector: RotateGestureDetector) { facingNorth = false }
+            override fun onRotateBegin(detector: RotateGestureDetector) { bearingGoal = null }
             override fun onRotate(detector: RotateGestureDetector) {}
             override fun onRotateEnd(detector: RotateGestureDetector) {}
         })
+        map.addOnShoveListener(object : MapLibreMap.OnShoveListener {
+            override fun onShoveBegin(detector: ShoveGestureDetector) { tiltGoal = null }
+            override fun onShove(detector: ShoveGestureDetector) {}
+            override fun onShoveEnd(detector: ShoveGestureDetector) {}
+        })
     }
 
-    fun animateTo(lat: Double, lng: Double, zoom: Double? = null) {
-        val target = LatLng(lat, lng)
-        // Following someone re-centres the map often, and a new move ends the one under way. Each
-        // one finishes a turn to north, or the map would stop part of the way round.
-        val update = if (facingNorth) {
-            val position = CameraPosition.Builder(map.cameraPosition).target(target).bearing(0.0)
-            CameraUpdateFactory.newCameraPosition((if (zoom == null) position else position.zoom(zoom)).build())
-        } else if (zoom == null) CameraUpdateFactory.newLatLng(target) else CameraUpdateFactory.newLatLngZoom(target, zoom)
-        map.animateCamera(update)
+    fun animateTo(lat: Double, lng: Double, zoom: Double? = null) = animate(LatLng(lat, lng), zoom)
+
+    /**
+     * Following someone re-centres the map often, and a new move ends the one under way. Each one
+     * finishes the turn or tilt the user asked for, or the map would stop part of the way there.
+     * Whatever is not set here stays as it is.
+     */
+    private fun animate(target: LatLng? = null, zoom: Double? = null) {
+        val position = CameraPosition.Builder().target(target)
+        zoom?.let { position.zoom(it) }
+        bearingGoal?.let { position.bearing(it) }
+        tiltGoal?.let { position.tilt(it) }
+        map.animateCamera(CameraUpdateFactory.newCameraPosition(position.build()))
     }
 
-    /** Whether two fingers can turn the map. Taking that away also turns it back to north. */
+    /**
+     * Whether two fingers can turn and tilt the map. Taking that away also puts it back flat, with
+     * north at the top.
+     */
     fun setCanRotate(canRotate: Boolean) {
         map.uiSettings.isRotateGesturesEnabled = canRotate
-        // Only if it is turned: a needless move would end one under way, such as the first framing.
-        if (!canRotate && map.cameraPosition.bearing != 0.0) faceNorth()
+        map.uiSettings.isTiltGesturesEnabled = canRotate
+        // Only if it is needed: a move here would end one under way, such as the first framing.
+        val position = map.cameraPosition
+        if (!canRotate && (position.bearing != 0.0 || position.tilt != 0.0)) faceNorth()
     }
 
-    /** Turn the map so that north is at the top again. */
+    /** Put north at the top again, with the map flat. */
     fun faceNorth() {
-        facingNorth = true
-        map.animateCamera(CameraUpdateFactory.bearingTo(0.0))
+        bearingGoal = 0.0
+        tiltGoal = 0.0
+        animate()
+    }
+
+    /** Lean the map back for the 3D view, or lay it flat again. */
+    fun setTilted(tilted: Boolean) {
+        tiltGoal = if (tilted) MAP_MAX_TILT else 0.0
+        animate()
+    }
+
+    /**
+     * Which way something heading [heading] degrees from north at ([lat], [lng]) goes on the screen,
+     * in degrees clockwise from straight up. On a tilted map streets run together into the
+     * distance, so this depends on the place as well.
+     */
+    fun headingOnScreen(lat: Double, lng: Double, heading: Double): Double {
+        val position = map.cameraPosition
+        val flat = heading - position.bearing
+        if (position.tilt < 1.0) return flat
+        val (aheadLat, aheadLng) = MapGeometry.pointAlong(lat, lng, heading, 10 * MapGeometry.metresPerDp(lat, position.zoom))
+        val from = map.projection.toScreenLocation(LatLng(lat, lng))
+        val ahead = map.projection.toScreenLocation(LatLng(aheadLat, aheadLng))
+        val angle = Math.toDegrees(atan2((ahead.x - from.x).toDouble(), (from.y - ahead.y).toDouble()))
+        return if (angle.isFinite()) angle else flat
     }
 
     fun moveTo(lat: Double, lng: Double, zoom: Double? = null) {
@@ -222,6 +267,9 @@ private const val OSM_MAX_ZOOM = 19f
 /** MapLibre zoom (512 px world) at which OSM tiles stop gaining detail; a little overzoom is fine. */
 private const val MAP_MAX_ZOOM = 19.0
 
+/** How far the map leans back in the 3D view, in degrees. Further, and street names are too squashed to read. */
+private const val MAP_MAX_TILT = 50.0
+
 /**
  * The app's map: OpenStreetMap raster tiles rendered by MapLibre Native, with optional dark
  * styling, bitmap markers, circles and lines, plus the scale bar and compass overlays.
@@ -237,13 +285,13 @@ fun LocaMap(
     isDark: Boolean = false,
     markers: List<MapMarker> = emptyList(),
     arrows: List<MapArrow> = emptyList(),
-    /** Signed viewport translation, in style pixels, that puts every arrow's rotation centre on its pin. */
-    arrowTranslationY: Float = 0f,
+    /** How far below its point on the map each arrow's centre goes, in style pixels: negative, up to the pin's ring. */
+    arrowOffsetY: Float = 0f,
     circles: List<MapCircle> = emptyList(),
     polygons: List<MapPolygon> = emptyList(),
     lines: List<MapLine> = emptyList(),
     showScaleBar: Boolean = false,
-    /** Lets the user turn the map with two fingers, with a compass that turns it back to north. */
+    /** Lets the user turn and tilt the map, with a compass that puts it back and a 2D/3D button. */
     canRotate: Boolean = false,
     onMarkerClick: ((String) -> Unit)? = null,
     onMapClick: ((LatLng) -> Boolean)? = null,
@@ -284,6 +332,8 @@ fun LocaMap(
     var loaded by remember { mutableStateOf<Pair<LocaMapController, Style>?>(null) }
     var camera by remember { mutableStateOf<Pair<Double, Double>?>(null) } // (lat, zoom)
     var bearing by remember { mutableDoubleStateOf(0.0) }
+    var tilt by remember { mutableDoubleStateOf(0.0) }
+    var cameraMoves by remember { mutableIntStateOf(0) }
     val registeredImages = remember { HashSet<String>() }
     // A number per bitmap. identityHashCode can be the same for two of them, which would show one
     // person's pin with another's picture.
@@ -328,7 +378,8 @@ fun LocaMap(
         mapView.getMapAsync { map ->
             if (disposed.get()) return@getMapAsync
             map.uiSettings.apply {
-                isRotateGesturesEnabled = false // see setCanRotate
+                // See setCanRotate for these two.
+                isRotateGesturesEnabled = false
                 isTiltGesturesEnabled = false
                 isCompassEnabled = false
                 isLogoEnabled = false
@@ -336,6 +387,7 @@ fun LocaMap(
                 isAttributionEnabled = false
             }
             map.setMaxZoomPreference(MAP_MAX_ZOOM)
+            map.setMaxPitchPreference(MAP_MAX_TILT)
             // OnMoveListener covers pan/drag only, not pinch or double-tap zoom, so a user
             // can zoom in on whatever they are following without breaking the follow.
             map.addOnMoveListener(object : MapLibreMap.OnMoveListener {
@@ -349,11 +401,15 @@ fun LocaMap(
                 val position = map.cameraPosition
                 camera = (position.target?.latitude ?: 0.0) to position.zoom
                 bearing = position.bearing
+                tilt = position.tilt
+                cameraMoves++
             }
             map.addOnCameraIdleListener {
                 val position = map.cameraPosition
                 camera = (position.target?.latitude ?: 0.0) to position.zoom
                 bearing = position.bearing
+                tilt = position.tilt
+                cameraMoves++
                 position.target?.let { cameraIdle?.invoke(it, position.zoom) }
             }
             map.addOnMapClickListener { point ->
@@ -415,34 +471,41 @@ fun LocaMap(
         registeredImages.removeAll(toRemove)
         toRemove.forEach { style.removeImage(it) }
     }
-    // iconOffset rotates with the symbol. Translate in viewport space so the
-    // ring centre stays fixed above the bottom anchor at every bearing.
-    LaunchedEffect(loaded, arrowTranslationY) {
-        loaded?.second?.getLayerAs<SymbolLayer>(ARROW_LAYER)?.setProperties(
-            PropertyFactory.iconTranslate(arrayOf(0f, arrowTranslationY))
-        )
-    }
-    LaunchedEffect(loaded, arrows) {
+    LaunchedEffect(loaded, arrows, arrowOffsetY) {
         val style = loaded?.second ?: return@LaunchedEffect
         val used = HashSet<String>()
-        val features = arrows.map { a ->
+        val icons = arrows.map { a ->
             val key = "arrow-icon-" + imageId(a.icon)
             if (used.add(key) && !registeredArrowImages.contains(key)) {
                 if (a.icon.density == Bitmap.DENSITY_NONE) a.icon.density = densityDpi
                 style.addImage(key, a.icon)
                 registeredArrowImages.add(key)
             }
-            Feature.fromGeometry(Point.fromLngLat(a.lng, a.lat)).apply {
-                addStringProperty("id", a.id)
-                addStringProperty("icon", key)
-                addNumberProperty("rot", a.rotationDegrees)
-                addNumberProperty("z", a.zIndex)
-            }
+            key
         }
-        style.getSourceAs<GeoJsonSource>(ARROW_SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(features))
-        val toRemove = registeredArrowImages - used
-        registeredArrowImages.removeAll(toRemove)
-        toRemove.forEach { style.removeImage(it) }
+        // Where an arrow points on the screen depends on how the map lies. Whole degrees are enough
+        // for the eye, and keep a moving map from redrawing the arrows every frame.
+        val controller = loaded?.first ?: return@LaunchedEffect
+        snapshotFlow {
+            cameraMoves
+            arrows.map { controller.headingOnScreen(it.lat, it.lng, it.rotationDegrees.toDouble()).roundToInt() }
+        }.collect { rotations ->
+            val features = arrows.mapIndexed { index, a ->
+                val rotation = rotations[index].toDouble()
+                val (offsetX, offsetY) = MapGeometry.offsetBeforeRotation(rotation, arrowOffsetY.toDouble())
+                Feature.fromGeometry(Point.fromLngLat(a.lng, a.lat)).apply {
+                    addStringProperty("id", a.id)
+                    addStringProperty("icon", icons[index])
+                    addNumberProperty("rot", rotation)
+                    addProperty("offset", JsonArray().apply { add(offsetX); add(offsetY) })
+                    addNumberProperty("z", a.zIndex)
+                }
+            }
+            style.getSourceAs<GeoJsonSource>(ARROW_SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(features))
+            val toRemove = registeredArrowImages - used
+            registeredArrowImages.removeAll(toRemove)
+            toRemove.forEach { style.removeImage(it) }
+        }
     }
     LaunchedEffect(loaded, circles, polygons) {
         val style = loaded?.second ?: return@LaunchedEffect
@@ -482,7 +545,12 @@ fun LocaMap(
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         // Read inside, so a moving camera redraws the scale bar and not the whole map each frame.
         if (showScaleBar) MapScaleBar(camera = { camera }, isDark = isDark)
-        if (canRotate) MapCompass(bearing = { bearing }, onClick = { loaded?.first?.faceNorth() })
+        if (canRotate) {
+            MapCompass(bearing = { bearing }, tilt = { tilt }, onClick = { loaded?.first?.faceNorth() })
+            // A lean of less than a degree looks flat.
+            val tilted by remember { derivedStateOf { tilt >= 1.0 } }
+            MapTiltButton(tilted = tilted, onClick = { loaded?.first?.setTilted(!tilted) })
+        }
         MapAttribution(isDark = isDark)
         overlay()
     }
@@ -542,16 +610,16 @@ private fun addOverlayLayers(style: Style) {
     )
     // Below the pins, so an arrow never covers the eye badge of a contact who is watching. Each one
     // rotates about its own centre, which the offset places on the pin's ring, so the bearing is a
-    // property of the feature and never a new bitmap.
+    // property of the feature and never a new bitmap. It has to be the icon's offset: a layer
+    // translation slides along the ground, which takes arrows off their pins on a tilted map.
     style.addLayer(
         SymbolLayer(ARROW_LAYER, ARROW_SOURCE).withProperties(
             PropertyFactory.iconImage(Expression.get("icon")),
             PropertyFactory.iconRotate(Expression.get("rot")),
-            // The direction is measured from north, so an arrow turns with the map; pins stay upright.
-            PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
+            PropertyFactory.iconOffset(Expression.get("offset")),
+            PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT),
             PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT),
             PropertyFactory.iconAnchor(Property.ICON_ANCHOR_CENTER),
-            PropertyFactory.iconTranslateAnchor(Property.ICON_TRANSLATE_ANCHOR_VIEWPORT),
             PropertyFactory.iconAllowOverlap(true),
             PropertyFactory.iconIgnorePlacement(true),
             PropertyFactory.symbolSortKey(Expression.get("z")),
@@ -561,6 +629,9 @@ private fun addOverlayLayers(style: Style) {
         SymbolLayer(MARKER_LAYER, MARKER_SOURCE).withProperties(
             PropertyFactory.iconImage(Expression.get("icon")),
             PropertyFactory.iconAnchor(Expression.get("anchor")),
+            // On a tilted map MapLibre shrinks distant icons, but not ones with an offset, as the
+            // arrows have. This gives both the same size, so an arrow still fits its pin.
+            PropertyFactory.iconOffset(arrayOf(0f, 0f)),
             PropertyFactory.iconAllowOverlap(true),
             PropertyFactory.iconIgnorePlacement(true),
             PropertyFactory.symbolSortKey(Expression.get("z")),

@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">କୌଣସି ସ୍ଥାନ ସେଟ୍ ହୋଇନାହିଁ</string>
     <string name="settings_pick_location_on_map">ମାନଚିତ୍ରରେ ସ୍ଥାନ ବାଛନ୍ତୁ</string>
     <string name="settings_default_zoom_level">ଡିଫଲ୍ଟ ଜୁମ୍ ସ୍ତର</string>
-    <string name="settings_map_rotation">ମାନଚିତ୍ର ଘୂରାଇବାକୁ ଅନୁମତି ଦିଅନ୍ତୁ</string>
-    <string name="settings_map_rotation_subtitle">ଦୁଇଟି ଆଙ୍ଗୁଳିରେ ମାନଚିତ୍ର ଘୂରାନ୍ତୁ</string>
+    <string name="settings_map_rotation">ମାନଚିତ୍ର ଘୂରାଇବା ଓ ଢଳାଇବାକୁ ଅନୁମତି ଦିଅନ୍ତୁ</string>
+    <string name="settings_map_rotation_subtitle">ଦୁଇଟି ଆଙ୍ଗୁଳିରେ ମାନଚିତ୍ର ଘୂରାନ୍ତୁ କିମ୍ବା ଢଳାନ୍ତୁ</string>
     <string name="settings_map_pin_colour">ମାନଚିତ୍ର ପିନ୍ ରଙ୍ଗ</string>
 
     <!-- ବ୍ୟାଟେରୀ ଏବଂ ପ୍ରଦର୍ଶନ -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">ଜିଓଫେନ୍ସ ଲୁଚାନ୍ତୁ</string>
     <string name="map_cd_follow">ମୋତେ ଅନୁସରଣ କରନ୍ତୁ</string>
     <string name="map_cd_face_north">ମାନଚିତ୍ରକୁ ଉତ୍ତର ଦିଗକୁ ଘୂରାନ୍ତୁ</string>
+    <string name="map_cd_view_3d">3D ଦୃଶ୍ୟ</string>
+    <string name="map_cd_view_2d">2D ଦୃଶ୍ୟ</string>
     <string name="map_cd_friends">ବନ୍ଧୁମାନେ</string>
     <string name="map_no_friends">ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ବନ୍ଧୁ ଟ୍ରାକ୍ ହୋଇନାହାଁନ୍ତି</string>
     <string name="map_you">ଆପଣ</string>

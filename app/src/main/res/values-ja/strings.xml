@@ -129,8 +129,8 @@
     <string name="settings_no_location_set">位置未設定</string>
     <string name="settings_pick_location_on_map">マップ上で位置を選択</string>
     <string name="settings_default_zoom_level">デフォルトのズームレベル</string>
-    <string name="settings_map_rotation">地図の回転を許可</string>
-    <string name="settings_map_rotation_subtitle">2本の指で地図を回転します</string>
+    <string name="settings_map_rotation">地図の回転と傾きを許可</string>
+    <string name="settings_map_rotation_subtitle">2本の指で地図を回転または傾けます</string>
     <string name="settings_map_pin_colour">マップピンの色</string>
 
     <!-- バッテリーとパフォーマンス -->
@@ -525,6 +525,8 @@
     <string name="map_cd_hide_geofences">ジオフェンスを隠す</string>
     <string name="map_cd_follow">追従</string>
     <string name="map_cd_face_north">地図を北向きに戻す</string>
+    <string name="map_cd_view_3d">3D表示</string>
+    <string name="map_cd_view_2d">2D表示</string>
     <string name="map_cd_friends">友達</string>
     <string name="map_no_friends">まだ追跡している友達はいません</string>
     <string name="map_you">自分</string>

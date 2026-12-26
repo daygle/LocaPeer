@@ -129,8 +129,8 @@
     <string name="settings_no_location_set">ยังไม่ได้กำหนดตำแหน่ง</string>
     <string name="settings_pick_location_on_map">เลือกตำแหน่งบนแผนที่</string>
     <string name="settings_default_zoom_level">ระดับการซูมเริ่มต้น</string>
-    <string name="settings_map_rotation">อนุญาตให้หมุนแผนที่</string>
-    <string name="settings_map_rotation_subtitle">หมุนแผนที่ด้วยสองนิ้ว</string>
+    <string name="settings_map_rotation">อนุญาตให้หมุนและเอียงแผนที่</string>
+    <string name="settings_map_rotation_subtitle">หมุนหรือเอียงแผนที่ด้วยสองนิ้ว</string>
     <string name="settings_map_pin_colour">สีหมุดแผนที่</string>
 
     <!-- Battery &amp; Performance -->
@@ -525,6 +525,8 @@
     <string name="map_cd_hide_geofences">ซ่อนรั้วเสมือน</string>
     <string name="map_cd_follow">ตามฉัน</string>
     <string name="map_cd_face_north">หมุนแผนที่ไปทางทิศเหนือ</string>
+    <string name="map_cd_view_3d">มุมมอง 3 มิติ</string>
+    <string name="map_cd_view_2d">มุมมอง 2 มิติ</string>
     <string name="map_cd_friends">เพื่อน</string>
     <string name="map_no_friends">ยังไม่มีการติดตามใคร</string>
     <string name="map_you">คุณ</string>

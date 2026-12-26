@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">Konum ayarlanmadı</string>
     <string name="settings_pick_location_on_map">Haritadan Konum Seç</string>
     <string name="settings_default_zoom_level">Varsayılan Yakınlaştırma</string>
-    <string name="settings_map_rotation">Harita Döndürmeye İzin Ver</string>
-    <string name="settings_map_rotation_subtitle">Haritayı iki parmağınızla döndürün</string>
+    <string name="settings_map_rotation">Harita Döndürmeye ve Eğmeye İzin Ver</string>
+    <string name="settings_map_rotation_subtitle">Haritayı iki parmağınızla döndürün veya eğin</string>
     <string name="settings_map_pin_colour">Harita İğnesi Rengi</string>
 
     <!-- Battery &amp; Performance -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">Coğrafi çitleri gizle</string>
     <string name="map_cd_follow">Beni Takip Et</string>
     <string name="map_cd_face_north">Haritayı kuzeye döndür</string>
+    <string name="map_cd_view_3d">3D görünüm</string>
+    <string name="map_cd_view_2d">2D görünüm</string>
     <string name="map_cd_friends">Arkadaşlar</string>
     <string name="map_no_friends">Henüz takip edilen kimse yok</string>
     <string name="map_you">Siz</string>

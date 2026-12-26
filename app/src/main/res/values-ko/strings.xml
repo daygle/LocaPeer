@@ -129,8 +129,8 @@
     <string name="settings_no_location_set">설정된 위치 없음</string>
     <string name="settings_pick_location_on_map">지도에서 위치 선택</string>
     <string name="settings_default_zoom_level">기본 확대 수준</string>
-    <string name="settings_map_rotation">지도 회전 허용</string>
-    <string name="settings_map_rotation_subtitle">두 손가락으로 지도를 돌립니다</string>
+    <string name="settings_map_rotation">지도 회전 및 기울이기 허용</string>
+    <string name="settings_map_rotation_subtitle">두 손가락으로 지도를 돌리거나 기울입니다</string>
     <string name="settings_map_pin_colour">지도 핀 색상</string>
 
     <!-- Battery &amp; Performance -->
@@ -525,6 +525,8 @@
     <string name="map_cd_hide_geofences">지오펜스 숨기기</string>
     <string name="map_cd_follow">나를 따라오기</string>
     <string name="map_cd_face_north">지도를 북쪽으로 돌리기</string>
+    <string name="map_cd_view_3d">3D 보기</string>
+    <string name="map_cd_view_2d">2D 보기</string>
     <string name="map_cd_friends">친구</string>
     <string name="map_no_friends">아직 추적 중인 사람이 없습니다</string>
     <string name="map_you">나</string>

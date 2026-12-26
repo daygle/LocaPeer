@@ -129,8 +129,8 @@
     <string name="settings_no_location_set">တည်နေရာ သတ်မှတ်ထားခြင်း မရှိပါ</string>
     <string name="settings_pick_location_on_map">မြေပုံပေါ်တွင် တည်နေရာ ရွေးချယ်ပါ</string>
     <string name="settings_default_zoom_level">ပုံသေ ချဲ့ကြည့်မှု အဆင့်</string>
-    <string name="settings_map_rotation">မြေပုံလှည့်ခြင်းကို ခွင့်ပြုပါ</string>
-    <string name="settings_map_rotation_subtitle">လက်နှစ်ချောင်းဖြင့် မြေပုံကို လှည့်ပါ</string>
+    <string name="settings_map_rotation">မြေပုံလှည့်ခြင်းနှင့် စောင်းခြင်းကို ခွင့်ပြုပါ</string>
+    <string name="settings_map_rotation_subtitle">လက်နှစ်ချောင်းဖြင့် မြေပုံကို လှည့်ပါ သို့မဟုတ် စောင်းပါ</string>
     <string name="settings_map_pin_colour">မြေပုံပင် အရောင်</string>
 
     <!-- ဘက်ထရီနှင့် စွမ်းဆောင်ရည် -->
@@ -525,6 +525,8 @@
     <string name="map_cd_hide_geofences">ဂျီအိုခြံစည်းရိုးများ ဖျောက်ရန်</string>
     <string name="map_cd_follow">ကျွန်ုပ်နောက်သို့ လိုက်ပါ</string>
     <string name="map_cd_face_north">မြေပုံကို မြောက်ဘက်သို့ လှည့်ပါ</string>
+    <string name="map_cd_view_3d">3D မြင်ကွင်း</string>
+    <string name="map_cd_view_2d">2D မြင်ကွင်း</string>
     <string name="map_cd_friends">သူငယ်ချင်းများ</string>
     <string name="map_no_friends">ခြေရာခံထားသော သူငယ်ချင်းများ မရှိသေးပါ</string>
     <string name="map_you">သင်</string>

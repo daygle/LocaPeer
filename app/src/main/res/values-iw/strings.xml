@@ -131,8 +131,8 @@
     <string name="settings_no_location_set">לא הוגדר מיקום</string>
     <string name="settings_pick_location_on_map">בחר מיקום במפה</string>
     <string name="settings_default_zoom_level">רמת זום ברירת מחדל</string>
-    <string name="settings_map_rotation">אפשר סיבוב מפה</string>
-    <string name="settings_map_rotation_subtitle">סובב את המפה בשתי אצבעות</string>
+    <string name="settings_map_rotation">אפשר סיבוב והטיה של המפה</string>
+    <string name="settings_map_rotation_subtitle">סובב או הטה את המפה בשתי אצבעות</string>
     <string name="settings_map_pin_colour">צבע סיכת המפה</string>
 
     <!-- Battery &amp; Performance -->
@@ -543,6 +543,8 @@
     <string name="map_cd_hide_geofences">הסתר גדרות גאוגרפיות</string>
     <string name="map_cd_follow">עקוב אחריי</string>
     <string name="map_cd_face_north">סובב את המפה לצפון</string>
+    <string name="map_cd_view_3d">תצוגת תלת־ממד</string>
+    <string name="map_cd_view_2d">תצוגת דו־ממד</string>
     <string name="map_cd_friends">חברים</string>
     <string name="map_no_friends">עדיין לא עוקבים אחר אף אחד</string>
     <string name="map_you">אתה</string>

@@ -50,7 +50,7 @@ class MarkerIconFactoryTest {
             val geometry = MarkerIconFactory.arrowGeometry(density)
             val radius = (density * 48f).toInt() / 2f - 2f
             // Up from the pin's bottom edge, past its tail, to the middle of the ring.
-            assertEquals(-(radius + density * 11f), geometry.translationY * density, 0.01f)
+            assertEquals(-(radius + density * 11f), geometry.offsetY * density, 0.01f)
             // Room for the arrow's tip and its outline, whichever way it points.
             assertEquals((2f * (radius + density * 20f)).toInt(), geometry.canvasPx)
         }

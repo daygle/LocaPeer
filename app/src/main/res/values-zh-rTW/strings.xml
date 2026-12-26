@@ -129,8 +129,8 @@
     <string name="settings_no_location_set">未設定位置</string>
     <string name="settings_pick_location_on_map">在地圖上選擇位置</string>
     <string name="settings_default_zoom_level">預設縮放等級</string>
-    <string name="settings_map_rotation">允許旋轉地圖</string>
-    <string name="settings_map_rotation_subtitle">用兩指旋轉地圖</string>
+    <string name="settings_map_rotation">允許旋轉和傾斜地圖</string>
+    <string name="settings_map_rotation_subtitle">用兩指旋轉或傾斜地圖</string>
     <string name="settings_map_pin_colour">地圖圖釘顏色</string>
 
     <!-- Battery &amp; Performance -->
@@ -525,6 +525,8 @@
     <string name="map_cd_hide_geofences">隱藏地理圍欄</string>
     <string name="map_cd_follow">跟隨我</string>
     <string name="map_cd_face_north">將地圖轉回正北</string>
+    <string name="map_cd_view_3d">3D 檢視</string>
+    <string name="map_cd_view_2d">2D 檢視</string>
     <string name="map_cd_friends">朋友</string>
     <string name="map_no_friends">還沒有追蹤任何人</string>
     <string name="map_you">您</string>

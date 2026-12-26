@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">இருப்பிடம் அமைக்கப்படவில்லை</string>
     <string name="settings_pick_location_on_map">வரைபடத்தில் இருப்பிடத்தைத் தேர்ந்தெடு</string>
     <string name="settings_default_zoom_level">இயல்புநிலை பெரிதாக்க நிலை</string>
-    <string name="settings_map_rotation">வரைபடச் சுழற்சியை அனுமதி</string>
-    <string name="settings_map_rotation_subtitle">இரண்டு விரல்களால் வரைபடத்தைத் திருப்புங்கள்</string>
+    <string name="settings_map_rotation">வரைபடச் சுழற்சி மற்றும் சாய்வை அனுமதி</string>
+    <string name="settings_map_rotation_subtitle">இரண்டு விரல்களால் வரைபடத்தைத் திருப்புங்கள் அல்லது சாயுங்கள்</string>
     <string name="settings_map_pin_colour">வரைபட ஊசி நிறம்</string>
 
     <!-- பேட்டரி &amp; செயல்திறன் -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">ஜியோஃபென்ஸ்களை மறை</string>
     <string name="map_cd_follow">என்னைப் பின்தொடர்</string>
     <string name="map_cd_face_north">வரைபடத்தை வடக்கு நோக்கித் திருப்பு</string>
+    <string name="map_cd_view_3d">3D காட்சி</string>
+    <string name="map_cd_view_2d">2D காட்சி</string>
     <string name="map_cd_friends">நண்பர்கள்</string>
     <string name="map_no_friends">இன்னும் நண்பர்கள் யாரும் கண்காணிக்கப்படவில்லை</string>
     <string name="map_you">நீங்கள்</string>

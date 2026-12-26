@@ -27,8 +27,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -115,25 +117,20 @@ private const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
 
 /**
  * Compass in the top-right corner: the red needle points to north on the map as the user turns it,
- * and pressing it turns the map back so north is at the top.
+ * and pressing it turns the map back so north is at the top and lays it flat. The needle leans back
+ * with a tilted map.
  */
 @Composable
-internal fun BoxScope.MapCompass(bearing: () -> Double, onClick: () -> Unit) {
-    val label = stringResource(R.string.map_cd_face_north)
-    Box(
-        modifier = Modifier
-            .align(Alignment.TopEnd)
-            .statusBarsPadding()
-            .padding(top = 16.dp, end = 21.dp)
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.85f))
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center
-    ) {
-        // Read while drawing, so a turning map redraws the needle and nothing else.
-        Canvas(modifier = Modifier.size(36.dp).graphicsLayer { rotationZ = -bearing().toFloat() }) {
+internal fun BoxScope.MapCompass(bearing: () -> Double, tilt: () -> Double, onClick: () -> Unit) {
+    MapCornerButton(stringResource(R.string.map_cd_face_north), endPadding = COMPASS_END, onClick = onClick) {
+        // Read while drawing, so a turning map redraws the needle and nothing else. Two layers: the
+        // needle turns on the ground, and the ground leans back.
+        Canvas(
+            modifier = Modifier
+                .size(36.dp)
+                .graphicsLayer { rotationX = tilt().toFloat() }
+                .graphicsLayer { rotationZ = -bearing().toFloat() }
+        ) {
             val cx = size.width / 2
             val cy = size.height / 2
             val half = size.width * 0.12f
@@ -147,4 +144,50 @@ internal fun BoxScope.MapCompass(bearing: () -> Double, onClick: () -> Unit) {
             drawPath(south, Color(0xFF616161))
         }
     }
+}
+
+/** Beside the compass: leans the map back for a 3D view, and lays it flat again. Shows what a press gives. */
+@Composable
+internal fun BoxScope.MapTiltButton(tilted: Boolean, onClick: () -> Unit) {
+    MapCornerButton(
+        stringResource(if (tilted) R.string.map_cd_view_2d else R.string.map_cd_view_3d),
+        endPadding = COMPASS_END + CORNER_BUTTON_SIZE + 8.dp,
+        onClick = onClick
+    ) {
+        Text(
+            if (tilted) "2D" else "3D",
+            color = Color.Black,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            // The button's own description says it in full.
+            modifier = Modifier.clearAndSetSemantics {}
+        )
+    }
+}
+
+private val COMPASS_END = 21.dp
+private val CORNER_BUTTON_SIZE = 48.dp
+
+/** A round white button at the top right of the map, as light on a dark map as the compass needs. */
+@Composable
+private fun BoxScope.MapCornerButton(
+    label: String,
+    endPadding: Dp,
+    onClick: () -> Unit,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .statusBarsPadding()
+            .padding(top = 16.dp, end = endPadding)
+            .size(CORNER_BUTTON_SIZE)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.85f))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+        content = content
+    )
 }

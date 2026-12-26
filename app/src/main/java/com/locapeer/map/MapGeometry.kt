@@ -46,6 +46,23 @@ object MapGeometry {
 
     private fun normaliseLng(lng: Double): Double = ((lng + 540.0) % 360.0) - 180.0
 
+    /**
+     * The offset (x, y) to give an icon turned by [rotation] degrees so that it ends up [offsetY]
+     * straight below its point on the map (above it, if negative). The map rotates an icon's offset
+     * along with the icon, so it is turned the other way first.
+     */
+    fun offsetBeforeRotation(rotation: Double, offsetY: Double): Pair<Double, Double> {
+        val angle = Math.toRadians(rotation)
+        return offsetY * sin(angle) to offsetY * cos(angle)
+    }
+
+    /** The point a short way of [metres] from ([lat], [lng]), [heading] degrees from north. */
+    fun pointAlong(lat: Double, lng: Double, heading: Double, metres: Double): Pair<Double, Double> {
+        val angular = Math.toDegrees(metres / EARTH_RADIUS_M)
+        val angle = Math.toRadians(heading)
+        return lat + angular * cos(angle) to lng + angular * sin(angle) / cos(Math.toRadians(lat))
+    }
+
     /** Ground distance covered by one dp of screen at [lat] and MapLibre [zoom] (512-dp world at z0). */
     fun metresPerDp(lat: Double, zoom: Double): Double =
         EARTH_CIRCUMFERENCE_M * cos(Math.toRadians(lat)) / (512.0 * 2.0.pow(zoom))

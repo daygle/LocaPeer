@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">ምንም አካባቢ አልተቀመጠም</string>
     <string name="settings_pick_location_on_map">በካርታ ላይ ቦታ ይምረጡ</string>
     <string name="settings_default_zoom_level">ነባሪ የማጉላት ደረጃ</string>
-    <string name="settings_map_rotation">ካርታ ማዞርን ፍቀድ</string>
-    <string name="settings_map_rotation_subtitle">ካርታውን በሁለት ጣቶች ያዙሩ</string>
+    <string name="settings_map_rotation">ካርታ ማዞርን እና ማዘንበልን ፍቀድ</string>
+    <string name="settings_map_rotation_subtitle">ካርታውን በሁለት ጣቶች ያዙሩ ወይም ያዘንብሉ</string>
     <string name="settings_map_pin_colour">የካርታ ፒን ቀለም</string>
 
     <!-- ባትሪ እና አፈጻጸም -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">ጂኦፌንሶችን ደብቅ</string>
     <string name="map_cd_follow">ተከተለኝ</string>
     <string name="map_cd_face_north">ካርታውን ወደ ሰሜን አዙር</string>
+    <string name="map_cd_view_3d">የ3D እይታ</string>
+    <string name="map_cd_view_2d">የ2D እይታ</string>
     <string name="map_cd_friends">ጓደኞች</string>
     <string name="map_no_friends">እስካሁን ምንም ጓደኞች እየተከታተሉ አይደሉም</string>
     <string name="map_you">እርስዎ</string>

@@ -4,6 +4,8 @@ import com.locapeer.util.GeoMath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.cos
+import kotlin.math.sin
 
 class MapGeometryTest {
     @Test fun `circle points all lie on the requested radius and the ring is closed`() {
@@ -67,5 +69,16 @@ class MapGeometryTest {
         assertEquals("200 ft", feetLabel)
         assertEquals(200 / 3.28084, feetMetres, 1e-9)
         assertEquals("1 mi", MapGeometry.scaleBar(2_000.0, imperial = true).second)
+    }
+
+    @Test
+    fun `an arrow keeps its place on the pin however it is turned`() {
+        for (rotation in listOf(0.0, 45.0, 130.0, 270.0)) {
+            val (x, y) = MapGeometry.offsetBeforeRotation(rotation, offsetY = -30.0)
+            // The map turns the offset by the icon's rotation: always straight up in the end.
+            val turn = Math.toRadians(rotation)
+            assertEquals(0.0, x * cos(turn) - y * sin(turn), 1e-9)
+            assertEquals(-30.0, x * sin(turn) + y * cos(turn), 1e-9)
+        }
     }
 }

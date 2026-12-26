@@ -156,14 +156,14 @@ object MarkerIconFactory {
 
     // MapLibre style pixels are density-independent. Negative Y moves the
     // symbol up from the bottom anchor to the centre of the pin's ring.
-    internal data class ArrowGeometry(val canvasPx: Int, val translationY: Float)
+    internal data class ArrowGeometry(val canvasPx: Int, val offsetY: Float)
 
     internal fun arrowGeometry(density: Float): ArrowGeometry {
         val radius = (density * PIN_SIZE_DP).toInt() / 2f - 2f
         val canvas = (2f * (radius + density * ARROW_REACH_DP + density * 2f)).toInt().coerceAtLeast(1)
         return ArrowGeometry(
             canvasPx = canvas,
-            translationY = -(radius / density + TAIL_DROP_DP + 2f)
+            offsetY = -(radius / density + TAIL_DROP_DP + 2f)
         )
     }
 

@@ -131,8 +131,8 @@
     <string name="settings_no_location_set">Nenhuma localização definida</string>
     <string name="settings_pick_location_on_map">Escolher Localização no Mapa</string>
     <string name="settings_default_zoom_level">Nível de Zoom Padrão</string>
-    <string name="settings_map_rotation">Permitir Rotação do Mapa</string>
-    <string name="settings_map_rotation_subtitle">Gire o mapa com dois dedos</string>
+    <string name="settings_map_rotation">Permitir Rotação e Inclinação do Mapa</string>
+    <string name="settings_map_rotation_subtitle">Gire ou incline o mapa com dois dedos</string>
     <string name="settings_map_pin_colour">Cor do Pin do Mapa</string>
 
     <!-- Bateria e Desempenho -->
@@ -535,6 +535,8 @@
     <string name="map_cd_hide_geofences">Ocultar geocercas</string>
     <string name="map_cd_follow">Siga-me</string>
     <string name="map_cd_face_north">Girar o mapa para o norte</string>
+    <string name="map_cd_view_3d">Visualização 3D</string>
+    <string name="map_cd_view_2d">Visualização 2D</string>
     <string name="map_cd_friends">Amigos</string>
     <string name="map_no_friends">Nenhum amigo rastreado ainda</string>
     <string name="map_you">Você</string>
