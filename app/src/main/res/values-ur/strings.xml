@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s %2$s کے اندر ہے</string>
     <string name="notif_tracking_geofence_unnamed">%1$s کو اطلاع ملی کہ آپ نے جیو فینس میں داخلہ یا اس سے اخراج کیا</string>
     <string name="geo_shape">شکل</string>
+    <string name="geo_color">رنگ</string>
     <string name="geo_shape_circle">دائرہ</string>
     <string name="geo_shape_polygon">کثیر الاضلاع</string>
     <string name="geo_polygon_summary">کثیر الاضلاع • %1$d نقاط</string>

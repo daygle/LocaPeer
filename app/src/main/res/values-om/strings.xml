@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s %2$s keessa jira</string>
     <string name="notif_tracking_geofence_unnamed">%1$s akeekkachiisa argate: ati geofence seenaa ykn keessaa baate</string>
     <string name="geo_shape">Boca</string>
+    <string name="geo_color">Halluu</string>
     <string name="geo_shape_circle">Geengoo</string>
     <string name="geo_shape_polygon">Pooligoonii</string>
     <string name="geo_polygon_summary">Pooligoonii • tuqaawwan %1$d</string>

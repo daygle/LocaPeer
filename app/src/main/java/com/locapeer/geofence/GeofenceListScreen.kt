@@ -6,7 +6,9 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -285,12 +287,16 @@ private fun GlobalGeofencesScreen(
             existing = editingArea,
             addressSearchEnabled = addressSearchEnabled,
             onDismiss = { showCreateDialog = false; editingArea = null },
-            onSave = { name, lat, lng, radius, polygon ->
+            onSave = { name, lat, lng, radius, polygon, color ->
                 val current = editingArea
                 if (current != null) {
-                    vm.updateArea(current.copy(name = name, lat = lat, lng = lng, radiusMetres = radius, polygon = polygon))
+                    vm.updateArea(
+                        current.copy(
+                            name = name, lat = lat, lng = lng, radiusMetres = radius, polygon = polygon, color = color.id
+                        )
+                    )
                 } else {
-                    vm.createArea(name, lat, lng, radius, polygon)
+                    vm.createArea(name, lat, lng, radius, polygon, color)
                 }
                 showCreateDialog = false
                 editingArea = null
@@ -489,7 +495,13 @@ private fun GeofenceAreaRow(
     ListItem(
         modifier = Modifier.clickable(onClick = onEdit),
         leadingContent = {
-            Icon(Icons.Default.Fence, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            // White on a disc of the area's colour shows on the light and the dark theme.
+            Box(
+                modifier = Modifier.size(36.dp).background(GeofenceColor.fromId(area.color).color, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.Fence, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            }
         },
         supportingContent = {
             val ring = remember(area.polygon) { GeofencePolygon.decode(area.polygon) }

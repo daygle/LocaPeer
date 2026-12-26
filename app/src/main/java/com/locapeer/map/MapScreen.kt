@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.locapeer.data.entity.GeofenceEntity
+import com.locapeer.geofence.GeofenceColor
 import com.locapeer.R
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.onboarding.rememberPermissionRefusal
@@ -629,6 +631,9 @@ private fun SosButton(isActive: Boolean, isStarting: Boolean, onClick: () -> Uni
     )
 }
 
+private val GeofenceEntity.fillArgb: Int get() = GeofenceColor.fromId(color).argb(30)
+private val GeofenceEntity.strokeArgb: Int get() = GeofenceColor.fromId(color).argb(200)
+
 @Composable
 private fun MainMapView(
     pins: List<PinData>,
@@ -742,21 +747,18 @@ private fun MainMapView(
         mv.fit(points, paddingPx = 150, animate = true, singlePointZoom = mv.zoom)
     }
 
-    val geofenceStroke = GeofenceBoth
-    val fenceFillArgb = android.graphics.Color.argb(30, (geofenceStroke.red * 255).toInt(), (geofenceStroke.green * 255).toInt(), (geofenceStroke.blue * 255).toInt())
-    val fenceStrokeArgb = android.graphics.Color.argb(200, (geofenceStroke.red * 255).toInt(), (geofenceStroke.green * 255).toInt(), (geofenceStroke.blue * 255).toInt())
     // Decode each stored ring once per geofence emission, not again for every layer.
     val decodedFences = remember(geofences) {
         geofences.map { it to GeofencePolygon.decode(it.fence.polygon) }
     }
     val circles = remember(decodedFences) {
         decodedFences.filter { it.second == null }.map { (onMap, _) ->
-            MapCircle(onMap.fence.lat, onMap.fence.lng, onMap.fence.radiusMetres.toDouble(), fenceFillArgb, fenceStrokeArgb, strokeWidthDp = 1.5f)
+            MapCircle(onMap.fence.lat, onMap.fence.lng, onMap.fence.radiusMetres.toDouble(), onMap.fence.fillArgb, onMap.fence.strokeArgb, strokeWidthDp = 1.5f)
         }
     }
     val polygons = remember(decodedFences) {
-        decodedFences.mapNotNull { (_, ring) ->
-            ring?.let { MapPolygon(it, fenceFillArgb, fenceStrokeArgb, strokeWidthDp = 1.5f) }
+        decodedFences.mapNotNull { (onMap, ring) ->
+            ring?.let { MapPolygon(it, onMap.fence.fillArgb, onMap.fence.strokeArgb, strokeWidthDp = 1.5f) }
         }
     }
     val pinMarkers = remember(pins, decodedFences) {
@@ -769,7 +771,7 @@ private fun MainMapView(
                 id = "fence-$index",
                 lat = label?.first ?: GeoMath.offsetLatitude(fence.lat, fence.radiusMetres.toDouble()),
                 lng = label?.second ?: fence.lng,
-                icon = MarkerIconFactory.createGeofenceLabel(context, fence.name, geofenceOnMap.assignedLabel, fenceStrokeArgb).bitmap,
+                icon = MarkerIconFactory.createGeofenceLabel(context, fence.name, geofenceOnMap.assignedLabel, fence.strokeArgb).bitmap,
                 clickable = onFenceTapped != null
             )
         }

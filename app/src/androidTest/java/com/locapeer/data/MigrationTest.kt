@@ -284,6 +284,16 @@ class MigrationTest {
         helper.runMigrationsAndValidate(TEST_DB, 30, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
+    /** v30 -> v31: `color` on geofence areas, validated against schemas/.../31.json. */
+    @Test
+    @Throws(IOException::class)
+    fun migrate30To31() {
+        helper.createDatabase(TEST_DB, 30).apply {
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 31, true, *DatabaseModule.ALL_MIGRATIONS)
+    }
+
     /** v13 -> v14: index changes only, validated against schemas/.../14.json. */
     @Test
     @Throws(IOException::class)

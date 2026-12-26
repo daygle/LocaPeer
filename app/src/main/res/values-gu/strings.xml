@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s %2$s ની અંદર છે</string>
     <string name="notif_tracking_geofence_unnamed">%1$s ને ચેતવણી મળી છે કે તમે જિયોફેન્સમાં પ્રવેશ્યા છો અથવા બહાર નીકળ્યા છો</string>
     <string name="geo_shape">આકાર</string>
+    <string name="geo_color">રંગ</string>
     <string name="geo_shape_circle">વર્તુળ</string>
     <string name="geo_shape_polygon">બહુકોણ</string>
     <string name="geo_polygon_summary">બહુકોણ • %1$d બિંદુઓ</string>

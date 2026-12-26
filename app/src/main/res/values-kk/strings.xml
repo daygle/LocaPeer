@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s %2$s ішінде</string>
     <string name="notif_tracking_geofence_unnamed">%1$s сіздің геоқоршауға кіргеніңіз немесе шыққаныңыз туралы ескерту алды</string>
     <string name="geo_shape">Пішін</string>
+    <string name="geo_color">Түс</string>
     <string name="geo_shape_circle">Шеңбер</string>
     <string name="geo_shape_polygon">Көпбұрыш</string>
     <string name="geo_polygon_summary">Көпбұрыш • %1$d нүкте</string>

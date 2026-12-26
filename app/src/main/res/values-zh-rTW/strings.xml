@@ -1063,6 +1063,7 @@
     <string name="notif_geofence_inside_title">%1$s 位於 %2$s 內</string>
     <string name="notif_tracking_geofence_unnamed">%1$s 收到提醒：你進入或離開了一個地理圍欄</string>
     <string name="geo_shape">形狀</string>
+    <string name="geo_color">顏色</string>
     <string name="geo_shape_circle">圓形</string>
     <string name="geo_shape_polygon">多邊形</string>
     <string name="geo_polygon_summary">多邊形 • %1$d 個點</string>

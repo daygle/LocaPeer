@@ -74,7 +74,9 @@ data class GeofenceBackup(
     val lng: Double,
     val radiusMetres: Int,
     /** Polygon ring (`com.locapeer.util.GeofencePolygon`); absent/null for a circle. */
-    val polygon: String? = null
+    val polygon: String? = null,
+    /** `com.locapeer.geofence.GeofenceColor` id; older backups lack it and get the default colour. */
+    val color: String? = null
 )
 
 @Serializable

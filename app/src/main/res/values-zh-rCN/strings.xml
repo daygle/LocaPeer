@@ -1066,6 +1066,7 @@
     <string name="notif_geofence_inside_title">%1$s 位于 %2$s 内</string>
     <string name="notif_tracking_geofence_unnamed">%1$s 收到提醒：你进入或离开了一个地理围栏</string>
     <string name="geo_shape">形状</string>
+    <string name="geo_color">颜色</string>
     <string name="geo_shape_circle">圆形</string>
     <string name="geo_shape_polygon">多边形</string>
     <string name="geo_polygon_summary">多边形 • %1$d 个点</string>

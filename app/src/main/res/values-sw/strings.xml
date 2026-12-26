@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s yuko ndani ya %2$s</string>
     <string name="notif_tracking_geofence_unnamed">%1$s alipokea arifa kuwa umeingia au umetoka kwenye eneo la kijiografia</string>
     <string name="geo_shape">Umbo</string>
+    <string name="geo_color">Rangi</string>
     <string name="geo_shape_circle">Mduara</string>
     <string name="geo_shape_polygon">Poligoni</string>
     <string name="geo_polygon_summary">Poligoni • pointi %1$d</string>

@@ -1129,6 +1129,7 @@
     <string name="onboarding_bg_skip">Skip for Now</string>
     <string name="onboarding_bg_location_hint">On Android 11 and newer, background location is granted in system settings only - the app cannot ask for it directly.</string>
     <string name="geo_shape">Shape</string>
+    <string name="geo_color">Colour</string>
     <string name="geo_shape_circle">Circle</string>
     <string name="geo_shape_polygon">Polygon</string>
     <string name="geo_polygon_summary" tools:ignore="PluralsCandidate">Polygon • %1$d points</string>

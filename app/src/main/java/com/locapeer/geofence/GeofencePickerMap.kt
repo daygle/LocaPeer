@@ -19,7 +19,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.DrawableCompat
 import com.locapeer.R
-import com.locapeer.ui.theme.GeofenceBoth
 import com.locapeer.util.GeoMath
 import kotlin.math.hypot
 import org.maplibre.android.geometry.LatLng
@@ -94,6 +93,7 @@ internal fun GeofencePickerMap(
     radiusMetres: Int,
     polygon: List<Pair<Double, Double>>,
     polygonMode: Boolean,
+    color: GeofenceColor,
     initialCamera: LatLng?,
     recenterTo: LatLng?,
     onRecentered: () -> Unit,
@@ -133,15 +133,8 @@ internal fun GeofencePickerMap(
         onRecentered()
     }
 
-    val strokeColor = GeofenceBoth
-    val fillArgb = android.graphics.Color.argb(40,
-        (strokeColor.red * 255).toInt(),
-        (strokeColor.green * 255).toInt(),
-        (strokeColor.blue * 255).toInt())
-    val strokeArgb = android.graphics.Color.argb(220,
-        (strokeColor.red * 255).toInt(),
-        (strokeColor.green * 255).toInt(),
-        (strokeColor.blue * 255).toInt())
+    val fillArgb = color.argb(40)
+    val strokeArgb = color.argb(220)
     // Themed pin, tinted to match the circle outline.
     val pin = remember(strokeArgb) {
         ContextCompat.getDrawable(context, R.drawable.ic_notif_location)?.let {
@@ -160,12 +153,12 @@ internal fun GeofencePickerMap(
         createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888).apply {
             val canvas = Canvas(this)
             val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = strokeArgb
+                this.color = strokeArgb
                 style = Paint.Style.FILL
             }
             canvas.drawCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f - 3f, fill)
             val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.WHITE
+                this.color = android.graphics.Color.WHITE
                 style = Paint.Style.STROKE
                 strokeWidth = 2f
             }

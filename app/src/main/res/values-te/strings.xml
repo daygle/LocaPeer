@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s %2$s లోపల ఉంది</string>
     <string name="notif_tracking_geofence_unnamed">మీరు జియోఫెన్స్‌లోకి ప్రవేశించారు లేదా నిష్క్రమించారు అనే హెచ్చరిక %1$s కు అందింది</string>
     <string name="geo_shape">ఆకారం</string>
+    <string name="geo_color">రంగు</string>
     <string name="geo_shape_circle">వృత్తం</string>
     <string name="geo_shape_polygon">బహుభుజి</string>
     <string name="geo_polygon_summary">బహుభుజి • %1$d పాయింట్లు</string>

@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s %2$s-നുള്ളിൽ ഉണ്ട്</string>
     <string name="notif_tracking_geofence_unnamed">നിങ്ങൾ ഒരു ജിയോഫെൻസിൽ പ്രവേശിച്ചു അല്ലെങ്കിൽ പുറത്തുകടന്നു എന്ന മുന്നറിയിപ്പ് %1$s-ന് ലഭിച്ചു</string>
     <string name="geo_shape">രൂപം</string>
+    <string name="geo_color">നിറം</string>
     <string name="geo_shape_circle">വൃത്തം</string>
     <string name="geo_shape_polygon">ബഹുഭുജം</string>
     <string name="geo_polygon_summary">ബഹുഭുജം • %1$d പോയിന്റുകൾ</string>

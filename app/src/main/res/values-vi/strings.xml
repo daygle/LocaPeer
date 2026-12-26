@@ -1067,6 +1067,7 @@
     <string name="notif_geofence_inside_title">%1$s đang ở trong %2$s</string>
     <string name="notif_tracking_geofence_unnamed">%1$s đã nhận được cảnh báo rằng bạn đã vào hoặc rời khỏi vùng địa lý</string>
     <string name="geo_shape">Hình dạng</string>
+    <string name="geo_color">Màu</string>
     <string name="geo_shape_circle">Hình tròn</string>
     <string name="geo_shape_polygon">Đa giác</string>
     <string name="geo_polygon_summary">Đa giác • %1$d điểm</string>

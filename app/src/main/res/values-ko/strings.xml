@@ -1067,6 +1067,7 @@
     <string name="notif_geofence_inside_title">%1$s이(가) %2$s 안에 있습니다</string>
     <string name="notif_tracking_geofence_unnamed">%1$s이(가) 지오펜스에 진입하거나 벗어났다는 알림을 받았습니다</string>
     <string name="geo_shape">도형</string>
+    <string name="geo_color">색상</string>
     <string name="geo_shape_circle">원</string>
     <string name="geo_shape_polygon">다각형</string>
     <string name="geo_polygon_summary">다각형 • 점 %1$d개</string>

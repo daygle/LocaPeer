@@ -1084,6 +1084,7 @@
     <string name="notif_geofence_inside_title">%1$s በ%2$s ውስጥ ነው</string>
     <string name="notif_tracking_geofence_unnamed">%1$s ወደ ጂኦፌንስ መግባትዎን ወይም መውጣትዎን የሚገልጽ ማንቂያ ተቀብሏል</string>
     <string name="geo_shape">ቅርጽ</string>
+    <string name="geo_color">ቀለም</string>
     <string name="geo_shape_circle">ክብ</string>
     <string name="geo_shape_polygon">ፖሊጎን</string>
     <string name="geo_polygon_summary">ፖሊጎን • %1$d ነጥቦች</string>

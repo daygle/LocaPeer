@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s %2$s ମଧ୍ୟରେ ଅଛନ୍ତି</string>
     <string name="notif_tracking_geofence_unnamed">%1$s ଏକ ସତର୍କତା ପାଇଛନ୍ତି ଯେ ଆପଣ ଏକ ଜିଓଫେନ୍ସରେ ପ୍ରବେଶ କିମ୍ବା ବାହାରକୁ ଯାଇଛନ୍ତି</string>
     <string name="geo_shape">ଆକୃତି</string>
+    <string name="geo_color">ରଙ୍ଗ</string>
     <string name="geo_shape_circle">ବୃତ୍ତ</string>
     <string name="geo_shape_polygon">ବହୁଭୁଜ</string>
     <string name="geo_polygon_summary">ବହୁଭୁଜ • %1$d ବିନ୍ଦୁ</string>

@@ -17,6 +17,7 @@ import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.MessageDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.entity.GeofenceEntity
+import com.locapeer.geofence.GeofenceColor
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.invite.InviteData
@@ -328,7 +329,7 @@ class SettingsViewModel @Inject constructor(
                     } else null,
                     geofences = if (BackupSection.GEOFENCES in sections)
                         geofenceDao.getAllGeofences().first().map { g ->
-                            GeofenceBackup(g.id, g.name, g.lat, g.lng, g.radiusMetres, polygon = g.polygon)
+                            GeofenceBackup(g.id, g.name, g.lat, g.lng, g.radiusMetres, polygon = g.polygon, color = g.color)
                         } else null,
                     geofenceAssignments = if (BackupSection.GEOFENCES in sections)
                         geofenceAssignmentDao.observeAll().first().map { a ->
@@ -731,7 +732,10 @@ class SettingsViewModel @Inject constructor(
                         appDatabase.withTransaction {
                             areas.forEach { g ->
                                 geofenceDao.upsert(
-                                    GeofenceEntity(g.id, g.name, g.lat, g.lng, g.radiusMetres, polygon = g.polygon)
+                                    GeofenceEntity(
+                                        g.id, g.name, g.lat, g.lng, g.radiusMetres,
+                                        polygon = g.polygon, color = GeofenceColor.fromId(g.color).id
+                                    )
                                 )
                             }
                             // Restore merges, so an assignment may target an area this device

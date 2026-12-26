@@ -1099,6 +1099,7 @@
     <string name="notif_geofence_inside_title">%1$s se află în interiorul %2$s</string>
     <string name="notif_tracking_geofence_unnamed">%1$s a primit o alertă că ai intrat sau ai ieșit dintr-o zonă geografică</string>
     <string name="geo_shape">Formă</string>
+    <string name="geo_color">Culoare</string>
     <string name="geo_shape_circle">Cerc</string>
     <string name="geo_shape_polygon">Poligon</string>
     <string name="geo_polygon_summary">Poligon • %1$d puncte</string>

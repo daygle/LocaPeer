@@ -1,5 +1,6 @@
 package com.locapeer.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -21,5 +22,7 @@ data class GeofenceEntity(
     val radiusMetres: Int,
     val createdAt: Long = System.currentTimeMillis(),
     /** Encoded polygon ring (see `com.locapeer.util.GeofencePolygon`); null for a circle. */
-    val polygon: String? = null
+    val polygon: String? = null,
+    /** Id of the `com.locapeer.geofence.GeofenceColor` it is drawn in. */
+    @ColumnInfo(defaultValue = "PURPLE") val color: String = "PURPLE"
 )

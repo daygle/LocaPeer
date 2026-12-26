@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s %2$s உள்ளே உள்ளது</string>
     <string name="notif_tracking_geofence_unnamed">நீங்கள் ஒரு புவி எல்லைக்குள் நுழைந்தீர்கள் அல்லது வெளியேறினீர்கள் எனும் எச்சரிக்கை %1$s க்கு வந்தது</string>
     <string name="geo_shape">வடிவம்</string>
+    <string name="geo_color">நிறம்</string>
     <string name="geo_shape_circle">வட்டம்</string>
     <string name="geo_shape_polygon">பலகோணம்</string>
     <string name="geo_polygon_summary">பலகோணம் • %1$d புள்ளிகள்</string>

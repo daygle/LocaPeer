@@ -1067,6 +1067,7 @@
     <string name="notif_geofence_inside_title">%1$s berada di dalam %2$s</string>
     <string name="notif_tracking_geofence_unnamed">%1$s menerima peringatan bahwa Anda masuk atau keluar dari geofence</string>
     <string name="geo_shape">Bentuk</string>
+    <string name="geo_color">Warna</string>
     <string name="geo_shape_circle">Lingkaran</string>
     <string name="geo_shape_polygon">Poligon</string>
     <string name="geo_polygon_summary">Poligon • %1$d titik</string>
