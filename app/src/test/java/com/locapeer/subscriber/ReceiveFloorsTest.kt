@@ -2,6 +2,7 @@ package com.locapeer.subscriber
 
 import com.locapeer.nostr.NostrEventKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -50,6 +51,20 @@ class ReceiveFloorsTest {
     @Test fun `a viewer whose clock is behind can still ask for a live view`() {
         val floors = receiveFloorsAt(now, now, now, now)
         assertTrue(now - 10 * 60 >= floors.floorFor(NostrEventKind.LIVE_VIEW_REQUEST))
+    }
+
+    @Test fun `an old event is taken only when it was sent after the last session`() {
+        val floor = now
+        val written = now - 3 * 3600L
+        // Written offline and sent ten minutes after this session started, with the wrap up to an hour back.
+        assertTrue(arrivedLate(written, wrappedAt = now + 600, floor))
+        assertTrue(arrivedLate(written, wrappedAt = now + 600 - 3600, floor))
+        // Sent at once: a relay repeats what an earlier session had.
+        assertFalse(arrivedLate(written, wrappedAt = written - 1800, floor))
+        // Held back as well, but sent long before this session.
+        assertFalse(arrivedLate(written, wrappedAt = now - 3601, floor))
+        // Not older than the floor, so there is nothing to decide.
+        assertFalse(arrivedLate(now + 5, wrappedAt = now + 6, floor))
     }
 
     @Test fun `nothing is held back before the subscriptions exist`() {

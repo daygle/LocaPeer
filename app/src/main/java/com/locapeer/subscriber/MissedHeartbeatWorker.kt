@@ -102,7 +102,13 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             if (config?.notifyOnMissedHeartbeat != true) continue
             if (!alertsAllowed) continue
             val latest = heartbeatDao.getLatestReceivedHeartbeat(peer.deviceId) ?: continue
-            val overdueAfter = overdueAfterMs(latest.expectedIntervalSeconds, latest.isSos)
+            // The last to arrive can be an old one, sent once they were back online: a drive's short
+            // interval says nothing about when the next update is due now.
+            val newest = heartbeatDao.getLatestHeartbeat(peer.deviceId) ?: latest
+            val overdueAfter = maxOf(
+                overdueAfterMs(latest.expectedIntervalSeconds, latest.isSos),
+                overdueAfterMs(newest.expectedIntervalSeconds, newest.isSos)
+            )
             // Use receivedAt (stamped by the receiver's own clock at insertion) rather than
             // timestamp (the sender's clock) to avoid false alerts from inter-device clock skew.
             val elapsed = now - latest.receivedAt

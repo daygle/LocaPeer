@@ -55,6 +55,9 @@ internal class HeartbeatReading(
     val livePulse: Boolean,
     val liveViewers: Set<String>,
     val verdict: QualityVerdict,
+    /** During an SOS: a regular update is due too, for the contacts who are not SOS contacts, and
+     *  this reading is good enough for one. */
+    val regularDuringSos: Boolean = false,
 )
 
 /** Stores a reading in our own history and sends it to the contacts who may have it now. */
@@ -89,8 +92,8 @@ class HeartbeatSender @Inject constructor(
             // who never get the live pulses), their overdue pin and missed-update alert
             // must wait for the next *cadence* pulse, not fire two minutes after the
             // last 5s pulse. Watchers detect live streaming from the arrival gaps.
-            val cadenceIntervalSec = (if (reading.isSos) intervalManager.getIntervalMillis(settings)
-                else intervalManager.cadenceIntervalMillis(settings)) / 1000
+            val cadenceIntervalSec = intervalManager.cadenceIntervalMillis(settings) / 1000
+            val sosIntervalSec = intervalManager.getIntervalMillis(settings) / 1000
             // Every cadence attempt is stored, including the rejected ones, so the
             // timeline has no hole and a gap can be explained from the stored reason.
             // Live-only pulses still do not add history rows, exactly as before.
@@ -111,7 +114,7 @@ class HeartbeatSender @Inject constructor(
                         speed = reading.speed,
                         bearing = reading.bearing,
                         altitude = reading.altitude,
-                        expectedIntervalSeconds = cadenceIntervalSec,
+                        expectedIntervalSeconds = if (reading.isSos) sosIntervalSec else cadenceIntervalSec,
                         capturedAt = reading.capturedAt,
                         capturedAtOffsetMinutes = reading.captureOffsetMinutes,
                         source = reading.provider,
@@ -137,14 +140,14 @@ class HeartbeatSender @Inject constructor(
             // the window and must not be shipped stamped as current. The reading above is
             // still kept, and the location callback pulses as soon as a live fix lands.
             // SOS bypasses the hold - stale beats silent in an emergency.
-            if (!reading.isSos && awaitingFreshFix()) return
+            val regular = (!reading.isSos || reading.regularDuringSos) && !awaitingFreshFix()
+            if (!reading.isSos && !regular) return
 
-            // Skip remote broadcast if there's no network connection to avoid
-            // wasting battery on failed radio activity and crypto. SOS is exempt: the
-            // relay client queues undeliverable events and flushes them on reconnect,
-            // so an alert raised in a dead zone still goes out once coverage returns
-            // (receivers ignore SOS fixes older than 10 minutes).
-            if (!reading.isSos && !relayClient.isOnline) {
+            // A live-only pulse is useless once the network is back. Regular heartbeats and SOS
+            // are not: the relay client queues them and sends them on reconnect, so contacts get
+            // the part of the trail recorded in a dead zone, and an alert raised there still goes
+            // out (receivers ignore SOS fixes older than 10 minutes).
+            if (!reading.cadencePulse && !relayClient.isOnline) {
                 Log.d(TAG, "Heartbeat broadcast skipped: no network connection")
                 return
             }
@@ -153,14 +156,15 @@ class HeartbeatSender @Inject constructor(
 
             // Outside the overall schedule only contacts with a running temporary share get
             // this heartbeat (a temporary share overrides the schedule; see tempShareEndsAtSec).
-            if (!reading.isSos && !settings.canShareRoutineLocation) {
+            val shareRegular = regular && settings.canShareRoutineLocation
+            if (!reading.isSos && !shareRegular) {
                 Log.d(TAG, "Heartbeat suppressed: location sharing is off or its settings are unavailable")
                 return
             }
-            val globalOpen = reading.isSos || SharingSchedule.isActive(settings.globalScheduleRules, dayIndex, currentMinute)
+            val globalOpen = SharingSchedule.isActive(settings.globalScheduleRules, dayIndex, currentMinute)
             // The supervisor is exempt from the overall schedule (checked per recipient below).
             val supervised = supervisionOverridesSchedule(settings)
-            if (!globalOpen && !tempShareRunning() && !supervised) {
+            if (!reading.isSos && !globalOpen && !tempShareRunning() && !supervised) {
                 Log.d(TAG, "Heartbeat suppressed: outside global schedule")
                 return
             }
@@ -172,8 +176,10 @@ class HeartbeatSender @Inject constructor(
                 val configs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
                 val filtered = allPeers.filter { peer ->
                     val cfg = configs[peer.deviceId]
-                    if (reading.isSos) {
-                        cfg?.isSosContact == true
+                    if (reading.isSos && cfg?.isSosContact == true) {
+                        true
+                    } else if (!shareRegular) {
+                        false
                     } else {
                         val roleAllows = peer.locationRole == PeerEntity.ROLE_SEND ||
                                         peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE
@@ -209,14 +215,16 @@ class HeartbeatSender @Inject constructor(
                 val horizonMs = 2 * (cadenceIntervalSec * 1000L).coerceAtLeast(60_000L) + 60_000L
                 targetRecipients.forEach { recipient ->
                     val cfg = configMap[recipient.deviceId]
+                    // In an SOS the other contacts still get their regular update, not the alert.
+                    val isSos = reading.isSos && cfg?.isSosContact == true
                     val tempShareEnd = cfg?.temporaryShareEndsAtEpochSeconds?.takeIf { it > nowSec }
                     val toSupervisor = isActiveSupervisor(
                         settings.supervisionActive, settings.supervisorPubkey, recipient.publicKeyHex
                     )
-                    if (!globalOpen && tempShareEnd == null && !toSupervisor) return@forEach
+                    if (!isSos && !globalOpen && tempShareEnd == null && !toSupervisor) return@forEach
 
-                    val peerRules = if (reading.isSos || toSupervisor) emptyList() else cfg?.scheduleRules().orEmpty()
-                    if (!reading.isSos && cfg != null && !toSupervisor &&
+                    val peerRules = if (isSos || toSupervisor) emptyList() else cfg?.scheduleRules().orEmpty()
+                    if (!isSos && cfg != null && !toSupervisor &&
                         !SharingSchedule.isPeerSharingActive(
                             peerRules, dayIndex, currentMinute,
                             tempShareEnd, nowSec
@@ -228,11 +236,11 @@ class HeartbeatSender @Inject constructor(
                     // exact altitude is a strong location discriminator, and exact speed/bearing
                     // let a recipient dead-reckon a finer track than the ~1 km grid implies.
                     // The supervisor always gets the exact position while supervised.
-                    val suburb = cfg.effectivePrecision() == PrecisionMode.SUBURB && !reading.isSos && !toSupervisor
+                    val suburb = cfg.effectivePrecision() == PrecisionMode.SUBURB && !isSos && !toSupervisor
                     // Tell the recipient if updates stop on purpose before the next one is due
                     // (see overdueAfterMs for when their missed-update alert fires), so a schedule
                     // window closing isn't mistaken for this device going dark.
-                    val quietUntil = if (reading.isSos || toSupervisor) 0L else {
+                    val quietUntil = if (isSos || toSupervisor) 0L else {
                         plannedPauses.getOrPut(peerRules to tempShareEnd) {
                             SharingSchedule.quietUntilMs(
                                 settings.globalScheduleRules, peerRules, tempShareEnd, nowMs, horizonMs, zone
@@ -254,12 +262,12 @@ class HeartbeatSender @Inject constructor(
                         accuracy = if (suburb) 1100f else reading.accuracy,
                         battery = reading.battery,
                         motionState = reading.motionStateLabel,
-                        isSos = reading.isSos,
+                        isSos = isSos,
                         pinColor = settings.pinColor,
                         speed = if (suburb) 0f else reading.speed,
                         bearing = if (suburb) 0f else reading.bearing,
                         altitude = if (suburb) 0.0 else reading.altitude,
-                        expectedIntervalSeconds = cadenceIntervalSec,
+                        expectedIntervalSeconds = if (isSos) sosIntervalSec else cadenceIntervalSec,
                         live = !reading.cadencePulse,
                         quietUntilMs = quietUntil,
                         positionAgeSeconds = if (reading.stationary) 0L else reading.fixAgeSeconds
@@ -269,7 +277,7 @@ class HeartbeatSender @Inject constructor(
                     try {
                         val payloadJson = Json.encodeToString(payload)
 
-                        val kind = if (reading.isSos) NostrEventKind.SOS_ALERT else NostrEventKind.HEARTBEAT
+                        val kind = if (isSos) NostrEventKind.SOS_ALERT else NostrEventKind.HEARTBEAT
                         val event = NostrEvent.rumor(
                             pubKeyHex = pubHex,
                             kind = kind,

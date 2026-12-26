@@ -94,6 +94,7 @@ class LocationEvents @Inject constructor(
         peerDao.getPeer(event.pubkey) ?: return
         val payload = try { json.decodeFromString<PurgeRequestPayload>(event.content) } catch (e: Exception) { return }
         if (payload.deviceId != event.pubkey) return
+        DeletedLocations.record(context, payload.deviceId, payload.deleteOlderThanMs.coerceAtMost(System.currentTimeMillis()))
         heartbeatStore.discardPendingHeartbeats(payload.deviceId, payload.deleteOlderThanMs)
         heartbeatDao.deleteOlderThanForDevice(payload.deviceId, payload.deleteOlderThanMs)
         // Past alerts say where they were too.
@@ -189,6 +190,11 @@ class LocationEvents @Inject constructor(
             // NIP-40 expiry) has no use: the live moment is over and the sender's cadence
             // heartbeats already cover the history. Drop it.
             if (payload.live && !isFresh && !isSos) {
+                heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
+                return
+            }
+            // Only an old one: a contact whose clock is slow must not lose their next positions.
+            if (!isFresh && DeletedLocations.covers(context, canonicalDeviceId, timestampMs)) {
                 heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
                 return
             }

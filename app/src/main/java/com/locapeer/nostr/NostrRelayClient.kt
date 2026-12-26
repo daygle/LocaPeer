@@ -90,12 +90,13 @@ private const val SILENT_RELAY_TIMEOUT_MS = 60_000L
 // How long after the first relay finished a catch-up one that dropped partway through its own may
 // take to reconnect. Several attempts, even at the longest backoff.
 private const val DROPPED_RELAY_TIMEOUT_MS = 15 * 60_000L
-// Offline-queue bounds for HEARTBEAT events (see PendingMessageDao). Location beats are
-// self-superseding, so unlike queued messages they must not accumulate without limit
-// while offline: keep only recent, few per relay. SOS (a different kind) is exempt.
+// Offline-queue bounds for HEARTBEAT events (see PendingMessageDao). They fill the gap in the
+// contacts' trail once this device is back online, but unlike queued messages they must not
+// accumulate without limit: keep a day of them, and the newest of all contacts' per relay.
+// SOS (a different kind) is exempt.
 private const val HEARTBEAT_QUEUE_PATTERN = "%\"kind\":${NostrEventKind.HEARTBEAT}%"
-private const val HEARTBEAT_QUEUE_MAX_AGE_MS = 6 * 60 * 60_000L // 6h
-private const val HEARTBEAT_QUEUE_MAX_PER_RELAY = 30
+private const val HEARTBEAT_QUEUE_MAX_AGE_MS = 24 * 60 * 60_000L // 24h
+private const val HEARTBEAT_QUEUE_MAX_PER_RELAY = 300
 // SOS alerts repeat every ~10 s while active, so a long dead zone would otherwise queue
 // hundreds per relay. Receivers only alarm on SOS fixes under 10 minutes old; older queued
 // ones are still stored as history, so keep an hour and age out the rest.
@@ -191,7 +192,8 @@ internal data class LegacySighting(val pubkey: String, val createdAt: Long)
 private const val LEGACY_SIGHTINGS_BUFFER = 1024
 
 internal sealed interface RelayUpdate {
-    data class Event(val event: NostrEvent) : RelayUpdate
+    /** [wrappedAt] is the date on the gift wrap, in epoch seconds; see [GiftWrap.wrap]. */
+    data class Event(val event: NostrEvent, val wrappedAt: Long) : RelayUpdate
     data class CatchUpComplete(val subscriptionId: String) : RelayUpdate
 }
 
@@ -292,7 +294,7 @@ class NostrRelayClient @Inject constructor(
     private sealed interface InboundFrame {
         /** [bytes] is the queue reservation from [incomingEventBytes], kept from enqueue so the
          *  drainer releases exactly what was reserved instead of estimating the event again. */
-        data class Event(val event: NostrEvent, val bytes: Long) : InboundFrame
+        data class Event(val event: NostrEvent, val bytes: Long, val wrappedAt: Long) : InboundFrame
         data class EndOfPage(val process: suspend () -> Unit) : InboundFrame
     }
 
@@ -412,12 +414,14 @@ class NostrRelayClient @Inject constructor(
     private val openedWraps = EventIdDedupCache(senderCap = OPENED_WRAPS_CAP, globalCap = OPENED_WRAPS_CAP)
     private var processedSinceLastSave = 0
 
-    internal suspend fun rememberProcessed(event: NostrEvent) {
+    /** [saveNow]: a restart would otherwise handle the event again, as its age doesn't keep it out. */
+    internal suspend fun rememberProcessed(event: NostrEvent, saveNow: Boolean = false) {
         // Heartbeats are written in batches. Their persisted timestamp and DB
         // deduplication govern replay, so never save an id ahead of that write.
         if (event.kind == NostrEventKind.HEARTBEAT || event.kind == NostrEventKind.SOS_ALERT) return
         val snapshot = synchronized(recentEventLock) {
-            if (!processedEvents.record(event.pubkey, event.id) || ++processedSinceLastSave < 100) return
+            if (!processedEvents.record(event.pubkey, event.id)) return
+            if (++processedSinceLastSave < 100 && !saveNow) return
             processedSinceLastSave = 0
             processedEvents.snapshot()
         }
@@ -511,7 +515,7 @@ class NostrRelayClient @Inject constructor(
                 // skipped, so ask every connected relay for them again.
                 if (resume) resubscribeAll()
                 when (frame) {
-                    is InboundFrame.Event -> _updates.emit(RelayUpdate.Event(frame.event))
+                    is InboundFrame.Event -> _updates.emit(RelayUpdate.Event(frame.event, frame.wrappedAt))
                     // This loop is the only consumer of the inbound queue: if one page step
                     // threw, the loop would end, the queue would fill, and no relay event
                     // would be delivered again until the process restarted.
@@ -818,7 +822,7 @@ class NostrRelayClient @Inject constructor(
     )
 
     /** Persist a failed/offline event for later flush, then bound the heartbeat backlog
-     *  (age + count) so self-superseding location beats can't grow the table without end
+     *  (age + count) so location beats can't grow the table without end
      *  while offline. SOS alerts are only aged out (see [SOS_QUEUE_MAX_AGE_MS]); queued
      *  messages are left untouched. */
     private suspend fun queuePending(relayUrl: String, msg: String) {
@@ -1666,7 +1670,7 @@ class NostrRelayClient @Inject constructor(
                                         0
                                     }
                                     inboundQueuedBytes.get() + queuedBytes <= INBOUND_EVENT_QUEUE_MAX_BYTES &&
-                                        inboundEvents.trySend(InboundFrame.Event(event, queuedBytes)).isSuccess -> {
+                                        inboundEvents.trySend(InboundFrame.Event(event, queuedBytes, wrap.createdAt)).isSuccess -> {
                                         inboundQueuedBytes.addAndGet(queuedBytes)
                                         inboundQueuedCount.incrementAndGet()
                                         dedupCache.record(event.pubkey, event.id)

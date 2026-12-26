@@ -146,6 +146,7 @@ class PeerManager @Inject constructor(
         // learns the relationship ended.
         relayClient.purgeQueuedFor(deviceId)
         com.locapeer.subscriber.PeerQuietPeriods.clear(context, deviceId)
+        com.locapeer.subscriber.DeletedLocations.clear(context, deviceId)
         com.locapeer.subscriber.SeenArrivals.clear(context, publicKeyHex ?: deviceId)
         prefs.setSupervisionInviteAwaiting(deviceId, false)
         prefs.setSupervisionStartedAt(deviceId, null)

@@ -234,6 +234,9 @@ class HeartbeatService : LifecycleService() {
      *  too: deriving the cadence from the last success is what let a run of rejections leave
      *  no trace and stall the timeline. */
     @Volatile private var lastAttemptElapsedMs = 0L
+    /** Elapsed time of the last regular update (0 = none yet). The same as [lastAttemptElapsedMs]
+     *  except in an SOS, whose pulses are attempts too, but go only to the SOS contacts. */
+    private var lastRegularElapsedMs = 0L
     /** Elapsed-time deadline until which GPS is boosted to high accuracy (see CLASSIFY_BOOST_MS). */
     @Volatile private var classificationBoostUntilMs = 0L
     /** Elapsed-time deadline until which GPS stays high-accuracy after settling, to sharpen
@@ -858,6 +861,8 @@ class HeartbeatService : LifecycleService() {
                 isSos = false
                 intervalManager.setSosMode(enabled = false)
                 sosManager.onServiceSosChanged(false)
+                // The regular updates pick up where they were, not a whole interval from now.
+                lastAttemptElapsedMs = lastRegularElapsedMs
                 // SOS starts the service even with location sharing switched off; once it
                 // ends, the service must not keep sharing on its own.
                 lifecycleScope.launch {
@@ -1500,13 +1505,14 @@ class HeartbeatService : LifecycleService() {
         // configured interval has elapsed since the last one: only those are written to local
         // history and sent to contacts who are NOT watching, so a watched drive costs one
         // send per watcher per live pulse instead of one per contact, and history keeps one
-        // point per driving interval. SOS always goes to everyone and always records.
+        // point per driving interval. SOS always goes to every SOS contact and always records.
         // Decided here, on the main thread, alongside the other snapshots.
         val nowElapsed = SystemClock.elapsedRealtime()
         val livePulse = !isSos && intervalManager.isLiveViewActive(currentSettings.allowLiveBoost)
         val cadencePulse = forceCadence || !livePulse || lastAttemptElapsedMs == 0L ||
             nowElapsed - lastAttemptElapsedMs >= intervalManager.cadenceIntervalMillis(currentSettings)
         if (cadencePulse) lastAttemptElapsedMs = nowElapsed
+        if (cadencePulse && !isSos) lastRegularElapsedMs = nowElapsed
         val liveViewers: Set<String> = if (livePulse) intervalManager.liveViewers() else emptySet()
 
         // Quality is data: evaluate each consumer's policy, but never use the verdict to
@@ -1535,6 +1541,14 @@ class HeartbeatService : LifecycleService() {
         } else {
             gateVerdict
         }
+        // The SOS gate lets any position through. A regular update sent alongside has the usual one,
+        // and is tried again at the next SOS pulse if this reading fails it.
+        val regularDuringSos = isSos && !awaitingFreshFix &&
+            remainingCadenceMs(lastRegularElapsedMs, nowElapsed, intervalManager.cadenceIntervalMillis(currentSettings)) == 0L &&
+            LocationQualityGate.evaluate(
+                ReadingQuality(fix.accuracy, fixAgeSeconds, hasFix, permissionGranted), gateThresholds
+            ).accepted
+        if (regularDuringSos) lastRegularElapsedMs = nowElapsed
         if (cadencePulse) {
             retryStalePulse = verdict.rejectReason == RejectReason.STALE
             if (verdict.accepted) consecutiveRejections = 0 else consecutiveRejections++
@@ -1580,6 +1594,7 @@ class HeartbeatService : LifecycleService() {
             livePulse = livePulse,
             liveViewers = liveViewers,
             verdict = verdict,
+            regularDuringSos = regularDuringSos,
         )
         lifecycleScope.launch {
             heartbeatSender.send(reading, { awaitingFreshFix }, { tempShareRunning() })
