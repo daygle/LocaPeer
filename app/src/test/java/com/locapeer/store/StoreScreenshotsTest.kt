@@ -184,6 +184,7 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.groupConversations).thenReturn(MutableStateFlow(fakeCircles()))
         Mockito.`when`(vm.archivedGroupConversations).thenReturn(MutableStateFlow(emptyList()))
         Mockito.`when`(vm.peers).thenReturn(MutableStateFlow(fakePeers()))
+        Mockito.`when`(vm.pinColors).thenReturn(MutableStateFlow(emptyMap()))
         Mockito.`when`(vm.unreadCounts).thenReturn(
             MutableStateFlow(mapOf(MAYA_ID to 0, SAM_ID to 2, PRIYA_ID to 1)),
         )
