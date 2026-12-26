@@ -276,6 +276,10 @@ class AppPreferences @Inject constructor(
         context.settingsStore.edit { it[KEY_NOTIFY_ON_TRACKING_ALERTS] = notify }
     }
 
+    suspend fun setMapRotationEnabled(enabled: Boolean) {
+        context.settingsStore.edit { it[KEY_MAP_ROTATION_ENABLED] = enabled }
+    }
+
     suspend fun setShowGeofencesOnMap(show: Boolean) {
         context.settingsStore.edit { it[KEY_SHOW_GEOFENCES_ON_MAP] = show }
     }

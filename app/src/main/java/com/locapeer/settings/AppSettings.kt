@@ -117,6 +117,8 @@ data class AppSettings(
     val notifyOnTrackingAlerts: Boolean = false,
     /** Alert when a contact starts watching this device live (selects our pin). */
     val notifyWhenWatched: Boolean = false,
+    /** Let two fingers turn the main map. Off keeps north at the top, with no compass. */
+    val mapRotationEnabled: Boolean = true,
     /** Draw geofence circles on the map. Off by default so the map stays uncluttered. */
     val showGeofencesOnMap: Boolean = false,
     /**
@@ -242,6 +244,7 @@ internal fun Preferences.toAppSettings(is24HourSystem: () -> Boolean): AppSettin
         useImperialDistance = this[KEY_USE_IMPERIAL_DISTANCE] ?: localeDefaultImperial(),
         notifyOnTrackingAlerts = this[KEY_NOTIFY_ON_TRACKING_ALERTS] ?: false,
         notifyWhenWatched = this[KEY_NOTIFY_WHEN_WATCHED] ?: false,
+        mapRotationEnabled = this[KEY_MAP_ROTATION_ENABLED] ?: true,
         showGeofencesOnMap = this[KEY_SHOW_GEOFENCES_ON_MAP] ?: false,
         reverseGeocodingEnabled = this[KEY_REVERSE_GEOCODING] ?: false,
         appLockEnabled = this[KEY_APP_LOCK_ENABLED] ?: false,

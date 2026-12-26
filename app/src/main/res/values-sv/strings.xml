@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">Ingen plats angiven</string>
     <string name="settings_pick_location_on_map">Välj plats på kartan</string>
     <string name="settings_default_zoom_level">Standardzoomnivå</string>
+    <string name="settings_map_rotation">Tillåt kartrotation</string>
+    <string name="settings_map_rotation_subtitle">Vrid kartan med två fingrar</string>
     <string name="settings_map_pin_colour">Kartnålens färg</string>
 
     <!-- Battery &amp; Performance -->

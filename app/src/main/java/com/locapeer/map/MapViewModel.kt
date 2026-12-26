@@ -128,6 +128,7 @@ data class MapSettings(
     val fixedLat: Double,
     val fixedLng: Double,
     val showGeofences: Boolean,
+    val canRotate: Boolean,
     /**
      * Look up street addresses for tapped pins via the device geocoder. Off by default:
      * like the History report, this sends the queried coordinates to the OS geocoding
@@ -172,6 +173,7 @@ class MapViewModel @Inject constructor(
         fixedLat = mapFixedLat,
         fixedLng = mapFixedLng,
         showGeofences = showGeofencesOnMap,
+        canRotate = mapRotationEnabled,
         reverseGeocodingEnabled = reverseGeocodingEnabled,
         sharingOn = canShareRoutineLocation,
     )

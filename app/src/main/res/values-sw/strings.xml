@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">Hakuna mahali palipowekwa</string>
     <string name="settings_pick_location_on_map">Chagua Mahali Kwenye Ramani</string>
     <string name="settings_default_zoom_level">Kiwango cha Kukuza Chaguo-msingi</string>
+    <string name="settings_map_rotation">Ruhusu Kuzungusha Ramani</string>
+    <string name="settings_map_rotation_subtitle">Zungusha ramani kwa vidole viwili</string>
     <string name="settings_map_pin_colour">Rangi ya Pini ya Ramani</string>
 
     <!-- Betri &amp; Utendaji -->

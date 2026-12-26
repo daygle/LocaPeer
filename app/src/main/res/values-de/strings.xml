@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">Kein Standort festgelegt</string>
     <string name="settings_pick_location_on_map">Standort auf Karte wählen</string>
     <string name="settings_default_zoom_level">Standard-Zoomstufe</string>
+    <string name="settings_map_rotation">Kartendrehung erlauben</string>
+    <string name="settings_map_rotation_subtitle">Karte mit zwei Fingern drehen</string>
     <string name="settings_map_pin_colour">Farbe des Karten-Pins</string>
 
     <!-- Akku &amp; Leistung -->

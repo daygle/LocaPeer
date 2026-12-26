@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">Konum ayarlanmadı</string>
     <string name="settings_pick_location_on_map">Haritadan Konum Seç</string>
     <string name="settings_default_zoom_level">Varsayılan Yakınlaştırma</string>
+    <string name="settings_map_rotation">Harita Döndürmeye İzin Ver</string>
+    <string name="settings_map_rotation_subtitle">Haritayı iki parmağınızla döndürün</string>
     <string name="settings_map_pin_colour">Harita İğnesi Rengi</string>
 
     <!-- Battery &amp; Performance -->

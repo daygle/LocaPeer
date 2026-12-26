@@ -100,6 +100,7 @@ class BackupSerializationTest {
             mapStartZoom = 13.5,
             mapFixedLat = 51.5,
             mapFixedLng = -1.0,
+            mapRotationEnabled = false,
             showGeofencesOnMap = true,
             allowLiveBoost = false,
             disabledRelayUrls = listOf("wss://relay.example", "wss://other.relay"),
@@ -262,6 +263,7 @@ class BackupSerializationTest {
         assertNull(settings.mapStartZoom)
         assertNull(settings.mapFixedLat)
         assertNull(settings.mapFixedLng)
+        assertNull(settings.mapRotationEnabled)
         assertNull(settings.showGeofencesOnMap)
         assertNull(settings.allowLiveBoost)
         assertNull(settings.disabledRelayUrls)

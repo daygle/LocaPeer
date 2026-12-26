@@ -134,6 +134,8 @@
     <string name="settings_no_location_set">لم يُحدَّد موقع</string>
     <string name="settings_pick_location_on_map">اختيار موقع على الخريطة</string>
     <string name="settings_default_zoom_level">مستوى التكبير الافتراضي</string>
+    <string name="settings_map_rotation">السماح بتدوير الخريطة</string>
+    <string name="settings_map_rotation_subtitle">أدر الخريطة بإصبعين</string>
     <string name="settings_map_pin_colour">لون دبوس الخريطة</string>
 
     <!-- Battery &amp; Performance -->

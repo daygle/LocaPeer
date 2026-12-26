@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">ځای نه دی ټاکل شوی</string>
     <string name="settings_pick_location_on_map">په نقشه کې ځای غوره کړئ</string>
     <string name="settings_default_zoom_level">د زوم ډیفالټ کچه</string>
+    <string name="settings_map_rotation">د نقشې څرخولو اجازه ورکړئ</string>
+    <string name="settings_map_rotation_subtitle">نقشه په دوو ګوتو وڅرخوئ</string>
     <string name="settings_map_pin_colour">د نقشې پین رنګ</string>
 
     <!-- بیټرۍ او فعالیت -->

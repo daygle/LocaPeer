@@ -209,6 +209,7 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.observeLastHeartbeat(Mockito.anyString())).thenAnswer {
             MutableStateFlow(fakeHeartbeats()[MAYA_ID]) as Flow<HeartbeatEntity?>
         }
+        Mockito.`when`(vm.observePinColor(Mockito.anyString())).thenReturn(MutableStateFlow(""))
         Mockito.`when`(vm.getMessages(Mockito.anyString(), Mockito.anyInt()))
             .thenReturn(MutableStateFlow(fakeMessages()) as Flow<List<MessageEntity>>)
         return vm

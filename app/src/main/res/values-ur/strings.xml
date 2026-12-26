@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">کوئی مقام مقرر نہیں</string>
     <string name="settings_pick_location_on_map">نقشے پر مقام منتخب کریں</string>
     <string name="settings_default_zoom_level">طے شدہ زوم لیول</string>
+    <string name="settings_map_rotation">نقشہ گھمانے کی اجازت دیں</string>
+    <string name="settings_map_rotation_subtitle">دو انگلیوں سے نقشہ گھمائیں</string>
     <string name="settings_map_pin_colour">نقشہ پن کا رنگ</string>
 
     <!-- Battery &amp; Performance -->

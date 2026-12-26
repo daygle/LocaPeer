@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">Walang nakatakdang lokasyon</string>
     <string name="settings_pick_location_on_map">Pumili ng Lokasyon sa Mapa</string>
     <string name="settings_default_zoom_level">Default na Zoom Level</string>
+    <string name="settings_map_rotation">Payagan ang Pag-ikot ng Mapa</string>
+    <string name="settings_map_rotation_subtitle">Iikot ang mapa gamit ang dalawang daliri</string>
     <string name="settings_map_pin_colour">Kulay ng Pin sa Mapa</string>
 
     <!-- Battery &amp; Performance -->

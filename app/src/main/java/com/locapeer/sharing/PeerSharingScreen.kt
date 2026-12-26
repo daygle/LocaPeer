@@ -1,9 +1,7 @@
 package com.locapeer.sharing
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -13,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,6 +21,7 @@ import com.locapeer.supervised.supervisionAccessGranted
 import com.locapeer.ui.components.CardDivider
 import com.locapeer.ui.components.rememberCountdownSeconds
 import com.locapeer.ui.components.CategoryRow
+import com.locapeer.ui.components.ContactAvatar
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +45,8 @@ fun PeerSharingScreen(
     LaunchedEffect(peerId) { vm.init(peerId) }
 
     val state by vm.uiState.collectAsStateWithLifecycle()
+    // Null until read, so the circle does not appear in one colour and turn into another.
+    val pinColor by remember(peerId) { vm.observePinColor(peerId) }.collectAsStateWithLifecycle(initialValue = null)
     val cfg = state.config
     val tempShareEndsAt = cfg?.temporaryShareEndsAtEpochSeconds
     val nowSec = rememberCountdownSeconds(tempShareEndsAt)
@@ -81,19 +81,10 @@ fun PeerSharingScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            peerName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                    if (pinColor != null) {
+                        ContactAvatar(peerName, pinColor, size = 72.dp, style = MaterialTheme.typography.headlineMedium)
+                    } else {
+                        Spacer(Modifier.size(72.dp))
                     }
                     Text(
                         peerName,

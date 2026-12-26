@@ -129,6 +129,8 @@
     <string name="settings_no_location_set">Belum ada lokasi</string>
     <string name="settings_pick_location_on_map">Pilih Lokasi di Peta</string>
     <string name="settings_default_zoom_level">Tingkat Zoom Bawaan</string>
+    <string name="settings_map_rotation">Izinkan Rotasi Peta</string>
+    <string name="settings_map_rotation_subtitle">Putar peta dengan dua jari</string>
     <string name="settings_map_pin_colour">Warna Pin Peta</string>
 
     <!-- Battery &amp; Performance -->

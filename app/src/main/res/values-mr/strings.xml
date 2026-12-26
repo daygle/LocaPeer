@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">स्थान सेट केलेले नाही</string>
     <string name="settings_pick_location_on_map">नकाशावर स्थान निवडा</string>
     <string name="settings_default_zoom_level">डीफॉल्ट झूम स्तर</string>
+    <string name="settings_map_rotation">नकाशा फिरवण्याची परवानगी द्या</string>
+    <string name="settings_map_rotation_subtitle">दोन बोटांनी नकाशा फिरवा</string>
     <string name="settings_map_pin_colour">नकाशा पिन रंग</string>
 
     <!-- बॅटरी आणि कार्यक्षमता -->

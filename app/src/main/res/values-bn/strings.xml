@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">কোনো অবস্থান সেট করা নেই</string>
     <string name="settings_pick_location_on_map">ম্যাপে অবস্থান বাছুন</string>
     <string name="settings_default_zoom_level">ডিফল্ট জুম স্তর</string>
+    <string name="settings_map_rotation">মানচিত্র ঘোরানোর অনুমতি দিন</string>
+    <string name="settings_map_rotation_subtitle">দুই আঙুল দিয়ে মানচিত্র ঘোরান</string>
     <string name="settings_map_pin_colour">ম্যাপ পিনের রং</string>
 
     <!-- Battery &amp; Performance -->

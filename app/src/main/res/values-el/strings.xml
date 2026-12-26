@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">Δεν έχει οριστεί τοποθεσία</string>
     <string name="settings_pick_location_on_map">Επιλογή τοποθεσίας στον χάρτη</string>
     <string name="settings_default_zoom_level">Προεπιλεγμένο επίπεδο εστίασης</string>
+    <string name="settings_map_rotation">Να επιτρέπεται η περιστροφή χάρτη</string>
+    <string name="settings_map_rotation_subtitle">Περιστρέψτε τον χάρτη με δύο δάχτυλα</string>
     <string name="settings_map_pin_colour">Χρώμα πινέζας χάρτη</string>
 
     <!-- Battery &amp; Performance -->

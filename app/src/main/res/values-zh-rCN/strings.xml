@@ -129,6 +129,8 @@
     <string name="settings_no_location_set">未设置位置</string>
     <string name="settings_pick_location_on_map">在地图上选取位置</string>
     <string name="settings_default_zoom_level">默认缩放级别</string>
+    <string name="settings_map_rotation">允许旋转地图</string>
+    <string name="settings_map_rotation_subtitle">用双指旋转地图</string>
     <string name="settings_map_pin_colour">地图图钉颜色</string>
 
     <!-- 电池与性能 -->
