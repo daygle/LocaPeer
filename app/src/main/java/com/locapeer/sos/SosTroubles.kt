@@ -68,8 +68,8 @@ internal fun sosTrouble(
 ): SosTrouble? {
     if (sinceMs == null) return if (startFailed) SosTrouble.NOT_STARTED else null
     if (!hasContacts) return SosTrouble.NO_CONTACTS
-    // One accepted earlier belongs to another SOS.
-    val acceptedAt = sent.acceptedAtMs?.takeIf { it >= sinceMs }
+    // One sent earlier belongs to another SOS, even if it waited for a connection until now.
+    val acceptedAt = sent.accepted?.takeIf { it.sentAtMs >= sinceMs }?.acceptedAtMs
     if (if (acceptedAt == null) nowMs - sinceMs < FIRST_ALERT_MS else nowMs - acceptedAt < NO_ANSWER_MS) return null
     return when {
         !sent.hasPosition -> SosTrouble.NO_LOCATION

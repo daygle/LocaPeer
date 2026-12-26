@@ -11,15 +11,19 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** [acceptedAtMs]: when a relay last took an SOS alert, on the clock that runs since boot. */
-internal data class SosDeliveryState(val hasPosition: Boolean = true, val acceptedAtMs: Long? = null)
+/** [sentAtMs] and [acceptedAtMs]: when an alert was sent and when a relay took it, on the clock that runs since boot. */
+internal data class AcceptedAlert(val sentAtMs: Long, val acceptedAtMs: Long)
+
+/** [accepted]: the newest alert that a relay took. */
+internal data class SosDeliveryState(val hasPosition: Boolean = true, val accepted: AcceptedAlert? = null)
 
 /** Whether this device's own SOS alerts really go out. */
 @Singleton
 class SosDelivery @Inject constructor(relayClient: NostrRelayClient) {
-    /** Ids of the last alerts sent. One can be accepted long after, once there is a connection. */
-    private val sent = object : LinkedHashMap<String, Unit>() {
-        override fun removeEldestEntry(eldest: Map.Entry<String, Unit>) = size > MAX_SENT
+    /** The last alerts by id, with when each was sent. One can be accepted long after, once there
+     *  is a connection, and even after another SOS has begun. */
+    private val sent = object : LinkedHashMap<String, Long>() {
+        override fun removeEldestEntry(eldest: Map.Entry<String, Long>) = size > MAX_SENT
     }
     private val _state = MutableStateFlow(SosDeliveryState())
     internal val state = _state.asStateFlow()
@@ -27,8 +31,10 @@ class SosDelivery @Inject constructor(relayClient: NostrRelayClient) {
     init {
         relayClient.okEvents
             .onEach { id ->
-                if (synchronized(sent) { id in sent }) {
-                    _state.update { it.copy(acceptedAtMs = SystemClock.elapsedRealtime()) }
+                val sentAt = synchronized(sent) { sent[id] } ?: return@onEach
+                _state.update { state ->
+                    if (state.accepted != null && state.accepted.sentAtMs > sentAt) state
+                    else state.copy(accepted = AcceptedAlert(sentAt, SystemClock.elapsedRealtime()))
                 }
             }
             .launchIn(backgroundScope("SosDelivery"))
@@ -38,7 +44,7 @@ class SosDelivery @Inject constructor(relayClient: NostrRelayClient) {
     internal fun onDue(hasPosition: Boolean) = _state.update { it.copy(hasPosition = hasPosition) }
 
     /** Call before the alert is published, so its answer can't come first. */
-    internal fun onSending(eventId: String) = synchronized(sent) { sent[eventId] = Unit }
+    internal fun onSending(eventId: String) = synchronized(sent) { sent[eventId] = SystemClock.elapsedRealtime() }
 
     private companion object {
         const val MAX_SENT = 600
