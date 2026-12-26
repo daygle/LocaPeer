@@ -522,6 +522,7 @@
     <string name="map_cd_show_geofences">ジオフェンスを表示</string>
     <string name="map_cd_hide_geofences">ジオフェンスを隠す</string>
     <string name="map_cd_follow">追従</string>
+    <string name="map_cd_face_north">地図を北向きに戻す</string>
     <string name="map_cd_friends">友達</string>
     <string name="map_no_friends">まだ追跡している友達はいません</string>
     <string name="map_you">自分</string>

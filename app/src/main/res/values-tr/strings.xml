@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Coğrafi çitleri göster</string>
     <string name="map_cd_hide_geofences">Coğrafi çitleri gizle</string>
     <string name="map_cd_follow">Beni Takip Et</string>
+    <string name="map_cd_face_north">Haritayı kuzeye döndür</string>
     <string name="map_cd_friends">Arkadaşlar</string>
     <string name="map_no_friends">Henüz takip edilen kimse yok</string>
     <string name="map_you">Siz</string>

@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Mostra geofence</string>
     <string name="map_cd_hide_geofences">Nascondi geofence</string>
     <string name="map_cd_follow">Seguimi</string>
+    <string name="map_cd_face_north">Orienta la mappa a nord</string>
     <string name="map_cd_friends">Amici</string>
     <string name="map_no_friends">Ancora nessun amico tracciato</string>
     <string name="map_you">Tu</string>

@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">জিওফেন্স দেখান</string>
     <string name="map_cd_hide_geofences">জিওফেন্স লুকান</string>
     <string name="map_cd_follow">আমাকে অনুসরণ করুন</string>
+    <string name="map_cd_face_north">মানচিত্র উত্তর দিকে ঘোরান</string>
     <string name="map_cd_friends">বন্ধুরা</string>
     <string name="map_no_friends">এখনও কাউকে ট্র্যাক করা হচ্ছে না</string>
     <string name="map_you">আপনি</string>

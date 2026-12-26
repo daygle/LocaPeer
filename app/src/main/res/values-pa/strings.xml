@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">ਜੀਓਫੈਂਸ ਦਿਖਾਓ</string>
     <string name="map_cd_hide_geofences">ਜੀਓਫੈਂਸ ਲੁਕਾਓ</string>
     <string name="map_cd_follow">ਮੇਰੇ ਮਗਰ ਆਓ</string>
+    <string name="map_cd_face_north">ਨਕਸ਼ੇ ਨੂੰ ਉੱਤਰ ਵੱਲ ਘੁਮਾਓ</string>
     <string name="map_cd_friends">ਦੋਸਤ</string>
     <string name="map_no_friends">ਅਜੇ ਤੱਕ ਕੋਈ ਦੋਸਤ ਟਰੈਕ ਨਹੀਂ ਕੀਤਾ ਗਿਆ ਹੈ</string>
     <string name="map_you">ਤੁਸੀਂ</string>

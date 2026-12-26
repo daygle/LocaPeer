@@ -522,6 +522,7 @@
     <string name="map_cd_show_geofences">지오펜스 표시</string>
     <string name="map_cd_hide_geofences">지오펜스 숨기기</string>
     <string name="map_cd_follow">나를 따라오기</string>
+    <string name="map_cd_face_north">지도를 북쪽으로 돌리기</string>
     <string name="map_cd_friends">친구</string>
     <string name="map_no_friends">아직 추적 중인 사람이 없습니다</string>
     <string name="map_you">나</string>

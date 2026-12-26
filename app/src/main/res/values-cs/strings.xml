@@ -549,6 +549,7 @@
     <string name="map_cd_show_geofences">Zobrazit geofence</string>
     <string name="map_cd_hide_geofences">Skrýt geofence</string>
     <string name="map_cd_follow">Sledovat mě</string>
+    <string name="map_cd_face_north">Otočit mapu na sever</string>
     <string name="map_cd_friends">Přátelé</string>
     <string name="map_no_friends">Zatím nikdo není sledován</string>
     <string name="map_you">Vy</string>

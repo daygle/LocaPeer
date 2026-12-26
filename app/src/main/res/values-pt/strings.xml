@@ -532,6 +532,7 @@
     <string name="map_cd_show_geofences">Mostrar geocercas</string>
     <string name="map_cd_hide_geofences">Ocultar geocercas</string>
     <string name="map_cd_follow">Siga-me</string>
+    <string name="map_cd_face_north">Rodar o mapa para norte</string>
     <string name="map_cd_friends">Amigos</string>
     <string name="map_no_friends">Nenhum amigo rastreado ainda</string>
     <string name="map_you">Você</string>

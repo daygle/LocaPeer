@@ -549,6 +549,7 @@
     <string name="map_cd_show_geofences">Pokaż geoogrodzenia</string>
     <string name="map_cd_hide_geofences">Ukryj geoogrodzenia</string>
     <string name="map_cd_follow">Podążaj za mną</string>
+    <string name="map_cd_face_north">Obróć mapę na północ</string>
     <string name="map_cd_friends">Znajomi</string>
     <string name="map_no_friends">Nikt nie jest jeszcze śledzony</string>
     <string name="map_you">Ty</string>

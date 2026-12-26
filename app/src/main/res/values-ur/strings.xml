@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">جیو فینس دکھائیں</string>
     <string name="map_cd_hide_geofences">جیو فینس چھپائیں</string>
     <string name="map_cd_follow">میرا پیچھا کریں</string>
+    <string name="map_cd_face_north">نقشہ شمال کی طرف گھمائیں</string>
     <string name="map_cd_friends">دوست</string>
     <string name="map_no_friends">ابھی کسی کو ٹریک نہیں کیا جا رہا</string>
     <string name="map_you">آپ</string>

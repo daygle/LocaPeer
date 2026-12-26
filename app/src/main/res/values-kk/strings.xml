@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Геоқоршауларды көрсету</string>
     <string name="map_cd_hide_geofences">Геоқоршауларды жасыру</string>
     <string name="map_cd_follow">Маған еріңіз</string>
+    <string name="map_cd_face_north">Картаны солтүстікке бұру</string>
     <string name="map_cd_friends">Достар</string>
     <string name="map_no_friends">Әлі бақыланатын достар жоқ</string>
     <string name="map_you">Сіз</string>

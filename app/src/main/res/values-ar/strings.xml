@@ -567,6 +567,7 @@
     <string name="map_cd_show_geofences">إظهار الأسوار الجغرافية</string>
     <string name="map_cd_hide_geofences">إخفاء الأسوار الجغرافية</string>
     <string name="map_cd_follow">اتبعني</string>
+    <string name="map_cd_face_north">تدوير الخريطة نحو الشمال</string>
     <string name="map_cd_friends">الأصدقاء</string>
     <string name="map_no_friends">لا يوجد من يُتتبَّع بعد</string>
     <string name="map_you">أنت</string>

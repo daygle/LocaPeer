@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Geokerítések megjelenítése</string>
     <string name="map_cd_hide_geofences">Geokerítések elrejtése</string>
     <string name="map_cd_follow">Kövessen engem</string>
+    <string name="map_cd_face_north">Térkép északra forgatása</string>
     <string name="map_cd_friends">Barátok</string>
     <string name="map_no_friends">Még senkit sem követ</string>
     <string name="map_you">Ön</string>

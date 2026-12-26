@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">نمایش حصارهای جغرافیایی</string>
     <string name="map_cd_hide_geofences">پنهان‌کردن حصارهای جغرافیایی</string>
     <string name="map_cd_follow">من را دنبال کن</string>
+    <string name="map_cd_face_north">چرخاندن نقشه به سمت شمال</string>
     <string name="map_cd_friends">دوستان</string>
     <string name="map_no_friends">هنوز کسی ردیابی نمی‌شود</string>
     <string name="map_you">شما</string>

@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Εμφάνιση γεωφρακτών</string>
     <string name="map_cd_hide_geofences">Απόκρυψη γεωφρακτών</string>
     <string name="map_cd_follow">Ακολούθησέ με</string>
+    <string name="map_cd_face_north">Στροφή του χάρτη προς τον βορρά</string>
     <string name="map_cd_friends">Φίλοι</string>
     <string name="map_no_friends">Κανείς δεν παρακολουθείται ακόμη</string>
     <string name="map_you">Εσείς</string>

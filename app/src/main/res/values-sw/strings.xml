@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Onyesha maeneo ya kijiografia</string>
     <string name="map_cd_hide_geofences">Ficha maeneo ya kijiografia</string>
     <string name="map_cd_follow">Nifuate</string>
+    <string name="map_cd_face_north">Geuza ramani ielekee kaskazini</string>
     <string name="map_cd_friends">Marafiki</string>
     <string name="map_no_friends">Bado hakuna marafiki wanaofuatiliwa</string>
     <string name="map_you">Wewe</string>

@@ -1,12 +1,5 @@
 package com.locapeer.map
 
-import android.content.Context
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
-import android.view.Surface
-import android.view.WindowManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,24 +16,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LifecycleStartEffect
 import com.locapeer.R
 import com.locapeer.util.DisplayFormat
 
@@ -123,53 +114,26 @@ internal fun BoxScope.MapAttribution(isDark: Boolean) {
 private const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
 
 /**
- * Device-heading compass in the top-right corner: the red needle points to magnetic north as the
- * phone turns (the map itself never rotates). Hidden on devices without a rotation sensor. The
- * sensor is read only while the screen is visible: the composition outlives that, and the sharing
- * service keeps the app from being idle, so Android would not cut the readings off by itself.
+ * Compass in the top-right corner: the red needle points to north on the map as the user turns it,
+ * and pressing it turns the map back so north is at the top.
  */
 @Composable
-internal fun BoxScope.DeviceCompass() {
-    val context = LocalContext.current
-    var azimuth by remember { mutableStateOf<Float?>(null) }
-
-    LifecycleStartEffect(context) {
-        val sensors = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
-        val sensor = sensors?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-        val listener = object : SensorEventListener {
-            private val rotation = FloatArray(9)
-            private val remapped = FloatArray(9)
-            private val orientation = FloatArray(3)
-            override fun onSensorChanged(event: SensorEvent) {
-                SensorManager.getRotationMatrixFromVector(rotation, event.values)
-                // Account for the screen orientation so north stays correct in landscape.
-                val (x, y) = when (displayRotation(context)) {
-                    Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
-                    Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
-                    Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
-                    else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
-                }
-                SensorManager.remapCoordinateSystem(rotation, x, y, remapped)
-                SensorManager.getOrientation(remapped, orientation)
-                azimuth = Math.toDegrees(orientation[0].toDouble()).toFloat()
-            }
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-        }
-        if (sensor != null) sensors.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
-        onStopOrDispose { sensors?.unregisterListener(listener) }
-    }
-
-    val heading = azimuth ?: return
+internal fun BoxScope.MapCompass(bearing: () -> Double, onClick: () -> Unit) {
+    val label = stringResource(R.string.map_cd_face_north)
     Box(
         modifier = Modifier
             .align(Alignment.TopEnd)
             .statusBarsPadding()
             .padding(top = 16.dp, end = 21.dp)
             .size(48.dp)
-            .background(Color.White.copy(alpha = 0.85f), CircleShape),
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.85f))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(36.dp).rotate(-heading)) {
+        // Read while drawing, so a turning map redraws the needle and nothing else.
+        Canvas(modifier = Modifier.size(36.dp).graphicsLayer { rotationZ = -bearing().toFloat() }) {
             val cx = size.width / 2
             val cy = size.height / 2
             val half = size.width * 0.12f
@@ -184,12 +148,3 @@ internal fun BoxScope.DeviceCompass() {
         }
     }
 }
-
-@Suppress("DEPRECATION")
-private fun displayRotation(context: Context): Int =
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-        // getDisplay() throws for a context not tied to a display; treat that as portrait.
-        runCatching { context.display.rotation }.getOrNull() ?: Surface.ROTATION_0
-    } else {
-        (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay?.rotation ?: Surface.ROTATION_0
-    }
