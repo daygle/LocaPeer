@@ -100,7 +100,7 @@
         <item quantity="other">%1$d peraturan</item>
     </plurals>
     <string name="settings_geofences">Geopagar</string>
-    <string name="settings_geofences_subtitle">Urus kawasan geopagar yang dikongsi</string>
+    <string name="settings_geofences_subtitle">Dapatkan amaran apabila kenalan tiba di atau meninggalkan sesuatu tempat</string>
     <string name="settings_notify_when_tracked">Maklumkan Apabila Dijejak</string>
     <string name="settings_notify_when_tracked_subtitle">Terima pemberitahuan apabila amaran jarak dekat atau geopagar kenalan mengenai anda dicetuskan.</string>
     <string name="settings_notify_when_watched">Maklumkan Apabila Dilihat</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">Bulatan baharu</string>
     <string name="circles_no_contacts">Tambah kenalan dahulu, kemudian kumpulkan mereka dalam satu bulatan.</string>
     <string name="circles_title">Bulatan</string>
-    <string name="geo_section_areas">Kawasan dikongsi</string>
+    <string name="geo_section_areas">Kawasan Anda</string>
+    <string name="geo_areas_private">Kenalan tidak dapat melihat kedudukan kawasan anda pada peta.</string>
     <string name="geo_section_assignments">Geofence yang diperuntukkan</string>
     <string name="onboarding_backup_confirm">Saya telah menyimpan kunci peribadi saya di tempat selamat</string>
     <string name="onboarding_backup_continue">Lanjutkan</string>

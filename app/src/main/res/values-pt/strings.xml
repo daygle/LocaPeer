@@ -102,7 +102,7 @@
         <item quantity="other">%1$d regras</item>
     </plurals>
     <string name="settings_geofences">Geocercas</string>
-    <string name="settings_geofences_subtitle">Gerenciar áreas de geocerca compartilhadas</string>
+    <string name="settings_geofences_subtitle">Receba alertas quando contatos chegarem a um lugar ou saírem dele</string>
     <string name="settings_notify_when_tracked">Notificar Quando Rastreado</string>
     <string name="settings_notify_when_tracked_subtitle">Receba uma notificação quando um alerta de proximidade ou geocerca de um contato for acionado para você.</string>
     <string name="settings_notify_when_watched">Notificar ao ser visto</string>
@@ -870,7 +870,8 @@
     <string name="circles_new_title">Novo círculo</string>
     <string name="circles_no_contacts">Adicione contactos primeiro e depois agrupe-os num círculo.</string>
     <string name="circles_title">Círculos</string>
-    <string name="geo_section_areas">Áreas partilhadas</string>
+    <string name="geo_section_areas">As suas áreas</string>
+    <string name="geo_areas_private">Os contatos não podem ver onde as suas áreas ficam no mapa.</string>
     <string name="geo_section_assignments">Geocercas atribuídas</string>
     <string name="onboarding_backup_confirm">Guardei a minha chave privada num local seguro</string>
     <string name="onboarding_backup_continue">Continuar</string>

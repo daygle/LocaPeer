@@ -101,7 +101,7 @@
         <item quantity="other">%1$d નિયમો</item>
     </plurals>
     <string name="settings_geofences">જીઓફેન્સ</string>
-    <string name="settings_geofences_subtitle">શેર કરેલા જીઓફેન્સ વિસ્તારોનું સંચાલન કરો</string>
+    <string name="settings_geofences_subtitle">સંપર્કો કોઈ સ્થળે પહોંચે કે ત્યાંથી નીકળે ત્યારે ચેતવણી મેળવો</string>
     <string name="settings_notify_when_tracked">જ્યારે ટ્રેક કરવામાં આવે ત્યારે જાણ કરો</string>
     <string name="settings_notify_when_tracked_subtitle">જ્યારે તમારા માટે સંપર્કની નિકટતા અથવા જીઓફેન્સ ચેતવણી ટ્રિગર થાય ત્યારે સૂચના મેળવો.</string>
     <string name="settings_notify_when_watched">જોવાય ત્યારે સૂચિત કરો</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">નવું વર્તુળ</string>
     <string name="circles_no_contacts">પહેલા સંપર્કો ઉમેરો, પછી તેમને એક વર્તુળમાં જૂથબદ્ધ કરો.</string>
     <string name="circles_title">વર્તુળો</string>
-    <string name="geo_section_areas">શેર કરેલા વિસ્તારો</string>
+    <string name="geo_section_areas">તમારા વિસ્તારો</string>
+    <string name="geo_areas_private">તમારા વિસ્તારો નકશા પર ક્યાં છે તે સંપર્કો જોઈ શકતા નથી.</string>
     <string name="geo_section_assignments">સોંપેલ જિયોફેન્સ</string>
     <string name="onboarding_backup_confirm">મેં મારી ખાનગી કી સુરક્ષિત જગ્યાએ સાચવી છે</string>
     <string name="onboarding_backup_continue">ચાલુ રાખો</string>

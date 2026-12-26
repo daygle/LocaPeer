@@ -101,7 +101,7 @@
         <item quantity="other">Sheria %1$d</item>
     </plurals>
     <string name="settings_geofences">Maeneo ya Kijiografia</string>
-    <string name="settings_geofences_subtitle">Simamia maeneo ya kijiografia yaliyoshirikiwa</string>
+    <string name="settings_geofences_subtitle">Pata arifa anwani zinapofika au kuondoka mahali</string>
     <string name="settings_notify_when_tracked">Arifu Unapofuatiliwa</string>
     <string name="settings_notify_when_tracked_subtitle">Pata arifa wakati ukaribu wa anwani au arifa ya eneo la kijiografia kwako inapoanzishwa.</string>
     <string name="settings_notify_when_watched">Arifu Ninapotazamwa</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Duara jipya</string>
     <string name="circles_no_contacts">Ongeza anwani kwanza, kisha ziweke pamoja katika duara.</string>
     <string name="circles_title">Maduara</string>
-    <string name="geo_section_areas">Maeneo yaliyoshirikiwa</string>
+    <string name="geo_section_areas">Maeneo yako</string>
+    <string name="geo_areas_private">Anwani haziwezi kuona maeneo yako yalipo kwenye ramani.</string>
     <string name="geo_section_assignments">Geofence zilizokabidhiwa</string>
     <string name="onboarding_backup_confirm">Nimehifadhi ufunguo wangu wa faragha mahali salama</string>
     <string name="onboarding_backup_continue">Endelea</string>

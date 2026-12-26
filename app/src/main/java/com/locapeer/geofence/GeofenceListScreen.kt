@@ -68,7 +68,7 @@ fun GeofenceListScreen(
     }
 }
 
-/** Manage the shared geofence areas (location + radius). Contacts are assigned separately. */
+/** Manage your own geofence areas (location + radius). Contacts are assigned separately and are never sent an area's position. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GlobalGeofencesScreen(
@@ -238,7 +238,8 @@ private fun GlobalGeofencesScreen(
                     EmptyState(
                         icon = Icons.Default.Fence,
                         title = stringResource(R.string.geo_empty_title),
-                        subtitle = stringResource(R.string.geo_empty_sub),
+                        subtitle = stringResource(R.string.geo_empty_sub) + "\n\n" +
+                            stringResource(R.string.geo_areas_private),
                         modifier = Modifier.fillParentMaxSize()
                     )
                 }
@@ -249,6 +250,12 @@ private fun GlobalGeofencesScreen(
                         headerIcon = Icons.Default.Fence,
                         headerTitle = stringResource(R.string.geo_section_areas)
                     ) {
+                        Text(
+                            stringResource(R.string.geo_areas_private),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp)
+                        )
                         areas.forEachIndexed { index, area ->
                             val names = assignmentsByFence[area.id].orEmpty()
                                 .map { nameByDevice[it.trackedDeviceId] ?: unknownName }

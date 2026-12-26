@@ -101,7 +101,7 @@
         <item quantity="other">%1$d ਨਿਯਮ</item>
     </plurals>
     <string name="settings_geofences">ਜੀਓਫੈਂਸ</string>
-    <string name="settings_geofences_subtitle">ਸਾਂਝੇ ਕੀਤੇ ਜੀਓਫੈਂਸ ਖੇਤਰਾਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ</string>
+    <string name="settings_geofences_subtitle">ਸੰਪਰਕਾਂ ਦੇ ਕਿਸੇ ਥਾਂ ਪਹੁੰਚਣ ਜਾਂ ਉੱਥੋਂ ਜਾਣ \'ਤੇ ਅਲਰਟ ਪ੍ਰਾਪਤ ਕਰੋ</string>
     <string name="settings_notify_when_tracked">ਟਰੈਕ ਕੀਤੇ ਜਾਣ ਤੇ ਸੂਚਿਤ ਕਰੋ</string>
     <string name="settings_notify_when_tracked_subtitle">ਜਦੋਂ ਕਿਸੇ ਸੰਪਰਕ ਦੀ ਨੇੜਤਾ ਜਾਂ ਜੀਓਫੈਂਸ ਅਲਰਟ ਤੁਹਾਡੇ ਲਈ ਚਾਲੂ ਹੁੰਦਾ ਹੈ ਤਾਂ ਨੋਟੀਫਿਕੇਸ਼ਨ ਪ੍ਰਾਪਤ ਕਰੋ।</string>
     <string name="settings_notify_when_watched">ਦੇਖੇ ਜਾਣ ਤੇ ਸੂਚਿਤ ਕਰੋ</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">ਨਵਾਂ ਸਰਕਲ</string>
     <string name="circles_no_contacts">ਪਹਿਲਾਂ ਸੰਪਰਕ ਸ਼ਾਮਲ ਕਰੋ, ਫਿਰ ਉਨ੍ਹਾਂ ਨੂੰ ਇੱਕ ਸਰਕਲ ਵਿੱਚ ਸਮੂਹਬੱਧ ਕਰੋ।</string>
     <string name="circles_title">ਸਰਕਲ</string>
-    <string name="geo_section_areas">ਸਾਂਝੇ ਖੇਤਰ</string>
+    <string name="geo_section_areas">ਤੁਹਾਡੇ ਖੇਤਰ</string>
+    <string name="geo_areas_private">ਸੰਪਰਕ ਇਹ ਨਹੀਂ ਦੇਖ ਸਕਦੇ ਕਿ ਤੁਹਾਡੇ ਖੇਤਰ ਨਕਸ਼ੇ \'ਤੇ ਕਿੱਥੇ ਹਨ।</string>
     <string name="geo_section_assignments">ਨਿਯੁਕਤ ਜੀਓਫੈਂਸ</string>
     <string name="onboarding_backup_confirm">ਮੈਂ ਆਪਣੀ ਨਿੱਜੀ ਕੁੰਜੀ ਸੁਰੱਖਿਅਤ ਥਾਂ \'ਤੇ ਸੰਭਾਲ ਲਈ ਹੈ</string>
     <string name="onboarding_backup_continue">ਜਾਰੀ ਰੱਖੋ</string>

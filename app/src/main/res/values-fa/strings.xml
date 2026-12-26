@@ -101,7 +101,7 @@
         <item quantity="other">%1$d قاعده</item>
     </plurals>
     <string name="settings_geofences">حصارهای جغرافیایی</string>
-    <string name="settings_geofences_subtitle">مدیریت محدوده‌های حصار جغرافیایی مشترک</string>
+    <string name="settings_geofences_subtitle">هنگام رسیدن مخاطبین به یک مکان یا ترک آن هشدار بگیرید</string>
     <string name="settings_notify_when_tracked">اعلان هنگام ردیابی</string>
     <string name="settings_notify_when_tracked_subtitle">وقتی هشدار مجاورت یا حصار جغرافیایی یکی از مخاطبین درباره شما فعال می‌شود، اعلان دریافت کنید.</string>
     <string name="settings_notify_when_watched">اعلان هنگام تماشا</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">حلقه جدید</string>
     <string name="circles_no_contacts">ابتدا مخاطب اضافه کنید، سپس آن‌ها را در یک حلقه گروه‌بندی کنید.</string>
     <string name="circles_title">حلقه‌ها</string>
-    <string name="geo_section_areas">مناطق مشترک</string>
+    <string name="geo_section_areas">مناطق شما</string>
+    <string name="geo_areas_private">مخاطبین نمی‌توانند ببینند مناطق شما کجای نقشه هستند.</string>
     <string name="geo_section_assignments">حصارهای جغرافیایی تخصیص‌یافته</string>
     <string name="onboarding_backup_confirm">کلید خصوصی‌ام را در جایی امن ذخیره کردم</string>
     <string name="onboarding_backup_continue">ادامه</string>

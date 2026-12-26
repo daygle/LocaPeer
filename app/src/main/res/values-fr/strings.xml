@@ -102,7 +102,7 @@
         <item quantity="many">%1$d règles</item>
     </plurals>
     <string name="settings_geofences">Clôtures virtuelles</string>
-    <string name="settings_geofences_subtitle">Gérer les zones de clôture virtuelle partagées</string>
+    <string name="settings_geofences_subtitle">Recevez des alertes quand des contacts arrivent à un endroit ou le quittent</string>
     <string name="settings_notify_when_tracked">Notifier en cas de suivi</string>
     <string name="settings_notify_when_tracked_subtitle">Recevoir une notification lorsqu\'une alerte de proximité ou de clôture virtuelle d\'un contact pour vous est déclenchée.</string>
     <string name="settings_notify_when_watched">Notifier si on me regarde</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Nouveau cercle</string>
     <string name="circles_no_contacts">Ajoutez d\'abord des contacts, puis regroupez-les dans un cercle.</string>
     <string name="circles_title">Cercles</string>
-    <string name="geo_section_areas">Zones partagées</string>
+    <string name="geo_section_areas">Vos zones</string>
+    <string name="geo_areas_private">Les contacts ne peuvent pas voir où se trouvent vos zones sur la carte.</string>
     <string name="geo_section_assignments">Géorepérages attribués</string>
     <string name="onboarding_backup_confirm">J\'ai enregistré ma clé privée en lieu sûr</string>
     <string name="onboarding_backup_continue">Continuer</string>

@@ -101,7 +101,7 @@
         <item quantity="other">%1$d قواعد</item>
     </plurals>
     <string name="settings_geofences">جیو فینس</string>
-    <string name="settings_geofences_subtitle">مشترکہ جیو فینس علاقوں کا نظم کریں</string>
+    <string name="settings_geofences_subtitle">رابطوں کے کسی جگہ پہنچنے یا وہاں سے جانے پر الرٹ حاصل کریں</string>
     <string name="settings_notify_when_tracked">ٹریک ہونے پر مطلع کریں</string>
     <string name="settings_notify_when_tracked_subtitle">جب کسی رابطے کا آپ کے بارے میں قربت یا جیو فینس الرٹ چالو ہو تو اطلاع پائیں۔</string>
     <string name="settings_notify_when_watched">دیکھے جانے پر مطلع کریں</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">نیا حلقہ</string>
     <string name="circles_no_contacts">پہلے رابطے شامل کریں، پھر انہیں ایک حلقے میں گروپ کریں۔</string>
     <string name="circles_title">حلقے</string>
-    <string name="geo_section_areas">مشترکہ علاقے</string>
+    <string name="geo_section_areas">آپ کے علاقے</string>
+    <string name="geo_areas_private">رابطے یہ نہیں دیکھ سکتے کہ آپ کے علاقے نقشے پر کہاں ہیں۔</string>
     <string name="geo_section_assignments">تفویض کردہ جیو فینس</string>
     <string name="onboarding_backup_confirm">میں نے اپنی نجی کلید کو محفوظ جگہ پر محفوظ کر لیا ہے</string>
     <string name="onboarding_backup_continue">جاری رکھیں</string>

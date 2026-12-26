@@ -101,7 +101,7 @@
         <item quantity="other">%1$d κανόνες</item>
     </plurals>
     <string name="settings_geofences">Γεωφράκτες</string>
-    <string name="settings_geofences_subtitle">Διαχείριση κοινόχρηστων περιοχών γεωφράκτη</string>
+    <string name="settings_geofences_subtitle">Λάβετε ειδοποιήσεις όταν οι επαφές φτάνουν σε ένα μέρος ή φεύγουν από αυτό</string>
     <string name="settings_notify_when_tracked">Ειδοποίηση κατά την παρακολούθηση</string>
     <string name="settings_notify_when_tracked_subtitle">Λάβετε ειδοποίηση όταν ενεργοποιείται ειδοποίηση εγγύτητας ή γεωφράκτη μιας επαφής που σας αφορά.</string>
     <string name="settings_notify_when_watched">Ειδοποίηση όταν σας βλέπουν</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Νέος κύκλος</string>
     <string name="circles_no_contacts">Προσθέστε πρώτα επαφές και μετά ομαδοποιήστε τες σε έναν κύκλο.</string>
     <string name="circles_title">Κύκλοι</string>
-    <string name="geo_section_areas">Κοινές περιοχές</string>
+    <string name="geo_section_areas">Οι περιοχές σας</string>
+    <string name="geo_areas_private">Οι επαφές δεν μπορούν να δουν πού βρίσκονται οι περιοχές σας στον χάρτη.</string>
     <string name="geo_section_assignments">Αντιστοιχισμένα geofence</string>
     <string name="onboarding_backup_confirm">Αποθήκευσα το ιδιωτικό μου κλειδί σε ασφαλές μέρος</string>
     <string name="onboarding_backup_continue">Συνέχεια</string>

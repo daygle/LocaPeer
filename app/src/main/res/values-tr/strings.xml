@@ -101,7 +101,7 @@
         <item quantity="other">%1$d kural</item>
     </plurals>
     <string name="settings_geofences">Coğrafi Çitler</string>
-    <string name="settings_geofences_subtitle">Paylaşılan coğrafi çit alanlarını yönetin</string>
+    <string name="settings_geofences_subtitle">Kişiler bir yere vardığında veya oradan ayrıldığında uyarı alın</string>
     <string name="settings_notify_when_tracked">Takip Edildiğinde Bildir</string>
     <string name="settings_notify_when_tracked_subtitle">Bir kişinin sizinle ilgili yakınlık veya coğrafi çit uyarısı tetiklendiğinde bildirim alın.</string>
     <string name="settings_notify_when_watched">İzlendiğinde Bildir</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Yeni çevre</string>
     <string name="circles_no_contacts">Önce kişi ekleyin, sonra onları bir çevrede gruplayın.</string>
     <string name="circles_title">Çevreler</string>
-    <string name="geo_section_areas">Paylaşılan alanlar</string>
+    <string name="geo_section_areas">Alanlarınız</string>
+    <string name="geo_areas_private">Kişiler, alanlarınızın haritada nerede olduğunu göremez.</string>
     <string name="geo_section_assignments">Atanmış coğrafi sınırlar</string>
     <string name="onboarding_backup_confirm">Özel anahtarımı güvenli bir yere kaydettim</string>
     <string name="onboarding_backup_continue">Devam et</string>

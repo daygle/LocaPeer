@@ -101,7 +101,7 @@
         <item quantity="other">Dokoki %1$d</item>
     </plurals>
     <string name="settings_geofences">Geofences</string>
-    <string name="settings_geofences_subtitle">Sarrafa wuraren geofence da aka raba</string>
+    <string name="settings_geofences_subtitle">Sami gargaɗi idan lambobi suka isa wani wuri ko suka bar shi</string>
     <string name="settings_notify_when_tracked">Sanar da ni lokacin da ake bibiyata</string>
     <string name="settings_notify_when_tracked_subtitle">Sami sanarwa lokacin da kusancin lamba ko gargaɗin geofence ya tashi a kanku.</string>
     <string name="settings_notify_when_watched">Sanar Idan Ana Kallo</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Sabuwar da\'ira</string>
     <string name="circles_no_contacts">Fara ƙara lambobin sadarwa, sannan ka haɗa su cikin da\'ira.</string>
     <string name="circles_title">Da\'iru</string>
-    <string name="geo_section_areas">Wuraren da aka raba</string>
+    <string name="geo_section_areas">Wurarenku</string>
+    <string name="geo_areas_private">Lambobi ba za su iya ganin inda wurarenku suke a taswira ba.</string>
     <string name="geo_section_assignments">Geofence da aka ba da</string>
     <string name="onboarding_backup_confirm">Na ajiye maɓallin sirri na a wuri mai aminci</string>
     <string name="onboarding_backup_continue">Ci gaba</string>

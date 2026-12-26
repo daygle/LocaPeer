@@ -101,7 +101,7 @@
         <item quantity="other">%1$d na panuntunan</item>
     </plurals>
     <string name="settings_geofences">Mga Geofence</string>
-    <string name="settings_geofences_subtitle">Pamahalaan ang mga nakabahaging geofence area</string>
+    <string name="settings_geofences_subtitle">Makakuha ng mga alerto kapag dumating o umalis ang mga contact sa isang lugar</string>
     <string name="settings_notify_when_tracked">Abisuhan Kapag Tinutunton</string>
     <string name="settings_notify_when_tracked_subtitle">Makatanggap ng abiso kapag na-trigger ang proximity o geofence alert ng isang contact tungkol sa iyo.</string>
     <string name="settings_notify_when_watched">Abisuhan Kapag Tinitingnan</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Bagong circle</string>
     <string name="circles_no_contacts">Magdagdag muna ng mga contact, pagkatapos ay pagpangkatin sila sa isang circle.</string>
     <string name="circles_title">Mga Circle</string>
-    <string name="geo_section_areas">Mga ibinahaging lugar</string>
+    <string name="geo_section_areas">Mga lugar mo</string>
+    <string name="geo_areas_private">Hindi nakikita ng mga contact kung nasaan sa mapa ang mga lugar mo.</string>
     <string name="geo_section_assignments">Mga nakatalagang geofence</string>
     <string name="onboarding_backup_confirm">Na-save ko na ang aking private key sa ligtas na lugar</string>
     <string name="onboarding_backup_continue">Magpatuloy</string>

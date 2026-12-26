@@ -101,7 +101,7 @@
         <item quantity="other">%1$d rêzik</item>
     </plurals>
     <string name="settings_geofences">Geofences</string>
-    <string name="settings_geofences_subtitle">Herêmên geofence yên parvekirî birêve bibin</string>
+    <string name="settings_geofences_subtitle">Dema têkilî digihîjin cihekî an jê diçin hişyariyan bistînin</string>
     <string name="settings_notify_when_tracked">Dema hatî şopandin agahdar bike</string>
     <string name="settings_notify_when_tracked_subtitle">Dema ku nêzîkbûna têkiliyek an hişyariya geofence ji bo we tê xebitandin agahdariyek bistînin.</string>
     <string name="settings_notify_when_watched">Dema li min temaşe dikin agahdar bike</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Xeleka nû</string>
     <string name="circles_no_contacts">Pêşî têkiliyan lê zêde bike, paşê wan di xelekekê de kom bike.</string>
     <string name="circles_title">Xelek</string>
-    <string name="geo_section_areas">Deverên parvekirî</string>
+    <string name="geo_section_areas">Deverên we</string>
+    <string name="geo_areas_private">Têkilî nikarin bibînin ku deverên we li ku derê nexşeyê ne.</string>
     <string name="geo_section_assignments">Geofenceyên tayînkirî</string>
     <string name="onboarding_backup_confirm">Min mifteya xwe ya taybet li cîhek ewle tomar kir</string>
     <string name="onboarding_backup_continue">Bidomîne</string>

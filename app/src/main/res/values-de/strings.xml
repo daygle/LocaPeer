@@ -101,7 +101,7 @@
         <item quantity="other">%1$d Regeln</item>
     </plurals>
     <string name="settings_geofences">Geofences</string>
-    <string name="settings_geofences_subtitle">Geteilte Geofence-Bereiche verwalten</string>
+    <string name="settings_geofences_subtitle">Benachrichtigungen erhalten, wenn Kontakte an einem Ort ankommen oder ihn verlassen</string>
     <string name="settings_notify_when_tracked">Benachrichtigen bei Verfolgung</string>
     <string name="settings_notify_when_tracked_subtitle">Erhalten Sie eine Benachrichtigung, wenn ein Kontakt eine Proximity- oder Geofence-Warnung für Sie auslöst.</string>
     <string name="settings_notify_when_watched">Benachrichtigen bei Live-Ansicht</string>
@@ -871,7 +871,8 @@
     <string name="circles_new_title">Neuer Kreis</string>
     <string name="circles_no_contacts">Füge zuerst Kontakte hinzu und gruppiere sie dann in einem Kreis.</string>
     <string name="circles_title">Kreise</string>
-    <string name="geo_section_areas">Geteilte Bereiche</string>
+    <string name="geo_section_areas">Ihre Bereiche</string>
+    <string name="geo_areas_private">Kontakte können nicht sehen, wo Ihre Bereiche auf der Karte liegen.</string>
     <string name="geo_section_assignments">Zugewiesene Geofences</string>
     <string name="onboarding_backup_confirm">Ich habe meinen privaten Schlüssel sicher gespeichert</string>
     <string name="onboarding_backup_continue">Weiter</string>

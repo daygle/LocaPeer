@@ -101,7 +101,7 @@
         <item quantity="other">%1$d ереже</item>
     </plurals>
     <string name="settings_geofences">Геоқоршаулар</string>
-    <string name="settings_geofences_subtitle">Бөлісілген геоқоршау аймақтарын басқару</string>
+    <string name="settings_geofences_subtitle">Контактілер бір жерге келгенде немесе одан кеткенде ескерту алыңыз</string>
     <string name="settings_notify_when_tracked">Бақыланған кезде хабарлау</string>
     <string name="settings_notify_when_tracked_subtitle">Контактінің жақындығы немесе сіз үшін геоқоршау ескертуі іске қосылғанда хабарландыру алыңыз.</string>
     <string name="settings_notify_when_watched">Көргенде хабарлау</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Жаңа шеңбер</string>
     <string name="circles_no_contacts">Алдымен контактілер қосыңыз, содан кейін оларды шеңберге топтастырыңыз.</string>
     <string name="circles_title">Шеңберлер</string>
-    <string name="geo_section_areas">Ортақ аймақтар</string>
+    <string name="geo_section_areas">Сіздің аймақтарыңыз</string>
+    <string name="geo_areas_private">Контактілер аймақтарыңыздың картада қай жерде екенін көре алмайды.</string>
     <string name="geo_section_assignments">Тағайындалған геоаймақтар</string>
     <string name="onboarding_backup_confirm">Жеке кілтімді қауіпсіз жерге сақтадым</string>
     <string name="onboarding_backup_continue">Жалғастыру</string>

@@ -100,7 +100,7 @@
         <item quantity="other">Òfin %1$d</item>
     </plurals>
     <string name="settings_geofences">Geofences</string>
-    <string name="settings_geofences_subtitle">Ṣàkóso àwọn agbègbè geofence tí o pín</string>
+    <string name="settings_geofences_subtitle">Gba ìkìlọ̀ nígbà tí àwọn ojúlùmọ̀ bá dé ibìkan tàbí kúrò níbẹ̀</string>
     <string name="settings_notify_when_tracked">Sọ fún mi nígbà tí wọ́n bá ń tẹ̀lé mi</string>
     <string name="settings_notify_when_tracked_subtitle">Gba ìsọfúnni nígbà tí ìkìlọ̀ ìsúnmọ́ ojúlùmọ̀ kan bá wáyé fún ọ.</string>
     <string name="settings_notify_when_watched">Fi Létí Nígbà Tí A Bá Ń Wò Mí</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">Àyíká tuntun</string>
     <string name="circles_no_contacts">Kọ́kọ́ fi àwọn ọ̀rẹ́ kún, lẹ́yìn náà kó wọn papọ̀ sínú àyíká kan.</string>
     <string name="circles_title">Àwọn àyíká</string>
-    <string name="geo_section_areas">Àwọn agbègbè tí a pín</string>
+    <string name="geo_section_areas">Àwọn agbègbè rẹ</string>
+    <string name="geo_areas_private">Àwọn ojúlùmọ̀ kò lè rí ibi tí àwọn agbègbè rẹ wà lórí máàpù.</string>
     <string name="geo_section_assignments">Àwọn geofence tí a yàn</string>
     <string name="onboarding_backup_confirm">Mo ti fi kọ́kọ́rọ́ àṣírí mi pamọ́ sí ibi tó ní ààbò</string>
     <string name="onboarding_backup_continue">Tẹ̀síwájú</string>

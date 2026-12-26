@@ -101,7 +101,7 @@
         <item quantity="other">%1$d regels</item>
     </plurals>
     <string name="settings_geofences">Geofences</string>
-    <string name="settings_geofences_subtitle">Gedeelde geofencegebieden beheren</string>
+    <string name="settings_geofences_subtitle">Ontvang meldingen wanneer contacten op een plek aankomen of die verlaten</string>
     <string name="settings_notify_when_tracked">Melden bij volgen</string>
     <string name="settings_notify_when_tracked_subtitle">Ontvang een melding wanneer een nabijheids- of geofencemelding van een contact over jou wordt geactiveerd.</string>
     <string name="settings_notify_when_watched">Melden bij meekijken</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">Nieuwe kring</string>
     <string name="circles_no_contacts">Voeg eerst contacten toe en groepeer ze dan in een kring.</string>
     <string name="circles_title">Kringen</string>
-    <string name="geo_section_areas">Gedeelde gebieden</string>
+    <string name="geo_section_areas">Jouw gebieden</string>
+    <string name="geo_areas_private">Contacten kunnen niet zien waar jouw gebieden op de kaart liggen.</string>
     <string name="geo_section_assignments">Toegewezen geofences</string>
     <string name="onboarding_backup_confirm">Ik heb mijn privésleutel op een veilige plek bewaard</string>
     <string name="onboarding_backup_continue">Doorgaan</string>

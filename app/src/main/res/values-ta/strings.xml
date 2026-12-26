@@ -101,7 +101,7 @@
         <item quantity="other">%1$d விதிகள்</item>
     </plurals>
     <string name="settings_geofences">ஜியோஃபென்ஸ்கள்</string>
-    <string name="settings_geofences_subtitle">பகிரப்பட்ட ஜியோஃபென்ஸ் பகுதிகளை நிர்வகிக்கவும்</string>
+    <string name="settings_geofences_subtitle">தொடர்புகள் ஒரு இடத்திற்கு வரும்போது அல்லது அங்கிருந்து புறப்படும்போது எச்சரிக்கை பெறவும்</string>
     <string name="settings_notify_when_tracked">கண்காணிக்கப்படும் போது அறிவிக்கவும்</string>
     <string name="settings_notify_when_tracked_subtitle">ஒரு தொடர்பின் அருகாமை அல்லது உங்களுக்கான ஜியோஃபென்ஸ் எச்சரிக்கை தூண்டப்படும்போது அறிவிப்பைப் பெறுங்கள்.</string>
     <string name="settings_notify_when_watched">பார்க்கும்போது அறிவி</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">புதிய வட்டம்</string>
     <string name="circles_no_contacts">முதலில் தொடர்புகளைச் சேர்க்கவும், பிறகு அவர்களை ஒரு வட்டமாகக் குழுவாக்கவும்.</string>
     <string name="circles_title">வட்டங்கள்</string>
-    <string name="geo_section_areas">பகிரப்பட்ட பகுதிகள்</string>
+    <string name="geo_section_areas">உங்கள் பகுதிகள்</string>
+    <string name="geo_areas_private">உங்கள் பகுதிகள் வரைபடத்தில் எங்கு உள்ளன என்பதைத் தொடர்புகளால் பார்க்க முடியாது.</string>
     <string name="geo_section_assignments">ஒதுக்கப்பட்ட ஜியோஃபென்ஸ்கள்</string>
     <string name="onboarding_backup_confirm">எனது தனிப்பட்ட விசையை பாதுகாப்பான இடத்தில் சேமித்துவிட்டேன்</string>
     <string name="onboarding_backup_continue">தொடர்</string>

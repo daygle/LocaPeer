@@ -101,7 +101,7 @@
         <item quantity="other">%1$d ନିୟମ</item>
     </plurals>
     <string name="settings_geofences">ଜିଓଫେନ୍ସ</string>
-    <string name="settings_geofences_subtitle">ଅଂଶୀଦାର ହୋଇଥିବା ଜିଓଫେନ୍ସ ଅଞ୍ଚଳଗୁଡ଼ିକୁ ପରିଚାଳନା କରନ୍ତୁ</string>
+    <string name="settings_geofences_subtitle">ସମ୍ପର୍କମାନେ କୌଣସି ସ୍ଥାନରେ ପହଞ୍ଚିଲେ କିମ୍ବା ସେଠାରୁ ଗଲେ ସତର୍କତା ପାଆନ୍ତୁ</string>
     <string name="settings_notify_when_tracked">ଟ୍ରାକ ହେବା ପରେ ଜଣାନ୍ତୁ</string>
     <string name="settings_notify_when_tracked_subtitle">ଯେତେବେଳେ ଜଣେ ସମ୍ପର୍କର ନିକଟତରତା କିମ୍ବା ଜିଓଫେନ୍ସ ସତର୍କତା ଆପଣଙ୍କ ପାଇଁ ଟ୍ରିଗର ହୁଏ, ସେତେବେଳେ ବିଜ୍ଞପ୍ତି ପାଆନ୍ତୁ ।</string>
     <string name="settings_notify_when_watched">ଦେଖାଗଲେ ସୂଚିତ କରନ୍ତୁ</string>
@@ -872,7 +872,8 @@
     <string name="circles_new_title">ନୂଆ ବୃତ୍ତ</string>
     <string name="circles_no_contacts">ପ୍ରଥମେ ଯୋଗାଯୋଗ ଯୋଡ଼ନ୍ତୁ, ତାପରେ ସେମାନଙ୍କୁ ଏକ ବୃତ୍ତରେ ଗୋଷ୍ଠୀଭୁକ୍ତ କରନ୍ତୁ।</string>
     <string name="circles_title">ବୃତ୍ତ</string>
-    <string name="geo_section_areas">ସେୟାର୍ କରାଯାଇଥିବା କ୍ଷେତ୍ର</string>
+    <string name="geo_section_areas">ଆପଣଙ୍କ କ୍ଷେତ୍ର</string>
+    <string name="geo_areas_private">ଆପଣଙ୍କ କ୍ଷେତ୍ରଗୁଡ଼ିକ ମାନଚିତ୍ରରେ କେଉଁଠାରେ ଅଛି ତାହା ସମ୍ପର୍କମାନେ ଦେଖିପାରିବେ ନାହିଁ ।</string>
     <string name="geo_section_assignments">ନ୍ୟସ୍ତ ଜିଓଫେନ୍ସ</string>
     <string name="onboarding_backup_confirm">ମୁଁ ମୋର ବ୍ୟକ୍ତିଗତ କି ଏକ ସୁରକ୍ଷିତ ସ୍ଥାନରେ ସଞ୍ଚୟ କରିଛି</string>
     <string name="onboarding_backup_continue">ଜାରି ରଖନ୍ତୁ</string>

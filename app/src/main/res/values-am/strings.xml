@@ -101,7 +101,7 @@
         <item quantity="other">%1$d ደንቦች</item>
     </plurals>
     <string name="settings_geofences">ጂኦፌንሶች</string>
-    <string name="settings_geofences_subtitle">የተጋሩ የጂኦፌንስ ቦታዎችን ያስተዳድሩ</string>
+    <string name="settings_geofences_subtitle">እውቂያዎች ወደ አንድ ቦታ ሲደርሱ ወይም ሲወጡ ማስጠንቀቂያ ያግኙ</string>
     <string name="settings_notify_when_tracked">ክትትል ሲደረግብኝ አሳውቀኝ</string>
     <string name="settings_notify_when_tracked_subtitle">የእውቂያ ቅርበት ወይም የጂኦፌንስ ማስጠንቀቂያ ለእርስዎ ሲቀሰቀስ ማሳወቂያ ያግኙ።</string>
     <string name="settings_notify_when_watched">ሲታዩ አሳውቅ</string>
@@ -873,7 +873,8 @@
     <string name="circles_new_title">አዲስ ክብ</string>
     <string name="circles_no_contacts">በመጀመሪያ እውቂያዎችን ያክሉ፣ ከዚያ በአንድ ክብ ውስጥ ያሰባስቧቸው።</string>
     <string name="circles_title">ክቦች</string>
-    <string name="geo_section_areas">የተጋሩ አካባቢዎች</string>
+    <string name="geo_section_areas">የእርስዎ አካባቢዎች</string>
+    <string name="geo_areas_private">እውቂያዎች አካባቢዎችዎ በካርታው ላይ የት እንዳሉ ማየት አይችሉም።</string>
     <string name="geo_section_assignments">የተመደቡ ጂኦፈንሶች</string>
     <string name="onboarding_backup_confirm">የግል ቁልፌን ደህንነቱ በተጠበቀ ቦታ አስቀምጫለሁ</string>
     <string name="onboarding_backup_continue">ቀጥል</string>

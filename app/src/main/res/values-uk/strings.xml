@@ -103,7 +103,7 @@
         <item quantity="other">%1$d правила</item>
     </plurals>
     <string name="settings_geofences">Геозони</string>
-    <string name="settings_geofences_subtitle">Керування спільними геозонами</string>
+    <string name="settings_geofences_subtitle">Отримуйте сповіщення, коли контакти прибувають до певного місця або залишають його</string>
     <string name="settings_notify_when_tracked">Сповіщати про стеження</string>
     <string name="settings_notify_when_tracked_subtitle">Отримувати сповіщення, коли в контакту спрацьовує оповіщення про наближення або геозону, повʼязане з вами.</string>
     <string name="settings_notify_when_watched">Сповіщати про перегляд</string>
@@ -902,7 +902,8 @@
     <string name="circles_new_title">Нове коло</string>
     <string name="circles_no_contacts">Спершу додайте контакти, потім об\'єднайте їх у коло.</string>
     <string name="circles_title">Кола</string>
-    <string name="geo_section_areas">Спільні зони</string>
+    <string name="geo_section_areas">Ваші зони</string>
+    <string name="geo_areas_private">Контакти не бачать, де на карті розташовані ваші зони.</string>
     <string name="geo_section_assignments">Призначені геозони</string>
     <string name="onboarding_backup_confirm">Я зберіг свій приватний ключ у безпечному місці</string>
     <string name="onboarding_backup_continue">Продовжити</string>

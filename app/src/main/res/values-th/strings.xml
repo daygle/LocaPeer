@@ -100,7 +100,7 @@
         <item quantity="other">%1$d กฎ</item>
     </plurals>
     <string name="settings_geofences">รั้วเสมือน</string>
-    <string name="settings_geofences_subtitle">จัดการพื้นที่รั้วเสมือนที่แชร์ร่วมกัน</string>
+    <string name="settings_geofences_subtitle">รับการแจ้งเตือนเมื่อผู้ติดต่อมาถึงหรือออกจากสถานที่</string>
     <string name="settings_notify_when_tracked">แจ้งเตือนเมื่อถูกติดตาม</string>
     <string name="settings_notify_when_tracked_subtitle">รับการแจ้งเตือนเมื่อการเตือนระยะใกล้หรือรั้วเสมือนของผู้ติดต่อที่เกี่ยวกับคุณถูกเรียกใช้งาน</string>
     <string name="settings_notify_when_watched">แจ้งเตือนเมื่อมีคนดู</string>
@@ -857,7 +857,8 @@
     <string name="circles_new_title">วงกลมใหม่</string>
     <string name="circles_no_contacts">เพิ่มผู้ติดต่อก่อน แล้วจึงจัดกลุ่มพวกเขาเป็นวงกลม</string>
     <string name="circles_title">วงกลม</string>
-    <string name="geo_section_areas">พื้นที่ที่แชร์</string>
+    <string name="geo_section_areas">พื้นที่ของคุณ</string>
+    <string name="geo_areas_private">ผู้ติดต่อไม่สามารถเห็นได้ว่าพื้นที่ของคุณอยู่ที่ใดบนแผนที่</string>
     <string name="geo_section_assignments">รั้วพิกัดที่กำหนด</string>
     <string name="onboarding_backup_confirm">ฉันได้บันทึกกุญแจส่วนตัวไว้ในที่ปลอดภัยแล้ว</string>
     <string name="onboarding_backup_continue">ดำเนินการต่อ</string>
