@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">Akka KML baasi</string>
     <string name="geo_import_empty">Faayilii kana keessatti naannoo geofence hin argamne</string>
     <string name="geo_import_done">Naannoo %1$d galcheera</string>
+    <string name="geo_import_skipped">Kan irra darbaman: %1$d</string>
     <string name="geo_file_failed">Faayilii sana dubbisuu ykn barreessuu hin dandeenye</string>
     <string name="contacts_cd_show_on_map">Kaartii irratti agarsiisi</string>
     <string name="settings_bubble_color">Halluu bublii</string>

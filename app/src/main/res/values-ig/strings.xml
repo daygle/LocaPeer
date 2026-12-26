@@ -1074,6 +1074,7 @@
     <string name="geo_export_kml">Bupụ dị ka KML</string>
     <string name="geo_import_empty">Ahụghị mpaghara geofence na faịlụ a</string>
     <string name="geo_import_done">E bubatara mpaghara %1$d</string>
+    <string name="geo_import_skipped">A mafere: %1$d</string>
     <string name="geo_file_failed">Enweghị ike ịgụ ma ọ bụ dee faịlụ ahụ</string>
     <string name="contacts_cd_show_on_map">Gosi na map</string>
     <string name="settings_bubble_color">Agba afụ</string>

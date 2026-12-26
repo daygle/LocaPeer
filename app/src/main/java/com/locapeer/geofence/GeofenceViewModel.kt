@@ -16,6 +16,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import com.locapeer.util.launchToCompletion
@@ -69,20 +70,31 @@ class GeofenceViewModel @Inject constructor(
         launchToCompletion { geofenceDao.upsert(newArea(name, lat, lng, radiusMetres, polygon)) }
     }
 
-    internal fun importAreas(areas: List<GeofenceExchange.ImportedArea>, onResult: (Boolean) -> Unit) {
+    /**
+     * Adds the areas that aren't here yet, so importing a file twice doesn't double them. [onResult]
+     * gets the number added, or null when they could not be saved.
+     */
+    internal fun importAreas(areas: List<GeofenceExchange.ImportedArea>, onResult: (Int?) -> Unit) {
         launchToCompletion {
-            val saved = try {
-                geofenceDao.upsertAll(areas.map { newArea(it.name, it.lat, it.lng, it.radiusMetres, it.polygon) })
-                true
+            val added = try {
+                val known = geofenceDao.getAllGeofences().first().mapTo(HashSet(), ::sameAreaKey)
+                val new = areas.map { newArea(it.name, it.lat, it.lng, it.radiusMetres, it.polygon) }
+                    .filter { known.add(sameAreaKey(it)) }
+                geofenceDao.upsertAll(new)
+                new.size
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("GeofenceViewModel", "Could not save imported areas", e)
-                false
+                null
             }
-            onResult(saved)
+            onResult(added)
         }
     }
+
+    /** Equal for two areas with the same name and outline. A polygon's centre and radius follow from its ring. */
+    private fun sameAreaKey(area: GeofenceEntity): Any =
+        area.name to (area.polygon ?: AreaShape(area.lat, area.lng, area.radiusMetres, polygon = null))
 
     private fun newArea(name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String?) =
         GeofenceEntity(

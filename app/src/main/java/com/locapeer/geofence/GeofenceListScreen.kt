@@ -156,9 +156,10 @@ private fun GlobalGeofencesScreen(
                 }
                 when {
                     imported == null -> exchangeMessage = ExchangeMessage.FileError
-                    imported.isEmpty() -> exchangeMessage = ExchangeMessage.NoAreas
-                    else -> vm.importAreas(imported) { saved ->
-                        exchangeMessage = if (saved) ExchangeMessage.Imported(imported.size) else ExchangeMessage.FileError
+                    imported.areas.isEmpty() -> exchangeMessage = ExchangeMessage.NoAreas
+                    else -> vm.importAreas(imported.areas) { added ->
+                        exchangeMessage = if (added == null) ExchangeMessage.FileError
+                        else ExchangeMessage.Imported(added, skipped = imported.skipped + imported.areas.size - added)
                     }
                 }
             }
@@ -307,8 +308,11 @@ private fun GlobalGeofencesScreen(
         val text = when (message) {
             ExchangeMessage.FileError -> stringResource(R.string.geo_file_failed)
             ExchangeMessage.NoAreas -> stringResource(R.string.geo_import_empty)
-            is ExchangeMessage.Imported ->
-                stringResource(R.string.geo_import_done, message.count)
+            is ExchangeMessage.Imported -> {
+                val done = stringResource(R.string.geo_import_done, message.count)
+                if (message.skipped == 0) done
+                else done + "\n" + stringResource(R.string.geo_import_skipped, message.skipped)
+            }
         }
         AlertDialog(
             onDismissRequest = { exchangeMessage = null },
@@ -441,7 +445,7 @@ private fun ContactGeofencesScreen(
         AssignmentDialog(
             existing = editingAssignment,
             areas = areas,
-            assignedAreaIds = assignments.mapTo(HashSet()) { it.geofenceId },
+            takenAreaIds = assignments.mapTo(HashSet()) { it.geofenceId } - setOfNotNull(editingAssignment?.geofenceId),
             onDismiss = { showAssignDialog = false; editingAssignment = null },
             onSave = { geofenceId, trigger, scheduleRules ->
                 val current = editingAssignment
@@ -638,7 +642,8 @@ private fun RowOverflowMenu(
 private sealed interface ExchangeMessage {
     data object FileError : ExchangeMessage
     data object NoAreas : ExchangeMessage
-    data class Imported(val count: Int) : ExchangeMessage
+    /** [skipped] counts entries that could not be used as well as areas that were here already. */
+    data class Imported(val count: Int, val skipped: Int) : ExchangeMessage
 }
 
 /** Display name of a picked document, used as the fallback name for imported areas. */

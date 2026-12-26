@@ -1085,6 +1085,7 @@
     <string name="geo_export_kml">Exporteren als KML</string>
     <string name="geo_import_empty">Geen geofence-gebieden gevonden in dat bestand</string>
     <string name="geo_import_done">%1$d gebieden geïmporteerd</string>
+    <string name="geo_import_skipped">Overgeslagen: %1$d</string>
     <string name="geo_file_failed">Dat bestand kon niet worden gelezen of geschreven</string>
     <string name="contacts_cd_show_on_map">Op kaart tonen</string>
     <string name="settings_bubble_color">Ballonkleur</string>

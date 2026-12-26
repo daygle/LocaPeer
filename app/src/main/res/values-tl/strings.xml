@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">I-export bilang KML</string>
     <string name="geo_import_empty">Walang nahanap na geofence area sa file na iyon</string>
     <string name="geo_import_done">Na-import ang %1$d area</string>
+    <string name="geo_import_skipped">Nilaktawan: %1$d</string>
     <string name="geo_file_failed">Hindi mabasa o maisulat ang file na iyon</string>
     <string name="contacts_cd_show_on_map">Ipakita sa mapa</string>
     <string name="settings_bubble_color">Kulay ng bula</string>

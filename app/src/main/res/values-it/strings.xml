@@ -1084,6 +1084,7 @@
     <string name="geo_export_kml">Esporta come KML</string>
     <string name="geo_import_empty">Nessuna area geofence trovata in quel file</string>
     <string name="geo_import_done">%1$d aree importate</string>
+    <string name="geo_import_skipped">Ignorate: %1$d</string>
     <string name="geo_file_failed">Impossibile leggere o scrivere quel file</string>
     <string name="contacts_cd_show_on_map">Mostra sulla mappa</string>
     <string name="settings_bubble_color">Colore del fumetto</string>

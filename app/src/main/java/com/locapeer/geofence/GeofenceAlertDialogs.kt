@@ -13,6 +13,7 @@ import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -37,16 +38,14 @@ import kotlinx.serialization.json.Json
 internal fun AssignmentDialog(
     existing: AssignmentWithArea?,
     areas: List<GeofenceEntity>,
-    /** Areas the contact already has an alert for; saving a new alert for one replaces that alert. */
-    assignedAreaIds: Set<String>,
+    /** Areas the contact has another alert for. They can't be picked: saving would replace that alert. */
+    takenAreaIds: Set<String>,
     onDismiss: () -> Unit,
     onSave: (geofenceId: String, triggerOn: String, scheduleRules: String) -> Unit
 ) {
+    val (taken, free) = areas.partition { it.id in takenAreaIds }
     var selectedGeofenceId by remember {
-        mutableStateOf(
-            existing?.geofenceId
-                ?: (areas.firstOrNull { it.id !in assignedAreaIds } ?: areas.firstOrNull())?.id.orEmpty()
-        )
+        mutableStateOf(existing?.geofenceId ?: free.firstOrNull()?.id.orEmpty())
     }
     var triggerOn by remember { mutableStateOf(existing?.triggerOn ?: "ENTER") }
     var scheduleRules by remember {
@@ -95,37 +94,16 @@ internal fun AssignmentDialog(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.geo_select_area), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                    areas.forEach { area ->
-                        Surface(
-                            onClick = { selectedGeofenceId = area.id },
-                            shape = MaterialTheme.shapes.medium,
-                            color = if (selectedGeofenceId == area.id) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                            border = if (selectedGeofenceId == area.id) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = selectedGeofenceId == area.id,
-                                    onClick = null // Handled by Surface onClick
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Column {
-                                    Text(area.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        GeofencePolygon.decode(area.polygon)?.let {
-                                            stringResource(R.string.geo_polygon_summary, it.size)
-                                        } ?: com.locapeer.util.DisplayFormat.distanceValue(area.radiusMetres.toDouble()),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
+                    free.forEach { area ->
+                        AreaChoice(area, selected = selectedGeofenceId == area.id, onClick = { selectedGeofenceId = area.id })
+                    }
+                    if (taken.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.geo_section_assignments),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        taken.forEach { area -> AreaChoice(area, selected = false, onClick = null) }
                     }
                 }
 
@@ -137,6 +115,43 @@ internal fun AssignmentDialog(
 
                 AlertScheduleEditor(
                     stringResource(R.string.peer_alert_schedule), scheduleRules, onRulesChange = { scheduleRules = it }
+                )
+            }
+        }
+    }
+}
+
+/** One area to pick from; without [onClick] it is shown but can't be picked. */
+@Composable
+private fun AreaChoice(area: GeofenceEntity, selected: Boolean, onClick: (() -> Unit)?) {
+    Surface(
+        onClick = onClick ?: {},
+        enabled = onClick != null,
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().alpha(if (onClick != null) 1f else 0.5f)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = null, // Handled by Surface onClick
+                enabled = onClick != null
+            )
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(area.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    GeofencePolygon.decode(area.polygon)?.let {
+                        stringResource(R.string.geo_polygon_summary, it.size)
+                    } ?: com.locapeer.util.DisplayFormat.distanceValue(area.radiusMetres.toDouble()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

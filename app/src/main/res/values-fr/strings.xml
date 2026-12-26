@@ -1085,6 +1085,7 @@
     <string name="geo_export_kml">Exporter en KML</string>
     <string name="geo_import_empty">Aucune zone de géorepérage trouvée dans ce fichier</string>
     <string name="geo_import_done">%1$d zones importées</string>
+    <string name="geo_import_skipped">Ignorées : %1$d</string>
     <string name="geo_file_failed">Impossible de lire ou d\'écrire ce fichier</string>
     <string name="contacts_cd_show_on_map">Afficher sur la carte</string>
     <string name="settings_bubble_color">Couleur de la bulle</string>

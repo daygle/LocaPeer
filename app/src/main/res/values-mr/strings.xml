@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">KML म्हणून निर्यात करा</string>
     <string name="geo_import_empty">या फाइलमध्ये जिओफेन्स क्षेत्रे आढळली नाहीत</string>
     <string name="geo_import_done">%1$d क्षेत्रे आयात झाली</string>
+    <string name="geo_import_skipped">वगळले: %1$d</string>
     <string name="geo_file_failed">ती फाइल वाचता किंवा लिहिता आली नाही</string>
     <string name="contacts_cd_show_on_map">नकाशावर दाखवा</string>
     <string name="settings_bubble_color">बबल रंग</string>

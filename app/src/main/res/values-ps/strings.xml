@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">د KML په توګه صادرول</string>
     <string name="geo_import_empty">په دې فایل کې د جیوفینس سیمې ونه موندل شوې</string>
     <string name="geo_import_done">%1$d سیمې واردې شوې</string>
+    <string name="geo_import_skipped">پرېښودل شوې: %1$d</string>
     <string name="geo_file_failed">هغه فایل ونه لوستل شو یا ونه لیکل شو</string>
     <string name="contacts_cd_show_on_map">په نقشه کې ښودل</string>
     <string name="settings_bubble_color">د پوکڼۍ رنګ</string>

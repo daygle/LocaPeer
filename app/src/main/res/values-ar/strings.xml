@@ -1150,6 +1150,7 @@
     <string name="geo_export_kml">تصدير بصيغة KML</string>
     <string name="geo_import_empty">لم يتم العثور على مناطق سياج جغرافي في هذا الملف</string>
     <string name="geo_import_done">تم استيراد %1$d مناطق</string>
+    <string name="geo_import_skipped">تم التخطي: %1$d</string>
     <string name="geo_file_failed">تعذر قراءة ذلك الملف أو كتابته</string>
     <string name="contacts_cd_show_on_map">إظهار على الخريطة</string>
     <string name="settings_bubble_color">لون الفقاعة</string>

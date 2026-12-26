@@ -21,6 +21,7 @@ import com.locapeer.sharing.toScheduleRules
 import com.locapeer.util.DisplayFormat
 import com.locapeer.util.GeoMath
 import com.locapeer.util.backgroundScope
+import com.locapeer.util.retryOnFailure
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -75,6 +76,8 @@ class ProximityEngine @Inject constructor(
     @Volatile private var lastOwnLocationFetchAt = 0L
     /** When the last attempt found no usable fix (elapsedRealtime); 0 = none pending. */
     @Volatile private var lastOwnLocationFailureAt = 0L
+    /** When an active fetch last gave nothing as precise as needed (elapsedRealtime); 0 = never. */
+    @Volatile private var lastImpreciseFetchAt = 0L
     private val ownLocationMutex = Mutex()
     // Serializes the nearby-state flip and the notification decision. Evaluations are
     // launched per heartbeat, and a live pulse can land while an earlier one is still
@@ -87,14 +90,14 @@ class ProximityEngine @Inject constructor(
     // Peers whose alert was just re-enabled: the next evaluation reports the current state
     // instead of seeding silently.
     private val announceOnNextEvaluation = ConcurrentHashMap.newKeySet<String>()
-    // Send time of the newest heartbeat seen per peer. Evaluations run beside each other and can
-    // wait half a minute for an own fix, so an older one may get to decide after its successor.
-    private val newestHeartbeatAt = ConcurrentHashMap<String, Long>()
+    // The newest heartbeat seen per peer. Evaluations run beside each other and can wait half a
+    // minute for an own fix, so an older one may get to decide after its successor.
+    private val newestHeartbeat = ConcurrentHashMap<String, HeartbeatEntity>()
 
     init {
         scope.launch {
             var prunedStoredState = false
-            proximityAlertDao.getAll().collect { alerts ->
+            proximityAlertDao.getAll().retryOnFailure(TAG).collect { alerts ->
                 alertsCacheGeneration.incrementAndGet()
                 alertsCache.clear()
                 val present = alerts.mapTo(mutableSetOf()) { it.peerDeviceId }
@@ -154,11 +157,12 @@ class ProximityEngine @Inject constructor(
     /** [positionAgeMs] is how old the peer's position already was when they sent it. */
     suspend fun evaluate(peerHeartbeat: HeartbeatEntity, positionAgeMs: Long = 0L) {
         val peerId = peerHeartbeat.deviceId
-        newestHeartbeatAt.merge(peerId, peerHeartbeat.timestamp) { a, b -> maxOf(a, b) }
+        newestHeartbeat.merge(peerId, peerHeartbeat) { newest, beat -> if (beat.isSentBefore(newest)) newest else beat }
         // Without an alert there is no need for an own fix.
-        if (activeAlertFor(peerId) == null) return
+        val radiusMetres = activeAlertFor(peerId)?.radiusMetres ?: return
 
-        val ownLocation = getFreshOwnLocation() ?: return
+        // Half the radius leaves the other half for how imprecise the peer's position is.
+        val ownLocation = getFreshOwnLocation(neededAccuracyM = radiusMetres / 2f) ?: return
         // Read again: the alert may have been switched off, resized or deleted while the
         // own-location fetch was suspended.
         val alert = activeAlertFor(peerId) ?: return
@@ -193,7 +197,7 @@ class ProximityEngine @Inject constructor(
 
         val notificationSnapshot = decisionMutex.withLock {
             // A newer position arrived while this one waited; that one decides.
-            if (peerHeartbeat.timestamp < (newestHeartbeatAt[peerId] ?: 0L)) return@withLock null
+            if (newestHeartbeat[peerId]?.let(peerHeartbeat::isSentBefore) == true) return@withLock null
             // Loading the persisted state here (not at process start) keeps a restart
             // from re-alerting an arrival that already fired or forgetting a cooldown.
             val snapshot = stateCache.snapshot(peerId)
@@ -261,7 +265,7 @@ class ProximityEngine @Inject constructor(
      */
     suspend fun onPeerRemoved(deviceId: String) {
         announceOnNextEvaluation.remove(deviceId)
-        newestHeartbeatAt.remove(deviceId)
+        newestHeartbeat.remove(deviceId)
         stateCache.remove(deviceId)
     }
 
@@ -271,11 +275,13 @@ class ProximityEngine @Inject constructor(
 
     private fun Location.isFreshForProximity(): Boolean = isOwnFixFresh(ageMs())
 
-    private suspend fun getFreshOwnLocation(): Location? = ownLocationMutex.withLock {
+    private suspend fun getFreshOwnLocation(neededAccuracyM: Float): Location? = ownLocationMutex.withLock {
         val now = SystemClock.elapsedRealtime()
+        // A more precise fix was asked for just now and there was none.
+        val refinedLately = lastImpreciseFetchAt != 0L && now - lastImpreciseFetchAt < OWN_FIX_REFINE_INTERVAL_MS
         val cached = cachedOwnLocation
         if (cached != null && now - lastOwnLocationFetchAt < OWN_FIX_CACHE_MS &&
-            cached.isFreshForProximity()
+            cached.isFreshForProximity() && (cached.accuracy <= neededAccuracyM || refinedLately)
         ) {
             return@withLock cached
         }
@@ -290,11 +296,18 @@ class ProximityEngine @Inject constructor(
         // not a position at all: pay for one bounded active fetch, and if that fails
         // too, return null so this beat is skipped rather than measured from an old
         // place (which re-armed the alert while the user stood next to the peer).
-        val passive = fetchLastLocation()?.takeIf {
-            it.isFreshForProximity()
-        }
-        val location = passive ?: fetchCurrentLocation()?.takeIf {
-            it.isFreshForProximity()
+        val passive = fetchLastLocation()?.takeIf { it.isFreshForProximity() }
+        val location = if (passive != null && (passive.accuracy <= neededAccuracyM || refinedLately)) {
+            passive
+        } else {
+            // A fix too imprecise for this alert counts as none, but it is kept in case the
+            // active fetch gives nothing better.
+            val active = fetchCurrentLocation(maxAgeMs = if (passive == null) OWN_FIX_STALE_MS else 0L)
+                ?.takeIf { it.isFreshForProximity() }
+            listOfNotNull(active, passive).minByOrNull { it.accuracy }.also {
+                lastImpreciseFetchAt =
+                    if (it != null && it.accuracy > neededAccuracyM) SystemClock.elapsedRealtime() else 0L
+            }
         }
         cachedOwnLocation = location
         if (location != null) {
@@ -313,16 +326,16 @@ class ProximityEngine @Inject constructor(
     /**
      * One bounded active fix for proximity judgements: balanced power (proximity is
      * a coarse-radius judgement, not a pin), accepts a system-cached fix up to
-     * [OWN_FIX_STALE_MS] old instantly, and gives up after 15s so a burst of peer
+     * [maxAgeMs] old instantly, and gives up after 15s so a burst of peer
      * heartbeats can't hold the evaluation mutex waiting on a cold GPS. Null on any
-     * failure; the caller only reaches this after the passive fix was absent or stale.
+     * failure; the caller only reaches this after the passive fix was absent, stale or imprecise.
      */
     @SuppressLint("MissingPermission")
-    private suspend fun fetchCurrentLocation(): Location? = awaitFix(CURRENT_FIX_TIMEOUT_MS) {
+    private suspend fun fetchCurrentLocation(maxAgeMs: Long): Location? = awaitFix(CURRENT_FIX_TIMEOUT_MS) {
         it.getCurrentLocation(
             CurrentLocationRequest.Builder()
                 .setPriority(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
-                .setMaxUpdateAgeMillis(OWN_FIX_STALE_MS)
+                .setMaxUpdateAgeMillis(maxAgeMs)
                 .setDurationMillis(15_000L)
                 .build(),
             null

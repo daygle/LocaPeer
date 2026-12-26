@@ -1073,6 +1073,7 @@
     <string name="geo_export_kml">KML としてエクスポート</string>
     <string name="geo_import_empty">このファイルにジオフェンスエリアが見つかりません</string>
     <string name="geo_import_done">%1$d 件のエリアをインポートしました</string>
+    <string name="geo_import_skipped">スキップ: %1$d 件</string>
     <string name="geo_file_failed">ファイルを読み書きできませんでした</string>
     <string name="contacts_cd_show_on_map">地図で表示</string>
     <string name="settings_bubble_color">吹き出しの色</string>

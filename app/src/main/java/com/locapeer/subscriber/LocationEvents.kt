@@ -217,7 +217,7 @@ class LocationEvents @Inject constructor(
             // so it must not drive area or proximity alerts: placed between two newer fixes it
             // flips the inside/outside state back and forth and reports a crossing that never
             // happened (an "entered" right after the real "left").
-            val outOfOrder = prevHeartbeat != null && timestampMs < prevHeartbeat.timestamp
+            val outOfOrder = prevHeartbeat != null && entity.isSentBefore(prevHeartbeat)
             if (isFresh) {
                 // They're updating again: a "hasn't updated" alert for them is now wrong.
                 notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)

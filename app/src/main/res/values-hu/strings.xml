@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">Exportálás KML-ként</string>
     <string name="geo_import_empty">Ebben a fájlban nem találhatók geokerítés-területek</string>
     <string name="geo_import_done">%1$d terület importálva</string>
+    <string name="geo_import_skipped">Kihagyva: %1$d</string>
     <string name="geo_file_failed">A fájl nem olvasható vagy írható</string>
     <string name="contacts_cd_show_on_map">Megjelenítés a térképen</string>
     <string name="settings_bubble_color">Buborékszín</string>

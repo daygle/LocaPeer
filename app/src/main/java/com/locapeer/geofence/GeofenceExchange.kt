@@ -33,6 +33,9 @@ object GeofenceExchange {
         val polygon: String?
     )
 
+    /** What a file held: its usable [areas], and how many other entries were [skipped]. */
+    data class ParsedFile(val areas: List<ImportedArea>, val skipped: Int)
+
     private const val DEFAULT_RADIUS_M = 500
     private val WHITESPACE = Regex("\\s+")
 
@@ -143,13 +146,13 @@ object GeofenceExchange {
 
     /**
      * Parses [text] as GeoJSON or KML, choosing by content so a mislabelled file still
-     * works. Returns an empty list when the file holds no usable areas.
+     * works. Returns no areas when the file holds no usable ones.
      */
-    fun parse(text: String, fileName: String? = null): List<ImportedArea> {
+    fun parse(text: String, fileName: String? = null): ParsedFile {
         val trimmed = text.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
-        if (trimmed.isEmpty()) return emptyList()
+        if (trimmed.isEmpty()) return ParsedFile(emptyList(), skipped = 0)
         val fallbackBase = fileName?.substringBeforeLast('.')?.trim().orEmpty()
-        val areas = if (trimmed.startsWith("<")) {
+        val parsed = if (trimmed.startsWith("<")) {
             parseKml(trimmed, fallbackBase)
         } else {
             parseGeoJson(trimmed, fallbackBase)
@@ -157,10 +160,10 @@ object GeofenceExchange {
         // The file is untrusted: cap how long a name can be (a multi-kilobyte name would be
         // drawn as one enormous map-label bitmap). The area cap is enforced inside both parsers,
         // which stop as soon as it is reached.
-        return areas.map { it.copy(name = capAreaName(it.name)) }
+        return parsed.copy(areas = parsed.areas.map { it.copy(name = capAreaName(it.name)) })
     }
 
-    private fun parseGeoJson(text: String, fallbackBase: String): List<ImportedArea> {
+    private fun parseGeoJson(text: String, fallbackBase: String): ParsedFile {
         val root = Json.parseToJsonElement(text)
         val features = when (root.objectOrNull()?.string("type")) {
             "FeatureCollection" -> root.jsonObject["features"].jsonArray().orEmpty()
@@ -177,7 +180,7 @@ object GeofenceExchange {
             if (imported.size >= MAX_IMPORTED_AREAS) break
             areaFromGeoJsonFeature(feature, index, fallbackBase)?.let { imported += it }
         }
-        return imported
+        return ParsedFile(imported, skipped = features.size - imported.size)
     }
 
     private fun areaFromGeoJsonFeature(
@@ -236,7 +239,7 @@ object GeofenceExchange {
         }
     }
 
-    private fun parseKml(text: String, fallbackBase: String): List<ImportedArea> {
+    private fun parseKml(text: String, fallbackBase: String): ParsedFile {
         require(!hasDoctype(text)) { "KML with a document type declaration is not accepted" }
         val document = secureDocumentBuilderFactory().newDocumentBuilder()
             .parse(InputSource(StringReader(text)))
@@ -244,14 +247,16 @@ object GeofenceExchange {
         val imported = mutableListOf<ImportedArea>()
         var nodeIndex = 0
         var index = 0
-        while (imported.size < MAX_IMPORTED_AREAS) {
+        while (true) {
             val node = nodes.item(nodeIndex++) ?: break
             val element = node as? Element ?: continue
-            if (element.localNameOrTag() == "Placemark") {
-                areaFromPlacemark(element, index++, fallbackBase)?.let { imported += it }
-            }
+            if (element.localNameOrTag() != "Placemark") continue
+            val placemark = index++
+            // Past the cap the rest are only counted.
+            if (imported.size >= MAX_IMPORTED_AREAS) continue
+            areaFromPlacemark(element, placemark, fallbackBase)?.let { imported += it }
         }
-        return imported
+        return ParsedFile(imported, skipped = index - imported.size)
     }
 
     private fun areaFromPlacemark(
@@ -286,13 +291,14 @@ object GeofenceExchange {
     }
 
     private fun areaForRing(name: String, points: List<Pair<Double, Double>>?): ImportedArea? {
-        val open = if (points != null && points.size >= 2 && points.first() == points.last()) {
+        val drawn = if (points != null && points.size >= 2 && points.first() == points.last()) {
             points.dropLast(1)
         } else {
             points.orEmpty()
         }
-        if (open.size < 3 || open.size > GeofencePolygon.MAX_POINTS) return null
-        if (open.any { !validPoint(it.first, it.second) }) return null
+        if (drawn.size < 3 || drawn.any { !validPoint(it.first, it.second) }) return null
+        // A traced boundary can have thousands of points; the engine and the editor take fewer.
+        val open = GeoMath.simplifyRing(drawn, GeofencePolygon.MAX_POINTS)
         if (!GeoMath.isRingSimple(open)) return null
         val (lat, lng) = GeoMath.ringCentroid(open)
         val radius = clampRadius(GeoMath.ringBoundingRadiusMetres(open))

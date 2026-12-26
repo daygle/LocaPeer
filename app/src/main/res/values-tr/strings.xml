@@ -1089,6 +1089,7 @@
     <string name="geo_export_kml">KML olarak dışa aktar</string>
     <string name="geo_import_empty">Bu dosyada geofence alanı bulunamadı</string>
     <string name="geo_import_done">%1$d alan içe aktarıldı</string>
+    <string name="geo_import_skipped">Atlanan: %1$d</string>
     <string name="geo_file_failed">Bu dosya okunamadı veya yazılamadı</string>
     <string name="contacts_cd_show_on_map">Haritada göster</string>
     <string name="settings_bubble_color">Balon rengi</string>

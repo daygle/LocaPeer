@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">برون‌بری به‌صورت KML</string>
     <string name="geo_import_empty">هیچ ناحیه ژئوفنسی در این فایل یافت نشد</string>
     <string name="geo_import_done">%1$d ناحیه درون‌ریزی شد</string>
+    <string name="geo_import_skipped">ردشده: %1$d</string>
     <string name="geo_file_failed">خواندن یا نوشتن آن فایل ممکن نشد</string>
     <string name="contacts_cd_show_on_map">نمایش روی نقشه</string>
     <string name="settings_bubble_color">رنگ حباب</string>

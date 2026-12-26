@@ -1117,6 +1117,7 @@
     <string name="geo_export_kml">Eksportuj jako KML</string>
     <string name="geo_import_empty">W tym pliku nie znaleziono obszarów geofence</string>
     <string name="geo_import_done">Zaimportowano %1$d obszarów</string>
+    <string name="geo_import_skipped">Pominięto: %1$d</string>
     <string name="geo_file_failed">Nie udało się odczytać ani zapisać tego pliku</string>
     <string name="contacts_cd_show_on_map">Pokaż na mapie</string>
     <string name="settings_bubble_color">Kolor dymka</string>

@@ -1,5 +1,7 @@
 package com.locapeer.geofence
 
+import com.locapeer.util.GeofencePolygon
+import com.locapeer.util.GeoMath
 import com.locapeer.data.entity.GeofenceEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,6 +11,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GeofenceExchangeTest {
+
+    private fun parse(text: String, fileName: String? = null) = GeofenceExchange.parse(text, fileName).areas
 
     private val circle = GeofenceEntity(
         id = "circle",
@@ -29,7 +33,7 @@ class GeofenceExchangeTest {
 
     @Test
     fun `geojson round-trips circles and polygons`() {
-        val parsed = GeofenceExchange.parse(
+        val parsed = parse(
             GeofenceExchange.exportGeoJson(listOf(circle, polygon))
         )
 
@@ -48,7 +52,7 @@ class GeofenceExchangeTest {
 
     @Test
     fun `kml round-trips circles and polygons with escaped names`() {
-        val parsed = GeofenceExchange.parse(
+        val parsed = parse(
             GeofenceExchange.exportKml(listOf(circle, polygon)),
             fileName = "areas.kml"
         )
@@ -64,7 +68,7 @@ class GeofenceExchangeTest {
 
     @Test
     fun `a control character in a name does not make the kml unreadable`() {
-        val parsed = GeofenceExchange.parse(
+        val parsed = parse(
             GeofenceExchange.exportKml(listOf(circle.copy(name = "Ho\u0007me\u000B"))),
             fileName = "areas.kml"
         )
@@ -92,7 +96,7 @@ class GeofenceExchangeTest {
             }
         """.trimIndent()
 
-        val parsed = GeofenceExchange.parse(json)
+        val parsed = parse(json)
         assertEquals(1, parsed.size)
         assertEquals("Closed", parsed[0].name)
         assertEquals("0.0,0.0;0.0,0.01;0.01,0.01;0.01,0.0", parsed[0].polygon)
@@ -115,7 +119,7 @@ class GeofenceExchangeTest {
             </kml>
         """.trimIndent()
 
-        val parsed = GeofenceExchange.parse(kml)
+        val parsed = parse(kml)
         assertEquals(1, parsed.size)
         assertEquals("Office", parsed[0].name)
         assertEquals(51.5, parsed[0].lat, 1e-9)
@@ -130,7 +134,7 @@ class GeofenceExchangeTest {
               "type":"Polygon","coordinates":[[[0,0],[1,1],[1,0],[0,1],[0,0]]]}}
         """.trimIndent()
 
-        assertTrue(GeofenceExchange.parse(bowTie).isEmpty())
+        assertTrue(parse(bowTie).isEmpty())
     }
 
     @Test
@@ -141,7 +145,7 @@ class GeofenceExchangeTest {
         """.trimIndent()
 
         // Dropping only the bad pair would import a smaller triangle instead of failing.
-        assertTrue(GeofenceExchange.parse(json).isEmpty())
+        assertTrue(parse(json).isEmpty())
     }
 
     @Test
@@ -160,14 +164,14 @@ class GeofenceExchangeTest {
             </kml>
         """.trimIndent()
 
-        assertTrue(GeofenceExchange.parse(kml).isEmpty())
+        assertTrue(parse(kml).isEmpty())
     }
 
     @Test
     fun `empty input and empty collections import nothing`() {
-        assertTrue(GeofenceExchange.parse("").isEmpty())
+        assertTrue(parse("").isEmpty())
         assertTrue(
-            GeofenceExchange.parse("""{"type":"FeatureCollection","features":[]}""").isEmpty()
+            parse("""{"type":"FeatureCollection","features":[]}""").isEmpty()
         )
     }
 
@@ -179,7 +183,7 @@ class GeofenceExchangeTest {
         """.trimIndent()
 
         // roundToInt() throws for NaN, which used to reject the whole file over one property.
-        val parsed = GeofenceExchange.parse(json)
+        val parsed = parse(json)
         assertEquals(1, parsed.size)
         assertEquals(500, parsed[0].radiusMetres)
     }
@@ -191,7 +195,7 @@ class GeofenceExchangeTest {
              "geometry":{"type":"Point","coordinates":[0.01,0.01]}}
         """.trimIndent()
 
-        assertEquals(500, GeofenceExchange.parse(json)[0].radiusMetres)
+        assertEquals(500, parse(json)[0].radiusMetres)
     }
 
     @Test
@@ -201,7 +205,7 @@ class GeofenceExchangeTest {
         }
         val json = """{"type":"FeatureCollection","features":[$features]}"""
 
-        val parsed = GeofenceExchange.parse(json)
+        val parsed = parse(json)
         assertEquals(MAX_IMPORTED_AREAS, parsed.size)
         assertEquals("A1", parsed.first().name)
         assertEquals("A$MAX_IMPORTED_AREAS", parsed.last().name)
@@ -216,7 +220,7 @@ class GeofenceExchangeTest {
             }
             append("</Document></kml>")
         }
-        val parsed = GeofenceExchange.parse(kml)
+        val parsed = parse(kml)
         assertEquals(MAX_IMPORTED_AREAS, parsed.size)
         assertEquals("Area 2", parsed.first().name)
         assertEquals("Area ${MAX_IMPORTED_AREAS + 1}", parsed.last().name)
@@ -232,14 +236,14 @@ class GeofenceExchangeTest {
             ]}
         """.trimIndent()
 
-        val parsed = GeofenceExchange.parse(text)
+        val parsed = parse(text)
 
         assertEquals(listOf("Good"), parsed.map { it.name })
     }
 
     @Test
     fun `a geojson collection whose features is not an array imports nothing`() {
-        assertTrue(GeofenceExchange.parse("""{"type":"FeatureCollection","features":{}}""").isEmpty())
+        assertTrue(parse("""{"type":"FeatureCollection","features":{}}""").isEmpty())
     }
 
     @Test
@@ -248,10 +252,46 @@ class GeofenceExchangeTest {
         val bomb = """<?xml version="1.0"?><!-- <kml> --> <!DOCTYPE kml [<!ENTITY a "b">]>$body"""
 
         assertTrue(GeofenceExchange.hasDoctype(bomb))
-        assertThrows(IllegalArgumentException::class.java) { GeofenceExchange.parse(bomb) }
+        assertThrows(IllegalArgumentException::class.java) { parse(bomb) }
         // Only a declaration counts, not the same text in a comment or a name.
         assertFalse(GeofenceExchange.hasDoctype("<?xml version=\"1.0\"?><!-- <!DOCTYPE kml> --><kml/>"))
         assertFalse(GeofenceExchange.hasDoctype("<kml><name><![CDATA[<!DOCTYPE kml>]]></name></kml>"))
         assertFalse(GeofenceExchange.hasDoctype("<?xml"))
+    }
+
+    /** A circle of [points] corners, ~1.1 km across the middle. */
+    private fun kmlCircle(points: Int): String {
+        val corners = (0..points).joinToString(" ") {
+            val angle = 2 * Math.PI * (it % points) / points
+            "${0.01 * Math.cos(angle)},${0.01 * Math.sin(angle)}"
+        }
+        return "<Placemark><name>Traced</name><Polygon><outerBoundaryIs><LinearRing><coordinates>" +
+            "$corners</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>"
+    }
+
+    @Test
+    fun `a boundary with too many points is simplified instead of dropped`() {
+        val file = GeofenceExchange.parse("<kml><Document>${kmlCircle(20_000)}</Document></kml>")
+
+        val ring = GeofencePolygon.decode(file.areas.single().polygon)!!
+        assertEquals(GeofencePolygon.MAX_POINTS, ring.size)
+        assertEquals(0, file.skipped)
+        // Within 0.1% of the 1.11 km radius it was drawn with.
+        assertEquals(1113.2, GeoMath.ringEffectiveRadiusMetres(ring), 1.2)
+    }
+
+    @Test
+    fun `entries that can not be used are counted`() {
+        val bowTie = "<Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>" +
+            "0,0 0.01,0.01 0.01,0 0,0.01 0,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>"
+        val kml = GeofenceExchange.parse("<kml><Document>${kmlCircle(8)}$bowTie</Document></kml>")
+        assertEquals(1, kml.areas.size)
+        assertEquals(1, kml.skipped)
+
+        val feature = """{"type":"Feature","geometry":{"type":"Point","coordinates":[1,%s]}}"""
+        val features = (List(MAX_IMPORTED_AREAS + 3) { feature.format("2") } + feature.format("95")).joinToString(",")
+        val json = GeofenceExchange.parse("""{"type":"FeatureCollection","features":[$features]}""")
+        assertEquals(MAX_IMPORTED_AREAS, json.areas.size)
+        assertEquals(4, json.skipped)
     }
 }

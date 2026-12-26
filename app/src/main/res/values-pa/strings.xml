@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">KML ਵਜੋਂ ਨਿਰਯਾਤ ਕਰੋ</string>
     <string name="geo_import_empty">ਇਸ ਫਾਈਲ ਵਿੱਚ ਕੋਈ ਜੀਓਫੈਂਸ ਖੇਤਰ ਨਹੀਂ ਮਿਲਿਆ</string>
     <string name="geo_import_done">%1$d ਖੇਤਰ ਆਯਾਤ ਕੀਤੇ ਗਏ</string>
+    <string name="geo_import_skipped">ਛੱਡੇ ਗਏ: %1$d</string>
     <string name="geo_file_failed">ਉਹ ਫਾਈਲ ਪੜ੍ਹੀ ਜਾਂ ਲਿਖੀ ਨਹੀਂ ਜਾ ਸਕੀ</string>
     <string name="contacts_cd_show_on_map">ਨਕਸ਼ੇ ਤੇ ਦਿਖਾਓ</string>
     <string name="settings_bubble_color">ਬਬਲ ਰੰਗ</string>

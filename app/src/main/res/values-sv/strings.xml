@@ -1085,6 +1085,7 @@
     <string name="geo_export_kml">Exportera som KML</string>
     <string name="geo_import_empty">Inga geofence-områden hittades i filen</string>
     <string name="geo_import_done">%1$d områden importerades</string>
+    <string name="geo_import_skipped">Överhoppade: %1$d</string>
     <string name="geo_file_failed">Filen kunde inte läsas eller skrivas</string>
     <string name="contacts_cd_show_on_map">Visa på kartan</string>
     <string name="settings_bubble_color">Bubbelfärg</string>

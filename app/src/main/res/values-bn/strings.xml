@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">KML হিসেবে রপ্তানি</string>
     <string name="geo_import_empty">এই ফাইলে কোনো জিওফেন্স এলাকা পাওয়া যায়নি</string>
     <string name="geo_import_done">%1$dটি এলাকা আমদানি হয়েছে</string>
+    <string name="geo_import_skipped">বাদ দেওয়া হয়েছে: %1$d</string>
     <string name="geo_file_failed">ফাইলটি পড়া বা লেখা যায়নি</string>
     <string name="contacts_cd_show_on_map">মানচিত্রে দেখান</string>
     <string name="settings_bubble_color">বাবলের রঙ</string>

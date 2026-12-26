@@ -1074,6 +1074,7 @@
     <string name="geo_export_kml">Ekspor sebagai KML</string>
     <string name="geo_import_empty">Tidak ada area geofence di file itu</string>
     <string name="geo_import_done">%1$d area diimpor</string>
+    <string name="geo_import_skipped">Dilewati: %1$d</string>
     <string name="geo_file_failed">File itu tidak dapat dibaca atau ditulis</string>
     <string name="contacts_cd_show_on_map">Tampilkan di peta</string>
     <string name="settings_bubble_color">Warna balon</string>

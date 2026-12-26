@@ -1074,6 +1074,7 @@
     <string name="geo_export_kml">ส่งออกเป็น KML</string>
     <string name="geo_import_empty">ไม่พบพื้นที่ geofence ในไฟล์นั้น</string>
     <string name="geo_import_done">นำเข้า %1$d พื้นที่แล้ว</string>
+    <string name="geo_import_skipped">ข้าม: %1$d</string>
     <string name="geo_file_failed">ไม่สามารถอ่านหรือเขียนไฟล์นั้นได้</string>
     <string name="contacts_cd_show_on_map">แสดงบนแผนที่</string>
     <string name="settings_bubble_color">สีของบับเบิล</string>

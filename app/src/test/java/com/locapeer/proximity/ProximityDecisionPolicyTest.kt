@@ -253,4 +253,14 @@ class ProximityDecisionPolicyTest {
         assertNull(decision.nearby)
         assertFalse(decision.notify)
     }
+
+    @Test
+    fun `a first look that could be wrong about the radius decides nothing`() {
+        // 700 m away give or take 300 m: the peer may be inside the 500 m radius.
+        assertNull(decide(distance = 700.0, wasNearby = null, uncertainty = 300.0).nearby)
+        assertNull(decide(distance = 700.0, wasNearby = true, uncertainty = 300.0, announce = true).nearby)
+        assertEquals(false, decide(distance = 900.0, wasNearby = null, uncertainty = 300.0).nearby)
+        // Once seen outside, the same reading changes nothing.
+        assertEquals(false, decide(distance = 700.0, wasNearby = false, uncertainty = 300.0).nearby)
+    }
 }

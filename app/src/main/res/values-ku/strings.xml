@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">Wek KML derxe</string>
     <string name="geo_import_empty">Di vê pelê de tu çemberên erdnîgarî nehatin dîtin</string>
     <string name="geo_import_done">%1$d dever hatin têxistin</string>
+    <string name="geo_import_skipped">Hatin derbaskirin: %1$d</string>
     <string name="geo_file_failed">Ew pel nehat xwendin an nivîsandin</string>
     <string name="contacts_cd_show_on_map">Li ser nexşeyê nîşan bide</string>
     <string name="settings_bubble_color">Rengê bilbilan</string>

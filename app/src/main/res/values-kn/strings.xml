@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">KML ಆಗಿ ರಫ್ತು ಮಾಡಿ</string>
     <string name="geo_import_empty">ಈ ಫೈಲ್‌ನಲ್ಲಿ ಯಾವುದೇ ಜಿಯೋಫೆನ್ಸ್ ಪ್ರದೇಶಗಳು ಕಂಡುಬಂದಿಲ್ಲ</string>
     <string name="geo_import_done">%1$d ಪ್ರದೇಶಗಳನ್ನು ಆಮದಿಸಲಾಗಿದೆ</string>
+    <string name="geo_import_skipped">ಬಿಟ್ಟುಬಿಡಲಾಗಿದೆ: %1$d</string>
     <string name="geo_file_failed">ಆ ಫೈಲ್ ಓದಲು ಅಥವಾ ಬರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
     <string name="contacts_cd_show_on_map">ನಕ್ಷೆಯಲ್ಲಿ ತೋರಿಸಿ</string>
     <string name="settings_bubble_color">ಬಬಲ್ ಬಣ್ಣ</string>

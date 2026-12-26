@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">KML તરીકે નિકાસ કરો</string>
     <string name="geo_import_empty">આ ફાઇલમાં કોઈ જિયોફેન્સ વિસ્તાર મળ્યો નથી</string>
     <string name="geo_import_done">%1$d વિસ્તાર આયાત થયા</string>
+    <string name="geo_import_skipped">છોડી દીધેલા: %1$d</string>
     <string name="geo_file_failed">એ ફાઇલ વાંચી કે લખી શકાઈ નથી</string>
     <string name="contacts_cd_show_on_map">નકશા પર બતાવો</string>
     <string name="settings_bubble_color">બબલ રંગ</string>

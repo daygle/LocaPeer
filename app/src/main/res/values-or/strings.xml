@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">KML ଭାବେ ରପ୍ତାନି</string>
     <string name="geo_import_empty">ଏହି ଫାଇଲରେ କୌଣସି ଜିଓଫେନ୍ସ କ୍ଷେତ୍ର ମିଳିଲା ନାହିଁ</string>
     <string name="geo_import_done">%1$d କ୍ଷେତ୍ର ଆମଦାନି ହେଲା</string>
+    <string name="geo_import_skipped">ଛଡ଼ାଯାଇଛି: %1$d</string>
     <string name="geo_file_failed">ସେ ଫାଇଲ ପଢ଼ିବା କିମ୍ବା ଲେଖିବା ସମ୍ଭବ ହେଲା ନାହିଁ</string>
     <string name="contacts_cd_show_on_map">ମ୍ୟାପରେ ଦେଖାନ୍ତୁ</string>
     <string name="settings_bubble_color">ବବୁଲ ରଙ୍ଗ</string>

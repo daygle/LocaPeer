@@ -15,6 +15,7 @@ import com.locapeer.settings.AppPreferences
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sharing.toSharingRules
 import com.locapeer.util.backgroundScope
+import com.locapeer.util.retryOnFailure
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -58,7 +59,7 @@ class ArrivalAnnouncer @Inject constructor(
 
     init {
         scope.launch {
-            announcementDao.observeAnnouncedAreas().collect { rows ->
+            announcementDao.observeAnnouncedAreas().retryOnFailure(TAG).collect { rows ->
                 synchronized(lock) {
                     areas = rows
                     tracker.setAreas(rows)

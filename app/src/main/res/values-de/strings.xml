@@ -1084,6 +1084,7 @@
     <string name="geo_export_kml">Als KML exportieren</string>
     <string name="geo_import_empty">In dieser Datei wurden keine Geofence-Bereiche gefunden</string>
     <string name="geo_import_done">%1$d Bereiche importiert</string>
+    <string name="geo_import_skipped">Übersprungen: %1$d</string>
     <string name="geo_file_failed">Die Datei konnte nicht gelesen oder geschrieben werden</string>
     <string name="contacts_cd_show_on_map">Auf Karte zeigen</string>
     <string name="settings_bubble_color">Blasenfarbe</string>

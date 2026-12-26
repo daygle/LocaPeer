@@ -1,5 +1,12 @@
 package com.locapeer.proximity
 
+import org.robolectric.Shadows.shadowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import com.google.android.gms.tasks.Tasks
+import com.google.android.gms.location.FusedLocationProviderClient
+import android.os.Looper
 import android.app.Application
 import android.location.Location
 import android.os.SystemClock
@@ -46,29 +53,31 @@ class ProximityEngineTest {
         }
         val engine = ProximityEngine(RuntimeEnvironment.getApplication(), dao, store, alerts)
         generation = field("alertsCacheGeneration").get(engine) as AtomicLong
-        field("cachedOwnLocation").set(engine, Location("test").apply {
-            latitude = 0.0
-            longitude = 0.0
-            accuracy = 10f
-            elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
-        })
+        field("cachedOwnLocation").set(engine, ownFix(accuracyM = 10f))
         field("lastOwnLocationFetchAt").set(engine, SystemClock.elapsedRealtime())
         runBlocking {
-            engine.evaluate(
-                HeartbeatEntity(
-                    deviceId = peerId,
-                    displayName = "Alex",
-                    timestamp = System.currentTimeMillis(),
-                    lat = 0.001,
-                    lng = 0.0,
-                    accuracy = 10f,
-                    battery = 80,
-                    motionState = "STILL",
-                    expectedIntervalSeconds = 60
-                )
-            )
+            engine.evaluate(besideUs())
         }
         return mockingDetails(alerts).invocations.map { it.method.name }
+    }
+
+    private fun besideUs() = HeartbeatEntity(
+        deviceId = peerId,
+        displayName = "Alex",
+        timestamp = System.currentTimeMillis(),
+        lat = 0.001,
+        lng = 0.0,
+        accuracy = 10f,
+        battery = 80,
+        motionState = "STILL",
+        expectedIntervalSeconds = 60
+    )
+
+    private fun ownFix(accuracyM: Float) = Location("test").apply {
+        latitude = 0.0
+        longitude = 0.0
+        accuracy = accuracyM
+        elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
     }
 
     private fun field(name: String) =
@@ -88,5 +97,53 @@ class ProximityEngineTest {
     @Test
     fun `an alert deleted while the position is judged does not go off`() {
         assertEquals(emptyList<String>(), arrive { lookup -> ProximityAlertEntity(peerId).takeIf { lookup <= 2 } })
+    }
+
+    /** The active fetches made for two positions in a row, when the last known fix has [passiveAccuracyM]. */
+    private fun activeFetches(passiveAccuracyM: Float, activeAccuracyM: Float?): Int {
+        var fetches = 0
+        val client = mock(FusedLocationProviderClient::class.java) { call ->
+            when (call.method.name) {
+                "getLastLocation" -> Tasks.forResult(ownFix(passiveAccuracyM))
+                "getCurrentLocation" -> {
+                    fetches++
+                    Tasks.forResult(activeAccuracyM?.let(::ownFix))
+                }
+                else -> null
+            }
+        }
+        `when`(dao.getAll()).thenReturn(emptyFlow())
+        runBlocking {
+            `when`(store.read(peerId)).thenReturn(ProximityPeerState(nearby = false, lastNotifiedAtMs = 0L))
+            `when`(dao.getForPeer(peerId)).thenReturn(ProximityAlertEntity(peerId, radiusMetres = 500))
+        }
+        val engine = ProximityEngine(RuntimeEnvironment.getApplication(), dao, store, alerts)
+        field("fusedLocation").set(engine, client)
+        val main = shadowOf(Looper.getMainLooper())
+        repeat(2) {
+            val done = CoroutineScope(Dispatchers.IO).launch { engine.evaluate(besideUs()) }
+            while (!done.isCompleted) main.idle()
+        }
+        return fetches
+    }
+
+    private fun alertsShown() = mockingDetails(alerts).invocations.count { it.method.name == "show" }
+
+    @Test
+    fun `an own fix too imprecise for the alert is replaced by a better one`() {
+        assertEquals(1, activeFetches(passiveAccuracyM = 2000f, activeAccuracyM = 30f))
+        assertEquals(1, alertsShown())
+    }
+
+    @Test
+    fun `without a better own fix the next position does not ask again`() {
+        assertEquals(1, activeFetches(passiveAccuracyM = 2000f, activeAccuracyM = null))
+        assertEquals(0, alertsShown())
+    }
+
+    @Test
+    fun `an own fix precise enough costs no active fetch`() {
+        assertEquals(0, activeFetches(passiveAccuracyM = 200f, activeAccuracyM = 30f))
+        assertEquals(1, alertsShown())
     }
 }

@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">KML کے طور پر برآمد کریں</string>
     <string name="geo_import_empty">اس فائل میں کوئی جیوفنس علاقہ نہیں ملا</string>
     <string name="geo_import_done">%1$d علاقے درآمد ہوئے</string>
+    <string name="geo_import_skipped">چھوڑے گئے: %1$d</string>
     <string name="geo_file_failed">وہ فائل پڑھی یا لکھی نہیں جا سکی</string>
     <string name="contacts_cd_show_on_map">نقشے پر دکھائیں</string>
     <string name="settings_bubble_color">بلبلے کا رنگ</string>

@@ -13,6 +13,7 @@ import com.locapeer.sharing.toScheduleRules
 import com.locapeer.util.DisplayFormat
 import com.locapeer.util.GeoMath
 import com.locapeer.util.backgroundScope
+import com.locapeer.util.retryOnFailure
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -23,6 +24,7 @@ import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private const val TAG = "GeofenceEngine"
 private const val COOLDOWN_MS = 5 * 60 * 1000L // 5 minutes per fence
 // Minimum hysteresis buffer past the fence radius before an exit counts.
 private const val MIN_EXIT_BUFFER_M = 50.0
@@ -49,7 +51,7 @@ class GeofenceEngine @Inject constructor(
     private val geofenceDao: GeofenceDao,
     private val contactAlerts: ContactAlerts
 ) {
-    private val scope = backgroundScope("GeofenceEngine")
+    private val scope = backgroundScope(TAG)
     // Held while a position is judged and while a change to the alerts or areas is applied, so a
     // reading being judged can't write back state that the change has just dropped: a leftover
     // "inside" would later be reported as a crossing from days ago.
@@ -81,7 +83,7 @@ class GeofenceEngine @Inject constructor(
         scope.launch {
             // Re-fetch everything whenever ANY assignment changes, and notice assignments
             // turned back on so their current state can be reported.
-            geofenceAssignmentDao.observeAll().collect { assignments ->
+            geofenceAssignmentDao.observeAll().retryOnFailure(TAG).collect { assignments ->
                 applyChange {
                     val present = assignments.mapTo(HashSet()) { stateKey(it.geofenceId, it.trackedDeviceId) }
                     assignments.forEach { a ->
@@ -107,7 +109,7 @@ class GeofenceEngine @Inject constructor(
         scope.launch {
             // Editing an area's centre or radius only touches the geofence row, so watch
             // that table too - and drop state for areas that no longer exist.
-            geofenceDao.getAllGeofences().collect { fences ->
+            geofenceDao.getAllGeofences().retryOnFailure(TAG).collect { fences ->
                 applyChange {
                     val ids = fences.mapTo(HashSet()) { it.id }
                     // A moved or reshaped area: the old inside/outside state describes a different
@@ -170,7 +172,8 @@ class GeofenceEngine @Inject constructor(
             // opt-in and defaults off: a 500 m network fix could otherwise "leave" a 100 m
             // fence while the person was standing in it.
             val buffer = maxOf(MIN_EXIT_BUFFER_M, current.accuracy.toDouble())
-            val inNow = shape.metresOutside(current.lat, current.lng) <= if (wasInside == true) buffer else 0.0
+            val metresOutside = shape.metresOutside(current.lat, current.lng)
+            val inNow = metresOutside <= if (wasInside == true) buffer else 0.0
 
             // A fix coarser than the fence itself can't reliably tell inside from outside -
             // this keeps suburb-precision peers from tripping street-sized fences. Fences
@@ -188,6 +191,11 @@ class GeofenceEngine @Inject constructor(
                 if (wasInside == false) insideState[key] = false
                 return@forEach
             }
+
+            // A first look that could be wrong by more than the distance to the area can't say that
+            // the person is outside: they may have been in it all along, and the next fix would be
+            // reported as an arrival. Wait for one that can tell.
+            if (wasInside == null && !inNow && metresOutside <= current.accuracy) return@forEach
 
             // An assignment switched back on reports the visit that is already happening;
             // a first-ever observation (restart, brand-new assignment) still seeds silently.
@@ -250,13 +258,13 @@ class GeofenceEngine @Inject constructor(
     /**
      * Which side of the area [previous] puts the person on, for a first look after a restart. Null
      * when it is too old, or too coarse to tell: a coarse fix can't place anyone inside a smaller
-     * area, but one that is further away than it could be wrong does place them outside.
+     * area, and only one that is further away than it could be wrong places them outside.
      */
     private fun seedFrom(previous: HeartbeatEntity, current: HeartbeatEntity, shape: AreaShape): Boolean? {
         if (!GeoMath.canSeedFromPrevious(current.positionTimeMs, previous.positionTimeMs, SEED_MAX_GAP_MS)) return null
         val metresOutside = shape.metresOutside(previous.lat, previous.lng)
         return when {
-            previous.accuracy <= shape.sizeMetres -> metresOutside == 0.0
+            metresOutside == 0.0 && previous.accuracy <= shape.sizeMetres -> true
             metresOutside > previous.accuracy -> false
             else -> null
         }

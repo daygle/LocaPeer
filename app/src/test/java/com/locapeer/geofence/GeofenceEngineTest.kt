@@ -431,4 +431,24 @@ class GeofenceEngineTest {
         assertTrue(activeFences.isEmpty())
         assertTrue(notifiedKeys(engine).isEmpty())
     }
+
+    @Test
+    fun `a first look too close to the edge to tell does not turn into an arrival`() {
+        activeFences = listOf(fence())
+        seedGeofenceRow()
+        val engine = engine()
+        val now = System.currentTimeMillis()
+        // ~56 m past the edge with 100 m accuracy: the person may well be inside.
+        val unsure = heartbeat(0.0105, 0.005, accuracy = 100f, timestamp = now - 60_000)
+        val inside = heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now)
+
+        runBlocking {
+            engine.evaluate(unsure, previous = null)
+            assertNull(insideState(engine)["fence-1:$deviceId"])
+            engine.evaluate(inside, previous = unsure)
+        }
+
+        assertEquals(true, insideState(engine)["fence-1:$deviceId"])
+        assertTrue(notifiedKeys(engine).isEmpty())
+    }
 }

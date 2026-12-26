@@ -17,6 +17,13 @@ internal const val OWN_FIX_FAILURE_BACKOFF_MS = 30_000L
 // second time when a fresh fix landed - so such a beat is skipped rather than judged.
 internal const val MAX_OWN_FIX_AGE_MS = OWN_FIX_STALE_MS + OWN_FIX_CACHE_MS
 
+/**
+ * How long an imprecise own fix is put up with after an active fetch gave nothing better. Longer than
+ * [OWN_FIX_FAILURE_BACKOFF_MS]: with only a coarse location available (or permitted) every contact's
+ * position would otherwise cost another fetch.
+ */
+internal const val OWN_FIX_REFINE_INTERVAL_MS = 5 * 60_000L
+
 /** Whether an own fix of this age (negative on clock skew) can still judge proximity. */
 internal fun isOwnFixFresh(fixAgeMs: Long): Boolean = fixAgeMs <= MAX_OWN_FIX_AGE_MS
 
@@ -122,6 +129,12 @@ internal object ProximityDecisionPolicy {
         // The rule above lets the uncertainty grow to the whole radius, so with a large radius
         // a position from minutes ago would still ring after the peer had gone.
         if (inside && !wasInside && distanceMetres + travelMetres > radiusMetres) {
+            return ProximityDecision(nearby = null, notify = false, notifiedAtMs = lastNotifiedAtMs)
+        }
+
+        // Nor can a first look within the uncertainty of the radius say that the peer is away: they may
+        // have been near all along, and the next reading would be reported as an arrival.
+        if ((wasNearby == null || announce) && !inside && distanceMetres - uncertaintyMetres <= radiusMetres) {
             return ProximityDecision(nearby = null, notify = false, notifiedAtMs = lastNotifiedAtMs)
         }
 

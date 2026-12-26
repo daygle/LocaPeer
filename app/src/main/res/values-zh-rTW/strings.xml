@@ -1070,6 +1070,7 @@
     <string name="geo_export_kml">匯出為 KML</string>
     <string name="geo_import_empty">在該檔案中找不到地理圍欄區域</string>
     <string name="geo_import_done">已匯入 %1$d 個區域</string>
+    <string name="geo_import_skipped">已略過：%1$d</string>
     <string name="geo_file_failed">無法讀取或寫入該檔案</string>
     <string name="contacts_cd_show_on_map">在地圖上顯示</string>
     <string name="settings_bubble_color">氣泡顏色</string>

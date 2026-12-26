@@ -200,4 +200,16 @@ class GeofencePolygonTest {
         assertEquals(90.0, GeoMath.offsetLatitude(89.99, 50000.0), 0.0)
         assertEquals(-90.0, GeoMath.offsetLatitude(-89.99, -50000.0), 0.0)
     }
+
+    @Test
+    fun `simplifying keeps the corners and works across the date line`() {
+        // A square with a point in the middle of each side.
+        val ring = listOf(
+            0.0 to 179.99, 0.0 to 180.0, 0.0 to -179.99, 0.01 to -179.99,
+            0.02 to -179.99, 0.02 to 180.0, 0.02 to 179.99, 0.01 to 179.99
+        )
+        val corners = listOf(0.0 to 179.99, 0.0 to -179.99, 0.02 to -179.99, 0.02 to 179.99)
+        assertEquals(corners, GeoMath.simplifyRing(ring, 4))
+        assertEquals(ring, GeoMath.simplifyRing(ring, 8))
+    }
 }

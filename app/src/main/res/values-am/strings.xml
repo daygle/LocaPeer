@@ -1091,6 +1091,7 @@
     <string name="geo_export_kml">እንደ KML ላክ</string>
     <string name="geo_import_empty">በዚህ ፋይል ውስጥ የጂኦፌንስ አካባቢዎች አልተገኙም</string>
     <string name="geo_import_done">%1$d አካባቢዎች ገብተዋል</string>
+    <string name="geo_import_skipped">የተዘለሉ፦ %1$d</string>
     <string name="geo_file_failed">ያን ፋይል ማንበብ ወይም መጻፍ አልተቻለም</string>
     <string name="contacts_cd_show_on_map">በካርታ ላይ አሳይ</string>
     <string name="settings_bubble_color">የፊኛ ቀለም</string>

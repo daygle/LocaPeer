@@ -1090,6 +1090,7 @@
     <string name="geo_export_kml">KML ആയി കയറ്റുമതി</string>
     <string name="geo_import_empty">ഈ ഫയലിൽ ജിയോഫെൻസ് മേഖലകളൊന്നും കണ്ടെത്തിയില്ല</string>
     <string name="geo_import_done">%1$d മേഖലകൾ ഇറക്കുമതി ചെയ്തു</string>
+    <string name="geo_import_skipped">ഒഴിവാക്കിയവ: %1$d</string>
     <string name="geo_file_failed">ആ ഫയൽ വായിക്കാനോ എഴുതാനോ കഴിഞ്ഞില്ല</string>
     <string name="contacts_cd_show_on_map">മാപ്പിൽ കാണിക്കുക</string>
     <string name="settings_bubble_color">ബബിൾ നിറം</string>
