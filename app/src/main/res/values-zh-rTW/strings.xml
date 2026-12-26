@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">您的監督者拒絕了要求 - 受監督模式已停用</string>
     <string name="notif_tracking_alert_title">追蹤警示</string>
     <string name="notif_live_watch_title">%1$s 正在即時查看你</string>
+    <string name="notif_watch_title">%1$s 正在查看你的位置</string>
     <string name="notif_live_watch_text">你的位置正在即時更新。</string>
     <string name="notif_live_watch_text_low_battery">電量不足期間，即時更新已暫停。</string>
     <string name="notif_tracking_proximity">%1$s 收到了關於您的鄰近警示</string>
@@ -1070,6 +1071,9 @@
     <string name="geo_export_kml">匯出為 KML</string>
     <string name="geo_import_empty">在該檔案中找不到地理圍欄區域</string>
     <string name="geo_import_done">已匯入 %1$d 個區域</string>
+    <string name="geo_import_skipped">已略過：%1$d</string>
+    <string name="alert_report_at_start">如果對方已在那裡，通知我</string>
+    <string name="alert_report_at_start_sub">時段開始後，如果對方已在那裡，其下一次更新會提醒你。</string>
     <string name="geo_file_failed">無法讀取或寫入該檔案</string>
     <string name="contacts_cd_show_on_map">在地圖上顯示</string>
     <string name="settings_bubble_color">氣泡顏色</string>

@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Tinanggihan ng iyong superbisor ang kahilingan - na-disable ang supervised mode</string>
     <string name="notif_tracking_alert_title">Alerto sa Pagtunton</string>
     <string name="notif_live_watch_title">Tinitingnan ka ni %1$s nang live</string>
+    <string name="notif_watch_title">Tinitingnan ni %1$s ang lokasyon mo</string>
     <string name="notif_live_watch_text">Nag-a-update ang iyong lokasyon nang real time.</string>
     <string name="notif_live_watch_text_low_battery">Naka-pause ang mga live na update habang mahina ang iyong baterya.</string>
     <string name="notif_tracking_proximity">Nakatanggap si %1$s ng proximity alert tungkol sa iyo</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">I-export bilang KML</string>
     <string name="geo_import_empty">Walang nahanap na geofence area sa file na iyon</string>
     <string name="geo_import_done">Na-import ang %1$d area</string>
+    <string name="geo_import_skipped">Nilaktawan: %1$d</string>
+    <string name="alert_report_at_start">Sabihan ako kung naroon na sila</string>
+    <string name="alert_report_at_start_sub">Kapag nagsimula ang iskedyul, aabisuhan ka ng susunod nilang update kung naroon na sila.</string>
     <string name="geo_file_failed">Hindi mabasa o maisulat ang file na iyon</string>
     <string name="contacts_cd_show_on_map">Ipakita sa mapa</string>
     <string name="settings_bubble_color">Kulay ng bula</string>

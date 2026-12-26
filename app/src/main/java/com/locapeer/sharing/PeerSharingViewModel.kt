@@ -264,10 +264,10 @@ class PeerSharingViewModel @Inject constructor(
         }
     }
 
-    fun setProximityAlertSchedule(rules: List<ScheduleRule>) {
+    fun setProximityAlertSchedule(rules: List<ScheduleRule>, reportAtStart: Boolean) {
         launchToCompletion {
             val rulesJson = Json.encodeToString(rules)
-            proximityAlertDao.edit(currentPeerId) { it.copy(scheduleRules = rulesJson) }
+            proximityAlertDao.edit(currentPeerId) { it.copy(scheduleRules = rulesJson, reportAtStart = reportAtStart) }
         }
     }
 

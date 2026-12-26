@@ -1,8 +1,13 @@
 package com.locapeer.settings
 
 import com.locapeer.data.entity.GeofenceAnnouncementEntity
+import com.locapeer.data.entity.PROXIMITY_RADIUS_CHOICES
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PrecisionMode
+import com.locapeer.data.entity.ProximityAlertEntity
+import com.locapeer.geofence.MAX_AREA_RADIUS_M
+import com.locapeer.geofence.MIN_AREA_RADIUS_M
+import com.locapeer.geofence.areaRadiusMetres
 import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.toSharingRules
 import com.locapeer.util.GeoMath
@@ -20,10 +25,6 @@ import java.util.Locale
  * fail somewhere without a user-visible error.
  */
 internal object BackupValidation {
-
-    /** Same boundaries the geofence editor enforces, so a restored area behaves like one drawn in the app. */
-    const val MIN_GEOFENCE_RADIUS_M = 50
-    const val MAX_GEOFENCE_RADIUS_M = 50_000
 
     private const val MAX_ID_CHARS = 128
     private const val MAX_NAME_CHARS = 100
@@ -66,14 +67,12 @@ internal object BackupValidation {
                 name = backup.name.trim().take(MAX_NAME_CHARS),
                 lat = lat,
                 lng = lng,
-                radiusMetres = GeoMath.ringBoundingRadiusMetres(ring)
-                    .toInt()
-                    .coerceIn(MIN_GEOFENCE_RADIUS_M, MAX_GEOFENCE_RADIUS_M),
+                radiusMetres = areaRadiusMetres(GeoMath.ringBoundingRadiusMetres(ring)),
                 polygon = GeofencePolygon.encode(ring)
             )
         } else {
             // A polygon's radius is derived from its ring; only a circle's own radius is checked.
-            if (backup.radiusMetres !in MIN_GEOFENCE_RADIUS_M..MAX_GEOFENCE_RADIUS_M) return null
+            if (backup.radiusMetres !in MIN_AREA_RADIUS_M..MAX_AREA_RADIUS_M) return null
             backup.copy(id = id, name = backup.name.trim().take(MAX_NAME_CHARS), polygon = null)
         }
         return normalized
@@ -122,6 +121,19 @@ internal object BackupValidation {
             geofenceId, recipient, triggerOn, json.encodeToString(backup.scheduleRules.toSharingRules())
         )
     }
+
+    /**
+     * A restored contact's proximity alert. The radius lands on one the contact settings offer: the
+     * slider would show any other as 100 m. It rounds down, so an alert never reaches further than
+     * the file asked.
+     */
+    fun proximityAlert(backup: ProximityAlertBackup, peerDeviceId: String) = ProximityAlertEntity(
+        peerDeviceId = peerDeviceId,
+        radiusMetres = choiceAtMost(PROXIMITY_RADIUS_CHOICES, backup.radiusMetres),
+        active = backup.active,
+        scheduleRules = scheduleRules(backup.scheduleRules),
+        reportAtStart = backup.reportAtStart
+    )
 
     /**
      * Display name for a restored contact: trimmed and bounded like one typed in the app, so a

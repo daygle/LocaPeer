@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Ο επόπτης απέρριψε το αίτημα - η εποπτευόμενη λειτουργία απενεργοποιήθηκε</string>
     <string name="notif_tracking_alert_title">Ειδοποίηση παρακολούθησης</string>
     <string name="notif_live_watch_title">Ο/Η %1$s σας παρακολουθεί ζωντανά</string>
+    <string name="notif_watch_title">Ο/Η %1$s βλέπει την τοποθεσία σας</string>
     <string name="notif_live_watch_text">Η τοποθεσία σας ενημερώνεται σε πραγματικό χρόνο.</string>
     <string name="notif_live_watch_text_low_battery">Οι ζωντανές ενημερώσεις έχουν παυθεί όσο η μπαταρία σας είναι χαμηλή.</string>
     <string name="notif_tracking_proximity">Ο/Η %1$s έλαβε ειδοποίηση εγγύτητας για εσάς</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">Εξαγωγή ως KML</string>
     <string name="geo_import_empty">Δεν βρέθηκαν περιοχές γεωφράχτη σε αυτό το αρχείο</string>
     <string name="geo_import_done">Εισήχθησαν %1$d περιοχές</string>
+    <string name="geo_import_skipped">Παραλείφθηκαν: %1$d</string>
+    <string name="alert_report_at_start">Ειδοποίηση αν είναι ήδη εκεί</string>
+    <string name="alert_report_at_start_sub">Όταν ξεκινά το πρόγραμμα, η επόμενη ενημέρωση της επαφής σάς ειδοποιεί αν είναι ήδη εκεί.</string>
     <string name="geo_file_failed">Δεν ήταν δυνατή η ανάγνωση ή εγγραφή του αρχείου</string>
     <string name="contacts_cd_show_on_map">Εμφάνιση στον χάρτη</string>
     <string name="settings_bubble_color">Χρώμα φυσαλίδας</string>

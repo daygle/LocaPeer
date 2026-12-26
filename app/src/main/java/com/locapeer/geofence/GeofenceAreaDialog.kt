@@ -56,6 +56,14 @@ import kotlin.math.roundToInt
 private fun formatCoord(value: Double): String = "%.6f".format(java.util.Locale.US, value)
 
 /**
+ * [saved] while the field still shows it, else [typed]. The field holds fewer digits than an
+ * imported area can have, and storing the rounded value would count a mere rename as moving the area,
+ * which makes the alerts forget who is inside.
+ */
+internal fun coordinateToSave(typed: Double, text: String, saved: Double?): Double =
+    if (saved != null && formatCoord(saved) == text) saved else typed
+
+/**
  * Which geometry an editor is drawing. Both shapes share the name, map and validation
  * plumbing; the circle path keeps its centre + radius fields, the polygon path draws a
  * ring point by point on the map.
@@ -211,19 +219,19 @@ internal fun GeofenceAreaDialog(
     val lat = latText.toDoubleOrNull()
     val lng = lngText.toDoubleOrNull()
     val radiusValue = radiusText.toIntOrNull()
-    val radiusForMap = (radiusValue ?: 500).coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
+    val radiusForMap = (radiusValue ?: 500).coerceIn(MIN_AREA_RADIUS_M, MAX_AREA_RADIUS_M)
     val nameError = submitted && name.isBlank()
     val latError = submitted && shape == GeofenceShape.CIRCLE && (lat == null || lat !in -90.0..90.0)
     val lngError = submitted && shape == GeofenceShape.CIRCLE && (lng == null || lng !in -180.0..180.0)
     val radiusError = submitted && shape == GeofenceShape.CIRCLE &&
-        (radiusValue == null || radiusValue !in MIN_RADIUS_M..MAX_RADIUS_M)
+        (radiusValue == null || radiusValue !in MIN_AREA_RADIUS_M..MAX_AREA_RADIUS_M)
     val polygonValid = polygonPoints.size >= 3 && GeoMath.isRingSimple(polygonPoints)
     val polygonError = submitted && shape == GeofenceShape.POLYGON && !polygonValid
     val isValid = name.isNotBlank() && when (shape) {
         GeofenceShape.CIRCLE ->
             lat != null && lat in -90.0..90.0 &&
                 lng != null && lng in -180.0..180.0 &&
-                radiusValue != null && radiusValue in MIN_RADIUS_M..MAX_RADIUS_M
+                radiusValue != null && radiusValue in MIN_AREA_RADIUS_M..MAX_AREA_RADIUS_M
         GeofenceShape.POLYGON -> polygonValid
     }
 
@@ -241,10 +249,7 @@ internal fun GeofenceAreaDialog(
             val (cLat, cLng) = GeoMath.ringCentroid(polygonPoints)
             latText = formatCoord(cLat)
             lngText = formatCoord(cLng)
-            radiusText = GeoMath.ringEffectiveRadiusMetres(polygonPoints)
-                .roundToInt()
-                .coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
-                .toString()
+            radiusText = areaRadiusMetres(GeoMath.ringEffectiveRadiusMetres(polygonPoints)).toString()
         }
         leftRingAs = circleFields()
     }
@@ -271,12 +276,17 @@ internal fun GeofenceAreaDialog(
                                 submitted = true
                                 if (!isValid) return@Button
                                 when (shape) {
-                                    GeofenceShape.CIRCLE -> onSave(name, lat!!, lng!!, radiusValue!!, null)
+                                    GeofenceShape.CIRCLE -> onSave(
+                                        name,
+                                        coordinateToSave(lat!!, latText, existing?.lat),
+                                        coordinateToSave(lng!!, lngText, existing?.lng),
+                                        radiusValue!!,
+                                        null
+                                    )
                                     GeofenceShape.POLYGON -> {
                                         val (cLat, cLng) = GeoMath.ringCentroid(polygonPoints)
-                                        val boundingRadius = GeoMath.ringBoundingRadiusMetres(polygonPoints)
-                                            .roundToInt()
-                                            .coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
+                                        val boundingRadius =
+                                            areaRadiusMetres(GeoMath.ringBoundingRadiusMetres(polygonPoints))
                                         onSave(name, cLat, cLng, boundingRadius, GeofencePolygon.encode(polygonPoints))
                                     }
                                 }
@@ -433,7 +443,7 @@ internal fun GeofenceAreaDialog(
                                 onClick = {
                                     if (shape != GeofenceShape.CIRCLE) {
                                         recordEdit()
-                                        if (shape == GeofenceShape.POLYGON) polygonToCircle()
+                                        polygonToCircle()
                                         shape = GeofenceShape.CIRCLE
                                     }
                                 },
@@ -445,7 +455,7 @@ internal fun GeofenceAreaDialog(
                                 onClick = {
                                     if (shape != GeofenceShape.POLYGON) {
                                         recordEdit()
-                                        if (shape == GeofenceShape.CIRCLE) circleToPolygon()
+                                        circleToPolygon()
                                         shape = GeofenceShape.POLYGON
                                     }
                                 },
@@ -566,9 +576,9 @@ internal fun GeofenceAreaDialog(
                                 // so entering a value moves the slider (and vice versa) automatically.
                                 // Cap the digit count so a pasted value can't overflow Int and make
                                 // toIntOrNull() return null (which would snap the slider to the fallback).
-                                // One digit beyond MAX_RADIUS_M's width still lets an out-of-range entry
+                                // One digit beyond MAX_AREA_RADIUS_M's width still lets an out-of-range entry
                                 // surface through normal validation.
-                                val maxRadiusDigits = MAX_RADIUS_M.toString().length + 1
+                                val maxRadiusDigits = MAX_AREA_RADIUS_M.toString().length + 1
                                 OutlinedTextField(
                                     value = radiusText,
                                     onValueChange = { input -> radiusText = input.filter { it.isDigit() }.take(maxRadiusDigits) },
@@ -583,12 +593,12 @@ internal fun GeofenceAreaDialog(
                             AppSlider(
                                 value = radiusForMap.toFloat(),
                                 onValueChange = { radiusText = it.roundToInt().toString() },
-                                valueRange = MIN_RADIUS_M.toFloat()..MAX_RADIUS_M.toFloat(),
+                                valueRange = MIN_AREA_RADIUS_M.toFloat()..MAX_AREA_RADIUS_M.toFloat(),
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Text(
                                 if (radiusError)
-                                    stringResource(R.string.geo_radius_range, MIN_RADIUS_M, MAX_RADIUS_M)
+                                    stringResource(R.string.geo_radius_range, MIN_AREA_RADIUS_M, MAX_AREA_RADIUS_M)
                                 else
                                     com.locapeer.util.DisplayFormat.distanceValue(radiusForMap.toDouble()),
                                 style = MaterialTheme.typography.bodySmall,
@@ -784,9 +794,6 @@ internal fun GeofenceAreaDialog(
     }
 }
 
-private const val MIN_RADIUS_M = 50
-private const val MAX_RADIUS_M = 50000
-
 /**
  * Steps the radius up or down by ~10% so the on-map buttons feel proportionate
  * across the whole 50 m - 50 km range, rounding to a tidy multiple of 10 m.
@@ -794,5 +801,5 @@ private const val MAX_RADIUS_M = 50000
 private fun stepRadius(current: Int, up: Boolean): Int {
     val step = (current / 10).coerceAtLeast(10)
     val next = if (up) current + step else current - step
-    return (next / 10 * 10).coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
+    return (next / 10 * 10).coerceIn(MIN_AREA_RADIUS_M, MAX_AREA_RADIUS_M)
 }

@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Çavdêrê we daxwaz red kir - moda çavdêriyê hat seqetkirin</string>
     <string name="notif_tracking_alert_title">Hişyariya Şopandinê</string>
     <string name="notif_live_watch_title">%1$s zindî li te temaşe dike</string>
+    <string name="notif_watch_title">%1$s li cihê te dinêre</string>
     <string name="notif_live_watch_text">Cihê te di dema rast de tê nûkirin.</string>
     <string name="notif_live_watch_text_low_battery">Heta ku bataryaya te kêm be, nûvekirinên zindî rawestiyane.</string>
     <string name="notif_tracking_proximity">%1$s hişyariyek nêzîkbûnê li ser we stand</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">Wek KML derxe</string>
     <string name="geo_import_empty">Di vê pelê de tu çemberên erdnîgarî nehatin dîtin</string>
     <string name="geo_import_done">%1$d dever hatin têxistin</string>
+    <string name="geo_import_skipped">Hatin derbaskirin: %1$d</string>
+    <string name="alert_report_at_start">Heke jixwe li wir be min agahdar bike</string>
+    <string name="alert_report_at_start_sub">Dema ku bername dest pê dike, heke ew jixwe li wir be, nûvekirina wî/wê ya din te agahdar dike.</string>
     <string name="geo_file_failed">Ew pel nehat xwendin an nivîsandin</string>
     <string name="contacts_cd_show_on_map">Li ser nexşeyê nîşan bide</string>
     <string name="settings_bubble_color">Rengê bilbilan</string>

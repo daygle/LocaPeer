@@ -24,7 +24,7 @@ import com.locapeer.data.entity.*
         CircleReceiptEntity::class,
         NotificationRecordEntity::class
     ],
-    version = 29,
+    version = 30,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

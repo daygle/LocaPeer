@@ -42,6 +42,12 @@ class BackupSerializationTest {
                     notifyOnMissedHeartbeat = true,
                     // Non-null so the round-trip proves an active temp share survives.
                     temporaryShareEndsAtEpochSeconds = 9999L
+                ),
+                proximityAlert = ProximityAlertBackup(
+                    radiusMetres = 2000,
+                    active = false,
+                    scheduleRules = """[{"id":"r1","days":3,"startMinute":60,"endMinute":120}]""",
+                    reportAtStart = true
                 )
             )
         ),
@@ -52,7 +58,8 @@ class BackupSerializationTest {
         geofenceAssignments = listOf(
             GeofenceAssignmentBackup(
                 "a1", "g1", "dev1", "BOTH", false,
-                scheduleRules = """[{"id":"r1","days":3,"startMinute":60,"endMinute":120}]"""
+                scheduleRules = """[{"id":"r1","days":3,"startMinute":60,"endMinute":120}]""",
+                reportAtStart = true
             )
         ),
         settings = SettingsBackup(
@@ -206,6 +213,8 @@ class BackupSerializationTest {
         val contact = restored.contacts!!.single()
         assertEquals(false, contact.isArchived)
         assertEquals(0L, contact.archivedAt)
+        // Null leaves the alert this device already has alone.
+        assertNull(contact.proximityAlert)
         val cfg = contact.sharingConfig!!
         assertEquals(false, cfg.isMySupervised)
         assertEquals(false, cfg.notifyOnMissedHeartbeat)

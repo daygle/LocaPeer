@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
+import com.locapeer.data.entity.PROXIMITY_RADIUS_CHOICES
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.data.entity.effectivePrecision
@@ -430,7 +431,7 @@ fun PeerSafetyAlertsScreen(
                         Text(stringResource(R.string.peer_alert_radius), style = MaterialTheme.typography.bodySmall)
                         Text(com.locapeer.util.DisplayFormat.distanceValue(radius.toDouble()), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                     }
-                    val options = listOf(100, 250, 500, 1000, 2000, 5000, 10000)
+                    val options = PROXIMITY_RADIUS_CHOICES
                     val currentIndex = options.indexOf(radius).coerceAtLeast(0)
                     var sliderIdx by remember(radius) { mutableFloatStateOf(currentIndex.toFloat()) }
                     AppSlider(
@@ -451,9 +452,10 @@ fun PeerSafetyAlertsScreen(
                 if (showProximityScheduleDialog) {
                     ProximityScheduleDialog(
                         initialRules = proxRules,
+                        initialReportAtStart = activeAlert.reportAtStart,
                         onDismiss = { showProximityScheduleDialog = false },
-                        onSave = { rules ->
-                            vm.setProximityAlertSchedule(rules)
+                        onSave = { rules, reportAtStart ->
+                            vm.setProximityAlertSchedule(rules, reportAtStart)
                             showProximityScheduleDialog = false
                         }
                     )

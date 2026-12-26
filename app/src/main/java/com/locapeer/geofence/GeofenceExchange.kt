@@ -16,7 +16,6 @@ import org.w3c.dom.Element
 import java.io.StringReader
 import javax.xml.parsers.DocumentBuilderFactory
 import org.xml.sax.InputSource
-import kotlin.math.roundToInt
 
 /**
  * Import/export of geofence areas as GeoJSON or KML, the two formats other mapping tools
@@ -34,7 +33,35 @@ object GeofenceExchange {
         val polygon: String?
     )
 
+    /**
+     * What a file held: its usable [areas], and how many others were [skipped]. An entry made of
+     * several polygons counts as that many areas.
+     */
+    data class ParsedFile(val areas: List<ImportedArea>, val skipped: Int)
+
+    /**
+     * Collects a file's areas up to the import cap; past it the rest are only counted. Every ring runs
+     * through the O(n^2) simplicity check, so a large file must not be able to make the parser validate
+     * thousands of them for nothing.
+     */
+    private class Collector {
+        private val areas = ArrayList<ImportedArea>()
+        private var skipped = 0
+
+        /** One entry of the file, with a way to read each area in it. One without any is skipped. */
+        fun addEntry(parts: List<() -> ImportedArea?>) {
+            if (parts.isEmpty()) skipped++
+            parts.forEach { read ->
+                val area = if (areas.size < MAX_IMPORTED_AREAS) read() else null
+                if (area != null) areas += area else skipped++
+            }
+        }
+
+        fun result() = ParsedFile(areas, skipped)
+    }
+
     private const val DEFAULT_RADIUS_M = 500
+    private val WHITESPACE = Regex("\\s+")
 
     // --- Export ---
 
@@ -131,7 +158,10 @@ object GeofenceExchange {
                 '>' -> append("&gt;")
                 '"' -> append("&quot;")
                 '\'' -> append("&apos;")
-                else -> append(c)
+                // XML allows no other control character, not even escaped: one in a name (pasted, or
+                // from an imported file) would make the whole export unreadable.
+                '\t', '\n', '\r' -> append(c)
+                else -> if (c >= ' ') append(c)
             }
         }
     }
@@ -140,76 +170,75 @@ object GeofenceExchange {
 
     /**
      * Parses [text] as GeoJSON or KML, choosing by content so a mislabelled file still
-     * works. Returns an empty list when the file holds no usable areas.
+     * works. Returns no areas when the file holds no usable ones.
      */
-    fun parse(text: String, fileName: String? = null): List<ImportedArea> {
+    fun parse(text: String, fileName: String? = null): ParsedFile {
         val trimmed = text.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
-        if (trimmed.isEmpty()) return emptyList()
+        if (trimmed.isEmpty()) return ParsedFile(emptyList(), skipped = 0)
         val fallbackBase = fileName?.substringBeforeLast('.')?.trim().orEmpty()
-        val areas = if (trimmed.startsWith("<")) {
+        val parsed = if (trimmed.startsWith("<")) {
             parseKml(trimmed, fallbackBase)
         } else {
             parseGeoJson(trimmed, fallbackBase)
         }
         // The file is untrusted: cap how long a name can be (a multi-kilobyte name would be
-        // drawn as one enormous map-label bitmap). The area cap is enforced inside both parsers,
-        // which stop as soon as it is reached.
-        return areas.map { it.copy(name = capAreaName(it.name)) }
+        // drawn as one enormous map-label bitmap). The area cap is enforced while parsing; see
+        // [Collector].
+        return parsed.copy(areas = parsed.areas.map { it.copy(name = capAreaName(it.name)) })
     }
 
-    private fun parseGeoJson(text: String, fallbackBase: String): List<ImportedArea> {
+    private fun parseGeoJson(text: String, fallbackBase: String): ParsedFile {
         val root = Json.parseToJsonElement(text)
         val features = when (root.objectOrNull()?.string("type")) {
             "FeatureCollection" -> root.jsonObject["features"].jsonArray().orEmpty()
             "Feature" -> listOf(root)
             else -> emptyList()
         }
-        // Stop as soon as the import cap is reached instead of mapping the whole file first:
-        // every candidate runs its ring through the O(n^2) simplicity check, so a large file
-        // of areas must not be able to make the parser validate thousands of them only for a
-        // later take() to throw the result away. The output is unchanged - the first N usable
-        // areas, in file order.
-        val imported = ArrayList<ImportedArea>(minOf(features.size, MAX_IMPORTED_AREAS))
-        for ((index, feature) in features.withIndex()) {
-            if (imported.size >= MAX_IMPORTED_AREAS) break
-            areaFromGeoJsonFeature(feature, index, fallbackBase)?.let { imported += it }
-        }
-        return imported
+        val collector = Collector()
+        features.forEachIndexed { index, feature -> collector.addEntry(partsOfFeature(feature, index, fallbackBase)) }
+        return collector.result()
     }
 
-    private fun areaFromGeoJsonFeature(
+    private fun partsOfFeature(
         feature: JsonElement,
         index: Int,
         fallbackBase: String,
-    ): ImportedArea? {
-        val obj = feature.objectOrNull() ?: return null
-        val geometry = obj["geometry"]?.objectOrNull() ?: return null
+    ): List<() -> ImportedArea?> {
+        val obj = feature.objectOrNull() ?: return emptyList()
+        val geometry = obj["geometry"]?.objectOrNull() ?: return emptyList()
         val properties = obj["properties"]?.objectOrNull()
         val name = properties?.string("name")?.takeIf { it.isNotBlank() }
             ?: fallbackBase.takeIf { it.isNotBlank() }
             ?: "Area ${index + 1}"
+        val coordinates = geometry["coordinates"].jsonArray() ?: return emptyList()
+        return when (geometry.string("type")) {
+            "Point" -> listOf { circleFromJson(name, coordinates, properties) }
+            "Polygon" -> listOf { areaForRing(name, ringFromJson(coordinates.firstOrNull().jsonArray())) }
+            "MultiPolygon" -> coordinates.mapIndexed { part, polygon ->
+                { areaForRing(partName(name, part), ringFromJson(polygon.jsonArray()?.firstOrNull().jsonArray())) }
+            }
+            else -> emptyList()
+        }
+    }
+
+    private fun circleFromJson(name: String, coordinates: JsonArray, properties: JsonObject?): ImportedArea? {
+        val lng = coordinates.getOrNull(0)?.numberOrNull() ?: return null
+        val lat = coordinates.getOrNull(1)?.numberOrNull() ?: return null
+        if (!validPoint(lat, lng)) return null
         val radius = properties?.number("radiusMetres")
             ?: properties?.number("radius")
             ?: DEFAULT_RADIUS_M.toDouble()
-        return when (geometry.string("type")) {
-            "Point" -> {
-                val coords = geometry["coordinates"].jsonArray() ?: return null
-                val lng = coords.getOrNull(0)?.numberOrNull() ?: return null
-                val lat = coords.getOrNull(1)?.numberOrNull() ?: return null
-                if (!validPoint(lat, lng)) return null
-                ImportedArea(name, lat, lng, clampRadius(radius), null)
-            }
-            "Polygon" -> {
-                val rings = geometry["coordinates"].jsonArray() ?: return null
-                areaForRing(name, ringFromJson(rings.firstOrNull().jsonArray()))
-            }
-            "MultiPolygon" -> {
-                val first = geometry["coordinates"].jsonArray()?.firstOrNull().jsonArray()
-                    ?.firstOrNull().jsonArray()
-                areaForRing(name, ringFromJson(first))
-            }
-            else -> null
-        }
+        return ImportedArea(name, lat, lng, clampRadius(radius), null)
+    }
+
+    /**
+     * The name for polygon [part] of an entry made of several: "Campus", "Campus (2)", "Campus (3)".
+     * The number has to survive the cap on a name's length.
+     */
+    private fun partName(name: String, part: Int): String {
+        if (part == 0) return name
+        val number = " (${part + 1})"
+        return name.trim().take(MAX_AREA_NAME_CHARS - number.length).trimEnd() + number
     }
 
     /**
@@ -233,63 +262,62 @@ object GeofenceExchange {
         }
     }
 
-    private fun parseKml(text: String, fallbackBase: String): List<ImportedArea> {
+    private fun parseKml(text: String, fallbackBase: String): ParsedFile {
         require(!hasDoctype(text)) { "KML with a document type declaration is not accepted" }
         val document = secureDocumentBuilderFactory().newDocumentBuilder()
             .parse(InputSource(StringReader(text)))
         val nodes = document.getElementsByTagName("*")
-        val imported = mutableListOf<ImportedArea>()
+        val collector = Collector()
         var nodeIndex = 0
         var index = 0
-        while (imported.size < MAX_IMPORTED_AREAS) {
+        while (true) {
             val node = nodes.item(nodeIndex++) ?: break
             val element = node as? Element ?: continue
-            if (element.localNameOrTag() == "Placemark") {
-                areaFromPlacemark(element, index++, fallbackBase)?.let { imported += it }
-            }
+            if (element.localNameOrTag() != "Placemark") continue
+            collector.addEntry(partsOfPlacemark(element, index++, fallbackBase))
         }
-        return imported
+        return collector.result()
     }
 
-    private fun areaFromPlacemark(
+    private fun partsOfPlacemark(
         placemark: Element,
         index: Int,
         fallbackBase: String,
-    ): ImportedArea? {
+    ): List<() -> ImportedArea?> {
         val name = placemark.child("name")?.textContent?.trim()
             ?.takeIf { it.isNotBlank() }
             ?: fallbackBase.takeIf { it.isNotBlank() }
             ?: "Area ${index + 1}"
-        val polygon = placemark.descendant("Polygon")
-        val point = placemark.descendant("Point")
-        return when {
-            polygon != null -> {
-                val coordinates = polygon.descendant("outerBoundaryIs")
-                    ?.descendant("coordinates")?.textContent
-                areaForRing(name, parseCoordinates(coordinates))
+        val polygons = placemark.descendants("Polygon")
+        if (polygons.isNotEmpty()) {
+            return polygons.mapIndexed { part, polygon ->
+                {
+                    val coordinates = polygon.descendant("outerBoundaryIs")?.descendant("coordinates")?.textContent
+                    areaForRing(partName(name, part), parseCoordinates(coordinates))
+                }
             }
-            point != null -> {
-                val coordinates = point.descendant("coordinates")?.textContent
-                val pair = parseCoordinates(coordinates)?.firstOrNull() ?: return null
-                val radius = placemark.descendants("Data")
-                    .firstOrNull { it.getAttribute("name") in setOf("radiusMetres", "radius") }
-                    ?.child("value")?.textContent?.toDoubleOrNull()
-                    ?: DEFAULT_RADIUS_M.toDouble()
-                if (!validPoint(pair.first, pair.second)) return null
-                ImportedArea(name, pair.first, pair.second, clampRadius(radius), null)
-            }
-            else -> null
         }
+        val point = placemark.descendant("Point") ?: return emptyList()
+        return listOf { circleFromPoint(name, point, placemark) }
+    }
+
+    private fun circleFromPoint(name: String, point: Element, placemark: Element): ImportedArea? {
+        val pair = parseCoordinates(point.descendant("coordinates")?.textContent)?.firstOrNull() ?: return null
+        if (!validPoint(pair.first, pair.second)) return null
+        val radius = placemark.descendants("Data")
+            .firstOrNull { it.getAttribute("name") in setOf("radiusMetres", "radius") }
+            ?.child("value")?.textContent?.toDoubleOrNull()
+            ?: DEFAULT_RADIUS_M.toDouble()
+        return ImportedArea(name, pair.first, pair.second, clampRadius(radius), null)
     }
 
     private fun areaForRing(name: String, points: List<Pair<Double, Double>>?): ImportedArea? {
-        val open = if (points != null && points.size >= 2 && points.first() == points.last()) {
-            points.dropLast(1)
-        } else {
-            points.orEmpty()
-        }
-        if (open.size < 3 || open.size > GeofencePolygon.MAX_POINTS) return null
-        if (open.any { !validPoint(it.first, it.second) }) return null
+        // Closed rings repeat the first point at the end, and a traced one may repeat any point.
+        val all = points.orEmpty()
+        val drawn = all.filterIndexed { i, point -> point != all[(i + 1) % all.size] }
+        if (drawn.size < 3 || drawn.any { !validPoint(it.first, it.second) }) return null
+        // A traced boundary can have thousands of points; the engine and the editor take fewer.
+        val open = GeoMath.simplifyRing(drawn, GeofencePolygon.MAX_POINTS)
         if (!GeoMath.isRingSimple(open)) return null
         val (lat, lng) = GeoMath.ringCentroid(open)
         val radius = clampRadius(GeoMath.ringBoundingRadiusMetres(open))
@@ -302,7 +330,7 @@ object GeofenceExchange {
      */
     private fun parseCoordinates(raw: String?): List<Pair<Double, Double>>? {
         if (raw.isNullOrBlank()) return null
-        val pairs = raw.trim().split(Regex("\\s+")).map { tuple ->
+        val pairs = raw.trim().split(WHITESPACE).map { tuple ->
             val parts = tuple.split(',')
             val lng = parts.getOrNull(0)?.toDoubleOrNull() ?: return null
             val lat = parts.getOrNull(1)?.toDoubleOrNull() ?: return null
@@ -344,7 +372,7 @@ object GeofenceExchange {
      */
     private fun clampRadius(metres: Double): Int =
         if (!metres.isFinite()) DEFAULT_RADIUS_M
-        else metres.roundToInt().coerceIn(50, 50000)
+        else areaRadiusMetres(metres)
 
     // --- Small JSON/DOM helpers ---
 

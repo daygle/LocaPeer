@@ -13,6 +13,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -28,6 +31,17 @@ fun backgroundScope(tag: String, dispatcher: CoroutineDispatcher = Dispatchers.I
         SupervisorJob() + dispatcher +
             CoroutineExceptionHandler { _, e -> Log.e(tag, "Uncaught background failure", e) }
     )
+
+/**
+ * Reads on after a failure, such as a database query that threw. Without this, a singleton that
+ * collects a query for the life of the process stops seeing changes until the app is restarted.
+ */
+fun <T> Flow<T>.retryOnFailure(tag: String, delayMs: Long = 5_000L): Flow<T> = retryWhen { cause, _ ->
+    if (cause !is Exception) return@retryWhen false
+    Log.w(tag, "Read failed, trying again", cause)
+    delay(delayMs)
+    true
+}
 
 /**
  * Runs [block] off the main thread for the duration of one broadcast, via [BroadcastReceiver.goAsync].

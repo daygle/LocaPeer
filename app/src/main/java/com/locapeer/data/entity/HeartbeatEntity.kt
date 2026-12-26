@@ -3,6 +3,12 @@ package com.locapeer.data.entity
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import kotlin.math.abs
+
+/** A send time this far past the time of receipt means that the sender's clock was ahead. */
+private const val CLOCK_AHEAD_MS = 2 * 60_000L
+/** A send time this close to the time of receipt means that the sender's clock is right. */
+private const val CLOCK_RIGHT_MS = 60_000L
 
 @Entity(
     tableName = "heartbeats",
@@ -67,6 +73,20 @@ data class HeartbeatEntity(
 
     /** When the person was at this position, as far as known: [timestamp] is when it was sent. */
     val positionTimeMs: Long get() = if (capturedAt > 0L) capturedAt else timestamp
+
+    /**
+     * Whether this was sent before [other], from the same contact. The sender's clock decides, unless
+     * it ran ahead for one of the two and was right for the other: until it had caught up with the time
+     * that one claims, everything since would count as older. It was sent by the time it was received.
+     */
+    fun isSentBefore(other: HeartbeatEntity): Boolean {
+        val sentBy = if (clockWasAhead && other.clockWasRight) receivedAt else timestamp
+        val otherSentBy = if (other.clockWasAhead && clockWasRight) other.receivedAt else other.timestamp
+        return sentBy < otherSentBy
+    }
+
+    private val clockWasAhead: Boolean get() = timestamp - receivedAt > CLOCK_AHEAD_MS
+    private val clockWasRight: Boolean get() = abs(timestamp - receivedAt) <= CLOCK_RIGHT_MS
 
     /** The parsed reject reason, or null for an accepted/legacy row. */
     val parsedRejectReason: RejectReason? get() = RejectReason.fromCode(rejectReason)

@@ -755,6 +755,7 @@
     <string name="notif_supervised_declined_text">המפקח שלך דחה את הבקשה - מצב מפוקח הושבת</string>
     <string name="notif_tracking_alert_title">התראת מעקב</string>
     <string name="notif_live_watch_title">%1$s צופה בך בזמן אמת</string>
+    <string name="notif_watch_title">%1$s צופה במיקום שלך</string>
     <string name="notif_live_watch_text">המיקום שלך מתעדכן בזמן אמת.</string>
     <string name="notif_live_watch_text_low_battery">העדכונים החיים מושהים כל עוד הסוללה חלשה.</string>
     <string name="notif_tracking_proximity">‏%1$s קיבל התראת קרבה לגביך</string>
@@ -1105,6 +1106,9 @@
     <string name="geo_export_kml">ייצוא כ-KML</string>
     <string name="geo_import_empty">לא נמצאו אזורי גדר גאוגרפית בקובץ הזה</string>
     <string name="geo_import_done">יובאו %1$d אזורים</string>
+    <string name="geo_import_skipped">דולגו: %1$d</string>
+    <string name="alert_report_at_start">להודיע לי אם איש הקשר כבר שם</string>
+    <string name="alert_report_at_start_sub">כשלוח הזמנים מתחיל, העדכון הבא של איש הקשר יתריע אם הוא כבר שם.</string>
     <string name="geo_file_failed">לא ניתן לקרוא או לכתוב את הקובץ</string>
     <string name="contacts_cd_show_on_map">הצג במפה</string>
     <string name="settings_bubble_color">צבע הבועה</string>

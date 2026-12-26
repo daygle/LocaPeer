@@ -1,5 +1,6 @@
 package com.locapeer.util
 
+import java.util.PriorityQueue
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.cos
@@ -179,18 +180,6 @@ object GeoMath {
     }
 
     /**
-     * Hysteresis for a polygon: as long as the point is inside, or was inside and is
-     * still within [bufferMetres] of an edge, it counts as inside. Leaving beyond the
-     * buffer re-arms the fence exactly like the circle version.
-     */
-    fun isInsidePolygonWithHysteresis(
-        inPolygon: Boolean,
-        distanceToEdgeMetres: Double,
-        bufferMetres: Double,
-        wasInside: Boolean
-    ): Boolean = inPolygon || (wasInside && distanceToEdgeMetres <= bufferMetres)
-
-    /**
      * Vertex-mean centroid with longitudes unwrapped around the first vertex, so a ring
      * straddling the antimeridian has its centroid near the ring instead of at lng 0.
      */
@@ -337,6 +326,38 @@ object GeoMath {
             }
         }
         return true
+    }
+
+    /**
+     * [ring] with at most [maxPoints] points, dropping those that change its outline least: always the
+     * point whose triangle with its two neighbours is smallest (Visvalingam-Whyatt).
+     */
+    fun simplifyRing(ring: List<Pair<Double, Double>>, maxPoints: Int): List<Pair<Double, Double>> {
+        val target = maxOf(maxPoints, 3)
+        if (ring.size <= target) return ring
+        val points = unwrapRing(ring)
+        val before = IntArray(ring.size) { if (it == 0) ring.lastIndex else it - 1 }
+        val after = IntArray(ring.size) { if (it == ring.lastIndex) 0 else it + 1 }
+        fun triangle(i: Int) = abs(cross(points[before[i]], points[i], points[after[i]]))
+        val area = DoubleArray(ring.size) { triangle(it) }
+        val removed = BooleanArray(ring.size)
+        val smallestFirst = PriorityQueue<Pair<Double, Int>>(ring.size, compareBy { it.first })
+        for (i in ring.indices) smallestFirst += area[i] to i
+        var left = ring.size
+        while (left > target) {
+            val (size, i) = smallestFirst.remove()
+            // Left behind when a neighbour went and this point was queued again with its new triangle.
+            if (removed[i] || size != area[i]) continue
+            removed[i] = true
+            left--
+            after[before[i]] = after[i]
+            before[after[i]] = before[i]
+            for (j in intArrayOf(before[i], after[i])) {
+                area[j] = triangle(j)
+                smallestFirst += area[j] to j
+            }
+        }
+        return ring.filterIndexed { i, _ -> !removed[i] }
     }
 
     private fun unwrapRing(ring: List<Pair<Double, Double>>): List<Pair<Double, Double>> {

@@ -98,7 +98,8 @@ private fun GlobalGeofencesScreen(
         }
     }
 
-    val nameByDevice = contacts.associate { it.deviceId to it.displayName }
+    // Without the nameless, so they fall back to "Unknown" instead of leaving a gap in a list.
+    val nameByDevice = contacts.filter { it.displayName.isNotBlank() }.associate { it.deviceId to it.displayName }
     val announcementsByFence = announcements.groupBy { it.geofenceId }
     val assignmentsByFence = assignments.groupBy { it.geofenceId }
 
@@ -155,9 +156,10 @@ private fun GlobalGeofencesScreen(
                 }
                 when {
                     imported == null -> exchangeMessage = ExchangeMessage.FileError
-                    imported.isEmpty() -> exchangeMessage = ExchangeMessage.NoAreas
-                    else -> vm.importAreas(imported) { saved ->
-                        exchangeMessage = if (saved) ExchangeMessage.Imported(imported.size) else ExchangeMessage.FileError
+                    imported.areas.isEmpty() -> exchangeMessage = ExchangeMessage.NoAreas
+                    else -> vm.importAreas(imported.areas) { added ->
+                        exchangeMessage = if (added == null) ExchangeMessage.FileError
+                        else ExchangeMessage.Imported(added, skipped = imported.skipped + imported.areas.size - added)
                     }
                 }
             }
@@ -306,8 +308,11 @@ private fun GlobalGeofencesScreen(
         val text = when (message) {
             ExchangeMessage.FileError -> stringResource(R.string.geo_file_failed)
             ExchangeMessage.NoAreas -> stringResource(R.string.geo_import_empty)
-            is ExchangeMessage.Imported ->
-                stringResource(R.string.geo_import_done, message.count)
+            is ExchangeMessage.Imported -> {
+                val done = stringResource(R.string.geo_import_done, message.count)
+                if (message.skipped == 0) done
+                else done + "\n" + stringResource(R.string.geo_import_skipped, message.skipped)
+            }
         }
         AlertDialog(
             onDismissRequest = { exchangeMessage = null },
@@ -357,7 +362,7 @@ private fun ContactGeofencesScreen(
     val assignments by remember(peerId) { vm.assignmentsForContact(peerId) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    val contactName = contacts.find { it.deviceId == peerId }?.displayName
+    val contactName = contacts.find { it.deviceId == peerId }?.displayName?.takeIf { it.isNotBlank() }
     val title = if (contactName != null) stringResource(R.string.geo_for_contact, contactName) else stringResource(R.string.settings_geofences)
 
     var showAssignDialog by remember { mutableStateOf(false) }
@@ -440,13 +445,14 @@ private fun ContactGeofencesScreen(
         AssignmentDialog(
             existing = editingAssignment,
             areas = areas,
+            takenAreaIds = assignments.mapTo(HashSet()) { it.geofenceId } - setOfNotNull(editingAssignment?.geofenceId),
             onDismiss = { showAssignDialog = false; editingAssignment = null },
-            onSave = { geofenceId, trigger, scheduleRules ->
+            onSave = { geofenceId, trigger, scheduleRules, reportAtStart ->
                 val current = editingAssignment
                 if (current != null) {
-                    vm.updateAssignment(current, peerId, geofenceId, trigger, scheduleRules)
+                    vm.updateAssignment(current, peerId, geofenceId, trigger, scheduleRules, reportAtStart)
                 } else {
-                    vm.addAssignment(geofenceId, peerId, trigger, scheduleRules)
+                    vm.addAssignment(geofenceId, peerId, trigger, scheduleRules, reportAtStart)
                 }
                 showAssignDialog = false
                 editingAssignment = null
@@ -636,7 +642,8 @@ private fun RowOverflowMenu(
 private sealed interface ExchangeMessage {
     data object FileError : ExchangeMessage
     data object NoAreas : ExchangeMessage
-    data class Imported(val count: Int) : ExchangeMessage
+    /** [skipped] counts entries that could not be used as well as areas that were here already. */
+    data class Imported(val count: Int, val skipped: Int) : ExchangeMessage
 }
 
 /** Display name of a picked document, used as the fallback name for imported areas. */

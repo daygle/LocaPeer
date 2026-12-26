@@ -68,6 +68,7 @@ class SettingsViewModel @Inject constructor(
     private val messageDao: MessageDao,
     private val messageReactionDao: com.locapeer.data.dao.MessageReactionDao,
     private val sharingConfigDao: com.locapeer.data.dao.PeerSharingConfigDao,
+    private val proximityAlertDao: com.locapeer.data.dao.ProximityAlertDao,
     private val qrGenerator: QrCodeGenerator,
     private val supervisedModeManager: SupervisedModeManager,
     private val supervisionInviteResponder: com.locapeer.supervised.SupervisionInviteResponder,
@@ -284,6 +285,7 @@ class SettingsViewModel @Inject constructor(
                         keyManager.exportPrivateKeyHex() else null,
                     contacts = if (BackupSection.CONTACTS in sections) {
                         val sharingConfigs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
+                        val proximityAlerts = proximityAlertDao.getAll().first().associateBy { it.peerDeviceId }
                         peerDao.getAllPeers().first().map { p ->
                             val cfg = sharingConfigs[p.deviceId]
                             ContactBackup(
@@ -311,6 +313,9 @@ class SettingsViewModel @Inject constructor(
                                         notifyOnMissedHeartbeat = it.notifyOnMissedHeartbeat,
                                         temporaryShareEndsAtEpochSeconds = it.temporaryShareEndsAtEpochSeconds
                                     )
+                                },
+                                proximityAlert = proximityAlerts[p.deviceId]?.let {
+                                    ProximityAlertBackup(it.radiusMetres, it.active, it.scheduleRules, it.reportAtStart)
                                 }
                             )
                         }
@@ -321,7 +326,7 @@ class SettingsViewModel @Inject constructor(
                         } else null,
                     geofenceAssignments = if (BackupSection.GEOFENCES in sections)
                         geofenceAssignmentDao.observeAll().first().map { a ->
-                            GeofenceAssignmentBackup(a.id, a.geofenceId, a.trackedDeviceId, a.triggerOn, a.active, a.scheduleRules)
+                            GeofenceAssignmentBackup(a.id, a.geofenceId, a.trackedDeviceId, a.triggerOn, a.active, a.scheduleRules, a.reportAtStart)
                         } else null,
                     geofenceAnnouncements = if (BackupSection.GEOFENCES in sections)
                         geofenceAnnouncementDao.observeAll().first().map { a ->
@@ -674,6 +679,9 @@ class SettingsViewModel @Inject constructor(
                                         restoredTempShares += c.deviceId to endsAt
                                     }
                                 }
+                                c.proximityAlert?.let {
+                                    proximityAlertDao.upsert(BackupValidation.proximityAlert(it, c.deviceId))
+                                }
                             }
                             // A contact listed twice is restored entry by entry, so that what only
                             // the first one holds, such as a pause, stays. It counts once.
@@ -736,7 +744,8 @@ class SettingsViewModel @Inject constructor(
                                         trackedDeviceId = a.trackedDeviceId,
                                         triggerOn = a.triggerOn,
                                         active = a.active,
-                                        scheduleRules = a.scheduleRules
+                                        scheduleRules = a.scheduleRules,
+                                        reportAtStart = a.reportAtStart
                                     )
                                 )
                             }

@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">तुमच्या पर्यवेक्षकाने विनंती नाकारली आहे - देखरेख मोड अक्षम केला गेला आहे</string>
     <string name="notif_tracking_alert_title">ट्रॅकिंग अलर्ट</string>
     <string name="notif_live_watch_title">%1$s तुम्हाला लाइव्ह पाहत आहे</string>
+    <string name="notif_watch_title">%1$s तुमचे स्थान पाहत आहे</string>
     <string name="notif_live_watch_text">तुमचे स्थान रिअल टाइममध्ये अपडेट होत आहे.</string>
     <string name="notif_live_watch_text_low_battery">तुमची बॅटरी कमी असेपर्यंत लाइव्ह अपडेट थांबवले आहेत.</string>
     <string name="notif_tracking_proximity">तुमच्याबद्दल %1$s ला प्रॉक्सिमिटी अलर्ट मिळाला आहे</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">KML म्हणून निर्यात करा</string>
     <string name="geo_import_empty">या फाइलमध्ये जिओफेन्स क्षेत्रे आढळली नाहीत</string>
     <string name="geo_import_done">%1$d क्षेत्रे आयात झाली</string>
+    <string name="geo_import_skipped">वगळले: %1$d</string>
+    <string name="alert_report_at_start">ते आधीच तिथे असल्यास मला सांगा</string>
+    <string name="alert_report_at_start_sub">वेळापत्रक सुरू झाल्यावर, ते आधीच तिथे असल्यास त्यांचे पुढील अपडेट तुम्हाला सूचना देईल.</string>
     <string name="geo_file_failed">ती फाइल वाचता किंवा लिहिता आली नाही</string>
     <string name="contacts_cd_show_on_map">नकाशावर दाखवा</string>
     <string name="settings_bubble_color">बबल रंग</string>

@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Il tuo supervisore ha rifiutato la richiesta: la modalità supervisionata è stata disabilitata</string>
     <string name="notif_tracking_alert_title">Avviso di tracciamento</string>
     <string name="notif_live_watch_title">%1$s ti sta guardando dal vivo</string>
+    <string name="notif_watch_title">%1$s sta guardando la tua posizione</string>
     <string name="notif_live_watch_text">La tua posizione si aggiorna in tempo reale.</string>
     <string name="notif_live_watch_text_low_battery">Gli aggiornamenti live sono in pausa finché la batteria è scarica.</string>
     <string name="notif_tracking_proximity">%1$s ha ricevuto un avviso di prossimità su di te</string>
@@ -1084,6 +1085,9 @@
     <string name="geo_export_kml">Esporta come KML</string>
     <string name="geo_import_empty">Nessuna area geofence trovata in quel file</string>
     <string name="geo_import_done">%1$d aree importate</string>
+    <string name="geo_import_skipped">Ignorate: %1$d</string>
+    <string name="alert_report_at_start">Avvisami se è già lì</string>
+    <string name="alert_report_at_start_sub">Quando inizia la fascia oraria, il prossimo aggiornamento ti avvisa se il contatto è già lì.</string>
     <string name="geo_file_failed">Impossibile leggere o scrivere quel file</string>
     <string name="contacts_cd_show_on_map">Mostra sulla mappa</string>
     <string name="settings_bubble_color">Colore del fumetto</string>

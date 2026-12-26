@@ -40,14 +40,6 @@ class GeofencePolygonTest {
     }
 
     @Test
-    fun `polygon hysteresis keeps a former insider within the buffer`() {
-        assertTrue(GeoMath.isInsidePolygonWithHysteresis(false, 20.0, 50.0, wasInside = true))
-        assertFalse(GeoMath.isInsidePolygonWithHysteresis(false, 60.0, 50.0, wasInside = true))
-        assertFalse(GeoMath.isInsidePolygonWithHysteresis(false, 20.0, 50.0, wasInside = false))
-        assertTrue(GeoMath.isInsidePolygonWithHysteresis(true, 500.0, 0.0, wasInside = false))
-    }
-
-    @Test
     fun `centroid and bounding radius describe the ring`() {
         val (lat, lng) = GeoMath.ringCentroid(square())
         assertEquals(0.005, lat, 1e-9)
@@ -207,5 +199,17 @@ class GeofencePolygonTest {
     fun `polar circle labels stay within map bounds`() {
         assertEquals(90.0, GeoMath.offsetLatitude(89.99, 50000.0), 0.0)
         assertEquals(-90.0, GeoMath.offsetLatitude(-89.99, -50000.0), 0.0)
+    }
+
+    @Test
+    fun `simplifying keeps the corners and works across the date line`() {
+        // A square with a point in the middle of each side.
+        val ring = listOf(
+            0.0 to 179.99, 0.0 to 180.0, 0.0 to -179.99, 0.01 to -179.99,
+            0.02 to -179.99, 0.02 to 180.0, 0.02 to 179.99, 0.01 to 179.99
+        )
+        val corners = listOf(0.0 to 179.99, 0.0 to -179.99, 0.02 to -179.99, 0.02 to 179.99)
+        assertEquals(corners, GeoMath.simplifyRing(ring, 4))
+        assertEquals(ring, GeoMath.simplifyRing(ring, 8))
     }
 }

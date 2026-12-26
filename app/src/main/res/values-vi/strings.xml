@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">Người giám sát của bạn đã từ chối yêu cầu - chế độ được giám sát đã bị tắt</string>
     <string name="notif_tracking_alert_title">Cảnh báo theo dõi</string>
     <string name="notif_live_watch_title">%1$s đang xem bạn trực tiếp</string>
+    <string name="notif_watch_title">%1$s đang xem vị trí của bạn</string>
     <string name="notif_live_watch_text">Vị trí của bạn đang được cập nhật theo thời gian thực.</string>
     <string name="notif_live_watch_text_low_battery">Cập nhật trực tiếp đang tạm dừng khi pin của bạn yếu.</string>
     <string name="notif_tracking_proximity">%1$s đã nhận cảnh báo khoảng cách gần về bạn</string>
@@ -1074,6 +1075,9 @@
     <string name="geo_export_kml">Xuất dưới dạng KML</string>
     <string name="geo_import_empty">Không tìm thấy vùng hàng rào địa lý nào trong tệp đó</string>
     <string name="geo_import_done">Đã nhập %1$d vùng</string>
+    <string name="geo_import_skipped">Đã bỏ qua: %1$d</string>
+    <string name="alert_report_at_start">Báo cho tôi nếu họ đã ở đó</string>
+    <string name="alert_report_at_start_sub">Khi lịch bắt đầu, lần cập nhật tiếp theo sẽ báo cho bạn nếu họ đã ở đó.</string>
     <string name="geo_file_failed">Không thể đọc hoặc ghi tệp đó</string>
     <string name="contacts_cd_show_on_map">Hiển thị trên bản đồ</string>
     <string name="settings_bubble_color">Màu bong bóng</string>

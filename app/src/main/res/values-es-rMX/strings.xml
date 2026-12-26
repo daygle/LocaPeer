@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Su supervisor rechazó la solicitud: el modo supervisado se ha desactivado</string>
     <string name="notif_tracking_alert_title">Alerta de seguimiento</string>
     <string name="notif_live_watch_title">%1$s te está viendo en vivo</string>
+    <string name="notif_watch_title">%1$s está viendo tu ubicación</string>
     <string name="notif_live_watch_text">Tu ubicación se actualiza en tiempo real.</string>
     <string name="notif_live_watch_text_low_battery">Las actualizaciones en vivo están en pausa mientras tu batería esté baja.</string>
     <string name="notif_tracking_proximity">%1$s recibió una alerta de proximidad sobre usted</string>
@@ -1084,6 +1085,9 @@
     <string name="geo_export_kml">Exportar como KML</string>
     <string name="geo_import_empty">No se encontraron áreas de geocerca en ese archivo</string>
     <string name="geo_import_done">Se importaron %1$d áreas</string>
+    <string name="geo_import_skipped">Omitidas: %1$d</string>
+    <string name="alert_report_at_start">Avisarme si ya está ahí</string>
+    <string name="alert_report_at_start_sub">Cuando empiece el horario, su próxima actualización te avisará si ya está ahí.</string>
     <string name="geo_file_failed">No se pudo leer ni escribir ese archivo</string>
     <string name="contacts_cd_show_on_map">Mostrar en el mapa</string>
     <string name="settings_bubble_color">Color de la burbuja</string>

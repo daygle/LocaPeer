@@ -1,0 +1,124 @@
+package com.locapeer.settings
+
+import android.app.Application
+import android.content.Context
+import android.net.Uri
+import android.os.Looper
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.WorkManager
+import com.locapeer.crypto.CryptoUtils
+import com.locapeer.crypto.KeyManager
+import com.locapeer.data.AppDatabase
+import com.locapeer.data.entity.PeerEntity
+import com.locapeer.data.entity.ProximityAlertEntity
+import com.locapeer.invite.QrCodeGenerator
+import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.proximity.ProximityStateStore
+import com.locapeer.sharing.SharingPauseNotifier
+import com.locapeer.supervised.SupervisedModeManager
+import com.locapeer.supervised.SupervisionChangeReporter
+import com.locapeer.supervised.SupervisionInviteResponder
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.io.File
+
+/** Contacts' proximity alerts through a real export file and back. */
+@RunWith(AndroidJUnit4::class)
+@Config(application = Application::class, sdk = [35])
+class ProximityAlertBackupTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val alex = "a".repeat(64)
+    private val sam = "b".repeat(64)
+    private val databases = mutableListOf<AppDatabase>()
+
+    @After
+    fun tearDown() = databases.forEach { it.close() }
+
+    private fun device(vararg alerts: ProximityAlertEntity): AppDatabase {
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        databases += db
+        runBlocking { alerts.forEach { db.proximityAlertDao().upsert(it) } }
+        return db
+    }
+
+    private fun viewModel(db: AppDatabase): SettingsViewModel {
+        val prefs = mock(AppPreferences::class.java)
+        `when`(prefs.settings).thenReturn(flowOf(AppSettings()))
+        return SettingsViewModel(
+            context, prefs, mock(KeyManager::class.java), CryptoUtils(),
+            db.peerDao(), db.geofenceDao(), db.geofenceAssignmentDao(), db.geofenceAnnouncementDao(),
+            db.heartbeatDao(), db.messageDao(), db.messageReactionDao(), db.peerSharingConfigDao(),
+            db.proximityAlertDao(), mock(QrCodeGenerator::class.java), mock(SupervisedModeManager::class.java),
+            mock(SupervisionInviteResponder::class.java), mock(SupervisionChangeReporter::class.java),
+            mock(WorkManager::class.java), db, mock(ProximityStateStore::class.java),
+            mock(SharingPauseNotifier::class.java), mock(NostrRelayClient::class.java)
+        )
+    }
+
+    private fun export(db: AppDatabase): File {
+        val file = folder.newFile()
+        val vm = viewModel(db)
+        vm.exportBackup(Uri.fromFile(file), setOf(BackupSection.CONTACTS))
+        awaitTrue { vm.backupResult.value != null }
+        assertFalse(vm.backupResult.value!!.isError)
+        return file
+    }
+
+    private fun restore(file: File, db: AppDatabase): List<ProximityAlertEntity> {
+        val vm = viewModel(db)
+        vm.loadBackupForRestore(Uri.fromFile(file))
+        awaitTrue { vm.pendingRestore.value != null }
+        vm.applyRestore(setOf(BackupSection.CONTACTS))
+        awaitTrue { vm.backupResult.value != null }
+        assertFalse(vm.backupResult.value!!.isError)
+        return runBlocking { db.proximityAlertDao().getAll().first() }
+    }
+
+    private fun awaitTrue(condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!condition() && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+        assertTrue(condition())
+    }
+
+    @Test
+    fun `proximity alerts are restored on a new device`() {
+        val alerts = listOf(
+            ProximityAlertEntity(alex, radiusMetres = 2000),
+            ProximityAlertEntity(sam, radiusMetres = 250, active = false)
+        )
+        val old = device(*alerts.toTypedArray())
+        runBlocking { listOf(alex, sam).forEach { old.peerDao().upsertPeer(PeerEntity(it, "Name", it, "", PeerEntity.ROLE_SEND_RECEIVE)) } }
+
+        assertEquals(alerts.toSet(), restore(export(old), device()).toSet())
+    }
+
+    @Test
+    fun `a contact without an alert in the backup keeps the one on this device`() {
+        val old = device()
+        runBlocking { old.peerDao().upsertPeer(PeerEntity(alex, "Alex", alex, "", PeerEntity.ROLE_SEND_RECEIVE)) }
+        val existing = ProximityAlertEntity(alex, radiusMetres = 1000)
+
+        assertEquals(listOf(existing), restore(export(old), device(existing)))
+    }
+}

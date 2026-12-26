@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">ଆପଣଙ୍କ ପର୍ଯ୍ୟବେକ୍ଷକ ଅନୁରୋଧ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିଛନ୍ତି - ତଦାରଖ ମୋଡ୍ ଅକ୍ଷମ ହୋଇଛି</string>
     <string name="notif_tracking_alert_title">ଟ୍ରାକିଂ ସତର୍କତା</string>
     <string name="notif_live_watch_title">%1$s ଆପଣଙ୍କୁ ଲାଇଭ୍ ଦେଖୁଛନ୍ତି</string>
+    <string name="notif_watch_title">%1$s ଆପଣଙ୍କ ସ୍ଥାନ ଦେଖୁଛନ୍ତି</string>
     <string name="notif_live_watch_text">ଆପଣଙ୍କ ଅବସ୍ଥାନ ରିଅଲ୍ ଟାଇମରେ ଅପଡେଟ୍ ହେଉଛି।</string>
     <string name="notif_live_watch_text_low_battery">ଆପଣଙ୍କ ବ୍ୟାଟେରୀ କମ୍ ଥିବା ବେଳେ ଲାଇଭ୍ ଅପଡେଟ୍ ବିରତ ରହିଛି।</string>
     <string name="notif_tracking_proximity">%1$s ଆପଣଙ୍କ ବିଷୟରେ ଏକ ନିକଟତରତା ସତର୍କତା ପାଇଛନ୍ତି</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">KML ଭାବେ ରପ୍ତାନି</string>
     <string name="geo_import_empty">ଏହି ଫାଇଲରେ କୌଣସି ଜିଓଫେନ୍ସ କ୍ଷେତ୍ର ମିଳିଲା ନାହିଁ</string>
     <string name="geo_import_done">%1$d କ୍ଷେତ୍ର ଆମଦାନି ହେଲା</string>
+    <string name="geo_import_skipped">ଛଡ଼ାଯାଇଛି: %1$d</string>
+    <string name="alert_report_at_start">ସେମାନେ ପୂର୍ବରୁ ସେଠାରେ ଥିଲେ ମୋତେ ଜଣାନ୍ତୁ</string>
+    <string name="alert_report_at_start_sub">ସମୟସୂଚୀ ଆରମ୍ଭ ହେଲେ, ସେମାନେ ପୂର୍ବରୁ ସେଠାରେ ଥିଲେ ସେମାନଙ୍କ ପରବର୍ତ୍ତୀ ଅପଡେଟ୍ ଆପଣଙ୍କୁ ସତର୍କ କରିବ।</string>
     <string name="geo_file_failed">ସେ ଫାଇଲ ପଢ଼ିବା କିମ୍ବା ଲେଖିବା ସମ୍ଭବ ହେଲା ନାହିଁ</string>
     <string name="contacts_cd_show_on_map">ମ୍ୟାପରେ ଦେଖାନ୍ତୁ</string>
     <string name="settings_bubble_color">ବବୁଲ ରଙ୍ଗ</string>

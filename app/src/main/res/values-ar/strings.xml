@@ -794,6 +794,7 @@
     <string name="notif_supervised_declined_text">رفض مشرفك الطلب - تم إيقاف الوضع الخاضع للإشراف</string>
     <string name="notif_tracking_alert_title">تنبيه تتبّع</string>
     <string name="notif_live_watch_title">%1$s يشاهدك مباشرةً</string>
+    <string name="notif_watch_title">%1$s يشاهد موقعك</string>
     <string name="notif_live_watch_text">يتم تحديث موقعك في الوقت الفعلي.</string>
     <string name="notif_live_watch_text_low_battery">التحديثات المباشرة متوقفة مؤقتًا بينما بطاريتك منخفضة.</string>
     <string name="notif_tracking_proximity">تلقّى %1$s تنبيه قرب يخصّك</string>
@@ -1150,6 +1151,9 @@
     <string name="geo_export_kml">تصدير بصيغة KML</string>
     <string name="geo_import_empty">لم يتم العثور على مناطق سياج جغرافي في هذا الملف</string>
     <string name="geo_import_done">تم استيراد %1$d مناطق</string>
+    <string name="geo_import_skipped">تم التخطي: %1$d</string>
+    <string name="alert_report_at_start">أخبرني إذا كان هناك بالفعل</string>
+    <string name="alert_report_at_start_sub">عند بدء الجدول، ينبهك التحديث التالي لجهة الاتصال إذا كانت هناك بالفعل.</string>
     <string name="geo_file_failed">تعذر قراءة ذلك الملف أو كتابته</string>
     <string name="contacts_cd_show_on_map">إظهار على الخريطة</string>
     <string name="settings_bubble_color">لون الفقاعة</string>

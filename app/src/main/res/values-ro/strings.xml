@@ -755,6 +755,7 @@
     <string name="notif_supervised_declined_text">Supraveghetorul a refuzat cererea - modul supravegheat a fost dezactivat</string>
     <string name="notif_tracking_alert_title">Alertă de urmărire</string>
     <string name="notif_live_watch_title">%1$s te urmărește live</string>
+    <string name="notif_watch_title">%1$s îți vede locația</string>
     <string name="notif_live_watch_text">Locația ta se actualizează în timp real.</string>
     <string name="notif_live_watch_text_low_battery">Actualizările live sunt întrerupte cât timp bateria este descărcată.</string>
     <string name="notif_tracking_proximity">%1$s a primit o alertă de proximitate despre dvs.</string>
@@ -1106,6 +1107,9 @@
     <string name="geo_export_kml">Exportați ca KML</string>
     <string name="geo_import_empty">Nu s-au găsit zone de geofence în acel fișier</string>
     <string name="geo_import_done">%1$d zone importate</string>
+    <string name="geo_import_skipped">Omise: %1$d</string>
+    <string name="alert_report_at_start">Anunță-mă dacă este deja acolo</string>
+    <string name="alert_report_at_start_sub">Când începe programul, următoarea actualizare te alertează dacă persoana de contact este deja acolo.</string>
     <string name="geo_file_failed">Fișierul nu a putut fi citit sau scris</string>
     <string name="contacts_cd_show_on_map">Afișează pe hartă</string>
     <string name="settings_bubble_color">Culoarea bulei</string>

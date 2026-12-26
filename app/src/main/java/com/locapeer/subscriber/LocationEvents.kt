@@ -18,6 +18,7 @@ import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.geofence.GeofenceEngine
+import com.locapeer.notifications.alertsSilencedNow
 import com.locapeer.proximity.ProximityEngine
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
@@ -216,7 +217,7 @@ class LocationEvents @Inject constructor(
             // so it must not drive area or proximity alerts: placed between two newer fixes it
             // flips the inside/outside state back and forth and reports a crossing that never
             // happened (an "entered" right after the real "left").
-            val outOfOrder = prevHeartbeat != null && timestampMs < prevHeartbeat.timestamp
+            val outOfOrder = prevHeartbeat != null && entity.isSentBefore(prevHeartbeat)
             if (isFresh) {
                 // They're updating again: a "hasn't updated" alert for them is now wrong.
                 notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
@@ -233,12 +234,19 @@ class LocationEvents @Inject constructor(
                     displayName = broadcaster.displayName.ifBlank { entity.displayName }
                         .ifBlank { context.getString(R.string.fallback_unknown) }
                 )
-                geofenceEngine.evaluate(alertEntity, prevHeartbeat)
+                try {
+                    geofenceEngine.evaluate(alertEntity, prevHeartbeat)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Must not cost the proximity alert below as well.
+                    Log.w(TAG, "Geofence evaluation failed", e)
+                }
                 // Proximity may wait up to 15s for an own-location fix; run it beside the
                 // event pipeline so it can't stall every other incoming event meanwhile.
                 scope.launch {
                     try {
-                        proximityEngine.evaluate(alertEntity, positionAgeSeconds * 1000L)
+                        proximityEngine.evaluate(alertEntity, positionAgeSeconds * 1000L, prevHeartbeat)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -312,15 +320,14 @@ class LocationEvents @Inject constructor(
     suspend fun processTrackingAlert(event: NostrEvent) {
         // Replayed old alerts must not re-notify; bound both age and future skew.
         if (outsideFreshnessWindow(event.createdAt, SUPERVISION_EVENT_MAX_AGE_S)) return
-        val settings = prefs.settings.first()
-        if (!settings.notifyOnTrackingAlerts) return
-        // Same gates as the local geofence/proximity/missed-location alerts: the global
-        // alert switch and quiet hours (Settings -> Privacy).
-        if (!settings.alertNotificationsEnabled) return
-        if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
-
         peerDao.getPeer(event.pubkey) ?: return
         val payload = try { json.decodeFromString<TrackingAlertPayload>(event.content) } catch (e: Exception) { return }
+        // Before the switches below, as for arrivals: a relay repeats a day's alerts after a restart.
+        if (!SeenArrivals.acceptTrackingAlert(context, event.pubkey, event.id, event.createdAt)) return
+        // Same gates as the local geofence/proximity/missed-location alerts: the global
+        // alert switch and quiet hours (Settings -> Privacy).
+        val settings = prefs.settings.first()
+        if (!settings.notifyOnTrackingAlerts || settings.alertsSilencedNow()) return
 
         val title = context.getString(R.string.notif_tracking_alert_title)
         val triggerName = payload.triggerName.take(MAX_PEER_DISPLAY_NAME_CHARS)
@@ -371,9 +378,7 @@ class LocationEvents @Inject constructor(
         // Before the switches below: an arrival held back by quiet hours must not alert when a
         // relay repeats it later.
         if (!SeenArrivals.accept(context, event.pubkey, event.id, areaName, event.createdAt)) return
-        val settings = prefs.settings.first()
-        if (!settings.alertNotificationsEnabled) return
-        if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
+        if (prefs.settings.first().alertsSilencedNow()) return
 
         // The name this user knows the contact by, not one the sender supplies.
         val name = peer.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS)

@@ -406,4 +406,25 @@ class BackupValidationTest {
         assertEquals(1_000L, BackupValidation.pastTime(5_000L, nowMs = 1_000L))
         assertEquals(400L, BackupValidation.pastTime(400L, nowMs = 1_000L))
     }
+
+    @Test
+    fun `a proximity alert is restored with a radius the settings offer`() {
+        fun radius(metres: Int) =
+            BackupValidation.proximityAlert(ProximityAlertBackup(metres, active = true), "peer").radiusMetres
+        assertEquals(2000, radius(2000))
+        assertEquals(500, radius(999))
+        assertEquals(100, radius(-5))
+        assertEquals(10_000, radius(Int.MAX_VALUE))
+    }
+
+    @Test
+    fun `a proximity alert keeps its switch and a readable schedule`() {
+        val rules = Json.encodeToString(listOf(ScheduleRule(id = "r1", days = 3)))
+        val restored = BackupValidation.proximityAlert(ProximityAlertBackup(500, active = false, scheduleRules = rules, reportAtStart = true), "peer")
+        assertEquals("peer", restored.peerDeviceId)
+        assertFalse(restored.active)
+        assertTrue(restored.reportAtStart)
+        assertEquals("r1", Json.decodeFromString<List<ScheduleRule>>(restored.scheduleRules).single().id)
+        assertEquals("[]", BackupValidation.proximityAlert(ProximityAlertBackup(500, true, "junk"), "peer").scheduleRules)
+    }
 }

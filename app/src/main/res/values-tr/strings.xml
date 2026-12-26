@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Denetleyiciniz isteği reddetti - denetimli mod kapatıldı</string>
     <string name="notif_tracking_alert_title">Takip Uyarısı</string>
     <string name="notif_live_watch_title">%1$s sizi canlı izliyor</string>
+    <string name="notif_watch_title">%1$s konumunuza bakıyor</string>
     <string name="notif_live_watch_text">Konumunuz gerçek zamanlı güncelleniyor.</string>
     <string name="notif_live_watch_text_low_battery">Piliniz zayıfken canlı güncellemeler duraklatıldı.</string>
     <string name="notif_tracking_proximity">%1$s sizinle ilgili bir yakınlık uyarısı aldı</string>
@@ -1089,6 +1090,9 @@
     <string name="geo_export_kml">KML olarak dışa aktar</string>
     <string name="geo_import_empty">Bu dosyada geofence alanı bulunamadı</string>
     <string name="geo_import_done">%1$d alan içe aktarıldı</string>
+    <string name="geo_import_skipped">Atlanan: %1$d</string>
+    <string name="alert_report_at_start">Zaten oradaysa bana bildir</string>
+    <string name="alert_report_at_start_sub">Program başladığında kişi zaten oradaysa bir sonraki güncellemesi sizi uyarır.</string>
     <string name="geo_file_failed">Bu dosya okunamadı veya yazılamadı</string>
     <string name="contacts_cd_show_on_map">Haritada göster</string>
     <string name="settings_bubble_color">Balon rengi</string>

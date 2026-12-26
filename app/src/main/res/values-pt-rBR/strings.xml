@@ -741,6 +741,7 @@
     <string name="notif_supervised_declined_text">Seu supervisor recusou a solicitação - o modo supervisionado foi desativado</string>
     <string name="notif_tracking_alert_title">Alerta de Rastreamento</string>
     <string name="notif_live_watch_title">%1$s está vendo você ao vivo</string>
+    <string name="notif_watch_title">%1$s está vendo sua localização</string>
     <string name="notif_live_watch_text">Sua localização está sendo atualizada em tempo real.</string>
     <string name="notif_live_watch_text_low_battery">As atualizações ao vivo estão pausadas enquanto sua bateria estiver fraca.</string>
     <string name="notif_tracking_proximity">%1$s recebeu um alerta de proximidade sobre você</string>
@@ -1083,6 +1084,9 @@
     <string name="geo_export_kml">Exportar como KML</string>
     <string name="geo_import_empty">Nenhuma área de geocerca encontrada nesse arquivo</string>
     <string name="geo_import_done">%1$d áreas importadas</string>
+    <string name="geo_import_skipped">Ignoradas: %1$d</string>
+    <string name="alert_report_at_start">Avisar se já estiver lá</string>
+    <string name="alert_report_at_start_sub">Quando o horário começar, a próxima atualização avisará você se o contato já estiver lá.</string>
     <string name="geo_file_failed">Não foi possível ler ou gravar esse arquivo</string>
     <string name="contacts_cd_show_on_map">Mostrar no mapa</string>
     <string name="settings_bubble_color">Cor do balão</string>

@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Msimamizi wako amekataa ombi - hali ya kusimamiwa imezimwa</string>
     <string name="notif_tracking_alert_title">Arifa ya Ufuatiliaji</string>
     <string name="notif_live_watch_title">%1$s anakutazama moja kwa moja</string>
+    <string name="notif_watch_title">%1$s anatazama mahali ulipo</string>
     <string name="notif_live_watch_text">Eneo lako linasasishwa papo hapo.</string>
     <string name="notif_live_watch_text_low_battery">Masasisho ya moja kwa moja yamesitishwa wakati betri yako iko chini.</string>
     <string name="notif_tracking_proximity">%1$s amepokea arifa ya ukaribu kukuhusu</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">Hamisha kama KML</string>
     <string name="geo_import_empty">Hakuna maeneo ya geofence yaliyopatikana kwenye faili hiyo</string>
     <string name="geo_import_done">Maeneo %1$d yameingizwa</string>
+    <string name="geo_import_skipped">Yamerukwa: %1$d</string>
+    <string name="alert_report_at_start">Niambie ikiwa tayari yupo hapo</string>
+    <string name="alert_report_at_start_sub">Ratiba inapoanza, sasisho lake linalofuata litakuarifu ikiwa tayari yupo hapo.</string>
     <string name="geo_file_failed">Faili hiyo haikuweza kusomwa au kuandikwa</string>
     <string name="contacts_cd_show_on_map">Onyesha kwenye ramani</string>
     <string name="settings_bubble_color">Rangi ya kiputo</string>

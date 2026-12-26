@@ -14,7 +14,9 @@ data class ActiveGeofence(
     val triggerOn: String,
     val scheduleRules: String,
     /** Encoded polygon ring; null for a circular area. */
-    val polygon: String? = null
+    val polygon: String? = null,
+    /** Whether a contact who is already inside when the schedule starts is reported then. */
+    val reportAtStart: Boolean = false
 )
 
 /** An assignment joined with its area, for showing a contact's geofences in the UI. */
@@ -31,7 +33,8 @@ data class AssignmentWithArea(
     /** Encoded polygon ring; null for a circular area. */
     val polygon: String? = null,
     /** When the assignment was first created; preserved across edits. */
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val reportAtStart: Boolean = false
 )
 
 @Dao
@@ -54,7 +57,8 @@ interface GeofenceAssignmentDao {
         """
         SELECT g.id AS id, g.name AS name, g.lat AS lat, g.lng AS lng,
                g.radiusMetres AS radiusMetres, a.triggerOn AS triggerOn,
-               a.scheduleRules AS scheduleRules, g.polygon AS polygon
+               a.scheduleRules AS scheduleRules, g.polygon AS polygon,
+               a.reportAtStart AS reportAtStart
         FROM geofence_assignments a
         INNER JOIN geofences g ON g.id = a.geofenceId
         WHERE a.trackedDeviceId = :deviceId AND a.active = 1
@@ -69,7 +73,7 @@ interface GeofenceAssignmentDao {
                g.lat AS lat, g.lng AS lng, g.radiusMetres AS radiusMetres,
                a.triggerOn AS triggerOn, a.active AS active,
                a.scheduleRules AS scheduleRules, g.polygon AS polygon,
-               a.createdAt AS createdAt
+               a.createdAt AS createdAt, a.reportAtStart AS reportAtStart
         FROM geofence_assignments a
         INNER JOIN geofences g ON g.id = a.geofenceId
         WHERE a.trackedDeviceId = :deviceId

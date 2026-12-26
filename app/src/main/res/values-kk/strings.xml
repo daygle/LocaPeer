@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Бақылаушыңыз сұрауды қабылдамады - бақылау режимі өшірілді</string>
     <string name="notif_tracking_alert_title">Бақылау ескертуі</string>
     <string name="notif_live_watch_title">%1$s сізді тікелей көріп отыр</string>
+    <string name="notif_watch_title">%1$s сіздің орныңызды көріп отыр</string>
     <string name="notif_live_watch_text">Орныңыз нақты уақытта жаңартылуда.</string>
     <string name="notif_live_watch_text_low_battery">Батарея заряды аз болғанда тікелей жаңартулар кідіртіледі.</string>
     <string name="notif_tracking_proximity">%1$s сіз туралы жақындық ескертуін алды</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">KML ретінде экспорттау</string>
     <string name="geo_import_empty">Бұл файлдан геоқоршау аймақтары табылмады</string>
     <string name="geo_import_done">%1$d аймақ импортталды</string>
+    <string name="geo_import_skipped">Өткізіп жіберілді: %1$d</string>
+    <string name="alert_report_at_start">Ол жерде болса, маған айту</string>
+    <string name="alert_report_at_start_sub">Кесте басталғанда контакт әлдеқашан сонда болса, оның келесі жаңартуы сізге хабарлайды.</string>
     <string name="geo_file_failed">Бұл файлды оқу немесе жазу мүмкін болмады</string>
     <string name="contacts_cd_show_on_map">Картада көрсету</string>
     <string name="settings_bubble_color">Көпіршік түсі</string>

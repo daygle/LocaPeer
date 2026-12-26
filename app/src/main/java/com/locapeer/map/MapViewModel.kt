@@ -351,7 +351,7 @@ class MapViewModel @Inject constructor(
         snapshotFlow, geofenceAnnouncementDao.observeAll(), peerDao.getAllPeers()
     ) { snapshot, announcements, allPeers ->
         val toldByFence = announcements.groupBy { it.geofenceId }
-        val nameByDevice = allPeers.associate { it.deviceId to it.displayName }
+        val nameByDevice = allPeers.filter { it.displayName.isNotBlank() }.associate { it.deviceId to it.displayName }
         val assignmentsByFence = snapshot.assignments.groupBy { it.geofenceId }
         val unknownLabel = appContext.getString(com.locapeer.R.string.geo_unknown)
         val unassignedLabel = appContext.getString(com.locapeer.R.string.geo_unassigned)

@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Din tillsynsperson avböjde begäran - övervakat läge har inaktiverats</string>
     <string name="notif_tracking_alert_title">Spårningslarm</string>
     <string name="notif_live_watch_title">%1$s tittar på dig live</string>
+    <string name="notif_watch_title">%1$s tittar på din plats</string>
     <string name="notif_live_watch_text">Din plats uppdateras i realtid.</string>
     <string name="notif_live_watch_text_low_battery">Liveuppdateringar är pausade medan batteriet är lågt.</string>
     <string name="notif_tracking_proximity">%1$s fick ett närhetslarm om dig</string>
@@ -1085,6 +1086,9 @@
     <string name="geo_export_kml">Exportera som KML</string>
     <string name="geo_import_empty">Inga geofence-områden hittades i filen</string>
     <string name="geo_import_done">%1$d områden importerades</string>
+    <string name="geo_import_skipped">Överhoppade: %1$d</string>
+    <string name="alert_report_at_start">Meddela mig om personen redan är där</string>
+    <string name="alert_report_at_start_sub">När schemat börjar får du en avisering vid nästa uppdatering om personen redan är där.</string>
     <string name="geo_file_failed">Filen kunde inte läsas eller skrivas</string>
     <string name="contacts_cd_show_on_map">Visa på kartan</string>
     <string name="settings_bubble_color">Bubbelfärg</string>

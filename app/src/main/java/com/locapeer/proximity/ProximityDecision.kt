@@ -17,6 +17,26 @@ internal const val OWN_FIX_FAILURE_BACKOFF_MS = 30_000L
 // second time when a fresh fix landed - so such a beat is skipped rather than judged.
 internal const val MAX_OWN_FIX_AGE_MS = OWN_FIX_STALE_MS + OWN_FIX_CACHE_MS
 
+/**
+ * How long an imprecise own fix is put up with after an active fetch gave nothing better. Longer than
+ * [OWN_FIX_FAILURE_BACKOFF_MS]: with only a coarse location available (or permitted) every contact's
+ * position would otherwise cost another fetch.
+ */
+internal const val OWN_FIX_REFINE_INTERVAL_MS = 5 * 60_000L
+
+/**
+ * Whether an own fix is precise enough to judge a contact [distanceMetres] from it. Half the radius
+ * leaves the other half for how imprecise the contact's position is. Far away from them any fix will
+ * do: a better one costs power and could only say the same.
+ */
+internal fun isOwnFixPreciseEnough(
+    ownAccuracyM: Double,
+    peerAccuracyM: Double,
+    distanceMetres: Double,
+    radiusMetres: Double
+): Boolean = ownAccuracyM <= radiusMetres / 2 ||
+    distanceMetres - radiusMetres > 2 * (ownAccuracyM + peerAccuracyM)
+
 /** Whether an own fix of this age (negative on clock skew) can still judge proximity. */
 internal fun isOwnFixFresh(fixAgeMs: Long): Boolean = fixAgeMs <= MAX_OWN_FIX_AGE_MS
 
@@ -100,17 +120,20 @@ internal object ProximityDecisionPolicy {
         scheduleActive: Boolean,
         travelMetres: Double = 0.0
     ): ProximityDecision {
+        // Nobody watched the peer while the alert was off, so a "nearby" from before says nothing
+        // about the visit to announce: a peer just past the radius would be reported as nearby,
+        // and so would one whose position can't be told.
+        val wasInside = wasNearby == true && !announce
+
         // Hysteresis: a peer who is already inside stays inside through the buffer,
         // so a fix jittering around the boundary neither leaves nor re-alerts.
         val buffer = maxOf(MIN_EXIT_BUFFER_M, uncertaintyMetres)
-        val inside = GeoMath.isInsideWithHysteresis(
-            distanceMetres, radiusMetres, buffer, wasNearby == true
-        )
+        val inside = GeoMath.isInsideWithHysteresis(distanceMetres, radiusMetres, buffer, wasInside)
 
         // Uncertainty wider than the radius can't confirm a NEW entry - but it can
         // still retire a stale inside state, and a reading that is provably inside
         // even at full uncertainty must alert instead of being dropped.
-        if (inside && wasNearby != true &&
+        if (inside && !wasInside &&
             uncertaintyMetres > radiusMetres &&
             distanceMetres + uncertaintyMetres > radiusMetres
         ) return ProximityDecision(nearby = null, notify = false, notifiedAtMs = lastNotifiedAtMs)
@@ -118,7 +141,13 @@ internal object ProximityDecisionPolicy {
         // A late reading must show the peer is near now, not that they were when it was sent.
         // The rule above lets the uncertainty grow to the whole radius, so with a large radius
         // a position from minutes ago would still ring after the peer had gone.
-        if (inside && wasNearby != true && distanceMetres + travelMetres > radiusMetres) {
+        if (inside && !wasInside && distanceMetres + travelMetres > radiusMetres) {
+            return ProximityDecision(nearby = null, notify = false, notifiedAtMs = lastNotifiedAtMs)
+        }
+
+        // Nor can a first look within the uncertainty of the radius say that the peer is away: they may
+        // have been near all along, and the next reading would be reported as an arrival.
+        if ((wasNearby == null || announce) && !inside && distanceMetres - uncertaintyMetres <= radiusMetres) {
             return ProximityDecision(nearby = null, notify = false, notifiedAtMs = lastNotifiedAtMs)
         }
 
@@ -130,7 +159,7 @@ internal object ProximityDecisionPolicy {
 
         // Only an arrival can notify; staying inside or leaving is silent. Re-enabling
         // an alert (announce) reports the visit that is already in progress.
-        val arrival = inside && (wasNearby != true || announce)
+        val arrival = inside && !wasInside
         if (!arrival || !scheduleActive || isCoolingDown(nowMs, lastNotifiedAtMs, cooldownMs)) {
             return ProximityDecision(nearby = inside, notify = false, notifiedAtMs = lastNotifiedAtMs)
         }

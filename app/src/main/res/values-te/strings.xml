@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">మీ పర్యవేక్షకుడు అభ్యర్థనను తిరస్కరించారు - పర్యవేక్షణ మోడ్ నిలిపివేయబడింది</string>
     <string name="notif_tracking_alert_title">ట్రాకింగ్ హెచ్చరిక</string>
     <string name="notif_live_watch_title">%1$s మిమ్మల్ని ప్రత్యక్షంగా చూస్తున్నారు</string>
+    <string name="notif_watch_title">%1$s మీ స్థానాన్ని చూస్తున్నారు</string>
     <string name="notif_live_watch_text">మీ స్థానం నిజ సమయంలో నవీకరించబడుతోంది.</string>
     <string name="notif_live_watch_text_low_battery">మీ బ్యాటరీ తక్కువగా ఉన్నంత వరకు ప్రత్యక్ష నవీకరణలు పాజ్ చేయబడ్డాయి.</string>
     <string name="notif_tracking_proximity">మీ గురించి %1$s కి సామీప్య హెచ్చరిక అందింది</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">KMLగా ఎగుమతి</string>
     <string name="geo_import_empty">ఈ ఫైల్‌లో జియోఫెన్స్ ప్రాంతాలు ఏవీ కనుగొనబడలేదు</string>
     <string name="geo_import_done">%1$d ప్రాంతాలు దిగుమతి అయ్యాయి</string>
+    <string name="geo_import_skipped">దాటవేసినవి: %1$d</string>
+    <string name="alert_report_at_start">వారు ఇప్పటికే అక్కడ ఉంటే నాకు చెప్పండి</string>
+    <string name="alert_report_at_start_sub">షెడ్యూల్ ప్రారంభమైనప్పుడు, వారు ఇప్పటికే అక్కడ ఉంటే వారి తదుపరి అప్‌డేట్ మిమ్మల్ని హెచ్చరిస్తుంది.</string>
     <string name="geo_file_failed">ఆ ఫైల్‌ను చదవడం లేదా రాయడం సాధ్యపడలేదు</string>
     <string name="contacts_cd_show_on_map">మ్యాప్‌లో చూపించు</string>
     <string name="settings_bubble_color">బబుల్ రంగు</string>

@@ -914,6 +914,7 @@
     <string name="notif_supervised_declined_text">Your supervisor declined the request - supervised mode has been disabled</string>
     <string name="notif_tracking_alert_title">Tracking Alert</string>
     <string name="notif_live_watch_title">%1$s is watching you live</string>
+    <string name="notif_watch_title">%1$s is viewing your location</string>
     <string name="notif_live_watch_text">Your location is updating in real time.</string>
     <string name="notif_live_watch_text_low_battery">Live updates are paused while your battery is low.</string>
     <string name="notif_tracking_proximity">%1$s received a proximity alert about you</string>
@@ -1136,6 +1137,9 @@
     <string name="geo_export_kml">Export as KML</string>
     <string name="geo_import_empty">No geofence areas found in that file</string>
     <string name="geo_import_done" tools:ignore="PluralsCandidate">Imported %1$d areas</string>
+    <string name="geo_import_skipped">Skipped: %1$d</string>
+    <string name="alert_report_at_start">Tell me if they\'re already there</string>
+    <string name="alert_report_at_start_sub">When the schedule starts, their next update alerts you if they are already there.</string>
     <string name="geo_file_failed">Could not read or write that file</string>
     <string name="peer_temp_share_sharing_off">Location sharing is turned off, so nothing is sent to %1$s, even during a temporary share.</string>
     <string name="peer_send_needs_receive">%1$s also has to allow receiving your location in their app, otherwise your updates are ignored.</string>

@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Je toezichthouder heeft het verzoek geweigerd - de toezichtmodus is uitgeschakeld</string>
     <string name="notif_tracking_alert_title">Volgmelding</string>
     <string name="notif_live_watch_title">%1$s bekijkt je live</string>
+    <string name="notif_watch_title">%1$s bekijkt je locatie</string>
     <string name="notif_live_watch_text">Je locatie wordt realtime bijgewerkt.</string>
     <string name="notif_live_watch_text_low_battery">Live-updates zijn gepauzeerd zolang je batterij bijna leeg is.</string>
     <string name="notif_tracking_proximity">%1$s heeft een nabijheidsmelding over jou ontvangen</string>
@@ -1085,6 +1086,9 @@
     <string name="geo_export_kml">Exporteren als KML</string>
     <string name="geo_import_empty">Geen geofence-gebieden gevonden in dat bestand</string>
     <string name="geo_import_done">%1$d gebieden geïmporteerd</string>
+    <string name="geo_import_skipped">Overgeslagen: %1$d</string>
+    <string name="alert_report_at_start">Meld het als iemand er al is</string>
+    <string name="alert_report_at_start_sub">Als het schema begint, krijg je bij de volgende update een melding als de persoon er al is.</string>
     <string name="geo_file_failed">Dat bestand kon niet worden gelezen of geschreven</string>
     <string name="contacts_cd_show_on_map">Op kaart tonen</string>
     <string name="settings_bubble_color">Ballonkleur</string>

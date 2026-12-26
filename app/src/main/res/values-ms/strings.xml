@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">Penyelia anda menolak permintaan - mod diselia telah dimatikan</string>
     <string name="notif_tracking_alert_title">Amaran Penjejakan</string>
     <string name="notif_live_watch_title">%1$s sedang melihat anda secara langsung</string>
+    <string name="notif_watch_title">%1$s sedang melihat lokasi anda</string>
     <string name="notif_live_watch_text">Lokasi anda dikemas kini dalam masa nyata.</string>
     <string name="notif_live_watch_text_low_battery">Kemas kini langsung dijeda semasa bateri anda lemah.</string>
     <string name="notif_tracking_proximity">%1$s menerima amaran jarak dekat mengenai anda</string>
@@ -1074,6 +1075,9 @@
     <string name="geo_export_kml">Eksport sebagai KML</string>
     <string name="geo_import_empty">Tiada kawasan geofence ditemui dalam fail itu</string>
     <string name="geo_import_done">%1$d kawasan diimport</string>
+    <string name="geo_import_skipped">Dilangkau: %1$d</string>
+    <string name="alert_report_at_start">Beritahu saya jika sudah berada di sana</string>
+    <string name="alert_report_at_start_sub">Apabila jadual bermula, kemas kini seterusnya akan memaklumi anda jika kenalan sudah berada di sana.</string>
     <string name="geo_file_failed">Fail itu tidak dapat dibaca atau ditulis</string>
     <string name="contacts_cd_show_on_map">Tunjuk pada peta</string>
     <string name="settings_bubble_color">Warna gelembung</string>

@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">ผู้ดูแลของคุณปฏิเสธคำขอ - โหมดถูกกำกับดูแลถูกปิด</string>
     <string name="notif_tracking_alert_title">การเตือนการติดตาม</string>
     <string name="notif_live_watch_title">%1$s กำลังดูคุณแบบสด</string>
+    <string name="notif_watch_title">%1$s กำลังดูตำแหน่งของคุณ</string>
     <string name="notif_live_watch_text">ตำแหน่งของคุณกำลังอัปเดตแบบเรียลไทม์</string>
     <string name="notif_live_watch_text_low_battery">การอัปเดตแบบสดหยุดชั่วคราวขณะที่แบตเตอรี่ของคุณเหลือน้อย</string>
     <string name="notif_tracking_proximity">%1$s ได้รับการเตือนระยะใกล้เกี่ยวกับคุณ</string>
@@ -1074,6 +1075,9 @@
     <string name="geo_export_kml">ส่งออกเป็น KML</string>
     <string name="geo_import_empty">ไม่พบพื้นที่ geofence ในไฟล์นั้น</string>
     <string name="geo_import_done">นำเข้า %1$d พื้นที่แล้ว</string>
+    <string name="geo_import_skipped">ข้าม: %1$d</string>
+    <string name="alert_report_at_start">แจ้งฉันหากอยู่ที่นั่นแล้ว</string>
+    <string name="alert_report_at_start_sub">เมื่อเริ่มกำหนดเวลา การอัปเดตครั้งถัดไปจะแจ้งเตือนคุณหากผู้ติดต่ออยู่ที่นั่นแล้ว</string>
     <string name="geo_file_failed">ไม่สามารถอ่านหรือเขียนไฟล์นั้นได้</string>
     <string name="contacts_cd_show_on_map">แสดงบนแผนที่</string>
     <string name="settings_bubble_color">สีของบับเบิล</string>

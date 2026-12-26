@@ -768,6 +768,7 @@
     <string name="notif_supervised_declined_text">Opiekun odrzucił prośbę - tryb nadzorowany został wyłączony</string>
     <string name="notif_tracking_alert_title">Alert o śledzeniu</string>
     <string name="notif_live_watch_title">%1$s obserwuje cię na żywo</string>
+    <string name="notif_watch_title">%1$s sprawdza twoją lokalizację</string>
     <string name="notif_live_watch_text">Twoja lokalizacja aktualizuje się w czasie rzeczywistym.</string>
     <string name="notif_live_watch_text_low_battery">Aktualizacje na żywo są wstrzymane, dopóki bateria jest słaba.</string>
     <string name="notif_tracking_proximity">%1$s otrzymał(a) dotyczący Ciebie alert zbliżeniowy</string>
@@ -1117,6 +1118,9 @@
     <string name="geo_export_kml">Eksportuj jako KML</string>
     <string name="geo_import_empty">W tym pliku nie znaleziono obszarów geofence</string>
     <string name="geo_import_done">Zaimportowano %1$d obszarów</string>
+    <string name="geo_import_skipped">Pominięto: %1$d</string>
+    <string name="alert_report_at_start">Powiadom, jeśli już tam jest</string>
+    <string name="alert_report_at_start_sub">Gdy zacznie się harmonogram, następna aktualizacja powiadomi Cię, jeśli kontakt już tam jest.</string>
     <string name="geo_file_failed">Nie udało się odczytać ani zapisać tego pliku</string>
     <string name="contacts_cd_show_on_map">Pokaż na mapie</string>
     <string name="settings_bubble_color">Kolor dymka</string>

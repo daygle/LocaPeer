@@ -33,7 +33,7 @@ class StalePositionAlertTest {
     private val sentAt = System.currentTimeMillis()
 
     /** The readings the geofence engine was asked to judge. */
-    private fun evaluated(positionAgeSeconds: Long): List<HeartbeatEntity> = runBlocking {
+    private fun evaluated(positionAgeSeconds: Long, latest: HeartbeatEntity? = null): List<HeartbeatEntity> = runBlocking {
         val seen = mutableListOf<HeartbeatEntity>()
         val peer = PeerEntity(
             deviceId = alex, displayName = "Alex", publicKeyHex = alex, relayUrl = "",
@@ -43,7 +43,7 @@ class StalePositionAlertTest {
         val heartbeatDao = mock(HeartbeatDao::class.java, Answer {
             when (it.method.name) {
                 "countByDeviceAndTimestamp" -> 0
-                "getLatestHeartbeat" -> null
+                "getLatestHeartbeat" -> latest
                 else -> Unit
             }
         })
@@ -82,4 +82,16 @@ class StalePositionAlertTest {
 
     @Test fun `an old position sent just now is not judged`() =
         assertTrue(evaluated(positionAgeSeconds = 20 * 60).isEmpty())
+
+    /** The last position before this one, stamped [aheadMs] later than it was received. */
+    private fun latest(aheadMs: Long) = HeartbeatEntity(
+        deviceId = alex, displayName = "Alex", timestamp = sentAt - 60_000 + aheadMs, receivedAt = sentAt - 60_000,
+        lat = 0.0, lng = 0.0, accuracy = 5f, battery = 50, motionState = "WALKING", expectedIntervalSeconds = 60
+    )
+
+    @Test fun `a contact whose clock was ahead is judged again as soon as it is right`() =
+        assertEquals(1, evaluated(positionAgeSeconds = 0, latest = latest(aheadMs = 40 * 60_000)).size)
+
+    @Test fun `a position that arrives after a newer one is still not judged`() =
+        assertTrue(evaluated(positionAgeSeconds = 0, latest = latest(aheadMs = 61_000)).isEmpty())
 }

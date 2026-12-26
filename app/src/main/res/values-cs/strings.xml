@@ -768,6 +768,7 @@
     <string name="notif_supervised_declined_text">Dohlížitel žádost odmítl - režim pod dohledem byl vypnut</string>
     <string name="notif_tracking_alert_title">Upozornění na sledování</string>
     <string name="notif_live_watch_title">%1$s vás sleduje živě</string>
+    <string name="notif_watch_title">%1$s si prohlíží vaši polohu</string>
     <string name="notif_live_watch_text">Vaše poloha se aktualizuje v reálném čase.</string>
     <string name="notif_live_watch_text_low_battery">Živé aktualizace jsou pozastaveny, dokud je baterie slabá.</string>
     <string name="notif_tracking_proximity">%1$s obdržel(a) upozornění na vaši blízkost</string>
@@ -1117,6 +1118,9 @@
     <string name="geo_export_kml">Exportovat jako KML</string>
     <string name="geo_import_empty">V souboru nebyly nalezeny žádné oblasti geofence</string>
     <string name="geo_import_done">Importováno %1$d oblastí</string>
+    <string name="geo_import_skipped">Přeskočeno: %1$d</string>
+    <string name="alert_report_at_start">Upozornit, pokud už tam je</string>
+    <string name="alert_report_at_start_sub">Po začátku rozvrhu vás další aktualizace kontaktu upozorní, pokud už tam je.</string>
     <string name="geo_file_failed">Soubor se nepodařilo přečíst ani zapsat</string>
     <string name="contacts_cd_show_on_map">Zobrazit na mapě</string>
     <string name="settings_bubble_color">Barva bubliny</string>

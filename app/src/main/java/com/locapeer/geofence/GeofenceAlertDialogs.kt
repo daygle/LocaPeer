@@ -7,14 +7,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -27,10 +26,7 @@ import com.locapeer.data.dao.AssignmentWithArea
 import com.locapeer.data.entity.GeofenceAnnouncementEntity
 import com.locapeer.data.entity.GeofenceEntity
 import com.locapeer.data.entity.PeerEntity
-import com.locapeer.sharing.RuleEditDialog
-import com.locapeer.sharing.ScheduleRule
-import com.locapeer.sharing.SharingSchedule
-import com.locapeer.sharing.newScheduleRule
+import com.locapeer.sharing.AlertScheduleEditor
 import com.locapeer.sharing.toScheduleRules
 import com.locapeer.sharing.toSharingRules
 import com.locapeer.util.GeofencePolygon
@@ -42,16 +38,20 @@ import kotlinx.serialization.json.Json
 internal fun AssignmentDialog(
     existing: AssignmentWithArea?,
     areas: List<GeofenceEntity>,
+    /** Areas the contact has another alert for. They can't be picked: saving would replace that alert. */
+    takenAreaIds: Set<String>,
     onDismiss: () -> Unit,
-    onSave: (geofenceId: String, triggerOn: String, scheduleRules: String) -> Unit
+    onSave: (geofenceId: String, triggerOn: String, scheduleRules: String, reportAtStart: Boolean) -> Unit
 ) {
+    val (taken, free) = areas.partition { it.id in takenAreaIds }
     var selectedGeofenceId by remember {
-        mutableStateOf(existing?.geofenceId ?: areas.firstOrNull()?.id ?: "")
+        mutableStateOf(existing?.geofenceId ?: free.firstOrNull()?.id.orEmpty())
     }
     var triggerOn by remember { mutableStateOf(existing?.triggerOn ?: "ENTER") }
     var scheduleRules by remember {
         mutableStateOf(existing?.scheduleRules?.toScheduleRules() ?: emptyList())
     }
+    var reportAtStart by remember { mutableStateOf(existing?.reportAtStart ?: false) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -72,7 +72,7 @@ internal fun AssignmentDialog(
                             onClick = {
                                 if (selectedGeofenceId.isNotEmpty()) {
                                     val rulesJson = Json.encodeToString(scheduleRules)
-                                    onSave(selectedGeofenceId, triggerOn, rulesJson)
+                                    onSave(selectedGeofenceId, triggerOn, rulesJson, reportAtStart)
                                 }
                             },
                             enabled = selectedGeofenceId.isNotEmpty(),
@@ -95,37 +95,16 @@ internal fun AssignmentDialog(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.geo_select_area), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                    areas.forEach { area ->
-                        Surface(
-                            onClick = { selectedGeofenceId = area.id },
-                            shape = MaterialTheme.shapes.medium,
-                            color = if (selectedGeofenceId == area.id) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                            border = if (selectedGeofenceId == area.id) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = selectedGeofenceId == area.id,
-                                    onClick = null // Handled by Surface onClick
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Column {
-                                    Text(area.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        GeofencePolygon.decode(area.polygon)?.let {
-                                            stringResource(R.string.geo_polygon_summary, it.size)
-                                        } ?: com.locapeer.util.DisplayFormat.distanceValue(area.radiusMetres.toDouble()),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
+                    free.forEach { area ->
+                        AreaChoice(area, selected = selectedGeofenceId == area.id, onClick = { selectedGeofenceId = area.id })
+                    }
+                    if (taken.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.geo_section_assignments),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        taken.forEach { area -> AreaChoice(area, selected = false, onClick = null) }
                     }
                 }
 
@@ -135,7 +114,49 @@ internal fun AssignmentDialog(
 
                 HorizontalDivider(thickness = 0.5.dp)
 
-                ScheduleSection(scheduleRules, onRulesChange = { scheduleRules = it })
+                AlertScheduleEditor(
+                    stringResource(R.string.peer_alert_schedule), scheduleRules, onRulesChange = { scheduleRules = it },
+                    // An alert for leaving only has nothing to say about someone who is there.
+                    reportAtStart = reportAtStart.takeIf { triggerOn != "EXIT" },
+                    onReportAtStartChange = { reportAtStart = it }
+                )
+            }
+        }
+    }
+}
+
+/** One area to pick from; without [onClick] it is shown but can't be picked. */
+@Composable
+private fun AreaChoice(area: GeofenceEntity, selected: Boolean, onClick: (() -> Unit)?) {
+    val ring = remember(area.polygon) { GeofencePolygon.decode(area.polygon) }
+    Surface(
+        onClick = onClick ?: {},
+        enabled = onClick != null,
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().alpha(if (onClick != null) 1f else 0.5f)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = null, // Handled by Surface onClick
+                enabled = onClick != null
+            )
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(area.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (ring != null) stringResource(R.string.geo_polygon_summary, ring.size)
+                    else com.locapeer.util.DisplayFormat.distanceValue(area.radiusMetres.toDouble()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -164,77 +185,6 @@ private fun TriggerSection(triggerOn: String, onTriggerChange: (String) -> Unit)
                 )
             }
         }
-    }
-}
-
-/** Optional time windows shared by the alert and announcement editors. */
-@Composable
-private fun ScheduleSection(scheduleRules: List<ScheduleRule>, onRulesChange: (List<ScheduleRule>) -> Unit) {
-    var editingRule by remember { mutableStateOf<ScheduleRule?>(null) }
-    var isNewRule by remember { mutableStateOf(false) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.peer_alert_schedule), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = { editingRule = newScheduleRule(); isNewRule = true }) {
-                Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.geo_add_rule))
-            }
-        }
-
-        if (scheduleRules.isEmpty()) {
-            Text(
-                stringResource(R.string.geo_alerts_all_times),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            scheduleRules.forEach { rule ->
-                Card(
-                    onClick = { editingRule = rule; isNewRule = false },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            if (rule.label.isNotBlank()) {
-                                Text(rule.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            }
-                            Text(
-                                "${SharingSchedule.formatDays(rule.days)} • ${SharingSchedule.formatTime(rule.startMinute)} - ${SharingSchedule.formatTime(rule.endMinute)}",
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                        IconButton(onClick = { onRulesChange(scheduleRules.filter { it.id != rule.id }) }) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.schedule_cd_delete_rule), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    editingRule?.let { rule ->
-        RuleEditDialog(
-            rule = rule,
-            onRuleChanged = { editingRule = it },
-            onConfirm = {
-                onRulesChange(
-                    if (isNewRule) scheduleRules + rule
-                    else scheduleRules.map { if (it.id == rule.id) rule else it }
-                )
-                editingRule = null
-            },
-            onDismiss = { editingRule = null }
-        )
     }
 }
 
@@ -340,7 +290,9 @@ internal fun AnnouncementDialog(
 
                 HorizontalDivider(thickness = 0.5.dp)
 
-                ScheduleSection(scheduleRules, onRulesChange = { scheduleRules = it })
+                AlertScheduleEditor(
+                    stringResource(R.string.peer_alert_schedule), scheduleRules, onRulesChange = { scheduleRules = it }
+                )
 
                 Text(
                     stringResource(R.string.geo_tell_limits),

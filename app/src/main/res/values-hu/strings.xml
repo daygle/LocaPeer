@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">A felügyelő elutasította a kérelmet - a felügyelt mód kikapcsolva</string>
     <string name="notif_tracking_alert_title">Követési riasztás</string>
     <string name="notif_live_watch_title">%1$s élőben figyel téged</string>
+    <string name="notif_watch_title">%1$s a helyzetedet nézi</string>
     <string name="notif_live_watch_text">A helyzeted valós időben frissül.</string>
     <string name="notif_live_watch_text_low_battery">Az élő frissítések szünetelnek, amíg alacsony az akkumulátor töltöttsége.</string>
     <string name="notif_tracking_proximity">%1$s közelségi riasztást kapott Önről</string>
@@ -1090,6 +1091,9 @@
     <string name="geo_export_kml">Exportálás KML-ként</string>
     <string name="geo_import_empty">Ebben a fájlban nem találhatók geokerítés-területek</string>
     <string name="geo_import_done">%1$d terület importálva</string>
+    <string name="geo_import_skipped">Kihagyva: %1$d</string>
+    <string name="alert_report_at_start">Szóljon, ha már ott van</string>
+    <string name="alert_report_at_start_sub">Az ütemezés kezdetekor a névjegy következő frissítése értesíti Önt, ha már ott van.</string>
     <string name="geo_file_failed">A fájl nem olvasható vagy írható</string>
     <string name="contacts_cd_show_on_map">Megjelenítés a térképen</string>
     <string name="settings_bubble_color">Buborékszín</string>

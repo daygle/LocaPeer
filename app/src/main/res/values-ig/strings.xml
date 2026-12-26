@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">Onye nlekọta gị jụrụ arịrịọ ahụ - agbanyụrụ ọnọdụ nlekọta</string>
     <string name="notif_tracking_alert_title">Mkpu Nleba anya</string>
     <string name="notif_live_watch_title">%1$s na-ele gị ndụ</string>
+    <string name="notif_watch_title">%1$s na-ele ebe ị nọ</string>
     <string name="notif_live_watch_text">A na-emelite ọnọdụ gị ozugbo.</string>
     <string name="notif_live_watch_text_low_battery">Akwụsịtụrụ mmelite ndụ ka batrị gị dị ala.</string>
     <string name="notif_tracking_proximity">%1$s nwetara mkpu nso gbasara gị</string>
@@ -1074,6 +1075,9 @@
     <string name="geo_export_kml">Bupụ dị ka KML</string>
     <string name="geo_import_empty">Ahụghị mpaghara geofence na faịlụ a</string>
     <string name="geo_import_done">E bubatara mpaghara %1$d</string>
+    <string name="geo_import_skipped">A mafere: %1$d</string>
+    <string name="alert_report_at_start">Gwa m ma ọ bụrụ na ha nọ ebe ahụ</string>
+    <string name="alert_report_at_start_sub">Mgbe usoro oge malitere, mmelite ha na-esote ga-eme ka ị mara ma ọ bụrụ na ha anọworị ebe ahụ.</string>
     <string name="geo_file_failed">Enweghị ike ịgụ ma ọ bụ dee faịlụ ahụ</string>
     <string name="contacts_cd_show_on_map">Gosi na map</string>
     <string name="settings_bubble_color">Agba afụ</string>

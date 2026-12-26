@@ -28,7 +28,7 @@
 
     <!-- ── Awọn aami taabu lilọ kiri ──────────────────────────────────────────── -->
     <string name="peer_category_messaging_subtitle">Gbà láàyè tàbí dènà àwọn ifiranṣẹ́ ìfọ̀rọ̀wérọ̀</string>
-    <string name="peer_category_messaging_title">Ozi</string>
+    <string name="peer_category_messaging_title">Ìfiránṣẹ́</string>
     <string name="peer_category_retention_subtitle">Ìtàn jíjìn àti ìmúkúrò</string>
     <string name="peer_category_retention_title">Ìpamọ́ Data</string>
     <string name="peer_category_safety_subtitle">SOS, àwọn ìmúdójú tí ó ṣẹ́, ìsúnmọ́, àbójútó</string>
@@ -161,10 +161,10 @@
     <string name="perm_location_granted">A le pín ipò rẹ</string>
     <string name="perm_location_denied">Tẹ̀ ẹ́ láti gba àyè fún ipò</string>
     <string name="perm_background_location_title">Ipò Abẹ́lẹ̀</string>
-    <string name="perm_background_location_granted">Ipò rẹ ń pín nìṣó bí o bá tiẹ ti ngba nínú ngwa náà</string>
+    <string name="perm_background_location_granted">Pínpín ipò ń bá a lọ nígbà tí áàpù náà bá wà ní pípa</string>
     <string name="perm_background_location_denied">Tẹ̀ ẹ́ láti gba àyè fún \'Gba ní gbogbo ìgbà\' nínú ètò</string>
     <string name="perm_camera_title">Kámẹ́rà</string>
-    <string name="perm_camera_granted">A ń lò ó láti ṣàyẹ̀wò koodu QR ìpè</string>
+    <string name="perm_camera_granted">A ń lò ó láti ṣàyẹ̀wò kóòdù QR ìpè</string>
     <string name="perm_camera_denied">Tẹ̀ ẹ́ láti gba àyè fún kámẹ́rà</string>
     <string name="perm_notifications_title">Ìsọfúnni</string>
     <string name="perm_notifications_granted">Ìkìlọ̀ àti ìsọfúnni ipò le hàn</string>
@@ -175,7 +175,7 @@
     <string name="settings_units_metric">Metric</string>
     <string name="settings_units_imperial">Imperial</string>
     <string name="settings_units_uk">United Kingdom</string>
-    <string name="settings_time_format">Usoro Oge</string>
+    <string name="settings_time_format">Ọ̀nà Ìfihàn Àkókò</string>
     <string name="settings_time_24h">Sáà 24 (13:30)</string>
     <string name="settings_time_12h">Sáà 12 (1:30 PM)</string>
 
@@ -192,20 +192,20 @@
     <string name="settings_customize_nav_subtitle">Mú kí o sì ṣètò àwọn taabu abẹ́lẹ̀</string>
     <string name="settings_start_page">Ojú Ewé Ìbẹ̀rẹ̀</string>
     <string name="settings_language">Èdè</string>
-    <string name="settings_language_title">Èdè Ngwa</string>
+    <string name="settings_language_title">Èdè Áàpù</string>
     <string name="settings_language_system">Ti ẹ̀rọ</string>
 
     <!-- Afẹyinti &amp; Àwọn Kókó -->
-    <string name="settings_export_backup">Bupụ Afẹyinti</string>
-    <string name="settings_export_backup_subtitle">Fi kókó ìkọ̀kọ̀ àti àwọn ojúlùmọ̀ rẹ pamọ́ sínú faịlụ kan. Pa faịlụ yìí mọ́ dáadáa!</string>
-    <string name="settings_import_backup">Bubata Afẹyinti</string>
-    <string name="settings_import_backup_subtitle">Mú padà bọ̀ sípò láti inú faịlụ tí o ti bupụ tẹ́lẹ̀</string>
+    <string name="settings_export_backup">Gbé Afẹyinti Jáde</string>
+    <string name="settings_export_backup_subtitle">Fi kókó ìkọ̀kọ̀ àti àwọn ojúlùmọ̀ rẹ pamọ́ sínú faili kan. Pa faili yìí mọ́ dáadáa!</string>
+    <string name="settings_import_backup">Gbé Afẹyinti Wọlé</string>
+    <string name="settings_import_backup_subtitle">Mú padà bọ̀ sípò láti inú faili tí o ti gbé jáde tẹ́lẹ̀</string>
     <string name="settings_view_private_key">Wo Kókó Ìkọ̀kọ̀</string>
     <string name="settings_view_private_key_subtitle">Fi kókó ìdánimọ̀ rẹ tí ó jẹ́ herufi 64 hàn</string>
 
     <!-- Nípa -->
     <string name="settings_about_locapeer">Nípa LocaPeer</string>
-    <string name="settings_about_subtitle">Toleo, orisun ṣiṣi, Data máàpù</string>
+    <string name="settings_about_subtitle">Ẹ̀yà, orisun ṣiṣi, Data máàpù</string>
 
     <!-- Dialogs -->
     <string name="settings_edit_display_name">Ṣatunkọ Orukọ Ìfarahàn</string>
@@ -219,18 +219,18 @@
     <string name="settings_clear_location_message">Gbogbo ìsọfúnni ipò tí a ti pa mọ́ yóò parẹ́ pátápátá.</string>
     <string name="settings_clear_messages_title">Pa Ìtàn Ifiranṣẹ Rẹ́?</string>
     <string name="settings_clear_messages_message">Gbogbo ifiranṣẹ tí a ti pa mọ́ yóò parẹ́ pátápátá.</string>
-    <string name="settings_encrypted_backup_title">Afẹyinti Tí A Zoro Ezo</string>
-    <string name="settings_encrypted_backup_message">A ti fi ọ̀rọ̀ìṣọ́ pa afẹyinti yìí mọ́. Biko tinye ọ̀rọ̀ìṣọ́ láti tẹ̀ síwájú.</string>
-    <string name="settings_select_restore_title">Họrọ Data ị ga-eweghachi</string>
-    <string name="settings_select_export_title">Họrọ Data ị ga-ebupụ</string>
-    <string name="settings_export_password_hint">O le tò ọ̀rọ̀ìṣọ́ kan láti pa faịlụ afẹyinti rẹ mọ́.</string>
-    <string name="settings_backup_password_optional">Ọ̀rọ̀ìṣọ́ Afẹyinti (Nhọrọ)</string>
-    <string name="settings_select_sections">Họrọ akụkụ ị ga-agụnye:</string>
-    <string name="settings_choose_file_location">Họrọ ebe faịlụ dị</string>
+    <string name="settings_encrypted_backup_title">Afẹyinti Tí A Fi Àrokò Pa</string>
+    <string name="settings_encrypted_backup_message">A ti fi àrokò pa afẹyinti yìí. Jọ̀wọ́ tẹ ọ̀rọ̀ìṣọ́ láti tẹ̀ síwájú.</string>
+    <string name="settings_select_restore_title">Yan Data Láti Mú Padà</string>
+    <string name="settings_select_export_title">Yan Data Láti Gbé Jáde</string>
+    <string name="settings_export_password_hint">O le tò ọ̀rọ̀ìṣọ́ kan láti pa faili afẹyinti rẹ mọ́.</string>
+    <string name="settings_backup_password_optional">Ọ̀rọ̀ìṣọ́ Afẹyinti (Kò pọndandan)</string>
+    <string name="settings_select_sections">Yan àwọn apá tí yóò wà nínú rẹ̀:</string>
+    <string name="settings_choose_file_location">Yan Ibi Tí Faili Yóò Wà</string>
     <string name="settings_not_in_backup">Kò sí nínú afẹyinti yìí</string>
     <string name="settings_enable_supervised_title">Mú Ipo Ìbójútó Ṣiṣẹ́</string>
     <string name="settings_enable_supervised_message">Mú ojúlùmọ̀ kan tí yóò jẹ́ olùbójútó rẹ. Wọ́n gbọ́dọ̀ fọwọ́ sí i láti inú ẹ̀rọ wọn láti rí ètò rẹ.</string>
-    <string name="settings_no_peers_found">A kò rí ojúlùmọ̀ kankan. Kọ́kọ́ fi ojúlùmọ̀ kan kún un nípa ṣàyẹ̀wò koodu QR ìpè wọn.</string>
+    <string name="settings_no_peers_found">A kò rí ojúlùmọ̀ kankan. Kọ́kọ́ fi ojúlùmọ̀ kan kún un nípa ṣàyẹ̀wò kóòdù QR ìpè wọn.</string>
     <string name="settings_disable_supervised_title">Pa Ipo Ìbójútó Rẹ́?</string>
     <string name="settings_disable_supervised_message">Wàá le rí ètò rẹ láìsí ìfọwọ́sí olùbójútó.</string>
 
@@ -247,22 +247,22 @@
 
     <!-- ── Ojúlùmọ̀ ihuenyo ────────────────────────────────────────────────── -->
     <plurals name="contacts_selected_count">
-        <item quantity="other">ahọpụtara %1$d</item>
+        <item quantity="other">A ti yan %1$d</item>
     </plurals>
-    <string name="contacts_cd_cancel_selection">Kagbuo nhọrọ</string>
-    <string name="contacts_cd_select_all">Họrọ ha niile</string>
-    <string name="contacts_cd_deselect_all">Akwụsịla ịhọrọ ha niile</string>
+    <string name="contacts_cd_cancel_selection">Fagilé yíyàn</string>
+    <string name="contacts_cd_select_all">Yan gbogbo rẹ̀</string>
+    <string name="contacts_cd_deselect_all">Yọ yíyàn gbogbo rẹ̀ kúrò</string>
     <string name="contacts_cd_qr_invite">QR / Ìpè</string>
     <string name="contacts_cd_pending_requests">Ìbéèrè Tí Ó Ń Dúró</string>
     <string name="contacts_sort_last_seen">Ìgbà Ìkẹyìn Tí A Rí I</string>
     <string name="contacts_search_placeholder">Wá àwọn ojúlùmọ̀…</string>
-    <string name="contacts_empty_title">Kò sí ojúlùmọ̀ kankan ugbu a</string>
-    <string name="contacts_empty_subtitle">Ṣàyẹ̀wò koodu QR láti jápọ̀ mọ́ ẹnì kan kí o sì bẹ̀rẹ̀ sí ní pín ipò rẹ.</string>
-    <string name="contacts_scan_qr">Ṣàyẹ̀wò Koodu QR</string>
+    <string name="contacts_empty_title">Kò tíì sí ojúlùmọ̀ kankan</string>
+    <string name="contacts_empty_subtitle">Ṣàyẹ̀wò kóòdù QR láti jápọ̀ mọ́ ẹnì kan kí o sì bẹ̀rẹ̀ sí ní pín ipò rẹ.</string>
+    <string name="contacts_scan_qr">Ṣàyẹ̀wò Kóòdù QR</string>
     <string name="contacts_bulk_delete_messages">Pa Ifiranṣẹ Rẹ́</string>
     <string name="contacts_bulk_delete_locations">Pa Ipò Rẹ́</string>
     <string name="contacts_last_seen">Ìgbà ìkẹyìn tí a rí i: %1$s</string>
-    <string name="contacts_no_location_yet">Kò sí ìsọfúnni ipò ugbu a</string>
+    <string name="contacts_no_location_yet">Kò tíì sí ìsọfúnni ipò</string>
     <string name="contacts_last_updated">Ìmúdójúìwọ̀n tó kẹ́yìn: %1$s</string>
     <string name="contacts_last_updated_paused">Ìmúdójúìwọ̀n tó kẹ́yìn: %1$s · A ti dá pínpín dúró</string>
     <string name="contacts_sharing_paused">A ti dá pínpín dúró</string>
@@ -270,13 +270,13 @@
     <string name="contacts_update_app_to_reach">Ṣe ìmúdójúìwọ̀n LocaPeer láti dé ọ̀dọ̀ wọn</string>
     <string name="contacts_view_sharing_settings">Ètò Ìpínpín</string>
     <string name="contacts_view_location_history">Ìtàn Ipò</string>
-    <string name="contacts_rename_contact">Nye kọntaktị aha ọzọ</string>
+    <string name="contacts_rename_contact">Yí Orúkọ Ojúlùmọ̀ Padà</string>
     <string name="contacts_on_contact_device">Lórí Ẹ̀rọ Ojúlùmọ̀</string>
     <string name="contacts_delete_my_messages_title">Pa Ifiranṣẹ mi Rẹ́</string>
     <string name="contacts_delete_locations_title">Pa Ipò Tí Mo Pín Rẹ́</string>
     <string name="contacts_remove_contact_title">Yọ Ojúlùmọ̀ Kúrò</string>
     <string name="contacts_leave_title">Pa Ojúlùmọ̀ àti Data Rẹ́</string>
-    <string name="contacts_rename_title">Nye kọntaktị aha ọzọ</string>
+    <string name="contacts_rename_title">Yí Orúkọ Ojúlùmọ̀ Padà</string>
     <string name="contacts_remove_contact_body">Yọ %1$s kúrò nínú àwọn ojúlùmọ̀ rẹ? Ìtàn ipò wọn yóò parẹ́ pátápátá sínú ẹ̀rọ yìí.</string>
     <string name="contacts_leave_body">Èyí yóò yọ ọ́ kúrò nínú àwọn ojúlùmọ̀ %1$s yóò sì pa gbogbo ifiranṣẹ rẹ àti data ipò rẹ rẹ́ lórí ẹ̀rọ wọn. O kò ní le rí ipò wọn mọ́.</string>
     <string name="contacts_delete_my_messages_body">Èyí yóò pa gbogbo ifiranṣẹ tí o ránṣẹ́ láti inú ẹ̀rọ %1$s rẹ́. Èyí kò ní le padà bọ̀.</string>
@@ -298,100 +298,100 @@
 
     <!-- ── Onboarding ─────────────────────────────────────────────────────── -->
     <string name="onboarding_restore_title">Mú Padà Láti Inú Afẹyinti</string>
-    <string name="onboarding_restore_message">Tapawa kókó ìkọ̀kọ̀ rẹ tí ó jẹ́ herufi 64 láti mú dánimọ̀ àti àwọn ojúlùmọ̀ rẹ padà.</string>
+    <string name="onboarding_restore_message">Lẹ kókó ìkọ̀kọ̀ hex rẹ tí ó ní àmì 64 mọ́ ibí láti mú ìdánimọ̀ àti àwọn ojúlùmọ̀ rẹ padà.</string>
     <string name="onboarding_private_key_hex">Kókó ìkọ̀kọ̀ (hex)</string>
-    <string name="onboarding_tagline">Ìpínpín ipò àṣírí pẹ̀lú àwọn ojúlùmọ̀.\nEnweghị akaụntụ. Enweghị sava nwe ya.</string>
-    <string name="onboarding_feature_e2e_title">A Zoro Ezo Pátápátá</string>
+    <string name="onboarding_tagline">Pínpín ipò àṣírí pẹ̀lú àwọn ojúlùmọ̀.\nKò sí àkọọ́lẹ̀. Kò sí olupin aládàáni.</string>
+    <string name="onboarding_feature_e2e_title">A Fi Àrokò Pa Á Láti Òpin Dé Òpin</string>
     <string name="onboarding_feature_e2e_subtitle">A óò pa ìsọfúnni ipò rẹ mọ́ lórí ẹ̀rọ rẹ</string>
-    <string name="onboarding_feature_servers_title">Enweghị sava nwe ya</string>
-    <string name="onboarding_feature_servers_subtitle">Ń lo àwọn relay Nostr tí ó ṣí sílẹ̀ láti rán ìsọfúnni - data rẹ yóò wà ní àṣírí àti ní zizo ezo</string>
+    <string name="onboarding_feature_servers_title">Kò Sí Olupin Aládàáni</string>
+    <string name="onboarding_feature_servers_subtitle">Ń lo àwọn relay Nostr tí ó ṣí sílẹ̀ láti gbé ìsọfúnni láìséwu - data rẹ yóò wà ní àṣírí, a ó sì fi àrokò pa á</string>
     <string name="onboarding_feature_phone_title">Ó Ń Wà Lórí Ẹ̀rọ Rẹ</string>
     <string name="onboarding_feature_phone_subtitle">Gbogbo ìtàn ipò rẹ yóò wà lórí ẹ̀rọ rẹ. Ipò rẹ lọ́wọ́lọ́wọ́ nìkan ni a óò pín pẹ̀lú àwọn ojúlùmọ̀ tí o yàn</string>
-    <string name="onboarding_name_prompt">Gịnị ka àwọn ojúlùmọ̀ rẹ yóò máa pè ọ́?</string>
-    <string name="onboarding_name_placeholder">dịka ọmụmaatụ, Mama, Papa, Alice…</string>
+    <string name="onboarding_name_prompt">Kí ni kí àwọn ojúlùmọ̀ rẹ máa pè ọ́?</string>
+    <string name="onboarding_name_placeholder">àpẹẹrẹ: Màmá, Bàbá, Alice…</string>
     <string name="onboarding_get_started">Bẹ̀rẹ̀</string>
     <string name="onboarding_restore_from_backup">Mú Padà Láti Inú Afẹyinti</string>
     <string name="onboarding_key_note">Kókó ìkọ̀kọ̀ rẹ ni a óò ṣe sínú ẹ̀rọ rẹ, kò sì ní kúrò lórí ẹ̀rọ yìí.</string>
     <string name="onboarding_permissions_title">Ìgbàníláyè</string>
-    <string name="onboarding_permissions_desc">LocaPeer nílò àyè fún ipò láti pín ipò rẹ, àyè fún kámẹ́rà láti ṣàyẹ̀wò koodu òkù, àti àyè fún ìsọfúnni fún iṣẹ́ abẹ́lẹ̀. Àyè fún iṣẹ́ ara jẹ́ àyànfẹ́ - ó ń jẹ́ kí á mọ irú iṣẹ́ tí o ń ṣe (rìn, ọkọ̀) dunjú.</string>
-    <string name="onboarding_before_ask_title">Tupu á béèrè</string>
+    <string name="onboarding_permissions_desc">LocaPeer nílò àyè fún ipò láti pín ipò rẹ, àyè fún kámẹ́rà láti ṣàyẹ̀wò kóòdù ìpè, àti àyè fún ìsọfúnni fún iṣẹ́ abẹ́lẹ̀. Àyè fún iṣẹ́ ara jẹ́ àyànfẹ́ - ó ń jẹ́ kí á mọ irú iṣẹ́ tí o ń ṣe (rìn, ọkọ̀) dunjú.</string>
+    <string name="onboarding_before_ask_title">Kí A Tó Béèrè</string>
     <string name="onboarding_before_ask_intro">Wàá rí àwọn ìbéèrè wọ̀nyí nínú ẹ̀rọ rẹ:</string>
     <string name="onboarding_before_ask_location">• Ipò - ó pọn dandan, láti pín ipò rẹ.</string>
-    <string name="onboarding_before_ask_camera">• Kámẹ́rà - láti ṣàyẹ̀wò koodu òkù.</string>
+    <string name="onboarding_before_ask_camera">• Kámẹ́rà - láti ṣàyẹ̀wò kóòdù ìpè.</string>
     <string name="onboarding_before_ask_notifications">• Ìsọfúnni - fún iṣẹ́ abẹ́lẹ̀.</string>
     <string name="onboarding_before_ask_activity">• Iṣẹ́ ara - àyànfẹ́. Ó ń jẹ́ kí LocaPeer mọ ìyàtọ̀ láàárín rìn, wíwọ ọkọ̀ àti dídúró jẹ́ẹ́ dunjú. O le fo ó kí o sì mú ṣiṣẹ́ padà nínú Ètò.</string>
     <string name="onboarding_grant_permissions">Gba Ìgbàníláyè</string>
     <string name="onboarding_bg_location_title">Ipò Abẹ́lẹ̀</string>
-    <string name="onboarding_bg_location_desc">Láti mú kí àwọn ojúlùmọ̀ rẹ mọ̀ nígbà tí o kò bá lo ngwa náà, biko họrọ \'Gba ní gbogbo ìgbà\' nínú ihuenyo tó kàn.</string>
-    <string name="onboarding_bg_location_error">A nílò ipò abẹ́lẹ̀ láti sọ fún àwọn ojúlùmọ̀ rẹ nígbà tí o kò bá lo ngwa náà. Biko gbalịa ọzọ kí o sì yan \'Gba ní gbogbo ìgbà\'.</string>
+    <string name="onboarding_bg_location_desc">Kí àwọn ojúlùmọ̀ rẹ lè máa rí ipò rẹ nígbà tí áàpù náà bá wà ní pípa, jọ̀wọ́ yan \'Gba ní gbogbo ìgbà\' ní ojú ewé tó kàn.</string>
+    <string name="onboarding_bg_location_error">A nílò ipò abẹ́lẹ̀ láti sọ fún àwọn ojúlùmọ̀ rẹ nígbà tí áàpù náà bá wà ní pípa. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i kí o sì yan \'Gba ní gbogbo ìgbà\'.</string>
     <string name="onboarding_battery_title">Bátìrì</string>
-    <string name="onboarding_battery_desc">Android le dá LocaPeer dúró láti dín bátìrì kù. Láti rí i pé ìsọfúnni ipò rẹ ń jáde dáadáa, biko yọ LocaPeer kúrò nínú ìmúgbòòrò bátìrì.</string>
+    <string name="onboarding_battery_desc">Android le dá LocaPeer dúró láti dín bátìrì kù. Láti rí i pé ìsọfúnni ipò rẹ ń jáde dáadáa, jọ̀wọ́ yọ LocaPeer kúrò nínú ìmúgbòòrò bátìrì.</string>
     <string name="onboarding_disable_optimizations">Pa Ìmúgbòòrò Rẹ́</string>
-    <string name="onboarding_done_title">Edola Ihe Niile!</string>
+    <string name="onboarding_done_title">Gbogbo Rẹ̀ Ti Parí!</string>
     <string name="onboarding_done_desc">Máàpù ipò àṣírí rẹ ti dán mọ́rán.</string>
     <string name="onboarding_start_using">Bẹ̀rẹ̀ sí ní lo LocaPeer</string>
 
-    <string name="common_try_again">Gbalịa Ọzọ</string>
+    <string name="common_try_again">Gbìyànjú Lẹ́ẹ̀kan Sí i</string>
 
     <!-- ── Scan invite screen ─────────────────────────────────────────────── -->
 
-    <string name="cd_back">Laghachi azụ</string>
-    <string name="common_review">Nyochaa</string>
+    <string name="cd_back">Padà</string>
+    <string name="common_review">Ṣàyẹ̀wò</string>
     <string name="common_decline">Kọ̀ ọ́</string>
 
     <!-- Sharing role labels (shared) -->
-    <string name="role_send_receive">Zipụ/Nweta</string>
-    <string name="role_send">Zipụ</string>
-    <string name="role_receive">Nweta</string>
-    <string name="role_none">Enweghị Nkekọrịta</string>
+    <string name="role_send_receive">Fi ránṣẹ́/Gbà</string>
+    <string name="role_send">Fi ránṣẹ́</string>
+    <string name="role_receive">Gbà</string>
+    <string name="role_none">Kò Sí Pínpín</string>
 
     <!-- ── Invite screen ──────────────────────────────────────────────────── -->
     <string name="invite_tab_my_invite">Ìpè mi</string>
-    <string name="invite_tab_add_contact">Tinye Ojúlùmọ̀</string>
-    <string name="invite_your_qr_title">Koodu QR gị</string>
+    <string name="invite_tab_add_contact">Fi Ojúlùmọ̀ Kún Un</string>
+    <string name="invite_your_qr_title">Kóòdù QR Rẹ</string>
     <string name="invite_your_qr_subtitle">Gba ẹlòmíràn láyè láti ṣàyẹ̀wò èyí kí ó le tẹ̀lé ipò rẹ</string>
-    <string name="invite_qr_cd">Koodu QR gị</string>
-    <string name="invite_qr_error">Njehie n\'iwepụta QR</string>
+    <string name="invite_qr_cd">Kóòdù QR rẹ</string>
+    <string name="invite_qr_error">Àṣìṣe nígbà tí a ń ṣẹ̀dá QR</string>
     <string name="invite_share_link">Pín Link Ìpè</string>
     <string name="invite_encryption_note">A óò pa ipò rẹ mọ́ ní àṣírí fún ẹ̀rọ ẹni tí ó ń ṣàyẹ̀wò rẹ̀.</string>
-    <string name="invite_camera_required_title">Achọrọ ohere kámẹ́rà</string>
-    <string name="invite_camera_required_message">Gba ìgbàníláyè kámẹ́rà láti ṣàyẹ̀wò koodu QR.</string>
+    <string name="invite_camera_required_title">A Nílò Àyè Kámẹ́rà</string>
+    <string name="invite_camera_required_message">Gba ìgbàníláyè kámẹ́rà láti ṣàyẹ̀wò kóòdù QR.</string>
     <string name="invite_camera_unavailable_title">Kámẹ́rà kò sí</string>
     <string name="invite_camera_unavailable_message">Ṣe é lè jẹ́ pé áàpù mìíràn ń lo kámẹ́rà náà. Pa á dé kí o sì gbìyànjú lẹ́ẹ̀kan sí i.</string>
-    <string name="invite_point_camera">Tuo kámẹ́rà sí QR LocaPeer</string>
-    <string name="invite_paste_title">Ma ọ bụ Tapawa Link Ìpè</string>
-    <string name="invite_process_link">Nhazi Link</string>
-    <string name="invite_success_message">Ẹ ó jápọ̀ mọ́ %1$s ozugbo wọ́n bá gbà.</string>
-    <string name="invite_confirm_add_title">Tinye %1$s?</string>
-    <string name="invite_confirm_add_message">Tinye wọn mọ́ àwọn ojúlùmọ̀ rẹ kí o sì pín ipò rẹ?</string>
+    <string name="invite_point_camera">Dojú kámẹ́rà kọ QR LocaPeer</string>
+    <string name="invite_paste_title">Tàbí Lẹ Link Ìpè Mọ́ Ibí</string>
+    <string name="invite_process_link">Lo Link Náà</string>
+    <string name="invite_success_message">Ẹ ó jápọ̀ mọ́ %1$s ní kété tí wọ́n bá gbà.</string>
+    <string name="invite_confirm_add_title">Ṣé kí a fi %1$s kún un?</string>
+    <string name="invite_confirm_add_message">Ṣé kí a fi wọ́n kún àwọn ojúlùmọ̀ rẹ kí o sì pín ipò rẹ?</string>
 
     <!-- ── Pending requests screen ────────────────────────────────────────── -->
-    <string name="pending_empty">Enweghị arịrịọ na-echere</string>
-    <string name="pending_requesting">Na-arịọ: %1$s · %2$s</string>
-    <string name="pending_role_change">Arịrịọ mgbanwe ọrụ · %1$s</string>
-    <string name="pending_new_request">Arịrịọ nkekọrịta ọhụrụ · %1$s</string>
+    <string name="pending_empty">Kò sí ìbéèrè tí ó ń dúró</string>
+    <string name="pending_requesting">Ó ń béèrè: %1$s · %2$s</string>
+    <string name="pending_role_change">Ìbéèrè ìyípadà ipa · %1$s</string>
+    <string name="pending_new_request">Ìbéèrè pínpín tuntun · %1$s</string>
 
     <string name="common_save_changes">Fipamọ Àtúnṣe</string>
 
     <!-- ── Incoming share request screen ──────────────────────────────────── -->
-    <string name="incoming_update_title">Melite Ntọala Nkekọrịta</string>
-    <string name="incoming_new_title">Arịrịọ Ojúlùmọ̀ Ọhụrụ</string>
-    <string name="incoming_update_subtitle">%1$s chọrọ imelite ka o ṣe ń pín ipò rẹ̀ pẹ̀lú rẹ. Wo ètò rẹ̀ nísàlẹ̀.</string>
-    <string name="incoming_new_subtitle">%1$s tinyere gị dị ka ojúlùmọ̀! O le họrọ ohun tí o fẹ́ pín báyìí.</string>
+    <string name="incoming_update_title">Ṣe Ìmúdójúìwọ̀n Ètò Ìpínpín</string>
+    <string name="incoming_new_title">Ìbéèrè Ojúlùmọ̀ Tuntun</string>
+    <string name="incoming_update_subtitle">%1$s fẹ́ yí bí ẹ ṣe ń pín ipò padà. Ṣàyẹ̀wò ètò tó wà nísàlẹ̀.</string>
+    <string name="incoming_new_subtitle">%1$s ti fi ọ́ kún àwọn ojúlùmọ̀ rẹ̀! O le yan ohun tí o fẹ́ pín padà báyìí.</string>
     <string name="incoming_section_location">Ipò</string>
     <string name="incoming_share_my_location">Pín ipò mi pẹ̀lú %1$s</string>
     <string name="incoming_share_my_location_sub">Wọn yóò le rí ibi tí o wà</string>
     <string name="incoming_see_their_location">Wo ipò %1$s</string>
     <string name="incoming_see_their_location_sub">Wàá le rí ibi tí wọ́n wà</string>
-    <string name="incoming_section_messaging">Ozi</string>
-    <string name="incoming_allow_messages">Gba Ozi Láyè</string>
-    <string name="incoming_allow_messages_sub">Gba ozi chat láti ọ̀dọ̀ %1$s</string>
+    <string name="incoming_section_messaging">Ìfiránṣẹ́</string>
+    <string name="incoming_allow_messages">Gba Ìfiránṣẹ́ Láàyè</string>
+    <string name="incoming_allow_messages_sub">Gba ìfiránṣẹ́ chat láti ọ̀dọ̀ %1$s</string>
 
     <string name="common_request">Ìbéèrè</string>
     <string name="common_edit">Ṣatunkọ</string>
 
     <!-- ── Peer sharing (contact settings) screen ─────────────────────────── -->
-    <string name="peer_title">Ntọala Ojúlùmọ̀</string>
+    <string name="peer_title">Ètò Ojúlùmọ̀</string>
     <string name="peer_section_roles">Ìṣètò Ìpínpín Ipò</string>
     <string name="peer_send_on">%1$s le rí ipò rẹ</string>
     <string name="peer_send_off">O kò pín ipò rẹ pẹ̀lú %1$s</string>
@@ -401,93 +401,93 @@
     <string name="peer_section_privacy">Àṣírí</string>
     <string name="peer_pause_sharing">Dá Ìpínpín Dúró</string>
     <string name="peer_pause_sub">Dá ipò rẹ dúró fún ìgbà díẹ̀ fún %1$s</string>
-    <string name="peer_precision">Nkenke Ipò</string>
+    <string name="peer_precision">Ìpéye Ipò</string>
 
 
     <string name="peer_always_sharing">Ń pín ní gbogbo ìgbà</string>
     <plurals name="peer_active_rules">
         <item quantity="other">Òfin %1$d ń ṣiṣẹ́</item>
     </plurals>
-    <string name="peer_section_alerts">Ìkìlọ̀ &amp; Nleba anya</string>
+    <string name="peer_section_alerts">Ìkìlọ̀ &amp; Ìbójútó</string>
     <string name="peer_sos_contact">Ojúlùmọ̀ SOS</string>
     <string name="peer_sos_sub">Gba ìkìlọ̀ pàjáwìrì rẹ bí o bá tiẹ̀ dá ìpínpín dúró</string>
     <string name="peer_missed_alert">Ìkìlọ̀ Ipò Tí Ó Fò</string>
     <string name="peer_missed_on">Sọ fún mi bí %1$s kò bá sọ ipò rẹ̀ mọ́</string>
-    <string name="peer_requires_access">Chọrọ ịnweta ebe %1$s nọ</string>
+    <string name="peer_requires_access">Ó nílò àyè láti rí ipò %1$s</string>
     <string name="peer_proximity_alert">Ìkìlọ̀ Ìsúnmọ́</string>
     <string name="peer_proximity_alerts_title">Àwọn ìkìlọ̀ Ìsúnmọ́</string>
-    <string name="peer_proximity_sub">Sọ fún mi mgbe %1$s nọ nso</string>
+    <string name="peer_proximity_sub">Sọ fún mi nígbà tí %1$s bá wà nítòsí</string>
     <string name="peer_alert_radius">Radius Ìkìlọ̀</string>
-    <string name="peer_alert_schedule">Oge Ìkìlọ̀</string>
+    <string name="peer_alert_schedule">Ìṣètò Ìkìlọ̀</string>
     <plurals name="peer_proximity_rules">
         <item quantity="other">Òfin %1$d ń ṣiṣẹ́</item>
     </plurals>
-    <string name="peer_geofences_sub">Tò agbègbè mbata àti ọpụpụ fún %1$s</string>
-    <string name="peer_supervise">Leba anya na Ẹ̀rọ yìí</string>
-    <string name="peer_supervise_on">Wàá gba àti fọwọ́ sí ìbéèrè mmeghe sitere na %1$s</string>
-    <string name="peer_supervise_off">Gba %1$s láyè láti rán ìbéèrè mmeghe ipo ìbójútó sí ọ</string>
-    <string name="peer_messaging_sub">Gbanye/Gbanyụọ ozi chat site na %1$s</string>
+    <string name="peer_geofences_sub">Ṣètò àwọn agbègbè dídé àti kíkúrò fún %1$s</string>
+    <string name="peer_supervise">Bójútó Ẹ̀rọ Yìí</string>
+    <string name="peer_supervise_on">O ń gba ìbéèrè ṣíṣí láti ọ̀dọ̀ %1$s, o sì ń fọwọ́ sí i</string>
+    <string name="peer_supervise_off">Gba %1$s láàyè láti fi ìbéèrè ṣíṣí ti ipo ìbójútó ránṣẹ́ sí ọ</string>
+    <string name="peer_messaging_sub">Mú ìfiránṣẹ́ chat láti ọ̀dọ̀ %1$s ṣiṣẹ́ tàbí mú un kúrò</string>
 
     <string name="peer_location_history">Ìtàn Ipò</string>
-    <string name="peer_location_history_sub">Lelee akụkọ mmegharị na máàpù fún %1$s</string>
-    <string name="peer_section_retention">Njide Data Dị Anya</string>
-    <string name="peer_retention_location_sub">Ogologo oge ole ka %1$s yóò fi ìtàn ipò rẹ pa mọ́</string>
+    <string name="peer_location_history_sub">Wo ìtàn ìṣípòpadà àti ìròyìn máàpù fún %1$s</string>
+    <string name="peer_section_retention">Ìpamọ́ Data Lọ́nà Jíjìn</string>
+    <string name="peer_retention_location_sub">Bí ó ṣe pẹ́ tó tí %1$s yóò fi ìtàn ipò rẹ pa mọ́</string>
     <string name="peer_purge_location">Pa Gbogbo Data Ipò Rẹ́ nínú %1$s</string>
-    <string name="peer_retention_messages_sub">Ogologo oge ole ka %1$s yóò fi ozi ị siri zipụ pa mọ́</string>
-    <string name="peer_purge_messages">Pa Gbogbo Ozi Rẹ́ nínú %1$s</string>
+    <string name="peer_retention_messages_sub">Bí ó ṣe pẹ́ tó tí %1$s yóò fi àwọn ìfiránṣẹ́ tí o rán pa mọ́</string>
+    <string name="peer_purge_messages">Pa Gbogbo Ìfiránṣẹ́ Láti Ọ̀dọ̀ %1$s Rẹ́</string>
     <string name="peer_precision_exact">GPS Dunjú</string>
-    <string name="peer_precision_exact_desc">Nhazi nke ọma</string>
-    <string name="peer_precision_suburb">Mpaghara (~1km)</string>
-    <string name="peer_precision_suburb_desc">Naanị ọkwa agbataobi</string>
+    <string name="peer_precision_exact_desc">Ibi pàtó tí o wà</string>
+    <string name="peer_precision_suburb">Àdúgbò (~1km)</string>
+    <string name="peer_precision_suburb_desc">Àdúgbò nìkan</string>
 
     <!-- ── Conversation list (Messages) screen ────────────────────────────── -->
     <plurals name="conv_delete_count">
-        <item quantity="other">Pa mkparịta ụka %1$d rẹ́?</item>
+        <item quantity="other">Pa ìfọ̀rọ̀wérọ̀ %1$d rẹ́?</item>
     </plurals>
     <string name="conv_delete_locally">Pa rẹ́ sínú Ẹ̀rọ</string>
-    <string name="conv_delete_locally_sub">Yóò yọ mkparịta ụka kúrò lórí ẹ̀rọ rẹ nìkan.</string>
+    <string name="conv_delete_locally_sub">Yóò yọ ìfọ̀rọ̀wérọ̀ náà kúrò lórí ẹ̀rọ rẹ nìkan.</string>
     <string name="conv_delete_both">Pa rẹ́ sínú Ẹ̀rọ/Láti ọ̀dọ̀ Ojúlùmọ̀</string>
-    <string name="conv_bulk_delete_both_sub">Yóò pa mkparịta ụka rẹ́ lórí ẹ̀rọ rẹ àti lórí ẹ̀rọ ojúlùmọ̀ rẹ.</string>
+    <string name="conv_bulk_delete_both_sub">Yóò pa ìfọ̀rọ̀wérọ̀ náà rẹ́ lórí ẹ̀rọ rẹ àti lórí ẹ̀rọ ojúlùmọ̀ rẹ.</string>
     <string name="conv_delete_both_sub">Yóò pa á rẹ́ nínú ẹ̀rọ rẹ yóò sì rán ìbéèrè láti pa á rẹ́ lórí ẹ̀rọ ojúlùmọ̀ náà.</string>
-    <string name="conv_cd_exit_selection">Pụọ na nhọrọ</string>
-    <string name="conv_cd_select_all">Họrọ Ha Niile</string>
-    <string name="conv_cd_new_message">Ozi ọhụrụ</string>
-    <string name="conv_sort_date">Ụbọchị</string>
-    <string name="conv_sort_unread">Anaghị agụ</string>
-    <string name="conv_search_placeholder">Chọọ mkparịta ụka…</string>
+    <string name="conv_cd_exit_selection">Jáde kúrò nínú yíyàn</string>
+    <string name="conv_cd_select_all">Yan Gbogbo Rẹ̀</string>
+    <string name="conv_cd_new_message">Ìfiránṣẹ́ tuntun</string>
+    <string name="conv_sort_date">Ọjọ́</string>
+    <string name="conv_sort_unread">Àìkà</string>
+    <string name="conv_search_placeholder">Wá àwọn ìfọ̀rọ̀wérọ̀…</string>
     <string name="conv_tab_chats">Chat</string>
     <string name="conv_tab_circles">Àwọn àyíká</string>
-    <string name="conv_tab_archived">Echekwara</string>
-    <string name="conv_mark_read">Akara dị ka agụrụla</string>
-    <string name="conv_archive">Chekwaa</string>
-    <string name="conv_unarchive">Wepụ na nchekwa</string>
-    <string name="conv_empty_no_results">Enweghị nsonaazụ maka \"%1$s\"</string>
-    <string name="conv_empty_no_results_sub">Gbalịa nọmba ọchụchọ ọzọ</string>
-    <string name="conv_empty_archived_title">Enweghị chat echekwara</string>
-    <string name="conv_empty_archived_sub">Chekwaa chat ka igbe ozi gị dị ọcha</string>
-    <string name="conv_empty_title">Enweghị ozi ugbu a</string>
-    <string name="conv_empty_sub">Mepee máàpù ma pịa mmadụ\ni malite mkparịta ụka</string>
-    <string name="conv_delete_title">Pa mkparịta ụka rẹ́?</string>
-    <string name="conv_delete_message">Kedu ka ị chọrọ isi pa mkparịta ụka a rẹ́ pẹ̀lú %1$s?</string>
-    <string name="conv_messages_blocked">Emechiri ozi</string>
-    <string name="conv_preview_mine">Gị: %1$s</string>
-    <string name="conv_new_message_title">Ozi Ọhụrụ</string>
-    <string name="conv_picker_empty">Enweghị ojúlùmọ̀ kankan ugbu a. Ṣàyẹ̀wò koodu QR láti tinye ojúlùmọ̀.</string>
+    <string name="conv_tab_archived">Tí A Tọ́jú</string>
+    <string name="conv_mark_read">Sàmì sí gẹ́gẹ́ bí Kíkà</string>
+    <string name="conv_archive">Tọ́jú</string>
+    <string name="conv_unarchive">Yọ kúrò nínú ìtọ́jú</string>
+    <string name="conv_empty_no_results">Kò sí èsì fún \"%1$s\"</string>
+    <string name="conv_empty_no_results_sub">Gbìyànjú ọ̀rọ̀ mìíràn láti wá</string>
+    <string name="conv_empty_archived_title">Kò sí chat tí a tọ́jú</string>
+    <string name="conv_empty_archived_sub">Tọ́jú àwọn chat kí àpótí ìfiránṣẹ́ rẹ lè mọ́ tónítóní</string>
+    <string name="conv_empty_title">Kò tíì sí ìfiránṣẹ́</string>
+    <string name="conv_empty_sub">Ṣí máàpù kí o sì tẹ ẹnì kan\nláti bẹ̀rẹ̀ ìfọ̀rọ̀wérọ̀</string>
+    <string name="conv_delete_title">Pa Ìfọ̀rọ̀wérọ̀ Rẹ́?</string>
+    <string name="conv_delete_message">Báwo ni o ṣe fẹ́ pa ìfọ̀rọ̀wérọ̀ yìí pẹ̀lú %1$s rẹ́?</string>
+    <string name="conv_messages_blocked">A ti dènà àwọn ìfiránṣẹ́</string>
+    <string name="conv_preview_mine">Ìwọ: %1$s</string>
+    <string name="conv_new_message_title">Ìfiránṣẹ́ Tuntun</string>
+    <string name="conv_picker_empty">Kò tíì sí ojúlùmọ̀ kankan. Ṣàyẹ̀wò kóòdù QR láti fi ojúlùmọ̀ kún un.</string>
 
     <!-- ── Chat screen ────────────────────────────────────────────────────── -->
-    <string name="chat_cd_options">Nhọrọ</string>
-    <string name="chat_typing">%1$s na-ede ozi…</string>
+    <string name="chat_cd_options">Àwọn àṣàyàn</string>
+    <string name="chat_typing">%1$s ń tẹ̀wé…</string>
     <string name="chat_reply">Fèsì</string>
     <string name="chat_replying_to">Ń fèsì sí %1$s</string>
     <string name="chat_editing_message">Ń ṣàtúnṣe ìfiránṣẹ́</string>
     <string name="chat_quote_unavailable">Ìfiránṣẹ́ àkọ́kọ́ kò sí</string>
     <string name="chat_edited">Ti ṣàtúnṣe</string>
     <string name="chat_preview_location">📍 Ipò</string>
-    <string name="chat_blocked_banner">O ti mechi ozi láti ọ̀dọ̀ %1$s. Gaa na ojúlùmọ̀ láti ṣí i.</string>
+    <string name="chat_blocked_banner">O ti dènà ìfiránṣẹ́ láti ọ̀dọ̀ %1$s. Lọ sí Ojúlùmọ̀ láti ṣí i.</string>
     <string name="chat_contact_needs_app_update">%1$s ń lo ẹ̀yà LocaPeer àtijọ́. Àwọn ìfiránṣẹ́ àti ibi kò ní dé ọ̀dọ̀ ẹnikẹ́ni nínú yín títí wọ́n á fi ṣe ìmúdójúìwọ̀n.</string>
     <string name="chat_update_app_to_reach_contact">%1$s ń lo ẹ̀yà LocaPeer tuntun. Ṣe ìmúdójúìwọ̀n LocaPeer láti máa bá wọn pín ìfiránṣẹ́ àti ibi.</string>
-    <string name="chat_delete_msg_title">Pa ozi rẹ́?</string>
-    <string name="chat_delete_msg_message">Kedu ka ị chọrọ isi pa ozi a rẹ́?</string>
+    <string name="chat_delete_msg_title">Pa ìfiránṣẹ́ rẹ́?</string>
+    <string name="chat_delete_msg_message">Báwo ni o ṣe fẹ́ pa ìfiránṣẹ́ yìí rẹ́?</string>
     <string name="chat_delete_from_contact">Pa rẹ́ láti ọ̀dọ̀ ojúlùmọ̀</string>
     <string name="chat_delete_from_contact_sub">Yóò pa chat rẹ́ lórí ẹ̀rọ ojúlùmọ̀.</string>
     <string name="chat_delete_from_members_sub">Ó ń pa ìfiránṣẹ́ yìí kúrò ní ẹ̀rọ ọmọ ẹgbẹ́ kọ̀ọ̀kan.</string>
@@ -496,7 +496,7 @@
     <string name="chat_delete_both_sub">Yóò pa chat rẹ́ nínú ẹ̀rọ rẹ yóò sì pa á rẹ́ lórí ẹ̀rọ ojúlùmọ̀ náà.</string>
     <string name="chat_cd_share_location">Pín Ipò</string>
     <string name="chat_input_placeholder">Ifiranṣẹ…</string>
-    <string name="chat_cd_send">Zipụ</string>
+    <string name="chat_cd_send">Fi ránṣẹ́</string>
     <string name="chat_cd_jump_newest">Lọ sí ìránṣẹ́ tuntun jùlọ</string>
     <string name="chat_attachment_unreadable">A kò lè ṣàfihàn àsomọ́ yìí. Ó lè jẹ́ pé o nílò láti ṣe ìmúdójúìwọ̀n LocaPeer.</string>
     <string name="settings_read_receipts">Ìwé ẹ̀rí kíkà</string>
@@ -505,65 +505,65 @@
     <string name="settings_typing_indicator_subtitle">Jẹ́ kí àwọn mìíràn rí ìgbà tí o ń tẹ̀wé</string>
     <string name="reaction_notif_body">Fèsì %1$s sí: %2$s</string>
 
-    <string name="common_close">Mechie</string>
+    <string name="common_close">Tì í</string>
 
     <!-- ── Map screen ─────────────────────────────────────────────────────── -->
-    <string name="map_sos_activate_title">Gbanye SOS?</string>
-    <string name="map_sos_deactivate_title">Gbanyụọ SOS?</string>
+    <string name="map_sos_activate_title">Ṣé kí a mú SOS ṣiṣẹ́?</string>
+    <string name="map_sos_deactivate_title">Ṣé kí a mú SOS kúrò?</string>
     <string name="map_sos_activate_msg">Èyí yóò sọ ipò rẹ ní gbogbo ìṣẹ́jú àáyá 15 sí àwọn ojúlùmọ̀ SOS rẹ títí tí wàá fi pa á.</string>
     <string name="map_sos_deactivate_msg">Èyí yóò dá ìsọfúnni ipò pàjáwìrì sí àwọn ojúlùmọ̀ rẹ dúró.</string>
-    <string name="map_activate">Gbanye</string>
-    <string name="map_deactivate">Gbanyụọ</string>
-    <string name="map_cd_style">Ụdị Máàpù</string>
-    <string name="map_cd_show_geofences">Gosi geofences</string>
-    <string name="map_cd_hide_geofences">Zoo geofences</string>
-    <string name="map_cd_follow">Soro m</string>
-    <string name="map_cd_friends">Ndị enyi</string>
-    <string name="map_no_friends">Enweghị ndị enyi a na-achọ ugbu a</string>
-    <string name="map_you">Gị</string>
-    <string name="map_cd_go_my_location">Gaa n\'ebe m nọ</string>
-    <string name="map_sos_active">⚠ SOS NA-ARỤ ỌRỤ</string>
-    <string name="map_away">Dị anya</string>
-    <string name="map_no_location_yet">Enweghị ebe ugbu a</string>
-    <string name="map_cd_go_location">Gaa n\'ebe ahụ</string>
+    <string name="map_activate">Mú ṣiṣẹ́</string>
+    <string name="map_deactivate">Mú kúrò</string>
+    <string name="map_cd_style">Irú Máàpù</string>
+    <string name="map_cd_show_geofences">Fi àwọn geofence hàn</string>
+    <string name="map_cd_hide_geofences">Fi àwọn geofence pamọ́</string>
+    <string name="map_cd_follow">Tẹ̀lé Mi</string>
+    <string name="map_cd_friends">Àwọn ọ̀rẹ́</string>
+    <string name="map_no_friends">Kò tíì sí ọ̀rẹ́ tí o ń tẹ̀lé</string>
+    <string name="map_you">Ìwọ</string>
+    <string name="map_cd_go_my_location">Lọ sí ipò mi</string>
+    <string name="map_sos_active">⚠ SOS Ń ṢIṢẸ́</string>
+    <string name="map_away">Ó wà lókèèrè</string>
+    <string name="map_no_location_yet">Kò Tíì Sí Ipò</string>
+    <string name="map_cd_go_location">Lọ sí ipò náà</string>
     <string name="map_sos">SOS</string>
-    <string name="map_sos_on">SOS GBANYERE</string>
+    <string name="map_sos_on">SOS WÀ NÍ TÍTÀN</string>
     <string name="map_overdue">Kò sí ìmúdójúì tó ṣẹ̀ṣẹ̀</string>
-    <string name="map_stat_last_seen">Hụrụ ikpeazụ</string>
+    <string name="map_stat_last_seen">Ìgbà Ìkẹyìn Tí A Rí I</string>
     <string name="map_stat_battery">Bátìrì</string>
-    <string name="map_stat_accuracy">Nkenke</string>
-    <string name="map_stat_motion">Mmegharị</string>
-    <string name="map_stat_speed">Ọsọ</string>
-    <string name="map_stat_elevation">Elu</string>
+    <string name="map_stat_accuracy">Ìpéye</string>
+    <string name="map_stat_motion">Ìṣípòpadà</string>
+    <string name="map_stat_speed">Ìyára</string>
+    <string name="map_stat_elevation">Gíga</string>
 
-    <string name="common_ok">Ọ dị mma</string>
+    <string name="common_ok">Ó dára</string>
 
     <!-- ── History report screen ──────────────────────────────────────────── -->
-    <string name="history_title_peer">Akụkọ: %1$s</string>
+    <string name="history_title_peer">Ìtàn: %1$s</string>
     <string name="history_filters">Àwọn àsẹ́</string>
-    <string name="history_select_person">Họrọ Mmadụ</string>
-    <string name="history_person_label">Mmadụ</string>
-    <string name="history_cd_prev_day">Ụbọchị Gara Aga</string>
-    <string name="history_cd_next_day">Ụbọchị Na-abịa</string>
-    <string name="history_time_filter">Nzacha Oge:</string>
-    <string name="history_cd_reset_time">Tọgharia Oge</string>
+    <string name="history_select_person">Yan Ẹni</string>
+    <string name="history_person_label">Ẹni</string>
+    <string name="history_cd_prev_day">Ọjọ́ Tó Ṣáájú</string>
+    <string name="history_cd_next_day">Ọjọ́ Tó Tẹ̀lé</string>
+    <string name="history_time_filter">Àsẹ́ Àkókò:</string>
+    <string name="history_cd_reset_time">Tún Àkókò Tò</string>
     <string name="history_moving">Ń lọ</string>
     <string name="history_tab_list">Àkójọ</string>
-    <string name="history_empty_title">Enweghị akụkọ maka ụbọchị a</string>
-    <string name="history_empty_sub">Gbalịa họrọ ụbọchị ọzọ ma ọ bụ lelee njikọ gị.</string>
-    <string name="history_start_time">Oge Mmalite</string>
-    <string name="history_end_time">Oge Ngwụcha</string>
+    <string name="history_empty_title">Kò sí ìtàn fún ọjọ́ yìí</string>
+    <string name="history_empty_sub">Gbìyànjú láti yan ọjọ́ mìíràn tàbí ṣàyẹ̀wò ìsopọ̀ rẹ.</string>
+    <string name="history_start_time">Àkókò Ìbẹ̀rẹ̀</string>
+    <string name="history_end_time">Àkókò Ìparí</string>
     <plurals name="history_pings_recorded">
-        <item quantity="other">edekọrọ pings %1$d</item>
+        <item quantity="other">A ti gba ipò %1$d sílẹ̀</item>
     </plurals>
-    <string name="history_cd_dismiss">Wepụ</string>
-    <string name="history_accuracy_label">±%1$s nkenke</string>
-    <string name="history_emergency_sos">Mgbaàmà SOS pàjáwìrì</string>
+    <string name="history_cd_dismiss">Pa á dé</string>
+    <string name="history_accuracy_label">Ìpéye ±%1$s</string>
+    <string name="history_emergency_sos">Àmì SOS pàjáwìrì</string>
     <string name="history_detail_location">Ipò</string>
-    <string name="history_detail_coordinates">Nhazi</string>
-    <string name="history_within">n\'ime ±%1$s</string>
-    <string name="history_detail_movement">Mmegharị</string>
-    <string name="history_movement_desc">%1$s %2$s na-aga %3$s</string>
+    <string name="history_detail_coordinates">Àwọn nọ́ńbà ipò</string>
+    <string name="history_within">Láàrín ±%1$s</string>
+    <string name="history_detail_movement">Ìṣípòpadà</string>
+    <string name="history_movement_desc">%1$s %2$s sí ìhà %3$s</string>
     <string name="history_rejected">A kọ̀ ọ́</string>
     <string name="history_reject_reason">Ìdí ìkọ̀sílẹ̀</string>
     <string name="history_reject_too_imprecise">Kò péye tó</string>
@@ -580,24 +580,24 @@
     <string name="history_gap_title">Kò sí ipò %1$s</string>
     <string name="history_gap_attempts">Ìgbìyànjú: %1$d</string>
 
-    <string name="common_create">Mepụta</string>
+    <string name="common_create">Ṣẹ̀dá</string>
 
     <!-- ── Geofence screens ───────────────────────────────────────────────── -->
-    <string name="geo_cd_add_area">Tinye mpaghara geofence</string>
-    <string name="geo_cd_assign">Kenye geofence</string>
-    <string name="geo_unknown">Amaghị</string>
-    <string name="geo_empty_title">Enweghị geofences</string>
-    <string name="geo_empty_sub">Pịa + ka imepụta mpaghara geofence, wee kenye àwọn ojúlùmọ̀ na ya sínú ètò ìpínpín wọn.</string>
+    <string name="geo_cd_add_area">Fi agbègbè geofence kún un</string>
+    <string name="geo_cd_assign">Yan geofence fún un</string>
+    <string name="geo_unknown">Àìmọ̀</string>
+    <string name="geo_empty_title">Kò sí geofence</string>
+    <string name="geo_empty_sub">Tẹ + láti ṣẹ̀dá agbègbè geofence, lẹ́yìn náà yan àwọn ojúlùmọ̀ fún un láti inú ètò ìpínpín wọn.</string>
     <string name="geo_delete_title">Pa geofence rẹ́?</string>
     <string name="geo_delete_simple">Pa \"%1$s\" rẹ́?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">O ti tò \"%1$s\" fún àwọn ojúlùmọ̀ %2$d. Ìpajẹ́ rẹ̀ yóò yọ àwọn ìtò náà kúrò pẹ̀lú.</item>
     </plurals>
     <string name="geo_for_contact">Geofences fún %1$s</string>
-    <string name="geo_empty_contact_title">Enweghị geofences fún ojúlùmọ̀ yìí</string>
-    <string name="geo_empty_contact_sub">Pịa + ka ikenye mpaghara geofence ma họrọ ma ị ga-amụ anya mgbe ị bịarutere, mgbe ị na-apụ, ma ọ bụ ha abụọ.</string>
-    <string name="geo_no_areas_title">Enweghị geofences ugbu a</string>
-    <string name="geo_no_areas_msg">Buru ụzọ mepụta mpaghara geofence sínú ihuenyo Geofences, wee kenye ya ebe a.</string>
+    <string name="geo_empty_contact_title">Kò sí geofence fún ojúlùmọ̀ yìí</string>
+    <string name="geo_empty_contact_sub">Tẹ + láti yan agbègbè geofence kí o sì yan bóyá o fẹ́ ìkìlọ̀ nígbà tí wọ́n bá dé, nígbà tí wọ́n bá kúrò, tàbí méjèèjì.</string>
+    <string name="geo_no_areas_title">Kò Tíì Sí Geofence</string>
+    <string name="geo_no_areas_msg">Kọ́kọ́ ṣẹ̀dá agbègbè geofence láti ojú ewé Geofences, lẹ́yìn náà yàn án níbí.</string>
     <string name="geo_radius_label">radius %1$s</string>
     <string name="geo_contacts_label">Ìkìlọ̀ nípa: %1$s</string>
     <string name="geo_tell_title">Sọ fún àwọn ojúlùmọ̀</string>
@@ -605,84 +605,84 @@
     <string name="geo_tell_contacts">Àwọn ojúlùmọ̀ tí a ó sọ fún</string>
     <string name="geo_tell_limits">A máa ń fi ránṣẹ́ nìkan nígbà tí pínpín ipò bá wà ní títàn àti nínú ìṣètò pínpín rẹ. A kì í sọ fún àwọn ojúlùmọ̀ tí o dá dúró. Àwọn ojúlùmọ̀ nílò ẹ̀yà ìṣàfilọ́lẹ̀ tuntun.</string>
     <string name="geo_tells_label">A ń sọ fún: %1$s</string>
-    <string name="geo_no_contacts_assigned">Enyeghị ojúlùmọ̀ ọ bụla</string>
+    <string name="geo_no_contacts_assigned">A kò tíì yan ojúlùmọ̀ kankan</string>
     <plurals name="geo_rules_count">
         <item quantity="other">Òfin %1$d</item>
     </plurals>
-    <string name="geo_trigger_enter">Banye</string>
-    <string name="geo_trigger_exit">Pụọ</string>
-    <string name="geo_trigger_both">Ha Abụọ</string>
+    <string name="geo_trigger_enter">Wọlé</string>
+    <string name="geo_trigger_exit">Jáde</string>
+    <string name="geo_trigger_both">Méjèèjì</string>
     <string name="geo_edit_title">Ṣatunkọ Geofence</string>
-    <string name="geo_new_title">Geofence Ọhụrụ</string>
+    <string name="geo_new_title">Geofence Tuntun</string>
     <string name="geo_cd_my_location">Ipò mi</string>
-    <string name="geo_cd_radius_increase">Mee ka radius bawanye</string>
-    <string name="geo_cd_radius_decrease">Mee ka radius belata</string>
+    <string name="geo_cd_radius_increase">Mú radius pọ̀ sí i</string>
+    <string name="geo_cd_radius_decrease">Dín radius kù</string>
     <string name="geo_hint_tap">Tẹ máàpù náà láti tò ó síbẹ̀</string>
-    <string name="geo_hint_move">Pinch láti mú u dunjú • Jide pin náà láti gbé e kúrò</string>
+    <string name="geo_hint_move">Fi ìka méjì fún un láti sún un mọ́ • Di pin náà mú tàbí fà á láti gbé e</string>
     <string name="geo_basic_info">Ìsọfúnni Pàtàkì</string>
-    <string name="geo_search_title">Wá site na Àdírẹ́sì</string>
-    <string name="geo_search_label">Àdírẹ́sì ma ọ bụ ebe</string>
-    <string name="geo_search_placeholder">dịka ọmụmaatụ, 10 Main St, Springfield</string>
+    <string name="geo_search_title">Wá Pẹ̀lú Àdírẹ́sì</string>
+    <string name="geo_search_label">Àdírẹ́sì tàbí ibi</string>
+    <string name="geo_search_placeholder">àpẹẹrẹ: 10 Main St, Springfield</string>
     <string name="geo_search_no_results">A kò rí àdírẹ́sì kankan</string>
     <string name="geo_cd_search">Wá</string>
-    <string name="geo_name_placeholder">dịka ọmụmaatụ, Ụlọ, Ọrụ</string>
-    <string name="geo_name_required">Aha dị mkpa</string>
+    <string name="geo_name_placeholder">àpẹẹrẹ: Ilé, Ibi iṣẹ́</string>
+    <string name="geo_name_required">Orúkọ ṣe pàtàkì</string>
     <string name="geo_latitude">Latitude</string>
     <string name="geo_longitude">Longitude</string>
-    <string name="geo_lat_range">-90 ruo 90</string>
-    <string name="geo_lng_range">-180 ruo 180</string>
+    <string name="geo_lat_range">-90 sí 90</string>
+    <string name="geo_lng_range">-180 sí 180</string>
     <string name="geo_radius">Radius</string>
-    <string name="geo_radius_range">Tinye %1$d ruo %2$d m</string>
+    <string name="geo_radius_range">Tẹ %1$d sí %2$d m</string>
     <string name="geo_edit_assignment">Ṣatunkọ Ìtò</string>
-    <string name="geo_assign_title">Kenye Geofence</string>
-    <string name="geo_select_area">Họrọ Mpaghara Geofence</string>
+    <string name="geo_assign_title">Yan Geofence</string>
+    <string name="geo_select_area">Yan Agbègbè Geofence</string>
     <string name="geo_trigger_title">Ìsọfúnni Nígbà Tí…</string>
-    <string name="geo_add_rule">Tinye Òfin</string>
-    <string name="geo_alerts_all_times">Ìkìlọ̀ ń ṣiṣẹ́ ní gbogbo ìgbà. Tinye òfin láti mọ ìgbà tí ìkìlọ̀ yóò jáde.</string>
+    <string name="geo_add_rule">Fi Òfin Kún Un</string>
+    <string name="geo_alerts_all_times">Ìkìlọ̀ ń ṣiṣẹ́ ní gbogbo ìgbà. Fi òfin kún un láti dín ìgbà tí a ó máa fi ìkìlọ̀ ránṣẹ́ kù.</string>
     <string name="geo_assign_action">Tò ó</string>
 
     <!-- ── Proximity alerts screen ────────────────────────────────────────── -->
     <string name="prox_rules">Òfin</string>
 
     <!-- ── Schedule screen / rule editor ──────────────────────────────────── -->
-    <string name="schedule_for_peer">Oge fún %1$s</string>
-    <string name="schedule_cd_add_rule">Tinye òfin</string>
-    <string name="schedule_empty_title">Enweghị iwu oge</string>
-    <string name="schedule_empty_global">A ń pín ipò rẹ ní gbogbo ìgbà. Tinye òfin láti ṣètò ìgbà tí ó yóò máa ṣiṣẹ́.</string>
-    <string name="schedule_empty_peer">A ń pín ipò rẹ pẹ̀lú %1$s ní gbogbo ìgbà. Tinye òfin láti ṣètò ìgbà.</string>
-    <string name="schedule_active_hint">Yóò ṣiṣẹ́ bí òfin kan bá bá oge yìí mu. Efù = yóò máa ṣiṣẹ́ nìṣó.</string>
+    <string name="schedule_for_peer">Ìṣètò fún %1$s</string>
+    <string name="schedule_cd_add_rule">Fi òfin kún un</string>
+    <string name="schedule_empty_title">Kò sí òfin ìṣètò</string>
+    <string name="schedule_empty_global">A ń pín ipò rẹ ní gbogbo ìgbà. Fi òfin kún un láti ṣètò ìgbà tí pínpín yóò máa ṣiṣẹ́.</string>
+    <string name="schedule_empty_peer">A ń pín ipò rẹ pẹ̀lú %1$s ní gbogbo ìgbà. Fi òfin kún un láti ṣètò ìgbà.</string>
+    <string name="schedule_active_hint">Yóò ṣiṣẹ́ bí òfin kan bá bá àkókò yìí mu. Òfìfo = yóò máa ṣiṣẹ́ nígbà gbogbo.</string>
     <string name="schedule_all_day">Gbogbo ọjọ́</string>
     <string name="schedule_plus_one_day"> (+ọjọ́ 1)</string>
     <string name="schedule_rule_number">Òfin %1$d</string>
     <string name="schedule_cd_delete_rule">Pa òfin rẹ́</string>
     <string name="schedule_edit_rule">Ṣatunkọ Òfin</string>
-    <string name="schedule_label_optional">Akara (nhọrọ)</string>
-    <string name="schedule_label_placeholder">dịka ọmụmaatụ, awa ọrụ, ngwụcha izu</string>
-    <string name="schedule_active_days">Ụbọchị Na-arụ Ọrụ</string>
-    <string name="schedule_time_window">Sáà Oge</string>
-    <string name="schedule_start">Mmalite</string>
-    <string name="schedule_end">Ngwụcha</string>
-    <string name="schedule_overnight">Ní gbogbo òru: na-arụ ọrụ site na %1$s ruo %2$s ụbọchị na-abịa</string>
+    <string name="schedule_label_optional">Àkọlé (kò pọndandan)</string>
+    <string name="schedule_label_placeholder">àpẹẹrẹ: Wákàtí iṣẹ́, Òpin ọ̀sẹ̀</string>
+    <string name="schedule_active_days">Àwọn Ọjọ́ Tí Ó Ń Ṣiṣẹ́</string>
+    <string name="schedule_time_window">Sáà Àkókò</string>
+    <string name="schedule_start">Ìbẹ̀rẹ̀</string>
+    <string name="schedule_end">Ìparí</string>
+    <string name="schedule_overnight">Láti òru mọ́jú: ń ṣiṣẹ́ láti %1$s títí di %2$s ọjọ́ kejì</string>
 
     <!-- ── Supervision gate ───────────────────────────────────────────────── -->
     <string name="gate_title">A ń bójútó ẹ̀rọ yìí</string>
     <string name="gate_message">Ìfọwọ́sí olùbójútó pọn dandan láti rí ètò.</string>
     <string name="gate_request_access">Béèrè fún àyè</string>
-    <string name="gate_waiting">Na-eche nnabata onye nlekọta…</string>
+    <string name="gate_waiting">Ń dúró fún ìfọwọ́sí olùbójútó…</string>
     <string name="gate_denied">Olùbójútó kọ̀ fún ọ ní àyè.</string>
     <string name="gate_timed_out">Àkókò ti kọjá. Olùbójútó kò dásì í.</string>
 
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
-    <string name="retention_forever">Ebighị ebi</string>
-    <string name="retention_keep_for">Dobe maka: %1$s</string>
+    <string name="retention_forever">Títí láé</string>
+    <string name="retention_keep_for">Pa mọ́ fún: %1$s</string>
     <plurals name="retention_days">
-        <item quantity="other">Ụbọchị %1$d</item>
+        <item quantity="other">Ọjọ́ %1$d</item>
     </plurals>
 
     <string name="common_select">Yàn</string>
 
     <!-- ── Map location picker ────────────────────────────────────────────── -->
-    <string name="picker_title">Họrọ Ipò Pàtó Kan</string>
+    <string name="picker_title">Yan Ipò Pàtó Kan</string>
 
     <!-- ── Customize navigation screen ────────────────────────────────────── -->
     <string name="customize_nav_intro">Mú àwọn taabu tí yóò hàn ní abẹ́lẹ̀ àti bí wọn yóò ṣe tẹ̀ lé ara wọn. Máàpù yóò máa wà níbẹ̀ ní gbogbo ìgbà.</string>
@@ -690,7 +690,7 @@
     <string name="customize_cd_move_down">Gbe lọ sí ìsàlẹ̀</string>
 
     <!-- ── About screen ───────────────────────────────────────────────────── -->
-    <string name="about_version">Ụdị %1$s (build %2$d)</string>
+    <string name="about_version">Ẹ̀yà %1$s (build %2$d)</string>
     <string name="about_tagline">Pínpín ipò àṣírí, tí a fi àrokò pa láti òpin dé òpin, pẹ̀lú àwọn tí o fọkàn tán. Kò sí àkọọ́lẹ̀, kò sí olupin àárín, kò sí ìtọpinpin. A kọ́ ọ lórí orísun ṣíṣí àti àwọn ìlànà ṣíṣí.</string>
     <string name="about_open_source">Àwọn ibi ìpamọ́ orísun ṣíṣí</string>
     <string name="about_lib_maplibre_desc">Máàpù OpenStreetMap</string>
@@ -701,8 +701,8 @@
     <string name="about_lib_sqlcipher_desc">Àṣírí ibi ìpamọ́ data</string>
     <string name="about_lib_bouncycastle_desc">Kriptografi</string>
     <string name="about_lib_secp256k1_desc">Àwọn ìfọwọ́sí elliptic curve</string>
-    <string name="about_lib_zxing_desc">Ṣíṣàyẹ̀wò koodu QR</string>
-    <string name="about_map_attribution">Data máàpù © ndị nyere aka na OpenStreetMap</string>
+    <string name="about_lib_zxing_desc">Ṣíṣàyẹ̀wò kóòdù QR</string>
+    <string name="about_map_attribution">Data máàpù © àwọn olùkópa OpenStreetMap</string>
     <string name="about_licence">Ìwé-àṣẹ</string>
     <string name="about_source_code">Kóòdù orísun</string>
     <string name="about_privacy_policy">Ìlànà ìpamọ́</string>
@@ -716,96 +716,97 @@
     <string name="support_failed">A kò lè parí ìsanwó náà.</string>
 
     <!-- ── Notifications ──────────────────────────────────────────────────── -->
-    <string name="notif_action_accept">Nabata</string>
-    <string name="notif_someone">Mmadụ</string>
+    <string name="notif_action_accept">Gbà</string>
+    <string name="notif_someone">Ẹnì kan</string>
     <string name="notif_sos_title">SOS láti ọ̀dọ̀ %1$s!</string>
     <string name="notif_sos_text">%1$s ti mú SOS ṣiṣẹ́ ní (%2$s, %3$s)</string>
-    <string name="notif_supervisor_request_title">%1$s chọrọ láti jẹ́ olùbójútó rẹ</string>
-    <string name="notif_supervisor_request_text">Gba láti jẹ́ kí wọ́n fọwọ́ sí mmeghe ẹ̀rọ yìí fún ọ</string>
-    <string name="notif_supervisor_request_big">Gba láti jẹ́ kí %1$s rán ìbéèrè mmeghe sí ọ nígbà tí ipo ìbójútó bá ń ṣiṣẹ́.</string>
+    <string name="notif_supervisor_request_title">%1$s fẹ́ kí o jẹ́ olùbójútó wọn</string>
+    <string name="notif_supervisor_request_text">Gbà láti jẹ́ kí ẹ̀rọ yìí máa béèrè fún ìfọwọ́sí rẹ láti ṣí i</string>
+    <string name="notif_supervisor_request_big">Gbà láti jẹ́ kí %1$s máa fi ìbéèrè ìfọwọ́sí ṣíṣí ránṣẹ́ sí ọ nígbà tí ipo ìbójútó bá ń ṣiṣẹ́.</string>
     <string name="notif_supervised_active_title">Ipo ìbójútó ń ṣiṣẹ́</string>
     <string name="notif_supervised_active_text">Olùbójútó rẹ ti fọwọ́ sí i - ipo ìbójútó ti ṣetán</string>
-    <string name="notif_supervised_declined_title">Ajụrụ ipo ìbójútó</string>
+    <string name="notif_supervised_declined_title">A Kọ Ipo Ìbójútó</string>
     <string name="notif_supervised_declined_text">Olùbójútó rẹ kọ̀ - ipo ìbójútó ti pá</string>
-    <string name="notif_tracking_alert_title">Mkpu Nleba anya</string>
+    <string name="notif_tracking_alert_title">Ìkìlọ̀ Ìtọpinpin</string>
     <string name="notif_live_watch_title">%1$s ń wò ọ́ láàyè</string>
+    <string name="notif_watch_title">%1$s ń wo ibi tí o wà</string>
     <string name="notif_live_watch_text">Ibi tí o wà ń ṣe ìmúdójúìwọ̀n ní àkókò gidi.</string>
     <string name="notif_live_watch_text_low_battery">A ti dá ìmúdójúìwọ̀n láàyè dúró nígbà tí bátìrì rẹ bá lọ sílẹ̀.</string>
-    <string name="notif_tracking_proximity">%1$s nwetara mkpu nso gbasara gị</string>
-    <string name="notif_tracking_geofence">%1$s nwetara mkpu na ị banyere/pụọ na fence: %2$s</string>
+    <string name="notif_tracking_proximity">%1$s gba ìkìlọ̀ ìsúnmọ́ nípa rẹ</string>
+    <string name="notif_tracking_geofence">%1$s gba ìkìlọ̀ pé o wọ %2$s tàbí o kúrò níbẹ̀</string>
     <string name="notif_tracking_generic">%1$s ń bójútó ipò rẹ</string>
-    <string name="notif_track_update_title">Mmelite nkekọrịta sitere na %1$s</string>
-    <string name="notif_track_new_title">Ojúlùmọ̀ Ọhụrụ: %1$s</string>
-    <string name="notif_role_send_receive">Zipụ/Nweta Ipò</string>
-    <string name="notif_role_send">Zipụ Ipò</string>
-    <string name="notif_role_receive">Nweta Ipò</string>
-    <string name="notif_role_none">Enweghị Nkekọrịta Ipò</string>
+    <string name="notif_track_update_title">Ìmúdójúìwọ̀n pínpín láti ọ̀dọ̀ %1$s</string>
+    <string name="notif_track_new_title">Ojúlùmọ̀ Tuntun: %1$s</string>
+    <string name="notif_role_send_receive">Fi Ipò Ránṣẹ́/Gba Ipò</string>
+    <string name="notif_role_send">Fi Ipò Ránṣẹ́</string>
+    <string name="notif_role_receive">Gba Ipò</string>
+    <string name="notif_role_none">Kò Sí Pínpín Ipò</string>
     <string name="notif_track_requesting">%1$s ń béèrè: %2$s</string>
-    <string name="notif_track_update_body">%1$s chọrọ imelite ka unu si ekerịta ipò.</string>
-    <string name="notif_track_new_body">%1$s tinyere gị dị ka ojúlùmọ̀ ó sì chọọ kí ẹ jápọ̀.</string>
-    <string name="notif_contact_connected_title">Ejikọrọ Ojúlùmọ̀</string>
+    <string name="notif_track_update_body">%1$s fẹ́ yí bí ẹ ṣe ń pín ipò padà.</string>
+    <string name="notif_track_new_body">%1$s ti fi ọ́ kún àwọn ojúlùmọ̀ rẹ̀, ó sì fẹ́ jápọ̀ mọ́ ọ.</string>
+    <string name="notif_contact_connected_title">Ojúlùmọ̀ Ti Jápọ̀</string>
     <string name="notif_contact_connected_text">%1$s ti jápọ̀ mọ́ rẹ báyìí.</string>
-    <string name="notif_request_declined_title">Ajụrụ Ìbéèrè</string>
+    <string name="notif_request_declined_title">A Kọ Ìbéèrè Náà</string>
     <string name="notif_request_declined_text">%1$s kọ̀ láti pín ipò rẹ̀ pẹ̀lú rẹ.</string>
     <string name="notif_message_person">Ránṣẹ́ sí %1$s</string>
     <string name="notif_arrived_title">%1$s ti dé %2$s</string>
-    <string name="notif_geofence_entered_title">%1$s banyere %2$s</string>
-    <string name="notif_geofence_left_title">%1$s pụrụ na %2$s</string>
-    <string name="notif_geofence_subtitle">na %1$s</string>
-    <string name="notif_person_nearby">%1$s nọ nso</string>
-    <string name="notif_distance_from_you">%1$s site na gị</string>
-    <string name="notif_missed_title">Enweghị mmelite sitere na %1$s</string>
-    <string name="notif_missed_text">Hụrụ ikpeazụ %1$sm gara aga</string>
-    <string name="notif_sos_active_title">SOS NA-ARỤ ỌRỤ!</string>
+    <string name="notif_geofence_entered_title">%1$s ti wọ %2$s</string>
+    <string name="notif_geofence_left_title">%1$s ti kúrò ní %2$s</string>
+    <string name="notif_geofence_subtitle">ní %1$s</string>
+    <string name="notif_person_nearby">%1$s wà nítòsí</string>
+    <string name="notif_distance_from_you">%1$s sí ọ̀dọ̀ rẹ</string>
+    <string name="notif_missed_title">Kò sí ìmúdójúìwọ̀n láti ọ̀dọ̀ %1$s</string>
+    <string name="notif_missed_text">A rí i kẹ́yìn ní ìṣẹ́jú %1$s sẹ́yìn</string>
+    <string name="notif_sos_active_title">SOS Ń Ṣiṣẹ́!</string>
     <string name="notif_sos_active_text">Ń rán ìkìlọ̀ pàjáwìrì sí àwọn ojúlùmọ̀ SOS</string>
 
     <!-- ── Toasts ─────────────────────────────────────────────────────────── -->
-    <string name="toast_declined_contact">Ajụrụ arịrịọ ojúlùmọ̀ sitere na %1$s</string>
+    <string name="toast_declined_contact">A kọ ìbéèrè ojúlùmọ̀ láti ọ̀dọ̀ %1$s</string>
     <string name="toast_now_supervising">O ti ń bójútó ẹ̀rọ %1$s báyìí</string>
-    <string name="toast_declined_supervision">Ajụrụ arịrịọ nlekọta sitere na %1$s</string>
+    <string name="toast_declined_supervision">A kọ ìbéèrè ìbójútó láti ọ̀dọ̀ %1$s</string>
 
     <!-- ── Programmatic strings (built in ViewModels/helpers) ─────────────── -->
     <string name="time_just_now">Nísinsìnyí</string>
-    <string name="time_minutes_ago">%1$dm gara aga</string>
-    <string name="fallback_me">Mụ onwe m</string>
-    <string name="fallback_unknown">Amaghị</string>
-    <string name="geo_unassigned">Ekenyeghị</string>
-    <string name="days_every_day">Ụbọchị niile</string>
-    <string name="days_weekdays">Ụbọchị izu</string>
-    <string name="days_weekends">Ngwücha izu</string>
-    <string name="days_none">Enweghị ụbọchị</string>
+    <string name="time_minutes_ago">ìṣẹ́jú %1$d sẹ́yìn</string>
+    <string name="fallback_me">Èmi</string>
+    <string name="fallback_unknown">Àìmọ̀</string>
+    <string name="geo_unassigned">A kò tíì yàn án</string>
+    <string name="days_every_day">Ojoojúmọ́</string>
+    <string name="days_weekdays">Àwọn ọjọ́ iṣẹ́</string>
+    <string name="days_weekends">Òpin ọ̀sẹ̀</string>
+    <string name="days_none">Kò sí ọjọ́ kankan</string>
     <string name="chat_my_location_message">Ipò mi lọ́wọ́lọ́wọ́: %1$s</string>
-    <string name="scan_error_bad_pubkey">Òkù kò dára: kókó ọha kò dára</string>
-    <string name="scan_error_key_mismatch">Òkù kò dára: kókó kò dọ́gba</string>
-    <string name="scan_error_unknown">Njehie a na-amaghị</string>
+    <string name="scan_error_bad_pubkey">Ìpè kò dára: kókó gbogbogbò kò dára</string>
+    <string name="scan_error_key_mismatch">Ìpè kò dára: àwọn kókó kò bára mu</string>
+    <string name="scan_error_unknown">Àṣìṣe àìmọ̀</string>
     <string name="scan_error_invalid_link">Link ìpè kò dára</string>
     <string name="scan_error_own_invite">Èyí ni kóòdù ìpè tìrẹ</string>
     <string name="scan_fallback_contact">ojúlùmọ̀ yìí</string>
-    <string name="backup_saved">Echekwara nkwado ndabere: %1$s</string>
-    <string name="backup_saved_encrypted">Echekwara nkwado ndabere (ezoro ezo): %1$s</string>
-    <string name="backup_failed">Nkwado ndabere dara: %1$s</string>
-    <string name="backup_could_not_read_file">Enweghị ike ịgụ faịlụ</string>
-    <string name="backup_could_not_write_file">Enweghị ike ide faịlụ</string>
-    <string name="backup_could_not_read">Enweghị ike ịgụ nkwado ndabere: %1$s</string>
-    <string name="backup_incorrect_password">Paswọd ezighi ezi</string>
-    <string name="restore_result_restored">Weghachiri: %1$s</string>
-    <string name="restore_result_failed">Dara: %1$s</string>
-    <string name="restore_nothing">Ọ dịghị ihe ị ga-eweghachi</string>
-    <string name="restore_failed">Nweghachi dara: %1$s</string>
+    <string name="backup_saved">A ti fi afẹyinti pamọ́: %1$s</string>
+    <string name="backup_saved_encrypted">A ti fi afẹyinti pamọ́ (a fi àrokò pa á): %1$s</string>
+    <string name="backup_failed">Afẹyinti kùnà: %1$s</string>
+    <string name="backup_could_not_read_file">A kò lè ka faili náà</string>
+    <string name="backup_could_not_write_file">A kò lè kọ faili náà</string>
+    <string name="backup_could_not_read">A kò lè ka afẹyinti náà: %1$s</string>
+    <string name="backup_incorrect_password">Ọ̀rọ̀ìṣọ́ kò tọ̀nà</string>
+    <string name="restore_result_restored">A ti mú padà: %1$s</string>
+    <string name="restore_result_failed">Ó kùnà: %1$s</string>
+    <string name="restore_nothing">Kò sí ohun tí a lè mú padà</string>
+    <string name="restore_failed">Mímú padà kùnà: %1$s</string>
     <plurals name="restore_contacts_count">
         <item quantity="other">ojúlùmọ̀ %1$d</item>
     </plurals>
     <plurals name="restore_geofences_count">
         <item quantity="other">geofence %1$d</item>
     </plurals>
-    <string name="peer_role_change_sent">Ezigara %1$s arịrịọ mgbanwe ọrụ</string>
+    <string name="peer_role_change_sent">A ti fi ìbéèrè ìyípadà ipa ránṣẹ́ sí %1$s</string>
     <string name="peer_not_found">A kò rí ojúlùmọ̀ náà</string>
-    <string name="peer_purge_location_sent">Ezigara %1$s iwu ihichapụ ipò NIILE</string>
-    <string name="peer_purge_messages_sent">Ezigara %1$s iwu ihichapụ ozi NIILE</string>
-    <string name="onboarding_error_key_length">Igodo kò dára - ọ gbọ́dọ̀ jẹ́ herufi 64 hex.</string>
+    <string name="peer_purge_location_sent">A ti fi àṣẹ láti pa GBOGBO ipò rẹ́ ránṣẹ́ sí %1$s</string>
+    <string name="peer_purge_messages_sent">A ti fi àṣẹ láti pa GBOGBO ìfiránṣẹ́ rẹ́ ránṣẹ́ sí %1$s</string>
+    <string name="onboarding_error_key_length">Kókó kò dára - ó gbọ́dọ̀ jẹ́ àmì hex 64.</string>
     <string name="onboarding_error_key_range">Kókó ìkọ̀kọ̀ kò dára.</string>
-    <string name="onboarding_error_hex">Usoro hex kò dára.</string>
-    <string name="onboarding_error_import_failed">Ịbubata igodo dara: %1$s</string>
+    <string name="onboarding_error_hex">Ìlànà hex kò dára.</string>
+    <string name="onboarding_error_import_failed">Gbígbé kókó wọlé kùnà: %1$s</string>
     <string name="settings_queued_none">Kò sí ìránṣẹ́ tó ń dúró ní ìlà</string>
     <string name="settings_queued_none_subtitle">Gbogbo àwọn ìṣẹ̀lẹ̀ ni a ti fi ránṣẹ́ sí àwọn relay</string>
     <string name="settings_queued_messages">Àwọn ìránṣẹ́ tó ń dúró ní ìlà</string>
@@ -1074,6 +1075,9 @@
     <string name="geo_export_kml">Gbé jáde bi KML</string>
     <string name="geo_import_empty">A kò rí agbègbè geofence kankan nínú fáìlì yẹn</string>
     <string name="geo_import_done">A gbé agbègbè %1$d wọlé</string>
+    <string name="geo_import_skipped">A fo: %1$d</string>
+    <string name="alert_report_at_start">Sọ fún mi tí wọ́n bá ti wà níbẹ̀</string>
+    <string name="alert_report_at_start_sub">Nígbà tí ìṣètò bá bẹ̀rẹ̀, ìmúdójúìwọ̀n wọn tó kàn yóò ta ọ́ lólobó tí wọ́n bá ti wà níbẹ̀.</string>
     <string name="geo_file_failed">A kò lè kà tàbí kọ fáìlì yẹn</string>
     <string name="contacts_cd_show_on_map">Fi hàn lórí maapu</string>
     <string name="settings_bubble_color">Àwọ̀ bọ́bù</string>
@@ -1085,7 +1089,7 @@
     <string name="settings_bubble_color_pink">Píńkì</string>
     <string name="chat_cd_show_all_reactions">Fi gbogbo èsì hàn</string>
     <string name="circle_reactions_title">Èsì</string>
-    <string name="circle_reactions_close">Mechie</string>
+    <string name="circle_reactions_close">Tì í</string>
     <string name="chat_react_title">Dáhùn</string>
     <string name="chat_react_with">Fi %1$s dáhùn</string>
     <string name="chat_remove_reaction">Yọ èsì kúrò</string>

@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">သင့်ကြီးကြပ်သူက တောင်းဆိုချက်ကို ငြင်းပယ်လိုက်ပါသည် - ကြီးကြပ်မှုမုဒ်ကို ပိတ်လိုက်ပါပြီ</string>
     <string name="notif_tracking_alert_title">ခြေရာခံမှု သတိပေးချက်</string>
     <string name="notif_live_watch_title">%1$s က သင့်ကို တိုက်ရိုက်ကြည့်နေသည်</string>
+    <string name="notif_watch_title">%1$s က သင့်တည်နေရာကို ကြည့်နေသည်</string>
     <string name="notif_live_watch_text">သင့်တည်နေရာကို အချိန်နှင့်တစ်ပြေးညီ အပ်ဒိတ်လုပ်နေသည်။</string>
     <string name="notif_live_watch_text_low_battery">ဘက်ထရီ နည်းနေစဉ် တိုက်ရိုက်အပ်ဒိတ်များကို ခေတ္တရပ်ထားသည်။</string>
     <string name="notif_tracking_proximity">%1$s က သင့်အနီးအနားသို့ ရောက်ရှိခြင်း သတိပေးချက် ရရှိသည်</string>
@@ -1074,6 +1075,9 @@
     <string name="geo_export_kml">KML အဖြစ် တင်ပို့</string>
     <string name="geo_import_empty">ဤဖိုင်တွင် ဂျီအိုဖဲန်စ် ဧရိယာ မတွေ့ပါ</string>
     <string name="geo_import_done">ဧရိယာ %1$d ခု တင်သွင်းပြီး</string>
+    <string name="geo_import_skipped">ကျော်ခဲ့သည် - %1$d</string>
+    <string name="alert_report_at_start">ရောက်နေပြီးသားဆိုရင် ပြောပါ</string>
+    <string name="alert_report_at_start_sub">အချိန်ဇယားစတင်ချိန်တွင် ထိုနေရာ၌ ရောက်နေပြီးသားဖြစ်ပါက ၎င်းတို့၏ နောက်ထပ်အပ်ဒိတ်တွင် သင့်ကို အသိပေးပါမည်။</string>
     <string name="geo_file_failed">ထိုဖိုင်ကို ဖတ်၍ မရပါ</string>
     <string name="contacts_cd_show_on_map">မြေပုံပေါ်တွင် ပြရန်</string>
     <string name="settings_bubble_color">ပူဖောင်းအရောင်</string>
