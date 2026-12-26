@@ -1110,6 +1110,7 @@
     <string name="notif_geofence_inside_title">%1$s znajduje się wewnątrz %2$s</string>
     <string name="notif_tracking_geofence_unnamed">%1$s otrzymał alert, że wszedłeś lub wyszedłeś z geofence</string>
     <string name="geo_shape">Kształt</string>
+    <string name="geo_color">Kolor</string>
     <string name="geo_shape_circle">Okrąg</string>
     <string name="geo_shape_polygon">Wielokąt</string>
     <string name="geo_polygon_summary">Wielokąt • %1$d punktów</string>

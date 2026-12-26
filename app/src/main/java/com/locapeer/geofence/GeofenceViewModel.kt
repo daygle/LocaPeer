@@ -66,8 +66,8 @@ class GeofenceViewModel @Inject constructor(
     // --- Geofence areas ---
     // Writes run to completion: the user may leave right after starting one.
 
-    fun createArea(name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String? = null) {
-        launchToCompletion { geofenceDao.upsert(newArea(name, lat, lng, radiusMetres, polygon)) }
+    fun createArea(name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String?, color: GeofenceColor) {
+        launchToCompletion { geofenceDao.upsert(newArea(name, lat, lng, radiusMetres, polygon, color)) }
     }
 
     /**
@@ -78,7 +78,7 @@ class GeofenceViewModel @Inject constructor(
         launchToCompletion {
             val added = try {
                 val known = geofenceDao.getAllGeofences().first().mapTo(HashSet(), ::sameAreaKey)
-                val new = areas.map { newArea(it.name, it.lat, it.lng, it.radiusMetres, it.polygon) }
+                val new = areas.map { newArea(it.name, it.lat, it.lng, it.radiusMetres, it.polygon, it.color) }
                     .filter { known.add(sameAreaKey(it)) }
                 geofenceDao.upsertAll(new)
                 new.size
@@ -96,14 +96,15 @@ class GeofenceViewModel @Inject constructor(
     private fun sameAreaKey(area: GeofenceEntity): Any =
         area.name to (area.polygon ?: AreaShape(area.lat, area.lng, area.radiusMetres, polygon = null))
 
-    private fun newArea(name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String?) =
+    private fun newArea(name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String?, color: GeofenceColor) =
         GeofenceEntity(
             id = UUID.randomUUID().toString(),
             name = capAreaName(name),
             lat = lat,
             lng = lng,
             radiusMetres = radiusMetres,
-            polygon = polygon
+            polygon = polygon,
+            color = color.id
         )
 
     fun updateArea(area: GeofenceEntity) {

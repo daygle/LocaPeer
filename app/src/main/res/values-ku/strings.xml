@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s di hundirê %2$s de ye</string>
     <string name="notif_tracking_geofence_unnamed">%1$s hişyariyek wergirt ku tu ketî nav an jî derketî ji geofence</string>
     <string name="geo_shape">Şêwe</string>
+    <string name="geo_color">Reng</string>
     <string name="geo_shape_circle">Bazne</string>
     <string name="geo_shape_polygon">Pirgoşe</string>
     <string name="geo_polygon_summary">Pirgoşe • %1$d xal</string>

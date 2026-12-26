@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s a(z) %2$s területén belül van</string>
     <string name="notif_tracking_geofence_unnamed">%1$s értesítést kapott arról, hogy belépett egy geofence-be vagy kilépett onnan</string>
     <string name="geo_shape">Alakzat</string>
+    <string name="geo_color">Szín</string>
     <string name="geo_shape_circle">Kör</string>
     <string name="geo_shape_polygon">Sokszög</string>
     <string name="geo_polygon_summary">Sokszög • %1$d pont</string>

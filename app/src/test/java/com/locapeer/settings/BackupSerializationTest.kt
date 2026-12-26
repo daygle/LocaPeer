@@ -53,7 +53,7 @@ class BackupSerializationTest {
         ),
         geofences = listOf(
             // A polygon fence, so the ring survives export/import unchanged.
-            GeofenceBackup("g1", "Home", 51.5, -0.1, 150, polygon = "51.5,-0.1;51.51,-0.1;51.51,-0.09")
+            GeofenceBackup("g1", "Home", 51.5, -0.1, 150, polygon = "51.5,-0.1;51.51,-0.1;51.51,-0.09", color = "GREEN")
         ),
         geofenceAssignments = listOf(
             GeofenceAssignmentBackup(

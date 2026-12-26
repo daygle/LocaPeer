@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s د %2$s دننه دی</string>
     <string name="notif_tracking_geofence_unnamed">%1$s خبرتیا ترلاسه کړه چې تاسو جیوفینس ته ننوتئ یا ترې ووتئ</string>
     <string name="geo_shape">بڼه</string>
+    <string name="geo_color">رنګ</string>
     <string name="geo_shape_circle">دایره</string>
     <string name="geo_shape_polygon">څو اړخیز</string>
     <string name="geo_polygon_summary">څو اړخیز • %1$d نقطې</string>

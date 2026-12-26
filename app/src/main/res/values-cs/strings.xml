@@ -1110,6 +1110,7 @@
     <string name="notif_geofence_inside_title">%1$s je uvnitř %2$s</string>
     <string name="notif_tracking_geofence_unnamed">%1$s obdržel upozornění, že jste vstoupili do geofence nebo z ní odešli</string>
     <string name="geo_shape">Tvar</string>
+    <string name="geo_color">Barva</string>
     <string name="geo_shape_circle">Kruh</string>
     <string name="geo_shape_polygon">Mnohoúhelník</string>
     <string name="geo_polygon_summary">Mnohoúhelník • %1$d bodů</string>

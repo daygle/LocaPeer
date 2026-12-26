@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">Nasa loob ng %2$s ang %1$s</string>
     <string name="notif_tracking_geofence_unnamed">Nakatanggap ang %1$s ng alerto na pumasok o lumabas ka sa isang geofence</string>
     <string name="geo_shape">Hugis</string>
+    <string name="geo_color">Kulay</string>
     <string name="geo_shape_circle">Bilog</string>
     <string name="geo_shape_polygon">Poligono</string>
     <string name="geo_polygon_summary">Poligono • %1$d puntos</string>

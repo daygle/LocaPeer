@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
@@ -60,5 +61,13 @@ class MarkerIconFactoryTest {
         val blue = MarkerIconFactory.directionArrow(context, "Ada", "#1976D2", false, false)
         assertSame(red, redAgain)
         assertNotSame(red, blue)
+    }
+
+    @Test
+    fun `a contact has the colour they chose, or one from their name`() {
+        assertEquals(0xFF123456.toInt(), contactColor("Ada", "#123456"))
+        assertEquals(contactColor("Ada", ""), contactColor("Ada", "not a colour"))
+        val byName = listOf("Ada", "Bob", "Cleo", "Dan").map { contactColor(it, "") }
+        assertTrue(byName.toSet().size > 1)
     }
 }

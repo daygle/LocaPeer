@@ -5,6 +5,7 @@ import com.locapeer.data.entity.PROXIMITY_RADIUS_CHOICES
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.data.entity.ProximityAlertEntity
+import com.locapeer.geofence.GeofenceColor
 import com.locapeer.geofence.MAX_AREA_RADIUS_M
 import com.locapeer.geofence.MIN_AREA_RADIUS_M
 import com.locapeer.geofence.areaRadiusMetres
@@ -75,7 +76,7 @@ internal object BackupValidation {
             if (backup.radiusMetres !in MIN_AREA_RADIUS_M..MAX_AREA_RADIUS_M) return null
             backup.copy(id = id, name = backup.name.trim().take(MAX_NAME_CHARS), polygon = null)
         }
-        return normalized
+        return normalized.copy(color = GeofenceColor.fromId(backup.color).id)
     }
 
     /**

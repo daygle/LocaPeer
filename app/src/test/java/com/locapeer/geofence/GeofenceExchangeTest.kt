@@ -356,4 +356,26 @@ class GeofenceExchangeTest {
         val names = GeofenceExchange.parse(multiPolygon("x".repeat(300), listOf(1.0, 2.0))).areas.map { it.name }
         assertEquals(listOf("x".repeat(MAX_AREA_NAME_CHARS), "x".repeat(MAX_AREA_NAME_CHARS - 4) + " (2)"), names)
     }
+
+    @Test
+    fun `an area's colour survives both formats`() {
+        val areas = listOf(circle.copy(color = "BLUE"), polygon.copy(color = "ORANGE"), circle)
+        val expected = listOf(GeofenceColor.BLUE, GeofenceColor.ORANGE, GeofenceColor.PURPLE)
+        assertEquals(expected, parse(GeofenceExchange.exportGeoJson(areas)).map { it.color })
+        assertEquals(expected, parse(GeofenceExchange.exportKml(areas)).map { it.color })
+    }
+
+    @Test
+    fun `an area without a colour we know is imported in the default one`() {
+        val geoJson = GeofenceExchange.exportGeoJson(listOf(circle))
+        val kml = GeofenceExchange.exportKml(listOf(circle))
+        val files = listOf(
+            geoJson.replace("PURPLE", "#ff0000"), geoJson.replace(",\"color\":\"PURPLE\"", ""),
+            kml.replace("PURPLE", "#ff0000"), kml.replace("<Data name=\"color\"><value>PURPLE</value></Data>", "")
+        )
+        files.forEach {
+            assertFalse(it.contains("PURPLE"))
+            assertEquals(GeofenceColor.DEFAULT, parse(it).single().color)
+        }
+    }
 }

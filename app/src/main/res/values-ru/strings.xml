@@ -1110,6 +1110,7 @@
     <string name="notif_geofence_inside_title">%1$s находится внутри %2$s</string>
     <string name="notif_tracking_geofence_unnamed">%1$s получил уведомление о том, что вы вошли в геозону или вышли из неё</string>
     <string name="geo_shape">Форма</string>
+    <string name="geo_color">Цвет</string>
     <string name="geo_shape_circle">Круг</string>
     <string name="geo_shape_polygon">Многоугольник</string>
     <string name="geo_polygon_summary">Многоугольник • %1$d точек</string>

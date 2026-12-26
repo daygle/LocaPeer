@@ -21,7 +21,8 @@ import org.xml.sax.InputSource
  * Import/export of geofence areas as GeoJSON or KML, the two formats other mapping tools
  * understand. Circles have no native representation in either format, so they are written
  * as a Point with a `radiusMetres` property (a KML ExtendedData value) and read back that
- * way; polygons are written as standard Polygon geometries.
+ * way; polygons are written as standard Polygon geometries. An area's colour is a `color` value of
+ * the same kind, holding a [GeofenceColor] id.
  */
 object GeofenceExchange {
 
@@ -30,7 +31,8 @@ object GeofenceExchange {
         val lat: Double,
         val lng: Double,
         val radiusMetres: Int,
-        val polygon: String?
+        val polygon: String?,
+        val color: GeofenceColor = GeofenceColor.DEFAULT
     )
 
     /**
@@ -118,6 +120,7 @@ object GeofenceExchange {
                 buildJsonObject {
                     put("name", area.name)
                     if (ring == null) put("radiusMetres", area.radiusMetres)
+                    put("color", GeofenceColor.fromId(area.color).id)
                 }
             )
             put("geometry", geometry)
@@ -141,10 +144,13 @@ object GeofenceExchange {
                 append("    <Point><coordinates>")
                 append(area.lng).append(',').append(area.lat).append(",0")
                 append("</coordinates></Point>\n")
-                append("    <ExtendedData><Data name=\"radiusMetres\"><value>")
-                append(area.radiusMetres)
-                append("</value></Data></ExtendedData>\n")
             }
+            append("    <ExtendedData>")
+            if (ring == null) {
+                append("<Data name=\"radiusMetres\"><value>").append(area.radiusMetres).append("</value></Data>")
+            }
+            append("<Data name=\"color\"><value>").append(GeofenceColor.fromId(area.color).id).append("</value></Data>")
+            append("</ExtendedData>\n")
             append("  </Placemark>\n")
         }
         append("</Document>\n</kml>\n")
@@ -211,11 +217,12 @@ object GeofenceExchange {
             ?: fallbackBase.takeIf { it.isNotBlank() }
             ?: "Area ${index + 1}"
         val coordinates = geometry["coordinates"].jsonArray() ?: return emptyList()
+        val color = GeofenceColor.fromId(properties?.string("color"))
         return when (geometry.string("type")) {
-            "Point" -> listOf { circleFromJson(name, coordinates, properties) }
-            "Polygon" -> listOf { areaForRing(name, ringFromJson(coordinates.firstOrNull().jsonArray())) }
+            "Point" -> listOf { circleFromJson(name, coordinates, properties)?.copy(color = color) }
+            "Polygon" -> listOf { areaForRing(name, ringFromJson(coordinates.firstOrNull().jsonArray()), color) }
             "MultiPolygon" -> coordinates.mapIndexed { part, polygon ->
-                { areaForRing(partName(name, part), ringFromJson(polygon.jsonArray()?.firstOrNull().jsonArray())) }
+                { areaForRing(partName(name, part), ringFromJson(polygon.jsonArray()?.firstOrNull().jsonArray()), color) }
             }
             else -> emptyList()
         }
@@ -288,30 +295,33 @@ object GeofenceExchange {
             ?.takeIf { it.isNotBlank() }
             ?: fallbackBase.takeIf { it.isNotBlank() }
             ?: "Area ${index + 1}"
+        val color = GeofenceColor.fromId(placemark.data("color"))
         val polygons = placemark.descendants("Polygon")
         if (polygons.isNotEmpty()) {
             return polygons.mapIndexed { part, polygon ->
                 {
                     val coordinates = polygon.descendant("outerBoundaryIs")?.descendant("coordinates")?.textContent
-                    areaForRing(partName(name, part), parseCoordinates(coordinates))
+                    areaForRing(partName(name, part), parseCoordinates(coordinates), color)
                 }
             }
         }
         val point = placemark.descendant("Point") ?: return emptyList()
-        return listOf { circleFromPoint(name, point, placemark) }
+        return listOf { circleFromPoint(name, point, placemark)?.copy(color = color) }
     }
 
     private fun circleFromPoint(name: String, point: Element, placemark: Element): ImportedArea? {
         val pair = parseCoordinates(point.descendant("coordinates")?.textContent)?.firstOrNull() ?: return null
         if (!validPoint(pair.first, pair.second)) return null
-        val radius = placemark.descendants("Data")
-            .firstOrNull { it.getAttribute("name") in setOf("radiusMetres", "radius") }
-            ?.child("value")?.textContent?.toDoubleOrNull()
+        val radius = placemark.data("radiusMetres", "radius")?.toDoubleOrNull()
             ?: DEFAULT_RADIUS_M.toDouble()
         return ImportedArea(name, pair.first, pair.second, clampRadius(radius), null)
     }
 
-    private fun areaForRing(name: String, points: List<Pair<Double, Double>>?): ImportedArea? {
+    /** The ExtendedData value stored under the first of [names] in the file. */
+    private fun Element.data(vararg names: String): String? =
+        descendants("Data").firstOrNull { it.getAttribute("name") in names }?.child("value")?.textContent?.trim()
+
+    private fun areaForRing(name: String, points: List<Pair<Double, Double>>?, color: GeofenceColor): ImportedArea? {
         // Closed rings repeat the first point at the end, and a traced one may repeat any point.
         val all = points.orEmpty()
         val drawn = all.filterIndexed { i, point -> point != all[(i + 1) % all.size] }
@@ -321,7 +331,7 @@ object GeofenceExchange {
         if (!GeoMath.isRingSimple(open)) return null
         val (lat, lng) = GeoMath.ringCentroid(open)
         val radius = clampRadius(GeoMath.ringBoundingRadiusMetres(open))
-        return ImportedArea(name, lat, lng, radius, GeofencePolygon.encode(open))
+        return ImportedArea(name, lat, lng, radius, GeofencePolygon.encode(open), color)
     }
 
     /**

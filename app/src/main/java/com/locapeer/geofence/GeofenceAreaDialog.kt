@@ -94,7 +94,7 @@ internal fun GeofenceAreaDialog(
     existing: GeofenceEntity?,
     addressSearchEnabled: Boolean,
     onDismiss: () -> Unit,
-    onSave: (name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String?) -> Unit
+    onSave: (name: String, lat: Double, lng: Double, radiusMetres: Int, polygon: String?, color: GeofenceColor) -> Unit
 ) {
     val context = LocalContext.current
     val fusedLocation = remember { LocationServices.getFusedLocationProviderClient(context) }
@@ -105,6 +105,7 @@ internal fun GeofenceAreaDialog(
     var polygonPoints by remember { mutableStateOf(existingRing ?: emptyList()) }
 
     var name by remember { mutableStateOf(existing?.name ?: "") }
+    var color by remember { mutableStateOf(GeofenceColor.fromId(existing?.color)) }
     var latText by remember { mutableStateOf(existing?.lat?.let { formatCoord(it) } ?: "") }
     var lngText by remember { mutableStateOf(existing?.lng?.let { formatCoord(it) } ?: "") }
     var radiusText by remember { mutableStateOf((existing?.radiusMetres ?: 500).toString()) }
@@ -281,13 +282,14 @@ internal fun GeofenceAreaDialog(
                                         coordinateToSave(lat!!, latText, existing?.lat),
                                         coordinateToSave(lng!!, lngText, existing?.lng),
                                         radiusValue!!,
-                                        null
+                                        null,
+                                        color
                                     )
                                     GeofenceShape.POLYGON -> {
                                         val (cLat, cLng) = GeoMath.ringCentroid(polygonPoints)
                                         val boundingRadius =
                                             areaRadiusMetres(GeoMath.ringBoundingRadiusMetres(polygonPoints))
-                                        onSave(name, cLat, cLng, boundingRadius, GeofencePolygon.encode(polygonPoints))
+                                        onSave(name, cLat, cLng, boundingRadius, GeofencePolygon.encode(polygonPoints), color)
                                     }
                                 }
                             },
@@ -317,6 +319,7 @@ internal fun GeofenceAreaDialog(
                         radiusMetres = radiusForMap,
                         polygon = polygonPoints,
                         polygonMode = shape == GeofenceShape.POLYGON,
+                        color = color,
                         initialCamera = initialCamera,
                         recenterTo = recenterTo,
                         onRecentered = { recenterTo = null },
@@ -464,6 +467,8 @@ internal fun GeofenceAreaDialog(
                             )
                         }
                     }
+
+                    GeofenceColorPicker(selected = color, onSelected = { color = it })
 
                     if (showAddressSearch) {
                         HorizontalDivider(thickness = 0.5.dp)

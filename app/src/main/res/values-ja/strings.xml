@@ -1066,6 +1066,7 @@
     <string name="notif_geofence_inside_title">%1$s は %2$s の内側にいます</string>
     <string name="notif_tracking_geofence_unnamed">%1$s に、ジオフェンスへの進入または退出のアラートが届きました</string>
     <string name="geo_shape">形状</string>
+    <string name="geo_color">色</string>
     <string name="geo_shape_circle">円</string>
     <string name="geo_shape_polygon">多角形</string>
     <string name="geo_polygon_summary">多角形 • %1$d 個の点</string>

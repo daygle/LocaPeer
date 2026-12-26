@@ -1067,6 +1067,7 @@
     <string name="notif_geofence_inside_title">%1$s သည် %2$s အတွင်းတွင် ရှိသည်</string>
     <string name="notif_tracking_geofence_unnamed">သင်သည် ဘူမိစည်းမျဉ်း အတွင်းသို့ ဝင်ခြင်း သို့မဟုတ် ထွက်ခြင်းရှိကြောင်း သတိပေးချက်ကို %1$s ရရှိခဲ့သည်</string>
     <string name="geo_shape">ပုံသဏ္ဌာန်</string>
+    <string name="geo_color">အရောင်</string>
     <string name="geo_shape_circle">စက်ဝိုင်း</string>
     <string name="geo_shape_polygon">ဗဟုဂံ</string>
     <string name="geo_polygon_summary">ဗဟုဂံ • အမှတ် %1$d ခု</string>

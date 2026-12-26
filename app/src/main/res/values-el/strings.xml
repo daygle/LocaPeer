@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">Το %1$s βρίσκεται μέσα στο %2$s</string>
     <string name="notif_tracking_geofence_unnamed">Το %1$s έλαβε ειδοποίηση ότι μπήκατε ή βγήκατε από ένα geofence</string>
     <string name="geo_shape">Σχήμα</string>
+    <string name="geo_color">Χρώμα</string>
     <string name="geo_shape_circle">Κύκλος</string>
     <string name="geo_shape_polygon">Πολύγωνο</string>
     <string name="geo_polygon_summary">Πολύγωνο • %1$d σημεία</string>

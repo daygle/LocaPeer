@@ -1083,6 +1083,7 @@
     <string name="notif_geofence_inside_title">%1$s داخل %2$s است</string>
     <string name="notif_tracking_geofence_unnamed">%1$s هشداری دریافت کرد که شما وارد یک محدوده جغرافیایی شده‌اید یا از آن خارج شده‌اید</string>
     <string name="geo_shape">شکل</string>
+    <string name="geo_color">رنگ</string>
     <string name="geo_shape_circle">دایره</string>
     <string name="geo_shape_polygon">چندضلعی</string>
     <string name="geo_polygon_summary">چندضلعی • %1$d نقطه</string>

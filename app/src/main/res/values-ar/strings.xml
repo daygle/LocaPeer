@@ -1143,6 +1143,7 @@
     <string name="notif_geofence_inside_title">%1$s داخل %2$s</string>
     <string name="notif_tracking_geofence_unnamed">تلقّى %1$s تنبيهًا بدخولك أو خروجك من سياج جغرافي</string>
     <string name="geo_shape">الشكل</string>
+    <string name="geo_color">اللون</string>
     <string name="geo_shape_circle">دائرة</string>
     <string name="geo_shape_polygon">مضلع</string>
     <string name="geo_polygon_summary">مضلع • %1$d نقاط</string>

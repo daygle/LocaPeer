@@ -427,4 +427,11 @@ class BackupValidationTest {
         assertEquals("r1", Json.decodeFromString<List<ScheduleRule>>(restored.scheduleRules).single().id)
         assertEquals("[]", BackupValidation.proximityAlert(ProximityAlertBackup(500, true, "junk"), "peer").scheduleRules)
     }
+
+    @Test
+    fun `an area keeps its colour, and one from an older backup gets the default`() {
+        assertEquals("GREEN", BackupValidation.geofence(area().copy(color = "GREEN"))!!.color)
+        assertEquals("PURPLE", BackupValidation.geofence(area())!!.color)
+        assertEquals("PURPLE", BackupValidation.geofence(area().copy(color = "beige"))!!.color)
+    }
 }

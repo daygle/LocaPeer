@@ -1067,6 +1067,7 @@
     <string name="notif_geofence_inside_title">%1$s อยู่ภายใน %2$s</string>
     <string name="notif_tracking_geofence_unnamed">%1$s ได้รับการแจ้งเตือนว่าคุณเข้าหรือออกจากพื้นที่ภูมิศาสตร์</string>
     <string name="geo_shape">รูปร่าง</string>
+    <string name="geo_color">สี</string>
     <string name="geo_shape_circle">วงกลม</string>
     <string name="geo_shape_polygon">รูปหลายเหลี่ยม</string>
     <string name="geo_polygon_summary">รูปหลายเหลี่ยม • %1$d จุด</string>
