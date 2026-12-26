@@ -3,6 +3,7 @@ package com.locapeer.settings
 import android.app.Application
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -21,9 +22,14 @@ class MapChoicesTest {
         assertEquals(false, prefs.settings.first().mapTilted)
         prefs.setMapDark(false)
         prefs.setMapTilted(true)
-        assertEquals(false, prefs.settings.first().mapDark)
-        assertEquals(true, prefs.settings.first().mapTilted)
+        prefs.awaitChoices(dark = false, tilted = true)
         prefs.setMapDark(null)
-        assertNull(prefs.settings.first().mapDark)
+        prefs.awaitChoices(dark = null, tilted = true)
+    }
+
+    /** The settings are cached, and a write reaches the cache a moment later. */
+    private suspend fun AppPreferences.awaitChoices(dark: Boolean?, tilted: Boolean) = withTimeout(10_000) {
+        settings.first { it.mapDark == dark && it.mapTilted == tilted }
+        Unit
     }
 }
