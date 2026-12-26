@@ -74,17 +74,18 @@ private val KEEPALIVE_PROBE_FRAME =
     "[\"REQ\",\"$KEEPALIVE_SUBSCRIPTION_ID\",{\"ids\":[\"${"0".repeat(64)}\"],\"limit\":1}]"
 
 /**
- * How much a relay must have sent since the last tick for an unanswered probe to be excused. The
- * answer waits behind whatever the relay is already sending, and on a very slow link one photo
- * takes longer than an interval; dropping the socket then would only start it over. Far above
- * what WebSocket pings add up to, so a relay that sends nothing else is still recycled.
+ * How much a relay must have sent to count as being in the middle of a large message. While it is,
+ * its answer to a probe waits behind that message, and on a very slow link one photo takes longer
+ * than an interval; dropping the socket then would only start it over. Far above what WebSocket
+ * pings add up to, so a relay that sends nothing else is still recycled.
  */
-internal const val KEEPALIVE_PROGRESS_BYTES = 4 * 1024L
+internal const val LARGE_MESSAGE_BYTES = 4 * 1024L
 
 private const val KEEPALIVE_CLOSE_FRAME = "[\"CLOSE\",\"$KEEPALIVE_SUBSCRIPTION_ID\"]"
 // A connection must stay open this long before a close resets the reconnect backoff.
 private const val STABLE_CONNECTION_NANOS = 60_000_000_000L
-// A relay silent this long during catch-up no longer holds back the catch-up checkpoint.
+// A relay silent this long during catch-up no longer holds back the catch-up checkpoint, unless a
+// large message from it is still arriving.
 private const val SILENT_RELAY_TIMEOUT_MS = 60_000L
 // Offline-queue bounds for HEARTBEAT events (see PendingMessageDao). Location beats are
 // self-superseding, so unlike queued messages they must not accumulate without limit
@@ -155,15 +156,18 @@ internal enum class KeepAliveAction { NONE, PROBE, WAIT, RECYCLE }
  * fresh probe when the relay has answered since the last one, and a recycle when the last
  * probe - sent at least a whole interval ago - is still unanswered. That matches the detection
  * latency of a WebSocket ping, which fails the socket when a pong is missing by the next ping.
- * A relay still in the middle of a large message ([receivedSinceLastTick] bytes) is waited for.
+ * A relay still in the middle of a large message ([receivedSinceLastTick] bytes) is waited for,
+ * and so is one that may not have the probe yet because this phone is [stillSending] what went
+ * out before it.
  */
 internal fun keepAliveAction(
     connected: Boolean,
     probeUnanswered: Boolean,
     receivedSinceLastTick: Long,
+    stillSending: Boolean,
 ): KeepAliveAction = when {
     !connected -> KeepAliveAction.NONE
-    probeUnanswered && receivedSinceLastTick >= KEEPALIVE_PROGRESS_BYTES -> KeepAliveAction.WAIT
+    probeUnanswered && (stillSending || receivedSinceLastTick >= LARGE_MESSAGE_BYTES) -> KeepAliveAction.WAIT
     probeUnanswered -> KeepAliveAction.RECYCLE
     else -> KeepAliveAction.PROBE
 }
@@ -355,7 +359,7 @@ class NostrRelayClient @Inject constructor(
     private val activeSubscriptions = mutableMapOf<String, NostrFilter>()
     private var nextHistoryRequest = 0L
 
-    private class HistoryRequest(val wireId: String, val filter: NostrFilter) {
+    private class HistoryRequest(val wireId: String, val filter: NostrFilter, sendTimeMs: Long) {
         var received = 0
         /** Oldest `created_at` delivered for this page, for paging a relay without cursors. */
         var oldestCreatedAt = Long.MAX_VALUE
@@ -366,8 +370,9 @@ class NostrRelayClient @Inject constructor(
         /** The relay answered CLOSED: no history will come, but none was delivered either, so
          *  this request never completes a catch-up on its own (see [catchUpFinishedEverywhere]). */
         var refused = false
-        /** Last time this relay sent anything for the request (monotonic ms). */
-        var lastActivityMs = android.os.SystemClock.elapsedRealtime()
+        /** Last time this relay sent anything for the request (monotonic ms). At first, when the
+         *  request can have reached it: on a slow link that waits for what went out before. */
+        var lastActivityMs = android.os.SystemClock.elapsedRealtime() + sendTimeMs
     }
 
     /**
@@ -381,7 +386,8 @@ class NostrRelayClient @Inject constructor(
         return relays.values.all { relay ->
             val request = relay.historyRequestFor(id)
             !relay.isConnected || request?.complete == true || request?.refused == true ||
-                (request != null && now - request.lastActivityMs >= SILENT_RELAY_TIMEOUT_MS)
+                (request != null && now - request.lastActivityMs >= SILENT_RELAY_TIMEOUT_MS &&
+                    !relay.isReceivingLargeMessage())
         }
     }
 
@@ -924,7 +930,8 @@ class NostrRelayClient @Inject constructor(
                 return
             }
             historyRequests[id]?.let { send(closeFrame(it.wireId)) }
-            val request = HistoryRequest("$HISTORY_SUBSCRIPTION_PREFIX${++nextHistoryRequest}", filter)
+            val wireId = "$HISTORY_SUBSCRIPTION_PREFIX${++nextHistoryRequest}"
+            val request = HistoryRequest(wireId, filter, acks.sendTimeMs())
             historyRequests[id] = request
             send(requestFrame(request.wireId, filter))
         }
@@ -1221,6 +1228,11 @@ class NostrRelayClient @Inject constructor(
         @Volatile private var unansweredProbeSocket: WebSocket? = null
         /** What the socket had received at the last keep-alive tick. Only the tick uses it. */
         private var receivedAtLastTick = 0L
+        /** What the socket had received when its last complete message was handed over. */
+        @Volatile private var receivedAtLastMessage = 0L
+        /** Until when the last probe may still be waiting to leave this phone (uptimeMillis, which
+         *  stops with the ticks while the CPU sleeps). */
+        private var probeSendingUntilMs = 0L
         /** When the last probe was sent (elapsedRealtime). */
         @Volatile private var probeSentAtMs = 0L
 
@@ -1239,20 +1251,28 @@ class NostrRelayClient @Inject constructor(
             problems[url]?.let { problems + (url to it.copy(retryAtMs = atMs)) } ?: problems
         }
 
+        private fun receivedOn(socket: WebSocket?): Long = socket?.request()?.tag(ReceivedBytes::class)?.total ?: 0L
+
+        /** Whether part of a large message is here and the rest is still to come. */
+        fun isReceivingLargeMessage(): Boolean =
+            receivedOn(webSocket) - receivedAtLastMessage >= LARGE_MESSAGE_BYTES
+
         /** One keep-alive step for this relay; see [keepAliveAction]. */
         fun keepAliveTick() {
             if (removed) return
             val socket = synchronized(connectLock) { webSocket.takeIf { isConnected } }
-            val received = socket?.request()?.tag(ReceivedBytes::class)?.total ?: 0L
+            val received = receivedOn(socket)
+            val nowMs = android.os.SystemClock.uptimeMillis()
             val action = keepAliveAction(
                 connected = socket != null,
                 probeUnanswered = socket != null && unansweredProbeSocket === socket,
                 receivedSinceLastTick = received - receivedAtLastTick,
+                stillSending = nowMs < probeSendingUntilMs,
             )
             receivedAtLastTick = received
             when (action) {
                 KeepAliveAction.NONE -> unansweredProbeSocket = null
-                KeepAliveAction.WAIT -> Log.d(TAG, "Still receiving a large message from $logHost")
+                KeepAliveAction.WAIT -> Log.d(TAG, "Still sending to or receiving from $logHost")
                 KeepAliveAction.RECYCLE -> {
                     Log.w(TAG, "No answer from $logHost since the last keep-alive probe; reconnecting")
                     unansweredProbeSocket = null
@@ -1262,6 +1282,7 @@ class NostrRelayClient @Inject constructor(
                 }
                 KeepAliveAction.PROBE -> {
                     unansweredProbeSocket = socket
+                    probeSendingUntilMs = nowMs + acks.sendTimeMs()
                     // A refused send means the socket is already closing; its own callback
                     // handles that, so there is nothing to wait for.
                     // Locked against sendTracked: an event stamped earlier must also go out earlier.
@@ -1387,7 +1408,7 @@ class NostrRelayClient @Inject constructor(
                 removeExpiredAcks()
                 // Monotonic clock, like the history timers above: a wall-clock correction must not
                 // change how old an unanswered send looks (see removeExpiredAcks).
-                acks.sent(wireId, frame, pendingRowId, android.os.SystemClock.elapsedRealtime(), innerId)
+                acks.sent(wireId, frame, pendingRowId, android.os.SystemClock.elapsedRealtime(), innerId, wire.length)
                 val ok = socket.send(wire)
                 if (!ok) acks.acknowledged(wireId)
                 ok
@@ -1499,6 +1520,7 @@ class NostrRelayClient @Inject constructor(
                         liveSynced.clear()
                         pendingAuthId = null
                         unansweredProbeSocket = null
+                        receivedAtLastMessage = 0L
                         isConnected = true
                     }
                 }
@@ -1516,6 +1538,7 @@ class NostrRelayClient @Inject constructor(
                 // Any frame proves the socket is alive, so clear an outstanding keep-alive
                 // probe before anything below can drop the frame (backpressure, size).
                 if (unansweredProbeSocket === webSocket) unansweredProbeSocket = null
+                receivedAtLastMessage = receivedOn(webSocket)
                 // While the inbound queue is full, skip everything except a relay's OK answers.
                 // Skipped events are replayed by resubscribeAll() once the queue drains, but an
                 // OK is never resent: dropping it left an accepted message showing as sending,
