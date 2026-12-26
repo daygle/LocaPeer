@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -73,8 +74,8 @@ internal fun NotificationHistoryContent(
                 },
                 actions = {
                     if (!records.isNullOrEmpty()) {
-                        TextButton(onClick = { confirmClear = true }) {
-                            Text(stringResource(R.string.common_delete))
+                        IconButton(onClick = { confirmClear = true }) {
+                            Icon(Icons.Default.DeleteSweep, contentDescription = stringResource(R.string.common_delete))
                         }
                     }
                 },

@@ -3,7 +3,9 @@ package com.locapeer.notifications
 import android.app.Application
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -40,18 +42,18 @@ class NotificationHistoryScreenTest {
         compose.onNodeWithText("24 Dec 2026", substring = true).assertExists()
         compose.onNodeWithText("05", substring = true).assertExists()
 
-        compose.onNodeWithText("Delete").performClick()
+        compose.onNodeWithContentDescription("Delete").performClick()
         assertEquals(0, cleared)
         compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithContentDescription("Delete").performClick()
         compose.onNodeWithText("Delete").performClick()
-        compose.onAllNodesWithText("Delete")[1].performClick()
         assertEquals(1, cleared)
     }
 
     @Test fun `an empty history says so and has nothing to clear`() {
         show(emptyList())
         compose.onNodeWithText("No notifications yet").assertExists()
-        compose.onAllNodesWithText("Delete").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Delete").assertCountEquals(0)
     }
 
     @Test fun `nothing is claimed while it is being read`() {
