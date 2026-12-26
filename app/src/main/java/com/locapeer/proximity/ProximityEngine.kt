@@ -1,41 +1,40 @@
 package com.locapeer.proximity
 
 import android.annotation.SuppressLint
-import com.locapeer.util.backgroundScope
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
+import android.location.Location
+import android.os.DeadObjectException
 import android.os.SystemClock
-import androidx.core.app.NotificationCompat
-import androidx.core.net.toUri
-import com.locapeer.MainActivity
+import android.util.Log
+import com.google.android.gms.location.CurrentLocationRequest
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.Task
 import com.locapeer.R
-import com.locapeer.crypto.CryptoUtils
-import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.ProximityAlertDao
 import com.locapeer.data.entity.HeartbeatEntity
-import com.locapeer.nostr.NostrEvent
-import com.locapeer.nostr.NostrEventKind
-import com.locapeer.nostr.NostrRelayClient
-import com.locapeer.settings.AppPreferences
+import com.locapeer.data.entity.ProximityAlertEntity
+import com.locapeer.notifications.ContactAlerts
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sharing.toScheduleRules
-import com.locapeer.subscriber.TrackingAlertPayload
+import com.locapeer.util.DisplayFormat
 import com.locapeer.util.GeoMath
+import com.locapeer.util.backgroundScope
 import dagger.hilt.android.qualifiers.ApplicationContext
-import com.google.android.gms.location.LocationServices
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.Json
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
 
+private const val TAG = "ProximityEngine"
 /** Limits on waiting for Play services to answer. A request it never answers would otherwise hold
  *  [ProximityEngine]'s location lock, and with it every proximity alert, until the app restarts. */
 private const val LAST_FIX_TIMEOUT_MS = 10_000L
@@ -51,13 +50,9 @@ class ProximityEngine @Inject constructor(
     @ApplicationContext private val context: Context,
     private val proximityAlertDao: ProximityAlertDao,
     private val proximityStateStore: ProximityStateStore,
-    private val relayClient: NostrRelayClient,
-    private val keyManager: KeyManager,
-    private val crypto: CryptoUtils,
-    private val prefs: AppPreferences,
-    private val notificationHistory: com.locapeer.notifications.NotificationHistory
+    private val contactAlerts: ContactAlerts
 ) {
-    private val scope = backgroundScope("ProximityEngine")
+    private val scope = backgroundScope(TAG)
     private var fusedLocation = LocationServices.getFusedLocationProviderClient(context)
     // Whether each peer is currently within their alert radius (with hysteresis), their
     // notification cooldown, and both values' persistence. Alerts fire on the outside→inside
@@ -67,16 +62,16 @@ class ProximityEngine @Inject constructor(
 
     // Cache of proximity alerts per peer device ID. Wrapped because ConcurrentHashMap rejects
     // null values, and "this peer has no alert" (the common case) must be cached too.
-    private class CachedAlert(val alert: com.locapeer.data.entity.ProximityAlertEntity?)
+    private class CachedAlert(val alert: ProximityAlertEntity?)
     private val alertsCache = ConcurrentHashMap<String, CachedAlert>()
     // Bumped before every cache clear. A lookup that started before an alert was switched
     // off, deleted or resized can finish after the clear; caching its result would keep the
     // old alert in force until an unrelated change. Results only stay cached if no clear
     // happened meanwhile.
-    private val alertsCacheGeneration = java.util.concurrent.atomic.AtomicLong()
+    private val alertsCacheGeneration = AtomicLong()
 
     // Cache our own location to avoid redundant FusedLocation calls when multiple peers pulse at once.
-    @Volatile private var cachedOwnLocation: android.location.Location? = null
+    @Volatile private var cachedOwnLocation: Location? = null
     @Volatile private var lastOwnLocationFetchAt = 0L
     /** When the last attempt found no usable fix (elapsedRealtime); 0 = none pending. */
     @Volatile private var lastOwnLocationFailureAt = 0L
@@ -112,7 +107,7 @@ class ProximityEngine @Inject constructor(
                     runCatching { proximityStateStore.storedPeerIds() }
                         .getOrDefault(emptySet())
                         .filter { it !in present }
-                        .forEach { peer -> stateCache.remove(peer) }
+                        .forEach { peer -> forgetState(peer) }
                 }
                 // An alert deleted outright releases its peer's nearby/cooldown state, so it
                 // can't leak into a later alert or accumulate for peers without one.
@@ -121,7 +116,7 @@ class ProximityEngine @Inject constructor(
                     alertWasActive.remove(peer)
                     announceOnNextEvaluation.remove(peer)
                 }
-                removed.forEach { peer -> stateCache.remove(peer) }
+                removed.forEach { peer -> forgetState(peer) }
                 alerts.forEach { alert ->
                     val before = alertWasActive.put(alert.peerDeviceId, alert.active)
                     if (before == false && alert.active) announceOnNextEvaluation += alert.peerDeviceId
@@ -132,26 +127,41 @@ class ProximityEngine @Inject constructor(
         }
     }
 
-    /** [positionAgeMs] is how old the peer's position already was when they sent it. */
-    @SuppressLint("MissingPermission")
-    suspend fun evaluate(peerHeartbeat: HeartbeatEntity, positionAgeMs: Long = 0L) {
-        val peerKey = peerHeartbeat.deviceId
-        newestHeartbeatAt.merge(peerKey, peerHeartbeat.timestamp) { a, b -> maxOf(a, b) }
+    /** A failed write must not end the collector: later alert changes would then go unnoticed. */
+    private suspend fun forgetState(peerId: String) {
+        try {
+            stateCache.remove(peerId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to clear a removed alert's state", e)
+        }
+    }
+
+    /** The peer's alert as it is now, or null when they have none or it is switched off. */
+    private suspend fun activeAlertFor(peerId: String): ProximityAlertEntity? {
         val generation = alertsCacheGeneration.get()
-        val alert = (alertsCache[peerKey]
-            ?: CachedAlert(proximityAlertDao.getForPeer(peerKey)).also {
+        val cached = alertsCache[peerId]
+            ?: CachedAlert(proximityAlertDao.getForPeer(peerId)).also {
                 // Put, then re-check: a clear between a check and the put would still let
                 // the stale entry in.
-                alertsCache[peerKey] = it
-                if (alertsCacheGeneration.get() != generation) alertsCache.remove(peerKey, it)
+                alertsCache[peerId] = it
+                if (alertsCacheGeneration.get() != generation) alertsCache.remove(peerId, it)
             }
-            ).alert ?: return
-        if (!alert.active) return
+        return cached.alert?.takeIf { it.active }
+    }
+
+    /** [positionAgeMs] is how old the peer's position already was when they sent it. */
+    suspend fun evaluate(peerHeartbeat: HeartbeatEntity, positionAgeMs: Long = 0L) {
+        val peerId = peerHeartbeat.deviceId
+        newestHeartbeatAt.merge(peerId, peerHeartbeat.timestamp) { a, b -> maxOf(a, b) }
+        // Without an alert there is no need for an own fix.
+        if (activeAlertFor(peerId) == null) return
 
         val ownLocation = getFreshOwnLocation() ?: return
-        // The alert may have been switched off, resized or deleted while the own-location
-        // fetch was suspended; a stale snapshot must not raise or update an alert.
-        if (alertsCacheGeneration.get() != generation) return
+        // Read again: the alert may have been switched off, resized or deleted while the
+        // own-location fetch was suspended.
+        val alert = activeAlertFor(peerId) ?: return
 
         // A stale own position only proves where we *were*; skip rather than raise or
         // re-arm an alert against it. getFreshOwnLocation already refuses fixes past
@@ -162,10 +172,8 @@ class ProximityEngine @Inject constructor(
         // assert a "nearby" that ended minutes ago. Both clock readings are used - the
         // sender's timestamp and our receive time - so clock skew can only make the
         // allowance larger, never smaller.
-        val peerFixAgeMs = maxOf(
-            System.currentTimeMillis() - peerHeartbeat.timestamp,
-            System.currentTimeMillis() - peerHeartbeat.receivedAt
-        ).coerceAtLeast(0L)
+        val peerFixAgeMs = (System.currentTimeMillis() - minOf(peerHeartbeat.timestamp, peerHeartbeat.receivedAt))
+            .coerceAtLeast(0L)
         // When the combined uncertainty exceeds the radius, "within radius" can't
         // be decided - this also keeps suburb-precision peers from false-alerting.
         val uncertainty = GeoMath.proximityUncertaintyM(
@@ -184,7 +192,6 @@ class ProximityEngine @Inject constructor(
         )
 
         val notificationSnapshot = decisionMutex.withLock {
-            val peerId = peerHeartbeat.deviceId
             // A newer position arrived while this one waited; that one decides.
             if (peerHeartbeat.timestamp < (newestHeartbeatAt[peerId] ?: 0L)) return@withLock null
             // Loading the persisted state here (not at process start) keeps a restart
@@ -212,7 +219,6 @@ class ProximityEngine @Inject constructor(
             // Hold: this reading can't decide, so keep the state (and any pending
             // re-enable announcement) for a sharper beat.
             val nearby = decision.nearby ?: return@withLock null
-            if (announce) announceOnNextEvaluation.remove(peerId)
             val notifiedAtMs = if (decision.notify) decision.notifiedAtMs else snapshot.lastNotifiedAtMs
             // Persist the transition (and a fresh cooldown) before acting on it, so a
             // restart right after an alert can't re-arm it or forget the cooldown. The
@@ -220,13 +226,29 @@ class ProximityEngine @Inject constructor(
             if (nearby != wasInside || decision.notify) {
                 stateCache.save(peerId, snapshot, ProximityPeerState(nearby, notifiedAtMs))
             }
+            // Only now: a failed save leaves the announcement for the next beat.
+            if (announce) announceOnNextEvaluation.remove(peerId)
             snapshot.takeIf { decision.notify }
         } ?: return
-        // Keep notification work outside the decision lock. Check the alert generation again
-        // after suspending so a removal/deactivation invalidates pending notifications too.
-        if (alertsCacheGeneration.get() != generation) return
-        sendNotification(peerHeartbeat.displayName, peerHeartbeat.deviceId, distanceMetres.toInt(), notificationSnapshot)
-        sendTrackingAlertToPeer(peerHeartbeat.deviceId, notificationSnapshot)
+        // Keep notification work outside the decision lock. This alert must still be the one the
+        // decision was made for. Only this one: the arrival is already recorded, so giving up
+        // because some other contact's alert changed would lose it for good.
+        if (activeAlertFor(peerId) != alert) return
+        val stillWanted: suspend () -> Boolean = { stateCache.isCurrent(peerId, notificationSnapshot) }
+        contactAlerts.show(
+            source = "proximity",
+            tag = peerId,
+            id = NOTIF_ID_PROXIMITY,
+            icon = R.drawable.ic_notif_location,
+            title = context.getString(R.string.notif_person_nearby, peerHeartbeat.displayName),
+            // The distance goes into the localized "%1$s from you" template, so it must not carry
+            // its own English suffix (that produced "500 m away from you").
+            text = context.getString(R.string.notif_distance_from_you, DisplayFormat.distanceValue(distanceMetres)),
+            personDeviceId = peerId,
+            personName = peerHeartbeat.displayName,
+            stillWanted = stillWanted
+        )
+        contactAlerts.tellPeer(peerId, type = "PROXIMITY", stillWanted = stillWanted)
     }
 
     /**
@@ -243,106 +265,13 @@ class ProximityEngine @Inject constructor(
         stateCache.remove(deviceId)
     }
 
-    private fun sendTrackingAlertToPeer(peerPubkey: String, snapshot: ProximityStateSnapshot) {
-        scope.launch {
-            try {
-                val (_, pubHex) = keyManager.ensureKeypair()
-                val myName = prefs.settings.first().displayName.ifBlank { context.getString(R.string.notif_someone) }
-                val payload = TrackingAlertPayload(
-                    type = "PROXIMITY",
-                    triggerName = myName
-                )
-                val event = NostrEvent.rumor(
-                    pubKeyHex = pubHex,
-                    kind = NostrEventKind.TRACKING_ALERT,
-                    content = Json.encodeToString(payload),
-                    tags = listOf(listOf("p", peerPubkey)),
-                    crypto = crypto
-                )
-                if (stateCache.isCurrent(peerPubkey, snapshot)) relayClient.publishEvent(event)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                android.util.Log.e("ProximityEngine", "Failed to send tracking alert to $peerPubkey", e)
-            }
-        }
-    }
-
-    private suspend fun sendNotification(personName: String, personDeviceId: String, distanceMetres: Int, snapshot: ProximityStateSnapshot) {
-        // Alert notifications honour the global switches and quiet hours (Settings -> Privacy).
-        // Only the notification is suppressed: the peer-side TRACKING_ALERT still sends.
-        val settings = prefs.settings.first()
-        if (!settings.alertNotificationsEnabled) return
-        if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
-        // The distance is inserted into the localized "%1$s from you" template, so it must
-        // not carry its own English suffix (that produced "500 m away from you").
-        val displayDistance = com.locapeer.util.DisplayFormat.distanceValue(distanceMetres.toDouble())
-
-        // A unique data URI keys each PendingIntent to its peer. The request code alone
-        // can't: extras don't take part in PendingIntent matching (Intent.filterEquals),
-        // so two peers whose deviceId hashCodes collide would share one PendingIntent and
-        // FLAG_UPDATE_CURRENT would overwrite the other's extras, routing its tap to the
-        // wrong contact.
-        val chatIntent = Intent(context, MainActivity::class.java).apply {
-            setPackage(context.packageName)
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            data = "locapeer-notif://proximity/$personDeviceId/chat".toUri()
-            putExtra("navigateTo", "chat")
-            putExtra("openChat", personDeviceId)
-            putExtra("peerName", personName)
-            putExtra(com.locapeer.EXTRA_CANCEL_NOTIF_TAG, personDeviceId)
-            putExtra(com.locapeer.EXTRA_CANCEL_NOTIF_ID, NOTIF_ID_PROXIMITY)
-            putExtra(com.locapeer.EXTRA_CANCEL_NOTIF_TOKEN, com.locapeer.util.NotificationCancelToken.get(context))
-        }
-        val chatPi = PendingIntent.getActivity(
-            context, "proximity:$personDeviceId:chat".hashCode(), chatIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val mapIntent = Intent(context, MainActivity::class.java).apply {
-            setPackage(context.packageName)
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            data = "locapeer-notif://proximity/$personDeviceId/map".toUri()
-            putExtra("navigateTo", "map")
-            putExtra("highlightPeer", personDeviceId)
-        }
-        val mapPi = PendingIntent.getActivity(
-            context, "proximity:$personDeviceId:map".hashCode(), mapIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val notification = NotificationCompat.Builder(context, com.locapeer.util.AppNotifications.CHANNEL_ALERTS)
-            .setSmallIcon(R.drawable.ic_notif_location)
-            .setContentTitle(context.getString(R.string.notif_person_nearby, personName))
-            .setContentText(context.getString(R.string.notif_distance_from_you, displayDistance))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(mapPi)
-            .addAction(R.drawable.ic_notif_message, context.getString(R.string.notif_message_person, personName), chatPi)
-            .setAutoCancel(true)
-            // Who is near you is location data: redact it on a locked screen.
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .build()
-        if (!stateCache.isCurrent(personDeviceId, snapshot)) return
-        notificationHistory.post(personDeviceId, NOTIF_ID_PROXIMITY, notification, personDeviceId)
-    }
-
-    private fun isDeadObject(e: Throwable): Boolean {
-        var cause: Throwable? = e
-        while (cause != null) {
-            if (cause is android.os.DeadObjectException) return true
-            cause = cause.cause
-        }
-        return false
-    }
-
     // Fused fixes and elapsedRealtimeNanos share the same boot-relative clock.
-    private fun android.location.Location.ageMs(): Long =
+    private fun Location.ageMs(): Long =
         (SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000L
 
-    private fun android.location.Location.isFreshForProximity(): Boolean = isOwnFixFresh(ageMs())
+    private fun Location.isFreshForProximity(): Boolean = isOwnFixFresh(ageMs())
 
-    @SuppressLint("MissingPermission")
-    private suspend fun getFreshOwnLocation(): android.location.Location? = ownLocationMutex.withLock {
+    private suspend fun getFreshOwnLocation(): Location? = ownLocationMutex.withLock {
         val now = SystemClock.elapsedRealtime()
         val cached = cachedOwnLocation
         if (cached != null && now - lastOwnLocationFetchAt < OWN_FIX_CACHE_MS &&
@@ -378,28 +307,8 @@ class ProximityEngine @Inject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun fetchLastLocation(): android.location.Location? = try {
-        withTimeoutOrNull(LAST_FIX_TIMEOUT_MS) {
-            suspendCancellableCoroutine<android.location.Location?> { cont ->
-                fusedLocation.lastLocation
-                    .addOnSuccessListener { cont.resume(it) }
-                    .addOnFailureListener {
-                        if (isDeadObject(it)) {
-                            fusedLocation = LocationServices.getFusedLocationProviderClient(context)
-                        }
-                        cont.resume(null)
-                    }
-                    .addOnCanceledListener { cont.resume(null) }
-            }
-        }
-    } catch (e: kotlinx.coroutines.CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        if (isDeadObject(e)) {
-            fusedLocation = LocationServices.getFusedLocationProviderClient(context)
-        }
-        null
-    }
+    private suspend fun fetchLastLocation(): Location? =
+        awaitFix(LAST_FIX_TIMEOUT_MS) { it.lastLocation }
 
     /**
      * One bounded active fix for proximity judgements: balanced power (proximity is
@@ -409,31 +318,44 @@ class ProximityEngine @Inject constructor(
      * failure; the caller only reaches this after the passive fix was absent or stale.
      */
     @SuppressLint("MissingPermission")
-    private suspend fun fetchCurrentLocation(): android.location.Location? = try {
-        withTimeoutOrNull(CURRENT_FIX_TIMEOUT_MS) {
-            suspendCancellableCoroutine<android.location.Location?> { cont ->
-                val request = com.google.android.gms.location.CurrentLocationRequest.Builder()
-                    .setPriority(com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY)
-                    .setMaxUpdateAgeMillis(OWN_FIX_STALE_MS)
-                    .setDurationMillis(15_000L)
-                    .build()
-                fusedLocation.getCurrentLocation(request, null)
+    private suspend fun fetchCurrentLocation(): Location? = awaitFix(CURRENT_FIX_TIMEOUT_MS) {
+        it.getCurrentLocation(
+            CurrentLocationRequest.Builder()
+                .setPriority(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                .setMaxUpdateAgeMillis(OWN_FIX_STALE_MS)
+                .setDurationMillis(15_000L)
+                .build(),
+            null
+        )
+    }
+
+    /** The answer to [request], or null when it fails or takes longer than [timeoutMs]. */
+    private suspend fun awaitFix(
+        timeoutMs: Long,
+        request: (FusedLocationProviderClient) -> Task<Location?>
+    ): Location? = try {
+        withTimeoutOrNull(timeoutMs) {
+            suspendCancellableCoroutine { cont ->
+                request(fusedLocation)
                     .addOnSuccessListener { cont.resume(it) }
                     .addOnFailureListener {
-                        if (isDeadObject(it)) {
-                            fusedLocation = LocationServices.getFusedLocationProviderClient(context)
-                        }
+                        reconnectIfDead(it)
                         cont.resume(null)
                     }
                     .addOnCanceledListener { cont.resume(null) }
             }
         }
-    } catch (e: kotlinx.coroutines.CancellationException) {
+    } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        if (isDeadObject(e)) {
+        reconnectIfDead(e)
+        null
+    }
+
+    /** Play services restarted: the old client would fail every later request too. */
+    private fun reconnectIfDead(e: Throwable) {
+        if (generateSequence(e) { it.cause }.any { it is DeadObjectException }) {
             fusedLocation = LocationServices.getFusedLocationProviderClient(context)
         }
-        null
     }
 }

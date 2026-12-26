@@ -98,7 +98,8 @@ private fun GlobalGeofencesScreen(
         }
     }
 
-    val nameByDevice = contacts.associate { it.deviceId to it.displayName }
+    // Without the nameless, so they fall back to "Unknown" instead of leaving a gap in a list.
+    val nameByDevice = contacts.filter { it.displayName.isNotBlank() }.associate { it.deviceId to it.displayName }
     val announcementsByFence = announcements.groupBy { it.geofenceId }
     val assignmentsByFence = assignments.groupBy { it.geofenceId }
 
@@ -357,7 +358,7 @@ private fun ContactGeofencesScreen(
     val assignments by remember(peerId) { vm.assignmentsForContact(peerId) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    val contactName = contacts.find { it.deviceId == peerId }?.displayName
+    val contactName = contacts.find { it.deviceId == peerId }?.displayName?.takeIf { it.isNotBlank() }
     val title = if (contactName != null) stringResource(R.string.geo_for_contact, contactName) else stringResource(R.string.settings_geofences)
 
     var showAssignDialog by remember { mutableStateOf(false) }
@@ -440,6 +441,7 @@ private fun ContactGeofencesScreen(
         AssignmentDialog(
             existing = editingAssignment,
             areas = areas,
+            assignedAreaIds = assignments.mapTo(HashSet()) { it.geofenceId },
             onDismiss = { showAssignDialog = false; editingAssignment = null },
             onSave = { geofenceId, trigger, scheduleRules ->
                 val current = editingAssignment

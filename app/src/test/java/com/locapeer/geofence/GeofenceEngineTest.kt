@@ -1,21 +1,16 @@
 package com.locapeer.geofence
 
 import android.content.Context
-import com.locapeer.crypto.CryptoUtils
-import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.ActiveGeofence
 import com.locapeer.data.dao.GeofenceAssignmentDao
 import com.locapeer.data.dao.GeofenceDao
 import com.locapeer.data.entity.GeofenceAssignmentEntity
 import com.locapeer.data.entity.GeofenceEntity
 import com.locapeer.data.entity.HeartbeatEntity
-import com.locapeer.nostr.NostrRelayClient
-import com.locapeer.settings.AppPreferences
-import com.locapeer.settings.AppSettings
+import com.locapeer.notifications.ContactAlerts
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -32,12 +27,12 @@ import org.mockito.Mockito.`when`
 /**
  * Behavioural tests for the polygon-specific paths in [GeofenceEngine]: the accuracy gate
  * before a polygon arrival counts, seeding the initial inside/outside state from the stored
- * previous heartbeat, and the per-area decoded-ring cache.
+ * previous heartbeat, and the per-area shape cache.
  *
- * The engine's observable effects are its notification bookkeeping and decoded ring cache,
+ * The engine's observable effects are its notification bookkeeping and shape cache,
  * both of which are read back by reflection rather than by asserting on Android
  * notifications: the transition decision (which is what these tests cover) writes the
- * cooldown entry before any Notification is built, so alert settings can stay disabled and
+ * cooldown entry before the alert is handed to [ContactAlerts], which is mocked here, so
  * no Android notification stack is needed.
  */
 class GeofenceEngineTest {
@@ -45,10 +40,6 @@ class GeofenceEngineTest {
     private lateinit var context: Context
     private lateinit var assignmentDao: GeofenceAssignmentDao
     private lateinit var geofenceDao: GeofenceDao
-    private lateinit var relayClient: NostrRelayClient
-    private lateinit var keyManager: KeyManager
-    private lateinit var crypto: CryptoUtils
-    private lateinit var prefs: AppPreferences
 
     private val deviceId = "peer-1"
     private val assignmentFlow = MutableStateFlow<List<GeofenceAssignmentEntity>>(emptyList())
@@ -124,19 +115,12 @@ class GeofenceEngineTest {
         context = mock(Context::class.java)
         assignmentDao = mock(GeofenceAssignmentDao::class.java)
         geofenceDao = mock(GeofenceDao::class.java)
-        relayClient = mock(NostrRelayClient::class.java)
-        keyManager = mock(KeyManager::class.java)
-        crypto = mock(CryptoUtils::class.java)
-        prefs = mock(AppPreferences::class.java)
 
         `when`(assignmentDao.observeAll()).thenReturn(assignmentFlow)
         `when`(geofenceDao.getAllGeofences()).thenReturn(geofenceFlow)
         `when`(context.getString(anyInt(), any(), any())).thenReturn("notification")
         `when`(context.getString(anyInt(), any())).thenReturn("notification")
         `when`(context.getString(anyInt())).thenReturn("notification")
-        // Alerts are suppressed so no Android Notification is built; the transition's
-        // cooldown bookkeeping still records that an alert was due.
-        `when`(prefs.settings).thenReturn(flowOf(AppSettings(alertNotificationsEnabled = false)))
 
         runBlocking {
             `when`(assignmentDao.getActiveGeofencesForDevice(deviceId))
@@ -148,11 +132,7 @@ class GeofenceEngineTest {
         context = context,
         geofenceAssignmentDao = assignmentDao,
         geofenceDao = geofenceDao,
-        relayClient = relayClient,
-        keyManager = keyManager,
-        crypto = crypto,
-        prefs = prefs,
-        notificationHistory = mock(com.locapeer.notifications.NotificationHistory::class.java)
+        contactAlerts = mock(ContactAlerts::class.java)
     )
 
     private fun insideState(engine: GeofenceEngine): Map<*, *> = readField(engine, "insideState") as Map<*, *>
@@ -160,7 +140,7 @@ class GeofenceEngineTest {
     private fun notifiedKeys(engine: GeofenceEngine): Set<*> =
         (readField(engine, "lastNotifiedAt") as Map<*, *>).keys
 
-    private fun ringCache(engine: GeofenceEngine): Map<*, *> = readField(engine, "ringCache") as Map<*, *>
+    private fun shapeCache(engine: GeofenceEngine): Map<*, *> = readField(engine, "shapeCache") as Map<*, *>
 
     private fun readField(engine: GeofenceEngine, name: String): Any? =
         GeofenceEngine::class.java.getDeclaredField(name).apply { isAccessible = true }.get(engine)
@@ -317,9 +297,70 @@ class GeofenceEngineTest {
     }
 
     @Test
+    fun `a coarse arrival first seen after a restart is reported by the sharper fix that follows`() {
+        activeFences = listOf(fence())
+        seedGeofenceRow()
+        val engine = engine()
+        val now = System.currentTimeMillis()
+        val outside = heartbeat(0.05, 0.05, accuracy = 10f, timestamp = now - 120_000)
+        val coarseInside = heartbeat(0.005, 0.005, accuracy = 2000f, timestamp = now - 60_000)
+        val sharpInside = heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now)
+
+        runBlocking {
+            engine.evaluate(coarseInside, previous = outside)
+            assertTrue(notifiedKeys(engine).isEmpty())
+            engine.evaluate(sharpInside, previous = coarseInside)
+        }
+
+        assertTrue(notifiedKeys(engine).contains("fence-1:$deviceId:enter"))
+    }
+
+    @Test
+    fun `a coarse stored heartbeat only seeds when it is clearly outside`() {
+        activeFences = listOf(fence())
+        seedGeofenceRow()
+        val now = System.currentTimeMillis()
+        fun arrivedAfter(previousLat: Double): Boolean {
+            val engine = engine()
+            runBlocking {
+                engine.evaluate(
+                    heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now),
+                    previous = heartbeat(previousLat, 0.005, accuracy = 2000f, timestamp = now - 60_000)
+                )
+            }
+            assertEquals(true, insideState(engine)["fence-1:$deviceId"])
+            return notifiedKeys(engine).contains("fence-1:$deviceId:enter")
+        }
+
+        // ~4.4 km past the edge with 2 km accuracy: outside whatever the error.
+        assertTrue(arrivedAfter(previousLat = 0.05))
+        // ~1.1 km past the edge: the person may have been inside all along.
+        assertFalse(arrivedAfter(previousLat = 0.02))
+    }
+
+    @Test
+    fun `an area id with a colon keeps its state when areas change`() {
+        val id = "imported:1"
+        activeFences = listOf(fence().copy(id = id))
+        assignmentFlow.value = listOf(assignment().copy(geofenceId = id))
+        val row = GeofenceEntity(id = id, name = "A", lat = 0.005, lng = 0.005, radiusMetres = 628, polygon = squareRing)
+        geofenceFlow.value = listOf(row)
+        val engine = engine()
+        awaitTrue { (readField(engine, "savedShapes") as Map<*, *>).containsKey(id) }
+        runBlocking { engine.evaluate(heartbeat(0.005, 0.005, accuracy = 10f), previous = null) }
+
+        // Another area is added; this one is untouched.
+        geofenceFlow.value = listOf(row, row.copy(id = "other"))
+        awaitTrue { (readField(engine, "savedShapes") as Map<*, *>).containsKey("other") }
+        runBlocking { engine.evaluate(heartbeat(0.05, 0.05, accuracy = 10f), previous = null) }
+
+        assertTrue(notifiedKeys(engine).contains("$id:$deviceId:exit"))
+    }
+
+    @Test
     fun `the decoded polygon ring is cached per area and cleared when areas change`() {
         activeFences = listOf(fence())
-        // Both startup collectors clear the ring cache unconditionally, so unlike the state
+        // Both startup collectors clear the shape cache unconditionally, so unlike the state
         // prune (which a seeded row survives) no fixture value makes a late first emission
         // harmless here. Give the engine flows that do not replay anything instead: then the
         // only emission is the one below, and no sleep is needed to get out of its way.
@@ -333,7 +374,7 @@ class GeofenceEngineTest {
             engine.evaluate(heartbeat(0.005, 0.005, accuracy = 10f), previous = null)
             engine.evaluate(heartbeat(0.005, 0.005, accuracy = 10f), previous = null)
         }
-        assertEquals(1, ringCache(engine).size)
+        assertEquals(1, shapeCache(engine).size)
 
         // A new geofence emission invalidates the cache, so an edited ring cannot keep
         // being evaluated from a stale decode. Wait for the collector to attach first, so
@@ -355,11 +396,11 @@ class GeofenceEngineTest {
         }
 
         val deadline = System.currentTimeMillis() + 2_000
-        while (ringCache(engine).isNotEmpty() && System.currentTimeMillis() < deadline) {
+        while (shapeCache(engine).isNotEmpty() && System.currentTimeMillis() < deadline) {
             Thread.sleep(20)
         }
-        assertTrue("ring cache should be cleared by the geofence emission", ringCache(engine).isEmpty())
-        assertFalse(ringCache(engine).containsKey("fence-1"))
+        assertTrue("shape cache should be cleared by the geofence emission", shapeCache(engine).isEmpty())
+        assertFalse(shapeCache(engine).containsKey("fence-1"))
     }
 
     @Test

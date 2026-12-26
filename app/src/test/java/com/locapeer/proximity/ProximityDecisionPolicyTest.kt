@@ -236,4 +236,21 @@ class ProximityDecisionPolicyTest {
         assertNull(decodeProximityPeerState("1:not-a-number"))
         assertNull(decodeProximityPeerState("1:2:3"))
     }
+
+    @Test
+    fun `an alert switched back on does not report a peer just past the radius`() {
+        // 550 m is within the buffer of a 500 m alert, but "nearby" dates from before it was off.
+        val decision = decide(distance = 550.0, wasNearby = true, announce = true)
+
+        assertEquals(false, decision.nearby)
+        assertFalse(decision.notify)
+    }
+
+    @Test
+    fun `an alert switched back on waits for a reading that can tell`() {
+        val decision = decide(distance = 100.0, wasNearby = true, uncertainty = 900.0, announce = true)
+
+        assertNull(decision.nearby)
+        assertFalse(decision.notify)
+    }
 }

@@ -1,7 +1,9 @@
 package com.locapeer.proximity
 
 import android.content.Context
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -12,7 +14,12 @@ import javax.inject.Singleton
 // A dedicated DataStore rather than the settings one: the engine rewrites this as
 // heartbeats arrive, and the settings flow must not re-emit (recomposing the UI) for
 // engine bookkeeping.
-private val Context.proximityStateStore by preferencesDataStore(name = "locapeer_proximity_state")
+// A damaged file is replaced: every read of it fails, which would stop proximity alerts for good. The
+// state it held is only seeded again.
+private val Context.proximityStateStore by preferencesDataStore(
+    name = "locapeer_proximity_state",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
 
 /**
  * Keeps each peer's nearby/cooldown state across process restarts, so a restart mid

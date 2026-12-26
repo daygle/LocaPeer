@@ -63,6 +63,16 @@ class GeofenceExchangeTest {
     }
 
     @Test
+    fun `a control character in a name does not make the kml unreadable`() {
+        val parsed = GeofenceExchange.parse(
+            GeofenceExchange.exportKml(listOf(circle.copy(name = "Ho\u0007me\u000B"))),
+            fileName = "areas.kml"
+        )
+
+        assertEquals("Home", parsed.single().name)
+    }
+
+    @Test
     fun `geojson import accepts a closed polygon ring`() {
         val json = """
             {

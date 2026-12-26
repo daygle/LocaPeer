@@ -1,8 +1,6 @@
 package com.locapeer.geofence
 
 import com.locapeer.data.dao.AnnouncedArea
-import com.locapeer.util.GeoMath
-import com.locapeer.util.GeofencePolygon
 
 /** One position of this device. [elapsedMs] is monotonic; [atMs] is the same moment in UTC. */
 internal data class OwnFix(
@@ -30,11 +28,7 @@ internal data class AreaCrossing(val geofenceId: String, val entered: Boolean, v
  * Not thread safe; [ArrivalAnnouncer] holds a lock around it.
  */
 internal class OwnAreaTracker {
-    private class State(val geometry: String, val area: AnnouncedArea) {
-        val ring: List<Pair<Double, Double>>? = GeofencePolygon.decode(area.polygon)
-        /** Size used to judge whether a fix is sharp enough to mean "inside". */
-        val sizeMetres: Double =
-            ring?.let { GeoMath.ringEffectiveRadiusMetres(it) } ?: area.radiusMetres.toDouble()
+    private class State(val shape: AreaShape) {
         var inside: Boolean? = null
         /** The first fix that disagreed with [inside], waiting for a second one. */
         var candidate: OwnFix? = null
@@ -48,8 +42,8 @@ internal class OwnAreaTracker {
         val byId = areas.associateBy { it.geofenceId }
         states.keys.retainAll(byId.keys)
         byId.forEach { (id, area) ->
-            val geometry = "${area.lat},${area.lng},${area.radiusMetres},${area.polygon.orEmpty()}"
-            if (states[id]?.geometry != geometry) states[id] = State(geometry, area)
+            val shape = AreaShape(area.lat, area.lng, area.radiusMetres, area.polygon)
+            if (states[id]?.shape != shape) states[id] = State(shape)
         }
     }
 
@@ -65,7 +59,7 @@ internal class OwnAreaTracker {
         if (fix.elapsedMs <= lastElapsedMs) return emptyList()
         lastElapsedMs = fix.elapsedMs
         return states.mapNotNull { (id, state) ->
-            val inside = side(state, fix) ?: return@mapNotNull null
+            val inside = side(state.shape, fix) ?: return@mapNotNull null
             val candidate = state.candidate
             when {
                 state.inside == null -> state.inside = inside
@@ -82,18 +76,11 @@ internal class OwnAreaTracker {
     }
 
     /** True inside, false outside, null when the fix cannot tell. */
-    private fun side(state: State, fix: OwnFix): Boolean? {
-        val ring = state.ring
-        val metresOutside = if (ring != null) {
-            if (GeoMath.pointInRing(fix.lat, fix.lng, ring)) 0.0
-            else GeoMath.distanceToRingMetres(fix.lat, fix.lng, ring)
-        } else {
-            val area = state.area
-            (GeoMath.haversineMetres(fix.lat, fix.lng, area.lat, area.lng) - area.radiusMetres).coerceAtLeast(0.0)
-        }
+    private fun side(shape: AreaShape, fix: OwnFix): Boolean? {
+        val metresOutside = shape.metresOutside(fix.lat, fix.lng)
         return when {
             metresOutside > maxOf(EXIT_BUFFER_M, fix.accuracy.toDouble()) -> false
-            metresOutside == 0.0 && fix.accuracy <= maxOf(state.sizeMetres, ENTER_ACCURACY_FLOOR_M) -> true
+            metresOutside == 0.0 && fix.accuracy <= maxOf(shape.sizeMetres, ENTER_ACCURACY_FLOOR_M) -> true
             else -> null
         }
     }

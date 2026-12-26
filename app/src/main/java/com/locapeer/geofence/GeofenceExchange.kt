@@ -16,7 +16,6 @@ import org.w3c.dom.Element
 import java.io.StringReader
 import javax.xml.parsers.DocumentBuilderFactory
 import org.xml.sax.InputSource
-import kotlin.math.roundToInt
 
 /**
  * Import/export of geofence areas as GeoJSON or KML, the two formats other mapping tools
@@ -35,6 +34,7 @@ object GeofenceExchange {
     )
 
     private const val DEFAULT_RADIUS_M = 500
+    private val WHITESPACE = Regex("\\s+")
 
     // --- Export ---
 
@@ -131,7 +131,10 @@ object GeofenceExchange {
                 '>' -> append("&gt;")
                 '"' -> append("&quot;")
                 '\'' -> append("&apos;")
-                else -> append(c)
+                // XML allows no other control character, not even escaped: one in a name (pasted, or
+                // from an imported file) would make the whole export unreadable.
+                '\t', '\n', '\r' -> append(c)
+                else -> if (c >= ' ') append(c)
             }
         }
     }
@@ -302,7 +305,7 @@ object GeofenceExchange {
      */
     private fun parseCoordinates(raw: String?): List<Pair<Double, Double>>? {
         if (raw.isNullOrBlank()) return null
-        val pairs = raw.trim().split(Regex("\\s+")).map { tuple ->
+        val pairs = raw.trim().split(WHITESPACE).map { tuple ->
             val parts = tuple.split(',')
             val lng = parts.getOrNull(0)?.toDoubleOrNull() ?: return null
             val lat = parts.getOrNull(1)?.toDoubleOrNull() ?: return null
@@ -344,7 +347,7 @@ object GeofenceExchange {
      */
     private fun clampRadius(metres: Double): Int =
         if (!metres.isFinite()) DEFAULT_RADIUS_M
-        else metres.roundToInt().coerceIn(50, 50000)
+        else areaRadiusMetres(metres)
 
     // --- Small JSON/DOM helpers ---
 

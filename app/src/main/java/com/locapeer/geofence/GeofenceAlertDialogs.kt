@@ -7,9 +7,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
@@ -27,10 +25,7 @@ import com.locapeer.data.dao.AssignmentWithArea
 import com.locapeer.data.entity.GeofenceAnnouncementEntity
 import com.locapeer.data.entity.GeofenceEntity
 import com.locapeer.data.entity.PeerEntity
-import com.locapeer.sharing.RuleEditDialog
-import com.locapeer.sharing.ScheduleRule
-import com.locapeer.sharing.SharingSchedule
-import com.locapeer.sharing.newScheduleRule
+import com.locapeer.sharing.AlertScheduleEditor
 import com.locapeer.sharing.toScheduleRules
 import com.locapeer.sharing.toSharingRules
 import com.locapeer.util.GeofencePolygon
@@ -42,11 +37,16 @@ import kotlinx.serialization.json.Json
 internal fun AssignmentDialog(
     existing: AssignmentWithArea?,
     areas: List<GeofenceEntity>,
+    /** Areas the contact already has an alert for; saving a new alert for one replaces that alert. */
+    assignedAreaIds: Set<String>,
     onDismiss: () -> Unit,
     onSave: (geofenceId: String, triggerOn: String, scheduleRules: String) -> Unit
 ) {
     var selectedGeofenceId by remember {
-        mutableStateOf(existing?.geofenceId ?: areas.firstOrNull()?.id ?: "")
+        mutableStateOf(
+            existing?.geofenceId
+                ?: (areas.firstOrNull { it.id !in assignedAreaIds } ?: areas.firstOrNull())?.id.orEmpty()
+        )
     }
     var triggerOn by remember { mutableStateOf(existing?.triggerOn ?: "ENTER") }
     var scheduleRules by remember {
@@ -135,7 +135,9 @@ internal fun AssignmentDialog(
 
                 HorizontalDivider(thickness = 0.5.dp)
 
-                ScheduleSection(scheduleRules, onRulesChange = { scheduleRules = it })
+                AlertScheduleEditor(
+                    stringResource(R.string.peer_alert_schedule), scheduleRules, onRulesChange = { scheduleRules = it }
+                )
             }
         }
     }
@@ -164,77 +166,6 @@ private fun TriggerSection(triggerOn: String, onTriggerChange: (String) -> Unit)
                 )
             }
         }
-    }
-}
-
-/** Optional time windows shared by the alert and announcement editors. */
-@Composable
-private fun ScheduleSection(scheduleRules: List<ScheduleRule>, onRulesChange: (List<ScheduleRule>) -> Unit) {
-    var editingRule by remember { mutableStateOf<ScheduleRule?>(null) }
-    var isNewRule by remember { mutableStateOf(false) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.peer_alert_schedule), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = { editingRule = newScheduleRule(); isNewRule = true }) {
-                Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.geo_add_rule))
-            }
-        }
-
-        if (scheduleRules.isEmpty()) {
-            Text(
-                stringResource(R.string.geo_alerts_all_times),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            scheduleRules.forEach { rule ->
-                Card(
-                    onClick = { editingRule = rule; isNewRule = false },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            if (rule.label.isNotBlank()) {
-                                Text(rule.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            }
-                            Text(
-                                "${SharingSchedule.formatDays(rule.days)} • ${SharingSchedule.formatTime(rule.startMinute)} - ${SharingSchedule.formatTime(rule.endMinute)}",
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                        IconButton(onClick = { onRulesChange(scheduleRules.filter { it.id != rule.id }) }) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.schedule_cd_delete_rule), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    editingRule?.let { rule ->
-        RuleEditDialog(
-            rule = rule,
-            onRuleChanged = { editingRule = it },
-            onConfirm = {
-                onRulesChange(
-                    if (isNewRule) scheduleRules + rule
-                    else scheduleRules.map { if (it.id == rule.id) rule else it }
-                )
-                editingRule = null
-            },
-            onDismiss = { editingRule = null }
-        )
     }
 }
 
@@ -340,7 +271,9 @@ internal fun AnnouncementDialog(
 
                 HorizontalDivider(thickness = 0.5.dp)
 
-                ScheduleSection(scheduleRules, onRulesChange = { scheduleRules = it })
+                AlertScheduleEditor(
+                    stringResource(R.string.peer_alert_schedule), scheduleRules, onRulesChange = { scheduleRules = it }
+                )
 
                 Text(
                     stringResource(R.string.geo_tell_limits),

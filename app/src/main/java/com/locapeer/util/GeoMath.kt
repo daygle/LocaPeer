@@ -179,18 +179,6 @@ object GeoMath {
     }
 
     /**
-     * Hysteresis for a polygon: as long as the point is inside, or was inside and is
-     * still within [bufferMetres] of an edge, it counts as inside. Leaving beyond the
-     * buffer re-arms the fence exactly like the circle version.
-     */
-    fun isInsidePolygonWithHysteresis(
-        inPolygon: Boolean,
-        distanceToEdgeMetres: Double,
-        bufferMetres: Double,
-        wasInside: Boolean
-    ): Boolean = inPolygon || (wasInside && distanceToEdgeMetres <= bufferMetres)
-
-    /**
      * Vertex-mean centroid with longitudes unwrapped around the first vertex, so a ring
      * straddling the antimeridian has its centroid near the ring instead of at lng 0.
      */

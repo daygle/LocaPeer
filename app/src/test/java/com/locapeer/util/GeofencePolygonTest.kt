@@ -40,14 +40,6 @@ class GeofencePolygonTest {
     }
 
     @Test
-    fun `polygon hysteresis keeps a former insider within the buffer`() {
-        assertTrue(GeoMath.isInsidePolygonWithHysteresis(false, 20.0, 50.0, wasInside = true))
-        assertFalse(GeoMath.isInsidePolygonWithHysteresis(false, 60.0, 50.0, wasInside = true))
-        assertFalse(GeoMath.isInsidePolygonWithHysteresis(false, 20.0, 50.0, wasInside = false))
-        assertTrue(GeoMath.isInsidePolygonWithHysteresis(true, 500.0, 0.0, wasInside = false))
-    }
-
-    @Test
     fun `centroid and bounding radius describe the ring`() {
         val (lat, lng) = GeoMath.ringCentroid(square())
         assertEquals(0.005, lat, 1e-9)
