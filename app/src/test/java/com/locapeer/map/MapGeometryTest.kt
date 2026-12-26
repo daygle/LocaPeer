@@ -4,10 +4,8 @@ import com.locapeer.util.GeoMath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 class MapGeometryTest {
     @Test fun `circle points all lie on the requested radius and the ring is closed`() {
@@ -74,16 +72,13 @@ class MapGeometryTest {
     }
 
     @Test
-    fun `an arrow keeps its place on the pin and points along the street, however the map lies`() {
-        for (heading in listOf(0.0, 45.0, 130.0, 270.0)) for (bearing in listOf(0.0, 60.0, 200.0)) for (tilt in listOf(0.0, 50.0)) {
-            val arrow = MapGeometry.arrowOnScreen(heading, bearing, tilt, offsetY = -30.0)
+    fun `an arrow keeps its place on the pin however it is turned`() {
+        for (rotation in listOf(0.0, 45.0, 130.0, 270.0)) {
+            val (x, y) = MapGeometry.offsetBeforeRotation(rotation, offsetY = -30.0)
             // The map turns the offset by the icon's rotation: always straight up in the end.
-            val turn = Math.toRadians(arrow.rotation)
-            assertEquals(0.0, arrow.offsetX * cos(turn) - arrow.offsetY * sin(turn), 1e-9)
-            assertEquals(-30.0, arrow.offsetX * sin(turn) + arrow.offsetY * cos(turn), 1e-9)
+            val turn = Math.toRadians(rotation)
+            assertEquals(0.0, x * cos(turn) - y * sin(turn), 1e-9)
+            assertEquals(-30.0, x * sin(turn) + y * cos(turn), 1e-9)
         }
-        assertEquals(30.0, MapGeometry.arrowOnScreen(90.0, 60.0, 0.0, -30.0).rotation, 1e-9)
-        // Leaning back squashes the way up the screen, so a diagonal street lies flatter.
-        assertEquals(60.0, MapGeometry.arrowOnScreen(45.0, 0.0, Math.toDegrees(acos(1 / sqrt(3.0))), -30.0).rotation, 1e-9)
     }
 }

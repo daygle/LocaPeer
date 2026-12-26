@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -54,6 +55,7 @@ import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.atan2
 import kotlin.math.roundToInt
 
 /** Where a marker's icon sits relative to its coordinate. */
@@ -170,6 +172,22 @@ class LocaMapController internal constructor(val map: MapLibreMap, val view: Map
     fun setTilted(tilted: Boolean) {
         tiltGoal = if (tilted) MAP_MAX_TILT else 0.0
         animate()
+    }
+
+    /**
+     * Which way something heading [heading] degrees from north at ([lat], [lng]) goes on the screen,
+     * in degrees clockwise from straight up. On a tilted map streets run together into the
+     * distance, so this depends on the place as well.
+     */
+    fun headingOnScreen(lat: Double, lng: Double, heading: Double): Double {
+        val position = map.cameraPosition
+        val flat = heading - position.bearing
+        if (position.tilt < 1.0) return flat
+        val (aheadLat, aheadLng) = MapGeometry.pointAlong(lat, lng, heading, 10 * MapGeometry.metresPerDp(lat, position.zoom))
+        val from = map.projection.toScreenLocation(LatLng(lat, lng))
+        val ahead = map.projection.toScreenLocation(LatLng(aheadLat, aheadLng))
+        val angle = Math.toDegrees(atan2((ahead.x - from.x).toDouble(), (from.y - ahead.y).toDouble()))
+        return if (angle.isFinite()) angle else flat
     }
 
     fun moveTo(lat: Double, lng: Double, zoom: Double? = null) {
@@ -315,6 +333,7 @@ fun LocaMap(
     var camera by remember { mutableStateOf<Pair<Double, Double>?>(null) } // (lat, zoom)
     var bearing by remember { mutableDoubleStateOf(0.0) }
     var tilt by remember { mutableDoubleStateOf(0.0) }
+    var cameraMoves by remember { mutableIntStateOf(0) }
     val registeredImages = remember { HashSet<String>() }
     // A number per bitmap. identityHashCode can be the same for two of them, which would show one
     // person's pin with another's picture.
@@ -383,12 +402,14 @@ fun LocaMap(
                 camera = (position.target?.latitude ?: 0.0) to position.zoom
                 bearing = position.bearing
                 tilt = position.tilt
+                cameraMoves++
             }
             map.addOnCameraIdleListener {
                 val position = map.cameraPosition
                 camera = (position.target?.latitude ?: 0.0) to position.zoom
                 bearing = position.bearing
                 tilt = position.tilt
+                cameraMoves++
                 position.target?.let { cameraIdle?.invoke(it, position.zoom) }
             }
             map.addOnMapClickListener { point ->
@@ -462,18 +483,21 @@ fun LocaMap(
             }
             key
         }
-        // Where an arrow points on the screen depends on how the map is turned and tilted. Whole
-        // degrees are enough for the eye, and keep a moving map from redrawing them every frame.
-        snapshotFlow { bearing.roundToInt() to tilt.roundToInt() }.collect { (mapBearing, mapTilt) ->
+        // Where an arrow points on the screen depends on how the map lies. Whole degrees are enough
+        // for the eye, and keep a moving map from redrawing the arrows every frame.
+        val controller = loaded?.first ?: return@LaunchedEffect
+        snapshotFlow {
+            cameraMoves
+            arrows.map { controller.headingOnScreen(it.lat, it.lng, it.rotationDegrees.toDouble()).roundToInt() }
+        }.collect { rotations ->
             val features = arrows.mapIndexed { index, a ->
-                val placed = MapGeometry.arrowOnScreen(
-                    a.rotationDegrees.toDouble(), mapBearing.toDouble(), mapTilt.toDouble(), arrowOffsetY.toDouble()
-                )
+                val rotation = rotations[index].toDouble()
+                val (offsetX, offsetY) = MapGeometry.offsetBeforeRotation(rotation, arrowOffsetY.toDouble())
                 Feature.fromGeometry(Point.fromLngLat(a.lng, a.lat)).apply {
                     addStringProperty("id", a.id)
                     addStringProperty("icon", icons[index])
-                    addNumberProperty("rot", placed.rotation)
-                    addProperty("offset", JsonArray().apply { add(placed.offsetX); add(placed.offsetY) })
+                    addNumberProperty("rot", rotation)
+                    addProperty("offset", JsonArray().apply { add(offsetX); add(offsetY) })
                     addNumberProperty("z", a.zIndex)
                 }
             }

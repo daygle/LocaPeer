@@ -46,19 +46,21 @@ object MapGeometry {
 
     private fun normaliseLng(lng: Double): Double = ((lng + 540.0) % 360.0) - 180.0
 
-    /** How to draw an arrow: its [rotation] on the screen in degrees, and the icon offset to go with it. */
-    data class ArrowOnScreen(val rotation: Double, val offsetX: Double, val offsetY: Double)
-
     /**
-     * An arrow heading [heading] degrees from north, on a map turned by [bearing] and leaning back by
-     * [tilt] degrees. It points along the street as the tilt squashes it. The map rotates an icon's
-     * offset along with the icon, so the offset is turned the other way first, to end up [offsetY]
-     * straight below the arrow's point on the map (above it, if negative).
+     * The offset (x, y) to give an icon turned by [rotation] degrees so that it ends up [offsetY]
+     * straight below its point on the map (above it, if negative). The map rotates an icon's offset
+     * along with the icon, so it is turned the other way first.
      */
-    fun arrowOnScreen(heading: Double, bearing: Double, tilt: Double, offsetY: Double): ArrowOnScreen {
-        val onGround = Math.toRadians(heading - bearing)
-        val onScreen = atan2(sin(onGround), cos(onGround) * cos(Math.toRadians(tilt)))
-        return ArrowOnScreen(Math.toDegrees(onScreen), offsetY * sin(onScreen), offsetY * cos(onScreen))
+    fun offsetBeforeRotation(rotation: Double, offsetY: Double): Pair<Double, Double> {
+        val angle = Math.toRadians(rotation)
+        return offsetY * sin(angle) to offsetY * cos(angle)
+    }
+
+    /** The point a short way of [metres] from ([lat], [lng]), [heading] degrees from north. */
+    fun pointAlong(lat: Double, lng: Double, heading: Double, metres: Double): Pair<Double, Double> {
+        val angular = Math.toDegrees(metres / EARTH_RADIUS_M)
+        val angle = Math.toRadians(heading)
+        return lat + angular * cos(angle) to lng + angular * sin(angle) / cos(Math.toRadians(lat))
     }
 
     /** Ground distance covered by one dp of screen at [lat] and MapLibre [zoom] (512-dp world at z0). */

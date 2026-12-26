@@ -1,6 +1,7 @@
 package com.locapeer.map
 
 import android.app.Application
+import android.graphics.PointF
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -12,9 +13,11 @@ import org.maplibre.android.gestures.RotateGestureDetector
 import org.maplibre.android.gestures.ShoveGestureDetector
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Projection
 import org.maplibre.android.maps.UiSettings
 import org.mockito.Mockito
 import org.robolectric.annotation.Config
+import kotlin.math.atan2
 
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class)
@@ -29,11 +32,21 @@ class FaceNorthTest {
     private var tilt = 0.0
     private val gestures = Mockito.mock(UiSettings::class.java)
 
+    /** A tilted map seen in perspective: every street to the north runs to a point 800 up from the centre. */
+    private val projection = Mockito.mock(Projection::class.java) { call ->
+        if (call.method.name != "toScreenLocation") return@mock null
+        val point = call.getArgument<LatLng>(0)
+        val north = (point.latitude - 1.0) * 1e5
+        val scale = 800 / (800 + north)
+        PointF(((point.longitude - 2.0) * 1e5 * scale).toFloat(), (-800 * (1 - scale)).toFloat())
+    }
+
     private val map: MapLibreMap = Mockito.mock(MapLibreMap::class.java) { call ->
         when (call.method.name) {
             // Part of the way round, however often it is asked.
             "getCameraPosition" -> CameraPosition.Builder().target(LatLng(1.0, 2.0)).zoom(12.0).bearing(bearing).tilt(tilt).build()
             "getUiSettings" -> gestures
+            "getProjection" -> projection
             "animateCamera" -> {
                 running?.onCancel()
                 running = call.arguments.filterIsInstance<MapLibreMap.CancelableCallback>().firstOrNull()
@@ -123,5 +136,21 @@ class FaceNorthTest {
         controller.animateTo(1.0, 2.0)
         assertEquals(listOf(50.0, 0.0, 0.0), tilts)
         assertEquals(listOf(-1.0, 0.0, 0.0), bearings)
+    }
+
+    @Test
+    fun `on a flat map an arrow only turns with the map`() {
+        assertEquals(50.0, controller.headingOnScreen(1.0, 2.0, heading = 90.0), 1e-9)
+    }
+
+    @Test
+    fun `on a tilted map an arrow follows its street towards the horizon`() {
+        bearing = 0.0
+        tilt = 50.0
+        // North from the middle is straight up; from 200 to the right it leans in to the same point.
+        assertEquals(0.0, controller.headingOnScreen(1.0, 2.0, heading = 0.0), 0.5)
+        assertEquals(-Math.toDegrees(atan2(200.0, 800.0)), controller.headingOnScreen(1.0, 2.002, heading = 0.0), 0.5)
+        assertEquals(180.0 - Math.toDegrees(atan2(200.0, 800.0)), controller.headingOnScreen(1.0, 2.002, heading = 180.0), 0.5)
+        assertEquals(90.0, controller.headingOnScreen(1.0, 2.002, heading = 90.0), 0.5)
     }
 }
