@@ -47,6 +47,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -501,7 +503,7 @@ fun ConversationListScreen(
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(safeGroups, key = { it.circle.id }) { group ->
                                 val isSelected = group.circle.id in selectedIds
-                                CircleRow(
+                                SwipeActionsCircle(
                                     group = group,
                                     isSelected = isSelected,
                                     isSelectionMode = isSelectionMode,
@@ -515,7 +517,8 @@ fun ConversationListScreen(
                                     },
                                     onEnterSelectionMode = {
                                         selectedIds = setOf(group.circle.id)
-                                    }
+                                    },
+                                    onArchive = { vm.archiveCircle(group.circle.id, !group.circle.isArchived) }
                                 )
                                 HorizontalDivider(
                                     modifier = Modifier.padding(start = 72.dp),
@@ -566,7 +569,7 @@ fun ConversationListScreen(
                                     is ConversationRowItem.Circle -> {
                                         val group = row.summary
                                         val isSelected = group.circle.id in selectedIds
-                                        CircleRow(
+                                        SwipeActionsCircle(
                                             group = group,
                                             isSelected = isSelected,
                                             isSelectionMode = isSelectionMode,
@@ -580,7 +583,8 @@ fun ConversationListScreen(
                                             },
                                             onEnterSelectionMode = {
                                                 selectedIds = setOf(group.circle.id)
-                                            }
+                                            },
+                                            onArchive = { vm.archiveCircle(group.circle.id, !group.circle.isArchived) }
                                         )
                                     }
                                 }
@@ -725,6 +729,7 @@ private fun BulkActionButton(
 @Composable
 private fun CircleRow(
     group: GroupConversationSummary,
+    modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     isSelectionMode: Boolean = false,
     isMuted: Boolean = false,
@@ -791,7 +796,7 @@ private fun CircleRow(
                     }
                 }
             },
-            modifier = Modifier.combinedClickable(
+            modifier = modifier.combinedClickable(
                 onClick = { if (isSelectionMode) onToggleSelect() else onClick() },
                 onLongClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -814,7 +819,36 @@ private fun CircleRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** A circle's row. Deleting one affects its other members, so that is done from its own chat instead. */
+@Composable
+private fun SwipeActionsCircle(
+    group: GroupConversationSummary,
+    isSelected: Boolean,
+    isSelectionMode: Boolean,
+    isMuted: Boolean,
+    onClick: () -> Unit,
+    onToggleSelect: () -> Unit,
+    onEnterSelectionMode: () -> Unit,
+    onArchive: () -> Unit
+) {
+    @Composable
+    fun Content(modifier: Modifier) = CircleRow(
+        group = group,
+        isSelected = isSelected,
+        isSelectionMode = isSelectionMode,
+        isMuted = isMuted,
+        onClick = onClick,
+        onToggleSelect = onToggleSelect,
+        onEnterSelectionMode = onEnterSelectionMode,
+        modifier = modifier
+    )
+    // Swiping is off while selecting, as for chats.
+    if (isSelectionMode) Content(Modifier)
+    else SwipeableRow(isArchived = group.circle.isArchived, onArchive = onArchive) { actions ->
+        Content(Modifier.semantics { customActions = actions })
+    }
+}
+
 @Composable
 private fun SwipeActionsConversation(
     conv: ConversationSummary,
@@ -846,24 +880,7 @@ private fun SwipeActionsConversation(
         return
     }
 
-    val dismissState = rememberSwipeToDismissBoxState(
-        positionalThreshold = { it * 0.4f }
-    )
     var showDeleteDialog by remember { mutableStateOf(false) }
-
-    LaunchedEffect(dismissState.currentValue) {
-        when (dismissState.currentValue) {
-            SwipeToDismissBoxValue.EndToStart -> {
-                showDeleteDialog = true
-                dismissState.snapTo(SwipeToDismissBoxValue.Settled)
-            }
-            SwipeToDismissBoxValue.StartToEnd -> {
-                onArchive()
-                dismissState.snapTo(SwipeToDismissBoxValue.Settled)
-            }
-            else -> {}
-        }
-    }
 
     if (showDeleteDialog) {
         AlertDialog(
@@ -892,53 +909,91 @@ private fun SwipeActionsConversation(
         )
     }
 
+    SwipeableRow(
+        isArchived = conv.peer.isArchived,
+        onArchive = onArchive,
+        onDelete = { showDeleteDialog = true }
+    ) { actions ->
+        ConversationRow(
+            summary = conv,
+            unreadCount = unreadCount,
+            isMuted = isMuted,
+            onClick = onClick,
+            onLongClick = onEnterSelectionMode,
+            modifier = Modifier.semantics { customActions = actions }
+        )
+    }
+}
+
+/**
+ * A chat or circle row: swiped towards the end it is archived, or unarchived if [isArchived];
+ * towards the start it is deleted, where [onDelete] is given. [content] puts the same actions on
+ * its clickable row, so screen readers offer them.
+ */
+@Composable
+internal fun SwipeableRow(
+    isArchived: Boolean,
+    onArchive: () -> Unit,
+    onDelete: (() -> Unit)? = null,
+    content: @Composable (actions: List<CustomAccessibilityAction>) -> Unit
+) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        positionalThreshold = { it * 0.4f }
+    )
+    val archive by rememberUpdatedState(onArchive)
+    val delete by rememberUpdatedState(onDelete)
+
+    LaunchedEffect(dismissState.currentValue) {
+        when (dismissState.currentValue) {
+            SwipeToDismissBoxValue.EndToStart -> {
+                delete?.invoke()
+                dismissState.snapTo(SwipeToDismissBoxValue.Settled)
+            }
+            SwipeToDismissBoxValue.StartToEnd -> {
+                archive()
+                dismissState.snapTo(SwipeToDismissBoxValue.Settled)
+            }
+            else -> {}
+        }
+    }
+
+    val archiveLabel = stringResource(if (isArchived) R.string.conv_unarchive else R.string.conv_archive)
+    val deleteLabel = stringResource(R.string.common_delete)
+    val actions = buildList {
+        add(CustomAccessibilityAction(archiveLabel) { archive(); true })
+        if (onDelete != null) add(CustomAccessibilityAction(deleteLabel) { delete?.invoke(); true })
+    }
+
     SwipeToDismissBox(
         state = dismissState,
-        enableDismissFromStartToEnd = true,
+        enableDismissFromEndToStart = onDelete != null,
         backgroundContent = {
             val direction = dismissState.dismissDirection
-            val color = when (direction) {
-                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
-                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.secondaryContainer
-                else -> Color.Transparent
-            }
-            val alignment = when (direction) {
-                SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
-                SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
-                else -> Alignment.Center
-            }
-            val icon = when (direction) {
-                SwipeToDismissBoxValue.EndToStart -> Icons.Default.Delete
-                SwipeToDismissBoxValue.StartToEnd ->
-                    if (conv.peer.isArchived) Icons.Default.Unarchive else Icons.Default.Archive
-                else -> Icons.Default.Delete
-            }
-            Box(
+            val deleting = direction == SwipeToDismissBoxValue.EndToStart
+            if (direction != SwipeToDismissBoxValue.Settled) Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(color)
+                    .background(
+                        if (deleting) MaterialTheme.colorScheme.errorContainer
+                        else MaterialTheme.colorScheme.secondaryContainer
+                    )
                     .padding(horizontal = 20.dp),
-                contentAlignment = alignment
+                contentAlignment = if (deleting) Alignment.CenterEnd else Alignment.CenterStart
             ) {
                 Icon(
-                    icon,
+                    when {
+                        deleting -> Icons.Default.Delete
+                        isArchived -> Icons.Default.Unarchive
+                        else -> Icons.Default.Archive
+                    },
                     contentDescription = null,
-                    tint = if (direction == SwipeToDismissBoxValue.EndToStart)
-                        MaterialTheme.colorScheme.onErrorContainer
+                    tint = if (deleting) MaterialTheme.colorScheme.onErrorContainer
                     else MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
         }
     ) {
-        Surface(color = MaterialTheme.colorScheme.surface) {
-            ConversationRow(
-                summary = conv,
-                unreadCount = unreadCount,
-                isMuted = isMuted,
-                onClick = onClick,
-                onLongClick = onEnterSelectionMode
-            )
-        }
+        Surface(color = MaterialTheme.colorScheme.surface) { content(actions) }
     }
 }
 
@@ -947,6 +1002,7 @@ private fun SwipeActionsConversation(
 private fun ConversationRow(
     summary: ConversationSummary,
     unreadCount: Int,
+    modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
@@ -1006,7 +1062,7 @@ private fun ConversationRow(
                 }
             }
         },
-        modifier = Modifier.combinedClickable(
+        modifier = modifier.combinedClickable(
             onClick = onClick,
             onLongClick = {
                 // Same confirmation the circle rows give: entering selection mode is a mode
