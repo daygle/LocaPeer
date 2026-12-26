@@ -87,6 +87,9 @@ private const val STABLE_CONNECTION_NANOS = 60_000_000_000L
 // A relay silent this long during catch-up no longer holds back the catch-up checkpoint, unless a
 // large message from it is still arriving.
 private const val SILENT_RELAY_TIMEOUT_MS = 60_000L
+// How long after the first relay finished a catch-up one that dropped partway through its own may
+// take to reconnect. Several attempts, even at the longest backoff.
+private const val DROPPED_RELAY_TIMEOUT_MS = 15 * 60_000L
 // Offline-queue bounds for HEARTBEAT events (see PendingMessageDao). Location beats are
 // self-superseding, so unlike queued messages they must not accumulate without limit
 // while offline: keep only recent, few per relay. SOS (a different kind) is exempt.
@@ -363,7 +366,9 @@ class NostrRelayClient @Inject constructor(
         var received = 0
         /** Oldest `created_at` delivered for this page, for paging a relay without cursors. */
         var oldestCreatedAt = Long.MAX_VALUE
-        var complete = false
+        val complete get() = completedAtMs != null
+        /** When the relay had sent all of its history (monotonic ms), or null before that. */
+        var completedAtMs: Long? = null
         /** This request's end-of-page step is queued or done. A request has one end, so a relay
          *  that repeats EOSE cannot fill the inbound queue with them. Guarded by subsLock. */
         var endQueued = false
@@ -379,13 +384,18 @@ class NostrRelayClient @Inject constructor(
      * Whether catch-up [id] is finished on every connected relay. A relay that has sent
      * nothing for [SILENT_RELAY_TIMEOUT_MS] counts as finished: one relay that never answers
      * with EOSE would otherwise keep the checkpoint from ever advancing, so every start
-     * replayed the whole catch-up window. Caller holds subsLock.
+     * replayed the whole catch-up window. One that dropped partway through its history gets
+     * [DROPPED_RELAY_TIMEOUT_MS] to come back for the rest: a restart before that must ask for it
+     * again. Caller holds subsLock.
      */
     private fun catchUpFinishedEverywhere(id: String): Boolean {
         val now = android.os.SystemClock.elapsedRealtime()
+        val firstCompletedAt = relays.values.mapNotNull { it.historyRequestFor(id)?.completedAtMs }.minOrNull()
+        val waitedForDropped = firstCompletedAt != null && now - firstCompletedAt >= DROPPED_RELAY_TIMEOUT_MS
         return relays.values.all { relay ->
             val request = relay.historyRequestFor(id)
-            !relay.isConnected || request?.complete == true || request?.refused == true ||
+            if (!relay.isConnected) waitedForDropped || !relay.droppedDuringHistory(id)
+            else request?.complete == true || request?.refused == true ||
                 (request != null && now - request.lastActivityMs >= SILENT_RELAY_TIMEOUT_MS &&
                     !relay.isReceivingLargeMessage())
         }
@@ -980,6 +990,15 @@ class NostrRelayClient @Inject constructor(
         /** This relay's history request for subscription [id]; caller holds subsLock. */
         fun historyRequestFor(id: String): HistoryRequest? = historyRequests[id]
 
+        /** Whether the last connection closed after this relay began sending its history for [id]
+         *  and before the end of it; caller holds subsLock. */
+        fun droppedDuringHistory(id: String): Boolean {
+            val request = historyRequests[id] ?: return false
+            if (request.complete || request.refused) return false
+            // A filter other than the subscription's own asks for a later page.
+            return request.received > 0 || request.filter != activeSubscriptions[id] || closedMidMessage
+        }
+
         /** Notes how far back page [wireId] reaches, from an event that is genuine: a made-up date
          *  would send the next page past everything in between. */
         private fun noteHistoryDate(wireId: String, wrap: NostrEvent) {
@@ -1020,7 +1039,7 @@ class NostrRelayClient @Inject constructor(
                             legacyNextPage(request.filter, request.oldestCreatedAt)?.let { sendSubscription(id, it) }
                             return@synchronized false
                         }
-                        request.complete = true
+                        request.completedAtMs = android.os.SystemClock.elapsedRealtime()
                         val finished = catchUpFinishedEverywhere(id)
                         if (!finished) {
                             // Re-check after the silent-relay timeout, and keep re-checking while
@@ -1230,6 +1249,8 @@ class NostrRelayClient @Inject constructor(
         private var receivedAtLastTick = 0L
         /** What the socket had received when its last complete message was handed over. */
         @Volatile private var receivedAtLastMessage = 0L
+        /** Whether the last connection closed in the middle of a large message. */
+        @Volatile private var closedMidMessage = false
         /** Until when the last probe may still be waiting to leave this phone (uptimeMillis, which
          *  stops with the ticks while the CPU sleeps). */
         private var probeSendingUntilMs = 0L
@@ -1347,9 +1368,16 @@ class NostrRelayClient @Inject constructor(
          *  superseded socket must not clobber the state of its replacement. */
         private fun markClosed(socket: WebSocket): Boolean = synchronized(connectLock) {
             if (webSocket !== socket) return false
-            webSocket = null
-            isConnected = false
+            forgetSocket()
             true
+        }
+
+        /** The caller holds [connectLock]. */
+        private fun forgetSocket() {
+            // Not for an attempt that never opened: it says nothing about the connection before it.
+            if (isConnected) closedMidMessage = isReceivingLargeMessage()
+            isConnected = false
+            webSocket = null
         }
 
         /** Connect if idle. Leaves a pending backoff alone: publishing to a relay that is
@@ -1365,12 +1393,7 @@ class NostrRelayClient @Inject constructor(
          *  network changes, which leaves the old socket bound to a network that is gone. */
         fun recycle() {
             if (removed) return
-            val socket = synchronized(connectLock) {
-                webSocket.also {
-                    webSocket = null
-                    isConnected = false
-                }
-            }
+            val socket = synchronized(connectLock) { webSocket.also { forgetSocket() } }
             if (socket != null) {
                 // Its own failure callback is ignored (no longer the current socket), so do
                 // the close bookkeeping here: unacknowledged live sends go to the outbox.
