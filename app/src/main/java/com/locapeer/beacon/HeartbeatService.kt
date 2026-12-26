@@ -1411,8 +1411,8 @@ class HeartbeatService : LifecycleService() {
     /**
      * Recompute the pulse schedule against the current interval without sending an
      * early heartbeat: the next one fires once the interval has elapsed since the
-     * last pulse. Firing immediately here caused extra history entries whenever the
-     * motion state flapped or the peer list re-emitted while stationary.
+     * last pulse (see [pulseAnchorMs]). Firing immediately here caused extra history
+     * entries whenever the motion state flapped or the peer list re-emitted while stationary.
      */
     private fun reschedulePulse() {
         handler.removeCallbacks(heartbeatRunnable)
@@ -1431,7 +1431,11 @@ class HeartbeatService : LifecycleService() {
         }
         val baseInterval = intervalManager.getIntervalMillis(currentSettings).coerceAtLeast(5000L)
         val interval = AttemptCadence.nextDelayMs(baseInterval, consecutiveRejections)
-        val elapsed = SystemClock.elapsedRealtime() - lastPulseElapsedMs
+        val anchor = pulseAnchorMs(
+            lastPulseElapsedMs, lastAttemptElapsedMs,
+            liveView = intervalManager.isLiveViewActive(currentSettings.allowLiveBoost),
+        )
+        val elapsed = SystemClock.elapsedRealtime() - anchor
         val delay = (interval - elapsed).coerceAtLeast(0L)
         handler.postDelayed(heartbeatRunnable, delay)
         // Each PULSE_CHECK lands back in this method, so the alarm is never armed closer

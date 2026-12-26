@@ -94,31 +94,38 @@ class HeartbeatSender @Inject constructor(
             // Every cadence attempt is stored, including the rejected ones, so the
             // timeline has no hole and a gap can be explained from the stored reason.
             // Live-only pulses still do not add history rows, exactly as before.
-            if (reading.cadencePulse) heartbeatDao.insert(
-                HeartbeatEntity(
-                    deviceId = pubHex,
-                    displayName = settings.displayName,
-                    timestamp = nowMs,
-                    lat = reading.lat,
-                    lng = reading.lng,
-                    accuracy = reading.accuracy,
-                    battery = reading.battery,
-                    motionState = reading.motionStateLabel,
-                    isSos = reading.isSos,
-                    receivedAt = nowMs,
-                    pinColor = settings.pinColor,
-                    speed = reading.speed,
-                    bearing = reading.bearing,
-                    altitude = reading.altitude,
-                    expectedIntervalSeconds = cadenceIntervalSec,
-                    capturedAt = reading.capturedAt,
-                    capturedAtOffsetMinutes = reading.captureOffsetMinutes,
-                    source = reading.provider,
-                    fixAgeSeconds = reading.fixAgeSeconds,
-                    status = reading.verdict.status.dbValue,
-                    rejectReason = reading.verdict.rejectReason?.code
+            if (reading.cadencePulse) try {
+                heartbeatDao.insert(
+                    HeartbeatEntity(
+                        deviceId = pubHex,
+                        displayName = settings.displayName,
+                        timestamp = nowMs,
+                        lat = reading.lat,
+                        lng = reading.lng,
+                        accuracy = reading.accuracy,
+                        battery = reading.battery,
+                        motionState = reading.motionStateLabel,
+                        isSos = reading.isSos,
+                        receivedAt = nowMs,
+                        pinColor = settings.pinColor,
+                        speed = reading.speed,
+                        bearing = reading.bearing,
+                        altitude = reading.altitude,
+                        expectedIntervalSeconds = cadenceIntervalSec,
+                        capturedAt = reading.capturedAt,
+                        capturedAtOffsetMinutes = reading.captureOffsetMinutes,
+                        source = reading.provider,
+                        fixAgeSeconds = reading.fixAgeSeconds,
+                        status = reading.verdict.status.dbValue,
+                        rejectReason = reading.verdict.rejectReason?.code
+                    )
                 )
-            )
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A full disk costs our own history row, never the update (or SOS) to contacts.
+                Log.e(TAG, "Could not store our own reading", e)
+            }
 
             // Egress gate: a rejected reading stays in history and logs, but must never
             // enter a contacts/live-sharing payload.

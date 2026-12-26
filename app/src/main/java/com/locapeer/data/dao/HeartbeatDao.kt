@@ -10,14 +10,20 @@ import kotlinx.coroutines.flow.Flow
 // The chosen row still carries its own receivedAt for the clock-skew-safe overdue check.
 // Rejected rows are excluded: they are ingest evidence, not the contact's position.
 // Shared with HeartbeatLatestIndexMigrationTest so the query plan check runs the real SQL.
+//
+// This runs again on every stored ping while the map or the contact list is open, so it must not
+// grow with the history: SQLite answers a GROUP BY by reading every index entry of every device.
+// `device` steps from one deviceId to the next instead, and each step is a single index seek.
 internal const val LATEST_HEARTBEAT_PER_DEVICE_SQL =
-    "SELECT h.* FROM heartbeats h INNER JOIN (" +
-        "SELECT deviceId, MAX(timestamp) AS maxTs FROM heartbeats " +
-        "WHERE status = 'accepted' GROUP BY deviceId" +
-        ") latest ON h.id = (" +
-        "SELECT MAX(candidate.id) FROM heartbeats candidate " +
-        "WHERE candidate.status = 'accepted' AND candidate.deviceId = latest.deviceId " +
-        "AND candidate.timestamp = latest.maxTs)"
+    "WITH RECURSIVE device(id) AS (" +
+        "SELECT MIN(deviceId) FROM heartbeats WHERE status = 'accepted' " +
+        "UNION ALL " +
+        "SELECT (SELECT MIN(deviceId) FROM heartbeats WHERE status = 'accepted' AND deviceId > device.id) " +
+        "FROM device WHERE device.id IS NOT NULL" +
+        ") SELECT h.* FROM device INNER JOIN heartbeats h ON h.id = (" +
+        "SELECT candidate.id FROM heartbeats candidate " +
+        "WHERE candidate.status = 'accepted' AND candidate.deviceId = device.id " +
+        "ORDER BY candidate.timestamp DESC, candidate.id DESC LIMIT 1)"
 
 @Dao
 interface HeartbeatDao {

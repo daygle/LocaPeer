@@ -82,3 +82,11 @@ class AdaptiveIntervalManager @Inject constructor(
 internal fun remainingCadenceMs(lastCadenceElapsedMs: Long, nowElapsedMs: Long, cadenceMs: Long): Long =
     if (lastCadenceElapsedMs == 0L) 0L
     else (cadenceMs - (nowElapsedMs - lastCadenceElapsedMs)).coerceAtLeast(0L)
+
+/**
+ * What the next pulse is timed from: the last pulse of any kind while a contact watches live, else
+ * the last cadence attempt. Live pulses are extra, so timing the next regular heartbeat from one
+ * would put it off by up to a whole interval each time someone stops watching.
+ */
+internal fun pulseAnchorMs(lastPulseElapsedMs: Long, lastAttemptElapsedMs: Long, liveView: Boolean): Long =
+    if (liveView || lastAttemptElapsedMs == 0L) lastPulseElapsedMs else lastAttemptElapsedMs

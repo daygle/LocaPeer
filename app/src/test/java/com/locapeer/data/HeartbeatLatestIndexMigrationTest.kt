@@ -60,6 +60,9 @@ class HeartbeatLatestIndexMigrationTest {
         val plan = queryPlan(db, LATEST_HEARTBEAT_PER_DEVICE_SQL)
         assertTrue(plan, plan.contains("USING COVERING INDEX $LATEST_INDEX"))
         assertFalse(plan, plan.contains("TEMP B-TREE"))
+        // Neither the index nor the table may be read from end to end: one seek per device.
+        assertTrue(plan, plan.contains("deviceId>?") && plan.contains("deviceId=?"))
+        assertFalse(plan, plan.contains("SCAN heartbeats"))
     }
 
     @Test
