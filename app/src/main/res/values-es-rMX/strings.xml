@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Mostrar geovallas</string>
     <string name="map_cd_hide_geofences">Ocultar geovallas</string>
     <string name="map_cd_follow">Seguirme</string>
+    <string name="map_cd_face_north">Orientar el mapa al norte</string>
     <string name="map_cd_friends">Amigos</string>
     <string name="map_no_friends">Aún no se rastrean amigos</string>
     <string name="map_you">Tú</string>

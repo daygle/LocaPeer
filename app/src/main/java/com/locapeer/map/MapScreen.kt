@@ -842,7 +842,7 @@ private fun MainMapView(
         circles = circles,
         polygons = polygons,
         showScaleBar = true,
-        showCompass = true,
+        canRotate = true,
         onMarkerClick = { id ->
             when {
                 id == "me" -> onMyLocationTapped()

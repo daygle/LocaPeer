@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Geozonalarni ko‘rsatish</string>
     <string name="map_cd_hide_geofences">Geozonalarni yashirish</string>
     <string name="map_cd_follow">Meni kuzatib boring</string>
+    <string name="map_cd_face_north">Xaritani shimolga burish</string>
     <string name="map_cd_friends">Do‘stlar</string>
     <string name="map_no_friends">Hali kuzatilayotgan do‘stlar yo‘q</string>
     <string name="map_you">Siz</string>

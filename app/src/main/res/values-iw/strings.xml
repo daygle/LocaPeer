@@ -540,6 +540,7 @@
     <string name="map_cd_show_geofences">הצג גדרות גאוגרפיות</string>
     <string name="map_cd_hide_geofences">הסתר גדרות גאוגרפיות</string>
     <string name="map_cd_follow">עקוב אחריי</string>
+    <string name="map_cd_face_north">סובב את המפה לצפון</string>
     <string name="map_cd_friends">חברים</string>
     <string name="map_no_friends">עדיין לא עוקבים אחר אף אחד</string>
     <string name="map_you">אתה</string>

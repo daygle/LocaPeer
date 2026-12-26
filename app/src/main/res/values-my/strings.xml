@@ -522,6 +522,7 @@
     <string name="map_cd_show_geofences">ဂျီအိုခြံစည်းရိုးများ ပြရန်</string>
     <string name="map_cd_hide_geofences">ဂျီအိုခြံစည်းရိုးများ ဖျောက်ရန်</string>
     <string name="map_cd_follow">ကျွန်ုပ်နောက်သို့ လိုက်ပါ</string>
+    <string name="map_cd_face_north">မြေပုံကို မြောက်ဘက်သို့ လှည့်ပါ</string>
     <string name="map_cd_friends">သူငယ်ချင်းများ</string>
     <string name="map_no_friends">ခြေရာခံထားသော သူငယ်ချင်းများ မရှိသေးပါ</string>
     <string name="map_you">သင်</string>

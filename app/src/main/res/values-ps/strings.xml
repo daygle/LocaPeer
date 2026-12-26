@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">جیو فینسونه وښایاست</string>
     <string name="map_cd_hide_geofences">جیو فینسونه پټ کړئ</string>
     <string name="map_cd_follow">زما پسې راځه</string>
+    <string name="map_cd_face_north">نقشه شمال ته واړوئ</string>
     <string name="map_cd_friends">ملګري</string>
     <string name="map_no_friends">لا تر اوسه هیڅ ملګری نه تعقیبیږي</string>
     <string name="map_you">تاسو</string>

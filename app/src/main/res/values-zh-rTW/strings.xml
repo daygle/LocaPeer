@@ -522,6 +522,7 @@
     <string name="map_cd_show_geofences">顯示地理圍欄</string>
     <string name="map_cd_hide_geofences">隱藏地理圍欄</string>
     <string name="map_cd_follow">跟隨我</string>
+    <string name="map_cd_face_north">將地圖轉回正北</string>
     <string name="map_cd_friends">朋友</string>
     <string name="map_no_friends">還沒有追蹤任何人</string>
     <string name="map_you">您</string>

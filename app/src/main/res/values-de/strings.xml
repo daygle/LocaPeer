@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Geofences anzeigen</string>
     <string name="map_cd_hide_geofences">Geofences ausblenden</string>
     <string name="map_cd_follow">Mir folgen</string>
+    <string name="map_cd_face_north">Karte nach Norden drehen</string>
     <string name="map_cd_friends">Freunde</string>
     <string name="map_no_friends">Noch keine Freunde verfolgt</string>
     <string name="map_you">Ich</string>

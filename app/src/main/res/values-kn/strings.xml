@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">ಜಿಯೋಫೆನ್ಸ್‌ಗಳನ್ನು ತೋರಿಸಿ</string>
     <string name="map_cd_hide_geofences">ಜಿಯೋಫೆನ್ಸ್‌ಗಳನ್ನು ಮರೆಮಾಡಿ</string>
     <string name="map_cd_follow">ನನ್ನನ್ನು ಅನುಸರಿಸಿ</string>
+    <string name="map_cd_face_north">ನಕ್ಷೆಯನ್ನು ಉತ್ತರಕ್ಕೆ ತಿರುಗಿಸಿ</string>
     <string name="map_cd_friends">ಸ್ನೇಹಿತರು</string>
     <string name="map_no_friends">ಇನ್ನೂ ಯಾವುದೇ ಸ್ನೇಹಿತರನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಲಾಗಿಲ್ಲ</string>
     <string name="map_you">ನೀವು</string>

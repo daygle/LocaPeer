@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -23,6 +24,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
@@ -107,9 +109,26 @@ data class MapLine(val points: List<LatLng>, val argb: Int, val widthDp: Float =
 class LocaMapController internal constructor(val map: MapLibreMap, val view: MapView) {
     val zoom: Double get() = map.cameraPosition.zoom
 
+    private var facingNorth = false
+
     fun animateTo(lat: Double, lng: Double, zoom: Double? = null) {
         val target = LatLng(lat, lng)
-        map.animateCamera(if (zoom == null) CameraUpdateFactory.newLatLng(target) else CameraUpdateFactory.newLatLngZoom(target, zoom))
+        // Following someone re-centres the map often, and a new move ends the one under way. Finish
+        // a turn to north as part of it, or the map would stop part of the way round.
+        val update = if (facingNorth) {
+            val position = CameraPosition.Builder(map.cameraPosition).target(target).bearing(0.0)
+            CameraUpdateFactory.newCameraPosition((if (zoom == null) position else position.zoom(zoom)).build())
+        } else if (zoom == null) CameraUpdateFactory.newLatLng(target) else CameraUpdateFactory.newLatLngZoom(target, zoom)
+        map.animateCamera(update)
+    }
+
+    /** Turn the map so that north is at the top again. */
+    fun faceNorth() {
+        facingNorth = true
+        map.animateCamera(CameraUpdateFactory.bearingTo(0.0), object : MapLibreMap.CancelableCallback {
+            override fun onCancel() { facingNorth = false }
+            override fun onFinish() { facingNorth = false }
+        })
     }
 
     fun moveTo(lat: Double, lng: Double, zoom: Double? = null) {
@@ -191,7 +210,7 @@ private const val MAP_MAX_ZOOM = 19.0
 
 /**
  * The app's map: OpenStreetMap raster tiles rendered by MapLibre Native, with optional dark
- * styling, bitmap markers, circles and lines, plus the scale bar and device compass overlays.
+ * styling, bitmap markers, circles and lines, plus the scale bar and compass overlays.
  * The MapView's lifecycle follows the hosting screen's.
  *
  * [onReady] runs once the style has loaded, with a [LocaMapController] for camera control.
@@ -210,7 +229,8 @@ fun LocaMap(
     polygons: List<MapPolygon> = emptyList(),
     lines: List<MapLine> = emptyList(),
     showScaleBar: Boolean = false,
-    showCompass: Boolean = false,
+    /** Lets the user turn the map with two fingers, with a compass that turns it back to north. */
+    canRotate: Boolean = false,
     onMarkerClick: ((String) -> Unit)? = null,
     onMapClick: ((LatLng) -> Boolean)? = null,
     onMapLongClick: ((LatLng) -> Boolean)? = null,
@@ -249,6 +269,7 @@ fun LocaMap(
     val registeredArrowImages = remember { HashSet<String>() }
     var loaded by remember { mutableStateOf<Pair<LocaMapController, Style>?>(null) }
     var camera by remember { mutableStateOf<Pair<Double, Double>?>(null) } // (lat, zoom)
+    var bearing by remember { mutableDoubleStateOf(0.0) }
     val registeredImages = remember { HashSet<String>() }
     // A number per bitmap. identityHashCode can be the same for two of them, which would show one
     // person's pin with another's picture.
@@ -293,7 +314,7 @@ fun LocaMap(
         mapView.getMapAsync { map ->
             if (disposed.get()) return@getMapAsync
             map.uiSettings.apply {
-                isRotateGesturesEnabled = false
+                isRotateGesturesEnabled = canRotate
                 isTiltGesturesEnabled = false
                 isCompassEnabled = false
                 isLogoEnabled = false
@@ -310,10 +331,15 @@ fun LocaMap(
                 override fun onMove(detector: org.maplibre.android.gestures.MoveGestureDetector) {}
                 override fun onMoveEnd(detector: org.maplibre.android.gestures.MoveGestureDetector) {}
             })
-            map.addOnCameraMoveListener { camera = map.cameraPosition.let { (it.target?.latitude ?: 0.0) to it.zoom } }
+            map.addOnCameraMoveListener {
+                val position = map.cameraPosition
+                camera = (position.target?.latitude ?: 0.0) to position.zoom
+                bearing = position.bearing
+            }
             map.addOnCameraIdleListener {
                 val position = map.cameraPosition
                 camera = (position.target?.latitude ?: 0.0) to position.zoom
+                bearing = position.bearing
                 position.target?.let { cameraIdle?.invoke(it, position.zoom) }
             }
             map.addOnMapClickListener { point ->
@@ -439,7 +465,7 @@ fun LocaMap(
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         // Read inside, so a moving camera redraws the scale bar and not the whole map each frame.
         if (showScaleBar) MapScaleBar(camera = { camera }, isDark = isDark)
-        if (showCompass) DeviceCompass()
+        if (canRotate) MapCompass(bearing = { bearing }, onClick = { loaded?.first?.faceNorth() })
         MapAttribution(isDark = isDark)
         overlay()
     }
@@ -504,6 +530,9 @@ private fun addOverlayLayers(style: Style) {
         SymbolLayer(ARROW_LAYER, ARROW_SOURCE).withProperties(
             PropertyFactory.iconImage(Expression.get("icon")),
             PropertyFactory.iconRotate(Expression.get("rot")),
+            // The direction is measured from north, so an arrow turns with the map; pins stay upright.
+            PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
+            PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT),
             PropertyFactory.iconAnchor(Property.ICON_ANCHOR_CENTER),
             PropertyFactory.iconTranslateAnchor(Property.ICON_TRANSLATE_ANCHOR_VIEWPORT),
             PropertyFactory.iconAllowOverlap(true),

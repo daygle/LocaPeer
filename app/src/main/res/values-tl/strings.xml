@@ -531,6 +531,7 @@
     <string name="map_cd_show_geofences">Ipakita ang mga geofence</string>
     <string name="map_cd_hide_geofences">Itago ang mga geofence</string>
     <string name="map_cd_follow">Sundan Ako</string>
+    <string name="map_cd_face_north">Iharap ang mapa sa hilaga</string>
     <string name="map_cd_friends">Mga Kaibigan</string>
     <string name="map_no_friends">Wala pang tinutunton</string>
     <string name="map_you">Ikaw</string>

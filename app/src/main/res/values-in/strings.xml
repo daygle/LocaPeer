@@ -522,6 +522,7 @@
     <string name="map_cd_show_geofences">Tampilkan geofence</string>
     <string name="map_cd_hide_geofences">Sembunyikan geofence</string>
     <string name="map_cd_follow">Ikuti Saya</string>
+    <string name="map_cd_face_north">Putar peta ke utara</string>
     <string name="map_cd_friends">Teman</string>
     <string name="map_no_friends">Belum ada yang dilacak</string>
     <string name="map_you">Anda</string>
