@@ -12,6 +12,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.toColorInt
 import com.locapeer.util.normalizeHexColor
+import kotlin.math.asin
 
 private val PIN_COLORS = listOf(
     "#E53935", "#F57C00", "#F9A825", "#388E3C",
@@ -34,8 +35,8 @@ internal fun contactColor(displayName: String, pinColor: String): Int =
 private const val PIN_SIZE_DP = 48f
 private const val SELECTED_PIN_SIZE_DP = 60f
 private const val TAIL_DROP_DP = 9f
-private const val ARROW_REACH_DP = 9f
-private const val ARROW_HALF_WIDTH_DP = 5f
+private const val ARROW_REACH_DP = 18f
+private const val ARROW_HALF_WIDTH_DP = 11f
 
 object MarkerIconFactory {
 
@@ -193,18 +194,18 @@ object MarkerIconFactory {
             val c = geometry.canvasPx / 2f
             val baseR = radius + density * 1f
             val tipR = radius + density * ARROW_REACH_DP
-            val halfW = density * ARROW_HALF_WIDTH_DP
+            // The base follows the ring, so a wide arrow leaves no gap at its corners.
+            val halfAngle = Math.toDegrees(asin(density * ARROW_HALF_WIDTH_DP / baseR).toDouble()).toFloat()
             val path = android.graphics.Path().apply {
                 moveTo(c, c - tipR)
-                lineTo(c + halfW, c - baseR)
-                lineTo(c - halfW, c - baseR)
+                arcTo(c - baseR, c - baseR, c + baseR, c + baseR, -90f + halfAngle, -2f * halfAngle, false)
                 close()
             }
             drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor })
             drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = 0xFFFFFFFF.toInt()
                 style = Paint.Style.STROKE
-                strokeWidth = density * 1.5f
+                strokeWidth = density * 2f
                 strokeJoin = Paint.Join.ROUND
             })
         }

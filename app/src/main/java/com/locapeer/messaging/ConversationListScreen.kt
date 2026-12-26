@@ -56,6 +56,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.settings.AppPreferences
+import com.locapeer.ui.components.ContactAvatar
 import com.locapeer.ui.components.ConversationShimmerRow
 import com.locapeer.ui.components.EmptyState
 import com.locapeer.util.badgeCount
@@ -89,6 +90,7 @@ fun ConversationListScreen(
     val groupConversations by vm.groupConversations.collectAsStateWithLifecycle()
     val archivedGroupConversations by vm.archivedGroupConversations.collectAsStateWithLifecycle()
     val peers by vm.peers.collectAsStateWithLifecycle()
+    val pinColors by vm.pinColors.collectAsStateWithLifecycle()
     val unreadCounts by vm.unreadCounts.collectAsStateWithLifecycle()
     val chatsUnreadTotal by vm.chatsUnreadTotal.collectAsStateWithLifecycle()
     val circlesUnreadTotal by vm.circlesUnreadTotal.collectAsStateWithLifecycle()
@@ -190,6 +192,7 @@ fun ConversationListScreen(
     if (showContactPicker) {
         ContactPickerDialog(
             peers = peers,
+            pinColors = pinColors,
             onSelect = { peerId, peerName ->
                 showContactPicker = false
                 onOpenChat(peerId, peerName)
@@ -955,7 +958,7 @@ private fun ConversationRow(
     ListItem(
         leadingContent = {
             Box(modifier = Modifier.size(48.dp)) {
-                AvatarCircle(name = summary.peer.displayName, hasUnread = hasUnread && !isSelected)
+                ContactAvatar(summary.peer.displayName, summary.pinColor)
                 if (isSelected) {
                     Box(
                         modifier = Modifier
@@ -1040,30 +1043,9 @@ private fun ConversationRow(
 }
 
 @Composable
-private fun AvatarCircle(name: String, hasUnread: Boolean) {
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(
-                if (hasUnread) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.primaryContainer
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            name.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = if (hasUnread) MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    }
-}
-
-@Composable
 private fun ContactPickerDialog(
     peers: List<PeerEntity>,
+    pinColors: Map<String, String>,
     onSelect: (peerId: String, peerName: String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -1083,20 +1065,10 @@ private fun ContactPickerDialog(
                     items(peers, key = { it.deviceId }) { peer ->
                         ListItem(
                             leadingContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        peer.displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
+                                ContactAvatar(
+                                    peer.displayName, pinColors[peer.deviceId], size = 40.dp,
+                                    style = MaterialTheme.typography.titleSmall
+                                )
                             },
                             modifier = Modifier.clickable { onSelect(peer.deviceId, peer.displayName) }
                         ) { Text(peer.displayName.ifBlank { stringResource(R.string.fallback_unknown) }) }
