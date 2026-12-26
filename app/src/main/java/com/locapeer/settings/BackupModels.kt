@@ -35,7 +35,16 @@ data class ContactBackup(
     val addedAt: Long? = null,
     val isArchived: Boolean = false,
     val archivedAt: Long = 0,
-    val sharingConfig: SharingConfigBackup? = null
+    val sharingConfig: SharingConfigBackup? = null,
+    /** Null when the contact has no proximity alert, or the backup predates this field. */
+    val proximityAlert: ProximityAlertBackup? = null
+)
+
+@Serializable
+data class ProximityAlertBackup(
+    val radiusMetres: Int,
+    val active: Boolean,
+    val scheduleRules: String = "[]"
 )
 
 @Serializable

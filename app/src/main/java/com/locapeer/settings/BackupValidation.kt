@@ -1,8 +1,10 @@
 package com.locapeer.settings
 
 import com.locapeer.data.entity.GeofenceAnnouncementEntity
+import com.locapeer.data.entity.PROXIMITY_RADIUS_CHOICES
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PrecisionMode
+import com.locapeer.data.entity.ProximityAlertEntity
 import com.locapeer.geofence.MAX_AREA_RADIUS_M
 import com.locapeer.geofence.MIN_AREA_RADIUS_M
 import com.locapeer.geofence.areaRadiusMetres
@@ -119,6 +121,18 @@ internal object BackupValidation {
             geofenceId, recipient, triggerOn, json.encodeToString(backup.scheduleRules.toSharingRules())
         )
     }
+
+    /**
+     * A restored contact's proximity alert. The radius lands on one the contact settings offer: the
+     * slider would show any other as 100 m. It rounds down, so an alert never reaches further than
+     * the file asked.
+     */
+    fun proximityAlert(backup: ProximityAlertBackup, peerDeviceId: String) = ProximityAlertEntity(
+        peerDeviceId = peerDeviceId,
+        radiusMetres = choiceAtMost(PROXIMITY_RADIUS_CHOICES, backup.radiusMetres),
+        active = backup.active,
+        scheduleRules = scheduleRules(backup.scheduleRules)
+    )
 
     /**
      * Display name for a restored contact: trimmed and bounded like one typed in the app, so a
