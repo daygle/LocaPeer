@@ -303,4 +303,57 @@ class GeofenceExchangeTest {
         val onePoint = kml.replace(Regex("<coordinates>.*</coordinates>"), "<coordinates>0,0 0,0 0,0</coordinates>")
         assertEquals(1, GeofenceExchange.parse(onePoint).skipped)
     }
+
+    /** Corners `lng,lat` of a ~1.1 km square whose south-west corner is at 0, [lng]. */
+    private fun square(lng: Double) =
+        listOf(lng to 0.0, lng + 0.01 to 0.0, lng + 0.01 to 0.01, lng to 0.01, lng to 0.0)
+
+    private fun multiPolygon(name: String, squares: List<Double>, extra: String = ""): String {
+        val polygons = squares.map { lng -> square(lng).joinToString(",", "[[", "]]") { "[${it.first},${it.second}]" } }
+        return """{"type":"Feature","properties":{"name":"$name"},"geometry":{"type":"MultiPolygon","coordinates":""" +
+            """[${(polygons + listOf(extra).filter { it.isNotEmpty() }).joinToString(",")}]}}"""
+    }
+
+    private fun multiGeometry(name: String, squares: List<Double>) = squares.joinToString(
+        "", "<kml><Placemark><name>$name</name><MultiGeometry><Point><coordinates>0,0</coordinates></Point>",
+        "</MultiGeometry></Placemark></kml>"
+    ) { lng ->
+        "<Polygon><outerBoundaryIs><LinearRing><coordinates>" +
+            square(lng).joinToString(" ") { "${it.first},${it.second}" } +
+            "</coordinates></LinearRing></outerBoundaryIs></Polygon>"
+    }
+
+    @Test
+    fun `every polygon of an area with several becomes an area of its own`() {
+        val squares = listOf(1.0, 2.0, 3.0)
+        for (text in listOf(multiPolygon("Campus", squares), multiGeometry("Campus", squares))) {
+            val file = GeofenceExchange.parse(text)
+            assertEquals(listOf("Campus", "Campus (2)", "Campus (3)"), file.areas.map { it.name })
+            squares.zip(file.areas).forEach { (lng, area) -> assertEquals(lng + 0.005, area.lng, 1e-9) }
+            assertEquals(0, file.skipped)
+        }
+    }
+
+    @Test
+    fun `an unusable polygon among several is counted and costs only itself`() {
+        val file = GeofenceExchange.parse(multiPolygon("Campus", listOf(1.0, 2.0), extra = "[[[0,0],[1,1]]]"))
+        assertEquals(listOf("Campus", "Campus (2)"), file.areas.map { it.name })
+        assertEquals(1, file.skipped)
+    }
+
+    @Test
+    fun `polygons past the import cap are counted`() {
+        val squares = List(MAX_IMPORTED_AREAS + 5) { it * 0.1 }
+        for (text in listOf(multiPolygon("Islands", squares), multiGeometry("Islands", squares))) {
+            val file = GeofenceExchange.parse(text)
+            assertEquals(MAX_IMPORTED_AREAS, file.areas.size)
+            assertEquals(5, file.skipped)
+        }
+    }
+
+    @Test
+    fun `a long name keeps the number that tells its polygons apart`() {
+        val names = GeofenceExchange.parse(multiPolygon("x".repeat(300), listOf(1.0, 2.0))).areas.map { it.name }
+        assertEquals(listOf("x".repeat(MAX_AREA_NAME_CHARS), "x".repeat(MAX_AREA_NAME_CHARS - 4) + " (2)"), names)
+    }
 }
