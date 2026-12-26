@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">Kein Standort festgelegt</string>
     <string name="settings_pick_location_on_map">Standort auf Karte wählen</string>
     <string name="settings_default_zoom_level">Standard-Zoomstufe</string>
-    <string name="settings_map_rotation">Kartendrehung erlauben</string>
-    <string name="settings_map_rotation_subtitle">Karte mit zwei Fingern drehen</string>
+    <string name="settings_map_rotation">Drehen und Neigen der Karte erlauben</string>
+    <string name="settings_map_rotation_subtitle">Karte mit zwei Fingern drehen oder neigen</string>
     <string name="settings_map_pin_colour">Farbe des Karten-Pins</string>
 
     <!-- Akku &amp; Leistung -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">Geofences ausblenden</string>
     <string name="map_cd_follow">Mir folgen</string>
     <string name="map_cd_face_north">Karte nach Norden drehen</string>
+    <string name="map_cd_view_3d">3D-Ansicht</string>
+    <string name="map_cd_view_2d">2D-Ansicht</string>
     <string name="map_cd_friends">Freunde</string>
     <string name="map_no_friends">Noch keine Freunde verfolgt</string>
     <string name="map_you">Ich</string>

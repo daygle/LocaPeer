@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">موقعیتی تنظیم نشده</string>
     <string name="settings_pick_location_on_map">انتخاب موقعیت روی نقشه</string>
     <string name="settings_default_zoom_level">بزرگ‌نمایی پیش‌فرض</string>
-    <string name="settings_map_rotation">اجازه چرخش نقشه</string>
-    <string name="settings_map_rotation_subtitle">نقشه را با دو انگشت بچرخانید</string>
+    <string name="settings_map_rotation">اجازه چرخش و کج کردن نقشه</string>
+    <string name="settings_map_rotation_subtitle">نقشه را با دو انگشت بچرخانید یا کج کنید</string>
     <string name="settings_map_pin_colour">رنگ پین نقشه</string>
 
     <!-- Battery &amp; Performance -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">پنهان‌کردن حصارهای جغرافیایی</string>
     <string name="map_cd_follow">من را دنبال کن</string>
     <string name="map_cd_face_north">چرخاندن نقشه به سمت شمال</string>
+    <string name="map_cd_view_3d">نمای سه‌بعدی</string>
+    <string name="map_cd_view_2d">نمای دوبعدی</string>
     <string name="map_cd_friends">دوستان</string>
     <string name="map_no_friends">هنوز کسی ردیابی نمی‌شود</string>
     <string name="map_you">شما</string>

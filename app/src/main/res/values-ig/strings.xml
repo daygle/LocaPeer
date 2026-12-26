@@ -129,8 +129,8 @@
     <string name="settings_no_location_set">Ebe edetabeghị</string>
     <string name="settings_pick_location_on_map">Họrọ Ebe na Map</string>
     <string name="settings_default_zoom_level">Ọkwa mbugharị ndabere</string>
-    <string name="settings_map_rotation">Kwe ka Atụgharịa Map</string>
-    <string name="settings_map_rotation_subtitle">Jiri mkpịsị aka abụọ tụgharịa map</string>
+    <string name="settings_map_rotation">Kwe ka Atụgharịa ma Hulata Map</string>
+    <string name="settings_map_rotation_subtitle">Jiri mkpịsị aka abụọ tụgharịa ma ọ bụ hulata map</string>
     <string name="settings_map_pin_colour">Agba Pin Map</string>
 
     <!-- Batrị &amp; Ọrụ -->
@@ -525,6 +525,8 @@
     <string name="map_cd_hide_geofences">Zoo geofences</string>
     <string name="map_cd_follow">Soro m</string>
     <string name="map_cd_face_north">Tụgharịa map n’ebe ugwu</string>
+    <string name="map_cd_view_3d">Nlele 3D</string>
+    <string name="map_cd_view_2d">Nlele 2D</string>
     <string name="map_cd_friends">Ndị enyi</string>
     <string name="map_no_friends">Enweghị ndị enyi a na-achọ ugbu a</string>
     <string name="map_you">Gị</string>

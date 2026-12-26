@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">કોઈ સ્થાન સેટ નથી</string>
     <string name="settings_pick_location_on_map">નકશા પર સ્થાન પસંદ કરો</string>
     <string name="settings_default_zoom_level">ડિફોલ્ટ ઝૂમ સ્તર</string>
-    <string name="settings_map_rotation">નકશો ફેરવવાની મંજૂરી આપો</string>
-    <string name="settings_map_rotation_subtitle">બે આંગળીઓથી નકશો ફેરવો</string>
+    <string name="settings_map_rotation">નકશો ફેરવવાની અને નમાવવાની મંજૂરી આપો</string>
+    <string name="settings_map_rotation_subtitle">બે આંગળીઓથી નકશો ફેરવો અથવા નમાવો</string>
     <string name="settings_map_pin_colour">નકશો પિન રંગ</string>
 
     <!-- બેટરી અને પ્રદર્શન -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">જીઓફેન્સ છુપાવો</string>
     <string name="map_cd_follow">મને ફોલો કરો</string>
     <string name="map_cd_face_north">નકશાને ઉત્તર તરફ ફેરવો</string>
+    <string name="map_cd_view_3d">3D દૃશ્ય</string>
+    <string name="map_cd_view_2d">2D દૃશ્ય</string>
     <string name="map_cd_friends">મિત્રો</string>
     <string name="map_no_friends">હજુ સુધી કોઈ મિત્રો ટ્રેક થયા નથી</string>
     <string name="map_you">તમે</string>

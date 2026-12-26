@@ -132,8 +132,8 @@
     <string name="settings_no_location_set">Poloha není nastavena</string>
     <string name="settings_pick_location_on_map">Vybrat polohu na mapě</string>
     <string name="settings_default_zoom_level">Výchozí úroveň přiblížení</string>
-    <string name="settings_map_rotation">Povolit otáčení mapy</string>
-    <string name="settings_map_rotation_subtitle">Otáčejte mapou dvěma prsty</string>
+    <string name="settings_map_rotation">Povolit otáčení a naklánění mapy</string>
+    <string name="settings_map_rotation_subtitle">Otáčejte nebo naklánějte mapu dvěma prsty</string>
     <string name="settings_map_pin_colour">Barva špendlíku na mapě</string>
 
     <!-- Battery &amp; Performance -->
@@ -552,6 +552,8 @@
     <string name="map_cd_hide_geofences">Skrýt geofence</string>
     <string name="map_cd_follow">Sledovat mě</string>
     <string name="map_cd_face_north">Otočit mapu na sever</string>
+    <string name="map_cd_view_3d">3D zobrazení</string>
+    <string name="map_cd_view_2d">2D zobrazení</string>
     <string name="map_cd_friends">Přátelé</string>
     <string name="map_no_friends">Zatím nikdo není sledován</string>
     <string name="map_you">Vy</string>

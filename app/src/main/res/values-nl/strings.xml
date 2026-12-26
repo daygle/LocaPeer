@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">Geen locatie ingesteld</string>
     <string name="settings_pick_location_on_map">Locatie op kaart kiezen</string>
     <string name="settings_default_zoom_level">Standaard zoomniveau</string>
-    <string name="settings_map_rotation">Kaartrotatie toestaan</string>
-    <string name="settings_map_rotation_subtitle">Draai de kaart met twee vingers</string>
+    <string name="settings_map_rotation">Kaart draaien en kantelen toestaan</string>
+    <string name="settings_map_rotation_subtitle">Draai of kantel de kaart met twee vingers</string>
     <string name="settings_map_pin_colour">Kleur kaartspeld</string>
 
     <!-- Battery &amp; Performance -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">Geofences verbergen</string>
     <string name="map_cd_follow">Volg mij</string>
     <string name="map_cd_face_north">Kaart naar het noorden draaien</string>
+    <string name="map_cd_view_3d">3D-weergave</string>
+    <string name="map_cd_view_2d">2D-weergave</string>
     <string name="map_cd_friends">Vrienden</string>
     <string name="map_no_friends">Nog niemand gevolgd</string>
     <string name="map_you">Jij</string>

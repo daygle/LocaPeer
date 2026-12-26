@@ -830,8 +830,8 @@ private fun MainMapView(
             )
         }
     }
-    val arrowTranslationY = remember(context) {
-        MarkerIconFactory.arrowGeometry(context.resources.displayMetrics.density).translationY
+    val arrowOffsetY = remember(context) {
+        MarkerIconFactory.arrowGeometry(context.resources.displayMetrics.density).offsetY
     }
     val currentPins by rememberUpdatedState(pins)
 
@@ -840,7 +840,7 @@ private fun MainMapView(
         isDark = isDark,
         markers = if (myMarker != null) pinMarkers + myMarker else pinMarkers,
         arrows = directionArrows,
-        arrowTranslationY = arrowTranslationY,
+        arrowOffsetY = arrowOffsetY,
         circles = circles,
         polygons = polygons,
         showScaleBar = true,

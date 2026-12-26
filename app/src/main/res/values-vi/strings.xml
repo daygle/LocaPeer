@@ -129,8 +129,8 @@
     <string name="settings_no_location_set">Chưa đặt vị trí</string>
     <string name="settings_pick_location_on_map">Chọn vị trí trên bản đồ</string>
     <string name="settings_default_zoom_level">Mức thu phóng mặc định</string>
-    <string name="settings_map_rotation">Cho phép xoay bản đồ</string>
-    <string name="settings_map_rotation_subtitle">Xoay bản đồ bằng hai ngón tay</string>
+    <string name="settings_map_rotation">Cho phép xoay và nghiêng bản đồ</string>
+    <string name="settings_map_rotation_subtitle">Xoay hoặc nghiêng bản đồ bằng hai ngón tay</string>
     <string name="settings_map_pin_colour">Màu ghim bản đồ</string>
 
     <!-- Battery &amp; Performance -->
@@ -525,6 +525,8 @@
     <string name="map_cd_hide_geofences">Ẩn hàng rào địa lý</string>
     <string name="map_cd_follow">Theo tôi</string>
     <string name="map_cd_face_north">Xoay bản đồ về hướng bắc</string>
+    <string name="map_cd_view_3d">Chế độ xem 3D</string>
+    <string name="map_cd_view_2d">Chế độ xem 2D</string>
     <string name="map_cd_friends">Bạn bè</string>
     <string name="map_no_friends">Chưa theo dõi ai</string>
     <string name="map_you">Bạn</string>

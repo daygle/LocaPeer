@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">Joy o‘rnatilmagan</string>
     <string name="settings_pick_location_on_map">Xaritadan joy tanlash</string>
     <string name="settings_default_zoom_level">Standart masshtab darajasi</string>
-    <string name="settings_map_rotation">Xaritani burishga ruxsat berish</string>
-    <string name="settings_map_rotation_subtitle">Xaritani ikki barmoq bilan buring</string>
+    <string name="settings_map_rotation">Xaritani burish va qiyalatishga ruxsat berish</string>
+    <string name="settings_map_rotation_subtitle">Xaritani ikki barmoq bilan buring yoki qiyalating</string>
     <string name="settings_map_pin_colour">Xarita pini rangi</string>
 
     <!-- Batareya va unumdorlik -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">Geozonalarni yashirish</string>
     <string name="map_cd_follow">Meni kuzatib boring</string>
     <string name="map_cd_face_north">Xaritani shimolga burish</string>
+    <string name="map_cd_view_3d">3D ko\'rinish</string>
+    <string name="map_cd_view_2d">2D ko\'rinish</string>
     <string name="map_cd_friends">Do‘stlar</string>
     <string name="map_no_friends">Hali kuzatilayotgan do‘stlar yo‘q</string>
     <string name="map_you">Siz</string>

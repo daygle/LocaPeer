@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">ఏ స్థానం సెట్ చేయలేదు</string>
     <string name="settings_pick_location_on_map">మ్యాప్‌లో స్థానాన్ని ఎంచుకోండి</string>
     <string name="settings_default_zoom_level">డిఫాల్ట్ జూమ్ స్థాయి</string>
-    <string name="settings_map_rotation">మ్యాప్ తిప్పడాన్ని అనుమతించు</string>
-    <string name="settings_map_rotation_subtitle">రెండు వేళ్లతో మ్యాప్‌ను తిప్పండి</string>
+    <string name="settings_map_rotation">మ్యాప్ తిప్పడాన్ని మరియు వంచడాన్ని అనుమతించు</string>
+    <string name="settings_map_rotation_subtitle">రెండు వేళ్లతో మ్యాప్‌ను తిప్పండి లేదా వంచండి</string>
     <string name="settings_map_pin_colour">మ్యాప్ పిన్ రంగు</string>
 
     <!-- బ్యాటరీ &amp; పనితీరు -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">జియోఫెన్సులను దాచు</string>
     <string name="map_cd_follow">నన్ను అనుసరించు</string>
     <string name="map_cd_face_north">మ్యాప్‌ను ఉత్తరానికి తిప్పండి</string>
+    <string name="map_cd_view_3d">3D వీక్షణ</string>
+    <string name="map_cd_view_2d">2D వీక్షణ</string>
     <string name="map_cd_friends">స్నేహితులు</string>
     <string name="map_no_friends">ఇంకా స్నేహితులెవరూ ట్రాక్ చేయబడలేదు</string>
     <string name="map_you">మీరు</string>

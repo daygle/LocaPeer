@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">Δεν έχει οριστεί τοποθεσία</string>
     <string name="settings_pick_location_on_map">Επιλογή τοποθεσίας στον χάρτη</string>
     <string name="settings_default_zoom_level">Προεπιλεγμένο επίπεδο εστίασης</string>
-    <string name="settings_map_rotation">Να επιτρέπεται η περιστροφή χάρτη</string>
-    <string name="settings_map_rotation_subtitle">Περιστρέψτε τον χάρτη με δύο δάχτυλα</string>
+    <string name="settings_map_rotation">Να επιτρέπεται η περιστροφή και κλίση χάρτη</string>
+    <string name="settings_map_rotation_subtitle">Περιστρέψτε ή γείρετε τον χάρτη με δύο δάχτυλα</string>
     <string name="settings_map_pin_colour">Χρώμα πινέζας χάρτη</string>
 
     <!-- Battery &amp; Performance -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">Απόκρυψη γεωφρακτών</string>
     <string name="map_cd_follow">Ακολούθησέ με</string>
     <string name="map_cd_face_north">Στροφή του χάρτη προς τον βορρά</string>
+    <string name="map_cd_view_3d">Τρισδιάστατη προβολή</string>
+    <string name="map_cd_view_2d">Δισδιάστατη προβολή</string>
     <string name="map_cd_friends">Φίλοι</string>
     <string name="map_no_friends">Κανείς δεν παρακολουθείται ακόμη</string>
     <string name="map_you">Εσείς</string>

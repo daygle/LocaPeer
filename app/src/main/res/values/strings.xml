@@ -158,8 +158,8 @@
     <string name="settings_no_location_set">No location set</string>
     <string name="settings_pick_location_on_map">Pick Location on Map</string>
     <string name="settings_default_zoom_level">Default Zoom Level</string>
-    <string name="settings_map_rotation">Allow Map Rotation</string>
-    <string name="settings_map_rotation_subtitle">Turn the map with two fingers</string>
+    <string name="settings_map_rotation">Allow Map Rotation and Tilt</string>
+    <string name="settings_map_rotation_subtitle">Turn or tilt the map with two fingers</string>
     <string name="settings_map_pin_colour">Map Pin Colour</string>
 
     <!-- Battery &amp; Performance -->
@@ -697,6 +697,8 @@
     <string name="map_cd_hide_geofences">Hide geofences</string>
     <string name="map_cd_follow">Follow Me</string>
     <string name="map_cd_face_north">Turn map to north</string>
+    <string name="map_cd_view_3d">3D view</string>
+    <string name="map_cd_view_2d">2D view</string>
     <string name="map_cd_friends">Friends</string>
     <string name="map_no_friends">No friends tracked yet</string>
     <string name="map_you">You</string>

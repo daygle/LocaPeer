@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">Орын орнатылмаған</string>
     <string name="settings_pick_location_on_map">Картадан орынды таңдау</string>
     <string name="settings_default_zoom_level">Әдепкі масштаб деңгейі</string>
-    <string name="settings_map_rotation">Картаны бұруға рұқсат ету</string>
-    <string name="settings_map_rotation_subtitle">Картаны екі саусақпен бұрыңыз</string>
+    <string name="settings_map_rotation">Картаны бұруға және еңкейтуге рұқсат ету</string>
+    <string name="settings_map_rotation_subtitle">Картаны екі саусақпен бұрыңыз немесе еңкейтіңіз</string>
     <string name="settings_map_pin_colour">Карта пинінің түсі</string>
 
     <!-- Батарея және өнімділік -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">Геоқоршауларды жасыру</string>
     <string name="map_cd_follow">Маған еріңіз</string>
     <string name="map_cd_face_north">Картаны солтүстікке бұру</string>
+    <string name="map_cd_view_3d">3D көрінісі</string>
+    <string name="map_cd_view_2d">2D көрінісі</string>
     <string name="map_cd_friends">Достар</string>
     <string name="map_no_friends">Әлі бақыланатын достар жоқ</string>
     <string name="map_you">Сіз</string>

@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">Nincs hely beállítva</string>
     <string name="settings_pick_location_on_map">Hely kiválasztása a térképen</string>
     <string name="settings_default_zoom_level">Alapértelmezett nagyítás</string>
-    <string name="settings_map_rotation">Térkép forgatásának engedélyezése</string>
-    <string name="settings_map_rotation_subtitle">Forgassa a térképet két ujjal</string>
+    <string name="settings_map_rotation">Térkép forgatásának és döntésének engedélyezése</string>
+    <string name="settings_map_rotation_subtitle">Forgassa vagy döntse meg a térképet két ujjal</string>
     <string name="settings_map_pin_colour">Térképtű színe</string>
 
     <!-- Battery &amp; Performance -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">Geokerítések elrejtése</string>
     <string name="map_cd_follow">Kövessen engem</string>
     <string name="map_cd_face_north">Térkép északra forgatása</string>
+    <string name="map_cd_view_3d">3D nézet</string>
+    <string name="map_cd_view_2d">2D nézet</string>
     <string name="map_cd_friends">Barátok</string>
     <string name="map_no_friends">Még senkit sem követ</string>
     <string name="map_you">Ön</string>

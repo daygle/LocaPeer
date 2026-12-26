@@ -131,8 +131,8 @@
     <string name="settings_no_location_set">Nicio locație setată</string>
     <string name="settings_pick_location_on_map">Alegeți locația pe hartă</string>
     <string name="settings_default_zoom_level">Nivel de zoom implicit</string>
-    <string name="settings_map_rotation">Permite rotirea hărții</string>
-    <string name="settings_map_rotation_subtitle">Rotiți harta cu două degete</string>
+    <string name="settings_map_rotation">Permite rotirea și înclinarea hărții</string>
+    <string name="settings_map_rotation_subtitle">Rotiți sau înclinați harta cu două degete</string>
     <string name="settings_map_pin_colour">Culoarea pinului pe hartă</string>
 
     <!-- Battery &amp; Performance -->
@@ -543,6 +543,8 @@
     <string name="map_cd_hide_geofences">Ascundeți perimetrele</string>
     <string name="map_cd_follow">Urmăriți-mă</string>
     <string name="map_cd_face_north">Rotește harta spre nord</string>
+    <string name="map_cd_view_3d">Vizualizare 3D</string>
+    <string name="map_cd_view_2d">Vizualizare 2D</string>
     <string name="map_cd_friends">Prieteni</string>
     <string name="map_no_friends">Nimeni urmărit încă</string>
     <string name="map_you">Dvs.</string>

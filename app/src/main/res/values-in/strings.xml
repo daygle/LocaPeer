@@ -129,8 +129,8 @@
     <string name="settings_no_location_set">Belum ada lokasi</string>
     <string name="settings_pick_location_on_map">Pilih Lokasi di Peta</string>
     <string name="settings_default_zoom_level">Tingkat Zoom Bawaan</string>
-    <string name="settings_map_rotation">Izinkan Rotasi Peta</string>
-    <string name="settings_map_rotation_subtitle">Putar peta dengan dua jari</string>
+    <string name="settings_map_rotation">Izinkan Rotasi dan Kemiringan Peta</string>
+    <string name="settings_map_rotation_subtitle">Putar atau miringkan peta dengan dua jari</string>
     <string name="settings_map_pin_colour">Warna Pin Peta</string>
 
     <!-- Battery &amp; Performance -->
@@ -525,6 +525,8 @@
     <string name="map_cd_hide_geofences">Sembunyikan geofence</string>
     <string name="map_cd_follow">Ikuti Saya</string>
     <string name="map_cd_face_north">Putar peta ke utara</string>
+    <string name="map_cd_view_3d">Tampilan 3D</string>
+    <string name="map_cd_view_2d">Tampilan 2D</string>
     <string name="map_cd_friends">Teman</string>
     <string name="map_no_friends">Belum ada yang dilacak</string>
     <string name="map_you">Anda</string>

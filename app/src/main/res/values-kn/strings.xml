@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಹೊಂದಿಸಿಲ್ಲ</string>
     <string name="settings_pick_location_on_map">ನಕ್ಷೆಯಲ್ಲಿ ಸ್ಥಳವನ್ನು ಆರಿಸಿ</string>
     <string name="settings_default_zoom_level">ಡಿಫಾಲ್ಟ್ ಜೂಮ್ ಮಟ್ಟ</string>
-    <string name="settings_map_rotation">ನಕ್ಷೆ ತಿರುಗಿಸಲು ಅನುಮತಿಸಿ</string>
-    <string name="settings_map_rotation_subtitle">ಎರಡು ಬೆರಳುಗಳಿಂದ ನಕ್ಷೆಯನ್ನು ತಿರುಗಿಸಿ</string>
+    <string name="settings_map_rotation">ನಕ್ಷೆ ತಿರುಗಿಸಲು ಮತ್ತು ಓರೆಯಾಗಿಸಲು ಅನುಮತಿಸಿ</string>
+    <string name="settings_map_rotation_subtitle">ಎರಡು ಬೆರಳುಗಳಿಂದ ನಕ್ಷೆಯನ್ನು ತಿರುಗಿಸಿ ಅಥವಾ ಓರೆಯಾಗಿಸಿ</string>
     <string name="settings_map_pin_colour">ಮ್ಯಾಪ್ ಪಿನ್ ಬಣ್ಣ</string>
 
     <!-- ಬ್ಯಾಟರಿ ಮತ್ತು ಕಾರ್ಯಕ್ಷಮತೆ -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">ಜಿಯೋಫೆನ್ಸ್‌ಗಳನ್ನು ಮರೆಮಾಡಿ</string>
     <string name="map_cd_follow">ನನ್ನನ್ನು ಅನುಸರಿಸಿ</string>
     <string name="map_cd_face_north">ನಕ್ಷೆಯನ್ನು ಉತ್ತರಕ್ಕೆ ತಿರುಗಿಸಿ</string>
+    <string name="map_cd_view_3d">3D ನೋಟ</string>
+    <string name="map_cd_view_2d">2D ನೋಟ</string>
     <string name="map_cd_friends">ಸ್ನೇಹಿತರು</string>
     <string name="map_no_friends">ಇನ್ನೂ ಯಾವುದೇ ಸ್ನೇಹಿತರನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಲಾಗಿಲ್ಲ</string>
     <string name="map_you">ನೀವು</string>

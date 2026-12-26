@@ -130,8 +130,8 @@
     <string name="settings_no_location_set">ലൊക്കേഷൻ നൽകിയിട്ടില്ല</string>
     <string name="settings_pick_location_on_map">മാപ്പിൽ ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക</string>
     <string name="settings_default_zoom_level">ഡിഫോൾട്ട് സൂം നില</string>
-    <string name="settings_map_rotation">മാപ്പ് തിരിക്കാൻ അനുവദിക്കുക</string>
-    <string name="settings_map_rotation_subtitle">രണ്ട് വിരലുകൾ കൊണ്ട് മാപ്പ് തിരിക്കുക</string>
+    <string name="settings_map_rotation">മാപ്പ് തിരിക്കാനും ചരിക്കാനും അനുവദിക്കുക</string>
+    <string name="settings_map_rotation_subtitle">രണ്ട് വിരലുകൾ കൊണ്ട് മാപ്പ് തിരിക്കുക അല്ലെങ്കിൽ ചരിക്കുക</string>
     <string name="settings_map_pin_colour">മാപ്പ് പിൻ നിറം</string>
 
     <!-- ബാറ്ററിയും പ്രകടനവും -->
@@ -534,6 +534,8 @@
     <string name="map_cd_hide_geofences">ജിയോഫെൻസുകൾ മറയ്ക്കുക</string>
     <string name="map_cd_follow">എന്നെ പിന്തുടരുക</string>
     <string name="map_cd_face_north">മാപ്പ് വടക്കോട്ട് തിരിക്കുക</string>
+    <string name="map_cd_view_3d">3D കാഴ്ച</string>
+    <string name="map_cd_view_2d">2D കാഴ്ച</string>
     <string name="map_cd_friends">സുഹൃത്തുക്കൾ</string>
     <string name="map_no_friends">സുഹൃത്തുക്കളെയൊന്നും ട്രാക്ക് ചെയ്യുന്നില്ല</string>
     <string name="map_you">നിങ്ങൾ</string>

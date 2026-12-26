@@ -132,8 +132,8 @@
     <string name="settings_no_location_set">Nie ustawiono lokalizacji</string>
     <string name="settings_pick_location_on_map">Wybierz lokalizację na mapie</string>
     <string name="settings_default_zoom_level">Domyślny poziom przybliżenia</string>
-    <string name="settings_map_rotation">Zezwalaj na obracanie mapy</string>
-    <string name="settings_map_rotation_subtitle">Obracaj mapę dwoma palcami</string>
+    <string name="settings_map_rotation">Zezwalaj na obracanie i pochylanie mapy</string>
+    <string name="settings_map_rotation_subtitle">Obracaj lub pochylaj mapę dwoma palcami</string>
     <string name="settings_map_pin_colour">Kolor pinezki na mapie</string>
 
     <!-- Battery &amp; Performance -->
@@ -552,6 +552,8 @@
     <string name="map_cd_hide_geofences">Ukryj geoogrodzenia</string>
     <string name="map_cd_follow">Podążaj za mną</string>
     <string name="map_cd_face_north">Obróć mapę na północ</string>
+    <string name="map_cd_view_3d">Widok 3D</string>
+    <string name="map_cd_view_2d">Widok 2D</string>
     <string name="map_cd_friends">Znajomi</string>
     <string name="map_no_friends">Nikt nie jest jeszcze śledzony</string>
     <string name="map_you">Ty</string>

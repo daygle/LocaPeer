@@ -9,6 +9,7 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.gestures.RotateGestureDetector
+import org.maplibre.android.gestures.ShoveGestureDetector
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.UiSettings
@@ -20,24 +21,33 @@ import org.robolectric.annotation.Config
 class FaceNorthTest {
     /** Where each animation was told to end; a new one cancels the one before, as MapLibre does. */
     private val bearings = mutableListOf<Double>()
+    private val tilts = mutableListOf<Double>()
     private var running: MapLibreMap.CancelableCallback? = null
     private var rotateListener: MapLibreMap.OnRotateListener? = null
+    private var shoveListener: MapLibreMap.OnShoveListener? = null
     private var bearing = 40.0
+    private var tilt = 0.0
     private val gestures = Mockito.mock(UiSettings::class.java)
 
     private val map: MapLibreMap = Mockito.mock(MapLibreMap::class.java) { call ->
         when (call.method.name) {
             // Part of the way round, however often it is asked.
-            "getCameraPosition" -> CameraPosition.Builder().target(LatLng(1.0, 2.0)).zoom(12.0).bearing(bearing).build()
+            "getCameraPosition" -> CameraPosition.Builder().target(LatLng(1.0, 2.0)).zoom(12.0).bearing(bearing).tilt(tilt).build()
             "getUiSettings" -> gestures
             "animateCamera" -> {
                 running?.onCancel()
                 running = call.arguments.filterIsInstance<MapLibreMap.CancelableCallback>().firstOrNull()
-                bearings += (call.arguments[0] as CameraUpdate).getCameraPosition(call.mock as MapLibreMap)!!.bearing
+                val end = (call.arguments[0] as CameraUpdate).getCameraPosition(call.mock as MapLibreMap)!!
+                bearings += end.bearing
+                tilts += end.tilt
                 null
             }
             "addOnRotateListener" -> {
                 rotateListener = call.getArgument(0)
+                null
+            }
+            "addOnShoveListener" -> {
+                shoveListener = call.getArgument(0)
                 null
             }
             else -> null
@@ -68,6 +78,7 @@ class FaceNorthTest {
     fun `switching rotation off turns a turned map back to north`() {
         controller.setCanRotate(false)
         Mockito.verify(gestures).isRotateGesturesEnabled = false
+        Mockito.verify(gestures).isTiltGesturesEnabled = false
         assertEquals(listOf(0.0), bearings)
     }
 
@@ -75,8 +86,42 @@ class FaceNorthTest {
     fun `the camera is left alone when the map already faces north, or may be turned`() {
         controller.setCanRotate(true)
         Mockito.verify(gestures).isRotateGesturesEnabled = true
+        Mockito.verify(gestures).isTiltGesturesEnabled = true
         bearing = 0.0
         controller.setCanRotate(false)
         assertEquals(emptyList<Double>(), bearings)
+    }
+
+    @Test
+    fun `switching rotation off lays a tilted map flat, even one that faces north`() {
+        bearing = 0.0
+        tilt = 30.0
+        controller.setCanRotate(false)
+        assertEquals(listOf(0.0), tilts)
+    }
+
+    @Test
+    fun `the 3D view finishes tilting while positions arrive, and leaves the bearing alone`() {
+        controller.setTilted(true)
+        controller.animateTo(1.0, 2.0)
+        assertEquals(listOf(50.0, 50.0), tilts)
+        assertEquals(listOf(-1.0, -1.0), bearings)
+
+        // Tilted by hand since: new positions leave that alone.
+        shoveListener!!.onShoveBegin(Mockito.mock(ShoveGestureDetector::class.java))
+        controller.animateTo(1.1, 2.1)
+        assertEquals(-1.0, tilts.last(), 0.0)
+
+        controller.setTilted(false)
+        assertEquals(0.0, tilts.last(), 0.0)
+    }
+
+    @Test
+    fun `facing north also lays the map flat`() {
+        controller.setTilted(true)
+        controller.faceNorth()
+        controller.animateTo(1.0, 2.0)
+        assertEquals(listOf(50.0, 0.0, 0.0), tilts)
+        assertEquals(listOf(-1.0, 0.0, 0.0), bearings)
     }
 }

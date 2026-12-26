@@ -46,6 +46,21 @@ object MapGeometry {
 
     private fun normaliseLng(lng: Double): Double = ((lng + 540.0) % 360.0) - 180.0
 
+    /** How to draw an arrow: its [rotation] on the screen in degrees, and the icon offset to go with it. */
+    data class ArrowOnScreen(val rotation: Double, val offsetX: Double, val offsetY: Double)
+
+    /**
+     * An arrow heading [heading] degrees from north, on a map turned by [bearing] and leaning back by
+     * [tilt] degrees. It points along the street as the tilt squashes it. The map rotates an icon's
+     * offset along with the icon, so the offset is turned the other way first, to end up [offsetY]
+     * straight below the arrow's point on the map (above it, if negative).
+     */
+    fun arrowOnScreen(heading: Double, bearing: Double, tilt: Double, offsetY: Double): ArrowOnScreen {
+        val onGround = Math.toRadians(heading - bearing)
+        val onScreen = atan2(sin(onGround), cos(onGround) * cos(Math.toRadians(tilt)))
+        return ArrowOnScreen(Math.toDegrees(onScreen), offsetY * sin(onScreen), offsetY * cos(onScreen))
+    }
+
     /** Ground distance covered by one dp of screen at [lat] and MapLibre [zoom] (512-dp world at z0). */
     fun metresPerDp(lat: Double, zoom: Double): Double =
         EARTH_CIRCUMFERENCE_M * cos(Math.toRadians(lat)) / (512.0 * 2.0.pow(zoom))
