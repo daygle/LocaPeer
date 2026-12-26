@@ -132,6 +132,13 @@ class LocaMapController internal constructor(val map: MapLibreMap, val view: Map
         map.animateCamera(update)
     }
 
+    /** Whether two fingers can turn the map. Taking that away also turns it back to north. */
+    fun setCanRotate(canRotate: Boolean) {
+        map.uiSettings.isRotateGesturesEnabled = canRotate
+        // Only if it is turned: a needless move would end one under way, such as the first framing.
+        if (!canRotate && map.cameraPosition.bearing != 0.0) faceNorth()
+    }
+
     /** Turn the map so that north is at the top again. */
     fun faceNorth() {
         facingNorth = true
@@ -321,7 +328,7 @@ fun LocaMap(
         mapView.getMapAsync { map ->
             if (disposed.get()) return@getMapAsync
             map.uiSettings.apply {
-                isRotateGesturesEnabled = canRotate
+                isRotateGesturesEnabled = false // see setCanRotate
                 isTiltGesturesEnabled = false
                 isCompassEnabled = false
                 isLogoEnabled = false
@@ -374,6 +381,9 @@ fun LocaMap(
         }
     }
 
+    LaunchedEffect(loaded, canRotate) {
+        loaded?.first?.setCanRotate(canRotate)
+    }
     LaunchedEffect(loaded, isDark) {
         val style = loaded?.second ?: return@LaunchedEffect
         style.getLayerAs<RasterLayer>(OSM_LAYER)?.setProperties(*rasterStyle(isDark))

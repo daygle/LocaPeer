@@ -132,6 +132,8 @@
     <string name="settings_no_location_set">Место не задано</string>
     <string name="settings_pick_location_on_map">Выбрать место на карте</string>
     <string name="settings_default_zoom_level">Масштаб по умолчанию</string>
+    <string name="settings_map_rotation">Разрешить поворот карты</string>
+    <string name="settings_map_rotation_subtitle">Поворачивайте карту двумя пальцами</string>
     <string name="settings_map_pin_colour">Цвет метки на карте</string>
 
     <!-- Battery &amp; Performance -->

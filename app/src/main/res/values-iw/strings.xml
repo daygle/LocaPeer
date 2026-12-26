@@ -131,6 +131,8 @@
     <string name="settings_no_location_set">לא הוגדר מיקום</string>
     <string name="settings_pick_location_on_map">בחר מיקום במפה</string>
     <string name="settings_default_zoom_level">רמת זום ברירת מחדל</string>
+    <string name="settings_map_rotation">אפשר סיבוב מפה</string>
+    <string name="settings_map_rotation_subtitle">סובב את המפה בשתי אצבעות</string>
     <string name="settings_map_pin_colour">צבע סיכת המפה</string>
 
     <!-- Battery &amp; Performance -->

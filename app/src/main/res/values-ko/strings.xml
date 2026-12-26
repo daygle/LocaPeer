@@ -129,6 +129,8 @@
     <string name="settings_no_location_set">설정된 위치 없음</string>
     <string name="settings_pick_location_on_map">지도에서 위치 선택</string>
     <string name="settings_default_zoom_level">기본 확대 수준</string>
+    <string name="settings_map_rotation">지도 회전 허용</string>
+    <string name="settings_map_rotation_subtitle">두 손가락으로 지도를 돌립니다</string>
     <string name="settings_map_pin_colour">지도 핀 색상</string>
 
     <!-- Battery &amp; Performance -->

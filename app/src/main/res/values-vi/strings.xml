@@ -129,6 +129,8 @@
     <string name="settings_no_location_set">Chưa đặt vị trí</string>
     <string name="settings_pick_location_on_map">Chọn vị trí trên bản đồ</string>
     <string name="settings_default_zoom_level">Mức thu phóng mặc định</string>
+    <string name="settings_map_rotation">Cho phép xoay bản đồ</string>
+    <string name="settings_map_rotation_subtitle">Xoay bản đồ bằng hai ngón tay</string>
     <string name="settings_map_pin_colour">Màu ghim bản đồ</string>
 
     <!-- Battery &amp; Performance -->

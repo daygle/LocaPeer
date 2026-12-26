@@ -51,6 +51,7 @@ internal val KEY_USE_IMPERIAL_ELEVATION = booleanPreferencesKey("use_imperial_el
 internal val KEY_USE_IMPERIAL_DISTANCE = booleanPreferencesKey("use_imperial_distance")
 internal val KEY_NOTIFY_ON_TRACKING_ALERTS = booleanPreferencesKey("notify_on_tracking_alerts")
 internal val KEY_NOTIFY_WHEN_WATCHED = booleanPreferencesKey("notify_when_watched")
+internal val KEY_MAP_ROTATION_ENABLED = booleanPreferencesKey("map_rotation_enabled")
 internal val KEY_SHOW_GEOFENCES_ON_MAP = booleanPreferencesKey("show_geofences_on_map")
 internal val KEY_REVERSE_GEOCODING = booleanPreferencesKey("reverse_geocoding_enabled")
 internal val KEY_APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")

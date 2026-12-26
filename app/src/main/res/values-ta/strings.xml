@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">இருப்பிடம் அமைக்கப்படவில்லை</string>
     <string name="settings_pick_location_on_map">வரைபடத்தில் இருப்பிடத்தைத் தேர்ந்தெடு</string>
     <string name="settings_default_zoom_level">இயல்புநிலை பெரிதாக்க நிலை</string>
+    <string name="settings_map_rotation">வரைபடச் சுழற்சியை அனுமதி</string>
+    <string name="settings_map_rotation_subtitle">இரண்டு விரல்களால் வரைபடத்தைத் திருப்புங்கள்</string>
     <string name="settings_map_pin_colour">வரைபட ஊசி நிறம்</string>
 
     <!-- பேட்டரி &amp; செயல்திறன் -->

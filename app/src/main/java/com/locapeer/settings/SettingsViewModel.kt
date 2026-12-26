@@ -218,6 +218,10 @@ class SettingsViewModel @Inject constructor(
         return true
     }
 
+    fun setMapRotationEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefs.setMapRotationEnabled(enabled) }
+    }
+
     fun setMapStartZoom(zoom: Double) {
         viewModelScope.launch { prefs.setMapStartZoom(zoom) }
     }
@@ -376,6 +380,7 @@ class SettingsViewModel @Inject constructor(
                             mapStartZoom = s.mapStartZoom,
                             mapFixedLat = s.mapFixedLat,
                             mapFixedLng = s.mapFixedLng,
+                            mapRotationEnabled = s.mapRotationEnabled,
                             showGeofencesOnMap = s.showGeofencesOnMap,
                             allowLiveBoost = s.allowLiveBoost,
                             liveUpdateIntervalSeconds = s.liveUpdateIntervalSeconds,
@@ -826,6 +831,7 @@ class SettingsViewModel @Inject constructor(
                             ?.let { prefs.setMapStartZoom(it.coerceIn(MIN_RESTORED_ZOOM, MAX_RESTORED_ZOOM)) }
                         BackupValidation.mapFixedLocation(s.mapFixedLat, s.mapFixedLng)
                             ?.let { (lat, lng) -> prefs.setMapFixedLocation(lat, lng) }
+                        s.mapRotationEnabled?.let { prefs.setMapRotationEnabled(it) }
                         s.showGeofencesOnMap?.let { prefs.setShowGeofencesOnMap(it) }
                         s.allowLiveBoost?.let { prefs.setAllowLiveBoost(it) }
                         s.liveUpdateIntervalSeconds?.let { prefs.setLiveUpdateIntervalSeconds(it) }

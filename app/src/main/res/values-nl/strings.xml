@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">Geen locatie ingesteld</string>
     <string name="settings_pick_location_on_map">Locatie op kaart kiezen</string>
     <string name="settings_default_zoom_level">Standaard zoomniveau</string>
+    <string name="settings_map_rotation">Kaartrotatie toestaan</string>
+    <string name="settings_map_rotation_subtitle">Draai de kaart met twee vingers</string>
     <string name="settings_map_pin_colour">Kleur kaartspeld</string>
 
     <!-- Battery &amp; Performance -->

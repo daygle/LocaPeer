@@ -129,6 +129,8 @@
     <string name="settings_no_location_set">Kò sí ipò kankan</string>
     <string name="settings_pick_location_on_map">Mú Ipò lórí Máàpù</string>
     <string name="settings_default_zoom_level">Ìwọ̀n Ìfihàn</string>
+    <string name="settings_map_rotation">Gba Yíyí Máàpù Láàyè</string>
+    <string name="settings_map_rotation_subtitle">Fi ìka méjì yí máàpù</string>
     <string name="settings_map_pin_colour">Àwọ̀ Máàpù Pin</string>
 
     <!-- Bátìrì &amp; Iṣẹ́ -->

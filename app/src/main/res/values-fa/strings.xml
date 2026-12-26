@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">موقعیتی تنظیم نشده</string>
     <string name="settings_pick_location_on_map">انتخاب موقعیت روی نقشه</string>
     <string name="settings_default_zoom_level">بزرگ‌نمایی پیش‌فرض</string>
+    <string name="settings_map_rotation">اجازه چرخش نقشه</string>
+    <string name="settings_map_rotation_subtitle">نقشه را با دو انگشت بچرخانید</string>
     <string name="settings_map_pin_colour">رنگ پین نقشه</string>
 
     <!-- Battery &amp; Performance -->

@@ -132,6 +132,8 @@
     <string name="settings_no_location_set">Nie ustawiono lokalizacji</string>
     <string name="settings_pick_location_on_map">Wybierz lokalizację na mapie</string>
     <string name="settings_default_zoom_level">Domyślny poziom przybliżenia</string>
+    <string name="settings_map_rotation">Zezwalaj na obracanie mapy</string>
+    <string name="settings_map_rotation_subtitle">Obracaj mapę dwoma palcami</string>
     <string name="settings_map_pin_colour">Kolor pinezki na mapie</string>
 
     <!-- Battery &amp; Performance -->

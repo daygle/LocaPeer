@@ -129,6 +129,8 @@
     <string name="settings_no_location_set">未設定位置</string>
     <string name="settings_pick_location_on_map">在地圖上選擇位置</string>
     <string name="settings_default_zoom_level">預設縮放等級</string>
+    <string name="settings_map_rotation">允許旋轉地圖</string>
+    <string name="settings_map_rotation_subtitle">用兩指旋轉地圖</string>
     <string name="settings_map_pin_colour">地圖圖釘顏色</string>
 
     <!-- Battery &amp; Performance -->

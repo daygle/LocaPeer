@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">Babu wurin da aka saita</string>
     <string name="settings_pick_location_on_map">Zabi Wuri A Taswira</string>
     <string name="settings_default_zoom_level">Matsayin Zuƙowa</string>
+    <string name="settings_map_rotation">Ba da Izinin Juya Taswira</string>
+    <string name="settings_map_rotation_subtitle">Juya taswira da yatsu biyu</string>
     <string name="settings_map_pin_colour">Launin Pin Na Taswira</string>
 
     <!-- Baturi &amp; Aiki -->

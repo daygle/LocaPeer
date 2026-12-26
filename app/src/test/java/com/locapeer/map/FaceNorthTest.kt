@@ -11,6 +11,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.gestures.RotateGestureDetector
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.UiSettings
 import org.mockito.Mockito
 import org.robolectric.annotation.Config
 
@@ -21,11 +22,14 @@ class FaceNorthTest {
     private val bearings = mutableListOf<Double>()
     private var running: MapLibreMap.CancelableCallback? = null
     private var rotateListener: MapLibreMap.OnRotateListener? = null
+    private var bearing = 40.0
+    private val gestures = Mockito.mock(UiSettings::class.java)
 
     private val map: MapLibreMap = Mockito.mock(MapLibreMap::class.java) { call ->
         when (call.method.name) {
             // Part of the way round, however often it is asked.
-            "getCameraPosition" -> CameraPosition.Builder().target(LatLng(1.0, 2.0)).zoom(12.0).bearing(40.0).build()
+            "getCameraPosition" -> CameraPosition.Builder().target(LatLng(1.0, 2.0)).zoom(12.0).bearing(bearing).build()
+            "getUiSettings" -> gestures
             "animateCamera" -> {
                 running?.onCancel()
                 running = call.arguments.filterIsInstance<MapLibreMap.CancelableCallback>().firstOrNull()
@@ -58,5 +62,21 @@ class FaceNorthTest {
         controller.animateTo(1.1, 2.1)
         // -1 is MapLibre's "leave as it is".
         assertEquals(listOf(-1.0, 0.0, -1.0), bearings)
+    }
+
+    @Test
+    fun `switching rotation off turns a turned map back to north`() {
+        controller.setCanRotate(false)
+        Mockito.verify(gestures).isRotateGesturesEnabled = false
+        assertEquals(listOf(0.0), bearings)
+    }
+
+    @Test
+    fun `the camera is left alone when the map already faces north, or may be turned`() {
+        controller.setCanRotate(true)
+        Mockito.verify(gestures).isRotateGesturesEnabled = true
+        bearing = 0.0
+        controller.setCanRotate(false)
+        assertEquals(emptyList<Double>(), bearings)
     }
 }

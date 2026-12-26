@@ -131,6 +131,8 @@
     <string name="settings_no_location_set">Nenhuma localização definida</string>
     <string name="settings_pick_location_on_map">Escolher Localização no Mapa</string>
     <string name="settings_default_zoom_level">Nível de Zoom Padrão</string>
+    <string name="settings_map_rotation">Permitir rotação do mapa</string>
+    <string name="settings_map_rotation_subtitle">Rode o mapa com dois dedos</string>
     <string name="settings_map_pin_colour">Cor do Pin do Mapa</string>
 
     <!-- Bateria e Desempenho -->

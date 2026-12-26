@@ -711,6 +711,13 @@ fun MapSettingsScreen(
                 )
             }
             CardDivider()
+            SwitchRow(
+                title = stringResource(R.string.settings_map_rotation),
+                subtitle = stringResource(R.string.settings_map_rotation_subtitle),
+                checked = settings.mapRotationEnabled,
+                onCheckedChange = { vm.setMapRotationEnabled(it) }
+            )
+            CardDivider()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

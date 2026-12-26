@@ -228,6 +228,7 @@ fun MapScreen(
                 // Keep the selected contact centred as their position updates.
                 followPin = if (followSelected) currentSelectedPin?.heartbeat?.let { LatLng(it.lat, it.lng) } else null,
                 isDark = isDark,
+                canRotate = mapSettings.canRotate,
                 mapStartZoom = mapSettings.startZoom,
                 mapStartingPoint = mapSettings.startingPoint,
                 mapFixedLat = mapSettings.fixedLat,
@@ -655,6 +656,7 @@ private fun MainMapView(
     context: android.content.Context,
     myPinColor: String = "",
     isSosActive: Boolean = false,
+    canRotate: Boolean = true,
     mapStartZoom: Double = 16.0,
     mapStartingPoint: String = "OWN_PIN",
     mapFixedLat: Double = 0.0,
@@ -842,7 +844,7 @@ private fun MainMapView(
         circles = circles,
         polygons = polygons,
         showScaleBar = true,
-        canRotate = true,
+        canRotate = canRotate,
         onMarkerClick = { id ->
             when {
                 id == "me" -> onMyLocationTapped()

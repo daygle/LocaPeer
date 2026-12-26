@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">कोई स्थान निर्धारित नहीं</string>
     <string name="settings_pick_location_on_map">नक्शे पर स्थान चुनें</string>
     <string name="settings_default_zoom_level">डिफ़ॉल्ट ज़ूम स्तर</string>
+    <string name="settings_map_rotation">नक्शा घुमाने की अनुमति दें</string>
+    <string name="settings_map_rotation_subtitle">दो उंगलियों से नक्शा घुमाएँ</string>
     <string name="settings_map_pin_colour">नक्शा पिन का रंग</string>
 
     <!-- Battery &amp; Performance -->

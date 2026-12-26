@@ -130,6 +130,8 @@
     <string name="settings_no_location_set">કોઈ સ્થાન સેટ નથી</string>
     <string name="settings_pick_location_on_map">નકશા પર સ્થાન પસંદ કરો</string>
     <string name="settings_default_zoom_level">ડિફોલ્ટ ઝૂમ સ્તર</string>
+    <string name="settings_map_rotation">નકશો ફેરવવાની મંજૂરી આપો</string>
+    <string name="settings_map_rotation_subtitle">બે આંગળીઓથી નકશો ફેરવો</string>
     <string name="settings_map_pin_colour">નકશો પિન રંગ</string>
 
     <!-- બેટરી અને પ્રદર્શન -->
