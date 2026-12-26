@@ -63,7 +63,7 @@ data class MapMarker(
 )
 
 /**
- * A screen-space icon rotated about its own centre, drawn above the markers. Used for a
+ * A screen-space icon rotated about its own centre, drawn below the markers. Used for a
  * contact's heading arrow: keeping it out of the pin bitmap means the pin keeps one bitmap (and
  * one texture) however the contact turns.
  */
@@ -497,23 +497,24 @@ private fun addOverlayLayers(style: Style) {
             PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
         )
     )
-    style.addLayer(
-        SymbolLayer(MARKER_LAYER, MARKER_SOURCE).withProperties(
-            PropertyFactory.iconImage(Expression.get("icon")),
-            PropertyFactory.iconAnchor(Expression.get("anchor")),
-            PropertyFactory.iconAllowOverlap(true),
-            PropertyFactory.iconIgnorePlacement(true),
-            PropertyFactory.symbolSortKey(Expression.get("z")),
-        )
-    )
-    // Above the pins. Each arrow rotates about its own centre, which the offset places on the
-    // pin's ring, so the bearing is a property of the feature and never a new bitmap.
+    // Below the pins, so an arrow never covers the eye badge of a contact who is watching. Each one
+    // rotates about its own centre, which the offset places on the pin's ring, so the bearing is a
+    // property of the feature and never a new bitmap.
     style.addLayer(
         SymbolLayer(ARROW_LAYER, ARROW_SOURCE).withProperties(
             PropertyFactory.iconImage(Expression.get("icon")),
             PropertyFactory.iconRotate(Expression.get("rot")),
             PropertyFactory.iconAnchor(Property.ICON_ANCHOR_CENTER),
             PropertyFactory.iconTranslateAnchor(Property.ICON_TRANSLATE_ANCHOR_VIEWPORT),
+            PropertyFactory.iconAllowOverlap(true),
+            PropertyFactory.iconIgnorePlacement(true),
+            PropertyFactory.symbolSortKey(Expression.get("z")),
+        )
+    )
+    style.addLayer(
+        SymbolLayer(MARKER_LAYER, MARKER_SOURCE).withProperties(
+            PropertyFactory.iconImage(Expression.get("icon")),
+            PropertyFactory.iconAnchor(Expression.get("anchor")),
             PropertyFactory.iconAllowOverlap(true),
             PropertyFactory.iconIgnorePlacement(true),
             PropertyFactory.symbolSortKey(Expression.get("z")),

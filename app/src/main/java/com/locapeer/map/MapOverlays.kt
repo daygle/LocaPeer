@@ -34,8 +34,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -76,9 +78,21 @@ internal fun BoxScope.MapScaleBar(camera: () -> Pair<Double, Double>?, isDark: B
     }
 }
 
+private val ATTRIBUTION_BOTTOM = 2.dp
+private val ATTRIBUTION_LINE_HEIGHT = 12.sp
+
 /**
- * The OpenStreetMap credit the tile licence requires, small in the bottom-left corner (below
- * where screens put their own bottom-left controls). Tapping it opens the copyright page.
+ * How far above the bottom of the map (inside the navigation bar) a bottom-left control must sit to
+ * leave [MapAttribution] uncovered. It grows with the phone's text size, as the credit does.
+ */
+@Composable
+internal fun mapAttributionClearance(): Dp =
+    ATTRIBUTION_BOTTOM + with(LocalDensity.current) { ATTRIBUTION_LINE_HEIGHT.toDp() } + 6.dp
+
+/**
+ * The OpenStreetMap credit the tile licence requires, small in the bottom-left corner. Screens put
+ * their own bottom-left controls above it, see [mapAttributionClearance]. Tapping it opens the
+ * copyright page.
  */
 @Composable
 internal fun BoxScope.MapAttribution(isDark: Boolean) {
@@ -87,10 +101,13 @@ internal fun BoxScope.MapAttribution(isDark: Boolean) {
         stringResource(R.string.map_osm_attribution),
         color = if (isDark) Color.White else Color.Black,
         fontSize = 9.sp,
+        // Without this the line is as tall as body text, and the credit reaches up under controls.
+        lineHeight = ATTRIBUTION_LINE_HEIGHT,
+        maxLines = 1,
         modifier = Modifier
             .align(Alignment.BottomStart)
             .navigationBarsPadding()
-            .padding(start = 4.dp, bottom = 2.dp)
+            .padding(start = 4.dp, bottom = ATTRIBUTION_BOTTOM)
             .background(
                 (if (isDark) Color.Black else Color.White).copy(alpha = 0.6f),
                 RoundedCornerShape(3.dp)
