@@ -21,6 +21,9 @@ interface NotificationRecordDao {
     @Query("DELETE FROM notification_history WHERE contactId = :contactId AND shownAt < :before")
     suspend fun deleteForContact(contactId: String, before: Long = Long.MAX_VALUE)
 
+    @Query("DELETE FROM notification_history WHERE id = :id")
+    suspend fun delete(id: Long)
+
     @Query("DELETE FROM notification_history")
     suspend fun deleteAll()
 

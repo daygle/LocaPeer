@@ -8,6 +8,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.locapeer.data.entity.NotificationRecordEntity
 import com.locapeer.ui.theme.LocaPeerTheme
@@ -27,10 +32,11 @@ class NotificationHistoryScreenTest {
     val compose = createComposeRule()
 
     private var cleared = 0
+    private val deleted = mutableListOf<Long>()
 
     private fun show(records: List<NotificationRecordEntity>?) = compose.setContent {
         LocaPeerTheme(dynamicColor = false) {
-            NotificationHistoryContent(records, onNavigateBack = {}, onClear = { cleared++ })
+            NotificationHistoryContent(records, onNavigateBack = {}, onDelete = { deleted += it.id }, onClear = { cleared++ })
         }
     }
 
@@ -48,6 +54,22 @@ class NotificationHistoryScreenTest {
         compose.onNodeWithContentDescription("Delete").performClick()
         compose.onNodeWithText("Delete").performClick()
         assertEquals(1, cleared)
+    }
+
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test fun `one alert is deleted by swiping it left`() {
+        show(listOf("Alex", "Sam", "Kim").mapIndexed { i, name -> NotificationRecordEntity(i + 1L, 0L, name, "", null) })
+        compose.onNodeWithText("Alex").performTouchInput { swipeRight() }
+        // Slowly: a flick deletes however short it is.
+        compose.onNodeWithText("Alex").performTouchInput { swipe(centerRight, centerRight - percentOffset(0.2f, 0f), 2_000) }
+        compose.waitForIdle()
+        assertEquals(emptyList<Long>(), deleted)
+        compose.onNodeWithText("Sam").performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        assertEquals(listOf(2L), deleted)
+        // For a screen reader, which can't swipe.
+        compose.onNodeWithText("Kim").performCustomAccessibilityActionWithLabel("Delete")
+        assertEquals(listOf(2L, 3L), deleted)
     }
 
     @Test fun `an empty history says so and has nothing to clear`() {
