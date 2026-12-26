@@ -1118,6 +1118,8 @@
     <string name="geo_import_empty">У цьому файлі не знайдено областей геозон</string>
     <string name="geo_import_done">Імпортовано областей: %1$d</string>
     <string name="geo_import_skipped">Пропущено: %1$d</string>
+    <string name="alert_report_at_start">Повідомляти, якщо контакт уже там</string>
+    <string name="alert_report_at_start_sub">Коли почнеться розклад, наступне оновлення сповістить вас, якщо контакт уже там.</string>
     <string name="geo_file_failed">Не вдалося прочитати або записати цей файл</string>
     <string name="contacts_cd_show_on_map">Показати на карті</string>
     <string name="settings_bubble_color">Колір бульбашки</string>

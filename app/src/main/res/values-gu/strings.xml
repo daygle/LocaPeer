@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">આ ફાઇલમાં કોઈ જિયોફેન્સ વિસ્તાર મળ્યો નથી</string>
     <string name="geo_import_done">%1$d વિસ્તાર આયાત થયા</string>
     <string name="geo_import_skipped">છોડી દીધેલા: %1$d</string>
+    <string name="alert_report_at_start">જો તેઓ પહેલેથી ત્યાં હોય તો મને જણાવો</string>
+    <string name="alert_report_at_start_sub">શેડ્યૂલ શરૂ થાય ત્યારે, જો તેઓ પહેલેથી ત્યાં હોય તો તેમનું આગલું અપડેટ તમને ચેતવણી આપશે.</string>
     <string name="geo_file_failed">એ ફાઇલ વાંચી કે લખી શકાઈ નથી</string>
     <string name="contacts_cd_show_on_map">નકશા પર બતાવો</string>
     <string name="settings_bubble_color">બબલ રંગ</string>

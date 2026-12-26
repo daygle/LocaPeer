@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">Bu faylda geofence hududlari topilmadi</string>
     <string name="geo_import_done">%1$d hudud import qilindi</string>
     <string name="geo_import_skipped">Oʻtkazib yuborildi: %1$d</string>
+    <string name="alert_report_at_start">Allaqachon oʻsha yerda boʻlsa, xabar bering</string>
+    <string name="alert_report_at_start_sub">Jadval boshlanganda, kontakt allaqachon oʻsha yerda boʻlsa, uning keyingi yangilanishi sizni ogohlantiradi.</string>
     <string name="geo_file_failed">Bu faylni o\'qish yoki yozish imkoni bo\'lmadi</string>
     <string name="contacts_cd_show_on_map">Xaritada koʻrsatish</string>
     <string name="settings_bubble_color">Pufakcha rangi</string>

@@ -1118,6 +1118,8 @@
     <string name="geo_import_empty">В этом файле не найдено областей геозон</string>
     <string name="geo_import_done">Импортировано областей: %1$d</string>
     <string name="geo_import_skipped">Пропущено: %1$d</string>
+    <string name="alert_report_at_start">Сообщать, если контакт уже там</string>
+    <string name="alert_report_at_start_sub">Когда начнётся расписание, следующее обновление сообщит вам, если контакт уже там.</string>
     <string name="geo_file_failed">Не удалось прочитать или записать этот файл</string>
     <string name="contacts_cd_show_on_map">Показать на карте</string>
     <string name="settings_bubble_color">Цвет пузыря</string>

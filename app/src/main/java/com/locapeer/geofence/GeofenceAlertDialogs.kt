@@ -41,7 +41,7 @@ internal fun AssignmentDialog(
     /** Areas the contact has another alert for. They can't be picked: saving would replace that alert. */
     takenAreaIds: Set<String>,
     onDismiss: () -> Unit,
-    onSave: (geofenceId: String, triggerOn: String, scheduleRules: String) -> Unit
+    onSave: (geofenceId: String, triggerOn: String, scheduleRules: String, reportAtStart: Boolean) -> Unit
 ) {
     val (taken, free) = areas.partition { it.id in takenAreaIds }
     var selectedGeofenceId by remember {
@@ -51,6 +51,7 @@ internal fun AssignmentDialog(
     var scheduleRules by remember {
         mutableStateOf(existing?.scheduleRules?.toScheduleRules() ?: emptyList())
     }
+    var reportAtStart by remember { mutableStateOf(existing?.reportAtStart ?: false) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -71,7 +72,7 @@ internal fun AssignmentDialog(
                             onClick = {
                                 if (selectedGeofenceId.isNotEmpty()) {
                                     val rulesJson = Json.encodeToString(scheduleRules)
-                                    onSave(selectedGeofenceId, triggerOn, rulesJson)
+                                    onSave(selectedGeofenceId, triggerOn, rulesJson, reportAtStart)
                                 }
                             },
                             enabled = selectedGeofenceId.isNotEmpty(),
@@ -114,7 +115,10 @@ internal fun AssignmentDialog(
                 HorizontalDivider(thickness = 0.5.dp)
 
                 AlertScheduleEditor(
-                    stringResource(R.string.peer_alert_schedule), scheduleRules, onRulesChange = { scheduleRules = it }
+                    stringResource(R.string.peer_alert_schedule), scheduleRules, onRulesChange = { scheduleRules = it },
+                    // An alert for leaving only has nothing to say about someone who is there.
+                    reportAtStart = reportAtStart.takeIf { triggerOn != "EXIT" },
+                    onReportAtStartChange = { reportAtStart = it }
                 )
             }
         }

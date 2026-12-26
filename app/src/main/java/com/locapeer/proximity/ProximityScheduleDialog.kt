@@ -28,10 +28,12 @@ import com.locapeer.sharing.ScheduleRule
 @Composable
 fun ProximityScheduleDialog(
     initialRules: List<ScheduleRule>,
+    initialReportAtStart: Boolean,
     onDismiss: () -> Unit,
-    onSave: (List<ScheduleRule>) -> Unit
+    onSave: (rules: List<ScheduleRule>, reportAtStart: Boolean) -> Unit
 ) {
     var scheduleRules by remember { mutableStateOf(initialRules) }
+    var reportAtStart by remember { mutableStateOf(initialReportAtStart) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -47,12 +49,14 @@ fun ProximityScheduleDialog(
                     scheduleRules = scheduleRules,
                     onRulesChange = { scheduleRules = it },
                     titleStyle = MaterialTheme.typography.labelMedium,
-                    spacing = 12.dp
+                    spacing = 12.dp,
+                    reportAtStart = reportAtStart,
+                    onReportAtStartChange = { reportAtStart = it }
                 )
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(scheduleRules) }) {
+            Button(onClick = { onSave(scheduleRules, reportAtStart) }) {
                 Text(stringResource(R.string.common_save))
             }
         },

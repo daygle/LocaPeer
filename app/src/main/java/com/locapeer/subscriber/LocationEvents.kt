@@ -246,7 +246,7 @@ class LocationEvents @Inject constructor(
                 // event pipeline so it can't stall every other incoming event meanwhile.
                 scope.launch {
                     try {
-                        proximityEngine.evaluate(alertEntity, positionAgeSeconds * 1000L)
+                        proximityEngine.evaluate(alertEntity, positionAgeSeconds * 1000L, prevHeartbeat)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

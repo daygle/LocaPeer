@@ -1092,6 +1092,8 @@
     <string name="geo_import_empty">በዚህ ፋይል ውስጥ የጂኦፌንስ አካባቢዎች አልተገኙም</string>
     <string name="geo_import_done">%1$d አካባቢዎች ገብተዋል</string>
     <string name="geo_import_skipped">የተዘለሉ፦ %1$d</string>
+    <string name="alert_report_at_start">አስቀድመው እዚያ ካሉ ንገረኝ</string>
+    <string name="alert_report_at_start_sub">መርሐ ግብሩ ሲጀምር አስቀድመው እዚያ ከሆኑ ቀጣዩ ዝማኔያቸው ያሳውቅዎታል።</string>
     <string name="geo_file_failed">ያን ፋይል ማንበብ ወይም መጻፍ አልተቻለም</string>
     <string name="contacts_cd_show_on_map">በካርታ ላይ አሳይ</string>
     <string name="settings_bubble_color">የፊኛ ቀለም</string>

@@ -1074,6 +1074,8 @@
     <string name="geo_import_empty">该文件中未找到地理围栏区域</string>
     <string name="geo_import_done">已导入 %1$d 个区域</string>
     <string name="geo_import_skipped">已跳过：%1$d</string>
+    <string name="alert_report_at_start">如果对方已在那里，告诉我</string>
+    <string name="alert_report_at_start_sub">时间段开始后，如果对方已在那里，其下一次更新会提醒你。</string>
     <string name="geo_file_failed">无法读取或写入该文件</string>
     <string name="contacts_cd_show_on_map">在地图上显示</string>
     <string name="settings_bubble_color">气泡颜色</string>

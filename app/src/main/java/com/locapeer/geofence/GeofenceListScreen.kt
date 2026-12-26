@@ -447,12 +447,12 @@ private fun ContactGeofencesScreen(
             areas = areas,
             takenAreaIds = assignments.mapTo(HashSet()) { it.geofenceId } - setOfNotNull(editingAssignment?.geofenceId),
             onDismiss = { showAssignDialog = false; editingAssignment = null },
-            onSave = { geofenceId, trigger, scheduleRules ->
+            onSave = { geofenceId, trigger, scheduleRules, reportAtStart ->
                 val current = editingAssignment
                 if (current != null) {
-                    vm.updateAssignment(current, peerId, geofenceId, trigger, scheduleRules)
+                    vm.updateAssignment(current, peerId, geofenceId, trigger, scheduleRules, reportAtStart)
                 } else {
-                    vm.addAssignment(geofenceId, peerId, trigger, scheduleRules)
+                    vm.addAssignment(geofenceId, peerId, trigger, scheduleRules, reportAtStart)
                 }
                 showAssignDialog = false
                 editingAssignment = null

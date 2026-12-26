@@ -1,5 +1,7 @@
 package com.locapeer.proximity
 
+import com.locapeer.sharing.windowAroundNow
+import kotlinx.serialization.json.Json
 import org.robolectric.Shadows.shadowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -146,4 +148,34 @@ class ProximityEngineTest {
         assertEquals(0, activeFetches(passiveAccuracyM = 200f, activeAccuracyM = 30f))
         assertEquals(1, alertsShown())
     }
+
+    /** Alerts for two positions beside us, in a window that began since the one before them. */
+    private fun shownInWindow(reportAtStart: Boolean): Int {
+        `when`(dao.getAll()).thenReturn(emptyFlow())
+        runBlocking {
+            `when`(store.read(peerId)).thenReturn(ProximityPeerState(nearby = true, lastNotifiedAtMs = 0L))
+            `when`(dao.getForPeer(peerId)).thenReturn(
+                ProximityAlertEntity(
+                    peerId, scheduleRules = Json.encodeToString(listOf(windowAroundNow(10))), reportAtStart = reportAtStart
+                )
+            )
+        }
+        val engine = ProximityEngine(RuntimeEnvironment.getApplication(), dao, store, alerts)
+        field("cachedOwnLocation").set(engine, ownFix(accuracyM = 10f))
+        field("lastOwnLocationFetchAt").set(engine, SystemClock.elapsedRealtime())
+        val before = besideUs().let { it.copy(timestamp = it.timestamp - 30 * 60_000L) }
+        runBlocking {
+            engine.evaluate(besideUs(), previous = before)
+            engine.evaluate(besideUs(), previous = besideUs())
+        }
+        return alertsShown()
+    }
+
+    @Test
+    fun `someone already near when the schedule starts is reported once if asked for`() =
+        assertEquals(1, shownInWindow(reportAtStart = true))
+
+    @Test
+    fun `someone already near when the schedule starts is not reported without the switch`() =
+        assertEquals(0, shownInWindow(reportAtStart = false))
 }

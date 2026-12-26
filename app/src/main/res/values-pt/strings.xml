@@ -1084,6 +1084,8 @@
     <string name="geo_import_empty">Nenhuma área de geocerca encontrada nesse ficheiro</string>
     <string name="geo_import_done">%1$d áreas importadas</string>
     <string name="geo_import_skipped">Ignoradas: %1$d</string>
+    <string name="alert_report_at_start">Avisar-me se já lá estiver</string>
+    <string name="alert_report_at_start_sub">Quando o horário começar, a próxima atualização avisa-o se o contacto já lá estiver.</string>
     <string name="geo_file_failed">Não foi possível ler ou escrever esse ficheiro</string>
     <string name="contacts_cd_show_on_map">Mostrar no mapa</string>
     <string name="settings_bubble_color">Cor da bolha</string>

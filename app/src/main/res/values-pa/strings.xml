@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">ਇਸ ਫਾਈਲ ਵਿੱਚ ਕੋਈ ਜੀਓਫੈਂਸ ਖੇਤਰ ਨਹੀਂ ਮਿਲਿਆ</string>
     <string name="geo_import_done">%1$d ਖੇਤਰ ਆਯਾਤ ਕੀਤੇ ਗਏ</string>
     <string name="geo_import_skipped">ਛੱਡੇ ਗਏ: %1$d</string>
+    <string name="alert_report_at_start">ਜੇ ਉਹ ਪਹਿਲਾਂ ਹੀ ਉੱਥੇ ਹਨ ਤਾਂ ਮੈਨੂੰ ਦੱਸੋ</string>
+    <string name="alert_report_at_start_sub">ਸਮਾਂ-ਸਾਰਣੀ ਸ਼ੁਰੂ ਹੋਣ \'ਤੇ, ਜੇ ਉਹ ਪਹਿਲਾਂ ਹੀ ਉੱਥੇ ਹਨ ਤਾਂ ਉਹਨਾਂ ਦਾ ਅਗਲਾ ਅੱਪਡੇਟ ਤੁਹਾਨੂੰ ਸੁਚੇਤ ਕਰੇਗਾ।</string>
     <string name="geo_file_failed">ਉਹ ਫਾਈਲ ਪੜ੍ਹੀ ਜਾਂ ਲਿਖੀ ਨਹੀਂ ਜਾ ਸਕੀ</string>
     <string name="contacts_cd_show_on_map">ਨਕਸ਼ੇ ਤੇ ਦਿਖਾਓ</string>
     <string name="settings_bubble_color">ਬਬਲ ਰੰਗ</string>

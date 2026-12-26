@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">No se encontraron áreas de geocerca en ese archivo</string>
     <string name="geo_import_done">Se importaron %1$d áreas</string>
     <string name="geo_import_skipped">Omitidas: %1$d</string>
+    <string name="alert_report_at_start">Avisarme si ya está allí</string>
+    <string name="alert_report_at_start_sub">Cuando empiece el horario, su próxima actualización te avisará si ya está allí.</string>
     <string name="geo_file_failed">No se pudo leer ni escribir ese archivo</string>
     <string name="contacts_cd_show_on_map">Mostrar en el mapa</string>
     <string name="settings_bubble_color">Color de la burbuja</string>

@@ -1086,6 +1086,8 @@
     <string name="geo_import_empty">Geen geofence-gebieden gevonden in dat bestand</string>
     <string name="geo_import_done">%1$d gebieden geïmporteerd</string>
     <string name="geo_import_skipped">Overgeslagen: %1$d</string>
+    <string name="alert_report_at_start">Meld het als iemand er al is</string>
+    <string name="alert_report_at_start_sub">Als het schema begint, krijg je bij de volgende update een melding als de persoon er al is.</string>
     <string name="geo_file_failed">Dat bestand kon niet worden gelezen of geschreven</string>
     <string name="contacts_cd_show_on_map">Op kaart tonen</string>
     <string name="settings_bubble_color">Ballonkleur</string>

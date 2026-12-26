@@ -1,5 +1,6 @@
 package com.locapeer.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -25,5 +26,7 @@ data class GeofenceAssignmentEntity(
     val triggerOn: String,
     val active: Boolean = true,
     val scheduleRules: String = "[]",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** Whether a contact who is already there when the schedule starts is reported then. */
+    @ColumnInfo(defaultValue = "0") val reportAtStart: Boolean = false
 )

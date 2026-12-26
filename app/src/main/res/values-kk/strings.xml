@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">Бұл файлдан геоқоршау аймақтары табылмады</string>
     <string name="geo_import_done">%1$d аймақ импортталды</string>
     <string name="geo_import_skipped">Өткізіп жіберілді: %1$d</string>
+    <string name="alert_report_at_start">Ол жерде болса, маған айту</string>
+    <string name="alert_report_at_start_sub">Кесте басталғанда контакт әлдеқашан сонда болса, оның келесі жаңартуы сізге хабарлайды.</string>
     <string name="geo_file_failed">Бұл файлды оқу немесе жазу мүмкін болмады</string>
     <string name="contacts_cd_show_on_map">Картада көрсету</string>
     <string name="settings_bubble_color">Көпіршік түсі</string>

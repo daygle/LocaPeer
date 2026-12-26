@@ -420,9 +420,10 @@ class BackupValidationTest {
     @Test
     fun `a proximity alert keeps its switch and a readable schedule`() {
         val rules = Json.encodeToString(listOf(ScheduleRule(id = "r1", days = 3)))
-        val restored = BackupValidation.proximityAlert(ProximityAlertBackup(500, active = false, scheduleRules = rules), "peer")
+        val restored = BackupValidation.proximityAlert(ProximityAlertBackup(500, active = false, scheduleRules = rules, reportAtStart = true), "peer")
         assertEquals("peer", restored.peerDeviceId)
         assertFalse(restored.active)
+        assertTrue(restored.reportAtStart)
         assertEquals("r1", Json.decodeFromString<List<ScheduleRule>>(restored.scheduleRules).single().id)
         assertEquals("[]", BackupValidation.proximityAlert(ProximityAlertBackup(500, true, "junk"), "peer").scheduleRules)
     }

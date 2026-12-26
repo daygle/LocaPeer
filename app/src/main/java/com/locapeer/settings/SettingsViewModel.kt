@@ -315,7 +315,7 @@ class SettingsViewModel @Inject constructor(
                                     )
                                 },
                                 proximityAlert = proximityAlerts[p.deviceId]?.let {
-                                    ProximityAlertBackup(it.radiusMetres, it.active, it.scheduleRules)
+                                    ProximityAlertBackup(it.radiusMetres, it.active, it.scheduleRules, it.reportAtStart)
                                 }
                             )
                         }
@@ -326,7 +326,7 @@ class SettingsViewModel @Inject constructor(
                         } else null,
                     geofenceAssignments = if (BackupSection.GEOFENCES in sections)
                         geofenceAssignmentDao.observeAll().first().map { a ->
-                            GeofenceAssignmentBackup(a.id, a.geofenceId, a.trackedDeviceId, a.triggerOn, a.active, a.scheduleRules)
+                            GeofenceAssignmentBackup(a.id, a.geofenceId, a.trackedDeviceId, a.triggerOn, a.active, a.scheduleRules, a.reportAtStart)
                         } else null,
                     geofenceAnnouncements = if (BackupSection.GEOFENCES in sections)
                         geofenceAnnouncementDao.observeAll().first().map { a ->
@@ -744,7 +744,8 @@ class SettingsViewModel @Inject constructor(
                                         trackedDeviceId = a.trackedDeviceId,
                                         triggerOn = a.triggerOn,
                                         active = a.active,
-                                        scheduleRules = a.scheduleRules
+                                        scheduleRules = a.scheduleRules,
+                                        reportAtStart = a.reportAtStart
                                     )
                                 )
                             }

@@ -1107,6 +1107,8 @@
     <string name="geo_import_empty">Nu s-au găsit zone de geofence în acel fișier</string>
     <string name="geo_import_done">%1$d zone importate</string>
     <string name="geo_import_skipped">Omise: %1$d</string>
+    <string name="alert_report_at_start">Anunță-mă dacă este deja acolo</string>
+    <string name="alert_report_at_start_sub">Când începe programul, următoarea actualizare te alertează dacă persoana de contact este deja acolo.</string>
     <string name="geo_file_failed">Fișierul nu a putut fi citit sau scris</string>
     <string name="contacts_cd_show_on_map">Afișează pe hartă</string>
     <string name="settings_bubble_color">Culoarea bulei</string>

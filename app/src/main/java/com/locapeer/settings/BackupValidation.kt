@@ -131,7 +131,8 @@ internal object BackupValidation {
         peerDeviceId = peerDeviceId,
         radiusMetres = choiceAtMost(PROXIMITY_RADIUS_CHOICES, backup.radiusMetres),
         active = backup.active,
-        scheduleRules = scheduleRules(backup.scheduleRules)
+        scheduleRules = scheduleRules(backup.scheduleRules),
+        reportAtStart = backup.reportAtStart
     )
 
     /**

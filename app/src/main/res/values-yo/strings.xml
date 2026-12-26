@@ -1075,6 +1075,8 @@
     <string name="geo_import_empty">A kò rí agbègbè geofence kankan nínú fáìlì yẹn</string>
     <string name="geo_import_done">A gbé agbègbè %1$d wọlé</string>
     <string name="geo_import_skipped">A fo: %1$d</string>
+    <string name="alert_report_at_start">Sọ fún mi tí wọ́n bá ti wà níbẹ̀</string>
+    <string name="alert_report_at_start_sub">Nígbà tí ìṣètò bá bẹ̀rẹ̀, ìmúdójúìwọ̀n wọn tó kàn yóò ta ọ́ lólobó tí wọ́n bá ti wà níbẹ̀.</string>
     <string name="geo_file_failed">A kò lè kà tàbí kọ fáìlì yẹn</string>
     <string name="contacts_cd_show_on_map">Fi hàn lórí maapu</string>
     <string name="settings_bubble_color">Àwọ̀ bọ́bù</string>

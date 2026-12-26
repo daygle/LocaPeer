@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">இந்தக் கோப்பில் புவிவேலி பகுதிகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="geo_import_done">%1$d பகுதிகள் இறக்குமதி செய்யப்பட்டன</string>
     <string name="geo_import_skipped">தவிர்க்கப்பட்டவை: %1$d</string>
+    <string name="alert_report_at_start">ஏற்கனவே அங்கு இருந்தால் சொல்லவும்</string>
+    <string name="alert_report_at_start_sub">அட்டவணை தொடங்கும்போது, அவர்கள் ஏற்கனவே அங்கு இருந்தால் அவர்களின் அடுத்த புதுப்பிப்பு உங்களுக்குத் தெரிவிக்கும்.</string>
     <string name="geo_file_failed">அந்தக் கோப்பைப் படிக்கவோ எழுதவோ முடியவில்லை</string>
     <string name="contacts_cd_show_on_map">வரைபடத்தில் காட்டு</string>
     <string name="settings_bubble_color">குமிழ் நிறம்</string>

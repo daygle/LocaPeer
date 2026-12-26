@@ -1,5 +1,7 @@
 package com.locapeer.geofence
 
+import com.locapeer.sharing.windowAroundNow
+import kotlinx.serialization.json.Json
 import android.content.Context
 import com.locapeer.data.dao.ActiveGeofence
 import com.locapeer.data.dao.GeofenceAssignmentDao
@@ -450,5 +452,39 @@ class GeofenceEngineTest {
 
         assertEquals(true, insideState(engine)["fence-1:$deviceId"])
         assertTrue(notifiedKeys(engine).isEmpty())
+    }
+
+    /** The keys reported when someone inside since before the alert's window began is seen in it. */
+    private fun reportedInWindow(reportAtStart: Boolean, triggerOn: String = "BOTH", startedMinutesAgo: Int = 10): Set<*> {
+        activeFences = listOf(
+            fence(triggerOn).copy(scheduleRules = Json.encodeToString(listOf(windowAroundNow(startedMinutesAgo))), reportAtStart = reportAtStart)
+        )
+        seedGeofenceRow()
+        val engine = engine()
+        val now = System.currentTimeMillis()
+        val before = heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now - 30 * 60_000L)
+        val inWindow = heartbeat(0.005, 0.005, accuracy = 10f, timestamp = now)
+        return runBlocking {
+            engine.evaluate(inWindow, previous = before)
+            val reported = notifiedKeys(engine).toSet()
+            // Only the first look in the window reports it, whatever the cooldown says.
+            (readField(engine, "lastNotifiedAt") as MutableMap<*, *>).clear()
+            engine.evaluate(heartbeat(0.005, 0.005, accuracy = 10f), previous = inWindow)
+            assertTrue(notifiedKeys(engine).isEmpty())
+            reported
+        }
+    }
+
+    @Test
+    fun `someone already inside when the schedule starts is reported once if asked for`() {
+        assertEquals(setOf("fence-1:$deviceId:enter"), reportedInWindow(reportAtStart = true))
+        assertEquals(setOf("fence-1:$deviceId:enter"), reportedInWindow(reportAtStart = true, triggerOn = "ENTER"))
+    }
+
+    @Test
+    fun `someone already inside is not reported without the switch, for leaving only or in the middle of a window`() {
+        assertTrue(reportedInWindow(reportAtStart = false).isEmpty())
+        assertTrue(reportedInWindow(reportAtStart = true, triggerOn = "EXIT").isEmpty())
+        assertTrue(reportedInWindow(reportAtStart = true, startedMinutesAgo = 60).isEmpty())
     }
 }

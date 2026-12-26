@@ -1075,6 +1075,8 @@
     <string name="geo_import_empty">이 파일에서 지오펜스 영역을 찾을 수 없습니다</string>
     <string name="geo_import_done">%1$d개 영역을 가져왔습니다</string>
     <string name="geo_import_skipped">건너뜀: %1$d개</string>
+    <string name="alert_report_at_start">이미 그곳에 있으면 알림</string>
+    <string name="alert_report_at_start_sub">일정이 시작될 때 연락처가 이미 그곳에 있으면 다음 업데이트 시 알려 줍니다.</string>
     <string name="geo_file_failed">파일을 읽거나 쓸 수 없습니다</string>
     <string name="contacts_cd_show_on_map">지도에서 보기</string>
     <string name="settings_bubble_color">말풍선 색상</string>

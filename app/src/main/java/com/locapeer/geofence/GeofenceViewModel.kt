@@ -128,7 +128,7 @@ class GeofenceViewModel @Inject constructor(
 
     // --- Contact assignments ---
 
-    fun addAssignment(geofenceId: String, trackedDeviceId: String, triggerOn: String, scheduleRules: String = "[]") {
+    fun addAssignment(geofenceId: String, trackedDeviceId: String, triggerOn: String, scheduleRules: String, reportAtStart: Boolean) {
         launchToCompletion {
             assignmentDao.upsert(
                 GeofenceAssignmentEntity(
@@ -136,7 +136,8 @@ class GeofenceViewModel @Inject constructor(
                     geofenceId = geofenceId,
                     trackedDeviceId = trackedDeviceId,
                     triggerOn = triggerOn,
-                    scheduleRules = scheduleRules
+                    scheduleRules = scheduleRules,
+                    reportAtStart = reportAtStart
                 )
             )
         }
@@ -147,7 +148,8 @@ class GeofenceViewModel @Inject constructor(
         trackedDeviceId: String,
         geofenceId: String,
         triggerOn: String,
-        scheduleRules: String
+        scheduleRules: String,
+        reportAtStart: Boolean
     ) {
         launchToCompletion {
             assignmentDao.upsert(
@@ -159,7 +161,8 @@ class GeofenceViewModel @Inject constructor(
                     active = existing.active,
                     scheduleRules = scheduleRules,
                     // Editing an assignment must not reset its creation time.
-                    createdAt = existing.createdAt
+                    createdAt = existing.createdAt,
+                    reportAtStart = reportAtStart
                 )
             )
         }

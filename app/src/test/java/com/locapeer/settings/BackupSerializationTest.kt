@@ -46,7 +46,8 @@ class BackupSerializationTest {
                 proximityAlert = ProximityAlertBackup(
                     radiusMetres = 2000,
                     active = false,
-                    scheduleRules = """[{"id":"r1","days":3,"startMinute":60,"endMinute":120}]"""
+                    scheduleRules = """[{"id":"r1","days":3,"startMinute":60,"endMinute":120}]""",
+                    reportAtStart = true
                 )
             )
         ),
@@ -57,7 +58,8 @@ class BackupSerializationTest {
         geofenceAssignments = listOf(
             GeofenceAssignmentBackup(
                 "a1", "g1", "dev1", "BOTH", false,
-                scheduleRules = """[{"id":"r1","days":3,"startMinute":60,"endMinute":120}]"""
+                scheduleRules = """[{"id":"r1","days":3,"startMinute":60,"endMinute":120}]""",
+                reportAtStart = true
             )
         ),
         settings = SettingsBackup(

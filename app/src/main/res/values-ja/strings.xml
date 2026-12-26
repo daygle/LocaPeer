@@ -1074,6 +1074,8 @@
     <string name="geo_import_empty">このファイルにジオフェンスエリアが見つかりません</string>
     <string name="geo_import_done">%1$d 件のエリアをインポートしました</string>
     <string name="geo_import_skipped">スキップ: %1$d 件</string>
+    <string name="alert_report_at_start">すでにいる場合も知らせる</string>
+    <string name="alert_report_at_start_sub">スケジュールの開始時にすでにその場にいる場合、次の更新時に通知します。</string>
     <string name="geo_file_failed">ファイルを読み書きできませんでした</string>
     <string name="contacts_cd_show_on_map">地図で表示</string>
     <string name="settings_bubble_color">吹き出しの色</string>

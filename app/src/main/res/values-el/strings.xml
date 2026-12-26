@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">Δεν βρέθηκαν περιοχές γεωφράχτη σε αυτό το αρχείο</string>
     <string name="geo_import_done">Εισήχθησαν %1$d περιοχές</string>
     <string name="geo_import_skipped">Παραλείφθηκαν: %1$d</string>
+    <string name="alert_report_at_start">Ειδοποίηση αν είναι ήδη εκεί</string>
+    <string name="alert_report_at_start_sub">Όταν ξεκινά το πρόγραμμα, η επόμενη ενημέρωση της επαφής σάς ειδοποιεί αν είναι ήδη εκεί.</string>
     <string name="geo_file_failed">Δεν ήταν δυνατή η ανάγνωση ή εγγραφή του αρχείου</string>
     <string name="contacts_cd_show_on_map">Εμφάνιση στον χάρτη</string>
     <string name="settings_bubble_color">Χρώμα φυσαλίδας</string>

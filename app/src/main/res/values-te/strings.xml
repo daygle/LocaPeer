@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">ఈ ఫైల్‌లో జియోఫెన్స్ ప్రాంతాలు ఏవీ కనుగొనబడలేదు</string>
     <string name="geo_import_done">%1$d ప్రాంతాలు దిగుమతి అయ్యాయి</string>
     <string name="geo_import_skipped">దాటవేసినవి: %1$d</string>
+    <string name="alert_report_at_start">వారు ఇప్పటికే అక్కడ ఉంటే నాకు చెప్పండి</string>
+    <string name="alert_report_at_start_sub">షెడ్యూల్ ప్రారంభమైనప్పుడు, వారు ఇప్పటికే అక్కడ ఉంటే వారి తదుపరి అప్‌డేట్ మిమ్మల్ని హెచ్చరిస్తుంది.</string>
     <string name="geo_file_failed">ఆ ఫైల్‌ను చదవడం లేదా రాయడం సాధ్యపడలేదు</string>
     <string name="contacts_cd_show_on_map">మ్యాప్‌లో చూపించు</string>
     <string name="settings_bubble_color">బబుల్ రంగు</string>

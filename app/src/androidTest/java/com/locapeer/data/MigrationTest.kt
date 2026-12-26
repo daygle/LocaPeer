@@ -274,6 +274,16 @@ class MigrationTest {
         helper.runMigrationsAndValidate(TEST_DB, 29, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
+    /** v29 -> v30: `reportAtStart` on geofence and proximity alerts, validated against schemas/.../30.json. */
+    @Test
+    @Throws(IOException::class)
+    fun migrate29To30() {
+        helper.createDatabase(TEST_DB, 29).apply {
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 30, true, *DatabaseModule.ALL_MIGRATIONS)
+    }
+
     /** v13 -> v14: index changes only, validated against schemas/.../14.json. */
     @Test
     @Throws(IOException::class)

@@ -8,6 +8,7 @@ import com.locapeer.data.dao.GeofenceAssignmentDao
 import com.locapeer.data.dao.GeofenceDao
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.notifications.ContactAlerts
+import com.locapeer.sharing.AlertScheduleStart
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sharing.toScheduleRules
 import com.locapeer.util.DisplayFormat
@@ -78,6 +79,8 @@ class GeofenceEngine @Inject constructor(
     // Fence+person pairs just switched back on: the next reliable evaluation reports
     // "inside" rather than seeding silently.
     private val announceOnNextEvaluation = ConcurrentHashMap.newKeySet<String>()
+    // For alerts that report who is already inside when their schedule starts.
+    private val scheduleStart = AlertScheduleStart()
 
     init {
         scope.launch {
@@ -95,6 +98,7 @@ class GeofenceEngine @Inject constructor(
                             // Nobody watches the person meanwhile. Compared with where they were
                             // now, switching it back on would report a crossing from days ago.
                             insideState.remove(key)
+                            scheduleStart.forgetIf { it == key }
                         }
                     }
                     // Deleted assignments stop being tracked, so re-creating one never looks
@@ -102,6 +106,7 @@ class GeofenceEngine @Inject constructor(
                     wasActiveAssignment.keys.retainAll(present)
                     announceOnNextEvaluation.retainAll(present)
                     insideState.keys.retainAll(present)
+                    scheduleStart.forgetIf { it !in present }
                     lastNotifiedAt.keys.removeIf { it.substringBeforeLast(':') !in present }
                 }
             }
@@ -163,6 +168,8 @@ class GeofenceEngine @Inject constructor(
             val shape = shapeCache.getOrPut(fence.id) {
                 AreaShape(fence.lat, fence.lng, fence.radiusMetres, fence.polygon)
             }
+            val nowMs = System.currentTimeMillis()
+            scheduleStart.watch(key, previous?.timestamp, nowMs)
             val wasInside = insideState[key] ?: previous?.let { seedFrom(it, current, shape) }
 
             // A coarse fix cannot place the person outside the fence any more precisely
@@ -198,8 +205,12 @@ class GeofenceEngine @Inject constructor(
             if (wasInside == null && !inNow && metresOutside <= current.accuracy) return@forEach
 
             // An assignment switched back on reports the visit that is already happening;
-            // a first-ever observation (restart, brand-new assignment) still seeds silently.
-            val announce = announceOnNextEvaluation.remove(key)
+            // a first-ever observation (restart, brand-new assignment) still seeds silently. One
+            // whose schedule has started since the last look reports it too, if the user asked for that.
+            val rules = fence.scheduleRules.toScheduleRules()
+            val started = fence.reportAtStart && scheduleStart.isDue(key, rules, nowMs)
+            val announce = announceOnNextEvaluation.remove(key) || started
+            scheduleStart.judged(key, nowMs)
             insideState[key] = inNow
             // First reliable observation for this fence+person: seed only - we don't
             // know where they came from, so neither entered nor exited can fire.
@@ -207,8 +218,8 @@ class GeofenceEngine @Inject constructor(
 
             val entered = wasInside == false && inNow
             val exited = wasInside == true && !inNow
-            // Already inside when the assignment came back on: not a crossing, so report
-            // "is inside" rather than claiming an arrival that never happened.
+            // Already inside when the assignment came back on or its schedule started: not a
+            // crossing, so report "is inside" rather than claiming an arrival that never happened.
             val announceInside = announce && inNow && !entered
 
             val shouldNotify = when (fence.triggerOn) {
@@ -219,7 +230,7 @@ class GeofenceEngine @Inject constructor(
             }
             // Only notify if the current time matches the assignment's schedule. An empty
             // schedule is active on all days, at all times.
-            if (!shouldNotify || !SharingSchedule.isActive(fence.scheduleRules.toScheduleRules())) return@forEach
+            if (!shouldNotify || !SharingSchedule.isActive(rules)) return@forEach
 
             val cooldownKey = "$key:${if (exited) "exit" else "enter"}"
             val now = SystemClock.elapsedRealtime()
@@ -243,7 +254,7 @@ class GeofenceEngine @Inject constructor(
                 personDeviceId = current.deviceId,
                 personName = current.displayName
             )
-            // An "is inside" report follows a settings change, not a crossing, so the
+            // An "is inside" report follows a settings change or the clock, not a crossing, so the
             // peer's "you entered or exited a fence" alert would be false.
             //
             // The fence's name is the watcher's own label for that place ("Home", "Clinic"); it is
@@ -281,6 +292,7 @@ class GeofenceEngine @Inject constructor(
     fun onPeerRemoved(deviceId: String) {
         insideState.keys.removeIf { it.endsWith(":$deviceId") }
         announceOnNextEvaluation.removeIf { it.endsWith(":$deviceId") }
+        scheduleStart.forgetIf { it.endsWith(":$deviceId") }
         // Cooldown keys always carry the :enter/:exit suffix.
         lastNotifiedAt.keys.removeIf { it.endsWith(":$deviceId:enter") || it.endsWith(":$deviceId:exit") }
     }

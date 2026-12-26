@@ -1091,6 +1091,8 @@
     <string name="geo_import_empty">په دې فایل کې د جیوفینس سیمې ونه موندل شوې</string>
     <string name="geo_import_done">%1$d سیمې واردې شوې</string>
     <string name="geo_import_skipped">پرېښودل شوې: %1$d</string>
+    <string name="alert_report_at_start">که مخکې هلته وي ما ته ووایه</string>
+    <string name="alert_report_at_start_sub">کله چې مهالوېش پیل شي، که اړیکه مخکې هلته وي، راتلونکی تازه معلومات به یې تاسو خبر کړي.</string>
     <string name="geo_file_failed">هغه فایل ونه لوستل شو یا ونه لیکل شو</string>
     <string name="contacts_cd_show_on_map">په نقشه کې ښودل</string>
     <string name="settings_bubble_color">د پوکڼۍ رنګ</string>

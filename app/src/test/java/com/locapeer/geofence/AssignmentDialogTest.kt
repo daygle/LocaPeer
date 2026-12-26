@@ -1,5 +1,9 @@
 package com.locapeer.geofence
 
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
 import android.app.Application
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -24,10 +28,14 @@ class AssignmentDialogTest {
 
     private val areas = listOf("Home", "School", "Work").map { GeofenceEntity(it, it, 0.0, 0.0, 150) }
     private var saved: String? = null
+    private var savedReportAtStart: Boolean? = null
 
     private fun show(existing: AssignmentWithArea?, taken: Set<String>) = compose.setContent {
         LocaPeerTheme(dynamicColor = false) {
-            AssignmentDialog(existing, areas, taken, onDismiss = {}) { area, _, _ -> saved = area }
+            AssignmentDialog(existing, areas, taken, onDismiss = {}) { area, _, _, reportAtStart ->
+                saved = area
+                savedReportAtStart = reportAtStart
+            }
         }
     }
 
@@ -53,5 +61,20 @@ class AssignmentDialogTest {
     fun `with every area taken there is nothing to assign`() {
         show(null, taken = areas.mapTo(HashSet()) { it.id })
         compose.onNodeWithText("Assign").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the switch for someone already there needs a schedule and an alert for entering`() {
+        val label = "Tell me if they're already there"
+        val rules = """[{"id":"r1","startMinute":540,"endMinute":1020}]"""
+        show(AssignmentWithArea("a1", "Home", "Home", 0.0, 0.0, 150, "ENTER", true, rules), taken = emptySet())
+        compose.onNodeWithText(label).performScrollTo().assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithText("Save").performClick()
+        assertEquals(true, savedReportAtStart)
+        compose.onNodeWithText("Exit").performScrollTo().performClick()
+        compose.onNodeWithText(label).assertDoesNotExist()
+        compose.onNodeWithText("Enter").performClick()
+        compose.onNodeWithContentDescription("Delete rule").performScrollTo().performClick()
+        compose.onNodeWithText(label).assertDoesNotExist()
     }
 }

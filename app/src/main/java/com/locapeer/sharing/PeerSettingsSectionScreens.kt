@@ -452,9 +452,10 @@ fun PeerSafetyAlertsScreen(
                 if (showProximityScheduleDialog) {
                     ProximityScheduleDialog(
                         initialRules = proxRules,
+                        initialReportAtStart = activeAlert.reportAtStart,
                         onDismiss = { showProximityScheduleDialog = false },
-                        onSave = { rules ->
-                            vm.setProximityAlertSchedule(rules)
+                        onSave = { rules, reportAtStart ->
+                            vm.setProximityAlertSchedule(rules, reportAtStart)
                             showProximityScheduleDialog = false
                         }
                     )

@@ -44,7 +44,8 @@ data class ContactBackup(
 data class ProximityAlertBackup(
     val radiusMetres: Int,
     val active: Boolean,
-    val scheduleRules: String = "[]"
+    val scheduleRules: String = "[]",
+    val reportAtStart: Boolean = false
 )
 
 @Serializable
@@ -84,7 +85,8 @@ data class GeofenceAssignmentBackup(
     val triggerOn: String,
     val active: Boolean,
     /** JSON-encoded schedule rules; older backups lack this field and default to always-on. */
-    val scheduleRules: String = "[]"
+    val scheduleRules: String = "[]",
+    val reportAtStart: Boolean = false
 )
 
 @Serializable

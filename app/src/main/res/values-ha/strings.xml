@@ -1092,6 +1092,8 @@
     <string name="geo_import_empty">Ba a sami yankunan geofence a wannan fayil ɗin ba</string>
     <string name="geo_import_done">An shigo da yankuna %1$d</string>
     <string name="geo_import_skipped">An tsallake: %1$d</string>
+    <string name="alert_report_at_start">Sanar da ni idan suna can tuni</string>
+    <string name="alert_report_at_start_sub">Idan jadawalin ya fara, sabuntawarsu ta gaba za ta sanar da kai idan suna can tuni.</string>
     <string name="geo_file_failed">Ba a iya karanta ko rubuta wannan fayil ɗin ba</string>
     <string name="contacts_cd_show_on_map">Nuna a taswira</string>
     <string name="settings_bubble_color">Launin kumfa</string>

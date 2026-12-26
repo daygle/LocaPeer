@@ -16,6 +16,7 @@ import com.locapeer.data.dao.ProximityAlertDao
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.ProximityAlertEntity
 import com.locapeer.notifications.ContactAlerts
+import com.locapeer.sharing.AlertScheduleStart
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sharing.toScheduleRules
 import com.locapeer.util.DisplayFormat
@@ -93,6 +94,8 @@ class ProximityEngine @Inject constructor(
     // The newest heartbeat seen per peer. Evaluations run beside each other and can wait half a
     // minute for an own fix, so an older one may get to decide after its successor.
     private val newestHeartbeat = ConcurrentHashMap<String, HeartbeatEntity>()
+    // For alerts that report who is already near when their schedule starts.
+    private val scheduleStart = AlertScheduleStart()
 
     init {
         scope.launch {
@@ -120,6 +123,9 @@ class ProximityEngine @Inject constructor(
                     announceOnNextEvaluation.remove(peer)
                 }
                 removed.forEach { peer -> forgetState(peer) }
+                // Nothing is judged while an alert is off, and switching it back on reports by itself.
+                val on = alerts.filter { it.active }.mapTo(HashSet()) { it.peerDeviceId }
+                scheduleStart.forgetIf { it !in on }
                 alerts.forEach { alert ->
                     val before = alertWasActive.put(alert.peerDeviceId, alert.active)
                     if (before == false && alert.active) announceOnNextEvaluation += alert.peerDeviceId
@@ -154,12 +160,16 @@ class ProximityEngine @Inject constructor(
         return cached.alert?.takeIf { it.active }
     }
 
-    /** [positionAgeMs] is how old the peer's position already was when they sent it. */
-    suspend fun evaluate(peerHeartbeat: HeartbeatEntity, positionAgeMs: Long = 0L) {
+    /**
+     * [positionAgeMs] is how old the peer's position already was when they sent it, and [previous]
+     * their last position before this one.
+     */
+    suspend fun evaluate(peerHeartbeat: HeartbeatEntity, positionAgeMs: Long = 0L, previous: HeartbeatEntity? = null) {
         val peerId = peerHeartbeat.deviceId
         newestHeartbeat.merge(peerId, peerHeartbeat) { newest, beat -> if (beat.isSentBefore(newest)) newest else beat }
         // Without an alert there is no need for an own fix.
         val radiusMetres = activeAlertFor(peerId)?.radiusMetres ?: return
+        scheduleStart.watch(peerId, previous?.timestamp, System.currentTimeMillis())
 
         // Half the radius leaves the other half for how imprecise the peer's position is.
         val ownLocation = getFreshOwnLocation(neededAccuracyM = radiusMetres / 2f) ?: return
@@ -204,8 +214,12 @@ class ProximityEngine @Inject constructor(
             val wasInside = snapshot.nearby
             // Switching an existing alert back on shouldn't wait for the peer to leave and
             // return: report the visit that is already happening. A first-ever observation
-            // (restart, brand-new alert) still seeds silently.
-            val announce = announceOnNextEvaluation.contains(peerId)
+            // (restart, brand-new alert) still seeds silently. An alert whose schedule has started
+            // since the last look reports it too, if the user asked for that.
+            val nowMs = System.currentTimeMillis()
+            val rules = alert.scheduleRules.toScheduleRules()
+            val announce = announceOnNextEvaluation.contains(peerId) ||
+                (alert.reportAtStart && scheduleStart.isDue(peerId, rules, nowMs))
             val decision = ProximityDecisionPolicy.decide(
                 distanceMetres = distanceMetres,
                 radiusMetres = alert.radiusMetres.toDouble(),
@@ -213,11 +227,11 @@ class ProximityEngine @Inject constructor(
                 wasNearby = wasInside,
                 announce = announce,
                 lastNotifiedAtMs = snapshot.lastNotifiedAtMs,
-                nowMs = System.currentTimeMillis(),
+                nowMs = nowMs,
                 cooldownMs = COOLDOWN_MS,
                 // Only notify if the current time matches the alert's schedule.
                 // Empty schedule defaults to active (all days/times).
-                scheduleActive = SharingSchedule.isActive(alert.scheduleRules.toScheduleRules()),
+                scheduleActive = SharingSchedule.isActive(rules),
                 travelMetres = GeoMath.peerTravelM(peerHeartbeat.speed.toDouble(), peerFixAgeMs)
             )
             // Hold: this reading can't decide, so keep the state (and any pending
@@ -232,6 +246,7 @@ class ProximityEngine @Inject constructor(
             }
             // Only now: a failed save leaves the announcement for the next beat.
             if (announce) announceOnNextEvaluation.remove(peerId)
+            scheduleStart.judged(peerId, nowMs)
             snapshot.takeIf { decision.notify }
         } ?: return
         // Keep notification work outside the decision lock. This alert must still be the one the
@@ -266,6 +281,7 @@ class ProximityEngine @Inject constructor(
     suspend fun onPeerRemoved(deviceId: String) {
         announceOnNextEvaluation.remove(deviceId)
         newestHeartbeat.remove(deviceId)
+        scheduleStart.forgetIf { it == deviceId }
         stateCache.remove(deviceId)
     }
 
