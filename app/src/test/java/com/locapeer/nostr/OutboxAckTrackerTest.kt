@@ -99,6 +99,20 @@ class OutboxAckTrackerTest {
         assertEquals("the wait has a limit", 600_000L, tracker.sendTimeMs())
     }
 
+    @Test fun `an event times out only once it and those before it had time to leave`() {
+        val tracker = OutboxAckTracker(ackTimeoutMs = 30_000)
+        tracker.sent("first", "m", pendingRowId = 1, nowMs = 0, bytes = 200 * 1024) // leaves by 100 s
+        tracker.sent("second", "m", pendingRowId = 2, nowMs = 0, bytes = 200 * 1024) // by 200 s
+        tracker.releaseTimedOutRows(129_999)
+        assertTrue(tracker.isRowInFlight(1))
+        tracker.releaseTimedOutRows(130_000)
+        assertFalse(tracker.isRowInFlight(1))
+        tracker.releaseTimedOutRows(229_999)
+        assertTrue("it waited behind the first", tracker.isRowInFlight(2))
+        tracker.releaseTimedOutRows(230_000)
+        assertFalse(tracker.isRowInFlight(2))
+    }
+
     @Test fun `a duplicate answer counts as sent`() {
         assertTrue(OutboxAckTracker.isDuplicate("duplicate: have it"))
         assertFalse(OutboxAckTracker.isDuplicate("blocked: duplicate"))
