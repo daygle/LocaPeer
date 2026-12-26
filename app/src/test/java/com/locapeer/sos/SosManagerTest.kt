@@ -7,6 +7,7 @@ import com.locapeer.beacon.ACTION_SOS_OFF
 import com.locapeer.beacon.ACTION_SOS_ON
 import com.locapeer.settings.AppPreferences
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -91,6 +92,20 @@ class SosManagerTest {
         sos.dropFailedStart()
         assertFalse(sos.startFailed.value)
         assertFalse(sos.shouldResumeSos(persisted = true))
+    }
+
+    @Test fun `giving up on one that had been running lets those alerted know`() {
+        val app = shadowOf(RuntimeEnvironment.getApplication())
+        allowLocation()
+        sos.onServiceSosChanged(true)
+        sos.onServiceDestroyed()
+        sos.dropFailedStart()
+        assertNull("nobody was alerted", app.nextStartedService)
+        AlertedContacts.add(RuntimeEnvironment.getApplication(), "contact")
+        sos.onServiceSosChanged(true)
+        sos.onServiceDestroyed()
+        sos.dropFailedStart()
+        assertEquals(ACTION_SOS_OFF, app.nextStartedService?.action)
     }
 
     @Test fun `ending an SOS counts even if the service can't start for it`() {

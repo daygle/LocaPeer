@@ -1,5 +1,6 @@
 package com.locapeer.beacon
 
+import android.content.Context
 import android.util.Log
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
@@ -20,8 +21,10 @@ import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
+import com.locapeer.sos.AlertedContacts
 import com.locapeer.sos.SosDelivery
 import com.locapeer.sos.SosEndedPayload
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -68,6 +71,7 @@ internal class HeartbeatReading(
 /** Stores a reading in our own history and sends it to the contacts who may have it now. */
 @Singleton
 class HeartbeatSender @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
     private val relayClient: NostrRelayClient,
@@ -106,17 +110,21 @@ class HeartbeatSender @Inject constructor(
     /** One at a time, so no SOS alert is dated or sent after the notice that the SOS ended. */
     private val sending = Mutex()
 
-    /** Device ids of the contacts alerted in this SOS. Guarded by [sending]. */
-    private val alerted = mutableSetOf<String>()
-
-    /** Tells the SOS contacts that the SOS was switched off. */
-    internal suspend fun sendSosEnded() = sending.withLock {
+    /**
+     * Tells the SOS contacts that the SOS was switched off. With [onlyAlerted] just those who got an
+     * alert and weren't told yet, if any: the app can restart, or be stopped, before they are.
+     */
+    internal suspend fun sendSosEnded(onlyAlerted: Boolean = false) = sending.withLock {
         try {
+            val alerted = withContext(Dispatchers.IO) { AlertedContacts.get(context) }
+            if (onlyAlerted && alerted.isEmpty()) return@withLock
             val configs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
-            val told = alerted + configs.values.filter { it.isSosContact }.map { it.peerDeviceId }
-            alerted.clear()
+            val told = if (onlyAlerted) alerted else {
+                alerted + configs.values.filter { it.isSosContact }.map { it.peerDeviceId }
+            }
             val peers = peerDao.getAllPeers().first().filter { it.deviceId in told }
             publishSosEnded(peers, configs, prefs.settings.first(), keyManager.ensureKeypair().second)
+            AlertedContacts.remove(context, alerted)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -258,10 +266,11 @@ class HeartbeatSender @Inject constructor(
                 val configs = sharingConfigDao.getAll().associateBy { it.peerDeviceId }
                 // One who is no longer an SOS contact gets no more alerts, so for them the SOS is over.
                 if (reading.isSos) {
-                    val dropped = alerted.filterTo(HashSet()) { configs[it]?.isSosContact != true }
+                    val dropped = AlertedContacts.get(context)
+                        .filterTo(HashSet()) { configs[it]?.isSosContact != true }
                     if (dropped.isNotEmpty()) {
-                        alerted -= dropped
                         publishSosEnded(allPeers.filter { it.deviceId in dropped }, configs, settings, pubHex)
+                        AlertedContacts.remove(context, dropped)
                     }
                 }
                 val filtered = allPeers.filter { peer ->
@@ -382,7 +391,7 @@ class HeartbeatSender @Inject constructor(
                         // the regular heartbeats out of that relay's capped queue.
                         if (isSos) {
                             sosDelivery.onSending(event.id)
-                            alerted += recipient.deviceId
+                            AlertedContacts.add(context, recipient.deviceId)
                         }
                         relayClient.publishEvent(event, queueIfUndelivered = reading.cadencePulse)
                         sentCount++

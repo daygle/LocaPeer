@@ -880,7 +880,8 @@ class HeartbeatService : LifecycleService() {
                 // SOS starts the service even with location sharing switched off; once it
                 // ends, the service must not keep sharing on its own.
                 lifecycleScope.launch {
-                    if (wasSos) heartbeatSender.sendSosEnded()
+                    // After a restart this can come before the SOS was resumed.
+                    heartbeatSender.sendSosEnded(onlyAlerted = !wasSos)
                     val sharingOn = try {
                         prefs.settings.first().heartbeatEnabled
                     } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1028,6 +1029,9 @@ class HeartbeatService : LifecycleService() {
                     }
                 }
             }
+            // The app may have stopped before those alerted in the last SOS were told that it is
+            // over. If the settings couldn't be read, it may not be.
+            if (!isSos && !startFailed) heartbeatSender.sendSosEnded(onlyAlerted = true)
             // A sticky restart (or a stale start) with sharing off and no SOS has nothing to do.
             if (!currentSettings.heartbeatEnabled && !isSos) {
                 Log.i(TAG, "Location sharing is off and SOS is not active: stopping")

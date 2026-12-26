@@ -90,7 +90,10 @@ class SosManager @Inject constructor(
     @MainThread
     fun dropFailedStart() {
         _startFailed.value = false
-        if (!_isSosActive.value) saveForRestart(false)
+        if (_isSosActive.value) return
+        saveForRestart(false)
+        // One that had been running: the service tells the contacts who were alerted.
+        if (AlertedContacts.get(context).isNotEmpty()) startService(ACTION_SOS_OFF)
     }
 
     @MainThread

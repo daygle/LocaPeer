@@ -32,6 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 import org.mockito.stubbing.Answer
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.Instant
 
@@ -57,6 +58,7 @@ class HeartbeatSenderTest {
         val intervals = AdaptiveIntervalManager(LiveViewRegistry())
 
         private val sender = HeartbeatSender(
+            context = RuntimeEnvironment.getApplication(),
             keyManager = mock(KeyManager::class.java, Answer { "1".repeat(64) to "b".repeat(64) }),
             crypto = CryptoUtils(),
             relayClient = mock(NostrRelayClient::class.java, Answer {
@@ -85,7 +87,7 @@ class HeartbeatSenderTest {
             sosDelivery = delivery,
         )
 
-        fun endSos() = apply { runBlocking { sender.sendSosEnded() } }
+        fun endSos(onlyAlerted: Boolean = false) = apply { runBlocking { sender.sendSosEnded(onlyAlerted) } }
 
         fun send(
             isSos: Boolean = false, regularDuringSos: Boolean = false, live: Boolean = false,
@@ -154,6 +156,21 @@ class HeartbeatSenderTest {
         assertEquals(mapOf(sosContact to SOS_ENDED), phone.kinds())
     }
 
+    @Test fun `one unmarked after the app restarted during the SOS is told too`() {
+        val _ = Phone().send(isSos = true)
+        configs[0] = PeerSharingConfig(peerDeviceId = sosContact, isSosContact = false)
+        assertEquals(mapOf(sosContact to SOS_ENDED), Phone().send(isSos = true).kinds())
+        // Told once.
+        assertEquals(emptyMap<String, Int>(), Phone().send(isSos = true).endSos().kinds())
+    }
+
+    @Test fun `if the app stopped before the end was sent, those alerted are told at the next start`() {
+        assertEquals(emptyMap<String, Int>(), Phone().endSos(onlyAlerted = true).kinds())
+        val _ = Phone().send(isSos = true)
+        assertEquals(mapOf(sosContact to SOS_ENDED), Phone().endSos(onlyAlerted = true).kinds())
+        assertEquals(emptyMap<String, Int>(), Phone().endSos(onlyAlerted = true).kinds())
+    }
+
     @Test fun `an SOS without a position to send is known`() {
         val phone = Phone().send(isSos = true, hasFix = false)
         assertFalse(delivery.state.value.hasPosition)
@@ -183,6 +200,7 @@ class HeartbeatSenderTest {
     @Test fun `an SOS without a fix can use the last position in our own history`() {
         fun lastPosition(row: () -> HeartbeatEntity?) = runBlocking {
             HeartbeatSender(
+                context = RuntimeEnvironment.getApplication(),
                 keyManager = mock(KeyManager::class.java, Answer { "1".repeat(64) to "b".repeat(64) }),
                 crypto = CryptoUtils(),
                 relayClient = mock(NostrRelayClient::class.java),
