@@ -37,6 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
+import java.io.IOException
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -99,6 +100,12 @@ class UnconfirmedEventTest {
 
         fun endHistory(wireId: String, metadata: String) =
             listener.onMessage(socket, """["EOSE","$wireId",$metadata]""")
+
+        /** Refuses a history request. */
+        fun refuse(wireId: String) = listener.onMessage(socket, """["CLOSED","$wireId","error: busy"]""")
+
+        /** The connection is lost. */
+        fun drop() = listener.onFailure(socket, IOException("lost"), null)
 
         /** Part of a message arrives. */
         fun receive(bytes: Long) = checkNotNull(socket.request().tag(ReceivedBytes::class)).add(bytes)
@@ -214,8 +221,13 @@ class UnconfirmedEventTest {
     }
 
     /** Connects a second relay, whose history ends first after [silence] from [relay]. Returns
-     *  whether catch-up then waits for [relay], and completes once that is done too. */
-    private suspend fun catchUpWaitsFor(relay: Relay, app: NostrRelayClient, silence: () -> Unit): Boolean = coroutineScope {
+     *  whether catch-up then waits for [relay], and completes after [finish], by default once
+     *  [relay] is done too. */
+    private suspend fun catchUpWaitsFor(
+        relay: Relay, app: NostrRelayClient,
+        finish: (other: Relay) -> Unit = { relay.endHistory(relay.requestIds.last(), """["finish"]""") },
+        silence: suspend () -> Unit
+    ): Boolean = coroutineScope {
         val other = Relay()
         app.sockets = { other }
         app.connect("wss://other.example")
@@ -227,7 +239,7 @@ class UnconfirmedEventTest {
         silence()
         other.endHistory(other.requestIds.last(), """["finish"]""")
         val waited = withTimeoutOrNull(500L) { completion.join() } == null
-        relay.endHistory(relay.requestIds.last(), """["finish"]""")
+        finish(other)
         assertEquals(RelayUpdate.CatchUpComplete("catch-up"), completion.await())
         waited
     }
@@ -253,5 +265,54 @@ class UnconfirmedEventTest {
         app.publishEvent(event(NostrEventKind.ENCRYPTED_DM, content = "x".repeat(200_000)))
         until { relay.eventIds.isNotEmpty() }
         assertTrue(catchUpWaitsFor(relay, app) { ShadowSystemClock.advanceBy(Duration.ofMinutes(2)) })
+    }
+
+    /** [app]'s first relay connects again and sends all of its history. */
+    private fun comeBack(app: NostrRelayClient) {
+        val relay = Relay()
+        app.sockets = { relay }
+        app.connect(url)
+        relay.open()
+        relay.endHistory(relay.requestIds.last(), """["finish"]""")
+    }
+
+    @Test fun `catch-up waits for a relay that dropped in the middle of a large message`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        assertTrue(catchUpWaitsFor(relay, app, finish = { comeBack(app) }) {
+            relay.receive(100_000)
+            relay.drop()
+        })
+    }
+
+    @Test fun `catch-up waits for a relay that dropped between two pages`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        assertTrue(catchUpWaitsFor(relay, app, finish = { comeBack(app) }) {
+            val requests = relay.requestIds.size
+            relay.endHistory(relay.requestIds.last(), """{"before":{"created_at":1000,"id":"${"a".repeat(64)}"}}""")
+            until { relay.requestIds.size > requests }
+            relay.drop()
+        })
+    }
+
+    @Test fun `catch-up does not wait for a relay that dropped before sending anything`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        assertFalse(catchUpWaitsFor(relay, app, finish = {}) { relay.drop() })
+    }
+
+    @Test fun `catch-up stops waiting for a relay that does not come back`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        val giveUp = { other: Relay ->
+            ShadowSystemClock.advanceBy(Duration.ofMinutes(15))
+            // Anything that ends a request looks again.
+            other.refuse(other.requestIds.last())
+        }
+        assertTrue(catchUpWaitsFor(relay, app, finish = giveUp) {
+            relay.receive(100_000)
+            relay.drop()
+        })
     }
 }
