@@ -28,6 +28,7 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.gestures.RotateGestureDetector
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
@@ -109,12 +110,21 @@ data class MapLine(val points: List<LatLng>, val argb: Int, val widthDp: Float =
 class LocaMapController internal constructor(val map: MapLibreMap, val view: MapView) {
     val zoom: Double get() = map.cameraPosition.zoom
 
+    /** The user asked for north at the top, and has not turned the map by hand since. */
     private var facingNorth = false
+
+    init {
+        map.addOnRotateListener(object : MapLibreMap.OnRotateListener {
+            override fun onRotateBegin(detector: RotateGestureDetector) { facingNorth = false }
+            override fun onRotate(detector: RotateGestureDetector) {}
+            override fun onRotateEnd(detector: RotateGestureDetector) {}
+        })
+    }
 
     fun animateTo(lat: Double, lng: Double, zoom: Double? = null) {
         val target = LatLng(lat, lng)
-        // Following someone re-centres the map often, and a new move ends the one under way. Finish
-        // a turn to north as part of it, or the map would stop part of the way round.
+        // Following someone re-centres the map often, and a new move ends the one under way. Each
+        // one finishes a turn to north, or the map would stop part of the way round.
         val update = if (facingNorth) {
             val position = CameraPosition.Builder(map.cameraPosition).target(target).bearing(0.0)
             CameraUpdateFactory.newCameraPosition((if (zoom == null) position else position.zoom(zoom)).build())
@@ -125,10 +135,7 @@ class LocaMapController internal constructor(val map: MapLibreMap, val view: Map
     /** Turn the map so that north is at the top again. */
     fun faceNorth() {
         facingNorth = true
-        map.animateCamera(CameraUpdateFactory.bearingTo(0.0), object : MapLibreMap.CancelableCallback {
-            override fun onCancel() { facingNorth = false }
-            override fun onFinish() { facingNorth = false }
-        })
+        map.animateCamera(CameraUpdateFactory.bearingTo(0.0))
     }
 
     fun moveTo(lat: Double, lng: Double, zoom: Double? = null) {
