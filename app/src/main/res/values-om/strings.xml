@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Kaartaa Naannessuu fi Jallisuu Hayyami</string>
     <string name="settings_map_rotation_subtitle">Kaartaa quba lamaan naannessi yookaan jallisi</string>
     <string name="settings_map_pin_colour">Halluu Piinii Kaartaa</string>
+    <string name="color_red">Diimaa</string>
+    <string name="color_yellow">Keelloo</string>
+    <string name="color_teal">Cuquliisa magariisa</string>
+    <string name="color_cyan">Cuquliisa ifaa</string>
+    <string name="color_dark_blue">Cuquliisa dukkanaa</string>
+    <string name="color_brown">Magaala</string>
+    <string name="color_grey">Daalacha</string>
 
     <!-- Baatiri &amp; Hojii -->
     <string name="settings_update_cadence">Irra-deddeebii Haaromsaa</string>

@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">Izinkan Rotasi dan Kemiringan Peta</string>
     <string name="settings_map_rotation_subtitle">Putar atau miringkan peta dengan dua jari</string>
     <string name="settings_map_pin_colour">Warna Pin Peta</string>
+    <string name="color_red">Merah</string>
+    <string name="color_yellow">Kuning</string>
+    <string name="color_teal">Hijau Kebiruan</string>
+    <string name="color_cyan">Sian</string>
+    <string name="color_dark_blue">Biru Tua</string>
+    <string name="color_brown">Cokelat</string>
+    <string name="color_grey">Abu-abu</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Frekuensi Pembaruan</string>

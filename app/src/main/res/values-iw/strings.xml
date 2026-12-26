@@ -134,6 +134,13 @@
     <string name="settings_map_rotation">אפשר סיבוב והטיה של המפה</string>
     <string name="settings_map_rotation_subtitle">סובב או הטה את המפה בשתי אצבעות</string>
     <string name="settings_map_pin_colour">צבע סיכת המפה</string>
+    <string name="color_red">אדום</string>
+    <string name="color_yellow">צהוב</string>
+    <string name="color_teal">טורקיז כהה</string>
+    <string name="color_cyan">ציאן</string>
+    <string name="color_dark_blue">כחול כהה</string>
+    <string name="color_brown">חום</string>
+    <string name="color_grey">אפור</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">תדירות עדכון</string>

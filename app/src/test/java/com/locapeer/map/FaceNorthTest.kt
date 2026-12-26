@@ -153,4 +153,20 @@ class FaceNorthTest {
         assertEquals(180.0 - Math.toDegrees(atan2(200.0, 800.0)), controller.headingOnScreen(1.0, 2.002, heading = 180.0), 0.5)
         assertEquals(90.0, controller.headingOnScreen(1.0, 2.002, heading = 90.0), 0.5)
     }
+
+    @Test
+    fun `the remembered view is not applied over a tilt by hand or one under way`() {
+        controller.matchTilted(false)
+        assertEquals(emptyList<Double>(), tilts)
+        controller.matchTilted(true)
+        controller.matchTilted(true)
+        assertEquals(listOf(50.0), tilts)
+
+        // The user leans it less, and that is then remembered as tilted.
+        shoveListener!!.onShoveBegin(Mockito.mock(ShoveGestureDetector::class.java))
+        tilt = 20.0
+        assertEquals(listOf(true, false), listOf(controller.takeTiltedByHand(), controller.takeTiltedByHand()))
+        controller.matchTilted(true)
+        assertEquals(listOf(50.0), tilts)
+    }
 }

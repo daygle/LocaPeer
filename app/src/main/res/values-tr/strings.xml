@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Harita Döndürmeye ve Eğmeye İzin Ver</string>
     <string name="settings_map_rotation_subtitle">Haritayı iki parmağınızla döndürün veya eğin</string>
     <string name="settings_map_pin_colour">Harita İğnesi Rengi</string>
+    <string name="color_red">Kırmızı</string>
+    <string name="color_yellow">Sarı</string>
+    <string name="color_teal">Deniz mavisi</string>
+    <string name="color_cyan">Camgöbeği</string>
+    <string name="color_dark_blue">Koyu mavi</string>
+    <string name="color_brown">Kahverengi</string>
+    <string name="color_grey">Gri</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Güncelleme Sıklığı</string>

@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">வரைபடச் சுழற்சி மற்றும் சாய்வை அனுமதி</string>
     <string name="settings_map_rotation_subtitle">இரண்டு விரல்களால் வரைபடத்தைத் திருப்புங்கள் அல்லது சாயுங்கள்</string>
     <string name="settings_map_pin_colour">வரைபட ஊசி நிறம்</string>
+    <string name="color_red">சிவப்பு</string>
+    <string name="color_yellow">மஞ்சள்</string>
+    <string name="color_teal">நீலப்பச்சை</string>
+    <string name="color_cyan">சியான்</string>
+    <string name="color_dark_blue">அடர் நீலம்</string>
+    <string name="color_brown">பழுப்பு</string>
+    <string name="color_grey">சாம்பல்</string>
 
     <!-- பேட்டரி &amp; செயல்திறன் -->
     <string name="settings_update_cadence">புதுப்பிப்பு அதிவெண்</string>

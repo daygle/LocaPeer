@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Xaritani burish va qiyalatishga ruxsat berish</string>
     <string name="settings_map_rotation_subtitle">Xaritani ikki barmoq bilan buring yoki qiyalating</string>
     <string name="settings_map_pin_colour">Xarita pini rangi</string>
+    <string name="color_red">Qizil</string>
+    <string name="color_yellow">Sariq</string>
+    <string name="color_teal">Moviy-yashil</string>
+    <string name="color_cyan">Zangori</string>
+    <string name="color_dark_blue">To\'q ko\'k</string>
+    <string name="color_brown">Jigarrang</string>
+    <string name="color_grey">Kulrang</string>
 
     <!-- Batareya va unumdorlik -->
     <string name="settings_update_cadence">Yangilanish chastotasi</string>

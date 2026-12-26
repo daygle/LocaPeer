@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Картаны бұруға және еңкейтуге рұқсат ету</string>
     <string name="settings_map_rotation_subtitle">Картаны екі саусақпен бұрыңыз немесе еңкейтіңіз</string>
     <string name="settings_map_pin_colour">Карта пинінің түсі</string>
+    <string name="color_red">Қызыл</string>
+    <string name="color_yellow">Сары</string>
+    <string name="color_teal">Көкжасыл</string>
+    <string name="color_cyan">Көгілдір</string>
+    <string name="color_dark_blue">Қою көк</string>
+    <string name="color_brown">Қоңыр</string>
+    <string name="color_grey">Сұр</string>
 
     <!-- Батарея және өнімділік -->
     <string name="settings_update_cadence">Жаңарту жиілігі</string>

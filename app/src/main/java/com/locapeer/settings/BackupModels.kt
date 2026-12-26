@@ -146,6 +146,8 @@ data class SettingsBackup(
     val mapFixedLat: Double? = null,
     val mapFixedLng: Double? = null,
     val mapRotationEnabled: Boolean? = null,
+    val mapDark: Boolean? = null,
+    val mapTilted: Boolean? = null,
     val showGeofencesOnMap: Boolean? = null,
     val allowLiveBoost: Boolean? = null,
     val liveUpdateIntervalSeconds: Int? = null,

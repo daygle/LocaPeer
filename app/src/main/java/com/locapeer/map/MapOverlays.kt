@@ -5,11 +5,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowColumn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -46,7 +53,7 @@ private const val SCALE_BAR_MAX_DP = 100.0
  * before the map is ready.
  */
 @Composable
-internal fun BoxScope.MapScaleBar(camera: () -> Pair<Double, Double>?, isDark: Boolean) {
+internal fun BoxScope.MapScaleBar(camera: () -> Pair<Double, Double>?, isDark: Boolean, below: Dp = 0.dp) {
     val (lat, zoom) = camera() ?: return
     val metresPerDp = MapGeometry.metresPerDp(lat, zoom)
     if (!metresPerDp.isFinite() || metresPerDp <= 0.0) return
@@ -57,7 +64,7 @@ internal fun BoxScope.MapScaleBar(camera: () -> Pair<Double, Double>?, isDark: B
     Column(
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .statusBarsPadding()
+            .belowWarning(below)
             .padding(top = 72.dp, end = 20.dp),
         horizontalAlignment = Alignment.End
     ) {
@@ -121,8 +128,8 @@ private const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
  * with a tilted map.
  */
 @Composable
-internal fun BoxScope.MapCompass(bearing: () -> Double, tilt: () -> Double, onClick: () -> Unit) {
-    MapCornerButton(stringResource(R.string.map_cd_face_north), endPadding = COMPASS_END, onClick = onClick) {
+internal fun BoxScope.MapCompass(bearing: () -> Double, tilt: () -> Double, below: Dp = 0.dp, onClick: () -> Unit) {
+    MapCornerButton(stringResource(R.string.map_cd_face_north), endPadding = COMPASS_END, below = below, onClick = onClick) {
         // Read while drawing, so a turning map redraws the needle and nothing else. Two layers: the
         // needle turns on the ground, and the ground leans back.
         Canvas(
@@ -148,10 +155,11 @@ internal fun BoxScope.MapCompass(bearing: () -> Double, tilt: () -> Double, onCl
 
 /** Beside the compass: leans the map back for a 3D view, and lays it flat again. Shows what a press gives. */
 @Composable
-internal fun BoxScope.MapTiltButton(tilted: Boolean, onClick: () -> Unit) {
+internal fun BoxScope.MapTiltButton(tilted: Boolean, below: Dp = 0.dp, onClick: () -> Unit) {
     MapCornerButton(
         stringResource(if (tilted) R.string.map_cd_view_2d else R.string.map_cd_view_3d),
         endPadding = COMPASS_END + CORNER_BUTTON_SIZE + 8.dp,
+        below = below,
         onClick = onClick
     ) {
         Text(
@@ -174,13 +182,14 @@ private val CORNER_BUTTON_SIZE = 48.dp
 private fun BoxScope.MapCornerButton(
     label: String,
     endPadding: Dp,
+    below: Dp,
     onClick: () -> Unit,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .statusBarsPadding()
+            .belowWarning(below)
             .padding(top = 16.dp, end = endPadding)
             .size(CORNER_BUTTON_SIZE)
             .clip(CircleShape)
@@ -190,4 +199,40 @@ private fun BoxScope.MapCornerButton(
         contentAlignment = Alignment.Center,
         content = content
     )
+}
+
+/** Clear of the status bar, or of a warning that reaches down to [bottom], which covers that bar too. */
+private fun Modifier.belowWarning(bottom: Dp): Modifier =
+    if (bottom > 0.dp) padding(top = bottom) else statusBarsPadding()
+
+private val MAP_BUTTON_SIZE = 56.dp
+private val MAP_BUTTON_SPACING = 16.dp
+private val MAP_BUTTONS_BOTTOM = 32.dp
+private const val MAP_BUTTON_COUNT = 4
+
+/** Room the compass and the scale bar under it take at the top right, with a gap. */
+private val CORNER_CONTROLS_HEIGHT = 112.dp
+
+/**
+ * The map's four round buttons at the bottom right: one column, or on a map too low for that under
+ * the compass (a phone on its side, split screen) one row, or two by two where a row is too wide.
+ */
+@Composable
+internal fun MapButtons(controlsBelow: Dp, buttons: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding(), contentAlignment = Alignment.BottomEnd) {
+        val top = maxOf(controlsBelow, WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+        val column = (MAP_BUTTON_SIZE + MAP_BUTTON_SPACING) * MAP_BUTTON_COUNT + MAP_BUTTONS_BOTTOM
+        val rows = when {
+            maxHeight >= top + CORNER_CONTROLS_HEIGHT + column -> MAP_BUTTON_COUNT
+            // Leaves half of the width for the connection status at the other side.
+            maxWidth >= column * 2 -> 1
+            else -> 2
+        }
+        FlowColumn(
+            modifier = Modifier.padding(end = 24.dp, bottom = MAP_BUTTONS_BOTTOM),
+            verticalArrangement = Arrangement.spacedBy(MAP_BUTTON_SPACING),
+            horizontalArrangement = Arrangement.spacedBy(MAP_BUTTON_SPACING),
+            maxItemsInEachColumn = rows
+        ) { buttons() }
+    }
 }

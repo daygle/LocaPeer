@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">ನಕ್ಷೆ ತಿರುಗಿಸಲು ಮತ್ತು ಓರೆಯಾಗಿಸಲು ಅನುಮತಿಸಿ</string>
     <string name="settings_map_rotation_subtitle">ಎರಡು ಬೆರಳುಗಳಿಂದ ನಕ್ಷೆಯನ್ನು ತಿರುಗಿಸಿ ಅಥವಾ ಓರೆಯಾಗಿಸಿ</string>
     <string name="settings_map_pin_colour">ಮ್ಯಾಪ್ ಪಿನ್ ಬಣ್ಣ</string>
+    <string name="color_red">ಕೆಂಪು</string>
+    <string name="color_yellow">ಹಳದಿ</string>
+    <string name="color_teal">ಟೀಲ್</string>
+    <string name="color_cyan">ಸಯಾನ್</string>
+    <string name="color_dark_blue">ಗಾಢ ನೀಲಿ</string>
+    <string name="color_brown">ಕಂದು</string>
+    <string name="color_grey">ಬೂದು</string>
 
     <!-- ಬ್ಯಾಟರಿ ಮತ್ತು ಕಾರ್ಯಕ್ಷಮತೆ -->
     <string name="settings_update_cadence">ನವೀಕರಣದ ಆವರ್ತನ</string>

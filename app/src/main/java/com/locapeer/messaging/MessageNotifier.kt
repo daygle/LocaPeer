@@ -79,7 +79,7 @@ class MessageNotifier @Inject constructor(
             .setSmallIcon(R.drawable.ic_notif_message)
             .setContentTitle(name)
             .setContentText(
-                context.getString(R.string.reaction_notif_body, emoji, target.content.take(MAX_REACTION_PREVIEW_CHARS))
+                context.getString(R.string.reaction_notif_body, emoji, messageSnippet(context, target).take(MAX_REACTION_PREVIEW_CHARS))
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openIntent(conversationId, isCircle, name))
@@ -121,7 +121,7 @@ class MessageNotifier @Inject constructor(
         }
         unread.forEach { msg ->
             val author = Person.Builder().setKey(msg.senderPublicKeyHex).setName(names[msg.senderPublicKeyHex]).build()
-            style.addMessage(msg.content.take(MAX_PREVIEW_CHARS), msg.timestamp, author)
+            style.addMessage(messageSnippet(context, msg).take(MAX_PREVIEW_CHARS), msg.timestamp, author)
         }
         val builder = NotificationCompat.Builder(context, AppNotifications.CHANNEL_MESSAGES)
             .setSmallIcon(R.drawable.ic_notif_message)

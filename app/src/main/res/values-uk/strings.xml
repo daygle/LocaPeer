@@ -135,6 +135,13 @@
     <string name="settings_map_rotation">Дозволити обертання й нахил мапи</string>
     <string name="settings_map_rotation_subtitle">Обертайте або нахиляйте мапу двома пальцями</string>
     <string name="settings_map_pin_colour">Колір позначки на мапі</string>
+    <string name="color_red">Червоний</string>
+    <string name="color_yellow">Жовтий</string>
+    <string name="color_teal">Синьо-зелений</string>
+    <string name="color_cyan">Бірюзовий</string>
+    <string name="color_dark_blue">Темно-синій</string>
+    <string name="color_brown">Коричневий</string>
+    <string name="color_grey">Сірий</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Частота оновлень</string>

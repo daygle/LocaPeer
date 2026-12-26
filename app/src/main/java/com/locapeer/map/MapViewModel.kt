@@ -129,6 +129,9 @@ data class MapSettings(
     val fixedLng: Double,
     val showGeofences: Boolean,
     val canRotate: Boolean,
+    /** Null follows the phone's light or dark setting. */
+    val dark: Boolean?,
+    val tilted: Boolean,
     /**
      * Look up street addresses for tapped pins via the device geocoder. Off by default:
      * like the History report, this sends the queried coordinates to the OS geocoding
@@ -174,9 +177,20 @@ class MapViewModel @Inject constructor(
         fixedLng = mapFixedLng,
         showGeofences = showGeofencesOnMap,
         canRotate = mapRotationEnabled,
+        dark = mapDark,
+        tilted = mapTilted,
         reverseGeocodingEnabled = reverseGeocodingEnabled,
         sharingOn = canShareRoutineLocation,
     )
+
+    /** Choosing what the phone uses anyway goes back to following the phone. */
+    fun setMapDark(dark: Boolean, systemDark: Boolean) {
+        viewModelScope.launch { appPreferences.setMapDark(dark.takeIf { it != systemDark }) }
+    }
+
+    fun setMapTilted(tilted: Boolean) {
+        viewModelScope.launch { appPreferences.setMapTilted(tilted) }
+    }
 
     fun toggleGeofences() {
         viewModelScope.launch {

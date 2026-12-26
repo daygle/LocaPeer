@@ -151,4 +151,17 @@ class MessageNotifierTest {
         AppNotifications.cancelAllConversations(app)
         assertEquals(listOf(7), manager.activeNotifications.map { it.id })
     }
+
+    @Test fun `a shared location is announced as one, not as its link`() = runBlocking {
+        val link = "https://www.openstreetmap.org/?mlat=51.5&mlon=-0.12#map=16/51.5/-0.12"
+        receive("a", link, 1)
+        receive("b", "My current location: $link", 2)
+        receive("c", "By the fountain $link", 3)
+        receive("d", "https://example.com/?mlat=51.5&mlon=-0.12", 4)
+        notifier.announce("alice", isCircle = false)
+        assertEquals(
+            listOf("📍 Location", "📍 Location", "By the fountain", "https://example.com/?mlat=51.5&mlon=-0.12"),
+            texts()
+        )
+    }
 }

@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">മാപ്പ് തിരിക്കാനും ചരിക്കാനും അനുവദിക്കുക</string>
     <string name="settings_map_rotation_subtitle">രണ്ട് വിരലുകൾ കൊണ്ട് മാപ്പ് തിരിക്കുക അല്ലെങ്കിൽ ചരിക്കുക</string>
     <string name="settings_map_pin_colour">മാപ്പ് പിൻ നിറം</string>
+    <string name="color_red">ചുവപ്പ്</string>
+    <string name="color_yellow">മഞ്ഞ</string>
+    <string name="color_teal">ടീൽ</string>
+    <string name="color_cyan">സിയാൻ</string>
+    <string name="color_dark_blue">കടും നീല</string>
+    <string name="color_brown">തവിട്ട്</string>
+    <string name="color_grey">ചാരനിറം</string>
 
     <!-- ബാറ്ററിയും പ്രകടനവും -->
     <string name="settings_update_cadence">അപ്‌ഡേറ്റ് ഫ്രീക്വൻസി</string>

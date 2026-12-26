@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">지도 회전 및 기울이기 허용</string>
     <string name="settings_map_rotation_subtitle">두 손가락으로 지도를 돌리거나 기울입니다</string>
     <string name="settings_map_pin_colour">지도 핀 색상</string>
+    <string name="color_red">빨간색</string>
+    <string name="color_yellow">노란색</string>
+    <string name="color_teal">청록색</string>
+    <string name="color_cyan">하늘색</string>
+    <string name="color_dark_blue">남색</string>
+    <string name="color_brown">갈색</string>
+    <string name="color_grey">회색</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">업데이트 주기</string>

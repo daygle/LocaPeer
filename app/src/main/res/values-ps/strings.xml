@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">د نقشې څرخولو او کږولو اجازه ورکړئ</string>
     <string name="settings_map_rotation_subtitle">نقشه په دوو ګوتو وڅرخوئ یا کږه کړئ</string>
     <string name="settings_map_pin_colour">د نقشې پین رنګ</string>
+    <string name="color_red">سور</string>
+    <string name="color_yellow">ژېړ</string>
+    <string name="color_teal">شین زرغون</string>
+    <string name="color_cyan">اسماني</string>
+    <string name="color_dark_blue">تیاره آبي</string>
+    <string name="color_brown">نسواري</string>
+    <string name="color_grey">خړ</string>
 
     <!-- بیټرۍ او فعالیت -->
     <string name="settings_update_cadence">د تازه کولو فریکونسۍ</string>

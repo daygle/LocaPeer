@@ -3,11 +3,9 @@ package com.locapeer.settings
 import androidx.compose.foundation.text.input.clearText
 import com.locapeer.ui.components.AppSlider
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -17,12 +15,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locapeer.R
@@ -718,41 +713,8 @@ fun MapSettingsScreen(
                 onCheckedChange = { vm.setMapRotationEnabled(it) }
             )
             CardDivider()
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(stringResource(R.string.settings_map_pin_colour), style = MaterialTheme.typography.bodyLarge)
-                PIN_COLOR_OPTIONS.chunked(6).forEach { rowColors ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        rowColors.forEach { hex ->
-                            val color = Color(hex.toColorInt())
-                            val isSelected = hex == settings.pinColor
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(color)
-                                    .clickable { vm.setPinColor(hex) },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (isSelected) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+            Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                PinColorPicker(settings.pinColor) { vm.setPinColor(it) }
             }
         }
     }
@@ -785,12 +747,6 @@ fun MapSettingsScreen(
         )
     }
 }
-
-private val PIN_COLOR_OPTIONS = listOf(
-    "#E53935", "#F57C00", "#F9A825", "#388E3C",
-    "#00897B", "#0097A7", "#1976D2", "#303F9F",
-    "#7B1FA2", "#C2185B", "#5D4037", "#455A64"
-)
 
 @Composable
 private fun IntervalSlider(label: String, value: Int, range: ClosedFloatingPointRange<Float>, steps: Int, onChanged: (Int) -> Unit) {

@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">မြေပုံလှည့်ခြင်းနှင့် စောင်းခြင်းကို ခွင့်ပြုပါ</string>
     <string name="settings_map_rotation_subtitle">လက်နှစ်ချောင်းဖြင့် မြေပုံကို လှည့်ပါ သို့မဟုတ် စောင်းပါ</string>
     <string name="settings_map_pin_colour">မြေပုံပင် အရောင်</string>
+    <string name="color_red">အနီ</string>
+    <string name="color_yellow">အဝါ</string>
+    <string name="color_teal">စိမ်းပြာ</string>
+    <string name="color_cyan">စိုင်ယန်</string>
+    <string name="color_dark_blue">အပြာရင့်</string>
+    <string name="color_brown">အညို</string>
+    <string name="color_grey">မီးခိုး</string>
 
     <!-- ဘက်ထရီနှင့် စွမ်းဆောင်ရည် -->
     <string name="settings_update_cadence">အပ်ဒိတ် အကြိမ်အရေအတွက်</string>

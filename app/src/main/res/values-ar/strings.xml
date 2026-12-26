@@ -137,6 +137,13 @@
     <string name="settings_map_rotation">السماح بتدوير الخريطة وإمالتها</string>
     <string name="settings_map_rotation_subtitle">أدر الخريطة أو أملها بإصبعين</string>
     <string name="settings_map_pin_colour">لون دبوس الخريطة</string>
+    <string name="color_red">أحمر</string>
+    <string name="color_yellow">أصفر</string>
+    <string name="color_teal">أزرق مخضر</string>
+    <string name="color_cyan">سماوي</string>
+    <string name="color_dark_blue">أزرق داكن</string>
+    <string name="color_brown">بني</string>
+    <string name="color_grey">رمادي</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">وتيرة التحديث</string>

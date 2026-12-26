@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">ካርታ ማዞርን እና ማዘንበልን ፍቀድ</string>
     <string name="settings_map_rotation_subtitle">ካርታውን በሁለት ጣቶች ያዙሩ ወይም ያዘንብሉ</string>
     <string name="settings_map_pin_colour">የካርታ ፒን ቀለም</string>
+    <string name="color_red">ቀይ</string>
+    <string name="color_yellow">ቢጫ</string>
+    <string name="color_teal">አረንጓዴ-ሰማያዊ</string>
+    <string name="color_cyan">ሲያን</string>
+    <string name="color_dark_blue">ጥቁር ሰማያዊ</string>
+    <string name="color_brown">ቡናማ</string>
+    <string name="color_grey">ግራጫ</string>
 
     <!-- ባትሪ እና አፈጻጸም -->
     <string name="settings_update_cadence">የዝመና ድግግሞሽ</string>

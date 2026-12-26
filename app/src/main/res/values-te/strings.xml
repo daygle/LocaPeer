@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">మ్యాప్ తిప్పడాన్ని మరియు వంచడాన్ని అనుమతించు</string>
     <string name="settings_map_rotation_subtitle">రెండు వేళ్లతో మ్యాప్‌ను తిప్పండి లేదా వంచండి</string>
     <string name="settings_map_pin_colour">మ్యాప్ పిన్ రంగు</string>
+    <string name="color_red">ఎరుపు</string>
+    <string name="color_yellow">పసుపు</string>
+    <string name="color_teal">టీల్</string>
+    <string name="color_cyan">సియాన్</string>
+    <string name="color_dark_blue">ముదురు నీలం</string>
+    <string name="color_brown">గోధుమ</string>
+    <string name="color_grey">బూడిద</string>
 
     <!-- బ్యాటరీ &amp; పనితీరు -->
     <string name="settings_update_cadence">అప్‌డేట్ ఫ్రీక్వెన్సీ</string>

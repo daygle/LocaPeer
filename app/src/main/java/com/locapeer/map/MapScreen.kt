@@ -24,12 +24,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.locapeer.ui.components.ContactAvatar
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -101,8 +106,10 @@ fun MapScreen(
     var centerOnPin by remember { mutableStateOf<LatLng?>(null) }
     var selectedPinAddress by remember { mutableStateOf<String?>(null) }
     val systemDark = isSystemInDarkTheme()
-    var mapStyle by remember { mutableStateOf(if (systemDark) "DARK" else "LIGHT") }
-    val isDark = mapStyle == "DARK"
+    val isDark = mapSettings.dark ?: systemDark
+    // How far down a warning reaches, from the top of the map; 0 without one.
+    var warningBottom by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
 
     // Sharing can be on while something it needs is missing, and the map would not show it. Read
     // again on resume: Android's own questions about these pause this screen, as its settings do.
@@ -229,6 +236,9 @@ fun MapScreen(
                 followPin = if (followSelected) currentSelectedPin?.heartbeat?.let { LatLng(it.lat, it.lng) } else null,
                 isDark = isDark,
                 canRotate = mapSettings.canRotate,
+                tilted = mapSettings.tilted,
+                onTiltedChange = vm::setMapTilted,
+                controlsBelow = warningBottom,
                 mapStartZoom = mapSettings.startZoom,
                 mapStartingPoint = mapSettings.startingPoint,
                 mapFixedLat = mapSettings.fixedLat,
@@ -247,34 +257,36 @@ fun MapScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // The SOS button goes below a warning, never under it.
+            // The SOS button goes below a warning, never under it, and so do the map's own controls.
             Column(Modifier.align(Alignment.TopStart).fillMaxWidth()) {
                 val trouble = sosTrouble
-                if (trouble != null) SosTroubleBanner(
-                    trouble = trouble,
-                    locationOff = !PermissionManager.isLocationServicesEnabled(context),
-                    onTryAgain = activateSos,
-                    onOpenLocationSettings = { PermissionManager.openLocationSettings(context) },
-                    onGiveUp = vm::dropFailedSos
-                ) else MapWarningBanner(
-                    warning = warning,
-                    onFix = {
-                        when (it) {
-                            MapWarning.LOCATION_PERMISSION -> {
-                                locationRefusal.onAsk()
-                                locationPermissionLauncher.launch(PermissionManager.LOCATION_PERMISSIONS.toTypedArray())
+                Box(Modifier.onSizeChanged { warningBottom = with(density) { it.height.toDp() } }) {
+                    if (trouble != null) SosTroubleBanner(
+                        trouble = trouble,
+                        locationOff = !PermissionManager.isLocationServicesEnabled(context),
+                        onTryAgain = activateSos,
+                        onOpenLocationSettings = { PermissionManager.openLocationSettings(context) },
+                        onGiveUp = vm::dropFailedSos
+                    ) else MapWarningBanner(
+                        warning = warning,
+                        onFix = {
+                            when (it) {
+                                MapWarning.LOCATION_PERMISSION -> {
+                                    locationRefusal.onAsk()
+                                    locationPermissionLauncher.launch(PermissionManager.LOCATION_PERMISSIONS.toTypedArray())
+                                }
+                                MapWarning.LOCATION_OFF -> PermissionManager.openLocationSettings(context)
+                                MapWarning.BACKGROUND_LOCATION -> PermissionManager.openAppDetailsSettings(context)
+                                MapWarning.NOTIFICATIONS -> PermissionManager.openNotificationSettings(context)
+                                MapWarning.BATTERY -> PermissionManager.requestBatteryOptimizationExemption(context)
                             }
-                            MapWarning.LOCATION_OFF -> PermissionManager.openLocationSettings(context)
-                            MapWarning.BACKGROUND_LOCATION -> PermissionManager.openAppDetailsSettings(context)
-                            MapWarning.NOTIFICATIONS -> PermissionManager.openNotificationSettings(context)
-                            MapWarning.BATTERY -> PermissionManager.requestBatteryOptimizationExemption(context)
+                        },
+                        onDismiss = { dismissed, forever ->
+                            dismissed.dismiss(context, forever)
+                            refreshWarning()
                         }
-                    },
-                    onDismiss = { dismissed, forever ->
-                        dismissed.dismiss(context, forever)
-                        refreshWarning()
-                    }
-                )
+                    )
+                }
                 // An SOS that is running stays switchable off even after its last SOS contact is
                 // removed (or unmarked): hiding the button then left no way to end it.
                 if (hasSosContacts || isSosActive || isSosStarting) {
@@ -340,15 +352,9 @@ fun MapScreen(
                 )
             }
 
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .navigationBarsPadding()
-                    .padding(end = 24.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            MapButtons(controlsBelow = warningBottom) {
                 FloatingActionButton(
-                    onClick = { mapStyle = if (isDark) "LIGHT" else "DARK" },
+                    onClick = { vm.setMapDark(!isDark, systemDark) },
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.shadow(4.dp, CircleShape)
@@ -562,6 +568,11 @@ private fun MeItem(displayName: String, hasLocation: Boolean, onLocate: () -> Un
     }
 }
 
+/** The contact's circle in the colour of their pin, which is red during an SOS. */
+@Composable
+private fun PinAvatar(pin: PinData, size: Dp, style: TextStyle) =
+    ContactAvatar(pin.peer.displayName, if (pin.heartbeat?.isSos == true) SOS_PIN_COLOR else pin.heartbeat?.pinColor, size, style)
+
 @Composable
 private fun FriendItem(pin: PinData, onClick: () -> Unit, onMessage: () -> Unit, onLocate: () -> Unit, formatTimestamp: (Long) -> String = { "" }) {
     val hb = pin.heartbeat
@@ -569,12 +580,7 @@ private fun FriendItem(pin: PinData, onClick: () -> Unit, onMessage: () -> Unit,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier.size(40.dp).clip(CircleShape).background(if (hb?.isSos == true) SosRedContainer else MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(pin.peer.displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "?", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (hb?.isSos == true) SosRed else MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+        PinAvatar(pin, size = 40.dp, style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(pin.peer.displayName.ifBlank { stringResource(R.string.fallback_unknown) }, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -657,6 +663,9 @@ private fun MainMapView(
     myPinColor: String = "",
     isSosActive: Boolean = false,
     canRotate: Boolean = true,
+    tilted: Boolean = false,
+    onTiltedChange: (Boolean) -> Unit = {},
+    controlsBelow: Dp = 0.dp,
     mapStartZoom: Double = 16.0,
     mapStartingPoint: String = "OWN_PIN",
     mapFixedLat: Double = 0.0,
@@ -845,6 +854,9 @@ private fun MainMapView(
         polygons = polygons,
         showScaleBar = true,
         canRotate = canRotate,
+        tilted = tilted,
+        onTiltedChange = onTiltedChange,
+        controlsBelow = controlsBelow,
         onMarkerClick = { id ->
             when {
                 id == "me" -> onMyLocationTapped()
@@ -914,9 +926,7 @@ private fun PinInfoSheet(
         Column(modifier = Modifier.padding(20.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                        Text(pin.peer.displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    }
+                    PinAvatar(pin, size = 44.dp, style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(pin.peer.displayName.ifBlank { stringResource(R.string.fallback_unknown) }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

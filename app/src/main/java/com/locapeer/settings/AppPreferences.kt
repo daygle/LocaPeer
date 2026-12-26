@@ -280,6 +280,15 @@ class AppPreferences @Inject constructor(
         context.settingsStore.edit { it[KEY_MAP_ROTATION_ENABLED] = enabled }
     }
 
+    /** Null follows the phone's light or dark setting again. */
+    suspend fun setMapDark(dark: Boolean?) {
+        context.settingsStore.edit { if (dark == null) it.remove(KEY_MAP_DARK) else it[KEY_MAP_DARK] = dark }
+    }
+
+    suspend fun setMapTilted(tilted: Boolean) {
+        context.settingsStore.edit { it[KEY_MAP_TILTED] = tilted }
+    }
+
     suspend fun setShowGeofencesOnMap(show: Boolean) {
         context.settingsStore.edit { it[KEY_SHOW_GEOFENCES_ON_MAP] = show }
     }

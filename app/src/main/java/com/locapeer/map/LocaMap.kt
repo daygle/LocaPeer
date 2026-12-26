@@ -20,6 +20,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -120,6 +122,10 @@ class LocaMapController internal constructor(val map: MapLibreMap, val view: Map
     /** The angles the user asked for with a button, until they turn or tilt the map by hand. */
     private var bearingGoal: Double? = null
     private var tiltGoal: Double? = null
+    private var tiltedByHand = false
+
+    /** Whether the user has tilted the map by hand since the last call. */
+    fun takeTiltedByHand(): Boolean = tiltedByHand.also { tiltedByHand = false }
 
     init {
         map.addOnRotateListener(object : MapLibreMap.OnRotateListener {
@@ -128,7 +134,10 @@ class LocaMapController internal constructor(val map: MapLibreMap, val view: Map
             override fun onRotateEnd(detector: RotateGestureDetector) {}
         })
         map.addOnShoveListener(object : MapLibreMap.OnShoveListener {
-            override fun onShoveBegin(detector: ShoveGestureDetector) { tiltGoal = null }
+            override fun onShoveBegin(detector: ShoveGestureDetector) {
+                tiltGoal = null
+                tiltedByHand = true
+            }
             override fun onShove(detector: ShoveGestureDetector) {}
             override fun onShoveEnd(detector: ShoveGestureDetector) {}
         })
@@ -169,9 +178,16 @@ class LocaMapController internal constructor(val map: MapLibreMap, val view: Map
     }
 
     /** Lean the map back for the 3D view, or lay it flat again. */
-    fun setTilted(tilted: Boolean) {
-        tiltGoal = if (tilted) MAP_MAX_TILT else 0.0
-        animate()
+    fun setTilted(tilted: Boolean, animate: Boolean = true) {
+        val goal = if (tilted) MAP_MAX_TILT else 0.0
+        tiltGoal = goal
+        if (animate) animate() else map.moveCamera(CameraUpdateFactory.tiltTo(goal))
+    }
+
+    /** [setTilted], unless the map already is or is on its way, by hand to any angle included. */
+    fun matchTilted(tilted: Boolean) {
+        val isTilted = looksTilted(tiltGoal ?: map.cameraPosition.tilt)
+        if (isTilted != tilted) setTilted(tilted)
     }
 
     /**
@@ -182,7 +198,7 @@ class LocaMapController internal constructor(val map: MapLibreMap, val view: Map
     fun headingOnScreen(lat: Double, lng: Double, heading: Double): Double {
         val position = map.cameraPosition
         val flat = heading - position.bearing
-        if (position.tilt < 1.0) return flat
+        if (!looksTilted(position.tilt)) return flat
         val (aheadLat, aheadLng) = MapGeometry.pointAlong(lat, lng, heading, 10 * MapGeometry.metresPerDp(lat, position.zoom))
         val from = map.projection.toScreenLocation(LatLng(lat, lng))
         val ahead = map.projection.toScreenLocation(LatLng(aheadLat, aheadLng))
@@ -270,6 +286,9 @@ private const val MAP_MAX_ZOOM = 19.0
 /** How far the map leans back in the 3D view, in degrees. Further, and street names are too squashed to read. */
 private const val MAP_MAX_TILT = 50.0
 
+/** A lean of less than a degree looks flat. */
+private fun looksTilted(tilt: Double) = tilt >= 1.0
+
 /**
  * The app's map: OpenStreetMap raster tiles rendered by MapLibre Native, with optional dark
  * styling, bitmap markers, circles and lines, plus the scale bar and compass overlays.
@@ -293,6 +312,11 @@ fun LocaMap(
     showScaleBar: Boolean = false,
     /** Lets the user turn and tilt the map, with a compass that puts it back and a 2D/3D button. */
     canRotate: Boolean = false,
+    /** Whether the map leans back, if [canRotate]. The user's own changes come out of [onTiltedChange]. */
+    tilted: Boolean = false,
+    onTiltedChange: ((Boolean) -> Unit)? = null,
+    /** Keeps the controls at the top right clear of something that covers the map this far down. */
+    controlsBelow: Dp = 0.dp,
     onMarkerClick: ((String) -> Unit)? = null,
     onMapClick: ((LatLng) -> Boolean)? = null,
     onMapLongClick: ((LatLng) -> Boolean)? = null,
@@ -313,6 +337,8 @@ fun LocaMap(
     val ready by rememberUpdatedState(onReady)
     val cameraIdle by rememberUpdatedState(onCameraIdle)
     val userCameraMove by rememberUpdatedState(onUserCameraMove)
+    val tiltedChange by rememberUpdatedState(onTiltedChange)
+    val startsTilted by rememberUpdatedState(canRotate && tilted)
 
     val mapView = remember {
         MapLibre.getInstance(context.applicationContext)
@@ -411,6 +437,7 @@ fun LocaMap(
                 tilt = position.tilt
                 cameraMoves++
                 position.target?.let { cameraIdle?.invoke(it, position.zoom) }
+                if (loaded?.first?.takeTiltedByHand() == true) tiltedChange?.invoke(looksTilted(position.tilt))
             }
             map.addOnMapClickListener { point ->
                 val hit = markerAt(map, point)
@@ -428,6 +455,7 @@ fun LocaMap(
                 val controller = LocaMapController(map, mapView)
                 camera = map.cameraPosition.let { (it.target?.latitude ?: 0.0) to it.zoom }
                 loaded = controller to style
+                if (startsTilted) controller.setTilted(true, animate = false)
                 ready(controller)
             }
         }
@@ -437,8 +465,10 @@ fun LocaMap(
         }
     }
 
-    LaunchedEffect(loaded, canRotate) {
-        loaded?.first?.setCanRotate(canRotate)
+    LaunchedEffect(loaded, canRotate, tilted) {
+        val controller = loaded?.first ?: return@LaunchedEffect
+        controller.setCanRotate(canRotate)
+        if (canRotate) controller.matchTilted(tilted)
     }
     LaunchedEffect(loaded, isDark) {
         val style = loaded?.second ?: return@LaunchedEffect
@@ -544,12 +574,17 @@ fun LocaMap(
     Box(modifier = modifier) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         // Read inside, so a moving camera redraws the scale bar and not the whole map each frame.
-        if (showScaleBar) MapScaleBar(camera = { camera }, isDark = isDark)
+        if (showScaleBar) MapScaleBar(camera = { camera }, isDark = isDark, below = controlsBelow)
         if (canRotate) {
-            MapCompass(bearing = { bearing }, tilt = { tilt }, onClick = { loaded?.first?.faceNorth() })
-            // A lean of less than a degree looks flat.
-            val tilted by remember { derivedStateOf { tilt >= 1.0 } }
-            MapTiltButton(tilted = tilted, onClick = { loaded?.first?.setTilted(!tilted) })
+            MapCompass(bearing = { bearing }, tilt = { tilt }, below = controlsBelow) {
+                loaded?.first?.faceNorth()
+                onTiltedChange?.invoke(false)
+            }
+            val leaning by remember { derivedStateOf { looksTilted(tilt) } }
+            MapTiltButton(tilted = leaning, below = controlsBelow) {
+                loaded?.first?.setTilted(!leaning)
+                onTiltedChange?.invoke(!leaning)
+            }
         }
         MapAttribution(isDark = isDark)
         overlay()

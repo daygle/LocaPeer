@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Να επιτρέπεται η περιστροφή και κλίση χάρτη</string>
     <string name="settings_map_rotation_subtitle">Περιστρέψτε ή γείρετε τον χάρτη με δύο δάχτυλα</string>
     <string name="settings_map_pin_colour">Χρώμα πινέζας χάρτη</string>
+    <string name="color_red">Κόκκινο</string>
+    <string name="color_yellow">Κίτρινο</string>
+    <string name="color_teal">Πετρόλ</string>
+    <string name="color_cyan">Κυανό</string>
+    <string name="color_dark_blue">Σκούρο μπλε</string>
+    <string name="color_brown">Καφέ</string>
+    <string name="color_grey">Γκρι</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Συχνότητα ενημερώσεων</string>

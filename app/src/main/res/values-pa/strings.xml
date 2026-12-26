@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">ਨਕਸ਼ਾ ਘੁਮਾਉਣ ਅਤੇ ਝੁਕਾਉਣ ਦੀ ਆਗਿਆ ਦਿਓ</string>
     <string name="settings_map_rotation_subtitle">ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਨਕਸ਼ਾ ਘੁਮਾਓ ਜਾਂ ਝੁਕਾਓ</string>
     <string name="settings_map_pin_colour">ਨਕਸ਼ਾ ਪਿੰਨ ਦਾ ਰੰਗ</string>
+    <string name="color_red">ਲਾਲ</string>
+    <string name="color_yellow">ਪੀਲਾ</string>
+    <string name="color_teal">ਟੀਲ</string>
+    <string name="color_cyan">ਸਿਆਨ</string>
+    <string name="color_dark_blue">ਗੂੜ੍ਹਾ ਨੀਲਾ</string>
+    <string name="color_brown">ਭੂਰਾ</string>
+    <string name="color_grey">ਸਲੇਟੀ</string>
 
     <!-- ਬੈਟਰੀ ਅਤੇ ਪ੍ਰਦਰਸ਼ਨ -->
     <string name="settings_update_cadence">ਅੱਪਡੇਟ ਦੀ ਬਾਰੰਬਾਰਤਾ</string>
