@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Mijn berichten verwijderen</string>
     <string name="contacts_delete_locations_title">Gedeelde locaties verwijderen</string>
     <string name="contacts_remove_contact_title">Contact verwijderen</string>
-    <string name="contacts_leave_title">Contact en gegevens verwijderen</string>
+    <string name="contacts_leave_title">Verwijderen en kringberichten wissen</string>
     <string name="contacts_rename_title">Contact hernoemen</string>
-    <string name="contacts_remove_contact_body">%1$s uit je contacten verwijderen? De locatiegeschiedenis wordt ook lokaal verwijderd.</string>
-    <string name="contacts_leave_body">Dit verwijdert je uit de contacten van %1$s en wist al je berichten en locatiegegevens van dat apparaat. Je verliest ook de toegang tot diens locatie.</string>
+    <string name="contacts_remove_contact_body">%1$s uit je contacten verwijderen? Jullie worden uit elkaars contacten verwijderd en chats en locatiegeschiedenis worden aan beide kanten gewist. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="contacts_leave_body">%1$s uit je contacten verwijderen? Jullie worden uit elkaars contacten verwijderd en chats en locatiegeschiedenis worden aan beide kanten gewist. Berichten die je in kringen hebt verstuurd, worden ook van het apparaat van het contact gewist. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="contacts_delete_my_messages_body">Alle berichten die je hebt verstuurd, worden van het apparaat van %1$s verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="contacts_delete_locations_body">Alle locatiegegevens die je hebt gedeeld, worden van het apparaat van %1$s verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d contacten verwijderen</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Dit contact verwijderen? De locatiegeschiedenis wordt ook lokaal verwijderd.</item>
-        <item quantity="other">%1$d contacten verwijderen? Hun locatiegeschiedenis wordt ook lokaal verwijderd.</item>
+        <item quantity="one">Dit contact verwijderen? Jullie worden uit elkaars contacten verwijderd en chats en locatiegeschiedenis worden aan beide kanten gewist. Dit kan niet ongedaan worden gemaakt.</item>
+        <item quantity="other">%1$d contacten verwijderen? Jullie worden uit elkaars contacten verwijderd en chats en locatiegeschiedenis worden aan beide kanten gewist. Dit kan niet ongedaan worden gemaakt.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Alle door jou gestuurde berichten op afstand verwijderen van het apparaat van dit contact? Dit kan niet ongedaan worden gemaakt.</item>
@@ -1058,7 +1058,7 @@
     <string name="settings_erase_identity_confirm">Wissen en opnieuw beginnen</string>
     <string name="settings_erase_identity_final_message">Alles wissen en opnieuw beginnen met een nieuwe identiteit? Dit kan niet ongedaan worden gemaakt. Als je deze identiteit later nog wilt, exporteer dan eerst een versleutelde back-up.</string>
     <string name="settings_erase_identity_final_title">Laatste bevestiging</string>
-    <string name="settings_erase_identity_message">Dit wist uw Nostr-sleutelpaar, alle contacten, geofences, locatiehistorie, berichten en instellingen van dit apparaat onherroepelijk. Contacten worden niet op de hoogte gesteld en hun kopieën worden niet gewijzigd. Er wordt geen verwijderverzoek gestuurd - om een vertrouwenspersoon te waarschuwen gebruik je eerst \'Contact en gegevens verwijderen\' bij elk contact.</string>
+    <string name="settings_erase_identity_message">Dit wist uw Nostr-sleutelpaar, alle contacten, geofences, locatiehistorie, berichten en instellingen van dit apparaat onherroepelijk. Contacten worden niet op de hoogte gesteld en hun kopieën worden niet gewijzigd. Er wordt geen verwijderverzoek gestuurd - om een vertrouwenspersoon te waarschuwen gebruik je eerst \'Verwijderen en kringberichten wissen\' bij elk contact.</string>
     <string name="settings_erase_identity_subtitle">Verwijdert de identiteitssleutel, contacten, locatiehistorie, berichten en instellingen van dit apparaat en start de eerste instelling opnieuw</string>
     <string name="settings_erase_identity_title">Identiteit verwijderen en alles wissen?</string>
     <string name="settings_message_notifications">Berichtmeldingen</string>

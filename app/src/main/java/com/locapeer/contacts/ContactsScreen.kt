@@ -1,5 +1,6 @@
 package com.locapeer.contacts
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -10,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -119,6 +119,8 @@ fun ContactsScreen(
         if (!allIds.containsAll(selectedIds)) selectedIds = selectedIds.intersect(allIds)
     }
 
+    BackHandler(enabled = isSelectionMode) { selectedIds = emptySet() }
+
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHostState) },
         floatingActionButton = {
@@ -193,13 +195,10 @@ fun ContactsScreen(
                                 )
                             }
                         }
-                        IconButton(onClick = { selectedIds = visibleIds }) {
-                            Icon(Icons.Default.CheckBoxOutlineBlank, contentDescription = stringResource(R.string.contacts_cd_select_all))
-                        }
-                        BadgedBox(
-                            badge = { if (pendingCount > 0) Badge { Text(com.locapeer.util.badgeCount(pendingCount)) } }
-                        ) {
-                            IconButton(onClick = onNavigateToPendingRequests) {
+                        IconButton(onClick = onNavigateToPendingRequests) {
+                            BadgedBox(
+                                badge = { if (pendingCount > 0) Badge { Text(com.locapeer.util.badgeCount(pendingCount)) } }
+                            ) {
                                 Icon(Icons.Default.Inbox, contentDescription = stringResource(R.string.contacts_cd_pending_requests))
                             }
                         }
@@ -274,6 +273,12 @@ fun ContactsScreen(
                         Text(stringResource(R.string.contacts_scan_qr))
                     }
                 }
+            } else if (displayList.isEmpty()) {
+                EmptyState(
+                    icon = Icons.Default.Search,
+                    title = stringResource(R.string.conv_empty_no_results, searchQuery),
+                    subtitle = stringResource(R.string.conv_empty_no_results_sub)
+                )
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -461,7 +466,7 @@ private fun ContactRow(
     val hb = item.lastHeartbeat
     val canMessage = item.peer.messagingEnabled
     // The map's own rule: a stored last location can outlive a role change, since heartbeats are
-    // never purged, and the button must not open the map where the contact has no pin.
+    // never purged, and the menu item must not open the map where the contact has no pin.
     val canShowOnMap = hb != null && hasMapPin(item.peer, hb, System.currentTimeMillis())
     var showOverflow by remember { mutableStateOf(false) }
 
@@ -544,18 +549,6 @@ private fun ContactRow(
                             )
                         }
                     }
-                    // Jump straight to this contact's pin on the map. Disabled (dimmed) until
-                    // the contact has shared a location with us, so the button never opens a
-                    // map that has no pin for them.
-                    IconButton(onClick = onShowOnMap, enabled = canShowOnMap) {
-                        Icon(
-                            Icons.Default.PinDrop,
-                            contentDescription = stringResource(R.string.contacts_cd_show_on_map),
-                            tint = if (canShowOnMap) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
                     Box {
                         IconButton(onClick = { showOverflow = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_more_options), modifier = Modifier.size(22.dp))
@@ -564,6 +557,14 @@ private fun ContactRow(
                             expanded = showOverflow,
                             onDismissRequest = { showOverflow = false }
                         ) {
+                            // Disabled until the contact has shared a location with us, so it never
+                            // opens a map that has no pin for them.
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.contacts_cd_show_on_map)) },
+                                leadingIcon = { Icon(Icons.Default.PinDrop, null, Modifier.size(18.dp)) },
+                                enabled = canShowOnMap,
+                                onClick = { showOverflow = false; onShowOnMap() }
+                            )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.contacts_view_sharing_settings)) },
                                 leadingIcon = { Icon(Icons.Default.Settings, null, Modifier.size(18.dp)) },
@@ -578,6 +579,11 @@ private fun ContactRow(
                                 text = { Text(stringResource(R.string.contacts_rename_contact)) },
                                 leadingIcon = { Icon(Icons.Default.Edit, null, Modifier.size(18.dp)) },
                                 onClick = { showOverflow = false; onRename() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.common_select)) },
+                                leadingIcon = { Icon(Icons.Default.CheckBox, null, Modifier.size(18.dp)) },
+                                onClick = { showOverflow = false; onEnterSelectionMode() }
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.contacts_remove_contact_title), color = MaterialTheme.colorScheme.error) },
@@ -623,11 +629,6 @@ private fun ContactRow(
                             )
                         }
                     }
-                    Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }

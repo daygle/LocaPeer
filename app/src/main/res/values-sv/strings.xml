@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Radera mina meddelanden</string>
     <string name="contacts_delete_locations_title">Radera delade platser</string>
     <string name="contacts_remove_contact_title">Ta bort kontakt</string>
-    <string name="contacts_leave_title">Radera kontakt och data</string>
+    <string name="contacts_leave_title">Ta bort och radera cirkelmeddelanden</string>
     <string name="contacts_rename_title">Byt namn på kontakt</string>
-    <string name="contacts_remove_contact_body">Ta bort %1$s från dina kontakter? Platshistoriken raderas också lokalt.</string>
-    <string name="contacts_leave_body">Detta tar bort dig från %1$s kontakter och raderar alla dina meddelanden och platsdata från dennes enhet. Du förlorar också åtkomsten till dennes plats.</string>
+    <string name="contacts_remove_contact_body">Ta bort %1$s från dina kontakter? Ni tas bort från varandras kontakter, och chattar och platshistorik raderas på båda sidor. Det kan inte ångras.</string>
+    <string name="contacts_leave_body">Ta bort %1$s från dina kontakter? Ni tas bort från varandras kontakter, och chattar och platshistorik raderas på båda sidor. Meddelanden du har skickat i cirklar raderas också från kontaktens enhet. Det kan inte ångras.</string>
     <string name="contacts_delete_my_messages_body">Alla meddelanden du har skickat raderas från enheten som tillhör %1$s. Det kan inte ångras.</string>
     <string name="contacts_delete_locations_body">All platsdata du har delat raderas från enheten som tillhör %1$s. Det kan inte ångras.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">Ta bort %1$d kontakter</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Ta bort denna kontakt? Platshistoriken raderas också lokalt.</item>
-        <item quantity="other">Ta bort %1$d kontakter? Deras platshistorik raderas också lokalt.</item>
+        <item quantity="one">Ta bort denna kontakt? Ni tas bort från varandras kontakter, och chattar och platshistorik raderas på båda sidor. Det kan inte ångras.</item>
+        <item quantity="other">Ta bort %1$d kontakter? Ni tas bort från varandras kontakter, och chattar och platshistorik raderas på båda sidor. Det kan inte ångras.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Alla meddelanden du har skickat raderas från den här kontaktens enhet. Det kan inte ångras.</item>
@@ -1058,7 +1058,7 @@
     <string name="settings_erase_identity_confirm">Radera och börja om</string>
     <string name="settings_erase_identity_final_message">Radera allt och börja om med ny identitet? Detta kan inte ångras. Om du fortfarande kan vilja ha identiteten, exportera först en krypterad säkerhetskopia.</string>
     <string name="settings_erase_identity_final_title">Slutgiltig bekräftelse</string>
-    <string name="settings_erase_identity_message">Detta raderar permanent ditt Nostr-nyckelpar, alla kontakter, geofences, platshistorik, meddelanden och inställningar på denna enhet. Kontakter meddelas inte och deras kopior påverkas inte. Ingen borttagningsbegäran skickas - för att varna en betrodd person, använd \'Ta bort kontakt och data\' separat för varje.</string>
+    <string name="settings_erase_identity_message">Detta raderar permanent ditt Nostr-nyckelpar, alla kontakter, geofences, platshistorik, meddelanden och inställningar på denna enhet. Kontakter meddelas inte och deras kopior påverkas inte. Ingen borttagningsbegäran skickas - för att varna en betrodd person, använd \'Ta bort och radera cirkelmeddelanden\' separat för varje.</string>
     <string name="settings_erase_identity_subtitle">Tar bort identitetens nyckel, kontakter, platshistorik, meddelanden och inställningar på denna enhet och startar om den inledande konfigureringen</string>
     <string name="settings_erase_identity_title">Ta bort identitet och radera allt?</string>
     <string name="settings_message_notifications">Meddelandeaviseringar</string>

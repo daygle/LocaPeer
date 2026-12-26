@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Futa Ujumbe Wangu</string>
     <string name="contacts_delete_locations_title">Futa Maeneo Yaliyoshirikiwa</string>
     <string name="contacts_remove_contact_title">Ondoa Anwani</string>
-    <string name="contacts_leave_title">Futa Anwani na Data</string>
+    <string name="contacts_leave_title">Ondoa na Ufute Ujumbe wa Maduara</string>
     <string name="contacts_rename_title">Badilisha Jina la Anwani</string>
-    <string name="contacts_remove_contact_body">Je, unamwondoa %1$s kutoka kwa anwani zako? Historia yake ya eneo pia itafutwa ndani ya kifaa.</string>
-    <string name="contacts_leave_body">Hii itakuondoa kwenye anwani za %1$s na kufuta ujumbe wako wote na data ya eneo kutoka kwa kifaa chake. Pia utapoteza ufikiaji wa eneo lake.</string>
+    <string name="contacts_remove_contact_body">Je, unamwondoa %1$s kutoka kwa anwani zako? Hii itawaondoa kwenye anwani za kila mmoja na kufuta gumzo na historia ya eneo kwenye vifaa vya pande zote mbili. Hii haiwezi kutenguliwa.</string>
+    <string name="contacts_leave_body">Je, unamwondoa %1$s kutoka kwa anwani zako? Hii itawaondoa kwenye anwani za kila mmoja na kufuta gumzo na historia ya eneo kwenye vifaa vya pande zote mbili. Ujumbe uliotuma katika maduara pia utafutwa kwenye kifaa chake. Hii haiwezi kutenguliwa.</string>
     <string name="contacts_delete_my_messages_body">Ujumbe wote uliotuma utafutwa kwenye kifaa cha %1$s. Hii haiwezi kutenguliwa.</string>
     <string name="contacts_delete_locations_body">Data yote ya eneo uliyoshiriki itafutwa kwenye kifaa cha %1$s. Hii haiwezi kutenguliwa.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">Ondoa Anwani %1$d</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Ondoa anwani hii? Historia yake ya eneo pia itafutwa ndani ya kifaa.</item>
-        <item quantity="other">Ondoa anwani %1$d? Historia zao za eneo pia zitafutwa ndani ya kifaa.</item>
+        <item quantity="one">Ondoa anwani hii? Hii itawaondoa kwenye anwani za kila mmoja na kufuta gumzo na historia ya eneo kwenye vifaa vya pande zote mbili. Hii haiwezi kutenguliwa.</item>
+        <item quantity="other">Ondoa anwani %1$d? Hii itawaondoa kwenye anwani za kila mmoja na kufuta gumzo na historia ya eneo kwenye vifaa vya pande zote mbili. Hii haiwezi kutenguliwa.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Ujumbe wote uliotuma utafutwa kwenye kifaa cha anwani hii. Hii haiwezi kutenguliwa.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">Futa utambulisho &amp; safisha data zote</string>
     <string name="settings_erase_identity_subtitle">Inafuta funguo la utambulisho, anwani, historia ya mahali, ujumbe na mipangilio ya kifaa hiki kisha inaanza upya usanidi wa awali</string>
     <string name="settings_erase_identity_title">Futa utambulisho na safisha yote?</string>
-    <string name="settings_erase_identity_message">Hii itafuta kabisa jozi ya funguo zako za Nostr, anwani zote, maeneo yote, historia ya mahali, ujumbe na mipangilio ya kifaa hiki. Anwani hazitajulishwa wala kuathiriwa kwenye nakala zao. Hakuna ombi la kufuta litakalotumwa; kuwataharifu anwani, tumia kwanza "Futa anwani na data" kwa kila mmoja.</string>
+    <string name="settings_erase_identity_message">Hii itafuta kabisa jozi ya funguo zako za Nostr, anwani zote, maeneo yote, historia ya mahali, ujumbe na mipangilio ya kifaa hiki. Anwani hazitajulishwa wala kuathiriwa kwenye nakala zao. Hakuna ombi la kufuta litakalotumwa; kuwataharifu anwani, tumia kwanza \"Ondoa na Ufute Ujumbe wa Maduara\" kwa kila mmoja.</string>
     <string name="settings_erase_identity_final_title">Uthibitisho wa mwisho</string>
     <string name="settings_erase_identity_final_message">Safisha yote na uanze upya na utambulisho mpya? Hii haiwezi kutenduliwa. Kama bado unaweza kuhitaji utambulisho huu, hamisha chelezo kilichofichwa kwanza.</string>
     <string name="settings_erase_identity_confirm">Safisha na anza upya</string>

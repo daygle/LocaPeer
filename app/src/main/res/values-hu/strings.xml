@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Üzeneteim törlése</string>
     <string name="contacts_delete_locations_title">Megosztott helyadatok törlése</string>
     <string name="contacts_remove_contact_title">Névjegy eltávolítása</string>
-    <string name="contacts_leave_title">Névjegy és adatok törlése</string>
+    <string name="contacts_leave_title">Eltávolítás és a körök üzeneteinek törlése</string>
     <string name="contacts_rename_title">Névjegy átnevezése</string>
-    <string name="contacts_remove_contact_body">Eltávolítja %1$s partnert a névjegyei közül? A helyelőzményei helyben is törlődnek.</string>
-    <string name="contacts_leave_body">Ez eltávolítja Önt %1$s névjegyei közül, és törli az összes üzenetét és helyadatát az ő eszközéről. Az ő helyzetéhez való hozzáférését is elveszíti.</string>
+    <string name="contacts_remove_contact_body">Eltávolítja %1$s partnert a névjegyei közül? Kölcsönösen kikerülnek egymás névjegyei közül, a csevegések és a helyelőzmények pedig mindkét oldalon törlődnek. A művelet nem vonható vissza.</string>
+    <string name="contacts_leave_body">Eltávolítja %1$s partnert a névjegyei közül? Kölcsönösen kikerülnek egymás névjegyei közül, a csevegések és a helyelőzmények pedig mindkét oldalon törlődnek. A körökben küldött üzenetei is törlődnek a partner eszközéről. A művelet nem vonható vissza.</string>
     <string name="contacts_delete_my_messages_body">Ez törli az összes Ön által küldött üzenetet %1$s eszközéről. A művelet nem vonható vissza.</string>
     <string name="contacts_delete_locations_body">Ez törli az összes Ön által megosztott helyadatot %1$s eszközéről. A művelet nem vonható vissza.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d névjegy eltávolítása</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Eltávolítja ezt a névjegyet? A helyelőzményei helyben is törlődnek.</item>
-        <item quantity="other">Eltávolít %1$d névjegyet? A helyelőzményeik helyben is törlődnek.</item>
+        <item quantity="one">Eltávolítja ezt a névjegyet? Kölcsönösen kikerülnek egymás névjegyei közül, a csevegések és a helyelőzmények pedig mindkét oldalon törlődnek. A művelet nem vonható vissza.</item>
+        <item quantity="other">Eltávolít %1$d névjegyet? Kölcsönösen kikerülnek egymás névjegyei közül, a csevegések és a helyelőzmények pedig mindkét oldalon törlődnek. A művelet nem vonható vissza.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Távolról törli az összes elküldött üzenetét ennek a partnernek az eszközéről? A művelet nem vonható vissza.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">Identitás törlése &amp; minden adat törlése</string>
     <string name="settings_erase_identity_subtitle">Törli az identitáskulcsot, a partnereket, a helyelőzményeket, az üzeneteket és az eszközre beállításokat, majd elölről indítja a beállítást</string>
     <string name="settings_erase_identity_title">Törlöd az identitást és minden adatot?</string>
-    <string name="settings_erase_identity_message">Ez véglegesen törli a Nostr kulcspárod, az összes partnert, a geokerítéseket, a helyelőzményeket, az üzeneteket és az eszközre beállításokat. A partnerek nem szereznek tudomást róla, és a másolataik nem módosulnak. Nem kerül törlési kérés kiküldésre; ha egy partnert szeretnél értesíteni, előbb használd a „Partner és adatok törlése” lehetőséget mindkinél.</string>
+    <string name="settings_erase_identity_message">Ez véglegesen törli a Nostr kulcspárod, az összes partnert, a geokerítéseket, a helyelőzményeket, az üzeneteket és az eszközre beállításokat. A partnerek nem szereznek tudomást róla, és a másolataik nem módosulnak. Nem kerül törlési kérés kiküldésre; ha egy partnert szeretnél értesíteni, előbb használd a „Eltávolítás és a körök üzeneteinek törlése” lehetőséget mindkinél.</string>
     <string name="settings_erase_identity_final_title">Végső megerősítés</string>
     <string name="settings_erase_identity_final_message">Biztosan törlöd az egészet, és új identitással kezded elölről? Ezt nem lehet visszavonni. Ha még egyaltalán szükséged lehet erre az identitásra, először exportálj egy titkosított biztonsági mentést.</string>
     <string name="settings_erase_identity_confirm">Törlés és újrakezdés</string>

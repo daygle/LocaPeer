@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">ลบข้อความของฉัน</string>
     <string name="contacts_delete_locations_title">ลบตำแหน่งที่แชร์</string>
     <string name="contacts_remove_contact_title">นำผู้ติดต่อออก</string>
-    <string name="contacts_leave_title">ลบผู้ติดต่อและข้อมูล</string>
+    <string name="contacts_leave_title">นำออกและลบข้อความในวงกลม</string>
     <string name="contacts_rename_title">เปลี่ยนชื่อผู้ติดต่อ</string>
-    <string name="contacts_remove_contact_body">นำ %1$s ออกจากรายชื่อผู้ติดต่อของคุณ? ประวัติตำแหน่งของเขาจะถูกลบออกจากเครื่องนี้ด้วย</string>
-    <string name="contacts_leave_body">การดำเนินการนี้จะนำคุณออกจากรายชื่อผู้ติดต่อของ %1$s และลบข้อความและข้อมูลตำแหน่งทั้งหมดของคุณออกจากอุปกรณ์ของเขา คุณจะไม่สามารถเห็นตำแหน่งของเขาอีกด้วย</string>
+    <string name="contacts_remove_contact_body">นำ %1$s ออกจากรายชื่อผู้ติดต่อของคุณ? คุณทั้งสองฝ่ายจะถูกนำออกจากรายชื่อผู้ติดต่อของกันและกัน และแชทกับประวัติตำแหน่งจะถูกลบออกจากอุปกรณ์ของทั้งสองฝ่าย ไม่สามารถเลิกทำได้</string>
+    <string name="contacts_leave_body">นำ %1$s ออกจากรายชื่อผู้ติดต่อของคุณ? คุณทั้งสองฝ่ายจะถูกนำออกจากรายชื่อผู้ติดต่อของกันและกัน และแชทกับประวัติตำแหน่งจะถูกลบออกจากอุปกรณ์ของทั้งสองฝ่าย ข้อความที่คุณส่งในวงกลมจะถูกลบออกจากอุปกรณ์ของเขาด้วย ไม่สามารถเลิกทำได้</string>
     <string name="contacts_delete_my_messages_body">ข้อความทั้งหมดที่คุณส่งจะถูกลบออกจากอุปกรณ์ของ %1$s ไม่สามารถเลิกทำได้</string>
     <string name="contacts_delete_locations_body">ข้อมูลตำแหน่งทั้งหมดที่คุณแชร์จะถูกลบออกจากอุปกรณ์ของ %1$s ไม่สามารถเลิกทำได้</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">นำผู้ติดต่อ %1$d รายออก</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">นำผู้ติดต่อ %1$d รายออก? ประวัติตำแหน่งของพวกเขาจะถูกลบออกจากเครื่องนี้ด้วย</item>
+        <item quantity="other">นำผู้ติดต่อ %1$d รายออก? คุณทั้งสองฝ่ายจะถูกนำออกจากรายชื่อผู้ติดต่อของกันและกัน และแชทกับประวัติตำแหน่งจะถูกลบออกจากอุปกรณ์ของทั้งสองฝ่าย ไม่สามารถเลิกทำได้</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">ข้อความทั้งหมดที่คุณส่งจะถูกลบออกจากอุปกรณ์ของผู้ติดต่อ %1$d ราย ไม่สามารถเลิกทำได้</item>
@@ -1053,7 +1053,7 @@
     <string name="settings_erase_identity">ลบตัวตน &amp; ล้างข้อมูลทั้งหมด</string>
     <string name="settings_erase_identity_subtitle">ลบคีย์ตัวตน ผู้ติดต่อ ประวัติตำแหน่ง ข้อความ และการตั้งค่าอุปกรณ์นี้ แล้วเริ่มการตั้งค่าครั้งแรกใหม่</string>
     <string name="settings_erase_identity_title">ลบตัวตนและล้างทั้งหมด?</string>
-    <string name="settings_erase_identity_message">การดำเนินการนี้จะลบคีย์คู่ Nostr ของคุณ ผู้ติดต่อทั้งหมด พื้นที่ที่กำหนด ประวัติตำแหน่ง ข้อความ และการตั้งค่าอุปกรณ์นี้อย่างถาวร ผู้ติดต่อจะไม่ได้รับแจ้งและสำเนาของพวกเขาไม่ได้รับผลกระทบ จะไม่มีการส่งคำขอการลบ หากต้องการเตือนผู้ติดต่อ ให้ใช้ “ลบผู้ติดต่อและข้อมูล” กับทุกคนก่อน</string>
+    <string name="settings_erase_identity_message">การดำเนินการนี้จะลบคีย์คู่ Nostr ของคุณ ผู้ติดต่อทั้งหมด พื้นที่ที่กำหนด ประวัติตำแหน่ง ข้อความ และการตั้งค่าอุปกรณ์นี้อย่างถาวร ผู้ติดต่อจะไม่ได้รับแจ้งและสำเนาของพวกเขาไม่ได้รับผลกระทบ จะไม่มีการส่งคำขอการลบ หากต้องการเตือนผู้ติดต่อ ให้ใช้ “นำออกและลบข้อความในวงกลม” กับทุกคนก่อน</string>
     <string name="settings_erase_identity_final_title">ยืนยันครั้งสุดท้าย</string>
     <string name="settings_erase_identity_final_message">ล้างทั้งหมดและเริ่มต้นใหม่ด้วยตัวตนใหม่? ย้อนกลับไม่ได้ ถ้ายังอาจจำเป็นต้องใช้ตัวตนนี้ ให้ส่งออกสำรองข้อมูลที่เข้ารหัสไว้ก่อน</string>
     <string name="settings_erase_identity_confirm">ล้างและเริ่มใหม่</string>

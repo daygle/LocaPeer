@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">મારા સંદેશાઓ ડીલીટ કરો</string>
     <string name="contacts_delete_locations_title">શેર કરેલા સ્થાનો ડીલીટ કરો</string>
     <string name="contacts_remove_contact_title">સંપર્ક દૂર કરો</string>
-    <string name="contacts_leave_title">સંપર્ક અને ડેટા ડીલીટ કરો</string>
+    <string name="contacts_leave_title">દૂર કરો અને વર્તુળના સંદેશા ડીલીટ કરો</string>
     <string name="contacts_rename_title">સંપર્કનું નામ બદલો</string>
-    <string name="contacts_remove_contact_body">%1$s ને તમારા સંપર્કોમાંથી દૂર કરવા છે? તેમનો સ્થાન ઇતિહાસ પણ સ્થાનિક રીતે ડીલીટ કરવામાં આવશે.</string>
-    <string name="contacts_leave_body">આ તમને %1$s ના સંપર્કોમાંથી દૂર કરશે અને તેમના ઉપકરણમાંથી તમારા બધા સંદેશાઓ અને સ્થાન ડેટા ડીલીટ કરશે. તમે તેમના સ્થાનની ઍક્સેસ પણ ગુમાવશો.</string>
+    <string name="contacts_remove_contact_body">%1$s ને તમારા સંપર્કોમાંથી દૂર કરવા છે? આનાથી તમે એકબીજાના સંપર્કોમાંથી દૂર થશો અને બંને બાજુના ઉપકરણો પર ચેટ અને સ્થાન ઇતિહાસ ડીલીટ થશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
+    <string name="contacts_leave_body">%1$s ને તમારા સંપર્કોમાંથી દૂર કરવા છે? આનાથી તમે એકબીજાના સંપર્કોમાંથી દૂર થશો અને બંને બાજુના ઉપકરણો પર ચેટ અને સ્થાન ઇતિહાસ ડીલીટ થશે. વર્તુળોમાં તમે મોકલેલા સંદેશા પણ તેમના ઉપકરણમાંથી ડીલીટ થશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
     <string name="contacts_delete_my_messages_body">તમે મોકલેલા બધા સંદેશાઓ %1$s ના ઉપકરણમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
     <string name="contacts_delete_locations_body">તમે શેર કરેલો તમામ સ્થાન ડેટા %1$s ના ઉપકરણમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d સંપર્કો દૂર કરો</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">આ સંપર્કને દૂર કરવો છે? તેમનો સ્થાન ઇતિહાસ પણ સ્થાનિક રીતે ડીલીટ કરવામાં આવશે.</item>
-        <item quantity="other">%1$d સંપર્કો દૂર કરવા છે? તેમનો સ્થાન ઇતિહાસ પણ સ્થાનિક રીતે ડીલીટ કરવામાં આવશે.</item>
+        <item quantity="one">આ સંપર્કને દૂર કરવો છે? આનાથી તમે એકબીજાના સંપર્કોમાંથી દૂર થશો અને બંને બાજુના ઉપકરણો પર ચેટ અને સ્થાન ઇતિહાસ ડીલીટ થશે. આ પૂર્વવત્ કરી શકાશે નહીં.</item>
+        <item quantity="other">%1$d સંપર્કો દૂર કરવા છે? આનાથી તમે એકબીજાના સંપર્કોમાંથી દૂર થશો અને બંને બાજુના ઉપકરણો પર ચેટ અને સ્થાન ઇતિહાસ ડીલીટ થશે. આ પૂર્વવત્ કરી શકાશે નહીં.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">તમે મોકલેલા બધા સંદેશાઓ આ સંપર્કના ઉપકરણમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">ઓળખ દૂર કરો &amp; બધો ડેટા ભૂંસો</string>
     <string name="settings_erase_identity_subtitle">ઓળખની કી, સંપર્કો, સ્થાનનો ઇતિહાસ, સંદેશાઓ અને આ ઉપકરણની સેટિંગ્સ દૂર કરે છે અને શરૂઆતી સેટઅપ ફરી શરૂ કરે છે</string>
     <string name="settings_erase_identity_title">ઓળખ દૂર કરીને બધું ભૂંસવું?</string>
-    <string name="settings_erase_identity_message">આ તમારી Nostr કી જોડી, બધા સંપર્કો, બધા વિસ્તારો, સ્થાનનો ઇતિહાસ, સંદેશાઓ અને આ ઉપકરણની સેટિંગ્સ કાયમ માટે ભૂંસી નાખશે. સંપર્કોને જાણ કરાશે નહીં અને તેમની નકલોને અસર થશે નહીં. ભૂંસવાની કોઈ વિનંતી મોકલાશે નહીં; સંપર્કને ચેતવવા માટે પહેલાં દરેક માટે “સંપર્ક અને ડેટા દૂર કરો” વાપરો.</string>
+    <string name="settings_erase_identity_message">આ તમારી Nostr કી જોડી, બધા સંપર્કો, બધા વિસ્તારો, સ્થાનનો ઇતિહાસ, સંદેશાઓ અને આ ઉપકરણની સેટિંગ્સ કાયમ માટે ભૂંસી નાખશે. સંપર્કોને જાણ કરાશે નહીં અને તેમની નકલોને અસર થશે નહીં. ભૂંસવાની કોઈ વિનંતી મોકલાશે નહીં; સંપર્કને ચેતવવા માટે પહેલાં દરેક માટે “દૂર કરો અને વર્તુળના સંદેશા ડીલીટ કરો” વાપરો.</string>
     <string name="settings_erase_identity_final_title">અંતિમ પુષ્ટિ</string>
     <string name="settings_erase_identity_final_message">બધું ભૂંસીને નવી ઓળખ સાથે ફરી શરૂ કરવું? આ પાછું વાળી શકાતું નથી. જો આ ઓળખ આગળ જરૂરી થઈ શકે, તો પહેલાં એન્ક્રિપ્ટેડ બૅકઅપ નિકાસ કરો.</string>
     <string name="settings_erase_identity_confirm">ભૂંસો અને ફરી શરૂ કરો</string>

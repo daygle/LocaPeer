@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">Padam Mesej Saya</string>
     <string name="contacts_delete_locations_title">Padam Lokasi yang Dikongsi</string>
     <string name="contacts_remove_contact_title">Alih Keluar Kenalan</string>
-    <string name="contacts_leave_title">Padam Kenalan dan Data</string>
+    <string name="contacts_leave_title">Alih Keluar dan Padam Mesej Bulatan</string>
     <string name="contacts_rename_title">Namakan Semula Kenalan</string>
-    <string name="contacts_remove_contact_body">Alih keluar %1$s daripada kenalan anda? Sejarah lokasinya juga akan dipadamkan secara setempat.</string>
-    <string name="contacts_leave_body">Ini akan mengalih keluar anda daripada kenalan %1$s dan memadamkan semua mesej serta data lokasi anda daripada perantinya. Anda juga akan hilang akses kepada lokasinya.</string>
+    <string name="contacts_remove_contact_body">Alih keluar %1$s daripada kenalan anda? Anda akan saling dialih keluar daripada kenalan, dan sembang serta sejarah lokasi akan dipadamkan di kedua-dua pihak. Ini tidak boleh dibuat asal.</string>
+    <string name="contacts_leave_body">Alih keluar %1$s daripada kenalan anda? Anda akan saling dialih keluar daripada kenalan, dan sembang serta sejarah lokasi akan dipadamkan di kedua-dua pihak. Mesej yang anda hantar dalam bulatan juga akan dipadamkan daripada perantinya. Ini tidak boleh dibuat asal.</string>
     <string name="contacts_delete_my_messages_body">Semua mesej yang anda hantar akan dipadamkan daripada peranti %1$s. Ini tidak boleh dibuat asal.</string>
     <string name="contacts_delete_locations_body">Semua data lokasi yang anda kongsi akan dipadamkan daripada peranti %1$s. Ini tidak boleh dibuat asal.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Alih Keluar %1$d Kenalan</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">Alih keluar %1$d kenalan? Sejarah lokasi mereka juga akan dipadamkan secara setempat.</item>
+        <item quantity="other">Alih keluar %1$d kenalan? Anda akan saling dialih keluar daripada kenalan, dan sembang serta sejarah lokasi akan dipadamkan di kedua-dua pihak. Ini tidak boleh dibuat asal.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">Semua mesej yang anda hantar akan dipadamkan daripada peranti %1$d kenalan. Ini tidak boleh dibuat asal.</item>
@@ -1053,7 +1053,7 @@
     <string name="settings_erase_identity">Buang identiti &amp; padam semua data</string>
     <string name="settings_erase_identity_subtitle">Membuang kunci identiti, kenalan, sejarah lokasi, mesej dan tetapan peranti ini, kemudian memulakan semula penyediaan awal</string>
     <string name="settings_erase_identity_title">Buang identiti dan padam semua data?</string>
-    <string name="settings_erase_identity_message">Tindakan ini memadam kekal pasangan kunci Nostr anda, semua kenalan, semua geofence, sejarah lokasi, mesej dan tetapan peranti ini. Kenalan tidak dimaklumkan dan salinan mereka tidak terjejas. Tiada permintaan pemadaman dihantar; untuk memberi amaran kepada kenalan, gunakan "Buang kenalan dan data" pada setiap kenalan lebih dahulu.</string>
+    <string name="settings_erase_identity_message">Tindakan ini memadam kekal pasangan kunci Nostr anda, semua kenalan, semua geofence, sejarah lokasi, mesej dan tetapan peranti ini. Kenalan tidak dimaklumkan dan salinan mereka tidak terjejas. Tiada permintaan pemadaman dihantar; untuk memberi amaran kepada kenalan, gunakan \"Alih Keluar dan Padam Mesej Bulatan\" pada setiap kenalan lebih dahulu.</string>
     <string name="settings_erase_identity_final_title">Pengesahan akhir</string>
     <string name="settings_erase_identity_final_message">Padam semua dan mulakan semula dengan identiti baharu? Ini tidak boleh dibatalkan. Jika mungkin anda masih perlukan identiti ini, eksport sandaran disulitkan terlebih dahulu.</string>
     <string name="settings_erase_identity_confirm">Padam dan mulakan semula</string>

@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">መልእክቶቼን አጥፋ</string>
     <string name="contacts_delete_locations_title">የተጋሩ ቦታዎችን አጥፋ</string>
     <string name="contacts_remove_contact_title">እውቂያውን ያስወግዱ</string>
-    <string name="contacts_leave_title">እውቂያን እና ውሂብን አጥፋ</string>
+    <string name="contacts_leave_title">አስወግድ እና የክብ መልእክቶችን አጥፋ</string>
     <string name="contacts_rename_title">እውቂያውን እንደገና ይሰይሙ</string>
-    <string name="contacts_remove_contact_body">%1$sን ከእውቂያዎችዎ ያስወግዱ? የአካባቢ ታሪካቸውም በመሣሪያው ውስጥ ይጠፋል።</string>
-    <string name="contacts_leave_body">ይህ እርስዎን ከ%1$s እውቂያዎች ያስወግዳል እና ሁሉንም መልእክቶችዎን እና የአካባቢ ውሂብዎን ከመሣሪያቸው ያጠፋል። እንዲሁም አካባቢያቸውን ማየት አይችሉም።</string>
+    <string name="contacts_remove_contact_body">%1$sን ከእውቂያዎችዎ ያስወግዱ? ይህ ሁለታችሁንም አንዳችሁን ከሌላችሁ እውቂያዎች ያስወግዳል፣ ውይይቶችዎን እና የአካባቢ ታሪክዎንም በሁለቱም ወገን መሣሪያዎች ላይ ያጠፋል። ይህ ሊመለስ አይችልም።</string>
+    <string name="contacts_leave_body">%1$sን ከእውቂያዎችዎ ያስወግዱ? ይህ ሁለታችሁንም አንዳችሁን ከሌላችሁ እውቂያዎች ያስወግዳል፣ ውይይቶችዎን እና የአካባቢ ታሪክዎንም በሁለቱም ወገን መሣሪያዎች ላይ ያጠፋል። በክቦች ውስጥ የላኳቸው መልእክቶችም ከመሣሪያቸው ይጠፋሉ። ይህ ሊመለስ አይችልም።</string>
     <string name="contacts_delete_my_messages_body">የላኳቸው ሁሉም መልእክቶች ከ%1$s መሣሪያ ይጠፋሉ። ይህ ሊመለስ አይችልም።</string>
     <string name="contacts_delete_locations_body">ያጋሩት የአካባቢ ውሂብ ሁሉ ከ%1$s መሣሪያ ይጠፋል። ይህ ሊመለስ አይችልም።</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d እውቂያዎችን ያስወግዱ</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">ይህን %1$d እውቂያ ያስወግዱ? የአካባቢ ታሪካቸውም በመሣሪያው ውስጥ ይጠፋል።</item>
-        <item quantity="other">%1$d እውቂያዎችን ያስወግዱ? የአካባቢ ታሪካቸውም በመሣሪያው ውስጥ ይጠፋል።</item>
+        <item quantity="one">ይህን %1$d እውቂያ ያስወግዱ? ይህ ሁለታችሁንም አንዳችሁን ከሌላችሁ እውቂያዎች ያስወግዳል፣ ውይይቶችዎን እና የአካባቢ ታሪክዎንም በሁለቱም ወገን መሣሪያዎች ላይ ያጠፋል። ይህ ሊመለስ አይችልም።</item>
+        <item quantity="other">%1$d እውቂያዎችን ያስወግዱ? ይህ ሁለታችሁንም አንዳችሁን ከሌላችሁ እውቂያዎች ያስወግዳል፣ ውይይቶችዎን እና የአካባቢ ታሪክዎንም በሁለቱም ወገን መሣሪያዎች ላይ ያጠፋል። ይህ ሊመለስ አይችልም።</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">የላኳቸው ሁሉም መልእክቶች ከዚህ እውቂያ መሣሪያ ይጠፋሉ። ይህ ሊመለስ አይችልም።</item>
@@ -1070,7 +1070,7 @@
     <string name="settings_erase_identity">ማንነትን አስወግድ &amp; ሁሉንም ውሂብ አጥፋ</string>
     <string name="settings_erase_identity_subtitle">የማንነት ቁልፍን፣ እውቂያዎችን፣ የቦታ ታሪክን፣ መልእክቶችን እና የዚህን መሣሪያ ቅንብሮች አስወግዶ የመጀመሪያውን ማዋቀር እንደገና ይጀምራል</string>
     <string name="settings_erase_identity_title">ማንነትን አስወግዶ ሁሉንም ማጥፋት?</string>
-    <string name="settings_erase_identity_message">ይህ የNostr ቁልፍ ጥንድዎን፣ ሁሉንም እውቂያዎች፣ ሁሉንም አካባቢዎች፣ የቦታ ታሪክ፣ መልእክቶች እና የዚህን መሣሪያ ቅንብሮች ለዘላለም ያጠፋል። እውቂያዎች አይነገራቸውም እና ቅጂዎቻቸው አይጎዱም። ምንም የማጥፋት ጥያቄ አይላክም፤ እውቂያን ለማስጠንቀቅ መጀመሪያ ለእያንዳንዱ “እውቂያና ውሂብ አስወግድ” ይጠቀሙ።</string>
+    <string name="settings_erase_identity_message">ይህ የNostr ቁልፍ ጥንድዎን፣ ሁሉንም እውቂያዎች፣ ሁሉንም አካባቢዎች፣ የቦታ ታሪክ፣ መልእክቶች እና የዚህን መሣሪያ ቅንብሮች ለዘላለም ያጠፋል። እውቂያዎች አይነገራቸውም እና ቅጂዎቻቸው አይጎዱም። ምንም የማጥፋት ጥያቄ አይላክም፤ እውቂያን ለማስጠንቀቅ መጀመሪያ ለእያንዳንዱ “አስወግድ እና የክብ መልእክቶችን አጥፋ” ይጠቀሙ።</string>
     <string name="settings_erase_identity_final_title">የመጨረሻ ማረጋገጫ</string>
     <string name="settings_erase_identity_final_message">ሁሉንም አጥፍተው በአዲስ ማንነት እንደገና ይጀምሩ? ይህ መመለስ አይቻልም። ይህ ማንነት በኋላ ሊያስፈልግ ይችላል ብለው ካሰቡ መጀመሪያ የተመሰጠረ ምትኬ ያውጡ።</string>
     <string name="settings_erase_identity_confirm">አጥፋ እና እንደገና ጀምር</string>

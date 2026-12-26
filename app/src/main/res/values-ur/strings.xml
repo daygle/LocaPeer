@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">میرے پیغامات حذف کریں</string>
     <string name="contacts_delete_locations_title">شیئر کیے گئے مقامات حذف کریں</string>
     <string name="contacts_remove_contact_title">رابطہ ہٹائیں</string>
-    <string name="contacts_leave_title">رابطہ اور ڈیٹا حذف کریں</string>
+    <string name="contacts_leave_title">ہٹائیں اور حلقوں کے پیغامات حذف کریں</string>
     <string name="contacts_rename_title">رابطے کا نام بدلیں</string>
-    <string name="contacts_remove_contact_body">%1$s کو اپنے رابطوں سے ہٹائیں؟ ان کی مقام کی تاریخ بھی مقامی طور پر حذف ہو جائے گی۔</string>
-    <string name="contacts_leave_body">یہ آپ کو %1$s کے رابطوں سے ہٹا دے گا اور آپ کے تمام پیغامات اور مقام کا ڈیٹا ان کے آلے سے حذف کر دے گا۔ آپ ان کے مقام تک رسائی بھی کھو دیں گے۔</string>
+    <string name="contacts_remove_contact_body">%1$s کو اپنے رابطوں سے ہٹائیں؟ اس سے آپ ایک دوسرے کے رابطوں سے ہٹ جائیں گے اور دونوں طرف کے آلات سے چیٹس اور مقام کی تاریخ حذف ہو جائے گی۔ اسے واپس نہیں کیا جا سکتا۔</string>
+    <string name="contacts_leave_body">%1$s کو اپنے رابطوں سے ہٹائیں؟ اس سے آپ ایک دوسرے کے رابطوں سے ہٹ جائیں گے اور دونوں طرف کے آلات سے چیٹس اور مقام کی تاریخ حذف ہو جائے گی۔ حلقوں میں آپ کے بھیجے گئے پیغامات بھی ان کے آلے سے حذف ہو جائیں گے۔ اسے واپس نہیں کیا جا سکتا۔</string>
     <string name="contacts_delete_my_messages_body">یہ آپ کے بھیجے گئے تمام پیغامات %1$s کے آلے سے حذف کر دے گا۔ اسے واپس نہیں کیا جا سکتا۔</string>
     <string name="contacts_delete_locations_body">یہ آپ کے شیئر کیے گئے تمام مقام کے ڈیٹا کو %1$s کے آلے سے حذف کر دے گا۔ اسے واپس نہیں کیا جا سکتا۔</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d رابطے ہٹائیں</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">یہ رابطہ ہٹائیں؟ ان کی مقام کی تاریخ بھی مقامی طور پر حذف ہو جائے گی۔</item>
-        <item quantity="other">%1$d رابطے ہٹائیں؟ ان کی مقام کی تاریخ بھی مقامی طور پر حذف ہو جائے گی۔</item>
+        <item quantity="one">یہ رابطہ ہٹائیں؟ اس سے آپ ایک دوسرے کے رابطوں سے ہٹ جائیں گے اور دونوں طرف کے آلات سے چیٹس اور مقام کی تاریخ حذف ہو جائے گی۔ اسے واپس نہیں کیا جا سکتا۔</item>
+        <item quantity="other">%1$d رابطے ہٹائیں؟ اس سے آپ ایک دوسرے کے رابطوں سے ہٹ جائیں گے اور دونوں طرف کے آلات سے چیٹس اور مقام کی تاریخ حذف ہو جائے گی۔ اسے واپس نہیں کیا جا سکتا۔</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">آپ کے بھیجے گئے تمام پیغامات اس رابطے کے آلے سے دور دراز سے حذف کریں؟ اسے واپس نہیں کیا جا سکتا۔</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">شناخت حذف کریں &amp; تمام ڈیٹا مٹائیں</string>
     <string name="settings_erase_identity_subtitle">شناخت کی کلید، روابط، مقام کی تاریخ، پیغامات اور اس ڈیوائس کی ترتیبات حذف کرتا ہے اور ابتدائی سیٹ اپ دوبارہ شروع کرتا ہے</string>
     <string name="settings_erase_identity_title">شناخت حذف کر کے سب کچھ مٹا دیں؟</string>
-    <string name="settings_erase_identity_message">یہ آپ کی Nostr کلید جوڑی، تمام روابط، تمام حدود، مقام کی تاریخ، پیغامات اور اس ڈیوائس کی ترتیبات مستقل طور پر مٹا دے گا۔ روابط کو اطلاع نہیں دی جائے گی اور ان کی نقول متاثر نہیں ہوں گی۔ کوئی حذف کی درخواست نہیں بھیجی جائے گی؛ کسی رابطے کو خبردار کرنے کے لیے پہلے ہر ایک پر ”رابطہ اور ڈیٹا حذف کریں“ استعمال کریں۔</string>
+    <string name="settings_erase_identity_message">یہ آپ کی Nostr کلید جوڑی، تمام روابط، تمام حدود، مقام کی تاریخ، پیغامات اور اس ڈیوائس کی ترتیبات مستقل طور پر مٹا دے گا۔ روابط کو اطلاع نہیں دی جائے گی اور ان کی نقول متاثر نہیں ہوں گی۔ کوئی حذف کی درخواست نہیں بھیجی جائے گی؛ کسی رابطے کو خبردار کرنے کے لیے پہلے ہر ایک پر ”ہٹائیں اور حلقوں کے پیغامات حذف کریں“ استعمال کریں۔</string>
     <string name="settings_erase_identity_final_title">حتمی تصدیق</string>
     <string name="settings_erase_identity_final_message">سب کچھ مٹا کر نئی شناخت کے ساتھ دوبارہ شروع کریں؟ یہ واپس نہیں ہو سکتا۔ اگر آگے چل کر یہ شناخت درکار ہو سکتی ہے، تو پہلے خفیہ کردہ بیک اپ برآمد کریں۔</string>
     <string name="settings_erase_identity_confirm">مٹا کر دوبارہ شروع کریں</string>

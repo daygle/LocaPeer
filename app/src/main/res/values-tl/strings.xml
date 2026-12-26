@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Burahin ang Aking mga Mensahe</string>
     <string name="contacts_delete_locations_title">Burahin ang Nakabahaging mga Lokasyon</string>
     <string name="contacts_remove_contact_title">Alisin ang Contact</string>
-    <string name="contacts_leave_title">Burahin ang Contact at Data</string>
+    <string name="contacts_leave_title">Alisin at Burahin ang mga Mensahe sa Circle</string>
     <string name="contacts_rename_title">Palitan ang Pangalan ng Contact</string>
-    <string name="contacts_remove_contact_body">Alisin si %1$s sa iyong mga contact? Buburahin din nang lokal ang kanyang kasaysayan ng lokasyon.</string>
-    <string name="contacts_leave_body">Aalisin ka nito sa mga contact ni %1$s at buburahin ang lahat ng iyong mensahe at data ng lokasyon mula sa kanyang device. Mawawala rin ang iyong access sa kanyang lokasyon.</string>
+    <string name="contacts_remove_contact_body">Alisin si %1$s sa iyong mga contact? Aalisin kayo sa mga contact ng isa\'t isa, at buburahin ang mga chat at kasaysayan ng lokasyon sa magkabilang panig. Hindi ito maibabalik.</string>
+    <string name="contacts_leave_body">Alisin si %1$s sa iyong mga contact? Aalisin kayo sa mga contact ng isa\'t isa, at buburahin ang mga chat at kasaysayan ng lokasyon sa magkabilang panig. Buburahin din mula sa kanyang device ang mga mensaheng ipinadala mo sa mga circle. Hindi ito maibabalik.</string>
     <string name="contacts_delete_my_messages_body">Buburahin mula sa device ni %1$s ang lahat ng mensaheng ipinadala mo. Hindi ito maibabalik.</string>
     <string name="contacts_delete_locations_body">Buburahin mula sa device ni %1$s ang lahat ng data ng lokasyong ibinahagi mo. Hindi ito maibabalik.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">Alisin ang %1$d Contact</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Alisin ang contact na ito? Buburahin din nang lokal ang kanyang kasaysayan ng lokasyon.</item>
-        <item quantity="other">Alisin ang %1$d contact? Buburahin din nang lokal ang kanilang kasaysayan ng lokasyon.</item>
+        <item quantity="one">Alisin ang contact na ito? Aalisin kayo sa mga contact ng isa\'t isa, at buburahin ang mga chat at kasaysayan ng lokasyon sa magkabilang panig. Hindi ito maibabalik.</item>
+        <item quantity="other">Alisin ang %1$d contact? Aalisin kayo sa mga contact ng isa\'t isa, at buburahin ang mga chat at kasaysayan ng lokasyon sa magkabilang panig. Hindi ito maibabalik.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Buburahin mula sa device ng contact na ito ang lahat ng mensaheng ipinadala mo. Hindi ito maibabalik.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">Alisin ang identity &amp; burahin ang lahat ng data</string>
     <string name="settings_erase_identity_subtitle">Buburahin nito ang identity key, mga contact, history ng lokasyon, mga mensahe at mga setting ng device na ito, saka sisimulan muli ang unang setup</string>
     <string name="settings_erase_identity_title">Aalisin ang identity at buburahin ang lahat ng data?</string>
-    <string name="settings_erase_identity_message">Permanenteng buburahin nito ang iyong Nostr key pair, lahat ng contact, lahat ng geofence, history ng lokasyon, mga mensahe at mga setting ng device na ito. Hindi mapapaalam ang mga contact at hindi maaapektuhan ang mga kopya nila. Walang ipapadalang hiling ng pagbura - para bigyan ng babala ang isang contact, gamitin muna ang "Burahin ang contact at data" sa bawat isa.</string>
+    <string name="settings_erase_identity_message">Permanenteng buburahin nito ang iyong Nostr key pair, lahat ng contact, lahat ng geofence, history ng lokasyon, mga mensahe at mga setting ng device na ito. Hindi mapapaalam ang mga contact at hindi maaapektuhan ang mga kopya nila. Walang ipapadalang hiling ng pagbura - para bigyan ng babala ang isang contact, gamitin muna ang \"Alisin at Burahin ang mga Mensahe sa Circle\" sa bawat isa.</string>
     <string name="settings_erase_identity_final_title">Panghuling pagkumpirma</string>
     <string name="settings_erase_identity_final_message">Buburahin ang lahat at magsisimula muli sa bagong identity? Hindi na maibabalik ito. Kung maaaring kailanganin mo pa ito, mag-export muna ng naka-encrypt na backup.</string>
     <string name="settings_erase_identity_confirm">Burahin at magsimulang muli</string>

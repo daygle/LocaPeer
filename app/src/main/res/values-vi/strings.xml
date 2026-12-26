@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">Xóa tin nhắn của tôi</string>
     <string name="contacts_delete_locations_title">Xóa vị trí đã chia sẻ</string>
     <string name="contacts_remove_contact_title">Gỡ liên hệ</string>
-    <string name="contacts_leave_title">Xóa liên hệ và dữ liệu</string>
+    <string name="contacts_leave_title">Gỡ và xóa tin nhắn trong vòng kết nối</string>
     <string name="contacts_rename_title">Đổi tên liên hệ</string>
-    <string name="contacts_remove_contact_body">Gỡ %1$s khỏi danh bạ của bạn? Lịch sử vị trí của họ cũng sẽ bị xóa cục bộ.</string>
-    <string name="contacts_leave_body">Thao tác này sẽ gỡ bạn khỏi danh bạ của %1$s và xóa tất cả tin nhắn cùng dữ liệu vị trí của bạn khỏi thiết bị của họ. Bạn cũng sẽ mất quyền xem vị trí của họ.</string>
+    <string name="contacts_remove_contact_body">Gỡ %1$s khỏi danh bạ của bạn? Hai bên sẽ bị gỡ khỏi danh bạ của nhau, và các cuộc trò chuyện cùng lịch sử vị trí sẽ bị xóa ở cả hai phía. Không thể hoàn tác.</string>
+    <string name="contacts_leave_body">Gỡ %1$s khỏi danh bạ của bạn? Hai bên sẽ bị gỡ khỏi danh bạ của nhau, và các cuộc trò chuyện cùng lịch sử vị trí sẽ bị xóa ở cả hai phía. Tin nhắn bạn đã gửi trong vòng kết nối cũng sẽ bị xóa khỏi thiết bị của họ. Không thể hoàn tác.</string>
     <string name="contacts_delete_my_messages_body">Thao tác này sẽ xóa tất cả tin nhắn bạn đã gửi khỏi thiết bị của %1$s. Không thể hoàn tác.</string>
     <string name="contacts_delete_locations_body">Thao tác này sẽ xóa tất cả dữ liệu vị trí bạn đã chia sẻ khỏi thiết bị của %1$s. Không thể hoàn tác.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Gỡ %1$d liên hệ</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">Gỡ %1$d liên hệ? Lịch sử vị trí của họ cũng sẽ bị xóa cục bộ.</item>
+        <item quantity="other">Gỡ %1$d liên hệ? Hai bên sẽ bị gỡ khỏi danh bạ của nhau, và các cuộc trò chuyện cùng lịch sử vị trí sẽ bị xóa ở cả hai phía. Không thể hoàn tác.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">Xóa từ xa tất cả tin nhắn bạn đã gửi khỏi thiết bị của %1$d liên hệ? Không thể hoàn tác.</item>
@@ -1053,7 +1053,7 @@
     <string name="settings_erase_identity">Xóa danh tính &amp; xóa toàn bộ dữ liệu</string>
     <string name="settings_erase_identity_subtitle">Xóa khóa danh tính, liên hệ, lịch sử vị trí, tin nhắn và cài đặt của thiết bị này, rồi khởi động lại phần thiết lập ban đầu</string>
     <string name="settings_erase_identity_title">Xóa danh tính và toàn bộ dữ liệu?</string>
-    <string name="settings_erase_identity_message">Thao tác này xóa vĩnh viễn cặp khóa Nostr của bạn, toàn bộ liên hệ, các vùng địa lý, lịch sử vị trí, tin nhắn và cài đặt của thiết bị này. Các liên hệ không được thông báo và bản sao của họ không bị ảnh hưởng. Không có yêu cầu xóa nào được gửi đi; để cảnh báo một người bạn tin cậy, trước tiên hãy dùng mục "Xóa liên hệ và dữ liệu" cho từng liên hệ.</string>
+    <string name="settings_erase_identity_message">Thao tác này xóa vĩnh viễn cặp khóa Nostr của bạn, toàn bộ liên hệ, các vùng địa lý, lịch sử vị trí, tin nhắn và cài đặt của thiết bị này. Các liên hệ không được thông báo và bản sao của họ không bị ảnh hưởng. Không có yêu cầu xóa nào được gửi đi; để cảnh báo một người bạn tin cậy, trước tiên hãy dùng mục "Gỡ và xóa tin nhắn trong vòng kết nối" cho từng liên hệ.</string>
     <string name="settings_erase_identity_final_title">Xác nhận cuối cùng</string>
     <string name="settings_erase_identity_final_message">Xóa tất cả và bắt đầu lại với danh tính mới? Hành động này không thể hoàn tác. Nếu vẫn còn khả năng bạn sẽ cần danh tính này, hãy xuất bản sao lưu đã mã hóa trước.</string>
     <string name="settings_erase_identity_confirm">Xóa và bắt đầu lại</string>

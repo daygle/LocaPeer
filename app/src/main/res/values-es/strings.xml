@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Eliminar mis mensajes</string>
     <string name="contacts_delete_locations_title">Eliminar ubicaciones compartidas</string>
     <string name="contacts_remove_contact_title">Eliminar contacto</string>
-    <string name="contacts_leave_title">Eliminar contacto y datos</string>
+    <string name="contacts_leave_title">Eliminar contacto y mensajes de círculos</string>
     <string name="contacts_rename_title">Renombrar contacto</string>
-    <string name="contacts_remove_contact_body">¿Eliminar a %1$s de sus contactos? Su historial de ubicaciones también se eliminará localmente.</string>
-    <string name="contacts_leave_body">Esto lo eliminará de los contactos de %1$s y eliminará todos sus mensajes y datos de ubicación de su dispositivo. También perderá el acceso a su ubicación.</string>
+    <string name="contacts_remove_contact_body">¿Eliminar a %1$s de sus contactos? Ambos dejarán de estar en los contactos del otro, y los chats y el historial de ubicaciones se eliminarán en ambos lados. Esto no se puede deshacer.</string>
+    <string name="contacts_leave_body">¿Eliminar a %1$s de sus contactos? Ambos dejarán de estar en los contactos del otro, y los chats y el historial de ubicaciones se eliminarán en ambos lados. Los mensajes que envió en círculos también se eliminarán del dispositivo del contacto. Esto no se puede deshacer.</string>
     <string name="contacts_delete_my_messages_body">Todos los mensajes que envió se eliminarán del dispositivo de %1$s. Esto no se puede deshacer.</string>
     <string name="contacts_delete_locations_body">Todos los datos de ubicación que compartió se eliminarán del dispositivo de %1$s. Esto no se puede deshacer.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">Eliminar %1$d contactos</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">¿Eliminar este contacto? Su historial de ubicaciones también se eliminará localmente.</item>
-        <item quantity="other">¿Eliminar %1$d contactos? Su historial de ubicaciones también se eliminará localmente.</item>
+        <item quantity="one">¿Eliminar este contacto? Ambos dejarán de estar en los contactos del otro, y los chats y el historial de ubicaciones se eliminarán en ambos lados. Esto no se puede deshacer.</item>
+        <item quantity="other">¿Eliminar %1$d contactos? Ambos dejarán de estar en los contactos del otro, y los chats y el historial de ubicaciones se eliminarán en ambos lados. Esto no se puede deshacer.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Todos los mensajes que envió se eliminarán del dispositivo de este contacto. Esto no se puede deshacer.</item>
@@ -1059,7 +1059,7 @@
     <string name="settings_erase_identity_final_title">Confirmación final</string>
     <string name="settings_erase_identity_confirm">Borrar y reiniciar</string>
 
-    <string name="settings_erase_identity_message">Esto borra de forma permanente tu par de claves Nostr, todos los contactos, las geocercas, el historial de ubicación, los mensajes y los ajustes de este dispositivo. Los contactos no se enteran y sus copias no se ven afectadas. No se envía ninguna solicitud de borrado; para avisar a alguien de confianza, usa antes «Eliminar el contacto y los datos» en cada contacto.</string>
+    <string name="settings_erase_identity_message">Esto borra de forma permanente tu par de claves Nostr, todos los contactos, las geocercas, el historial de ubicación, los mensajes y los ajustes de este dispositivo. Los contactos no se enteran y sus copias no se ven afectadas. No se envía ninguna solicitud de borrado; para avisar a alguien de confianza, usa antes «Eliminar contacto y mensajes de círculos» en cada contacto.</string>
     <string name="settings_erase_identity_final_message">¿Borrar todo y empezar de nuevo con una identidad nueva? Esto no se puede deshacer. Si quizá quieras conservar esta identidad, exporta antes una copia de seguridad cifrada.</string>
     <string name="toast_now_supervised">Ahora lo supervisa %1$s</string>
     <string name="toast_already_supervised">Ya está bajo supervisión; rechaza esta solicitud en su lugar</string>

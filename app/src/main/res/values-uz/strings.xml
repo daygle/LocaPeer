@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Mening xabarlarimni o‘chirish</string>
     <string name="contacts_delete_locations_title">Baham ko‘rilgan joylashuvlarni o‘chirish</string>
     <string name="contacts_remove_contact_title">Kontaktni olib tashlash</string>
-    <string name="contacts_leave_title">Kontaktni va ma’lumotlarni o‘chirish</string>
+    <string name="contacts_leave_title">Olib tashlash va doira xabarlarini o‘chirish</string>
     <string name="contacts_rename_title">Kontakt nomini o‘zgartirish</string>
-    <string name="contacts_remove_contact_body">%1$s kontaktlardan olib tashlansinmi? Ularning joylashuv tarixi ham qurilmadan o‘chiriladi.</string>
-    <string name="contacts_leave_body">Bu sizni %1$s kontaktlaridan olib tashlaydi va ularning qurilmasidan barcha xabarlaringiz hamda joylashuv ma’lumotlaringizni o‘chiradi. Shuningdek, siz ham ularning joylashuvini ko‘ra olmaysiz.</string>
+    <string name="contacts_remove_contact_body">%1$s kontaktlardan olib tashlansinmi? Siz bir-biringizning kontaktlaringizdan olib tashlanasiz, chatlar va joylashuv tarixi ikkala tomonda ham o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.</string>
+    <string name="contacts_leave_body">%1$s kontaktlardan olib tashlansinmi? Siz bir-biringizning kontaktlaringizdan olib tashlanasiz, chatlar va joylashuv tarixi ikkala tomonda ham o‘chiriladi. Doiralarda siz yuborgan xabarlar ham uning qurilmasidan o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.</string>
     <string name="contacts_delete_my_messages_body">Siz yuborgan barcha xabarlar %1$s qurilmasidan o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.</string>
     <string name="contacts_delete_locations_body">Siz ulashgan barcha joylashuv ma’lumotlari %1$s qurilmasidan o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d kontaktni olib tashlash</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Ushbu kontakt olib tashlansinmi? Ularning joylashuv tarixi ham qurilmadan o‘chiriladi.</item>
-        <item quantity="other">%1$d kontakt olib tashlansinmi? Ularning joylashuv tarixi ham qurilmadan o‘chiriladi.</item>
+        <item quantity="one">Ushbu kontakt olib tashlansinmi? Siz bir-biringizning kontaktlaringizdan olib tashlanasiz, chatlar va joylashuv tarixi ikkala tomonda ham o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.</item>
+        <item quantity="other">%1$d kontakt olib tashlansinmi? Siz bir-biringizning kontaktlaringizdan olib tashlanasiz, chatlar va joylashuv tarixi ikkala tomonda ham o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Siz yuborgan barcha xabarlar ushbu kontakt qurilmasidan o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">Identifikatsiyani o\'chirish &amp; barcha ma\'lumotlarni tozalash</string>
     <string name="settings_erase_identity_subtitle">Identifikatsiya kalitini, aloqalarni, joylashuv tarixini, xabarlarni va bu qurilmaning sozlamalarini o\'chiradi, so\'ng boshlang\'ich sozlashni qaytadan boshlaydi</string>
     <string name="settings_erase_identity_title">Identifikatsiyani o\'chirib, hammasini tozalashmi?</string>
-    <string name="settings_erase_identity_message">Bu amal Nostr kalit juftligingizni, barcha aloqalarni, barcha geozonalarni, joylashuv tarixini, xabarlarni va bu qurilmaning sozlamalarini butunlay o\'chirib tashlaydi. Aloqalar xabar qilinmaydi, ularning nusxalari o\'zgarmaydi. O\'chirish so\'rovi yuborilmaydi; aloqani ogohlantirish uchun avval har biri uchun "Aloqa va ma\'lumotlarni o\'chirish"dan foydalaning.</string>
+    <string name="settings_erase_identity_message">Bu amal Nostr kalit juftligingizni, barcha aloqalarni, barcha geozonalarni, joylashuv tarixini, xabarlarni va bu qurilmaning sozlamalarini butunlay o\'chirib tashlaydi. Aloqalar xabar qilinmaydi, ularning nusxalari o\'zgarmaydi. O\'chirish so\'rovi yuborilmaydi; aloqani ogohlantirish uchun avval har biri uchun \"Olib tashlash va doira xabarlarini o‘chirish\"dan foydalaning.</string>
     <string name="settings_erase_identity_final_title">Yakuniy tasdiqlash</string>
     <string name="settings_erase_identity_final_message">Hammasini tozalash va yangi identifikatsiya bilan qaytadan boshlashmi? Bu qaytarilmaydi. Agar keyinchalik shu identifikatsiya kerak bo\'lishi mumkin bo\'lsa, avval shifrlangan zahira nusxani eksport qiling.</string>
     <string name="settings_erase_identity_confirm">Tozalash va qaytadan boshlash</string>

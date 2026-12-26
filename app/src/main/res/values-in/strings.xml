@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">Hapus Pesan Saya</string>
     <string name="contacts_delete_locations_title">Hapus Lokasi yang Dibagikan</string>
     <string name="contacts_remove_contact_title">Hapus Kontak</string>
-    <string name="contacts_leave_title">Hapus Kontak dan Data</string>
+    <string name="contacts_leave_title">Hapus Kontak dan Pesan Lingkaran</string>
     <string name="contacts_rename_title">Ganti Nama Kontak</string>
-    <string name="contacts_remove_contact_body">Hapus %1$s dari kontak Anda? Riwayat lokasinya juga akan dihapus secara lokal.</string>
-    <string name="contacts_leave_body">Ini akan menghapus Anda dari kontak %1$s dan menghapus semua pesan serta data lokasi Anda dari perangkatnya. Anda juga akan kehilangan akses ke lokasinya.</string>
+    <string name="contacts_remove_contact_body">Hapus %1$s dari kontak Anda? Anda akan saling terhapus dari kontak, dan obrolan serta riwayat lokasi akan dihapus di kedua sisi. Tidak dapat diurungkan.</string>
+    <string name="contacts_leave_body">Hapus %1$s dari kontak Anda? Anda akan saling terhapus dari kontak, dan obrolan serta riwayat lokasi akan dihapus di kedua sisi. Pesan yang Anda kirim di lingkaran juga akan dihapus dari perangkatnya. Tidak dapat diurungkan.</string>
     <string name="contacts_delete_my_messages_body">Semua pesan yang Anda kirim akan dihapus dari perangkat %1$s. Tidak dapat diurungkan.</string>
     <string name="contacts_delete_locations_body">Semua data lokasi yang Anda bagikan akan dihapus dari perangkat %1$s. Tidak dapat diurungkan.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Hapus %1$d Kontak</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">Hapus %1$d kontak? Riwayat lokasi mereka juga akan dihapus secara lokal.</item>
+        <item quantity="other">Hapus %1$d kontak? Anda akan saling terhapus dari kontak, dan obrolan serta riwayat lokasi akan dihapus di kedua sisi. Tidak dapat diurungkan.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">Semua pesan yang Anda kirim akan dihapus dari perangkat %1$d kontak. Tidak dapat diurungkan.</item>
@@ -1053,7 +1053,7 @@
     <string name="settings_erase_identity">Hapus identitas &amp; hapus semua data</string>
     <string name="settings_erase_identity_subtitle">Menghapus kunci identitas, kontak, riwayat lokasi, pesan, dan pengaturan perangkat ini, lalu memulai ulang penyiapan awal</string>
     <string name="settings_erase_identity_title">Hapus identitas dan semua data?</string>
-    <string name="settings_erase_identity_message">Tindakan ini menghapus permanen pasangan kunci Nostr Anda, semua kontak, semua area, riwayat lokasi, pesan, dan pengaturan perangkat ini. Kontak tidak diberi tahu dan salinan mereka tidak terpengaruh. Permintaan penghapusan tidak dikirim; untuk mengingatkan seorang kontak, gunakan dahulu "Hapus kontak dan data" pada masing-masing kontak.</string>
+    <string name="settings_erase_identity_message">Tindakan ini menghapus permanen pasangan kunci Nostr Anda, semua kontak, semua area, riwayat lokasi, pesan, dan pengaturan perangkat ini. Kontak tidak diberi tahu dan salinan mereka tidak terpengaruh. Permintaan penghapusan tidak dikirim; untuk mengingatkan seorang kontak, gunakan dahulu \"Hapus Kontak dan Pesan Lingkaran\" pada masing-masing kontak.</string>
     <string name="settings_erase_identity_final_title">Konfirmasi akhir</string>
     <string name="settings_erase_identity_final_message">Hapus semuanya dan mulai ulang dengan identitas baru? Tindakan ini tidak bisa dibatalkan. Jika mungkin masih Anda perlukan identitas ini, ekspor dahulu cadangan terenkripsi.</string>
     <string name="settings_erase_identity_confirm">Hapus dan mulai ulang</string>

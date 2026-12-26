@@ -281,10 +281,10 @@
     <string name="contacts_delete_my_messages_title">Usuń moje wiadomości</string>
     <string name="contacts_delete_locations_title">Usuń udostępnione lokalizacje</string>
     <string name="contacts_remove_contact_title">Usuń kontakt</string>
-    <string name="contacts_leave_title">Usuń kontakt i dane</string>
+    <string name="contacts_leave_title">Usuń kontakt i wiadomości z kręgów</string>
     <string name="contacts_rename_title">Zmień nazwę kontaktu</string>
-    <string name="contacts_remove_contact_body">Usunąć %1$s z kontaktów? Historia jego lokalizacji zostanie także usunięta lokalnie.</string>
-    <string name="contacts_leave_body">Zostaniesz usunięty(-a) z kontaktów %1$s, a wszystkie Twoje wiadomości i dane lokalizacji zostaną skasowane z jego urządzenia. Stracisz też dostęp do jego lokalizacji.</string>
+    <string name="contacts_remove_contact_body">Usunąć %1$s z kontaktów? Znikniecie nawzajem ze swoich kontaktów, a czaty i historia lokalizacji zostaną usunięte po obu stronach. Tej operacji nie można cofnąć.</string>
+    <string name="contacts_leave_body">Usunąć %1$s z kontaktów? Znikniecie nawzajem ze swoich kontaktów, a czaty i historia lokalizacji zostaną usunięte po obu stronach. Z urządzenia kontaktu zostaną też usunięte wiadomości wysłane przez Ciebie w kręgach. Tej operacji nie można cofnąć.</string>
     <string name="contacts_delete_my_messages_body">Wszystkie wysłane przez Ciebie wiadomości zostaną usunięte z urządzenia %1$s. Tej operacji nie można cofnąć.</string>
     <string name="contacts_delete_locations_body">Wszystkie udostępnione przez Ciebie dane lokalizacji zostaną usunięte z urządzenia %1$s. Tej operacji nie można cofnąć.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -294,10 +294,10 @@
         <item quantity="other">Usuń %1$d kontaktu</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Usunąć ten kontakt? Historia jego lokalizacji zostanie także usunięta lokalnie.</item>
-        <item quantity="few">Usunąć %1$d kontakty? Historia ich lokalizacji zostanie także usunięta lokalnie.</item>
-        <item quantity="many">Usunąć %1$d kontaktów? Historia ich lokalizacji zostanie także usunięta lokalnie.</item>
-        <item quantity="other">Usunąć %1$d kontaktu? Historia ich lokalizacji zostanie także usunięta lokalnie.</item>
+        <item quantity="one">Usunąć ten kontakt? Znikniecie nawzajem ze swoich kontaktów, a czaty i historia lokalizacji zostaną usunięte po obu stronach. Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Usunąć %1$d kontakty? Znikniecie nawzajem ze swoich kontaktów, a czaty i historia lokalizacji zostaną usunięte po obu stronach. Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Usunąć %1$d kontaktów? Znikniecie nawzajem ze swoich kontaktów, a czaty i historia lokalizacji zostaną usunięte po obu stronach. Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Usunąć %1$d kontaktu? Znikniecie nawzajem ze swoich kontaktów, a czaty i historia lokalizacji zostaną usunięte po obu stronach. Tej operacji nie można cofnąć.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Zdalnie usunąć z urządzenia tego kontaktu wszystkie wiadomości wysłane przez Ciebie? Tej operacji nie można cofnąć.</item>
@@ -1090,7 +1090,7 @@
     <string name="settings_erase_identity_confirm">Wymaż i uruchom ponownie</string>
     <string name="settings_erase_identity_final_message">Wymazać wszystko i zacząć od nowej tożsamości? Tego nie można cofnąć. Jeśli jeszcze możesz chcieć tę tożsamość, najpierw wyeksportuj zaszyfrowaną kopię zapasową.</string>
     <string name="settings_erase_identity_final_title">Ostateczne potwierdzenie</string>
-    <string name="settings_erase_identity_message">Nieodwracalnie usunie to Twój klucz Nostr, wszystkie kontakty, geofence, historię lokalizacji, wiadomości i ustawienia tego urządzenia. Kontakty nie zostaną powiadomione, a ich kopie nie będą dotknięte. Żądanie usunięcia nie jest wysyłane - aby ostrzec zaufaną osobę, użyj osobno „Usuń kontakt i dane” przy każdym z nich.</string>
+    <string name="settings_erase_identity_message">Nieodwracalnie usunie to Twój klucz Nostr, wszystkie kontakty, geofence, historię lokalizacji, wiadomości i ustawienia tego urządzenia. Kontakty nie zostaną powiadomione, a ich kopie nie będą dotknięte. Żądanie usunięcia nie jest wysyłane - aby ostrzec zaufaną osobę, użyj osobno „Usuń kontakt i wiadomości z kręgów” przy każdym z nich.</string>
     <string name="settings_erase_identity_subtitle">Usuwa klucz tożsamości, kontakty, historię lokalizacji, wiadomości i ustawienia tego urządzenia i uruchamia ponownie konfigurację początkową</string>
     <string name="settings_erase_identity_title">Usunąć tożsamość i wymazać wszystko?</string>
     <string name="settings_message_notifications">Powiadomienia wiadomości</string>

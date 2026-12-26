@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">حذف پیام‌های من</string>
     <string name="contacts_delete_locations_title">حذف موقعیت‌های اشتراک‌گذاشته</string>
     <string name="contacts_remove_contact_title">حذف مخاطب</string>
-    <string name="contacts_leave_title">حذف مخاطب و داده‌ها</string>
+    <string name="contacts_leave_title">حذف مخاطب و پیام‌های حلقه‌ها</string>
     <string name="contacts_rename_title">تغییر نام مخاطب</string>
-    <string name="contacts_remove_contact_body">%1$s از مخاطبین شما حذف شود؟ تاریخچه موقعیت او نیز به‌صورت محلی حذف خواهد شد.</string>
-    <string name="contacts_leave_body">با این کار شما از مخاطبین %1$s حذف می‌شوید و همه پیام‌ها و داده‌های موقعیت شما از دستگاه او پاک می‌شود. دسترسی شما به موقعیت او نیز از بین می‌رود.</string>
+    <string name="contacts_remove_contact_body">%1$s از مخاطبین شما حذف شود؟ شما از مخاطبین یکدیگر حذف می‌شوید و گفتگوها و تاریخچه موقعیت در هر دو طرف پاک می‌شود. این عمل قابل بازگشت نیست.</string>
+    <string name="contacts_leave_body">%1$s از مخاطبین شما حذف شود؟ شما از مخاطبین یکدیگر حذف می‌شوید و گفتگوها و تاریخچه موقعیت در هر دو طرف پاک می‌شود. پیام‌هایی که در حلقه‌ها فرستاده‌اید نیز از دستگاه او حذف می‌شود. این عمل قابل بازگشت نیست.</string>
     <string name="contacts_delete_my_messages_body">با این کار همه پیام‌هایی که فرستاده‌اید از دستگاه %1$s حذف می‌شود. این عمل قابل بازگشت نیست.</string>
     <string name="contacts_delete_locations_body">با این کار همه داده‌های موقعیتی که به اشتراک گذاشته‌اید از دستگاه %1$s حذف می‌شود. این عمل قابل بازگشت نیست.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">حذف %1$d مخاطب</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">این مخاطب حذف شود؟ تاریخچه موقعیت او نیز به‌صورت محلی حذف می‌شود.</item>
-        <item quantity="other">%1$d مخاطب حذف شوند؟ تاریخچه موقعیت آن‌ها نیز به‌صورت محلی حذف می‌شود.</item>
+        <item quantity="one">این مخاطب حذف شود؟ شما از مخاطبین یکدیگر حذف می‌شوید و گفتگوها و تاریخچه موقعیت در هر دو طرف پاک می‌شود. این عمل قابل بازگشت نیست.</item>
+        <item quantity="other">%1$d مخاطب حذف شوند؟ شما از مخاطبین یکدیگر حذف می‌شوید و گفتگوها و تاریخچه موقعیت در هر دو طرف پاک می‌شود. این عمل قابل بازگشت نیست.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">همه پیام‌های ارسالی شما از دستگاه این مخاطب از راه دور حذف شود؟ قابل بازگشت نیست.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">حذف هویت &amp; پاک کردن همه داده‌ها</string>
     <string name="settings_erase_identity_subtitle">کلید هویت، مخاطبان، تاریخچه موقعیت، پیام‌ها و تنظیمات این دستگاه را پاک می‌کند و راه‌اندازی اولیه را از نو آغاز می‌کند</string>
     <string name="settings_erase_identity_title">هویت حذف و همه‌چیز پاک شود؟</string>
-    <string name="settings_erase_identity_message">این کار جفت‌کلید Nostr شما، همه مخاطبان، همه محدوده‌ها، تاریخچه موقعیت، پیام‌ها و تنظیمات این دستگاه را برای همیشه پاک می‌کند. به مخاطبان اطلاع داده نمی‌شود و نسخه‌های آن‌ها آسیب نمی‌بیند. هیچ درخواست حذفی فرستاده نمی‌شود؛ برای هشدار دادن به یک مخاطب، نخست برای هرکدام «حذف مخاطب و داده‌ها» را به کار ببرید.</string>
+    <string name="settings_erase_identity_message">این کار جفت‌کلید Nostr شما، همه مخاطبان، همه محدوده‌ها، تاریخچه موقعیت، پیام‌ها و تنظیمات این دستگاه را برای همیشه پاک می‌کند. به مخاطبان اطلاع داده نمی‌شود و نسخه‌های آن‌ها آسیب نمی‌بیند. هیچ درخواست حذفی فرستاده نمی‌شود؛ برای هشدار دادن به یک مخاطب، نخست برای هرکدام «حذف مخاطب و پیام‌های حلقه‌ها» را به کار ببرید.</string>
     <string name="settings_erase_identity_final_title">تأیید نهایی</string>
     <string name="settings_erase_identity_final_message">همه‌چیز پاک شود و با هویتی تازه از نو شروع کنید؟ این کار برگشت‌پذیر نیست. اگر ممکن است بعداً به این هویت نیاز داشته باشید، نخست یک پشتیبان رمزگذاری‌شده صادر کنید.</string>
     <string name="settings_erase_identity_confirm">پاک کن و از نو شروع کن</string>

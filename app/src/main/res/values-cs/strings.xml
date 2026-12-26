@@ -281,10 +281,10 @@
     <string name="contacts_delete_my_messages_title">Smazat moje zprávy</string>
     <string name="contacts_delete_locations_title">Smazat sdílené polohy</string>
     <string name="contacts_remove_contact_title">Odebrat kontakt</string>
-    <string name="contacts_leave_title">Smazat kontakt a data</string>
+    <string name="contacts_leave_title">Odebrat a smazat zprávy v kruzích</string>
     <string name="contacts_rename_title">Přejmenovat kontakt</string>
-    <string name="contacts_remove_contact_body">Odebrat %1$s z kontaktů? Historie jeho polohy bude také lokálně smazána.</string>
-    <string name="contacts_leave_body">Tímto se odeberete z kontaktů uživatele %1$s a všechny vaše zprávy a údaje o poloze budou smazány z jeho zařízení. Ztratíte také přístup k jeho poloze.</string>
+    <string name="contacts_remove_contact_body">Odebrat %1$s z kontaktů? Budete si navzájem odebráni z kontaktů a chaty i historie polohy se smažou na obou stranách. Nelze to vrátit zpět.</string>
+    <string name="contacts_leave_body">Odebrat %1$s z kontaktů? Budete si navzájem odebráni z kontaktů a chaty i historie polohy se smažou na obou stranách. Ze zařízení kontaktu se smažou také zprávy, které jste odeslali v kruzích. Nelze to vrátit zpět.</string>
     <string name="contacts_delete_my_messages_body">Tímto smažete všechny zprávy, které jste odeslali, ze zařízení uživatele %1$s. Nelze to vrátit zpět.</string>
     <string name="contacts_delete_locations_body">Tímto smažete všechny údaje o poloze, které jste sdíleli, ze zařízení uživatele %1$s. Nelze to vrátit zpět.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -294,10 +294,10 @@
         <item quantity="other">Odebrat %1$d kontaktů</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Odebrat tento kontakt? Historie jeho polohy bude také lokálně smazána.</item>
-        <item quantity="few">Odebrat %1$d kontakty? Historie jejich polohy bude také lokálně smazána.</item>
-        <item quantity="many">Odebrat %1$d kontaktu? Historie jejich polohy bude také lokálně smazána.</item>
-        <item quantity="other">Odebrat %1$d kontaktů? Historie jejich polohy bude také lokálně smazána.</item>
+        <item quantity="one">Odebrat tento kontakt? Budete si navzájem odebráni z kontaktů a chaty i historie polohy se smažou na obou stranách. Nelze to vrátit zpět.</item>
+        <item quantity="few">Odebrat %1$d kontakty? Budete si navzájem odebráni z kontaktů a chaty i historie polohy se smažou na obou stranách. Nelze to vrátit zpět.</item>
+        <item quantity="many">Odebrat %1$d kontaktu? Budete si navzájem odebráni z kontaktů a chaty i historie polohy se smažou na obou stranách. Nelze to vrátit zpět.</item>
+        <item quantity="other">Odebrat %1$d kontaktů? Budete si navzájem odebráni z kontaktů a chaty i historie polohy se smažou na obou stranách. Nelze to vrátit zpět.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Vzdáleně smazat ze zařízení tohoto kontaktu všechny zprávy, které jste odeslali? Nelze to vrátit zpět.</item>
@@ -1090,7 +1090,7 @@
     <string name="settings_erase_identity_confirm">Vymazat a restartovat</string>
     <string name="settings_erase_identity_final_message">Vymazat vše a začít s novou identitou? Nejde vrátit zpět. Pokud byste tuto identitu ještě mohli chtít, nejdříve vyexportujte šifrovanou zálohu.</string>
     <string name="settings_erase_identity_final_title">Konečné potvrzení</string>
-    <string name="settings_erase_identity_message">Trvale smaže váš klíč Nostr, všechny kontakty, geofence, historii polohy, zprávy a nastavení přístroje. Kontakty nebudou upozorněny a jejich kopie nebudou dotčeny. Žádost o smazání se neposílá - abyste upozornili důvěryhodnou osobu, použijte u ní odděleně „Smazat kontakt a data“.</string>
+    <string name="settings_erase_identity_message">Trvale smaže váš klíč Nostr, všechny kontakty, geofence, historii polohy, zprávy a nastavení přístroje. Kontakty nebudou upozorněny a jejich kopie nebudou dotčeny. Žádost o smazání se neposílá - abyste upozornili důvěryhodnou osobu, použijte u ní odděleně „Odebrat a smazat zprávy v kruzích“.</string>
     <string name="settings_erase_identity_subtitle">Odstraní klíč identity, kontakty, historii polohy, zprávy a nastavení přístroje a znovu spustí první nastavení</string>
     <string name="settings_erase_identity_title">Smazat identitu a vymazat vše?</string>
     <string name="settings_message_notifications">Oznámení zpráv</string>

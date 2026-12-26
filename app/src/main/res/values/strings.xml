@@ -35,7 +35,7 @@
     <string name="settings_erase_identity">Delete Identity &amp; Erase All Data</string>
     <string name="settings_erase_identity_subtitle">Removes your identity key, contacts, location history, messages and settings from this device and restarts into onboarding</string>
     <string name="settings_erase_identity_title">Delete Identity and Erase Everything?</string>
-    <string name="settings_erase_identity_message">This permanently deletes your Nostr keypair, all contacts, geofences, location history, messages and settings from this device. Contacts are not notified and their copies are not affected. Deletion requests are not sent - to tell a peer to remove you, use “Delete Contact and Data” on each contact first.</string>
+    <string name="settings_erase_identity_message">This permanently deletes your Nostr keypair, all contacts, geofences, location history, messages and settings from this device. Contacts are not notified and their copies are not affected. Deletion requests are not sent - to tell a peer to remove you, use “Remove and Delete Circle Messages” on each contact first.</string>
     <string name="settings_erase_identity_final_title">Final Confirmation</string>
     <string name="settings_erase_identity_final_message">Erase everything and restart with a new identity? This cannot be undone. If you might want this identity again, export an encrypted backup first.</string>
     <string name="settings_erase_identity_confirm">Erase and Restart</string>
@@ -333,10 +333,10 @@
     <string name="contacts_delete_my_messages_title">Delete My Messages</string>
     <string name="contacts_delete_locations_title">Delete Shared Locations</string>
     <string name="contacts_remove_contact_title">Remove Contact</string>
-    <string name="contacts_leave_title">Delete Contact and Data</string>
+    <string name="contacts_leave_title">Remove and Delete Circle Messages</string>
     <string name="contacts_rename_title">Rename Contact</string>
-    <string name="contacts_remove_contact_body">Remove %1$s from your contacts? Their location history will also be deleted locally.</string>
-    <string name="contacts_leave_body">This will remove you from %1$s\'s contacts and delete all your messages and location data from their device. You will also lose access to their location.</string>
+    <string name="contacts_remove_contact_body">Remove %1$s from your contacts? This removes you from each other\'s contacts and deletes your chats and location history on your device and theirs. This cannot be undone.</string>
+    <string name="contacts_leave_body">Remove %1$s from your contacts? This removes you from each other\'s contacts and deletes your chats and location history on your device and theirs. Messages you sent in circles are also deleted from their device. This cannot be undone.</string>
     <string name="contacts_delete_my_messages_body">All messages you sent will be deleted from %1$s\'s device. This cannot be undone.</string>
     <string name="contacts_delete_locations_body">All location data you shared will be deleted from %1$s\'s device. This cannot be undone.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -344,8 +344,8 @@
         <item quantity="other">Remove %1$d Contacts</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Remove this contact? Their location history will also be deleted locally.</item>
-        <item quantity="other">Remove %1$d contacts? Their location history will also be deleted locally.</item>
+        <item quantity="one">Remove this contact? This removes you from each other\'s contacts and deletes your chats and location history on your device and theirs. This cannot be undone.</item>
+        <item quantity="other">Remove %1$d contacts? This removes you from each other\'s contacts and deletes your chats and location history on your device and theirs. This cannot be undone.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">All messages you sent will be deleted from this contact\'s device. This cannot be undone.</item>

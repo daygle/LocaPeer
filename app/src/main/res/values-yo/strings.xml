@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">Pa Ifiranṣẹ mi Rẹ́</string>
     <string name="contacts_delete_locations_title">Pa Ipò Tí Mo Pín Rẹ́</string>
     <string name="contacts_remove_contact_title">Yọ Ojúlùmọ̀ Kúrò</string>
-    <string name="contacts_leave_title">Pa Ojúlùmọ̀ àti Data Rẹ́</string>
+    <string name="contacts_leave_title">Yọ Kúrò kí o sì Pa Ifiranṣẹ Àyíká Rẹ́</string>
     <string name="contacts_rename_title">Yí Orúkọ Ojúlùmọ̀ Padà</string>
-    <string name="contacts_remove_contact_body">Yọ %1$s kúrò nínú àwọn ojúlùmọ̀ rẹ? Ìtàn ipò wọn yóò parẹ́ pátápátá sínú ẹ̀rọ yìí.</string>
-    <string name="contacts_leave_body">Èyí yóò yọ ọ́ kúrò nínú àwọn ojúlùmọ̀ %1$s yóò sì pa gbogbo ifiranṣẹ rẹ àti data ipò rẹ rẹ́ lórí ẹ̀rọ wọn. O kò ní le rí ipò wọn mọ́.</string>
+    <string name="contacts_remove_contact_body">Yọ %1$s kúrò nínú àwọn ojúlùmọ̀ rẹ? Èyí yóò yọ yín kúrò nínú àwọn ojúlùmọ̀ ara yín, yóò sì pa àwọn ìjíròrò àti ìtàn ipò rẹ́ lórí ẹ̀rọ ẹ̀gbẹ́ méjèèjì. Èyí kò ní le padà bọ̀.</string>
+    <string name="contacts_leave_body">Yọ %1$s kúrò nínú àwọn ojúlùmọ̀ rẹ? Èyí yóò yọ yín kúrò nínú àwọn ojúlùmọ̀ ara yín, yóò sì pa àwọn ìjíròrò àti ìtàn ipò rẹ́ lórí ẹ̀rọ ẹ̀gbẹ́ méjèèjì. A ó tún pa àwọn ifiranṣẹ tí o fi ránṣẹ́ nínú àwọn àyíká rẹ́ lórí ẹ̀rọ wọn. Èyí kò ní le padà bọ̀.</string>
     <string name="contacts_delete_my_messages_body">A ó pa gbogbo ifiranṣẹ tí o fi ránṣẹ́ rẹ́ lórí ẹ̀rọ %1$s. Èyí kò ní le padà bọ̀.</string>
     <string name="contacts_delete_locations_body">A ó pa gbogbo data ipò tí o pín rẹ́ lórí ẹ̀rọ %1$s. Èyí kò ní le padà bọ̀.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Yọ àwọn ojúlùmọ̀ %1$d kúrò</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">Yọ àwọn ojúlùmọ̀ %1$d kúrò? Ìtàn ipò wọn yóò parẹ́ pátápátá sínú ẹ̀rọ yìí.</item>
+        <item quantity="other">Yọ àwọn ojúlùmọ̀ %1$d kúrò? Èyí yóò yọ yín kúrò nínú àwọn ojúlùmọ̀ ara yín, yóò sì pa àwọn ìjíròrò àti ìtàn ipò rẹ́ lórí ẹ̀rọ ẹ̀gbẹ́ méjèèjì. Èyí kò ní le padà bọ̀.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">A ó pa gbogbo ifiranṣẹ tí o fi ránṣẹ́ rẹ́ lórí ẹ̀rọ àwọn ojúlùmọ̀ %1$d. Èyí kò ní le padà bọ̀.</item>
@@ -1053,7 +1053,7 @@
     <string name="settings_erase_identity">Yọ ìdánimọ̀ kúrò &amp; pa gbogbo dátà rẹ́</string>
     <string name="settings_erase_identity_subtitle">Ń yọ kọ́kọ́rọ́ ìdánimọ̀, àwọn olùbára, ìtàn ipò, àwọn ìfiránṣẹ́ àti ètò ẹ̀rọ yìí kúrò, ó sì tún ìṣètò ìbẹ̀rẹ̀ bẹ̀rẹ̀</string>
     <string name="settings_erase_identity_title">Ṣé kí a yọ ìdánimọ̀ kúrò kí a sì pa gbogbo rẹ̀ rẹ́?</string>
-    <string name="settings_erase_identity_message">Èyí yóò pa bọ́tìnì kọ́kọ́rọ́ Nostr rẹ, gbogbo àwọn olùbára, gbogbo àgbègbè, ìtàn ipò, àwọn ìfiránṣẹ́ àti ètò ẹ̀rọ yìí rẹ́ títí láé. A kò ní sọ fún àwọn olùbára, ẹ̀dà wọn kò sì ní kan. A kò rán ìbéèrè ìparẹ́ kankan; láti kìlọ̀ fún olùbára, kọ́kọ́ lo “Yọ olùbára àti dátà kúrò” fún ẹnìkọ̀ọ̀kan.</string>
+    <string name="settings_erase_identity_message">Èyí yóò pa bọ́tìnì kọ́kọ́rọ́ Nostr rẹ, gbogbo àwọn olùbára, gbogbo àgbègbè, ìtàn ipò, àwọn ìfiránṣẹ́ àti ètò ẹ̀rọ yìí rẹ́ títí láé. A kò ní sọ fún àwọn olùbára, ẹ̀dà wọn kò sì ní kan. A kò rán ìbéèrè ìparẹ́ kankan; láti kìlọ̀ fún olùbára, kọ́kọ́ lo “Yọ Kúrò kí o sì Pa Ifiranṣẹ Àyíká Rẹ́” fún ẹnìkọ̀ọ̀kan.</string>
     <string name="settings_erase_identity_final_title">Ìjẹ́rìí ìkẹyìn</string>
     <string name="settings_erase_identity_final_message">Ṣé kí a pa gbogbo rẹ̀ rẹ́ kí a sì tún bẹ̀rẹ̀ pẹ̀lú ìdánimọ̀ tuntun? A kò lè yí èyí padà. Bí o bá rò pé ìwọ yóò nílò ìdánimọ̀ yìí lẹ́yìn náà, kọ́kọ́ gbé àkópamọ́ tí a fi àṣírí pamọ́ jáde.</string>
     <string name="settings_erase_identity_confirm">Pa á rẹ́ kí o sì tún bẹ̀rẹ̀</string>
