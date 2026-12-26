@@ -149,6 +149,7 @@ class ContactEvents @Inject constructor(
     suspend fun processDeleteMyLocation(event: NostrEvent) {
         val peer = peerDao.getPeer(event.pubkey) ?: return
         if (isStalePeerCommand(event, peer)) return
+        DeletedLocations.record(context, event.pubkey, minOf(event.createdAt * 1000L, System.currentTimeMillis()))
         heartbeatStore.discardPendingHeartbeats(event.pubkey)
         peerManager.handleDeleteMyLocation(event.pubkey)
     }

@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">Ṣé kí a mú SOS kúrò?</string>
     <string name="map_sos_activate_msg">Èyí yóò sọ ipò rẹ ní gbogbo ìṣẹ́jú àáyá 15 sí àwọn ojúlùmọ̀ SOS rẹ títí tí wàá fi pa á.</string>
     <string name="map_sos_deactivate_msg">Èyí yóò dá ìsọfúnni ipò pàjáwìrì sí àwọn ojúlùmọ̀ rẹ dúró.</string>
+    <string name="map_sos_deactivate_told">A ó sọ fún àwọn ojúlùmọ̀ SOS rẹ pé ó ti parí.</string>
     <string name="map_activate">Mú ṣiṣẹ́</string>
     <string name="map_deactivate">Mú kúrò</string>
     <string name="map_cd_style">Irú Máàpù</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">Ẹnì kan</string>
     <string name="notif_sos_title">SOS láti ọ̀dọ̀ %1$s!</string>
     <string name="notif_sos_text">%1$s ti mú SOS ṣiṣẹ́ ní (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS ti parí: %1$s</string>
+    <string name="notif_sos_ended_text">A ti pa SOS lórí fóònù wọn. Kàn sí wọn láti rí i dájú pé ohun gbogbo dára.</string>
     <string name="notif_supervisor_request_title">%1$s fẹ́ kí o jẹ́ olùbójútó wọn</string>
     <string name="notif_supervisor_request_text">Gbà láti jẹ́ kí ẹ̀rọ yìí máa béèrè fún ìfọwọ́sí rẹ láti ṣí i</string>
     <string name="notif_supervisor_request_big">Gbà láti jẹ́ kí %1$s máa fi ìbéèrè ìfọwọ́sí ṣíṣí ránṣẹ́ sí ọ nígbà tí ipo ìbójútó bá ń ṣiṣẹ́.</string>
@@ -969,6 +972,7 @@
     <string name="map_location_off_title">A ti pa ibùdó rẹ</string>
     <string name="map_location_off_message">Ipò rẹ kò le ṣe ìsọdọ̀tun tàbí kí o pín títí di ìgbà tí o bá tan ibùdó ẹ̀rọ rẹ.</string>
     <string name="map_location_off_action">Ṣí àwọn ètò</string>
+    <string name="map_warning_never">Má ṣe rán mi létí mọ́</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Àwọn ìmúdójúìwọ̀n láàyè ti dé òpin àkókò wọn.</string>
     <string name="map_live_resume">Tẹ̀síwájú</string>

@@ -93,6 +93,14 @@ internal fun receiveFloorsAt(nowEpoch: Long, lastControl: Long, lastMessage: Lon
 private fun catchUpSince(lastSyncEpoch: Long, nowEpoch: Long, window: Long): Long =
     maxOf(minOf(lastSyncEpoch, nowEpoch) - CATCHUP_OVERLAP_S, nowEpoch - window)
 
+/**
+ * Whether an event from before [floor] only reached a relay after it: the sender was offline when they
+ * wrote it, say. Such an event is new here however old it is. Its wrap is dated after the event, while
+ * one sent at once is dated before, and at most [GIFT_WRAP_MAX_BACKDATE_S] before it was sent.
+ */
+internal fun arrivedLate(createdAt: Long, wrappedAt: Long, floor: Long): Boolean =
+    createdAt < floor && wrappedAt > createdAt && wrappedAt >= floor - GIFT_WRAP_MAX_BACKDATE_S
+
 /** The floor for [kind]; 0 before the subscriptions are made, when nothing can arrive anyway. */
 internal fun ReceiveFloors?.floorFor(kind: Int): Long = when {
     this == null -> 0L
@@ -128,6 +136,7 @@ private val CONTROL_KINDS = listOf(
     NostrEventKind.CIRCLE_DISBAND,
     NostrEventKind.SHARING_PAUSED,
     NostrEventKind.ARRIVAL,
+    NostrEventKind.SOS_ENDED,
     NostrEventKind.EVENT_DELETION
 )
 
@@ -328,7 +337,7 @@ class HeartbeatReceiver @Inject constructor(
                   }
                   return@onEach
               }
-              val event = (update as RelayUpdate.Event).event
+              val (event, wrappedAt) = update as RelayUpdate.Event
               // Any gift-wrapped event shows the sender runs a current release, and says which
               // protocol it speaks. Only a contact's declaration is kept.
               outdatedContacts.sawModern(event.pubkey, event.createdAt)
@@ -344,7 +353,9 @@ class HeartbeatReceiver @Inject constructor(
                   }
               }
               // Older than its kind's catch-up window: the relay would once have filtered it out.
-              if (event.createdAt < receiveFloors.floorFor(event.kind)) return@onEach
+              val floor = receiveFloors.floorFor(event.kind)
+              val late = arrivedLate(event.createdAt, wrappedAt, floor)
+              if (event.createdAt < floor && !late) return@onEach
               // A single malformed/hostile event must never cancel the collector and stop
               // all future event processing - isolate every dispatch.
               try {
@@ -386,9 +397,10 @@ class HeartbeatReceiver @Inject constructor(
                     NostrEventKind.LIVE_VIEW_REQUEST -> scope.launch { liveViewEvents.processLiveViewRequest(event) }
                     NostrEventKind.SHARING_PAUSED -> locationEvents.processSharingPaused(event)
                     NostrEventKind.ARRIVAL -> locationEvents.processArrival(event)
+                    NostrEventKind.SOS_ENDED -> locationEvents.processSosEnded(event)
                     NostrEventKind.EVENT_DELETION -> messageEvents.processDeletionEvent(event)
                 }
-                relayClient.rememberProcessed(event)
+                relayClient.rememberProcessed(event, saveNow = late)
                 if (event.kind in MESSAGE_KINDS) advanceMessageBaseline(event.createdAt)
               } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

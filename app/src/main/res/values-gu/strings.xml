@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS નિષ્ક્રિય કરવો છે?</string>
     <string name="map_sos_activate_msg">આ નિષ્ક્રિય ન થાય ત્યાં સુધી તમારા નિર્ધારિત SOS સંપર્કોને દર 15 સેકન્ડમાં તમારું સ્થાન પ્રસારિત કરશે.</string>
     <string name="map_sos_deactivate_msg">આ તમારા કટોકટીના સંપર્કોને ઉચ્ચ-પ્રાધાન્યતા સ્થાન પ્રસારણ કરવાનું બંધ કરશે.</string>
+    <string name="map_sos_deactivate_told">તમારા SOS સંપર્કોને જણાવવામાં આવશે કે તે સમાપ્ત થયું છે.</string>
     <string name="map_activate">સક્રિય કરો</string>
     <string name="map_deactivate">નિષ્ક્રિય કરો</string>
     <string name="map_cd_style">નકશાની શૈલી</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">કોઈક</string>
     <string name="notif_sos_title">%1$s તરફથી SOS!</string>
     <string name="notif_sos_text">%1$s એ (%2$s, %3$s) પર SOS સક્રિય કર્યું છે</string>
+    <string name="notif_sos_ended_title">SOS સમાપ્ત થયું: %1$s</string>
+    <string name="notif_sos_ended_text">તેમના ફોન પર SOS બંધ કરવામાં આવ્યું છે. બધું બરાબર છે કે નહીં તે જાણવા સંપર્ક કરો.</string>
     <string name="notif_supervisor_request_title">%1$s તમને તેમના સુપરવાઇઝર બનાવવા માંગે છે</string>
     <string name="notif_supervisor_request_text">આ ઉપકરણમાંથી અનલોક મંજૂરી વિનંતીઓ સ્વીકારવા માટે મંજૂર કરો</string>
     <string name="notif_supervisor_request_big">સુપરવાઇઝ્ડ મોડ સક્રિય હોય ત્યારે %1$s ને તમને અનલોક મંજૂરી વિનંતીઓ મોકલવા માટે મંજૂર કરો.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">સ્થાન બંધ છે</string>
     <string name="map_location_off_message">જ્યાં સુધી તમે ડિવાઇસ સ્થાન ચાલુ ન કરો ત્યાં સુધી તમારું સ્થાન અપડેટ અથવા શેર કરી શકાતું નથી.</string>
     <string name="map_location_off_action">સેટિંગ્સ ખોલો</string>
+    <string name="map_warning_never">ફરી યાદ કરાવશો નહીં</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">લાઇવ અપડેટ્સ તેમની સમય મર્યાદા સુધી પહોંચ્યા.</string>
     <string name="map_live_resume">ફરી શરૂ કરો</string>

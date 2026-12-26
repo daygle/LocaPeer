@@ -234,6 +234,9 @@ class HeartbeatService : LifecycleService() {
      *  too: deriving the cadence from the last success is what let a run of rejections leave
      *  no trace and stall the timeline. */
     @Volatile private var lastAttemptElapsedMs = 0L
+    /** Elapsed time of the last regular update (0 = none yet). The same as [lastAttemptElapsedMs]
+     *  except in an SOS, whose pulses are attempts too, but go only to the SOS contacts. */
+    private var lastRegularElapsedMs = 0L
     /** Elapsed-time deadline until which GPS is boosted to high accuracy (see CLASSIFY_BOOST_MS). */
     @Volatile private var classificationBoostUntilMs = 0L
     /** Elapsed-time deadline until which GPS stays high-accuracy after settling, to sharpen
@@ -847,6 +850,9 @@ class HeartbeatService : LifecycleService() {
                 notification.update(isSos)
                 // Force an immediate location fetch if we don't have one, then pulse
                 if (!reportedFix.hasPosition) {
+                    // A new fix can take a while, or never come indoors or with location switched
+                    // off, so the last known position goes out first.
+                    lifecycleScope.launch { if (seedLocationForSos()) pulseNow() }
                     forceLocationFetchThenPulse()
                 } else {
                     pulseNow()
@@ -855,12 +861,16 @@ class HeartbeatService : LifecycleService() {
             ACTION_SOS_OFF -> {
                 Log.i(TAG, "SOS Mode DEACTIVATED")
                 sosCommandReceived = true
+                val wasSos = isSos
                 isSos = false
                 intervalManager.setSosMode(enabled = false)
                 sosManager.onServiceSosChanged(false)
+                // The regular updates pick up where they were, not a whole interval from now.
+                lastAttemptElapsedMs = lastRegularElapsedMs
                 // SOS starts the service even with location sharing switched off; once it
                 // ends, the service must not keep sharing on its own.
                 lifecycleScope.launch {
+                    if (wasSos) heartbeatSender.sendSosEnded()
                     val sharingOn = try {
                         prefs.settings.first().heartbeatEnabled
                     } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1034,6 +1044,7 @@ class HeartbeatService : LifecycleService() {
             // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
             // for having no position before the location callback has a chance to fire.
             kotlinx.coroutines.withTimeoutOrNull(LAST_KNOWN_FIX_TIMEOUT_MS) { seedLocationFromLastKnown() }
+            if (isSos) seedLocationForSos()
             reschedulePulse()
         }
         return true
@@ -1290,6 +1301,7 @@ class HeartbeatService : LifecycleService() {
                         )
                     ) {
                         applyReportedFix(loc)
+                        awaitingFreshFix = false
                         Log.d(TAG, "Force fetch successful")
                     } else {
                         Log.w(
@@ -1411,8 +1423,8 @@ class HeartbeatService : LifecycleService() {
     /**
      * Recompute the pulse schedule against the current interval without sending an
      * early heartbeat: the next one fires once the interval has elapsed since the
-     * last pulse. Firing immediately here caused extra history entries whenever the
-     * motion state flapped or the peer list re-emitted while stationary.
+     * last pulse (see [pulseAnchorMs]). Firing immediately here caused extra history
+     * entries whenever the motion state flapped or the peer list re-emitted while stationary.
      */
     private fun reschedulePulse() {
         handler.removeCallbacks(heartbeatRunnable)
@@ -1431,7 +1443,11 @@ class HeartbeatService : LifecycleService() {
         }
         val baseInterval = intervalManager.getIntervalMillis(currentSettings).coerceAtLeast(5000L)
         val interval = AttemptCadence.nextDelayMs(baseInterval, consecutiveRejections)
-        val elapsed = SystemClock.elapsedRealtime() - lastPulseElapsedMs
+        val anchor = pulseAnchorMs(
+            lastPulseElapsedMs, lastAttemptElapsedMs,
+            liveView = intervalManager.isLiveViewActive(currentSettings.allowLiveBoost),
+        )
+        val elapsed = SystemClock.elapsedRealtime() - anchor
         val delay = (interval - elapsed).coerceAtLeast(0L)
         handler.postDelayed(heartbeatRunnable, delay)
         // Each PULSE_CHECK lands back in this method, so the alarm is never armed closer
@@ -1496,13 +1512,14 @@ class HeartbeatService : LifecycleService() {
         // configured interval has elapsed since the last one: only those are written to local
         // history and sent to contacts who are NOT watching, so a watched drive costs one
         // send per watcher per live pulse instead of one per contact, and history keeps one
-        // point per driving interval. SOS always goes to everyone and always records.
+        // point per driving interval. SOS always goes to every SOS contact and always records.
         // Decided here, on the main thread, alongside the other snapshots.
         val nowElapsed = SystemClock.elapsedRealtime()
         val livePulse = !isSos && intervalManager.isLiveViewActive(currentSettings.allowLiveBoost)
         val cadencePulse = forceCadence || !livePulse || lastAttemptElapsedMs == 0L ||
             nowElapsed - lastAttemptElapsedMs >= intervalManager.cadenceIntervalMillis(currentSettings)
         if (cadencePulse) lastAttemptElapsedMs = nowElapsed
+        if (cadencePulse && !isSos) lastRegularElapsedMs = nowElapsed
         val liveViewers: Set<String> = if (livePulse) intervalManager.liveViewers() else emptySet()
 
         // Quality is data: evaluate each consumer's policy, but never use the verdict to
@@ -1512,7 +1529,8 @@ class HeartbeatService : LifecycleService() {
         // wobbling to each coarse poll, so that position can be old without becoming wrong:
         // the device provably has not moved. Age is still recorded on the reading; only the
         // staleness gate is lifted for this attempt. A moving device has no such excuse.
-        val stationary = currentMotionState == MotionState.STATIONARY
+        // Nor has one whose position is from before the service ran (see [seedLocationForSos]).
+        val stationary = currentMotionState == MotionState.STATIONARY && !awaitingFreshFix
         val gateThresholds = if (stationary) {
             sharingThresholds.copy(maxFixAgeSeconds = 0)
         } else {
@@ -1531,6 +1549,14 @@ class HeartbeatService : LifecycleService() {
         } else {
             gateVerdict
         }
+        // The SOS gate lets any position through. A regular update sent alongside has the usual one,
+        // and is tried again at the next SOS pulse if this reading fails it.
+        val regularDuringSos = isSos && !awaitingFreshFix &&
+            remainingCadenceMs(lastRegularElapsedMs, nowElapsed, intervalManager.cadenceIntervalMillis(currentSettings)) == 0L &&
+            LocationQualityGate.evaluate(
+                ReadingQuality(fix.accuracy, fixAgeSeconds, hasFix, permissionGranted), gateThresholds
+            ).accepted
+        if (regularDuringSos) lastRegularElapsedMs = nowElapsed
         if (cadencePulse) {
             retryStalePulse = verdict.rejectReason == RejectReason.STALE
             if (verdict.accepted) consecutiveRejections = 0 else consecutiveRejections++
@@ -1576,6 +1602,7 @@ class HeartbeatService : LifecycleService() {
             livePulse = livePulse,
             liveViewers = liveViewers,
             verdict = verdict,
+            regularDuringSos = regularDuringSos,
         )
         lifecycleScope.launch {
             heartbeatSender.send(reading, { awaitingFreshFix }, { tempShareRunning() })
@@ -1630,6 +1657,36 @@ class HeartbeatService : LifecycleService() {
         } catch (e: Exception) {
             Log.d(TAG, "Could not pre-seed location: ${e.message}")
         }
+    }
+
+    /**
+     * For an SOS with no position yet: takes the last known one, however old, from the system or else
+     * from our own history. The alert says how old it is. Regular updates wait for a new fix. Returns
+     * whether it was needed and found.
+     */
+    @SuppressLint("MissingPermission")
+    private suspend fun seedLocationForSos(): Boolean {
+        if (reportedFix.hasPosition) return false
+        val fromSystem = kotlinx.coroutines.withTimeoutOrNull(LAST_KNOWN_FIX_TIMEOUT_MS) {
+            suspendCancellableCoroutine<Location?> { cont ->
+                try {
+                    fusedLocation.lastLocation.addOnCompleteListener { task ->
+                        if (cont.isActive) cont.resume(if (task.isSuccessful) task.result else null)
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Could not ask for the last location", e)
+                    if (cont.isActive) cont.resume(null)
+                }
+            }
+        }
+        val lastKnown = fromSystem?.let { ReportedFix().movedTo(it) }?.takeIf { it.hasPosition }
+            ?: heartbeatSender.lastOwnPosition()
+        // A real fix can have landed meanwhile, or the SOS ended.
+        if (lastKnown == null || !isStarted || !isSos || reportedFix.hasPosition) return false
+        awaitingFreshFix = true
+        reportedFix = lastKnown
+        Log.i(TAG, "SOS starts from the last known position")
+        return true
     }
 
     private fun getBatteryLevel(): Int {

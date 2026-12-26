@@ -146,7 +146,10 @@ class PeerManager @Inject constructor(
         // learns the relationship ended.
         relayClient.purgeQueuedFor(deviceId)
         com.locapeer.subscriber.PeerQuietPeriods.clear(context, deviceId)
+        com.locapeer.subscriber.DeletedLocations.clear(context, deviceId)
         com.locapeer.subscriber.SeenArrivals.clear(context, publicKeyHex ?: deviceId)
+        com.locapeer.subscriber.SosAlerts.clear(context, publicKeyHex ?: deviceId)
+        com.locapeer.subscriber.SosEnds.clear(context, publicKeyHex ?: deviceId)
         prefs.setSupervisionInviteAwaiting(deviceId, false)
         prefs.setSupervisionStartedAt(deviceId, null)
         // Per-contact records outside the tables above: the missed-alert marker, and the

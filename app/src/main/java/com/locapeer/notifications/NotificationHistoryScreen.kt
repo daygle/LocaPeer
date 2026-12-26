@@ -1,6 +1,8 @@
 package com.locapeer.notifications
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +13,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -20,16 +24,25 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -48,7 +61,7 @@ fun NotificationHistoryScreen(
     vm: NotificationHistoryViewModel = hiltViewModel(),
 ) {
     val records by vm.records.collectAsStateWithLifecycle()
-    NotificationHistoryContent(records, onNavigateBack, vm::clear)
+    NotificationHistoryContent(records, onNavigateBack, vm::delete, vm::clear)
 }
 
 /** Past alerts, newest first. [records] is null while they are being read. */
@@ -57,6 +70,7 @@ fun NotificationHistoryScreen(
 internal fun NotificationHistoryContent(
     records: List<NotificationRecordEntity>?,
     onNavigateBack: () -> Unit,
+    onDelete: (NotificationRecordEntity) -> Unit,
     onClear: () -> Unit,
 ) {
     var confirmClear by remember { mutableStateOf(false) }
@@ -73,8 +87,8 @@ internal fun NotificationHistoryContent(
                 },
                 actions = {
                     if (!records.isNullOrEmpty()) {
-                        TextButton(onClick = { confirmClear = true }) {
-                            Text(stringResource(R.string.common_delete))
+                        IconButton(onClick = { confirmClear = true }) {
+                            Icon(Icons.Default.DeleteSweep, contentDescription = stringResource(R.string.common_delete))
                         }
                     }
                 },
@@ -94,7 +108,11 @@ internal fun NotificationHistoryContent(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                items(records, key = { it.id }) { NotificationRecordCard(it) }
+                items(records, key = { it.id }) { record ->
+                    SwipeToDelete(onDelete = { onDelete(record) }, modifier = Modifier.animateItem()) {
+                        NotificationRecordCard(record)
+                    }
+                }
             }
         }
     }
@@ -113,6 +131,42 @@ internal fun NotificationHistoryContent(
             }
         )
     }
+}
+
+/** Swiped towards the start, [content] is deleted. Screen readers offer the same as an action. */
+@Composable
+private fun SwipeToDelete(onDelete: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.4f })
+    val delete by rememberUpdatedState(onDelete)
+    LaunchedEffect(state.currentValue) {
+        if (state.currentValue == SwipeToDismissBoxValue.EndToStart) delete()
+    }
+    val deleteLabel = stringResource(R.string.common_delete)
+    SwipeToDismissBox(
+        state = state,
+        modifier = modifier.semantics(mergeDescendants = true) {
+            customActions = listOf(CustomAccessibilityAction(deleteLabel) { delete(); true })
+        },
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            // Only while swiping, or its corners show around the card.
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(16.dp))
+                        .padding(horizontal = 20.dp),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+        }
+    ) { content() }
 }
 
 @Composable

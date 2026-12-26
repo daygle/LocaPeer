@@ -248,4 +248,12 @@ class AdaptiveIntervalManagerTest {
     fun `no cadence heartbeat yet means none is pending`() {
         assertEquals(0L, remainingCadenceMs(0L, 5_000L, 300_000L))
     }
+
+    @Test
+    fun `the next regular pulse is not timed from a live one`() {
+        // Last regular heartbeat at t=100s, last live pulse at t=160s, and then the contact stopped watching.
+        assertEquals(100_000L, pulseAnchorMs(160_000L, 100_000L, liveView = false))
+        assertEquals(160_000L, pulseAnchorMs(160_000L, 100_000L, liveView = true))
+        assertEquals(160_000L, pulseAnchorMs(160_000L, 0L, liveView = false))
+    }
 }

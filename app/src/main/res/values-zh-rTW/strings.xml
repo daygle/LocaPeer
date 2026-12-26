@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">要停用 SOS 嗎？</string>
     <string name="map_sos_activate_msg">這會每 15 秒向您指定的 SOS 聯絡人廣播您的位置，直到停用為止。</string>
     <string name="map_sos_deactivate_msg">這會停止向您的緊急聯絡人進行高優先度位置廣播。</string>
+    <string name="map_sos_deactivate_told">系統會通知您的 SOS 聯絡人 SOS 已結束。</string>
     <string name="map_activate">啟動</string>
     <string name="map_deactivate">停用</string>
     <string name="map_cd_style">地圖樣式</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">有人</string>
     <string name="notif_sos_title">來自 %1$s 的 SOS！</string>
     <string name="notif_sos_text">%1$s 已在 (%2$s, %3$s) 啟動 SOS</string>
+    <string name="notif_sos_ended_title">SOS 已結束：%1$s</string>
+    <string name="notif_sos_ended_text">對方手機上的 SOS 已關閉。請與對方聯絡，確認一切安好。</string>
     <string name="notif_supervisor_request_title">%1$s 想請您擔任監督者</string>
     <string name="notif_supervisor_request_text">接受以允許來自此裝置的解鎖核准要求</string>
     <string name="notif_supervisor_request_big">接受後，%1$s 就能在受監督模式啟用時向您傳送解鎖核准要求。</string>
@@ -969,6 +972,7 @@
     <string name="map_location_off_title">位置已關閉</string>
     <string name="map_location_off_message">在開啟設備位置之前，無法更新或共享您的位置。</string>
     <string name="map_location_off_action">開啟設定</string>
+    <string name="map_warning_never">不再提醒</string>
     <string name="map_live">● 實況</string>
     <string name="map_live_session_ended">即時更新已達到時間上限。</string>
     <string name="map_live_resume">繼續</string>

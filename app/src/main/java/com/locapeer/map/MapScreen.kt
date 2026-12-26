@@ -1,5 +1,6 @@
 package com.locapeer.map
 
+import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
@@ -34,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.locapeer.R
 import com.locapeer.onboarding.PermissionManager
+import com.locapeer.onboarding.rememberPermissionRefusal
 import com.locapeer.ui.components.RelayStatusChip
 import com.locapeer.util.DisplayFormat
 import com.locapeer.util.GeoMath
@@ -104,26 +106,28 @@ fun MapScreen(
     var mapStyle by remember { mutableStateOf(if (systemDark) "DARK" else "LIGHT") }
     val isDark = mapStyle == "DARK"
 
-    // The device location master switch can be off even after every app permission is granted,
-    // in which case no fixes are ever produced and the map would silently show nothing. Watch it
-    // (re-reading on resume, since the user toggles it in system settings) so we can surface a
-    // banner prompting them to turn it back on. Only relevant once location permission is granted;
-    // the permission flow covers the not-granted case.
-    var locationServicesOff by remember { mutableStateOf(false) }
+    // Sharing can be on while something it needs is missing, and the map would not show it. Read
+    // again on resume: Android's own questions about these pause this screen, as its settings do.
+    var warning by remember { mutableStateOf<MapWarning?>(null) }
+    val sharingOn = mapSettings.sharingOn
+    val refreshWarning = { warning = MapWarning.current(context, sharingOn) }
     val locationCheckOwner = LocalLifecycleOwner.current
     // Key on context too: if LocalContext changes (e.g. Activity recreation) the effect restarts
-    // with the fresh context rather than reading location state through a stale one.
-    DisposableEffect(locationCheckOwner, context) {
-        fun refresh() {
-            locationServicesOff = PermissionManager.hasLocationPermission(context) &&
-                !PermissionManager.isLocationServicesEnabled(context)
-        }
-        refresh()
+    // with the fresh context rather than reading the state through a stale one.
+    DisposableEffect(locationCheckOwner, context, sharingOn) {
+        refreshWarning()
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) refresh()
+            if (event == Lifecycle.Event.ON_RESUME) refreshWarning()
         }
         locationCheckOwner.lifecycle.addObserver(observer)
         onDispose { locationCheckOwner.lifecycle.removeObserver(observer) }
+    }
+    val locationRefusal = rememberPermissionRefusal(Manifest.permission.ACCESS_FINE_LOCATION)
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        if (granted.values.none { it } && locationRefusal.onRefused()) PermissionManager.openAppDetailsSettings(context)
+        refreshWarning()
     }
 
     // Live updates are requested only for the contact whose pin is selected, and only while
@@ -226,18 +230,40 @@ fun MapScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // An SOS that is running stays switchable off even after its last SOS contact is
-            // removed (or unmarked): hiding the button then left no way to end it.
-            if (hasSosContacts || isSosActive || isSosStarting) {
-                SosButton(
-                    isActive = isSosActive,
-                    isStarting = isSosStarting,
-                    onClick = { showSosConfirm = true },
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .statusBarsPadding()
-                        .padding(16.dp)
+            // The SOS button goes below a warning, never under it.
+            Column(Modifier.align(Alignment.TopStart).fillMaxWidth()) {
+                MapWarningBanner(
+                    warning = warning,
+                    onFix = {
+                        when (it) {
+                            MapWarning.LOCATION_PERMISSION -> {
+                                locationRefusal.onAsk()
+                                locationPermissionLauncher.launch(PermissionManager.LOCATION_PERMISSIONS.toTypedArray())
+                            }
+                            MapWarning.LOCATION_OFF -> PermissionManager.openLocationSettings(context)
+                            MapWarning.BACKGROUND_LOCATION -> PermissionManager.openAppDetailsSettings(context)
+                            MapWarning.NOTIFICATIONS -> PermissionManager.openNotificationSettings(context)
+                            MapWarning.BATTERY -> PermissionManager.requestBatteryOptimizationExemption(context)
+                        }
+                    },
+                    onDismiss = { dismissed, forever ->
+                        dismissed.dismiss(context, forever)
+                        refreshWarning()
+                    }
                 )
+                // An SOS that is running stays switchable off even after its last SOS contact is
+                // removed (or unmarked): hiding the button then left no way to end it.
+                if (hasSosContacts || isSosActive || isSosStarting) {
+                    SosButton(
+                        isActive = isSosActive,
+                        isStarting = isSosStarting,
+                        onClick = { showSosConfirm = true },
+                        modifier = Modifier
+                            // A warning already keeps clear of the status bar.
+                            .then(if (warning != null) Modifier else Modifier.statusBarsPadding())
+                            .padding(16.dp)
+                    )
+                }
             }
 
             // Who is watching us live: opened by tapping our own eye-badged location dot.
@@ -264,7 +290,8 @@ fun MapScreen(
                     title = { Text(if (isSosActive) stringResource(R.string.map_sos_deactivate_title) else stringResource(R.string.map_sos_activate_title)) },
                     text = {
                         Text(
-                            if (isSosActive) stringResource(R.string.map_sos_deactivate_msg)
+                            if (isSosActive) stringResource(R.string.map_sos_deactivate_msg) +
+                                "\n\n" + stringResource(R.string.map_sos_deactivate_told)
                             else stringResource(R.string.map_sos_activate_msg)
                         )
                     },
@@ -430,71 +457,8 @@ fun MapScreen(
                     )
                 }
             }
-
-            LocationOffBanner(
-                visible = locationServicesOff,
-                onEnable = { PermissionManager.openLocationSettings(context) },
-                modifier = Modifier.align(Alignment.TopCenter)
-            )
         }
     }
-
-/**
- * A dismiss-free warning shown at the very top of the map when the device's location master
- * switch is off. Location fixes never arrive in that state, so the map would otherwise look
- * broken with no explanation; this tells the user what's wrong and routes them to fix it.
- */
-@Composable
-private fun LocationOffBanner(visible: Boolean, onEnable: () -> Unit, modifier: Modifier = Modifier) {
-    AnimatedVisibility(
-        visible = visible,
-        modifier = modifier,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
-    ) {
-        Surface(
-            color = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.LocationOff,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.map_location_off_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        stringResource(R.string.map_location_off_message),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                Button(
-                    onClick = onEnable,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                ) {
-                    Text(stringResource(R.string.map_location_off_action))
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun FriendListPanel(

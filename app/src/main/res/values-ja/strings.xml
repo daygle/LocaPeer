@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">SOSを解除しますか？</string>
     <string name="map_sos_activate_msg">解除されるまで、指定されたSOS連絡先に15秒ごとに現在地を配信します。</string>
     <string name="map_sos_deactivate_msg">緊急連絡先への優先度の高い位置配信を停止します。</string>
+    <string name="map_sos_deactivate_told">SOS連絡先に終了が通知されます。</string>
     <string name="map_activate">有効にする</string>
     <string name="map_deactivate">解除する</string>
     <string name="map_cd_style">マップスタイル</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">誰か</string>
     <string name="notif_sos_title">%1$sからのSOS！</string>
     <string name="notif_sos_text">%1$sが（%2$s、 %3$s）でSOSを発信しました</string>
+    <string name="notif_sos_ended_title">SOS終了: %1$s</string>
+    <string name="notif_sos_ended_text">相手のスマートフォンでSOSがオフになりました。連絡を取り、無事を確認してください。</string>
     <string name="notif_supervisor_request_title">%1$sがあなたの監視を求めています</string>
     <string name="notif_supervisor_request_text">このデバイスからのロック解除リクエストを承認するには同意してください</string>
     <string name="notif_supervisor_request_big">同意すると、監視モードが有効なときに%1$sがあなたにロック解除の承認リクエストを送信できるようになります。</string>
@@ -968,6 +971,7 @@
     <string name="map_location_off_title">位置情報がオフです</string>
     <string name="map_location_off_message">デバイスの位置情報をオンにするまで、現在地を更新または共有できません。</string>
     <string name="map_location_off_action">設定を開く</string>
+    <string name="map_warning_never">今後通知しない</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">ライブ更新が制限時間に達しました。</string>
     <string name="map_live_resume">再開</string>

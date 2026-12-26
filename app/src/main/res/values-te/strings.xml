@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS ని నిలిపివేయాలా?</string>
     <string name="map_sos_activate_msg">ఇది నిలిపివేయబడే వరకు ప్రతి 15 సెకన్లకు మీ నియమిత SOS పరిచయాలకు మీ స్థానాన్ని ప్రసారం చేస్తుంది.</string>
     <string name="map_sos_deactivate_msg">ఇది మీ అత్యవసర పరిచయాలకు అధిక-ప్రాధాన్యత స్థాన ప్రసారాన్ని ఆపివేస్తుంది.</string>
+    <string name="map_sos_deactivate_told">అది ముగిసిందని మీ SOS పరిచయాలకు తెలియజేయబడుతుంది.</string>
     <string name="map_activate">ప్రారంభించు</string>
     <string name="map_deactivate">నిలిపివేయి</string>
     <string name="map_cd_style">మ్యాప్ శైలి</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">ఎవరో ఒకరు</string>
     <string name="notif_sos_title">%1$s నుండి SOS!</string>
     <string name="notif_sos_text">%1$s (%2$s, %3$s) వద్ద SOSని ప్రారంభించారు</string>
+    <string name="notif_sos_ended_title">SOS ముగిసింది: %1$s</string>
+    <string name="notif_sos_ended_text">వారి ఫోన్‌లో SOS ఆఫ్ చేయబడింది. అంతా బాగానే ఉందో లేదో తెలుసుకోవడానికి సంప్రదించండి.</string>
     <string name="notif_supervisor_request_title">మిమ్మల్ని పర్యవేక్షకునిగా ఉండమని %1$s కోరుతున్నారు</string>
     <string name="notif_supervisor_request_text">ఈ పరికరం నుండి అన్‌లాక్ ఆమోద అభ్యర్థనలను అనుమతించడానికి ఆమోదించండి</string>
     <string name="notif_supervisor_request_big">పర్యవేక్షణ మోడ్ సక్రియంగా ఉన్నప్పుడు మీకు అన్‌లాక్ ఆమోద అభ్యర్థనలను పంపడానికి %1$s ని అనుమతించడానికి ఆమోదించండి.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">స్థానం ఆపివేయబడింది</string>
     <string name="map_location_off_message">మీరు పరికర స్థానాన్ని ఆన్ చేసే వరకు మీ స్థానం అప్‌డేట్ చేయబడదు లేదా భాగస్వామ్యం చేయబడదు.</string>
     <string name="map_location_off_action">సెట్టింగ్‌లను తెరువు</string>
+    <string name="map_warning_never">మళ్లీ గుర్తు చేయవద్దు</string>
     <string name="map_live">● ప్రత్యక్ష ప్రసారం</string>
     <string name="map_live_session_ended">లైవ్ అప్‌డేట్‌లు వాటి సమయ పరిమితిని చేరుకున్నాయి.</string>
     <string name="map_live_resume">కొనసాగించు</string>

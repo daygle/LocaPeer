@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS deaktivieren?</string>
     <string name="map_sos_activate_msg">Dies überträgt Ihren Standort alle 15 Sekunden an Ihre benannten SOS-Kontakte, bis es deaktiviert wird.</string>
     <string name="map_sos_deactivate_msg">Dies stoppt die hochpriorisierte Standortübertragung an Ihre Notfallkontakte.</string>
+    <string name="map_sos_deactivate_told">Ihre SOS-Kontakte werden informiert, dass es beendet ist.</string>
     <string name="map_activate">Aktivieren</string>
     <string name="map_deactivate">Deaktivieren</string>
     <string name="map_cd_style">Kartenstil</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Jemand</string>
     <string name="notif_sos_title">SOS von %1$s!</string>
     <string name="notif_sos_text">%1$s hat SOS bei (%2$s, %3$s) aktiviert</string>
+    <string name="notif_sos_ended_title">SOS beendet: %1$s</string>
+    <string name="notif_sos_ended_text">Das SOS wurde auf dem Telefon des Kontakts ausgeschaltet. Melden Sie sich, um zu prüfen, ob alles in Ordnung ist.</string>
     <string name="notif_supervisor_request_title">%1$s möchte Ihr Betreuer sein</string>
     <string name="notif_supervisor_request_text">Akzeptieren, um Entsperranfragen von diesem Gerät zuzulassen</string>
     <string name="notif_supervisor_request_big">Akzeptieren, um %1$s das Senden von Entsperranfragen zu ermöglichen, wenn der betreute Modus aktiv ist.</string>
@@ -983,6 +986,7 @@
     <string name="map_location_off_title">Standort ist ausgeschaltet</string>
     <string name="map_location_off_message">Dein Standort kann erst aktualisiert oder geteilt werden, wenn du den Gerätestandort einschaltest.</string>
     <string name="map_location_off_action">Einstellungen öffnen</string>
+    <string name="map_warning_never">Nicht mehr erinnern</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Live-Updates haben ihr Zeitlimit erreicht.</string>
     <string name="map_live_resume">Fortsetzen</string>

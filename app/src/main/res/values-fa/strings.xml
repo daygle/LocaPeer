@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS غیرفعال شود؟</string>
     <string name="map_sos_activate_msg">با این کار موقعیت شما هر ۱۵ ثانیه برای مخاطبین SOS تعیین‌شده ارسال می‌شود تا زمانی که غیرفعالش کنید.</string>
     <string name="map_sos_deactivate_msg">با این کار ارسال پراولویت موقعیت به مخاطبین اضطراری متوقف می‌شود.</string>
+    <string name="map_sos_deactivate_told">به مخاطبین SOS شما اطلاع داده می‌شود که پایان یافته است.</string>
     <string name="map_activate">فعال‌سازی</string>
     <string name="map_deactivate">غیرفعال‌سازی</string>
     <string name="map_cd_style">سبک نقشه</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">شخصی</string>
     <string name="notif_sos_title">SOS از %1$s!</string>
     <string name="notif_sos_text">%1$s در (%2$s, %3$s) وضعیت SOS را فعال کرده است</string>
+    <string name="notif_sos_ended_title">SOS پایان یافت: %1$s</string>
+    <string name="notif_sos_ended_text">SOS در تلفن مخاطب خاموش شد. تماس بگیرید تا مطمئن شوید همه‌چیز خوب است.</string>
     <string name="notif_supervisor_request_title">%1$s می‌خواهد شما ناظرش باشید</string>
     <string name="notif_supervisor_request_text">برای اجازه‌دادن به درخواست‌های تأیید بازکردن قفل از این دستگاه، بپذیرید</string>
     <string name="notif_supervisor_request_big">بپذیرید تا %1$s بتواند در حالت تحت نظارت برایتان درخواست تأیید بازکردن قفل بفرستد.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">مکان خاموش است</string>
     <string name="map_location_off_message">موقعیت شما تا زمانی که موقعیت دستگاه را روشن نکنید، قابل به‌روزرسانی یا اشتراک‌گذاری نیست.</string>
     <string name="map_location_off_action">باز کردن تنظیمات</string>
+    <string name="map_warning_never">دیگر یادآوری نشود</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">به‌روزرسانی‌های زنده به محدودیت زمانی خود رسیدند.</string>
     <string name="map_live_resume">ادامه</string>

@@ -530,6 +530,7 @@
     <string name="map_sos_deactivate_title">לבטל SOS?</string>
     <string name="map_sos_activate_msg">פעולה זו תשדר את מיקומך כל 15 שניות לאנשי הקשר של SOS שהוגדרו עד לביטול.</string>
     <string name="map_sos_deactivate_msg">פעולה זו תעצור את שידור המיקום בעדיפות גבוהה לאנשי הקשר לשעת חירום.</string>
+    <string name="map_sos_deactivate_told">אנשי הקשר ל-SOS יקבלו הודעה שהוא הסתיים.</string>
     <string name="map_activate">הפעל</string>
     <string name="map_deactivate">בטל</string>
     <string name="map_cd_style">סגנון מפה</string>
@@ -746,6 +747,8 @@
     <string name="notif_someone">מישהו</string>
     <string name="notif_sos_title">‏SOS מ-%1$s!</string>
     <string name="notif_sos_text">‏%1$s הפעיל SOS ב-(%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">‏SOS הסתיים: %1$s</string>
+    <string name="notif_sos_ended_text">ה-SOS כובה בטלפון של איש הקשר. צרו קשר כדי לוודא שהכול בסדר.</string>
     <string name="notif_supervisor_request_title">‏%1$s רוצה שתהיה המפקח שלו</string>
     <string name="notif_supervisor_request_text">אשר כדי לאפשר בקשות אישור ביטול נעילה ממכשיר זה</string>
     <string name="notif_supervisor_request_big">אשר כדי לאפשר ל-%1$s לשלוח לך בקשות אישור ביטול נעילה כאשר מצב מפוקח פעיל.</string>
@@ -999,6 +1002,7 @@
     <string name="map_location_off_title">המיקום כבוי</string>
     <string name="map_location_off_message">לא ניתן לעדכן או לשתף את המיקום שלך עד שתפעיל את מיקום המכשיר.</string>
     <string name="map_location_off_action">פתח הגדרות</string>
+    <string name="map_warning_never">אין להזכיר שוב</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">העדכונים החיים הגיעו למגבלת הזמן שלהם.</string>
     <string name="map_live_resume">המשך</string>

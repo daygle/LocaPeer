@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS o‘chirilsinmi?</string>
     <string name="map_sos_activate_msg">Bu o‘chirilmaguncha joylashuvingizni har 15 soniyada tayinlangan SOS kontaktlaringizga yuboradi.</string>
     <string name="map_sos_deactivate_msg">Bu favqulodda kontaktlaringizga yuqori ustuvorlikdagi joylashuv uzatishni to‘xtatadi.</string>
+    <string name="map_sos_deactivate_told">SOS kontaktlaringizga uning tugagani haqida xabar beriladi.</string>
     <string name="map_activate">Yoqish</string>
     <string name="map_deactivate">O‘chirish</string>
     <string name="map_cd_style">Xarita uslubi</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Kimdir</string>
     <string name="notif_sos_title">%1$s-dan SOS!</string>
     <string name="notif_sos_text">%1$s (%2$s, %3$s) nuqtasida SOS signalini yoqdi</string>
+    <string name="notif_sos_ended_title">SOS tugadi: %1$s</string>
+    <string name="notif_sos_ended_text">Kontakt telefonida SOS o‘chirildi. Hammasi joyida ekanini bilish uchun bog‘laning.</string>
     <string name="notif_supervisor_request_title">%1$s sizning nazoratchingiz bo‘lmoqchi</string>
     <string name="notif_supervisor_request_text">Ushbu qurilmadan qulfdan chiqarish so‘rovlarini tasdiqlashga kelishish</string>
     <string name="notif_supervisor_request_big">Nazorat rejimi faol bo‘lganda %1$s-ga qulfdan chiqarish so‘rovlarini yuborishga ruxsat berish uchun qabul qiling.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">Joylashuv o\'chirilgan</string>
     <string name="map_location_off_message">Qurilmaning joylashuv xizmatini yoqmaguningizcha, joylashuvingiz yangilanmaydi va ulashilmaydi.</string>
     <string name="map_location_off_action">Sozlamalarni ochish</string>
+    <string name="map_warning_never">Boshqa eslatilmasin</string>
     <string name="map_live">● Jonli</string>
     <string name="map_live_session_ended">Jonli yangilanishlar vaqt chegarasiga yetdi.</string>
     <string name="map_live_resume">Davom ettirish</string>

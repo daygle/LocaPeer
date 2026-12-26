@@ -15,8 +15,8 @@ private const val CLOCK_RIGHT_MS = 60_000L
     // (deviceId, timestamp) serves the per-contact lookups (duplicate check, latest position,
     // day history) and plain deviceId filters alike; timestamp alone serves retention deletes.
     // (status, deviceId, timestamp) is the covering index for the latest-accepted-reading-per-
-    // contact query, which groups by deviceId and takes MAX(timestamp): without it that query
-    // reads every stored heartbeat row on every ping.
+    // contact query (LATEST_HEARTBEAT_PER_DEVICE_SQL): without it that query reads every stored
+    // heartbeat row on every ping.
     indices = [
         Index("deviceId", "timestamp"),
         Index("timestamp"),

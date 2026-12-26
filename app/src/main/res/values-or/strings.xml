@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS ବନ୍ଦ କରିବେ କି?</string>
     <string name="map_sos_activate_msg">ଏହା ବନ୍ଦ ନ ହେବା ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କର ନିର୍ଦ୍ଧାରିତ SOS ସମ୍ପର୍କମାନଙ୍କୁ ପ୍ରତି ୧୫ ସେକେଣ୍ଡରେ ଆପଣଙ୍କର ସ୍ଥାନ ପ୍ରସାରଣ କରିବ ।</string>
     <string name="map_sos_deactivate_msg">ଏହା ଆପଣଙ୍କ ଜରୁରୀକାଳୀନ ସମ୍ପର୍କଗୁଡ଼ିକୁ ଉଚ୍ଚ-ପ୍ରାଥମିକତା ସ୍ଥାନ ପ୍ରସାରଣ ବନ୍ଦ କରିଦେବ ।</string>
+    <string name="map_sos_deactivate_told">ଏହା ସମାପ୍ତ ହୋଇଛି ବୋଲି ଆପଣଙ୍କ SOS ସମ୍ପର୍କମାନଙ୍କୁ ଜଣାଯିବ।</string>
     <string name="map_activate">ସକ୍ରିୟ କରନ୍ତୁ</string>
     <string name="map_deactivate">ବନ୍ଦ କରନ୍ତୁ</string>
     <string name="map_cd_style">ମାନଚିତ୍ର ଶୈଳୀ</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">କେହି ଜଣେ</string>
     <string name="notif_sos_title">%1$s ଙ୍କ ଠାରୁ SOS !</string>
     <string name="notif_sos_text">%1$s (%2$s, %3$s) ରେ SOS ସକ୍ରିୟ କରିଛନ୍ତି</string>
+    <string name="notif_sos_ended_title">SOS ସମାପ୍ତ: %1$s</string>
+    <string name="notif_sos_ended_text">ସେମାନଙ୍କ ଫୋନରେ SOS ବନ୍ଦ କରାଯାଇଛି। ସବୁ ଠିକ୍ ଅଛି କି ନାହିଁ ଜାଣିବାକୁ ଯୋଗାଯୋଗ କରନ୍ତୁ।</string>
     <string name="notif_supervisor_request_title">%1$s ଆପଣଙ୍କର ପର୍ଯ୍ୟବେକ୍ଷକ ହେବାକୁ ଚାହୁଁଛନ୍ତି</string>
     <string name="notif_supervisor_request_text">ଏହି ଡିଭାଇସରୁ ଅନଲକ୍ ଅନୁମୋଦନ ଅନୁରୋଧକୁ ଅନୁମତି ଦେବା ପାଇଁ ଗ୍ରହଣ କରନ୍ତୁ</string>
     <string name="notif_supervisor_request_big">ତଦାରଖ ମୋଡ୍ ସକ୍ରିୟ ଥିବା ବେଳେ %1$s ଆପଣଙ୍କୁ ଅନଲକ୍ ଅନୁମୋଦନ ଅନୁରୋଧ ପଠାଇବାକୁ ଅନୁମତି ଦେବା ପାଇଁ ଗ୍ରହଣ କରନ୍ତୁ ।</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">ସ୍ଥାନ ବନ୍ଦ ଅଛି</string>
     <string name="map_location_off_message">ଆପଣ ଡିଭାଇସ୍ ସ୍ଥାନ ଚାଲୁ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ସ୍ଥାନ ଅପଡେଟ୍ କିମ୍ବା ସେୟାର କରାଯାଇ ପାରିବ ନାହିଁ।</string>
     <string name="map_location_off_action">ସେଟିଂସମୂହ ଖୋଲନ୍ତୁ</string>
+    <string name="map_warning_never">ପୁଣି ମନେ ପକାନ୍ତୁ ନାହିଁ</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">ଲାଇଭ୍ ଅପଡେଟ୍ ସେମାନଙ୍କ ସମୟ ସୀମାରେ ପହଞ୍ଚିଛି।</string>
     <string name="map_live_resume">ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ</string>

@@ -8,10 +8,18 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PendingMessageDao {
 
-    /** Ids of a relay's queued rows, oldest first. A flush loads each row only as it sends it: a
-     *  row can hold a photo, so a long backlog must not be read into memory at once. */
-    @Query("SELECT id FROM pending_messages WHERE relayUrl = :relayUrl ORDER BY id ASC")
-    suspend fun getIdsForRelay(relayUrl: String): List<Long>
+    /**
+     * Ids of a relay's queued rows in the order to send them: first those matching [urgentPattern]
+     * (SOS alerts), the newest of them first, so contacts get the alert and the latest position before
+     * any backlog. The rest follow, oldest first. A flush loads each row only as it sends it: a row can
+     * hold a photo, so a long backlog must not be read into memory at once.
+     */
+    @Query(
+        "SELECT id FROM (SELECT id, substr(content, 1, 400) LIKE :urgentPattern AS urgent " +
+            "FROM pending_messages WHERE relayUrl = :relayUrl) " +
+            "ORDER BY urgent DESC, CASE WHEN urgent THEN -id ELSE id END"
+    )
+    suspend fun getSendOrder(relayUrl: String, urgentPattern: String): List<Long>
 
     /** A queued row, or null once it was sent or purged. */
     @Query("SELECT * FROM pending_messages WHERE id = :id")

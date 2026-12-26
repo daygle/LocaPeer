@@ -230,7 +230,10 @@ class SettingsViewModel @Inject constructor(
 
     fun clearLocationHistory() {
         // Rejected readings live in the same table, so this clears them too.
-        launchToCompletion { heartbeatDao.deleteAll() }
+        launchToCompletion {
+            com.locapeer.subscriber.DeletedLocations.record(context, deviceId = null, System.currentTimeMillis())
+            heartbeatDao.deleteAll()
+        }
     }
 
     fun clearMessageHistory() {
@@ -948,8 +951,12 @@ class SettingsViewModel @Inject constructor(
                 //    camera position live in their own stores, outside the settings store.
                 val _ = runCatching { proximityStateStore.clearAll() }
                 val _ = runCatching { com.locapeer.map.clearMapPrefs(context) }
+                val _ = runCatching { com.locapeer.map.MapWarning.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.SeenArrivals.clearAll(context) }
+                val _ = runCatching { com.locapeer.subscriber.SosAlerts.clearAll(context) }
+                val _ = runCatching { com.locapeer.subscriber.SosEnds.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.PeerQuietPeriods.clearAll(context) }
+                val _ = runCatching { com.locapeer.subscriber.DeletedLocations.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.clearAllMissedHeartbeatAlertState(context) }
                 val _ = runCatching { com.locapeer.peer.OutdatedContacts.clearAll(context) }
                 val _ = runCatching { com.locapeer.beacon.SharingStoppedNotice.clearAll(context) }

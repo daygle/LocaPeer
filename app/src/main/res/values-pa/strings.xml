@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS ਬੰਦ ਕਰੀਏ?</string>
     <string name="map_sos_activate_msg">ਇਹ ਤੁਹਾਡੇ ਨਿਰਧਾਰਤ SOS ਸੰਪਰਕਾਂ ਨੂੰ ਹਰ 15 ਸਕਿੰਟਾਂ ਬਾਅਦ ਤੁਹਾਡਾ ਟਿਕਾਣਾ ਪ੍ਰਸਾਰਿਤ ਕਰੇਗਾ ਜਦੋਂ ਤੱਕ ਇਸਨੂੰ ਬੰਦ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ।</string>
     <string name="map_sos_deactivate_msg">ਇਹ ਤੁਹਾਡੇ ਐਮਰਜੈਂਸੀ ਸੰਪਰਕਾਂ ਨੂੰ ਉੱਚ-ਪ੍ਰਾਥਮਿਕਤਾ ਟਿਕਾਣਾ ਪ੍ਰਸਾਰਣ ਬੰਦ ਕਰ ਦੇਵੇਗਾ।</string>
+    <string name="map_sos_deactivate_told">ਤੁਹਾਡੇ SOS ਸੰਪਰਕਾਂ ਨੂੰ ਦੱਸਿਆ ਜਾਵੇਗਾ ਕਿ ਇਹ ਖਤਮ ਹੋ ਗਿਆ ਹੈ।</string>
     <string name="map_activate">ਚਾਲੂ ਕਰੋ</string>
     <string name="map_deactivate">ਬੰਦ ਕਰੋ</string>
     <string name="map_cd_style">ਨਕਸ਼ੇ ਦੀ ਸ਼ੈਲੀ</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">ਕੋਈ</string>
     <string name="notif_sos_title">%1$s ਤੋਂ SOS!</string>
     <string name="notif_sos_text">%1$s ਨੇ (%2$s, %3$s) \'ਤੇ SOS ਚਾਲੂ ਕਰ ਦਿੱਤਾ ਹੈ</string>
+    <string name="notif_sos_ended_title">SOS ਖਤਮ ਹੋਇਆ: %1$s</string>
+    <string name="notif_sos_ended_text">ਉਹਨਾਂ ਦੇ ਫ਼ੋਨ \'ਤੇ SOS ਬੰਦ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਸਭ ਠੀਕ ਹੈ ਜਾਂ ਨਹੀਂ, ਇਹ ਜਾਣਨ ਲਈ ਸੰਪਰਕ ਕਰੋ।</string>
     <string name="notif_supervisor_request_title">%1$s ਤੁਹਾਨੂੰ ਆਪਣਾ ਨਿਗਰਾਨ ਬਣਾਉਣਾ ਚਾਹੁੰਦਾ ਹੈ</string>
     <string name="notif_supervisor_request_text">ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਅਨਲੌਕ ਪ੍ਰਵਾਨਗੀ ਬੇਨਤੀਆਂ ਦੀ ਆਗਿਆ ਦੇਣ ਲਈ ਸਵੀਕਾਰ ਕਰੋ</string>
     <string name="notif_supervisor_request_big">ਜਦੋਂ ਨਿਗਰਾਨੀ ਮੋਡ ਸਰਗਰਮ ਹੋਵੇ ਤਾਂ %1$s ਨੂੰ ਤੁਹਾਨੂੰ ਅਨਲੌਕ ਪ੍ਰਵਾਨਗੀ ਬੇਨਤੀਆਂ ਭੇਜਣ ਦੀ ਆਗਿਆ ਦੇਣ ਲਈ ਸਵੀਕਾਰ ਕਰੋ।</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">ਟਿਕਾਣਾ ਬੰਦ ਹੈ</string>
     <string name="map_location_off_message">ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਡਿਵਾਈਸ ਟਿਕาਣਾ ਚਾਲੂ ਨਹੀਂ ਕਰਦੇ, ਤੁਹਾਡੀ ਸਥਿਤੀ ਅੱਪਡੇਟ ਜਾਂ ਸਾਂਝੀ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ।</string>
     <string name="map_location_off_action">ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ</string>
+    <string name="map_warning_never">ਦੁਬਾਰਾ ਯਾਦ ਨਾ ਕਰਵਾਓ</string>
     <string name="map_live">● ਲਾਈਵ</string>
     <string name="map_live_session_ended">ਲਾਈਵ ਅੱਪਡੇਟ ਆਪਣੀ ਸਮਾਂ ਸੀਮਾ ਤੱਕ ਪਹੁੰਚ ਗਏ।</string>
     <string name="map_live_resume">ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ</string>

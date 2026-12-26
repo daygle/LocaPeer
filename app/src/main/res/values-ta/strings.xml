@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS-ஐ முடக்கவா?</string>
     <string name="map_sos_activate_msg">இது முடக்கப்படும் வரை உங்கள் இருப்பிடத்தை ஒவ்வொரு 15 வினாடிக்கும் உங்கள் நியமிக்கப்பட்ட SOS தொடர்புகளுக்கு ஒளிபரப்பும்.</string>
     <string name="map_sos_deactivate_msg">இது உங்கள் அவசரத் தொடர்புகளுக்கான உயர் முன்னுரிமை இருப்பிட ஒளிபரப்பை நிறுத்தும்.</string>
+    <string name="map_sos_deactivate_told">அது முடிந்துவிட்டதாக உங்கள் SOS தொடர்புகளுக்குத் தெரிவிக்கப்படும்.</string>
     <string name="map_activate">செயல்படுத்து</string>
     <string name="map_deactivate">முடக்கு</string>
     <string name="map_cd_style">வரைபட நடை</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">யாரோ ஒருவர்</string>
     <string name="notif_sos_title">%1$s இடமிருந்து SOS!</string>
     <string name="notif_sos_text">%1$s (%2$s, %3$s) இல் SOS-ஐச் செயல்படுத்தியுள்ளார்</string>
+    <string name="notif_sos_ended_title">SOS முடிந்தது: %1$s</string>
+    <string name="notif_sos_ended_text">அவர்களின் ஃபோனில் SOS முடக்கப்பட்டது. எல்லாம் நலமா என்பதை அறியத் தொடர்புகொள்ளவும்.</string>
     <string name="notif_supervisor_request_title">%1$s உங்கள் மேற்பார்வையாளராக இருக்க விரும்புகிறார்</string>
     <string name="notif_supervisor_request_text">இந்தச் சாதனத்திலிருந்து திறத்தல் ஒப்புதல் கோரிக்கைகளை அனுமதிக்க ஏற்றுக் கொள்ளவும்</string>
     <string name="notif_supervisor_request_big">மேற்பார்வை பயன்முறை செயலில் இருக்கும்போது %1$s உங்களுக்குத் திறத்தல் ஒப்புதல் கோரிக்கைகளை அனுப்ப அனுமதிக்க ஏற்றுக் கொள்ளவும்.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">இருப்பிடம் முடக்கப்பட்டுள்ளது</string>
     <string name="map_location_off_message">சாதன இருப்பிடத்தை நீங்கள் ஆன் செய்யும் வரை உங்கள் நிலையைப் புதுப்பிக்கவோ பகிரவோ முடியாது.</string>
     <string name="map_location_off_action">அமைப்புகளைத் திற</string>
+    <string name="map_warning_never">மீண்டும் நினைவூட்ட வேண்டாம்</string>
     <string name="map_live">● நேரலை</string>
     <string name="map_live_session_ended">நேரலை புதுப்பிப்புகள் நேர வரம்பை அடைந்தன.</string>
     <string name="map_live_resume">மீண்டும் தொடங்கு</string>

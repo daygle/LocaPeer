@@ -522,6 +522,7 @@
     <string name="map_sos_deactivate_title">Desativar SOS?</string>
     <string name="map_sos_activate_msg">Isso transmitirá sua localização a cada 15 segundos para seus contatos de SOS designados até que seja desativado.</string>
     <string name="map_sos_deactivate_msg">Isso interromperá a transmissão de localização de alta prioridade para seus contatos de emegência.</string>
+    <string name="map_sos_deactivate_told">Seus contatos de SOS serão avisados de que ele terminou.</string>
     <string name="map_activate">Ativar</string>
     <string name="map_deactivate">Desativar</string>
     <string name="map_cd_style">Estilo do Mapa</string>
@@ -732,6 +733,8 @@
     <string name="notif_someone">Alguém</string>
     <string name="notif_sos_title">SOS de %1$s!</string>
     <string name="notif_sos_text">%1$s ativou o SOS em (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS encerrado: %1$s</string>
+    <string name="notif_sos_ended_text">O SOS foi desativado no telefone do contato. Entre em contato para verificar se está tudo bem.</string>
     <string name="notif_supervisor_request_title">%1$s quer ser seu supervisor</string>
     <string name="notif_supervisor_request_text">Aceite para permitir solicitações de aprovação de desbloqueio deste dispositivo</string>
     <string name="notif_supervisor_request_big">Aceite para permitir que %1$s envie solicitações de aprovação de desbloqueio quando o modo supervisionado estiver ativo.</string>
@@ -982,6 +985,7 @@
     <string name="map_location_off_title">A localização está desativada</string>
     <string name="map_location_off_message">Sua posição não pode ser atualizada ou compartilhada até que você ative a localização do dispositivo.</string>
     <string name="map_location_off_action">Abrir configurações</string>
+    <string name="map_warning_never">Não lembrar novamente</string>
     <string name="map_live">● Ao vivo</string>
     <string name="map_live_session_ended">As atualizações ao vivo atingiram o limite de tempo.</string>
     <string name="map_live_resume">Retomar</string>

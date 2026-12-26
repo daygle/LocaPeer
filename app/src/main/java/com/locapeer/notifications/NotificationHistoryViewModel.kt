@@ -19,6 +19,10 @@ class NotificationHistoryViewModel @Inject constructor(
     val records: StateFlow<List<NotificationRecordEntity>?> = dao.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
 
+    fun delete(record: NotificationRecordEntity) {
+        viewModelScope.launch { dao.delete(record.id) }
+    }
+
     fun clear() {
         viewModelScope.launch { dao.deleteAll() }
     }

@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">Disattivare SOS?</string>
     <string name="map_sos_activate_msg">Questo trasmetterà la tua posizione ogni 15 secondi ai tuoi contatti SOS designati fino alla disattivazione.</string>
     <string name="map_sos_deactivate_msg">Questo interromperà la trasmissione della posizione ad alta priorità ai tuoi contatti di emergenza.</string>
+    <string name="map_sos_deactivate_told">I tuoi contatti SOS saranno informati che è terminato.</string>
     <string name="map_activate">Attiva</string>
     <string name="map_deactivate">Disattiva</string>
     <string name="map_cd_style">Stile mappa</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Qualcuno</string>
     <string name="notif_sos_title">SOS da %1$s!</string>
     <string name="notif_sos_text">%1$s ha attivato l\'SOS presso (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS terminato: %1$s</string>
+    <string name="notif_sos_ended_text">L\'SOS è stato disattivato sul telefono del contatto. Contattalo per verificare che vada tutto bene.</string>
     <string name="notif_supervisor_request_title">%1$s vuole essere il tuo supervisore</string>
     <string name="notif_supervisor_request_text">Accetta per consentire le richieste di sblocco da questo dispositivo</string>
     <string name="notif_supervisor_request_big">Accetta per consentire a %1$s di inviarti richieste di approvazione per lo sblocco quando la modalità supervisionata è attiva.</string>
@@ -983,6 +986,7 @@
     <string name="map_location_off_title">La posizione è disattivata</string>
     <string name="map_location_off_message">La tua posizione non può essere aggiornata o condivisa finché non attivi la posizione del dispositivo.</string>
     <string name="map_location_off_action">Apri impostazioni</string>
+    <string name="map_warning_never">Non ricordarmelo più</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Gli aggiornamenti in tempo reale hanno raggiunto il limite di tempo.</string>
     <string name="map_live_resume">Riprendi</string>

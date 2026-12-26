@@ -105,6 +105,15 @@ class GiftWrapTest {
         assertTrue("content must not show the inner event", "hello" !in first.content.substringAfterLast('|'))
     }
 
+    @Test fun `an event that was held back is dated after it was written`() {
+        val inner = dm()
+        for (heldBackS in listOf(60L, 600L, 3_600L, 24 * 3_600L)) repeat(20) {
+            val now = inner.createdAt + heldBackS
+            val wrap = GiftWrap.wrap(inner, bob.pub, alice.priv, crypto, ephemeral = false, nowSec = now)
+            assertTrue(wrap.createdAt in maxOf(inner.createdAt + 1, now - GIFT_WRAP_MAX_BACKDATE_S)..now)
+        }
+    }
+
     @Test fun `ephemeral signals use the ephemeral kind dated now`() {
         val wrap = GiftWrap.wrap(dm(kind = NostrEventKind.TYPING), bob.pub, alice.priv, crypto, ephemeral = true, nowSec = 1_800_000_000L)
 

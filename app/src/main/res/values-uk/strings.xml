@@ -539,6 +539,7 @@
     <string name="map_sos_deactivate_title">Вимкнути SOS?</string>
     <string name="map_sos_activate_msg">Ваше місцезнаходження передаватиметься кожні 15 секунд вибраним SOS-контактам до вимкнення.</string>
     <string name="map_sos_deactivate_msg">Пріоритетне передавання місцезнаходження екстреним контактам буде зупинено.</string>
+    <string name="map_sos_deactivate_told">Ваші контакти для SOS отримають сповіщення про завершення.</string>
     <string name="map_activate">Увімкнути</string>
     <string name="map_deactivate">Вимкнути</string>
     <string name="map_cd_style">Стиль мапи</string>
@@ -759,6 +760,8 @@
     <string name="notif_someone">Хтось</string>
     <string name="notif_sos_title">SOS від %1$s!</string>
     <string name="notif_sos_text">%1$s увімкнув(-ла) SOS у точці (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS завершено: %1$s</string>
+    <string name="notif_sos_ended_text">SOS вимкнено на телефоні контакту. Зв\'яжіться, щоб переконатися, що все гаразд.</string>
     <string name="notif_supervisor_request_title">%1$s просить вас стати наглядачем</string>
     <string name="notif_supervisor_request_text">Прийміть, щоб дозволити запити на схвалення розблокування з цього пристрою</string>
     <string name="notif_supervisor_request_big">Прийміть, щоб %1$s міг(могла) надсилати вам запити на схвалення розблокування в контрольованому режимі.</string>
@@ -1014,6 +1017,7 @@
     <string name="map_location_off_title">Місцезнаходження вимкнено</string>
     <string name="map_location_off_message">Ваше місцезнаходження не може бути оновлено або передано, поки ви не ввімкнете геолокацію на пристрої.</string>
     <string name="map_location_off_action">Відкрити налаштування</string>
+    <string name="map_warning_never">Більше не нагадувати</string>
     <string name="map_live">● Наживо</string>
     <string name="map_live_session_ended">Оновлення в реальному часі досягли ліміту часу.</string>
     <string name="map_live_resume">Відновити</string>

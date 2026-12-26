@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">I-deactivate ang SOS?</string>
     <string name="map_sos_activate_msg">Ibro-broadcast nito ang iyong lokasyon kada 15 segundo sa iyong mga itinalagang SOS contact hanggang sa i-deactivate.</string>
     <string name="map_sos_deactivate_msg">Ihihinto nito ang high-priority na broadcast ng lokasyon sa iyong mga emergency contact.</string>
+    <string name="map_sos_deactivate_told">Sasabihan ang iyong mga kontak sa SOS na tapos na ito.</string>
     <string name="map_activate">I-activate</string>
     <string name="map_deactivate">I-deactivate</string>
     <string name="map_cd_style">Estilo ng Mapa</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">May isang tao</string>
     <string name="notif_sos_title">SOS mula kay %1$s!</string>
     <string name="notif_sos_text">Na-activate ni %1$s ang SOS sa (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">Tapos na ang SOS: %1$s</string>
+    <string name="notif_sos_ended_text">Na-off ang SOS sa kanilang telepono. Makipag-ugnayan para matiyak na maayos ang lahat.</string>
     <string name="notif_supervisor_request_title">Gusto ni %1$s na ikaw ang maging superbisor niya</string>
     <string name="notif_supervisor_request_text">Tanggapin para payagan ang mga kahilingan sa pag-apruba ng unlock mula sa device na ito</string>
     <string name="notif_supervisor_request_big">Tanggapin para payagan si %1$s na magpadala sa iyo ng mga kahilingan sa pag-apruba ng unlock kapag aktibo ang supervised mode.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">Naka-off ang lokasyon</string>
     <string name="map_location_off_message">Hindi ma-update o maibahagi ang iyong posisyon hangga\'t hindi mo binubuksan ang lokasyon ng device.</string>
     <string name="map_location_off_action">Buksan ang mga setting</string>
+    <string name="map_warning_never">Huwag nang ipaalala muli</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Naabot na ng mga live na update ang kanilang limitasyon sa oras.</string>
     <string name="map_live_resume">Ituloy</string>

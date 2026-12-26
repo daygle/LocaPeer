@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">Απενεργοποίηση SOS;</string>
     <string name="map_sos_activate_msg">Αυτό θα μεταδίδει την τοποθεσία σας κάθε 15 δευτερόλεπτα στις καθορισμένες επαφές SOS μέχρι να απενεργοποιηθεί.</string>
     <string name="map_sos_deactivate_msg">Αυτό θα σταματήσει τη μετάδοση υψηλής προτεραιότητας στις επαφές έκτακτης ανάγκης.</string>
+    <string name="map_sos_deactivate_told">Οι επαφές SOS θα ενημερωθούν ότι έληξε.</string>
     <string name="map_activate">Ενεργοποίηση</string>
     <string name="map_deactivate">Απενεργοποίηση</string>
     <string name="map_cd_style">Στυλ χάρτη</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Κάποιος</string>
     <string name="notif_sos_title">SOS από τον/την %1$s!</string>
     <string name="notif_sos_text">Ο/Η %1$s ενεργοποίησε SOS στο (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">Το SOS έληξε: %1$s</string>
+    <string name="notif_sos_ended_text">Το SOS απενεργοποιήθηκε στο τηλέφωνο της επαφής. Επικοινωνήστε για να βεβαιωθείτε ότι όλα είναι καλά.</string>
     <string name="notif_supervisor_request_title">Ο/Η %1$s θέλει να γίνετε επόπτης του/της</string>
     <string name="notif_supervisor_request_text">Αποδεχθείτε για να επιτρέπονται αιτήματα έγκρισης ξεκλειδώματος από αυτή τη συσκευή</string>
     <string name="notif_supervisor_request_big">Αποδεχθείτε για να μπορεί ο/η %1$s να σας στέλνει αιτήματα έγκρισης ξεκλειδώματος όταν είναι ενεργή η εποπτευόμενη λειτουργία.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">Η τοποθεσία είναι απενεργοποιημένη</string>
     <string name="map_location_off_message">Η τοποθεσία σας δεν μπορεί να ενημερωθεί ή να κοινοποιηθεί έως ότου ενεργοποιήσετε την τοποθεσία της συσκευής.</string>
     <string name="map_location_off_action">Άνοιγμα ρυθμίσεων</string>
+    <string name="map_warning_never">Να μην υπενθυμιστεί ξανά</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Οι ζωντανές ενημερώσεις έφτασαν το χρονικό τους όριο.</string>
     <string name="map_live_resume">Συνέχεια</string>

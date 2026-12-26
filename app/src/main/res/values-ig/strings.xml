@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">Gbanyụọ SOS?</string>
     <string name="map_sos_activate_msg">Nke a ga-agbasa ebe ị nọ kwa sekọnd 15 gaa na kọntaktị SOS gị a họpụtara ruo mgbe agbanyụrụ ya.</string>
     <string name="map_sos_deactivate_msg">Nke a ga-akwụsị mgbasa ozi ebe kacha mkpa gaa na kọntaktị mberede gị.</string>
+    <string name="map_sos_deactivate_told">A ga-agwa ndị kọntaktị SOS gị na ọ gwụla.</string>
     <string name="map_activate">Gbanye</string>
     <string name="map_deactivate">Gbanyụọ</string>
     <string name="map_cd_style">Ụdị Map</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">Mmadụ</string>
     <string name="notif_sos_title">SOS sitere na %1$s!</string>
     <string name="notif_sos_text">%1$s agbanyela SOS na (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS agwụla: %1$s</string>
+    <string name="notif_sos_ended_text">Agbanyụọla SOS na ekwentị ha. Kpọtụrụ ha ka ị mara ma ihe niile ọ dị mma.</string>
     <string name="notif_supervisor_request_title">%1$s chọrọ ka ị bụrụ onye nlekọta ha</string>
     <string name="notif_supervisor_request_text">Nabata ka ị kwe ka arịrịọ nnabata mmepe site na ngwaọrụ a</string>
     <string name="notif_supervisor_request_big">Nabata ka ị kwe ka %1$s na-ezitere gị arịrịọ nnabata mmepe mgbe ọnọdụ nlekọta na-arụ ọrụ.</string>
@@ -969,6 +972,7 @@
     <string name="map_location_off_title">Agbanyụrụla ebe</string>
     <string name="map_location_off_message">A pụghị imelite ma ọ bụ kesaa ọnọdụ gị ruo mgbe ịgbanyere ọnọdụ ngwaọrụ ahụ.</string>
     <string name="map_location_off_action">Mepee ntọala</string>
+    <string name="map_warning_never">Echetarala m ọzọ</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Mmelite ndụ eruola oke oge ha.</string>
     <string name="map_live_resume">Gaa n\'ihu</string>

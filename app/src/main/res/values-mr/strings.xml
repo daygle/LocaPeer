@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS निष्क्रिय करायचा?</string>
     <string name="map_sos_activate_msg">हे निष्क्रिय होईपर्यंत दर 15 सेकंदांनी तुमच्या नियुक्त SOS संपर्कांना तुमचे स्थान प्रसारित करेल.</string>
     <string name="map_sos_deactivate_msg">हे तुमच्या आणीबाणीच्या संपर्कांना उच्च-प्राधान्य स्थान प्रसारण थांबवेल.</string>
+    <string name="map_sos_deactivate_told">तो संपल्याचे तुमच्या SOS संपर्कांना कळवले जाईल.</string>
     <string name="map_activate">सक्रिय करा</string>
     <string name="map_deactivate">निष्क्रिय करा</string>
     <string name="map_cd_style">नकाशा शैली</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">कोणीतरी</string>
     <string name="notif_sos_title">%1$s कडून SOS!</string>
     <string name="notif_sos_text">%1$s ने (%2$s, %3$s) येथे SOS सक्रिय केला आहे</string>
+    <string name="notif_sos_ended_title">SOS संपला: %1$s</string>
+    <string name="notif_sos_ended_text">त्यांच्या फोनवर SOS बंद करण्यात आला आहे. सर्व काही ठीक आहे का हे जाणून घेण्यासाठी संपर्क साधा.</string>
     <string name="notif_supervisor_request_title">%1$s तुम्हाला त्यांचे पर्यवेक्षक बनवू इच्छितात</string>
     <string name="notif_supervisor_request_text">या डिव्हाइसवरून अनलॉक मंजुरी विनंत्या स्वीकारण्यासाठी मंजूर करा</string>
     <string name="notif_supervisor_request_big">देखरेख मोड सक्रिय असताना %1$s ला तुम्हाला अनलॉक मंजुरी विनंत्या पाठवण्याची अनुमती देण्यासाठी मंजूर करा.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">स्थान बंद आहे</string>
     <string name="map_location_off_message">तुम्ही डिव्हाइसचे स्थान चालू करेपर्यंत तुमचे स्थान अद्यतनित किंवा सामायिक केले जाऊ शकत नाही.</string>
     <string name="map_location_off_action">सेटिंग्ज उघडा</string>
+    <string name="map_warning_never">पुन्हा आठवण करून देऊ नका</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">थेट अपडेट्स त्यांच्या वेळमर्यादेपर्यंत पोहोचले.</string>
     <string name="map_live_resume">पुन्हा सुरू करा</string>

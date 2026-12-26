@@ -69,6 +69,13 @@ class NotificationHistoryTest {
         assertEquals(setOf("other", "nobody"), titles().toSet())
     }
 
+    @Test fun `one is deleted by itself`() = runBlocking {
+        dao.insert(record("a", 2L))
+        dao.insert(record("b", 1L))
+        dao.delete(dao.observeAll().first().first { it.title == "a" }.id)
+        assertEquals(listOf("b"), titles())
+    }
+
     @Test fun `kept for 30 days or a shorter location history`() {
         val day = 86_400_000L
         assertEquals(70 * day, NotificationHistory.cutoff(100 * day, locationDays = 0))

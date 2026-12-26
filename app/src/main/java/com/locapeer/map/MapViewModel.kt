@@ -22,6 +22,8 @@ import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import com.locapeer.sos.SosManager
+import com.locapeer.subscriber.SosEnds
+import com.locapeer.subscriber.withSosEnds
 import com.locapeer.subscriber.overdueAfterMs
 import com.locapeer.util.GeoMath
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -101,6 +103,14 @@ data class MapUiState(
 
 // Holds the latest raw data from the five DB/key flows so the ticker can combine
 // with it without nesting six incompatible types in a single combine call.
+/** How long an SOS keeps the pin of a contact whose location isn't otherwise received. */
+private const val SOS_PIN_MS = 24 * 60 * 60_000L
+
+/** Contacts we receive locations from are on the map, and anyone who has just raised an SOS. */
+internal fun hasMapPin(peer: PeerEntity, latest: HeartbeatEntity?, nowMs: Long): Boolean =
+    peer.locationRole == PeerEntity.ROLE_RECEIVE || peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE ||
+        (latest != null && latest.isSos && nowMs - latest.receivedAt < SOS_PIN_MS)
+
 private data class UiSnapshot(
     val peers: List<PeerEntity>,
     val heartbeats: List<HeartbeatEntity>,
@@ -124,6 +134,8 @@ data class MapSettings(
      * backend, so it stays behind the same explicit opt-in.
      */
     val reverseGeocodingEnabled: Boolean,
+    /** Whether location sharing is on; false until the settings are read. */
+    val sharingOn: Boolean,
 )
 
 @HiltViewModel
@@ -149,7 +161,7 @@ class MapViewModel @Inject constructor(
     val mapSettings: StateFlow<MapSettings> = appPreferences.settings
         .map { it.toMapSettings() }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Lazily, AppSettings().toMapSettings())
+        .stateIn(viewModelScope, SharingStarted.Lazily, AppSettings(heartbeatEnabled = false).toMapSettings())
 
     private fun AppSettings.toMapSettings() = MapSettings(
         myDisplayName = displayName.ifBlank { appContext.getString(com.locapeer.R.string.fallback_me) },
@@ -160,6 +172,7 @@ class MapViewModel @Inject constructor(
         fixedLng = mapFixedLng,
         showGeofences = showGeofencesOnMap,
         reverseGeocodingEnabled = reverseGeocodingEnabled,
+        sharingOn = canShareRoutineLocation,
     )
 
     fun toggleGeofences() {
@@ -333,8 +346,10 @@ class MapViewModel @Inject constructor(
     }
 
     private val snapshotFlow = combine(
-        peerDao.getReceiveContacts(),
-        heartbeatDao.getLatestHeartbeatPerDevice(),
+        peerDao.getAllPeers(),
+        heartbeatDao.getLatestHeartbeatPerDevice().combine(SosEnds.observe(appContext)) { latest, ends ->
+            latest.withSosEnds(ends)
+        },
         geofenceDao.getAllGeofences(),
         geofenceAssignmentDao.observeAll(),
         // Cached public-key flow instead of ensureKeypair() so a new heartbeat doesn't
@@ -422,7 +437,9 @@ class MapViewModel @Inject constructor(
         var nextLiveExpiry: Long? = null
         val heartbeatMap = snapshot.heartbeats.associateBy { it.deviceId }
         val now = System.currentTimeMillis()
-        val pins = snapshot.peers.filter { it.deviceId != snapshot.myPubkey }.map { peer ->
+        val pins = snapshot.peers.filter {
+            it.deviceId != snapshot.myPubkey && hasMapPin(it, heartbeatMap[it.deviceId], now)
+        }.map { peer ->
             val hb = heartbeatMap[peer.deviceId]
             // Use receivedAt (stamped by the receiver's own clock at insertion) rather than
             // timestamp (the sender's device clock) to avoid false overdue flags caused by

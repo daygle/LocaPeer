@@ -118,6 +118,15 @@ object PermissionManager {
         )
     }
 
+    /** Open the app's notification settings. Unlike Android's own question they work however often
+     *  it was refused, and below Android 13, where there is no question. */
+    fun openNotificationSettings(context: Context) {
+        startSettings(
+            context,
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        )
+    }
+
     fun isIgnoringBatteryOptimizations(context: Context): Boolean {
         val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         return pm.isIgnoringBatteryOptimizations(context.packageName)

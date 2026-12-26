@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">SOS بند کړو؟</string>
     <string name="map_sos_activate_msg">دا به ستاسو د بندولو تر وخته ستاسو ځای په هرو ۱۵ ثانیو کې ستاسو ټاکل شوو SOS اړیکو ته واستوي.</string>
     <string name="map_sos_deactivate_msg">دا به ستاسو بیړنیو اړیکو ته د لوړ لومړیتوب د ځای لیږل بند کړي.</string>
+    <string name="map_sos_deactivate_told">ستاسو د SOS اړیکو ته به وویل شي چې دا پای ته رسېدلی.</string>
     <string name="map_activate">فعالول</string>
     <string name="map_deactivate">بندول</string>
     <string name="map_cd_style">د نقشې ډول</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">څوک</string>
     <string name="notif_sos_title">له %1$s څخه SOS!</string>
     <string name="notif_sos_text">%1$s په (%2$s, %3$s) کې SOS فعال کړی دی</string>
+    <string name="notif_sos_ended_title">SOS پای ته ورسېد: %1$s</string>
+    <string name="notif_sos_ended_text">د هغوی په تلیفون کې SOS بند شو. اړیکه ونیسئ چې ډاډه شئ هر څه سم دي.</string>
     <string name="notif_supervisor_request_title">%1$s غواړي ستاسو څارونکی وي</string>
     <string name="notif_supervisor_request_text">د دې وسیلې د خلاصولو غوښتنو منلو ته غاړه کیږدئ</string>
     <string name="notif_supervisor_request_big">کله چې د څارنې حالت فعال وي، اجازه ورکړئ چې %1$s تاسو ته د خلاصولو غوښتنې واستوي.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">ځای بند دی</string>
     <string name="map_location_off_message">ستاسو موقعیت نشي تازه کیدی یا شریک کیدی تر هغه چې تاسو د وسیلې موقعیت فعال نه کړئ.</string>
     <string name="map_location_off_action">ترتیبات خلاص کړئ</string>
+    <string name="map_warning_never">بیا یادونه مه کوئ</string>
     <string name="map_live">● ژوندی</string>
     <string name="map_live_session_ended">ژوندي تازه معلومات خپل وخت حد ته ورسېدل.</string>
     <string name="map_live_resume">بیا پیل</string>

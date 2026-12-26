@@ -521,6 +521,7 @@
     <string name="map_sos_deactivate_title">Zima SOS?</string>
     <string name="map_sos_activate_msg">Hii itatangaza eneo lako kila baada ya sekunde 15 kwa anwani zako za SOS zilizoteuliwa hadi itakapozimwa.</string>
     <string name="map_sos_deactivate_msg">Hii itasimamisha utangazaji wa eneo la kipaumbele cha juu kwa anwani zako za dharura.</string>
+    <string name="map_sos_deactivate_told">Anwani zako za SOS zitaarifiwa kuwa imeisha.</string>
     <string name="map_activate">Washa</string>
     <string name="map_deactivate">Zima</string>
     <string name="map_cd_style">Mtindo wa Ramani</string>
@@ -733,6 +734,8 @@
     <string name="notif_someone">Mtu</string>
     <string name="notif_sos_title">SOS kutoka kwa %1$s!</string>
     <string name="notif_sos_text">%1$s amewasha SOS saa (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS imeisha: %1$s</string>
+    <string name="notif_sos_ended_text">SOS imezimwa kwenye simu yao. Wasiliana nao ili kuhakikisha kuwa kila kitu kiko sawa.</string>
     <string name="notif_supervisor_request_title">%1$s anataka kuwa msimamizi wako</string>
     <string name="notif_supervisor_request_text">Kubali ili kuruhusu maombi ya idhini ya kufungua kutoka kwa kifaa hiki</string>
     <string name="notif_supervisor_request_big">Kubali ili kumruhusu %1$s akutumie maombi ya idhini ya kufungua wakati hali ya kusimamiwa inapofanya kazi.</string>
@@ -984,6 +987,7 @@
     <string name="map_location_off_title">Mahali pamezimwa</string>
     <string name="map_location_off_message">Nafasi yako haiwezi kusasishwa au kushirikiwa hadi uwashe mahali kwenye kifaa.</string>
     <string name="map_location_off_action">Fungua mipangilio</string>
+    <string name="map_warning_never">Usinikumbushe tena</string>
     <string name="map_live">● Moja kwa moja</string>
     <string name="map_live_session_ended">Masasisho ya moja kwa moja yamefikia kikomo chake cha muda.</string>
     <string name="map_live_resume">Endelea</string>

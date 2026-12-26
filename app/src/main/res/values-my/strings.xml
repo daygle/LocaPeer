@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">SOS ကို ပိတ်မလား။</string>
     <string name="map_sos_activate_msg">၎င်းသည် သင်ပြန်မပိတ်မချင်း ၁၅ စက္ကန့်တိုင်းတွင် သင်သတ်မှတ်ထားသော SOS အဆက်အသွယ်များထံ သင့်တည်နေရာကို ထုတ်လွှင့်ပေးပါမည်။</string>
     <string name="map_sos_deactivate_msg">၎င်းသည် အရေးပေါ် အဆက်အသွယ်များထံ တည်နေရာ ထုတ်လွှင့်မှုကို ရပ်တန့်ပါမည်။</string>
+    <string name="map_sos_deactivate_told">ပြီးဆုံးသွားကြောင်း သင်၏ SOS အဆက်အသွယ်များကို အသိပေးပါမည်။</string>
     <string name="map_activate">ဖွင့်ရန်</string>
     <string name="map_deactivate">ပိတ်ရန်</string>
     <string name="map_cd_style">မြေပုံ စတိုင်</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">တစ်စုံတစ်ယောက်</string>
     <string name="notif_sos_title">%1$s ထံမှ SOS!</string>
     <string name="notif_sos_text">%1$s က (%2$s, %3$s) တွင် SOS ဖွင့်လိုက်ပါပြီ</string>
+    <string name="notif_sos_ended_title">SOS ပြီးဆုံးပါပြီ- %1$s</string>
+    <string name="notif_sos_ended_text">၎င်းတို့၏ ဖုန်းတွင် SOS ကို ပိတ်လိုက်ပါပြီ။ အားလုံး အဆင်ပြေကြောင်း သေချာစေရန် ဆက်သွယ်ပါ။</string>
     <string name="notif_supervisor_request_title">%1$s က သင့်ကို သူတို့ရဲ့ ကြီးကြပ်သူ ဖြစ်စေချင်ပါတယ်</string>
     <string name="notif_supervisor_request_text">ဤစက်ပစ္စည်းမှ သော့ဖွင့်ခွင့် တောင်းဆိုချက်များကို အတည်ပြုပေးရန် လက်ခံပါ</string>
     <string name="notif_supervisor_request_big">ကြီးကြပ်မှုမုဒ် အလုပ်လုပ်နေချိန်တွင် %1$s က သင့်ထံသို့ သော့ဖွင့်ခွင့် တောင်းဆိုချက်များ ပေးပို့ခွင့်ရရန် လက်ခံပါ။</string>
@@ -969,6 +972,7 @@
     <string name="map_location_off_title">တည်နေရာ ပိတ်ထားသည်</string>
     <string name="map_location_off_message">စက်ပစ္စည်း၏တည်နေရာကို ဖွင့်သည်အထိ သင့်တည်နေရာကို အပ်ဒိတ်လုပ်ခြင်း သို့မဟုတ် မျှဝေခြင်း မပြုလုပ်နိုင်ပါ။</string>
     <string name="map_location_off_action">ဆက်တင်များဖွင့်ပါ</string>
+    <string name="map_warning_never">နောက်ထပ် မသတိပေးပါနှင့်</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">တိုက်ရိုက် အပ်ဒိတ်များ အချိန်ကန့်သတ်ချက်သို့ ရောက်ရှိသွားပါပြီ။</string>
     <string name="map_live_resume">ပြန်စတင်ရန်</string>

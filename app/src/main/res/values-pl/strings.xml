@@ -539,6 +539,7 @@
     <string name="map_sos_deactivate_title">Dezaktywować SOS?</string>
     <string name="map_sos_activate_msg">Twoja lokalizacja będzie nadawana co 15 sekund do wyznaczonych kontaktów SOS aż do dezaktywacji.</string>
     <string name="map_sos_deactivate_msg">Priorytetowe nadawanie lokalizacji do kontaktów alarmowych zostanie zatrzymane.</string>
+    <string name="map_sos_deactivate_told">Twoje kontakty SOS otrzymają informację, że SOS się zakończyło.</string>
     <string name="map_activate">Aktywuj</string>
     <string name="map_deactivate">Dezaktywuj</string>
     <string name="map_cd_style">Styl mapy</string>
@@ -759,6 +760,8 @@
     <string name="notif_someone">Ktoś</string>
     <string name="notif_sos_title">SOS od %1$s!</string>
     <string name="notif_sos_text">%1$s aktywował(a) SOS w punkcie (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS zakończone: %1$s</string>
+    <string name="notif_sos_ended_text">SOS wyłączono na telefonie kontaktu. Skontaktuj się, aby sprawdzić, czy wszystko w porządku.</string>
     <string name="notif_supervisor_request_title">%1$s prosi, abyś został(a) opiekunem</string>
     <string name="notif_supervisor_request_text">Zaakceptuj, aby zezwolić na prośby o zatwierdzenie odblokowania z tego urządzenia</string>
     <string name="notif_supervisor_request_big">Zaakceptuj, aby %1$s mógł (mogła) wysyłać Ci prośby o zatwierdzenie odblokowania, gdy tryb nadzorowany jest aktywny.</string>
@@ -1014,6 +1017,7 @@
     <string name="map_location_off_title">Lokalizacja jest wyłączona</string>
     <string name="map_location_off_message">Twoja pozycja nie może być aktualizowana ani udostępniana, dopóki nie włączysz lokalizacji w urządzeniu.</string>
     <string name="map_location_off_action">Otwórz ustawienia</string>
+    <string name="map_warning_never">Nie przypominaj więcej</string>
     <string name="map_live">● Na żywo</string>
     <string name="map_live_session_ended">Aktualizacje na żywo osiągnęły limit czasu.</string>
     <string name="map_live_resume">Wznów</string>

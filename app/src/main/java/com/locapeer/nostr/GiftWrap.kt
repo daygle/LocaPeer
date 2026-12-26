@@ -29,6 +29,13 @@ const val GIFT_WRAP_MAX_BACKDATE_S = 3600L
 const val STORED_EVENT_RELAY_TTL_S = 30L * 24 * 3600
 
 /**
+ * An event sent this long after it was created was held back, by an outbox for example. Its wrap is
+ * dated after the event itself, so the recipient can tell it from an old event that a relay replays
+ * (see arrivedLate in HeartbeatReceiver).
+ */
+private const val HELD_BACK_S = 60L
+
+/**
  * NIP-59 gift wrap: how every LocaPeer event goes over a relay.
  *
  * The app's event is the *rumor* (see [NostrEvent.rumor]). It is never signed, so a leaked copy
@@ -86,7 +93,11 @@ internal object GiftWrap {
             content = crypto.nip44Encrypt(wrapPriv, recipient, eventJson(seal, withSig = true)),
             tags = listOfNotNull(listOf("p", recipient), expiration?.take(2)),
             crypto = crypto,
-            createdAt = if (ephemeral) nowSec else backdated(nowSec),
+            createdAt = when {
+                ephemeral -> nowSec
+                nowSec - inner.createdAt >= HELD_BACK_S -> backdated(nowSec, nowSec - inner.createdAt - 1)
+                else -> backdated(nowSec)
+            },
         )
     }
 
@@ -151,8 +162,8 @@ internal object GiftWrap {
         if (withSig) put("sig", JsonPrimitive(event.sig))
     }.toString()
 
-    private fun backdated(nowSec: Long): Long =
-        (nowSec - random.nextInt(GIFT_WRAP_MAX_BACKDATE_S.toInt() + 1)).coerceAtLeast(0L)
+    private fun backdated(nowSec: Long, atMostS: Long = GIFT_WRAP_MAX_BACKDATE_S): Long =
+        (nowSec - random.nextInt(minOf(atMostS, GIFT_WRAP_MAX_BACKDATE_S).toInt() + 1)).coerceAtLeast(0L)
 
     private fun isHex64(value: String): Boolean =
         value.length == 64 && value.all { it in '0'..'9' || it in 'a'..'f' }

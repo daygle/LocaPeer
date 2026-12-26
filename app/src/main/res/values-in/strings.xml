@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">Nonaktifkan SOS?</string>
     <string name="map_sos_activate_msg">Ini akan menyiarkan lokasi Anda setiap 15 detik ke kontak SOS yang ditentukan hingga dinonaktifkan.</string>
     <string name="map_sos_deactivate_msg">Ini akan menghentikan siaran lokasi prioritas tinggi ke kontak darurat Anda.</string>
+    <string name="map_sos_deactivate_told">Kontak SOS Anda akan diberi tahu bahwa SOS telah berakhir.</string>
     <string name="map_activate">Aktifkan</string>
     <string name="map_deactivate">Nonaktifkan</string>
     <string name="map_cd_style">Gaya Peta</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">Seseorang</string>
     <string name="notif_sos_title">SOS dari %1$s!</string>
     <string name="notif_sos_text">%1$s mengaktifkan SOS di (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS berakhir: %1$s</string>
+    <string name="notif_sos_ended_text">SOS telah dimatikan di ponsel mereka. Hubungi mereka untuk memastikan semuanya baik-baik saja.</string>
     <string name="notif_supervisor_request_title">%1$s ingin Anda menjadi pengawasnya</string>
     <string name="notif_supervisor_request_text">Terima untuk mengizinkan permintaan persetujuan buka kunci dari perangkat ini</string>
     <string name="notif_supervisor_request_big">Terima agar %1$s dapat mengirimi Anda permintaan persetujuan buka kunci saat mode terawasi aktif.</string>
@@ -969,6 +972,7 @@
     <string name="map_location_off_title">Lokasi mati</string>
     <string name="map_location_off_message">Lokasi Anda tidak dapat diperbarui atau dibagikan sampai Anda menyalakan lokasi perangkat.</string>
     <string name="map_location_off_action">Buka pengaturan</string>
+    <string name="map_warning_never">Jangan ingatkan lagi</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Pembaruan langsung telah mencapai batas waktunya.</string>
     <string name="map_live_resume">Lanjutkan</string>

@@ -512,6 +512,7 @@
     <string name="map_sos_deactivate_title">Hủy kích hoạt SOS?</string>
     <string name="map_sos_activate_msg">Thao tác này sẽ phát vị trí của bạn mỗi 15 giây tới các liên hệ SOS đã chỉ định cho đến khi hủy kích hoạt.</string>
     <string name="map_sos_deactivate_msg">Thao tác này sẽ dừng phát vị trí ưu tiên cao tới các liên hệ khẩn cấp.</string>
+    <string name="map_sos_deactivate_told">Các liên hệ SOS của bạn sẽ được báo rằng SOS đã kết thúc.</string>
     <string name="map_activate">Kích hoạt</string>
     <string name="map_deactivate">Hủy kích hoạt</string>
     <string name="map_cd_style">Kiểu bản đồ</string>
@@ -720,6 +721,8 @@
     <string name="notif_someone">Ai đó</string>
     <string name="notif_sos_title">SOS từ %1$s!</string>
     <string name="notif_sos_text">%1$s đã kích hoạt SOS tại (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS đã kết thúc: %1$s</string>
+    <string name="notif_sos_ended_text">SOS đã được tắt trên điện thoại của họ. Hãy liên lạc để chắc chắn mọi việc đều ổn.</string>
     <string name="notif_supervisor_request_title">%1$s muốn bạn làm người giám sát của họ</string>
     <string name="notif_supervisor_request_text">Chấp nhận để cho phép các yêu cầu phê duyệt mở khóa từ thiết bị này</string>
     <string name="notif_supervisor_request_big">Chấp nhận để cho phép %1$s gửi cho bạn yêu cầu phê duyệt mở khóa khi chế độ được giám sát đang bật.</string>
@@ -969,6 +972,7 @@
     <string name="map_location_off_title">Vị trí đã bị tắt</string>
     <string name="map_location_off_message">Vị trí của bạn không thể cập nhật hoặc chia sẻ cho đến khi bạn bật vị trí trên thiết bị.</string>
     <string name="map_location_off_action">Mở cài đặt</string>
+    <string name="map_warning_never">Không nhắc lại</string>
     <string name="map_live">● Trực tiếp</string>
     <string name="map_live_session_ended">Cập nhật trực tiếp đã đạt giới hạn thời gian.</string>
     <string name="map_live_resume">Tiếp tục</string>

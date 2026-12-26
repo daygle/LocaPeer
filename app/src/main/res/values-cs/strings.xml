@@ -539,6 +539,7 @@
     <string name="map_sos_deactivate_title">Deaktivovat SOS?</string>
     <string name="map_sos_activate_msg">Vaše poloha se bude každých 15 sekund vysílat určeným SOS kontaktům, dokud SOS nedeaktivujete.</string>
     <string name="map_sos_deactivate_msg">Tímto se zastaví prioritní vysílání polohy vašim nouzovým kontaktům.</string>
+    <string name="map_sos_deactivate_told">Vaše SOS kontakty budou informovány, že SOS skončilo.</string>
     <string name="map_activate">Aktivovat</string>
     <string name="map_deactivate">Deaktivovat</string>
     <string name="map_cd_style">Styl mapy</string>
@@ -759,6 +760,8 @@
     <string name="notif_someone">Někdo</string>
     <string name="notif_sos_title">SOS od %1$s!</string>
     <string name="notif_sos_text">%1$s aktivoval(a) SOS na (%2$s, %3$s)</string>
+    <string name="notif_sos_ended_title">SOS ukončeno: %1$s</string>
+    <string name="notif_sos_ended_text">SOS bylo na telefonu kontaktu vypnuto. Ozvěte se a ověřte, že je vše v pořádku.</string>
     <string name="notif_supervisor_request_title">%1$s chce, abyste byli jeho dohlížitelem</string>
     <string name="notif_supervisor_request_text">Přijetím povolíte žádosti o schválení odemčení z tohoto zařízení</string>
     <string name="notif_supervisor_request_big">Přijetím umožníte uživateli %1$s posílat vám žádosti o schválení odemčení, když je aktivní režim pod dohledem.</string>
@@ -1014,6 +1017,7 @@
     <string name="map_location_off_title">Poloha je vypnutá</string>
     <string name="map_location_off_message">Vaši polohu nelze aktualizovat ani sdílet, dokud nezapnete polohu zařízení.</string>
     <string name="map_location_off_action">Otevřít nastavení</string>
+    <string name="map_warning_never">Už nepřipomínat</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Živé aktualizace dosáhly časového limitu.</string>
     <string name="map_live_resume">Obnovit</string>

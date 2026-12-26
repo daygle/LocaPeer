@@ -12,6 +12,8 @@ import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.peer.PeerManager
 import com.locapeer.subscriber.PeerQuietPeriods
+import com.locapeer.subscriber.SosEnds
+import com.locapeer.subscriber.withSosEnds
 import com.locapeer.util.launchToCompletion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -81,7 +83,9 @@ class ContactsViewModel @Inject constructor(
 
     val contacts = combine(
         peerDao.getAllPeers().distinctUntilChanged(),
-        heartbeatDao.getLatestHeartbeatPerDevice().distinctUntilChanged(),
+        heartbeatDao.getLatestHeartbeatPerDevice().combine(SosEnds.observe(context)) { latest, ends ->
+            latest.withSosEnds(ends)
+        }.distinctUntilChanged(),
         sharingConfigDao.observeAll().distinctUntilChanged(),
         outdatedContacts.outdated.combine(outdatedContacts.mustUpdateFor) { old, newer -> old to newer },
         minuteTicker
