@@ -156,7 +156,7 @@
 
     <!-- Hayyamawwan -->
     <string name="settings_permissions">Hayyamawwan</string>
-    <string name="settings_permissions_subtitle">Hayyamawwan bakka, kämeree fi k.k.f. sephanichaa sakatta\'aa fi sirreessaa</string>
+    <string name="settings_permissions_subtitle">Hayyamawwan bakka, kaameeraa fi k.k.f. sephanichaa sakatta\'aa fi sirreessaa</string>
     <string name="permissions_intro">LocaPeer bakka keessan qooduuf, afeerrawwan sakatta\'uuf fi duubatti hojjechuuf hayyamawwan kanneen barbaada. Kan hin kennamne kamiyyuu sirreessuuf tuqi.</string>
     <string name="perm_location_title">Bakka</string>
     <string name="perm_location_granted">Bakka keessan qoodu dandeessu</string>
@@ -164,9 +164,9 @@
     <string name="perm_background_location_title">Bakka Duubaa</string>
     <string name="perm_background_location_granted">Sephanichi yoo cufameeyyuu bakki qoodamaa jira</string>
     <string name="perm_background_location_denied">Sajataawwan keessatti \'Yeroo hunda hayyami\' filachuuf tuqi</string>
-    <string name="perm_camera_title">Kämeree</string>
+    <string name="perm_camera_title">Kaameeraa</string>
     <string name="perm_camera_granted">Koodii QR afeerraa sakatta\'uuf tajaajila</string>
-    <string name="perm_camera_denied">Kämeree hayyamuuf tuqi</string>
+    <string name="perm_camera_denied">Kaameeraa hayyamuuf tuqi</string>
     <string name="perm_notifications_title">Beeksisawwan</string>
     <string name="perm_notifications_granted">Akeekkachiisni fi haaromsi haalaa mul\'achuu danda\'u</string>
     <string name="perm_notifications_denied">Beeksisawwan hayyamuuf tuqi</string>
@@ -319,11 +319,11 @@
     <string name="onboarding_restore_from_backup">Backup Irraa Deebisi</string>
     <string name="onboarding_key_note">Kiin dhuunfaa keessanii meeshaa keessanirratti uumama, meeshaa kana gadi dhiisee hin deemu.</string>
     <string name="onboarding_permissions_title">Hayyamawwan</string>
-    <string name="onboarding_permissions_desc">LocaPeer bakka keessan qooduuf hayyama bakkaa, koodii afeerraa sakatta\'uuf hayyama kämeree, fi haala duubaa beeksisuuf hayyama beeksisaa barbaada. Hayyamni sochii qaamaa filannoo keeti - sochii keessan (deemuu, geejjiba) dunjú madda kiyya beekuuf si gargaara.</string>
+    <string name="onboarding_permissions_desc">LocaPeer bakka keessan qooduuf hayyama bakkaa, koodii afeerraa sakatta\'uuf hayyama kaameeraa, fi haala duubaa beeksisuuf hayyama beeksisaa barbaada. Hayyamni sochii qaamaa filannoo keeti - sochii keessan (deemuu, geejjiba) caalaatti sirriitti beekuuf si gargaara.</string>
     <string name="onboarding_before_ask_title">Beriya nuyi gaafannu</string>
     <string name="onboarding_before_ask_intro">Gaaffiiwwan sirnaa kanneen ni argitu:</string>
     <string name="onboarding_before_ask_location">• Bakka - pardan danda, bakka keessan qooduuf.</string>
-    <string name="onboarding_before_ask_camera">• Kämeree - koodii afeerraa sakatta\'uuf.</string>
+    <string name="onboarding_before_ask_camera">• Kaameeraa - koodii afeerraa sakatta\'uuf.</string>
     <string name="onboarding_before_ask_notifications">• Beeksisa - hojii duubaatiif.</string>
     <string name="onboarding_before_ask_activity">• Sochii qaamaa - filannoo dha. LocaPeer seenaa keessan keessatti deemuu, geejjibaan deemuu fi dhaabbachuu gidduu adda baasee akka beeku taasisa. Otoo hin kennin bira darbuu ni dandeessu, boodas Sajataawwan keessatti banuu dandeessu.</string>
     <string name="onboarding_grant_permissions">Hayyama Kenni</string>
@@ -337,7 +337,7 @@
     <string name="onboarding_done_desc">Tora bakka jiranii iccitii keessanii qophii dha.</string>
     <string name="onboarding_start_using">LocaPeer Fayyadamuu Jalqabi</string>
 
-    <string name="common_try_again">Dîbisii Yaali</string>
+    <string name="common_try_again">Irra Deebi\'ii Yaali</string>
 
     <!-- ── Scan invite screen ─────────────────────────────────────────────── -->
 
@@ -360,11 +360,11 @@
     <string name="invite_qr_error">QR uumuu irratti dogoggora</string>
     <string name="invite_share_link">Liinkii Afeerraa Qoodi</string>
     <string name="invite_encryption_note">Bakki keessan meeshaa nama sakatta\'uuf jedhamee icciteeffama.</string>
-    <string name="invite_camera_required_title">Gihîştina Kämeree Hewce ye</string>
-    <string name="invite_camera_required_message">Koodii QR sakatta\'uuf hayyama kämeree kennaa.</string>
-    <string name="invite_camera_unavailable_title">Kämereen hin argamne</string>
-    <string name="invite_camera_unavailable_message">Appii biraa kämeree fayyadamaa ta\'a. Isaa cufii irra deebi\'ii yaali.</string>
-    <string name="invite_point_camera">Kämeree gara QR LocaPeer qabaa</string>
+    <string name="invite_camera_required_title">Hayyamni Kaameeraa Barbaachisaadha</string>
+    <string name="invite_camera_required_message">Koodii QR sakatta\'uuf hayyama kaameeraa kennaa.</string>
+    <string name="invite_camera_unavailable_title">Kaameeraan hin argamne</string>
+    <string name="invite_camera_unavailable_message">Appii biraa kaameeraa fayyadamaa ta\'a. Isaa cufii irra deebi\'ii yaali.</string>
+    <string name="invite_point_camera">Kaameeraa gara QR LocaPeer qabaa</string>
     <string name="invite_paste_title">Ykn Liinkii Afeerraa Galchaa</string>
     <string name="invite_process_link">Liinkii Hojjedhu</string>
     <string name="invite_success_message">Isaan yoo simatan %1$s waliin wal-quunnamtu.</string>
@@ -430,10 +430,10 @@
         <item quantity="one">Seera %1$d hojjetaa jira</item>
         <item quantity="other">Seera %1$d hojjetaa jira</item>
     </plurals>
-    <string name="peer_geofences_sub">Naannoo mbata àti ọpụpụ fún %1$s tò ó</string>
+    <string name="peer_geofences_sub">Naannoo dhufaatii fi deemsaa %1$s qindeessi</string>
     <string name="peer_supervise">Meeshaa Kana To\'adhu</string>
     <string name="peer_supervise_on">Ati gaaffiiwwan baninsaa %1$s irraa dhufan ni fudhatta, ni mirkanessitas</string>
-    <string name="peer_supervise_off">Bila %1$s daxwazên vekirina moda çavdêriyê ji we re bişîne</string>
+    <string name="peer_supervise_off">%1$s gaaffii baninsaa modii to\'annoo akka siif ergu hayyami</string>
     <string name="peer_messaging_sub">Ergaawwan chat-ii %1$s irraa dhufan ban/cufi</string>
 
     <string name="peer_location_history">Seenaa Bakka Jiranii</string>
@@ -443,10 +443,10 @@
     <string name="peer_purge_location">Data Bakka Jiranii hunda %1$s irraa haqi</string>
     <string name="peer_retention_messages_sub">%1$s ergaawwan ati ergan hagam akka tursiisu</string>
     <string name="peer_purge_messages">Ergaawwan hunda %1$s irraa haqi</string>
-    <string name="peer_precision_exact">GPS Dunjú</string>
-    <string name="peer_precision_exact_desc">Qunnamtiiwwan dunjú</string>
-    <string name="peer_precision_suburb">Mpaghara (~1km)</string>
-    <string name="peer_precision_suburb_desc">Naanị ọkwa agbataobi</string>
+    <string name="peer_precision_exact">GPS Sirrii</string>
+    <string name="peer_precision_exact_desc">Bakka sirrii</string>
+    <string name="peer_precision_suburb">Naannoo Magaalaa (~1km)</string>
+    <string name="peer_precision_suburb_desc">Sadarkaa ollaa qofa</string>
 
     <!-- ── Conversation list (Messages) screen ────────────────────────────── -->
     <plurals name="conv_delete_count">
@@ -471,7 +471,7 @@
     <string name="conv_archive">Olkaa\'i</string>
     <string name="conv_unarchive">Olkaa\'amaa baqsi</string>
     <string name="conv_empty_no_results">\"%1$s\"-f bu\'aan hin argamne</string>
-    <string name="conv_empty_no_results_sub">Peyvek din a lêgerînê biceribînin</string>
+    <string name="conv_empty_no_results_sub">Jecha barbaachaa biraa yaali</string>
     <string name="conv_empty_archived_title">Chat olkaa\'ame hin jiru</string>
     <string name="conv_empty_archived_sub">Sanduqa ergaa keessan qulqulleessuuf chat olkaa\'aa</string>
     <string name="conv_empty_title">Ergaan hin jiru</string>
@@ -519,7 +519,7 @@
     <!-- ── Map screen ─────────────────────────────────────────────────────── -->
     <string name="map_sos_activate_title">SOS Banu?</string>
     <string name="map_sos_deactivate_title">SOS Cufuu?</string>
-    <string name="map_sos_activate_msg">Kun hamma ati cufutti bakka jirtu hunda isaa daqiiqaa 15 gidduutti quunnamtiiwwan SOS keetiif ni tamsaasa.</string>
+    <string name="map_sos_activate_msg">Kun hamma ati cufutti bakka ati jirtu sekondii 15 hundatti quunnamtiiwwan SOS keetiif ni tamsaasa.</string>
     <string name="map_sos_deactivate_msg">Kun tamsaasa bakka jiranii kan dursa argatu quunnamtiiwwan hatattamaa keetiif dhaaba.</string>
     <string name="map_activate">Bani</string>
     <string name="map_deactivate">Cufi</string>
@@ -532,7 +532,7 @@
     <string name="map_you">Si</string>
     <string name="map_cd_go_my_location">Bakka koo deem</string>
     <string name="map_sos_active">⚠ SOS HOJJETAA JIRA</string>
-    <string name="map_away">Dîboo</string>
+    <string name="map_away">Fagoo</string>
     <string name="map_no_location_yet">Bakki hin argamne</string>
     <string name="map_cd_go_location">Bakka sana deem</string>
     <string name="map_sos">SOS</string>
@@ -552,19 +552,19 @@
     <string name="history_filters">Calaltuuwwan</string>
     <string name="history_select_person">Nama Filadhaa</string>
     <string name="history_person_label">Nama</string>
-    <string name="history_cd_prev_day">Guyyaa Berê</string>
-    <string name="history_cd_next_day">Guyyaa Pişt re</string>
+    <string name="history_cd_prev_day">Guyyaa Darbe</string>
+    <string name="history_cd_next_day">Guyyaa Itti Aanu</string>
     <string name="history_time_filter">Filtarii Yeroo:</string>
     <string name="history_cd_reset_time">Yeroo Haaromsi</string>
     <string name="history_moving">Socho\'aa jira</string>
     <string name="history_tab_list">Lista</string>
     <string name="history_empty_title">Guyyaa kanaaf seenaan hin jiru</string>
-    <string name="history_empty_sub">Dîrokek din hilbijêrin an pêwendiya xwe kontrol bikin.</string>
+    <string name="history_empty_sub">Guyyaa biraa filachuu yookaan walqunnamtii kee sakatta\'uu yaali.</string>
     <string name="history_start_time">Yeroo Jalqabaa</string>
     <string name="history_end_time">Yeroo Dhumaa</string>
     <plurals name="history_pings_recorded">
-        <item quantity="one">pîngiin %1$d galmaa\'eera</item>
-        <item quantity="other">pîngiin %1$d galmaa\'eera</item>
+        <item quantity="one">bakki %1$d galmaa\'eera</item>
+        <item quantity="other">bakkoonni %1$d galmaa\'aniiru</item>
     </plurals>
     <string name="history_cd_dismiss">Haqichi</string>
     <string name="history_accuracy_label">±%1$s sirrummaa</string>
@@ -573,7 +573,7 @@
     <string name="history_detail_coordinates">Qunnamtiiwwan</string>
     <string name="history_within">±%1$s gidduutti</string>
     <string name="history_detail_movement">Sochii</string>
-    <string name="history_movement_desc">%1$s %2$s ber bi %3$s ve</string>
+    <string name="history_movement_desc">%1$s %2$s gara %3$s</string>
     <string name="history_rejected">Didame</string>
     <string name="history_reject_reason">Sababa didamuu</string>
     <string name="history_reject_too_imprecise">Baay\'ee sirrii miti</string>
@@ -594,21 +594,21 @@
 
     <!-- ── Geofence screens ───────────────────────────────────────────────── -->
     <string name="geo_cd_add_area">Naannoo geofence dabaladhu</string>
-    <string name="geo_cd_assign">Geofence tayîni</string>
-    <string name="geo_unknown">Amaghị</string>
+    <string name="geo_cd_assign">Geofence ramadi</string>
+    <string name="geo_unknown">Hin beekamne</string>
     <string name="geo_empty_title">Geofences hin jiran</string>
-    <string name="geo_empty_sub">Naannoo geofence uumuuf + tuqi, booda sajataawwan qoodiinsaa irraa quunnamtiiwwan itti tayînir.</string>
+    <string name="geo_empty_sub">Naannoo geofence uumuuf + tuqi, booda sajataawwan qoodiinsaa irraa quunnamtiiwwan itti ramadi.</string>
     <string name="geo_delete_title">Geofence haquu?</string>
     <string name="geo_delete_simple">\"%1$s\" haquu?</string>
     <plurals name="geo_delete_assigned">
-        <item quantity="one">\"%1$s\" quunnamtii %2$d-f tayînameera. Haquun tayînawwan sanaas ni haqsa.</item>
-        <item quantity="other">\"%1$s\" quunnamtii %2$d-f tayînameera. Haquun tayînawwan sanaas ni haqsa.</item>
+        <item quantity="one">\"%1$s\" quunnamtii %2$d-f ramadameera. Haquun ramaddii sanas ni haqa.</item>
+        <item quantity="other">\"%1$s\" quunnamtii %2$d-f ramadameera. Haquun ramaddiiwwan sanas ni haqa.</item>
     </plurals>
     <string name="geo_for_contact">Geofences %1$s-f</string>
     <string name="geo_empty_contact_title">Quunnamtii kanaaf geofence hin jiru</string>
-    <string name="geo_empty_contact_sub">Naannoo geofence tayînuuf + tuqi, yeroo dhufan, deeman ykn lachuu akeekkachiisuun akka hojjetu filadhu.</string>
-    <string name="geo_no_areas_title">Geofences hîna hin jiran</string>
-    <string name="geo_no_areas_msg">Dura ihuenyo Geofences irraa naannoo geofence uumaa, booda asitti tayînaa.</string>
+    <string name="geo_empty_contact_sub">Naannoo geofence ramaduuf + tuqi, yeroo dhufan, deeman ykn lachuu akeekkachiisuun akka hojjetu filadhu.</string>
+    <string name="geo_no_areas_title">Hanga Ammaatti Geofences Hin Jiran</string>
+    <string name="geo_no_areas_msg">Dura fuula Geofences irraa naannoo geofence uumaa, booda asitti ramadaa.</string>
     <string name="geo_radius_label">raadiyasiin %1$s</string>
     <string name="geo_contacts_label">Akeekkachiisa waa\'ee: %1$s</string>
     <string name="geo_tell_title">Quunnamtii beeksisi</string>
@@ -616,13 +616,13 @@
     <string name="geo_tell_contacts">Quunnamtii beeksifaman</string>
     <string name="geo_tell_limits">Yeroo qooduun bakkaa banaa ta\'ee fi sagantaa qooduu kee keessatti qofa ergama. Quunnamtiin ati dhaabde hin beeksifaman. Quunnamtiin gosa appii haaromfame barbaadu.</string>
     <string name="geo_tells_label">Kan beeksifaman: %1$s</string>
-    <string name="geo_no_contacts_assigned">Quunnamtiin hin tayînamne</string>
+    <string name="geo_no_contacts_assigned">Quunnamtiin hin ramadamne</string>
     <plurals name="geo_rules_count">
         <item quantity="one">Seera %1$d</item>
         <item quantity="other">Seera %1$d</item>
     </plurals>
-    <string name="geo_trigger_enter">Banye</string>
-    <string name="geo_trigger_exit">Pụọ</string>
+    <string name="geo_trigger_enter">Seenuu</string>
+    <string name="geo_trigger_exit">Ba\'uu</string>
     <string name="geo_trigger_both">Lachuu</string>
     <string name="geo_edit_title">Geofence Sirreessi</string>
     <string name="geo_new_title">Geofence Haaraa</string>
@@ -637,21 +637,21 @@
     <string name="geo_search_placeholder">m.f. 10 Main St, Addis Ababa</string>
     <string name="geo_search_no_results">Teessoon madaalu hin argamne</string>
     <string name="geo_cd_search">Barbaadi</string>
-    <string name="geo_name_placeholder">m.f. Mana, Kar</string>
+    <string name="geo_name_placeholder">m.f. Mana, Hojii</string>
     <string name="geo_name_required">Maqaan ni barbaachisa</string>
-    <string name="geo_latitude">Panî</string>
-    <string name="geo_longitude">Dirêjî</string>
-    <string name="geo_lat_range">-90 heya 90</string>
-    <string name="geo_lng_range">-180 heya 180</string>
+    <string name="geo_latitude">Laatituudii</string>
+    <string name="geo_longitude">Loongituudii</string>
+    <string name="geo_lat_range">-90 hanga 90</string>
+    <string name="geo_lng_range">-180 hanga 180</string>
     <string name="geo_radius">Raadiyasii</string>
-    <string name="geo_radius_range">%1$d heya %2$d m galchaa</string>
-    <string name="geo_edit_assignment">Tayîna Sirreessi</string>
-    <string name="geo_assign_title">Geofence Tayîni</string>
+    <string name="geo_radius_range">%1$d hanga %2$d m galchaa</string>
+    <string name="geo_edit_assignment">Ramaddii Sirreessi</string>
+    <string name="geo_assign_title">Geofence Ramadi</string>
     <string name="geo_select_area">Naannoo Geofence Filadhaa</string>
     <string name="geo_trigger_title">Beeksisa itti jalqabi…</string>
     <string name="geo_add_rule">Seera Dabaladhu</string>
     <string name="geo_alerts_all_times">Akeekkachiisni yeroo hunda ni hojjeta. Seera dabalachuun yeroo beeksisni itti ergu sirreessaa.</string>
-    <string name="geo_assign_action">Tayîni</string>
+    <string name="geo_assign_action">Ramadi</string>
 
     <!-- ── Proximity alerts screen ────────────────────────────────────────── -->
     <string name="prox_rules">Seera</string>
@@ -668,10 +668,10 @@
     <string name="schedule_rule_number">Seera %1$d</string>
     <string name="schedule_cd_delete_rule">Seera haqi</string>
     <string name="schedule_edit_rule">Seera Sirreessi</string>
-    <string name="schedule_label_optional">Akara (nhọrọ)</string>
-    <string name="schedule_label_placeholder">m.f. Sa\'aatii hojii, Wikendi</string>
+    <string name="schedule_label_optional">Mallattoo (filannoo)</string>
+    <string name="schedule_label_placeholder">m.f. Sa\'aatii hojii, Dhuma torbanii</string>
     <string name="schedule_active_days">Guyyoota Hojjetaa</string>
-    <string name="schedule_time_window">Pencereya Demê</string>
+    <string name="schedule_time_window">Daangaa Yeroo</string>
     <string name="schedule_start">Jalqaba</string>
     <string name="schedule_end">Dhuma</string>
     <string name="schedule_overnight">Halkaan guutuu: %1$s irraa eegalee %2$s guyyaa itti aanuutti hojjeta</string>
@@ -685,8 +685,8 @@
     <string name="gate_timed_out">Yeroon itti darbeera. To\'ataan deebii hin kennine.</string>
 
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
-    <string name="retention_forever">Ebighị ebi</string>
-    <string name="retention_keep_for">Dobe maka: %1$s</string>
+    <string name="retention_forever">Bara baraan</string>
+    <string name="retention_keep_for">Hanga kana tursi: %1$s</string>
     <plurals name="retention_days">
         <item quantity="one">Guyyaa %1$d</item>
         <item quantity="other">Guyyaa %1$d</item>
@@ -705,7 +705,7 @@
     <!-- ── About screen ───────────────────────────────────────────────────── -->
     <string name="about_version">Varsiinii %1$s (build %2$d)</string>
     <string name="about_tagline">Qooddii bakka iccitii, jalqabaa hanga dhumaatti iccitiidhaan eegame, namoota ati amantu waliin. Akkaawuntii malee, sarvarii giddugaleessaa malee, to\'annoo malee. Madda banaa fi pirootokoolota banaa irratti ijaarame.</string>
-    <string name="about_open_source">Ọba akwụkwọ Isi mmalite</string>
+    <string name="about_open_source">Kuusaawwan Madda Banaa</string>
     <string name="about_lib_maplibre_desc">OpenStreetMap kaartaadhaaf</string>
     <string name="about_lib_okhttp_desc">Geejjiba WebSocket riileewwan Nostr-f</string>
     <string name="about_lib_compose_desc">Caasaa UI</string>
@@ -782,11 +782,11 @@
     <string name="time_just_now">Amma</string>
     <string name="time_minutes_ago">daq %1$d dura</string>
     <string name="fallback_me">Si</string>
-    <string name="fallback_unknown">Nenas</string>
-    <string name="geo_unassigned">Tayîn nekirî</string>
+    <string name="fallback_unknown">Hin beekamne</string>
+    <string name="geo_unassigned">Hin ramadamne</string>
     <string name="days_every_day">Guyyaa hunda</string>
     <string name="days_weekdays">Guyyoota hojii</string>
-    <string name="days_weekends">Wikendi</string>
+    <string name="days_weekends">Dhuma torbanii</string>
     <string name="days_none">Guyyaan hin jiru</string>
     <string name="chat_my_location_message">Bakki koo inni amma: %1$s</string>
     <string name="scan_error_bad_pubkey">Afeerraa dogoggoraa: kii uummataa dogoggoraa</string>
@@ -978,7 +978,7 @@
     <string name="settings_category_map_subtitle">Bakka jalqabaa, zuumi, halluu piinii</string>
     <string name="settings_category_units_subtitle">Saffisaa, fageenya, olka\'iinsaa, yeroo</string>
     <string name="settings_category_retention_subtitle">Data meeshaa kana irratti yeroo hammamii eegama</string>
-    <string name="settings_category_appearance_subtitle">Theme, colour, navigation, language</string>
+    <string name="settings_category_appearance_subtitle">Themii, halluu, naannawaa</string>
     <string name="settings_category_backup_subtitle">Erguu, galchuu, kii dhuunfaa</string>
     <string name="contacts_add_contact">Quunnamtii dabali</string>
     <string name="map_location_off_title">Bakki cufameera</string>
@@ -990,8 +990,8 @@
     <string name="map_watching_you">👁 Si ilaalaa jira</string>
     <string name="map_follow_contact">Hordofi</string>
     <plurals name="settings_queued_message_count">
-        <item quantity="one">%1$d queued message</item>
-        <item quantity="other">%1$d queued messages</item>
+        <item quantity="one">Ergaa %1$d hiriiroo keessa jiru</item>
+        <item quantity="other">Ergaawwan %1$d hiriiroo keessa jiran</item>
     </plurals>
     <string name="settings_queued_messages_subtitle">Ta\'eelee gara riileyootaatti ga\'uu eeggachaa jiran</string>
     <string name="queued_messages_title">Ergaalee hiriiroo keessa jiran</string>

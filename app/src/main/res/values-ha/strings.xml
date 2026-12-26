@@ -83,7 +83,7 @@
     <string name="settings_section_units_display">Raka\'a &amp; Nunawa</string>
     <string name="settings_section_retention">Riƙewa (Wannan Na\'urar)</string>
     <string name="settings_section_appearance">Kamanni</string>
-    <string name="settings_section_backup_keys">Hifadi &amp; Maɓalla</string>
+    <string name="settings_section_backup_keys">Ajiya &amp; Maɓalla</string>
 
     <!-- Bayanan martaba -->
     <string name="settings_edit_name">Shirya Suna</string>
@@ -177,8 +177,8 @@
     <string name="settings_units_imperial">Imperial</string>
     <string name="settings_units_uk">Birtaniya</string>
     <string name="settings_time_format">Tsarin Lokaci</string>
-    <string name="settings_time_24h">Saa 24 (13:30)</string>
-    <string name="settings_time_12h">Saa 12 (1:30 PM)</string>
+    <string name="settings_time_24h">Awa 24 (13:30)</string>
+    <string name="settings_time_12h">Awa 12 (1:30 PM)</string>
 
     <!-- Riƙewa -->
     <string name="settings_retention_location">Bayanin Wuri</string>
@@ -197,9 +197,9 @@
     <string name="settings_language_system">Harshen na\'ura</string>
 
     <!-- Hifadi &amp; Maɓalla -->
-    <string name="settings_export_backup">Fitar Da Hifadi</string>
+    <string name="settings_export_backup">Fitar Da Ajiya</string>
     <string name="settings_export_backup_subtitle">Ajiye maɓallin sirri da lambobinku a cikin fayil. Kiyaye wannan fayil ɗin!</string>
-    <string name="settings_import_backup">Shigo Da Hifadi</string>
+    <string name="settings_import_backup">Shigo Da Ajiya</string>
     <string name="settings_import_backup_subtitle">Mayar daga fayil ɗin da aka fitar a baya</string>
     <string name="settings_view_private_key">Duba Maɓallin Sirri</string>
     <string name="settings_view_private_key_subtitle">Nuna maɓallin asalin ku na hex mai haruffa 64</string>
@@ -220,15 +220,15 @@
     <string name="settings_clear_location_message">Dukkan tarihin wuraren da aka ajiye za a share su gaba ɗaya.</string>
     <string name="settings_clear_messages_title">Share Tarihin Saƙonni?</string>
     <string name="settings_clear_messages_message">Dukkan saƙonnin da aka ajiye za a share su gaba ɗaya.</string>
-    <string name="settings_encrypted_backup_title">Hifadi Mai Kalmar Sirri</string>
-    <string name="settings_encrypted_backup_message">Wannan hifadi yana da kalmar sirri. Da fatan za a shigar da kalmar sirri don ci gaba.</string>
+    <string name="settings_encrypted_backup_title">Ajiya Mai Kalmar Sirri</string>
+    <string name="settings_encrypted_backup_message">Wannan ajiyar tana da kalmar sirri. Da fatan za a shigar da kalmar sirri don ci gaba.</string>
     <string name="settings_select_restore_title">Zaɓi Bayanan Da Za A Mayar</string>
     <string name="settings_select_export_title">Zaɓi Bayanan Da Za A Fitar</string>
-    <string name="settings_export_password_hint">Zaku iya saita kalmar sirri don rufa fayil ɗin hifadi naku.</string>
-    <string name="settings_backup_password_optional">Kalmar Sirrin Hifadi (Na Zaɓi)</string>
+    <string name="settings_export_password_hint">Zaku iya saita kalmar sirri don rufa fayil ɗin ajiyarku.</string>
+    <string name="settings_backup_password_optional">Kalmar Sirrin Ajiya (Na Zaɓi)</string>
     <string name="settings_select_sections">Zaɓi sassan da za a haɗa:</string>
     <string name="settings_choose_file_location">Zabi wurin fayil</string>
-    <string name="settings_not_in_backup">Ba ya cikin wannan hifadin</string>
+    <string name="settings_not_in_backup">Ba ya cikin wannan ajiyar</string>
     <string name="settings_enable_supervised_title">Kunna Yanayin Sa Ido</string>
     <string name="settings_enable_supervised_message">Zabi lamba wacce za ta zama mai sa ido. Dole ne su amince da shiga saituna daga na\'urarsu.</string>
     <string name="settings_no_peers_found">Ba a sami lamba ba. Da farko a ƙara lamba ta hanyar duba lambar QR ta gayyatarsu.</string>
@@ -276,7 +276,7 @@
     <string name="contacts_on_contact_device">A Kan Na\'urar Lamba</string>
     <string name="contacts_delete_my_messages_title">Share Saƙonnina</string>
     <string name="contacts_delete_locations_title">Share Wuraren Da Aka Raba</string>
-    <string name="contacts_remove_contact_title">Ondoa Anwani</string>
+    <string name="contacts_remove_contact_title">Cire Lamba</string>
     <string name="contacts_leave_title">Share Lamba Da Bayanai</string>
     <string name="contacts_rename_title">Canza Sunan Lamba</string>
     <string name="contacts_remove_contact_body">Shin kuna cire %1$s daga lambobinku? Tarihinsa na wuri kuma za a share shi a cikin na\'urar.</string>
@@ -303,7 +303,7 @@
     <string name="common_continue">Ci gaba</string>
 
     <!-- ── Onboarding ─────────────────────────────────────────────────────── -->
-    <string name="onboarding_restore_title">Mayar Daga Hifadi</string>
+    <string name="onboarding_restore_title">Mayar Daga Ajiya</string>
     <string name="onboarding_restore_message">Manna maɓallin sirri na haruffa 64 hex don mayar da asalin ku da lambobinku.</string>
     <string name="onboarding_private_key_hex">Maɓallin sirri (hex)</string>
     <string name="onboarding_tagline">Raba wurin zama na sirri tare da lambobi.\nBabu asusu. Babu manyan sabobin.</string>
@@ -316,7 +316,7 @@
     <string name="onboarding_name_prompt">Yaya ya kamata lambobinku su kira ku?</string>
     <string name="onboarding_name_placeholder">misali, Mama, Baba, Alice…</string>
     <string name="onboarding_get_started">Fara</string>
-    <string name="onboarding_restore_from_backup">Mayar Daga Hifadi</string>
+    <string name="onboarding_restore_from_backup">Mayar Daga Ajiya</string>
     <string name="onboarding_key_note">Maɓallin sirrin ku ana samar da shi ne a cikin na\'urar kuma ba ya barin wannan na\'urar.</string>
     <string name="onboarding_permissions_title">Izini</string>
     <string name="onboarding_permissions_desc">LocaPeer tana buƙatar shiga wuri don raba matsayinku, shiga kamara don duba lambobin gayyata, da shiga sanarwa don matsayin bango. Shiga ayyukan jiki na zaɓi ne - yana taimakawa lakabin motsin ku (tafiya, abin hawa) mafi inganci.</string>
@@ -364,7 +364,7 @@
     <string name="invite_camera_required_message">Ba da izinin kamara don duba lambar QR.</string>
     <string name="invite_camera_unavailable_title">Kamara ba ta samuwa</string>
     <string name="invite_camera_unavailable_message">Wataƙila wata manhaja tana amfani da kamara. Rufe ta kuma sake gwadawa.</string>
-    <string name="invite_point_camera">Tuo igwefoto na QR LocaPeer</string>
+    <string name="invite_point_camera">Nuna kamara zuwa QR na LocaPeer</string>
     <string name="invite_paste_title">Ko Manna Hanyar Gayyata</string>
     <string name="invite_process_link">Gudanar Da Hanya</string>
     <string name="invite_success_message">Za a haɗa ku da %1$s da zaran sun amince.</string>
@@ -420,7 +420,7 @@
     <string name="peer_sos_sub">Karɓi gargaɗin gaggawa koda an dakatar da rabawa</string>
     <string name="peer_missed_alert">Gargaɗin Rashin Wuri</string>
     <string name="peer_missed_on">Sanar da ni idan %1$s ya daina bayar da rahoton wurinsa</string>
-    <string name="peer_requires_access">Chọrọ ịnweta ebe %1$s nọ</string>
+    <string name="peer_requires_access">Yana buƙatar damar ganin wurin %1$s</string>
     <string name="peer_proximity_alert">Gargaɗin Kusanci</string>
     <string name="peer_proximity_alerts_title">Gargaɗin Kusanci</string>
     <string name="peer_proximity_sub">Sanar da ni lokacin da %1$s yake kusa</string>
@@ -445,7 +445,7 @@
     <string name="peer_purge_messages">Share Dukkan Saƙonni Daga %1$s</string>
     <string name="peer_precision_exact">GPS Madaidaici</string>
     <string name="peer_precision_exact_desc">Madaidaicin haɗin gwiwa</string>
-    <string name="peer_precision_suburb">Ɔauye (~1km)</string>
+    <string name="peer_precision_suburb">Unguwa (~1km)</string>
     <string name="peer_precision_suburb_desc">Matsayin maƙwabta kawai</string>
 
     <!-- ── Conversation list (Messages) screen ────────────────────────────── -->
@@ -471,13 +471,13 @@
     <string name="conv_archive">Ajiye</string>
     <string name="conv_unarchive">Cire daga ajiya</string>
     <string name="conv_empty_no_results">Babu sakamako don \"%1$s\"</string>
-    <string name="conv_empty_no_results_sub">Jaribu namba ọchụchọ ọzọ</string>
+    <string name="conv_empty_no_results_sub">Gwada wata kalmar bincike</string>
     <string name="conv_empty_archived_title">Babu hira da aka ajiye</string>
     <string name="conv_empty_archived_sub">Ajiye hira don kiyaye akwatin saƙonku ya zama da tsabta</string>
     <string name="conv_empty_title">Babu saƙonni tukuna</string>
     <string name="conv_empty_sub">Buɗe taswira kuma danna mutum\ndon fara hira</string>
     <string name="conv_delete_title">Share hira?</string>
-    <string name="conv_delete_message">Kedu yadda kuke son share wannan hira da %1$s?</string>
+    <string name="conv_delete_message">Ta yaya kuke son share wannan hira da %1$s?</string>
     <string name="conv_messages_blocked">An toshe saƙonni</string>
     <string name="conv_preview_mine">Kai: %1$s</string>
     <string name="conv_new_message_title">Sabuwar Saƙo</string>
@@ -496,7 +496,7 @@
     <string name="chat_contact_needs_app_update">%1$s yana amfani da tsohon sigar LocaPeer. Saƙonni da wurare ba za su isa ga kowannenku ba har sai ya sabunta.</string>
     <string name="chat_update_app_to_reach_contact">%1$s yana amfani da sabon sigar LocaPeer. Sabunta LocaPeer don ci gaba da musayar saƙonni da wurare da su.</string>
     <string name="chat_delete_msg_title">Share saƙo?</string>
-    <string name="chat_delete_msg_message">Kedu yadda kuke son share wannan saƙon?</string>
+    <string name="chat_delete_msg_message">Ta yaya kuke son share wannan saƙon?</string>
     <string name="chat_delete_from_contact">Share daga lamba</string>
     <string name="chat_delete_from_contact_sub">Yana share hira daga na\'urar lamba.</string>
     <string name="chat_delete_from_members_sub">Yana cire wannan saƙo daga na’urar kowane memba.</string>
@@ -559,7 +559,7 @@
     <string name="history_moving">Yana motsi</string>
     <string name="history_tab_list">Jerin</string>
     <string name="history_empty_title">Babu tarihi na wannan ranar</string>
-    <string name="history_empty_sub">Jaribu họrọ ụbọchị ọzọ ma ọ bụ lelee njikọ gị.</string>
+    <string name="history_empty_sub">Gwada zaɓar wata rana ko duba haɗinku.</string>
     <string name="history_start_time">Lokacin Farawa</string>
     <string name="history_end_time">Lokacin Gamawa</string>
     <plurals name="history_pings_recorded">
@@ -568,7 +568,7 @@
     </plurals>
     <string name="history_cd_dismiss">Cire</string>
     <string name="history_accuracy_label">Ingancin ±%1$s</string>
-    <string name="history_emergency_sos">Mishan gaggawa na SOS</string>
+    <string name="history_emergency_sos">Alamar gaggawa ta SOS</string>
     <string name="history_detail_location">Wuri</string>
     <string name="history_detail_coordinates">Haɗin gwiwa</string>
     <string name="history_within">a cikin ±%1$s</string>
@@ -608,7 +608,7 @@
     <string name="geo_empty_contact_title">Babu geofences na lamba</string>
     <string name="geo_empty_contact_sub">Danna + don sanya wurin geofence kuma zaɓi ko za a ba da gargaɗi lokacin isowa, lokacin tashi, ko duka biyun.</string>
     <string name="geo_no_areas_title">Babu geofences tukuna</string>
-    <string name="geo_no_areas_msg">Buru ụzọ mepụta mpaghara geofence site na ihuenyo Geofences, wee kenye ya ebe a.</string>
+    <string name="geo_no_areas_msg">Da farko ƙirƙiri wurin geofence daga shafin Geofences, sannan ku sanya shi a nan.</string>
     <string name="geo_radius_label">radius %1$s</string>
     <string name="geo_contacts_label">Gargaɗi game da: %1$s</string>
     <string name="geo_tell_title">Sanar da lambobi</string>
@@ -630,7 +630,7 @@
     <string name="geo_cd_radius_increase">Ƙara radius</string>
     <string name="geo_cd_radius_decrease">Rage radius</string>
     <string name="geo_hint_tap">Danna ko ka riƙe taswira don sanyawa</string>
-    <string name="geo_hint_move">Pinch láti mú u dunjú • Jide ko ka ja pin don matsar da shi</string>
+    <string name="geo_hint_move">Matsa da yatsu biyu don zuƙowa • Riƙe ko ka ja pin don matsar da shi</string>
     <string name="geo_basic_info">Bayanan Gaskiya</string>
     <string name="geo_search_title">Nemo ta Adireshin</string>
     <string name="geo_search_label">Adireshin ko wuri</string>
@@ -671,9 +671,9 @@
     <string name="schedule_label_optional">Lakabi (na zaɓi)</string>
     <string name="schedule_label_placeholder">misali, Lokacin aiki, Ranar hutu</string>
     <string name="schedule_active_days">Ranaku Masu Aiki</string>
-    <string name="schedule_time_window">Lokacin Sáà</string>
-    <string name="schedule_start">Mmalite</string>
-    <string name="schedule_end">Ngwụcha</string>
+    <string name="schedule_time_window">Tazarar Lokaci</string>
+    <string name="schedule_start">Farawa</string>
+    <string name="schedule_end">Ƙarewa</string>
     <string name="schedule_overnight">Dukkan dare: na aiki daga %1$s zuwa %2$s rana ta gaba</string>
 
     <!-- ── Supervision gate ───────────────────────────────────────────────── -->
@@ -686,7 +686,7 @@
 
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Har abada</string>
-    <string name="retention_keep_for">Dobe maka: %1$s</string>
+    <string name="retention_keep_for">Riƙe na: %1$s</string>
     <plurals name="retention_days">
         <item quantity="one">Rana %1$d</item>
         <item quantity="other">Ranaku %1$d</item>
@@ -737,7 +737,7 @@
     <string name="notif_supervisor_request_text">Amince don ba da damar buƙatun amincewar buɗewa daga wannan na\'urar</string>
     <string name="notif_supervisor_request_big">Amince don ba da damar %1$s ya aiko muku da buƙatun amincewar buɗewa lokacin da yanayin sa ido yake aiki.</string>
     <string name="notif_supervised_active_title">Yanayin sa ido na aiki</string>
-    <string name="notif_supervised_active_text">Mai sa idon ku ya tabbatar - yanayin sa ido ya riga ya riga ya riga ya tashi</string>
+    <string name="notif_supervised_active_text">Mai sa idon ku ya tabbatar - yanayin sa ido an saita shi yanzu</string>
     <string name="notif_supervised_declined_title">An ƙi yanayin sa ido</string>
     <string name="notif_supervised_declined_text">Mai sa idon ku ya ƙi buƙatar - an kashe yanayin sa ido</string>
     <string name="notif_tracking_alert_title">Gargaɗin Sa Ido</string>
@@ -745,7 +745,7 @@
     <string name="notif_watch_title">%1$s yana kallon wurinka</string>
     <string name="notif_live_watch_text">Ana sabunta wurinka nan take.</string>
     <string name="notif_live_watch_text_low_battery">An dakatar da sabuntawa kai tsaye saboda batirinka ya yi ƙasa.</string>
-    <string name="notif_tracking_proximity">%1$s ya sami gargaɗin kusanci gamshe ku</string>
+    <string name="notif_tracking_proximity">%1$s ya sami gargaɗin kusanci game da ku</string>
     <string name="notif_tracking_geofence">%1$s ya sami gargaɗin cewa kun shiga/fita fence: %2$s</string>
     <string name="notif_tracking_generic">%1$s yana sa ido kan wurin ku</string>
     <string name="notif_track_update_title">Sabunta rabawa daga %1$s</string>
@@ -769,38 +769,38 @@
     <string name="notif_person_nearby">%1$s yana kusa</string>
     <string name="notif_distance_from_you">%1$s daga gare ku</string>
     <string name="notif_missed_title">Babu sabuntawa daga %1$s</string>
-    <string name="notif_missed_text">Hụrụ ikpeazụ %1$sm gara aga</string>
+    <string name="notif_missed_text">An gan shi ƙarshe minti %1$s da suka wuce</string>
     <string name="notif_sos_active_title">SOS NA AIKI!</string>
-    <string name="notif_sos_active_text">Ń rán ìkìlọ̀ pàjáwìrì sí àwọn ojúlùmọ̀ SOS</string>
+    <string name="notif_sos_active_text">Ana aika gargaɗin gaggawa ga lambobin SOS</string>
 
     <!-- ── Toasts ─────────────────────────────────────────────────────────── -->
-    <string name="toast_declined_contact">Ajụrụ arịrịọ ojúlùmọ̀ sitere na %1$s</string>
+    <string name="toast_declined_contact">An ƙi buƙatar lamba daga %1$s</string>
     <string name="toast_now_supervising">Kun fara sa ido kan na\'urar %1$s yanzu</string>
-    <string name="toast_declined_supervision">Ajụrụ arịrịọ nlekọta sitere na %1$s</string>
+    <string name="toast_declined_supervision">An ƙi buƙatar sa ido daga %1$s</string>
 
     <!-- ── Programmatic strings (built in ViewModels/helpers) ─────────────── -->
     <string name="time_just_now">Yanzu</string>
     <string name="time_minutes_ago">Minti %1$d da suka wuce</string>
-    <string name="fallback_me">Mụ onwe m</string>
-    <string name="fallback_unknown">Amaghị</string>
+    <string name="fallback_me">Ni</string>
+    <string name="fallback_unknown">Ba a sani ba</string>
     <string name="geo_unassigned">Ba a sanya ba</string>
     <string name="days_every_day">Kowace rana</string>
     <string name="days_weekdays">Ranakun mako</string>
     <string name="days_weekends">Ranaku ƙarshen mako</string>
     <string name="days_none">Babu ranaku</string>
     <string name="chat_my_location_message">Wurina na yanzu: %1$s</string>
-    <string name="scan_error_bad_pubkey">Òkù kò dára: kókó ọha kò dára</string>
-    <string name="scan_error_key_mismatch">Òkù kò dára: kókó kò dọ́gba</string>
-    <string name="scan_error_unknown">Njehie a na-amaghị</string>
-    <string name="scan_error_invalid_link">Link ìpè kò dára</string>
+    <string name="scan_error_bad_pubkey">Gayyata ba daidai ba: maɓallin jama\'a ba daidai ba ne</string>
+    <string name="scan_error_key_mismatch">Gayyata ba daidai ba: maɓallan ba su dace ba</string>
+    <string name="scan_error_unknown">Kuskuren da ba a sani ba</string>
+    <string name="scan_error_invalid_link">Hanyar gayyata ba daidai ba</string>
     <string name="scan_error_own_invite">Wannan lambar gayyatarka ce ta kanka</string>
     <string name="scan_fallback_contact">wannan lambar</string>
-    <string name="backup_saved">An ajiye hifadi: %1$s</string>
-    <string name="backup_saved_encrypted">An ajiye hifadi (mai kalmar sirri): %1$s</string>
-    <string name="backup_failed">Hifadi ya gaza: %1$s</string>
-    <string name="backup_could_not_read_file">Enweghị ike ịgụ faịlụ</string>
-    <string name="backup_could_not_write_file">Enweghị ike ide faịlụ</string>
-    <string name="backup_could_not_read">Enweghị ike ịgụ nkwado ndabere: %1$s</string>
+    <string name="backup_saved">An adana ajiya: %1$s</string>
+    <string name="backup_saved_encrypted">An adana ajiya (mai kalmar sirri): %1$s</string>
+    <string name="backup_failed">Ajiya ta gaza: %1$s</string>
+    <string name="backup_could_not_read_file">An kasa karanta fayil ɗin</string>
+    <string name="backup_could_not_write_file">An kasa rubuta fayil ɗin</string>
+    <string name="backup_could_not_read">An kasa karanta ajiyar: %1$s</string>
     <string name="backup_incorrect_password">Kalmar sirri ba daidai ba</string>
     <string name="restore_result_restored">An mayar: %1$s</string>
     <string name="restore_result_failed">Ya gaza: %1$s</string>
@@ -814,13 +814,13 @@
         <item quantity="one">Geofence %1$d</item>
         <item quantity="other">Geofences %1$d</item>
     </plurals>
-    <string name="peer_role_change_sent">Ezigara %1$s arịrịọ mgbanwe ọrụ</string>
+    <string name="peer_role_change_sent">An aika buƙatar canjin matsayi zuwa %1$s</string>
     <string name="peer_not_found">Ba a sami lamba ba</string>
-    <string name="peer_purge_location_sent">Ezigara %1$s iwu ihichapụ ipò NIILE</string>
-    <string name="peer_purge_messages_sent">Ezigara %1$s iwu ihichapụ ozi NIILE</string>
+    <string name="peer_purge_location_sent">An aika umarnin share DUKKAN wurare zuwa %1$s</string>
+    <string name="peer_purge_messages_sent">An aika umarnin share DUKKAN saƙonni zuwa %1$s</string>
     <string name="onboarding_error_key_length">Maɓalli ba daidai ba - dole ne ya zama haruffa 64 hex.</string>
     <string name="onboarding_error_key_range">Maɓallin sirri ba daidai ba.</string>
-    <string name="onboarding_error_hex">Usoro hex kò dára.</string>
+    <string name="onboarding_error_hex">Tsarin hex ba daidai ba.</string>
     <string name="onboarding_error_import_failed">Mayar da maɓalli ya gaza: %1$s</string>
     <string name="settings_queued_none">Babu saƙon da ke jira</string>
     <string name="settings_queued_none_subtitle">An isar da dukkan abubuwan ga relays</string>
@@ -978,7 +978,7 @@
     <string name="settings_category_map_subtitle">Wurin farawa, zuƙowa, launin pin</string>
     <string name="settings_category_units_subtitle">Sauri, nisa, tsawo, lokaci</string>
     <string name="settings_category_retention_subtitle">Tsawon lokacin da ake adana bayanai akan wannan na\'ura</string>
-    <string name="settings_category_appearance_subtitle">Theme, colour, navigation, language</string>
+    <string name="settings_category_appearance_subtitle">Jigo, launi, kewayawa</string>
     <string name="settings_category_backup_subtitle">Fitarwa, shigowa, maɓallin sirri</string>
     <string name="contacts_add_contact">Ƙara lamba</string>
     <string name="map_location_off_title">An kashe wurin</string>
@@ -990,8 +990,8 @@
     <string name="map_watching_you">👁 Yana kallon ka</string>
     <string name="map_follow_contact">Bi</string>
     <plurals name="settings_queued_message_count">
-        <item quantity="one">%1$d queued message</item>
-        <item quantity="other">%1$d queued messages</item>
+        <item quantity="one">Saƙo %1$d da ke jira</item>
+        <item quantity="other">Saƙonni %1$d da ke jira</item>
     </plurals>
     <string name="settings_queued_messages_subtitle">Abubuwan da ke jiran isa ga relays</string>
     <string name="queued_messages_title">Saƙonni da ke jira</string>
