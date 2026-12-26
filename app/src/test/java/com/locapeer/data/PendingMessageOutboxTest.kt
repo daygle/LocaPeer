@@ -64,7 +64,7 @@ class PendingMessageOutboxTest {
     )
 
     private suspend fun rows(relayUrl: String) = with(db.pendingMessageDao()) {
-        getIdsForRelay(relayUrl).mapNotNull { getById(it) }
+        getSendOrder(relayUrl, urgentPattern = "").mapNotNull { getById(it) }
     }
 
     private suspend fun queuedIds() =
@@ -137,13 +137,27 @@ class PendingMessageOutboxTest {
     }
 
     @Test
+    fun `an SOS goes out before the backlog, the newest first`() = runBlocking {
+        val dao = db.pendingMessageDao()
+        val toOther = """[["p","$other"]]"""
+        for ((id, kind) in listOf(
+            "update" to NostrEventKind.HEARTBEAT, "sos1" to NostrEventKind.SOS_ALERT,
+            "message" to NostrEventKind.ENCRYPTED_DM, "sos2" to NostrEventKind.SOS_ALERT
+        )) queue("wss://a", event(id, toOther, kind))
+        queue("wss://b", event("elsewhere", toOther, NostrEventKind.SOS_ALERT))
+
+        val order = dao.getSendOrder("wss://a", PendingMessageDao.kindPattern(NostrEventKind.SOS_ALERT))
+        assertEquals(listOf("sos2", "sos1", "update", "message"), order.mapNotNull { dao.getById(it) }.map { it.id() })
+    }
+
+    @Test
     fun `a flush skips a purged row and continues until a send fails`() = runBlocking {
         val dao = db.pendingMessageDao()
         queue("wss://a", event("removed", """[["p","$removed"]]"""))
         for (id in listOf("sent", "blocked", "waiting")) {
             queue("wss://a", event(id, """[["p","$other"]]"""))
         }
-        val batch = dao.getIdsForRelay("wss://a")
+        val batch = dao.getSendOrder("wss://a", urgentPattern = "")
         removeFromOutbox(removed)
 
         val attempts = mutableListOf<String>()
@@ -162,7 +176,7 @@ class PendingMessageOutboxTest {
         for (id in listOf("first", "second", "third")) {
             queue("wss://a", event(id, """[["p","$other"]]"""))
         }
-        val batch = dao.getIdsForRelay("wss://a")
+        val batch = dao.getSendOrder("wss://a", urgentPattern = "")
 
         // The relay answered "rate-limited:" after the second send: the window check refuses.
         var windowOpen = 2
@@ -184,7 +198,7 @@ class PendingMessageOutboxTest {
         val attempts = mutableListOf<String>()
 
         db.pendingMessageDao().flushPendingBatch(
-            db.pendingMessageDao().getIdsForRelay("wss://a"), Mutex(), isInFlight = { inFlight.removeFirst() }
+            db.pendingMessageDao().getSendOrder("wss://a", urgentPattern = ""), Mutex(), isInFlight = { inFlight.removeFirst() }
         ) { row -> attempts.add(row.id()) }
 
         assertEquals(emptyList<String>(), attempts)

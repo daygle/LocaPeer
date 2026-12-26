@@ -72,6 +72,21 @@ class HeartbeatSender @Inject constructor(
     private val prefs: AppPreferences,
     private val intervalManager: AdaptiveIntervalManager
 ) {
+    /** The last position in our own history, for an SOS when the system has none. */
+    internal suspend fun lastOwnPosition(): ReportedFix? = try {
+        heartbeatDao.getLatestHeartbeat(keyManager.ensureKeypair().second)?.let {
+            ReportedFix(
+                lat = it.lat, lng = it.lng, accuracy = it.accuracy, altitude = it.altitude,
+                capturedAtMs = it.positionTimeMs, provider = it.source,
+            )
+        }?.takeIf { it.hasPosition }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not read our last position", e)
+        null
+    }
+
     /**
      * [awaitingFreshFix] and [tempShareRunning] are asked while sending, not read in advance: both
      * can change while the reading is being stored.
@@ -146,7 +161,7 @@ class HeartbeatSender @Inject constructor(
             // A live-only pulse is useless once the network is back. Regular heartbeats and SOS
             // are not: the relay client queues them and sends them on reconnect, so contacts get
             // the part of the trail recorded in a dead zone, and an alert raised there still goes
-            // out (receivers ignore SOS fixes older than 10 minutes).
+            // out (receivers say when it was sent if that was a while ago).
             if (!reading.cadencePulse && !relayClient.isOnline) {
                 Log.d(TAG, "Heartbeat broadcast skipped: no network connection")
                 return

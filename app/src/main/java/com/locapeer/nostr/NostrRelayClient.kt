@@ -93,15 +93,15 @@ private const val DROPPED_RELAY_TIMEOUT_MS = 15 * 60_000L
 // Offline-queue bounds for HEARTBEAT events (see PendingMessageDao). They fill the gap in the
 // contacts' trail once this device is back online, but unlike queued messages they must not
 // accumulate without limit: keep a day of them, and the newest of all contacts' per relay.
-// SOS (a different kind) is exempt.
+// SOS (a different kind) has its own bounds.
 private const val HEARTBEAT_QUEUE_PATTERN = "%\"kind\":${NostrEventKind.HEARTBEAT}%"
 private const val HEARTBEAT_QUEUE_MAX_AGE_MS = 24 * 60 * 60_000L // 24h
 private const val HEARTBEAT_QUEUE_MAX_PER_RELAY = 300
-// SOS alerts repeat every ~10 s while active, so a long dead zone would otherwise queue
-// hundreds per relay. Receivers only alarm on SOS fixes under 10 minutes old; older queued
-// ones are still stored as history, so keep an hour and age out the rest.
+// SOS alerts repeat every 15 s while active, so a long dead zone would otherwise queue thousands
+// per relay. Kept for a day too, so contacts still learn of an SOS that began and ended offline.
 private const val SOS_QUEUE_PATTERN = "%\"kind\":${NostrEventKind.SOS_ALERT}%"
-private const val SOS_QUEUE_MAX_AGE_MS = 60 * 60_000L // 1h
+private const val SOS_QUEUE_MAX_AGE_MS = 24 * 60 * 60_000L // 24h
+private const val SOS_QUEUE_MAX_PER_RELAY = 600
 // How long a sent event waits for the relay's OK before it may be assumed delivered (relays that
 // never send one must not keep events queued forever). See OutboxAckTracker.
 private const val OUTBOX_ACK_TIMEOUT_MS = 30_000L
@@ -823,8 +823,7 @@ class NostrRelayClient @Inject constructor(
 
     /** Persist a failed/offline event for later flush, then bound the heartbeat backlog
      *  (age + count) so location beats can't grow the table without end
-     *  while offline. SOS alerts are only aged out (see [SOS_QUEUE_MAX_AGE_MS]); queued
-     *  messages are left untouched. */
+     *  while offline. SOS alerts have their own bounds; queued messages are left untouched. */
     private suspend fun queuePending(relayUrl: String, msg: String) {
         val _ = outboxMutex.withLock { insertPending(relayUrl, msg) }
     }
@@ -846,6 +845,7 @@ class NostrRelayClient @Inject constructor(
         pendingMessageDao.deleteStaleHeartbeats(relayUrl, HEARTBEAT_QUEUE_PATTERN, now - HEARTBEAT_QUEUE_MAX_AGE_MS)
         pendingMessageDao.deleteStaleHeartbeats(relayUrl, SOS_QUEUE_PATTERN, now - SOS_QUEUE_MAX_AGE_MS)
         pendingMessageDao.capHeartbeats(relayUrl, HEARTBEAT_QUEUE_PATTERN, HEARTBEAT_QUEUE_MAX_PER_RELAY)
+        pendingMessageDao.capHeartbeats(relayUrl, SOS_QUEUE_PATTERN, SOS_QUEUE_MAX_PER_RELAY)
         return row
     }
 
@@ -891,7 +891,7 @@ class NostrRelayClient @Inject constructor(
                 // timeout cleanup deletes rows and would race the requested retry.
                 relay.acks.releaseTimedOutRows(android.os.SystemClock.elapsedRealtime())
                 pendingMessageDao.flushPendingBatch(
-                    rowIds = pendingMessageDao.getIdsForRelay(relay.url),
+                    rowIds = pendingMessageDao.getSendOrder(relay.url, SOS_QUEUE_PATTERN),
                     outboxMutex = outboxMutex,
                     isInFlight = relay.acks::isRowInFlight,
                     // Outside the outbox lock: waiting for OKs must not hold up queueing.

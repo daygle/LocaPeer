@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
 import com.locapeer.data.entity.PeerEntity
+import com.locapeer.map.hasMapPin
 import com.locapeer.ui.components.EmptyState
 import com.locapeer.ui.components.rememberRelativeTimeClock
 import java.util.Locale
@@ -459,15 +460,9 @@ private fun ContactRow(
 ) {
     val hb = item.lastHeartbeat
     val canMessage = item.peer.messagingEnabled
-    // The map builds its pins from receive contacts only (PeerDao.getReceiveContacts), so a
-    // send-only contact has no pin to jump to - and a stored last location can outlive a role
-    // change to SEND, since heartbeats are never purged. Mirror the map's rule here so the
-    // button never opens a map where the contact has no pin (the camera would otherwise aim at
-    // their stale coordinates with nothing drawn there).
-    val canShowOnMap = hb != null && when (item.peer.locationRole) {
-        PeerEntity.ROLE_RECEIVE, PeerEntity.ROLE_SEND_RECEIVE -> true
-        else -> false
-    }
+    // The map's own rule: a stored last location can outlive a role change, since heartbeats are
+    // never purged, and the button must not open the map where the contact has no pin.
+    val canShowOnMap = hb != null && hasMapPin(item.peer, hb, System.currentTimeMillis())
     var showOverflow by remember { mutableStateOf(false) }
 
     ListItem(

@@ -23,6 +23,7 @@ import com.locapeer.proximity.ProximityEngine
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.DisplayFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -33,8 +34,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "LocationEvents"
-// Side effects (SOS alarm, geofence/proximity alerts) only fire for heartbeats this
-// recent; older ones are history backfill and must not raise stale alerts.
+// Geofence and proximity alerts only fire for heartbeats this recent; older ones are history
+// backfill and must not raise stale alerts. An SOS older than this still alerts, with its time.
 private const val FRESH_HEARTBEAT_MS = 10 * 60_000L
 // How far ahead of arrival a peer-supplied heartbeat timestamp may be. A normal heartbeat
 // stamped later than this is dropped: it is clock skew at best and a poisoned "latest pin" at
@@ -51,6 +52,8 @@ private const val MAX_HEARTBEAT_SPEED_MPS = 1_000f
 private const val MIN_HEARTBEAT_ALTITUDE_M = -1_000.0
 private const val MAX_HEARTBEAT_ALTITUDE_M = 100_000.0
 private const val MAX_MOTION_STATE_CHARS = 32
+/** An SOS position at least this old is shown with its time. */
+private const val SOS_POSITION_OLD_MS = 2 * 60_000L
 
 /** [value] when it is finite and within [minimum]..[maximum], else [fallback]. Sensor fields in
  *  a heartbeat are peer-controlled, so implausible or non-finite readings are replaced instead of
@@ -224,10 +227,14 @@ class LocationEvents @Inject constructor(
             // flips the inside/outside state back and forth and reports a crossing that never
             // happened (an "entered" right after the real "left").
             val outOfOrder = prevHeartbeat != null && entity.isSentBefore(prevHeartbeat)
-            if (isFresh) {
-                // They're updating again: a "hasn't updated" alert for them is now wrong.
-                notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
-                if (isSos) sendSosNotification(canonicalDeviceId, broadcaster.displayName, payload)
+            // They're updating again: a "hasn't updated" alert for them is now wrong.
+            if (isFresh) notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
+            // Not one from before the contact was archived, nor one that a newer SOS has overtaken.
+            if (isSos && (isFresh || !broadcaster.isArchived || timestampMs > broadcaster.archivedAt) &&
+                !(outOfOrder && prevHeartbeat.isSos)
+            ) {
+                val alert = SosAlerts.next(context, canonicalDeviceId, timestampMs, now, isFresh)
+                if (alert != null) sendSosNotification(broadcaster.displayName, entity, isFresh, alert.remember)
             }
             // An old position sent just now is as stale as one that arrived late: it says where
             // they were. The next real fix decides, so a crossing is reported then, not lost.
@@ -268,7 +275,9 @@ class LocationEvents @Inject constructor(
         }
     }
 
-    private fun sendSosNotification(senderPubkey: String, savedName: String, payload: HeartbeatPayload) {
+    private fun sendSosNotification(savedName: String, sos: HeartbeatEntity, isFresh: Boolean, remember: Boolean) {
+        // The signer (see processEvent), not the payload's own claim.
+        val senderPubkey = sos.deviceId
         // A contact saved with no name would otherwise read "SOS from !".
         val name = savedName.ifBlank { context.getString(R.string.fallback_unknown) }
         // Opens the map on the person in trouble, not the app's start screen. The unique data
@@ -284,12 +293,21 @@ class LocationEvents @Inject constructor(
             context, "sos:$senderPubkey".hashCode(), intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        // Shown when it was sent, so one that arrives late doesn't read as happening now.
+        val sentAt = minOf(sos.timestamp, System.currentTimeMillis())
+        val positionAt = minOf(sos.positionTimeMs, sentAt)
+        val activated = context.getString(R.string.notif_sos_text, name, sos.lat.toString(), sos.lng.toString())
+        val text = if (isFresh && System.currentTimeMillis() - positionAt < SOS_POSITION_OLD_MS) activated else {
+            activated + "\n" + context.getString(R.string.contacts_last_seen, DisplayFormat.dateAndTime(positionAt))
+        }
         // Public (device-lock-screen) version: keep the urgency - who is in trouble - but
         // drop the raw coordinates from the private text, which the full notification below
         // still carries once the phone is unlocked.
         val publicVersion = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
             .setSmallIcon(R.drawable.ic_notif_alert)
             .setContentTitle(context.getString(R.string.notif_sos_title, name))
+            .setWhen(sentAt)
+            .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -297,7 +315,12 @@ class LocationEvents @Inject constructor(
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
             .setSmallIcon(R.drawable.ic_notif_alert)
             .setContentTitle(context.getString(R.string.notif_sos_title, name))
-            .setContentText(context.getString(R.string.notif_sos_text, name, payload.lat.toString(), payload.lng.toString()))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setWhen(sentAt)
+            .setShowWhen(true)
+            // Several late ones can arrive together: one sound for them all.
+            .setOnlyAlertOnce(!isFresh)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setContentIntent(pi)
@@ -308,7 +331,7 @@ class LocationEvents @Inject constructor(
             .build()
         // Tag by the signer, never the payload's self-declared deviceId: a contact could
         // otherwise name another contact's id and replace that contact's live SOS alert.
-        notificationHistory.post(senderPubkey, NOTIF_ID_SOS, notification, senderPubkey)
+        notificationHistory.post(senderPubkey, NOTIF_ID_SOS, notification, senderPubkey, remember = remember)
     }
 
     /** Kind 1072: the contact stopped (or resumed) sending us their location on purpose. */
@@ -393,7 +416,7 @@ class LocationEvents @Inject constructor(
             if (payload.arrived) R.string.notif_arrived_title else R.string.notif_geofence_left_title,
             name, areaName
         )
-        val time = com.locapeer.util.DisplayFormat.timeFormat()
+        val time = DisplayFormat.timeFormat()
             .format(java.util.Date(arrivalTimeMs(payload.atMs, event.createdAt)))
         val intent = Intent(context, MainActivity::class.java).apply {
             setPackage(context.packageName)

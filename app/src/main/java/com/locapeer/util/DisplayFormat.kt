@@ -81,6 +81,11 @@ object DisplayFormat {
         }
     }
 
+    /** When something happened, for a line that must stay true later: the time, after the date when it
+     *  wasn't today. */
+    fun dateAndTime(millis: Long, now: Long = System.currentTimeMillis()): String =
+        if (isDifferentDay(millis, now)) "${conversationTimestamp(millis)} ${timeOfDay(millis)}" else timeOfDay(millis)
+
     /** True when two times fall on different calendar days in the device's time zone. */
     fun isDifferentDay(first: Long, second: Long): Boolean {
         val zone = java.time.ZoneId.systemDefault()

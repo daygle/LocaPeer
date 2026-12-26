@@ -127,7 +127,7 @@ class UnconfirmedEventTest {
 
     private suspend fun until(condition: suspend () -> Boolean) = withTimeout(10_000L) { while (!condition()) delay(10) }
 
-    private suspend fun queued() = db.pendingMessageDao().getIdsForRelay(url).size
+    private suspend fun queued() = db.pendingMessageDao().getSendOrder(url, urgentPattern = "").size
 
     private fun event(kind: Int, content: String = "hello") =
         NostrEvent.rumor(me.second, kind, content, listOf(listOf("p", contact.second)), crypto)

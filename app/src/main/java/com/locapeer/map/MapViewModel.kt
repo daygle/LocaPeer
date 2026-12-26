@@ -101,6 +101,14 @@ data class MapUiState(
 
 // Holds the latest raw data from the five DB/key flows so the ticker can combine
 // with it without nesting six incompatible types in a single combine call.
+/** How long an SOS keeps the pin of a contact whose location isn't otherwise received. */
+private const val SOS_PIN_MS = 24 * 60 * 60_000L
+
+/** Contacts we receive locations from are on the map, and anyone who has just raised an SOS. */
+internal fun hasMapPin(peer: PeerEntity, latest: HeartbeatEntity?, nowMs: Long): Boolean =
+    peer.locationRole == PeerEntity.ROLE_RECEIVE || peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE ||
+        (latest != null && latest.isSos && nowMs - latest.receivedAt < SOS_PIN_MS)
+
 private data class UiSnapshot(
     val peers: List<PeerEntity>,
     val heartbeats: List<HeartbeatEntity>,
@@ -336,7 +344,7 @@ class MapViewModel @Inject constructor(
     }
 
     private val snapshotFlow = combine(
-        peerDao.getReceiveContacts(),
+        peerDao.getAllPeers(),
         heartbeatDao.getLatestHeartbeatPerDevice(),
         geofenceDao.getAllGeofences(),
         geofenceAssignmentDao.observeAll(),
@@ -425,7 +433,9 @@ class MapViewModel @Inject constructor(
         var nextLiveExpiry: Long? = null
         val heartbeatMap = snapshot.heartbeats.associateBy { it.deviceId }
         val now = System.currentTimeMillis()
-        val pins = snapshot.peers.filter { it.deviceId != snapshot.myPubkey }.map { peer ->
+        val pins = snapshot.peers.filter {
+            it.deviceId != snapshot.myPubkey && hasMapPin(it, heartbeatMap[it.deviceId], now)
+        }.map { peer ->
             val hb = heartbeatMap[peer.deviceId]
             // Use receivedAt (stamped by the receiver's own clock at insertion) rather than
             // timestamp (the sender's device clock) to avoid false overdue flags caused by

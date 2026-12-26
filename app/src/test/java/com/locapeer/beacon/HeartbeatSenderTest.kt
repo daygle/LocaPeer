@@ -7,6 +7,7 @@ import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
+import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.data.entity.ReadingStatus
@@ -117,6 +118,33 @@ class HeartbeatSenderTest {
         // Nothing in it gives the SOS away.
         assertFalse(due.payload(HEARTBEAT).isSos)
         assertEquals(5 * 60L, due.payload(HEARTBEAT).expectedIntervalSeconds)
+    }
+
+    @Test fun `an SOS without a fix can use the last position in our own history`() {
+        fun lastPosition(row: () -> HeartbeatEntity?) = runBlocking {
+            HeartbeatSender(
+                keyManager = mock(KeyManager::class.java, Answer { "1".repeat(64) to "b".repeat(64) }),
+                crypto = CryptoUtils(),
+                relayClient = mock(NostrRelayClient::class.java),
+                peerDao = mock(PeerDao::class.java),
+                sharingConfigDao = mock(PeerSharingConfigDao::class.java),
+                heartbeatDao = mock(HeartbeatDao::class.java, Answer {
+                    if (it.method.name == "getLatestHeartbeat" && it.arguments[0] == "b".repeat(64)) row() else null
+                }),
+                prefs = mock(AppPreferences::class.java),
+                intervalManager = AdaptiveIntervalManager(LiveViewRegistry()),
+            ).lastOwnPosition()
+        }
+        val row = HeartbeatEntity(
+            deviceId = "b".repeat(64), displayName = "", timestamp = 9_000, lat = 1.0, lng = 2.0, accuracy = 5f,
+            battery = 80, motionState = "WALKING", expectedIntervalSeconds = 60, capturedAt = 4_000
+        )
+        // Dated by when the fix was taken, so the alert can say how old it is.
+        assertEquals(
+            ReportedFix(lat = 1.0, lng = 2.0, accuracy = 5f, capturedAtMs = 4_000), lastPosition { row }
+        )
+        assertEquals(null, lastPosition { null })
+        assertEquals(null, lastPosition { throw IllegalStateException("database is locked") })
     }
 
     @Test fun `with sharing off an SOS reaches only the SOS contacts`() = assertEquals(

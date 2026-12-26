@@ -850,6 +850,9 @@ class HeartbeatService : LifecycleService() {
                 notification.update(isSos)
                 // Force an immediate location fetch if we don't have one, then pulse
                 if (!reportedFix.hasPosition) {
+                    // A new fix can take a while, or never come indoors or with location switched
+                    // off, so the last known position goes out first.
+                    lifecycleScope.launch { if (seedLocationForSos()) pulseNow() }
                     forceLocationFetchThenPulse()
                 } else {
                     pulseNow()
@@ -1039,6 +1042,7 @@ class HeartbeatService : LifecycleService() {
             // Pre-seed location from the OS cache so the very first heartbeat isn't dropped
             // for having no position before the location callback has a chance to fire.
             kotlinx.coroutines.withTimeoutOrNull(LAST_KNOWN_FIX_TIMEOUT_MS) { seedLocationFromLastKnown() }
+            if (isSos) seedLocationForSos()
             reschedulePulse()
         }
         return true
@@ -1295,6 +1299,7 @@ class HeartbeatService : LifecycleService() {
                         )
                     ) {
                         applyReportedFix(loc)
+                        awaitingFreshFix = false
                         Log.d(TAG, "Force fetch successful")
                     } else {
                         Log.w(
@@ -1522,7 +1527,8 @@ class HeartbeatService : LifecycleService() {
         // wobbling to each coarse poll, so that position can be old without becoming wrong:
         // the device provably has not moved. Age is still recorded on the reading; only the
         // staleness gate is lifted for this attempt. A moving device has no such excuse.
-        val stationary = currentMotionState == MotionState.STATIONARY
+        // Nor has one whose position is from before the service ran (see [seedLocationForSos]).
+        val stationary = currentMotionState == MotionState.STATIONARY && !awaitingFreshFix
         val gateThresholds = if (stationary) {
             sharingThresholds.copy(maxFixAgeSeconds = 0)
         } else {
@@ -1649,6 +1655,36 @@ class HeartbeatService : LifecycleService() {
         } catch (e: Exception) {
             Log.d(TAG, "Could not pre-seed location: ${e.message}")
         }
+    }
+
+    /**
+     * For an SOS with no position yet: takes the last known one, however old, from the system or else
+     * from our own history. The alert says how old it is. Regular updates wait for a new fix. Returns
+     * whether it was needed and found.
+     */
+    @SuppressLint("MissingPermission")
+    private suspend fun seedLocationForSos(): Boolean {
+        if (reportedFix.hasPosition) return false
+        val fromSystem = kotlinx.coroutines.withTimeoutOrNull(LAST_KNOWN_FIX_TIMEOUT_MS) {
+            suspendCancellableCoroutine<Location?> { cont ->
+                try {
+                    fusedLocation.lastLocation.addOnCompleteListener { task ->
+                        if (cont.isActive) cont.resume(if (task.isSuccessful) task.result else null)
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Could not ask for the last location", e)
+                    if (cont.isActive) cont.resume(null)
+                }
+            }
+        }
+        val lastKnown = fromSystem?.let { ReportedFix().movedTo(it) }?.takeIf { it.hasPosition }
+            ?: heartbeatSender.lastOwnPosition()
+        // A real fix can have landed meanwhile, or the SOS ended.
+        if (lastKnown == null || !isStarted || !isSos || reportedFix.hasPosition) return false
+        awaitingFreshFix = true
+        reportedFix = lastKnown
+        Log.i(TAG, "SOS starts from the last known position")
+        return true
     }
 
     private fun getBatteryLevel(): Int {
