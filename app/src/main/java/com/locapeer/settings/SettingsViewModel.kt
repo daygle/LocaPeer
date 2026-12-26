@@ -381,7 +381,11 @@ class SettingsViewModel @Inject constructor(
                             mapFixedLat = s.mapFixedLat,
                             mapFixedLng = s.mapFixedLng,
                             mapRotationEnabled = s.mapRotationEnabled,
-                            mapDark = s.mapDark,
+                            mapStyle = when (s.mapDark) {
+                                null -> ThemeMode.SYSTEM
+                                true -> ThemeMode.DARK
+                                false -> ThemeMode.LIGHT
+                            }.name,
                             mapTilted = s.mapTilted,
                             showGeofencesOnMap = s.showGeofencesOnMap,
                             allowLiveBoost = s.allowLiveBoost,
@@ -834,7 +838,11 @@ class SettingsViewModel @Inject constructor(
                         BackupValidation.mapFixedLocation(s.mapFixedLat, s.mapFixedLng)
                             ?.let { (lat, lng) -> prefs.setMapFixedLocation(lat, lng) }
                         s.mapRotationEnabled?.let { prefs.setMapRotationEnabled(it) }
-                        s.mapDark?.let { prefs.setMapDark(it) }
+                        when (s.mapStyle) {
+                            ThemeMode.SYSTEM.name -> prefs.setMapDark(null)
+                            ThemeMode.DARK.name -> prefs.setMapDark(true)
+                            ThemeMode.LIGHT.name -> prefs.setMapDark(false)
+                        }
                         s.mapTilted?.let { prefs.setMapTilted(it) }
                         s.showGeofencesOnMap?.let { prefs.setShowGeofencesOnMap(it) }
                         s.allowLiveBoost?.let { prefs.setAllowLiveBoost(it) }

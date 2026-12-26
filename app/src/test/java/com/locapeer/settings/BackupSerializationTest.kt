@@ -101,7 +101,7 @@ class BackupSerializationTest {
             mapFixedLat = 51.5,
             mapFixedLng = -1.0,
             mapRotationEnabled = false,
-            mapDark = true,
+            mapStyle = "SYSTEM",
             mapTilted = true,
             showGeofencesOnMap = true,
             allowLiveBoost = false,
@@ -266,7 +266,7 @@ class BackupSerializationTest {
         assertNull(settings.mapFixedLat)
         assertNull(settings.mapFixedLng)
         assertNull(settings.mapRotationEnabled)
-        assertNull(settings.mapDark)
+        assertNull(settings.mapStyle)
         assertNull(settings.mapTilted)
         assertNull(settings.showGeofencesOnMap)
         assertNull(settings.allowLiveBoost)

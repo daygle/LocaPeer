@@ -146,7 +146,8 @@ data class SettingsBackup(
     val mapFixedLat: Double? = null,
     val mapFixedLng: Double? = null,
     val mapRotationEnabled: Boolean? = null,
-    val mapDark: Boolean? = null,
+    /** The map's style, a [ThemeMode] name: SYSTEM follows the phone. */
+    val mapStyle: String? = null,
     val mapTilted: Boolean? = null,
     val showGeofencesOnMap: Boolean? = null,
     val allowLiveBoost: Boolean? = null,

@@ -27,21 +27,25 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 
-/** Contacts' proximity alerts through a real export file and back. */
+/** Contacts' proximity alerts, and the map's style, through a real export file and back. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, sdk = [35])
-class ProximityAlertBackupTest {
+class BackupRoundTripTest {
     @get:Rule
     val folder = TemporaryFolder()
 
@@ -60,9 +64,10 @@ class ProximityAlertBackupTest {
         return db
     }
 
-    private fun viewModel(db: AppDatabase): SettingsViewModel {
-        val prefs = mock(AppPreferences::class.java)
-        `when`(prefs.settings).thenReturn(flowOf(AppSettings()))
+    private fun preferences(settings: AppSettings = AppSettings()): AppPreferences =
+        mock(AppPreferences::class.java).also { `when`(it.settings).thenReturn(flowOf(settings)) }
+
+    private fun viewModel(db: AppDatabase, prefs: AppPreferences = preferences()): SettingsViewModel {
         return SettingsViewModel(
             context, prefs, mock(KeyManager::class.java), CryptoUtils(),
             db.peerDao(), db.geofenceDao(), db.geofenceAssignmentDao(), db.geofenceAnnouncementDao(),
@@ -75,10 +80,14 @@ class ProximityAlertBackupTest {
         )
     }
 
-    private fun export(db: AppDatabase): File {
+    private fun export(
+        db: AppDatabase,
+        prefs: AppPreferences = preferences(),
+        section: BackupSection = BackupSection.CONTACTS
+    ): File {
         val file = folder.newFile()
-        val vm = viewModel(db)
-        vm.exportBackup(Uri.fromFile(file), setOf(BackupSection.CONTACTS))
+        val vm = viewModel(db, prefs)
+        vm.exportBackup(Uri.fromFile(file), setOf(section))
         awaitTrue { vm.backupResult.value != null }
         assertFalse(vm.backupResult.value!!.isError)
         return file
@@ -122,5 +131,38 @@ class ProximityAlertBackupTest {
         val existing = ProximityAlertEntity(alex, radiusMetres = 1000)
 
         assertEquals(listOf(existing), restore(export(old), device(existing)))
+    }
+
+    @Test
+    fun `the map's style is restored, following the phone included`() {
+        for (mapDark in listOf(true, false, null)) {
+            val file = export(device(), preferences(AppSettings(mapDark = mapDark)), BackupSection.SETTINGS)
+            val prefs = preferences(AppSettings(mapDark = true))
+            restoreSettings(file, prefs)
+            runBlocking { verify(prefs).setMapDark(mapDark) }
+        }
+    }
+
+    @Test
+    fun `a backup from before the map's style was saved leaves it alone`() {
+        val file = export(device(), section = BackupSection.SETTINGS)
+        val text = file.readText()
+        val older = text.replace(Regex(""","mapStyle":"SYSTEM""""), "")
+        assertNotEquals(text, older)
+        file.writeText(older)
+        val prefs = preferences(AppSettings(mapDark = true))
+        restoreSettings(file, prefs)
+        runBlocking {
+            verify(prefs).setShowGeofencesOnMap(false)
+            verify(prefs, never()).setMapDark(any())
+        }
+    }
+
+    private fun restoreSettings(file: File, prefs: AppPreferences) {
+        val vm = viewModel(device(), prefs)
+        vm.loadBackupForRestore(Uri.fromFile(file))
+        awaitTrue { vm.pendingRestore.value != null }
+        vm.applyRestore(setOf(BackupSection.SETTINGS))
+        awaitTrue { vm.backupResult.value != null }
     }
 }
