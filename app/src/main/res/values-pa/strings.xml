@@ -182,10 +182,10 @@
 
     <!-- ਡਾਟਾ ਰੱਖਣ ਦੀ ਮਿਆਦ -->
     <string name="settings_retention_location">ਟਿਕਾਣਾ ਡਾਟਾ</string>
-    <string name="settings_retention_location_subtitle">ਸੰਪਰਕਾਂ ਦਾ ਟਿਕਾਣਾ ਡਾਟਾ ਸਥਾਨਕ ਤੌਰ ਤੇ ਕਿੰਨੀ ਦੇਰ ਤੱਕ ਰੱਖਣਾ ਹੈ</string>
+    <string name="settings_retention_location_subtitle">ਤੁਹਾਡਾ ਅਤੇ ਤੁਹਾਡੇ ਸੰਪਰਕਾਂ ਦਾ ਟਿਕਾਣਾ ਡਾਟਾ ਇਸ ਡਿਵਾਈਸ ਤੇ ਕਿੰਨੀ ਦੇਰ ਤੱਕ ਰੱਖਣਾ ਹੈ</string>
     <string name="settings_clear_all_location">ਸਾਰਾ ਟਿਕਾਣਾ ਡਾਟਾ ਸਾਫ਼ ਕਰੋ</string>
     <string name="settings_retention_messages">ਸੁਨੇਹੇ</string>
-    <string name="settings_retention_messages_subtitle">ਪ੍ਰਾਪਤ ਹੋਏ ਸੁਨੇਹੇ ਸਥਾਨਕ ਤੌਰ ਤੇ ਕਿੰਨੀ ਦੇਰ ਤੱਕ ਰੱਖਣੇ ਹਨ</string>
+    <string name="settings_retention_messages_subtitle">ਭੇਜੇ ਅਤੇ ਪ੍ਰਾਪਤ ਹੋਏ ਸੁਨੇਹੇ ਇਸ ਡਿਵਾਈਸ ਤੇ ਕਿੰਨੀ ਦੇਰ ਤੱਕ ਰੱਖਣੇ ਹਨ</string>
     <string name="settings_clear_all_messages">ਸਾਰੇ ਸੁਨੇਹੇ ਸਾਫ਼ ਕਰੋ</string>
 
     <!-- ਦਿੱਖ -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s ਲਈ ਹਰਕਤ ਦਾ ਇਤਿਹਾਸ ਅਤੇ ਨਕਸ਼ਾ ਰਿਪੋਰਟ ਦੇਖੋ</string>
     <string name="peer_section_retention">ਰਿਮੋਟ ਡਾਟਾ ਰੱਖਣ ਦੀ ਮਿਆਦ</string>
     <string name="peer_retention_location_sub">%1$s ਤੁਹਾਡਾ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਕਿੰਨੀ ਦੇਰ ਤੱਕ ਰੱਖਦਾ ਹੈ</string>
-    <string name="peer_purge_location">%1$s ਤੋਂ ਸਾਰਾ ਟਿਕਾਣਾ ਡਾਟਾ ਮਿਟਾਓ</string>
     <string name="peer_retention_messages_sub">ਤੁਹਾਡੇ ਦੁਆਰਾ ਭੇਜੇ ਗਏ ਸੁਨੇਹੇ %1$s ਕਿੰਨੀ ਦੇਰ ਤੱਕ ਰੱਖਦਾ ਹੈ</string>
-    <string name="peer_purge_messages">%1$s ਤੋਂ ਸਾਰੇ ਸੁਨੇਹੇ ਮਿਟਾਓ</string>
     <string name="peer_precision_exact">ਸਹੀ GPS</string>
     <string name="peer_precision_exact_desc">ਸਹੀ ਕੋਆਰਡੀਨੇਟ</string>
     <string name="peer_precision_suburb">ਇਲਾਕਾ (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── ਡਾਟਾ ਰੱਖਣ ਦੀ ਮਿਆਦ ਚੁਣੋ ─────────────────────────────────────────────── -->
     <string name="retention_forever">ਹਮੇਸ਼ਾ ਲਈ</string>
     <string name="retention_keep_for">ਇੰਨੀ ਦੇਰ ਲਈ ਰੱਖੋ: %1$s</string>
+    <string name="retention_shorten_message">ਇਸ ਤੋਂ ਪੁਰਾਣਾ ਸਭ ਕੁਝ ਸਥਾਈ ਤੌਰ ਤੇ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d ਦਿਨ</item>
         <item quantity="other">%1$d ਦਿਨ</item>

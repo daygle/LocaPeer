@@ -60,7 +60,7 @@ Settings are organised into focused sub-screens reached from a category list, or
 8. **Language** - in-app language picker
 9. **Units & Display** - units (Metric, Imperial, or UK: mph with metres) and clock format
 10. **Connection** - relays, their connection status, and queued messages
-11. **Retention** - how long data is kept on this device
+11. **Retention** - how long location data and messages, your own included, are kept on this device. A cleanup once a day deletes what is older. Shortening a retention, like clearing everything, asks first
 12. **Backup & Recovery** - export/restore identity, contacts, geofences and settings (including appearance, application lock, map, relay and notification/quiet-hours settings - anything not in an older backup keeps its current value on restore)
 13. **About** - app version, open-source attributions and the full Open Source Licences list, links to the app's licence, source code and privacy policy, map data credit
 

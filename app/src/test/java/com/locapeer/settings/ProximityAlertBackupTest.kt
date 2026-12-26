@@ -17,6 +17,7 @@ import com.locapeer.invite.QrCodeGenerator
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.proximity.ProximityStateStore
 import com.locapeer.sharing.SharingPauseNotifier
+import com.locapeer.subscriber.HeartbeatStore
 import com.locapeer.supervised.SupervisedModeManager
 import com.locapeer.supervised.SupervisionChangeReporter
 import com.locapeer.supervised.SupervisionInviteResponder
@@ -69,7 +70,8 @@ class ProximityAlertBackupTest {
             db.proximityAlertDao(), mock(QrCodeGenerator::class.java), mock(SupervisedModeManager::class.java),
             mock(SupervisionInviteResponder::class.java), mock(SupervisionChangeReporter::class.java),
             mock(WorkManager::class.java), db, mock(ProximityStateStore::class.java),
-            mock(SharingPauseNotifier::class.java), mock(NostrRelayClient::class.java)
+            mock(SharingPauseNotifier::class.java), mock(NostrRelayClient::class.java),
+            HeartbeatStore(db.heartbeatDao(), prefs)
         )
     }
 

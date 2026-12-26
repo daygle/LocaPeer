@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Data ng Lokasyon</string>
-    <string name="settings_retention_location_subtitle">Gaano katagal itatago nang lokal ang data ng lokasyon ng mga contact</string>
+    <string name="settings_retention_location_subtitle">Gaano katagal itatago sa device na ito ang data ng lokasyon mo at ng mga contact mo</string>
     <string name="settings_clear_all_location">I-clear ang Lahat ng Data ng Lokasyon</string>
     <string name="settings_retention_messages">Mga Mensahe</string>
-    <string name="settings_retention_messages_subtitle">Gaano katagal itatago nang lokal ang mga natanggap na mensahe</string>
+    <string name="settings_retention_messages_subtitle">Gaano katagal itatago sa device na ito ang mga ipinadala at natanggap na mensahe</string>
     <string name="settings_clear_all_messages">I-clear ang Lahat ng Mensahe</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Tingnan ang kasaysayan ng paggalaw at ulat sa mapa para kay %1$s</string>
     <string name="peer_section_retention">Remote na Pagpapanatili ng Data</string>
     <string name="peer_retention_location_sub">Gaano katagal iniingatan ni %1$s ang iyong kasaysayan ng lokasyon</string>
-    <string name="peer_purge_location">Burahin ang Lahat ng Data ng Lokasyon mula kay %1$s</string>
     <string name="peer_retention_messages_sub">Gaano katagal iniingatan ni %1$s ang mga mensaheng ipinadala mo</string>
-    <string name="peer_purge_messages">Burahin ang Lahat ng Mensahe mula kay %1$s</string>
     <string name="peer_precision_exact">Eksaktong GPS</string>
     <string name="peer_precision_exact_desc">Tumpak na mga coordinate</string>
     <string name="peer_precision_suburb">Barangay (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Habambuhay</string>
     <string name="retention_keep_for">Itago nang: %1$s</string>
+    <string name="retention_shorten_message">Permanenteng buburahin ang lahat ng mas luma rito. Hindi ito maibabalik.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d araw</item>
         <item quantity="other">%1$d na araw</item>

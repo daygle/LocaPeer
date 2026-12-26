@@ -182,10 +182,10 @@
 
     <!-- Aufbewahrung -->
     <string name="settings_retention_location">Standortdaten</string>
-    <string name="settings_retention_location_subtitle">Wie lange die Standortdaten von Kontakten lokal gespeichert werden sollen</string>
+    <string name="settings_retention_location_subtitle">Wie lange Ihre Standortdaten und die Ihrer Kontakte auf diesem Gerät gespeichert werden</string>
     <string name="settings_clear_all_location">Alle Standortdaten löschen</string>
     <string name="settings_retention_messages">Nachrichten</string>
-    <string name="settings_retention_messages_subtitle">Wie lange empfangene Nachrichten lokal gespeichert werden sollen</string>
+    <string name="settings_retention_messages_subtitle">Wie lange gesendete und empfangene Nachrichten auf diesem Gerät gespeichert werden</string>
     <string name="settings_clear_all_messages">Alle Nachrichten löschen</string>
 
     <!-- Aussehen -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Bewegungsverlauf und Kartenbericht für %1$s anzeigen</string>
     <string name="peer_section_retention">Remote-Datenaufbewahrung</string>
     <string name="peer_retention_location_sub">Wie lange %1$s Ihren Standortverlauf aufbewahrt</string>
-    <string name="peer_purge_location">Alle Standortdaten von %1$s löschen</string>
     <string name="peer_retention_messages_sub">Wie lange %1$s von Ihnen gesendete Nachrichten aufbewahrt</string>
-    <string name="peer_purge_messages">Alle Nachrichten von %1$s löschen</string>
     <string name="peer_precision_exact">Exaktes GPS</string>
     <string name="peer_precision_exact_desc">Präzise Koordinaten</string>
     <string name="peer_precision_suburb">Stadtteil (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Aufbewahrungsauswahl ─────────────────────────────────────────────── -->
     <string name="retention_forever">Für immer</string>
     <string name="retention_keep_for">Aufbewahren für: %1$s</string>
+    <string name="retention_shorten_message">Alles Ältere wird dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>

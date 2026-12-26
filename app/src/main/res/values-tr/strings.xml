@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Konum Verileri</string>
-    <string name="settings_retention_location_subtitle">Kişilerin konum verilerinin cihazda ne kadar süre tutulacağı</string>
+    <string name="settings_retention_location_subtitle">Sizin ve kişilerinizin konum verilerinin bu cihazda ne kadar süre tutulacağı</string>
     <string name="settings_clear_all_location">Tüm Konum Verilerini Temizle</string>
     <string name="settings_retention_messages">Mesajlar</string>
-    <string name="settings_retention_messages_subtitle">Alınan mesajların cihazda ne kadar süre tutulacağı</string>
+    <string name="settings_retention_messages_subtitle">Gönderilen ve alınan mesajların bu cihazda ne kadar süre tutulacağı</string>
     <string name="settings_clear_all_messages">Tüm Mesajları Temizle</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s için hareket geçmişini ve harita raporunu görüntüleyin</string>
     <string name="peer_section_retention">Uzak Veri Saklama</string>
     <string name="peer_retention_location_sub">%1$s konum geçmişinizi ne kadar süre tutuyor</string>
-    <string name="peer_purge_location">%1$s Cihazındaki Tüm Konum Verilerini Sil</string>
     <string name="peer_retention_messages_sub">%1$s gönderdiğiniz mesajları ne kadar süre tutuyor</string>
-    <string name="peer_purge_messages">%1$s Cihazındaki Tüm Mesajları Sil</string>
     <string name="peer_precision_exact">Tam GPS</string>
     <string name="peer_precision_exact_desc">Kesin koordinatlar</string>
     <string name="peer_precision_suburb">Semt (~1 km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Süresiz</string>
     <string name="retention_keep_for">Saklama süresi: %1$s</string>
+    <string name="retention_shorten_message">Daha eski olan her şey kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>

@@ -181,10 +181,10 @@
 
     <!-- Njide -->
     <string name="settings_retention_location">Data Ebe</string>
-    <string name="settings_retention_location_subtitle">Ogologo oge ole ka a ga-edobe data ebe kọntaktị n\'ime ngwaọrụ</string>
+    <string name="settings_retention_location_subtitle">Ogologo oge ole ka a ga-edobe data ebe gị na nke kọntaktị gị n\'ime ngwaọrụ a</string>
     <string name="settings_clear_all_location">Hichapụ Data Ebe Niile</string>
     <string name="settings_retention_messages">Ozi</string>
-    <string name="settings_retention_messages_subtitle">Ogologo oge ole ka a ga-edobe ozi enwetara n\'ime ngwaọrụ</string>
+    <string name="settings_retention_messages_subtitle">Ogologo oge ole ka a ga-edobe ozi ezigara na nke enwetara n\'ime ngwaọrụ a</string>
     <string name="settings_clear_all_messages">Hichapụ Ozi Niile</string>
 
     <!-- Ọdịdị -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">Lelee akụkọ mmegharị na akụkọ map maka %1$s</string>
     <string name="peer_section_retention">Njide Data Dị Anya</string>
     <string name="peer_retention_location_sub">Ogologo oge ole ka %1$s na-edebe akụkọ ebe gị</string>
-    <string name="peer_purge_location">Hichapụ Data Ebe Niile na %1$s</string>
     <string name="peer_retention_messages_sub">Ogologo oge ole ka %1$s na-edebe ozi ị siri zipụ</string>
-    <string name="peer_purge_messages">Hichapụ Ozi Niile na %1$s</string>
     <string name="peer_precision_exact">GPS Kpọmkwem</string>
     <string name="peer_precision_exact_desc">Nhazi nke ọma</string>
     <string name="peer_precision_suburb">Mpaghara (~1km)</string>
@@ -681,6 +679,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Ebighị ebi</string>
     <string name="retention_keep_for">Dobe maka: %1$s</string>
+    <string name="retention_shorten_message">A ga-ehichapụ ihe niile karịrị oge a kpamkpam. A gaghị eweghachi ya.</string>
     <plurals name="retention_days">
         <item quantity="other">Ụbọchị %1$d</item>
     </plurals>

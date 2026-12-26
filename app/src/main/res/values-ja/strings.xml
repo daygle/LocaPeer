@@ -181,10 +181,10 @@
 
     <!-- 保持 -->
     <string name="settings_retention_location">位置データ</string>
-    <string name="settings_retention_location_subtitle">連絡先の位置データをローカルに保持する期間</string>
+    <string name="settings_retention_location_subtitle">自分と連絡先の位置データをこのデバイスに保持する期間</string>
     <string name="settings_clear_all_location">すべての位置データを消去</string>
     <string name="settings_retention_messages">メッセージ</string>
-    <string name="settings_retention_messages_subtitle">受信メッセージをローカルに保持する期間</string>
+    <string name="settings_retention_messages_subtitle">送受信したメッセージをこのデバイスに保持する期間</string>
     <string name="settings_clear_all_messages">すべてのメッセージを消去</string>
 
     <!-- 外観 -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">%1$sの移動履歴とマップレポートを表示</string>
     <string name="peer_section_retention">リモートデータの保持</string>
     <string name="peer_retention_location_sub">%1$sがあなたの位置履歴を保持する期間</string>
-    <string name="peer_purge_location">%1$sからすべての位置データを消去</string>
     <string name="peer_retention_messages_sub">%1$sがあなたの送信メッセージを保持する期間</string>
-    <string name="peer_purge_messages">%1$sからすべてのメッセージを消去</string>
     <string name="peer_precision_exact">正確なGPS</string>
     <string name="peer_precision_exact_desc">正確な座標</string>
     <string name="peer_precision_suburb">市区町村 (~1km)</string>
@@ -681,6 +679,7 @@
     <!-- ── 保持セレクタ ─────────────────────────────────────────────── -->
     <string name="retention_forever">無期限</string>
     <string name="retention_keep_for">保持期間: %1$s</string>
+    <string name="retention_shorten_message">これより古いデータはすべて完全に削除されます。この操作は取り消せません。</string>
     <plurals name="retention_days">
         <item quantity="other">%1$d 日間</item>
     </plurals>

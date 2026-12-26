@@ -181,10 +181,10 @@
 
     <!-- Ìdádúró -->
     <string name="settings_retention_location">Ìsọfúnni Ipò</string>
-    <string name="settings_retention_location_subtitle">Iye ìgbà tí a óò fi ìsọfúnni ipò àwọn ojúlùmọ̀ pa mọ́ sínú ẹ̀rọ yìí</string>
+    <string name="settings_retention_location_subtitle">Iye ìgbà tí a óò fi ìsọfúnni ipò rẹ àti ti àwọn ojúlùmọ̀ rẹ pa mọ́ sínú ẹ̀rọ yìí</string>
     <string name="settings_clear_all_location">Pa Gbogbo Ìsọfúnni Ipò Rẹ́</string>
     <string name="settings_retention_messages">Awọn ifiranṣẹ</string>
-    <string name="settings_retention_messages_subtitle">Iye ìgbà tí a óò fi àwọn ifiranṣẹ tí o gbà pa mọ́ sínú ẹ̀rọ yìí</string>
+    <string name="settings_retention_messages_subtitle">Iye ìgbà tí a óò fi àwọn ifiranṣẹ tí o fi ránṣẹ́ àti èyí tí o gbà pa mọ́ sínú ẹ̀rọ yìí</string>
     <string name="settings_clear_all_messages">Pa Gbogbo Ifiranṣẹ Rẹ́</string>
 
     <!-- Ìfarahàn -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">Wo ìtàn ìṣípòpadà àti ìròyìn máàpù fún %1$s</string>
     <string name="peer_section_retention">Ìpamọ́ Data Lọ́nà Jíjìn</string>
     <string name="peer_retention_location_sub">Bí ó ṣe pẹ́ tó tí %1$s yóò fi ìtàn ipò rẹ pa mọ́</string>
-    <string name="peer_purge_location">Pa Gbogbo Data Ipò Rẹ́ nínú %1$s</string>
     <string name="peer_retention_messages_sub">Bí ó ṣe pẹ́ tó tí %1$s yóò fi àwọn ìfiránṣẹ́ tí o rán pa mọ́</string>
-    <string name="peer_purge_messages">Pa Gbogbo Ìfiránṣẹ́ Láti Ọ̀dọ̀ %1$s Rẹ́</string>
     <string name="peer_precision_exact">GPS Dunjú</string>
     <string name="peer_precision_exact_desc">Ibi pàtó tí o wà</string>
     <string name="peer_precision_suburb">Àdúgbò (~1km)</string>
@@ -681,6 +679,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Títí láé</string>
     <string name="retention_keep_for">Pa mọ́ fún: %1$s</string>
+    <string name="retention_shorten_message">Gbogbo ohun tó ti pẹ́ ju èyí lọ yóò parẹ́ pátápátá. Èyí kò ní le padà bọ̀.</string>
     <plurals name="retention_days">
         <item quantity="other">Ọjọ́ %1$d</item>
     </plurals>

@@ -72,6 +72,23 @@ class MessageNotifierTest {
         assertNull(shown())
     }
 
+    @Test fun `deletions across chats update every notification`() = runBlocking {
+        receive("a", "one", 1)
+        db.messageDao().insert(
+            MessageEntity(
+                id = "c", peerId = "family", groupId = "family", senderPublicKeyHex = "alice", content = "two",
+                timestamp = 2, isMine = false
+            )
+        )
+        notifier.announce("alice", isCircle = false)
+        notifier.announce("family", isCircle = true)
+        assertEquals(setOf("alice", "family"), AppNotifications.shownConversations(app).toSet())
+
+        db.messageDao().deleteAllFromSender("alice")
+        notifier.refreshAll()
+        assertTrue(manager.activeNotifications.isEmpty())
+    }
+
     @Test fun `an update never brings back a dismissed notification`() = runBlocking {
         receive("a", "one", 1)
         notifier.refresh("alice")

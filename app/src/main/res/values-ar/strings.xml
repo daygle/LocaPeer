@@ -186,10 +186,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">بيانات الموقع</string>
-    <string name="settings_retention_location_subtitle">مدة الاحتفاظ ببيانات مواقع جهات الاتصال محليًا</string>
+    <string name="settings_retention_location_subtitle">مدة الاحتفاظ ببيانات موقعك ومواقع جهات اتصالك على هذا الجهاز</string>
     <string name="settings_clear_all_location">مسح جميع بيانات الموقع</string>
     <string name="settings_retention_messages">الرسائل</string>
-    <string name="settings_retention_messages_subtitle">مدة الاحتفاظ بالرسائل المستلمة محليًا</string>
+    <string name="settings_retention_messages_subtitle">مدة الاحتفاظ بالرسائل المرسلة والمستلمة على هذا الجهاز</string>
     <string name="settings_clear_all_messages">مسح جميع الرسائل</string>
 
     <!-- Appearance -->
@@ -472,9 +472,7 @@
     <string name="peer_location_history_sub">عرض سجلّ التنقّل وتقرير الخريطة لـ %1$s</string>
     <string name="peer_section_retention">الاحتفاظ بالبيانات عن بُعد</string>
     <string name="peer_retention_location_sub">مدة احتفاظ %1$s بسجلّ مواقعك</string>
-    <string name="peer_purge_location">محو جميع بيانات الموقع من %1$s</string>
     <string name="peer_retention_messages_sub">مدة احتفاظ %1$s بالرسائل التي أرسلتها</string>
-    <string name="peer_purge_messages">محو جميع الرسائل من %1$s</string>
     <string name="peer_precision_exact">GPS دقيق</string>
     <string name="peer_precision_exact_desc">إحداثيات دقيقة</string>
     <string name="peer_precision_suburb">الحي (~1 كم)</string>
@@ -741,6 +739,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">للأبد</string>
     <string name="retention_keep_for">الاحتفاظ لمدة: %1$s</string>
+    <string name="retention_shorten_message">سيُحذف نهائيًا كل ما هو أقدم من ذلك. لا يمكن التراجع عن ذلك.</string>
     <plurals name="retention_days">
         <item quantity="zero">لا أيام</item>
         <item quantity="one">يوم واحد</item>

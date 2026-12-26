@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Locatiegegevens</string>
-    <string name="settings_retention_location_subtitle">Hoelang locatiegegevens van contacten lokaal worden bewaard</string>
+    <string name="settings_retention_location_subtitle">Hoelang locatiegegevens van jou en je contacten op dit apparaat worden bewaard</string>
     <string name="settings_clear_all_location">Alle locatiegegevens wissen</string>
     <string name="settings_retention_messages">Berichten</string>
-    <string name="settings_retention_messages_subtitle">Hoelang ontvangen berichten lokaal worden bewaard</string>
+    <string name="settings_retention_messages_subtitle">Hoelang verzonden en ontvangen berichten op dit apparaat worden bewaard</string>
     <string name="settings_clear_all_messages">Alle berichten wissen</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Bekijk bewegingsgeschiedenis en kaartrapport van %1$s</string>
     <string name="peer_section_retention">Bewaartermijn op afstand</string>
     <string name="peer_retention_location_sub">Hoelang %1$s je locatiegeschiedenis bewaart</string>
-    <string name="peer_purge_location">Alle locatiegegevens wissen bij %1$s</string>
     <string name="peer_retention_messages_sub">Hoelang %1$s je verzonden berichten bewaart</string>
-    <string name="peer_purge_messages">Alle berichten wissen bij %1$s</string>
     <string name="peer_precision_exact">Exacte gps</string>
     <string name="peer_precision_exact_desc">Precieze coördinaten</string>
     <string name="peer_precision_suburb">Wijk (~1 km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Voor altijd</string>
     <string name="retention_keep_for">Bewaren voor: %1$s</string>
+    <string name="retention_shorten_message">Alles wat ouder is, wordt permanent verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d dag</item>
         <item quantity="other">%1$d dagen</item>

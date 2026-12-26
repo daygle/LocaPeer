@@ -182,10 +182,10 @@
 
     <!-- Сақтау -->
     <string name="settings_retention_location">Орын деректері</string>
-    <string name="settings_retention_location_subtitle">Контактілердің орын деректері құрылғыда қанша уақыт сақталады</string>
+    <string name="settings_retention_location_subtitle">Сіздің және контактілеріңіздің орын деректері осы құрылғыда қанша уақыт сақталады</string>
     <string name="settings_clear_all_location">Барлық орын деректерін тазалау</string>
     <string name="settings_retention_messages">Хабарламалар</string>
-    <string name="settings_retention_messages_subtitle">Алынған хабарламалар құрылғыда қанша уақыт сақталады</string>
+    <string name="settings_retention_messages_subtitle">Жіберілген және алынған хабарламалар осы құрылғыда қанша уақыт сақталады</string>
     <string name="settings_clear_all_messages">Барлық хабарламаларды тазалау</string>
 
     <!-- Сыртқы түрі -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s үшін қозғалыс тарихын және карта есебін көру</string>
     <string name="peer_section_retention">Қашықтан деректерді сақтау</string>
     <string name="peer_retention_location_sub">%1$s сіздің орын тарихыңызды қанша уақыт сақтайды</string>
-    <string name="peer_purge_location">%1$s-ден барлық орын деректерін жою</string>
     <string name="peer_retention_messages_sub">%1$s сіз жіберген хабарламаларды қанша уақыт сақтайды</string>
-    <string name="peer_purge_messages">%1$s-ден барлық хабарламаларды жою</string>
     <string name="peer_precision_exact">Нақты GPS</string>
     <string name="peer_precision_exact_desc">Нақты координаттар</string>
     <string name="peer_precision_suburb">Аудан (~1км)</string>
@@ -693,6 +691,7 @@
     <!-- ── Сақтау мерзімін таңдау ─────────────────────────────────────────────── -->
     <string name="retention_forever">Мәңгі</string>
     <string name="retention_keep_for">Сақтау мерзімі: %1$s</string>
+    <string name="retention_shorten_message">Бұдан ескінің бәрі біржола жойылады. Бұл әрекетті қайтару мүмкін емес.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d күн</item>
         <item quantity="other">%1$d күн</item>

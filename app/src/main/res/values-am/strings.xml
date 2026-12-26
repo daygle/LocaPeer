@@ -182,10 +182,10 @@
 
     <!-- ማቆያ -->
     <string name="settings_retention_location">የአካባቢ ውሂብ</string>
-    <string name="settings_retention_location_subtitle">የእውቂያዎች አካባቢ ውሂብ ለምን ያህል ጊዜ በመሣሪያው ውስጥ ይቆይ</string>
+    <string name="settings_retention_location_subtitle">የእርስዎ እና የእውቂያዎችዎ የአካባቢ ውሂብ በዚህ መሣሪያ ውስጥ ለምን ያህል ጊዜ ይቆይ</string>
     <string name="settings_clear_all_location">ሁሉንም የአካባቢ ውሂብ አጥፋ</string>
     <string name="settings_retention_messages">መልእክቶች</string>
-    <string name="settings_retention_messages_subtitle">የደረሱ መልእክቶች ለምን ያህል ጊዜ በመሣሪያው ውስጥ ይቆዩ</string>
+    <string name="settings_retention_messages_subtitle">የተላኩ እና የደረሱ መልእክቶች በዚህ መሣሪያ ውስጥ ለምን ያህል ጊዜ ይቆዩ</string>
     <string name="settings_clear_all_messages">ሁሉንም መልእክቶች አጥፋ</string>
 
     <!-- መልክ -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">የ%1$sን የእንቅስቃሴ ታሪክ እና የካርታ ሪፖርት ይመልከቱ</string>
     <string name="peer_section_retention">የርቀት ውሂብ ማቆያ</string>
     <string name="peer_retention_location_sub">%1$s የአካባቢ ታሪክዎን ለምን ያህል ጊዜ እንደሚያቆይ</string>
-    <string name="peer_purge_location">ሁሉንም የአካባቢ ውሂብ ከ%1$s ላይ አጥፋ</string>
     <string name="peer_retention_messages_sub">%1$s የላኳቸውን መልእክቶች ለምን ያህል ጊዜ እንደሚያቆይ</string>
-    <string name="peer_purge_messages">ሁሉንም መልእክቶች ከ%1$s ላይ አጥፋ</string>
     <string name="peer_precision_exact">ትክክለኛ ጂፒኤስ</string>
     <string name="peer_precision_exact_desc">ትክክለኛ መጋጠሚያዎች</string>
     <string name="peer_precision_suburb">ቀበሌ (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── ማቆያ መራጭ ─────────────────────────────────────────────── -->
     <string name="retention_forever">ለዘላለም</string>
     <string name="retention_keep_for">ለዚህ ያህል አቆይ፡ %1$s</string>
+    <string name="retention_shorten_message">ከዚህ በላይ የቆየ ሁሉ በቋሚነት ይጠፋል። ይህ ሊመለስ አይችልም።</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d ቀን</item>
         <item quantity="other">%1$d ቀናት</item>

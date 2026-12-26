@@ -182,10 +182,10 @@
 
     <!-- Conservazione -->
     <string name="settings_retention_location">Dati posizione</string>
-    <string name="settings_retention_location_subtitle">Per quanto tempo conservare localmente i dati sulla posizione dei contatti</string>
+    <string name="settings_retention_location_subtitle">Per quanto tempo conservare su questo dispositivo i dati sulla posizione, tuoi e dei tuoi contatti</string>
     <string name="settings_clear_all_location">Cancella tutti i dati sulla posizione</string>
     <string name="settings_retention_messages">Messaggi</string>
-    <string name="settings_retention_messages_subtitle">Per quanto tempo conservare localmente i messaggi ricevuti</string>
+    <string name="settings_retention_messages_subtitle">Per quanto tempo conservare su questo dispositivo i messaggi inviati e ricevuti</string>
     <string name="settings_clear_all_messages">Cancella tutti i messaggi</string>
 
     <!-- Aspetto -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Visualizza cronologia spostamenti e report mappa per %1$s</string>
     <string name="peer_section_retention">Conservazione dati remota</string>
     <string name="peer_retention_location_sub">Per quanto tempo %1$s conserva la tua cronologia delle posizioni</string>
-    <string name="peer_purge_location">Elimina tutti i dati sulla posizione da %1$s</string>
     <string name="peer_retention_messages_sub">Per quanto tempo %1$s conserva i messaggi che hai inviato</string>
-    <string name="peer_purge_messages">Elimina tutti i messaggi da %1$s</string>
     <string name="peer_precision_exact">GPS esatto</string>
     <string name="peer_precision_exact_desc">Coordinate precise</string>
     <string name="peer_precision_suburb">Suburbio (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Selettore conservazione ─────────────────────────────────────────── -->
     <string name="retention_forever">Sempre</string>
     <string name="retention_keep_for">Conserva per: %1$s</string>
+    <string name="retention_shorten_message">Tutto ciò che è più vecchio verrà eliminato definitivamente. L\'azione non può essere annullata.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d giorno</item>
         <item quantity="other">%1$d giorni</item>

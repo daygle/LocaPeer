@@ -184,10 +184,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Дані про місцезнаходження</string>
-    <string name="settings_retention_location_subtitle">Як довго зберігати дані про місцезнаходження контактів на цьому пристрої</string>
+    <string name="settings_retention_location_subtitle">Як довго зберігати на цьому пристрої дані про місцезнаходження, ваші та ваших контактів</string>
     <string name="settings_clear_all_location">Очистити всі дані про місцезнаходження</string>
     <string name="settings_retention_messages">Повідомлення</string>
-    <string name="settings_retention_messages_subtitle">Як довго зберігати отримані повідомлення на цьому пристрої</string>
+    <string name="settings_retention_messages_subtitle">Як довго зберігати на цьому пристрої надіслані й отримані повідомлення</string>
     <string name="settings_clear_all_messages">Очистити всі повідомлення</string>
 
     <!-- Appearance -->
@@ -456,9 +456,7 @@
     <string name="peer_location_history_sub">Історія переміщень і звіт на мапі для %1$s</string>
     <string name="peer_section_retention">Зберігання даних на віддаленому пристрої</string>
     <string name="peer_retention_location_sub">Як довго %1$s зберігає вашу історію місцезнаходжень</string>
-    <string name="peer_purge_location">Стерти всі дані про місцезнаходження в %1$s</string>
     <string name="peer_retention_messages_sub">Як довго %1$s зберігає надіслані вами повідомлення</string>
-    <string name="peer_purge_messages">Стерти всі повідомлення в %1$s</string>
     <string name="peer_precision_exact">Точний GPS</string>
     <string name="peer_precision_exact_desc">Точні координати</string>
     <string name="peer_precision_suburb">Район (~1 км)</string>
@@ -717,6 +715,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Безстроково</string>
     <string name="retention_keep_for">Зберігати: %1$s</string>
+    <string name="retention_shorten_message">Усе, що старіше, буде видалено безповоротно. Цю дію не можна скасувати.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дні</item>

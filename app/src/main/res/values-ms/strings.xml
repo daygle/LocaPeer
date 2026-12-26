@@ -181,10 +181,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Data Lokasi</string>
-    <string name="settings_retention_location_subtitle">Berapa lama data lokasi kenalan disimpan secara setempat</string>
+    <string name="settings_retention_location_subtitle">Berapa lama data lokasi anda dan kenalan anda disimpan pada peranti ini</string>
     <string name="settings_clear_all_location">Kosongkan Semua Data Lokasi</string>
     <string name="settings_retention_messages">Mesej</string>
-    <string name="settings_retention_messages_subtitle">Berapa lama mesej yang diterima disimpan secara setempat</string>
+    <string name="settings_retention_messages_subtitle">Berapa lama mesej yang dihantar dan diterima disimpan pada peranti ini</string>
     <string name="settings_clear_all_messages">Kosongkan Semua Mesej</string>
 
     <!-- Appearance -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">Lihat sejarah pergerakan dan laporan peta untuk %1$s</string>
     <string name="peer_section_retention">Pengekalan Data Jauh</string>
     <string name="peer_retention_location_sub">Berapa lama %1$s menyimpan sejarah lokasi anda</string>
-    <string name="peer_purge_location">Buang Semua Data Lokasi daripada %1$s</string>
     <string name="peer_retention_messages_sub">Berapa lama %1$s menyimpan mesej yang anda hantar</string>
-    <string name="peer_purge_messages">Buang Semua Mesej daripada %1$s</string>
     <string name="peer_precision_exact">GPS Tepat</string>
     <string name="peer_precision_exact_desc">Koordinat persis</string>
     <string name="peer_precision_suburb">Kejiranan (~1 km)</string>
@@ -681,6 +679,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Selama-lamanya</string>
     <string name="retention_keep_for">Simpan selama: %1$s</string>
+    <string name="retention_shorten_message">Semua yang lebih lama akan dipadamkan secara kekal. Ini tidak boleh dibuat asal.</string>
     <plurals name="retention_days">
         <item quantity="other">%1$d hari</item>
     </plurals>

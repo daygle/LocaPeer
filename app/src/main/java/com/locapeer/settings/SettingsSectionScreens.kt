@@ -878,8 +878,6 @@ fun RetentionSettingsScreen(
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by vm.settings.collectAsStateWithLifecycle()
-    var showClearLocationConfirm by remember { mutableStateOf(false) }
-    var showClearMessageConfirm by remember { mutableStateOf(false) }
 
     SettingsSubScreen(stringResource(R.string.settings_section_retention), onNavigateBack) {
         SettingsCard(
@@ -891,8 +889,10 @@ fun RetentionSettingsScreen(
                 subtitle = stringResource(R.string.settings_retention_location_subtitle),
                 selected = settings.localLocationRetentionDays,
                 onSelected = { vm.setLocalLocationRetentionDays(it) },
-                purgeLabel = stringResource(R.string.settings_clear_all_location),
-                onPurge = { showClearLocationConfirm = true }
+                clearLabel = stringResource(R.string.settings_clear_all_location),
+                clearTitle = stringResource(R.string.settings_clear_location_title),
+                clearMessage = stringResource(R.string.settings_clear_location_message),
+                onClear = { vm.clearLocationHistory() }
             )
             CardDivider()
             RetentionRow(
@@ -900,34 +900,12 @@ fun RetentionSettingsScreen(
                 subtitle = stringResource(R.string.settings_retention_messages_subtitle),
                 selected = settings.localMessageRetentionDays,
                 onSelected = { vm.setLocalMessageRetentionDays(it) },
-                purgeLabel = stringResource(R.string.settings_clear_all_messages),
-                onPurge = { showClearMessageConfirm = true }
+                clearLabel = stringResource(R.string.settings_clear_all_messages),
+                clearTitle = stringResource(R.string.settings_clear_messages_title),
+                clearMessage = stringResource(R.string.settings_clear_messages_message),
+                onClear = { vm.clearMessageHistory() }
             )
         }
-    }
-
-    if (showClearLocationConfirm) {
-        AlertDialog(
-            onDismissRequest = { showClearLocationConfirm = false },
-            title = { Text(stringResource(R.string.settings_clear_location_title)) },
-            text = { Text(stringResource(R.string.settings_clear_location_message)) },
-            confirmButton = {
-                TextButton(onClick = { vm.clearLocationHistory(); showClearLocationConfirm = false }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.common_delete)) }
-            },
-            dismissButton = { TextButton(onClick = { showClearLocationConfirm = false }) { Text(stringResource(R.string.common_cancel)) } }
-        )
-    }
-
-    if (showClearMessageConfirm) {
-        AlertDialog(
-            onDismissRequest = { showClearMessageConfirm = false },
-            title = { Text(stringResource(R.string.settings_clear_messages_title)) },
-            text = { Text(stringResource(R.string.settings_clear_messages_message)) },
-            confirmButton = {
-                TextButton(onClick = { vm.clearMessageHistory(); showClearMessageConfirm = false }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.common_delete)) }
-            },
-            dismissButton = { TextButton(onClick = { showClearMessageConfirm = false }) { Text(stringResource(R.string.common_cancel)) } }
-        )
     }
 }
 

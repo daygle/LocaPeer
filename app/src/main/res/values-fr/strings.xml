@@ -183,10 +183,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Données de localisation</string>
-    <string name="settings_retention_location_subtitle">Combien de temps conserver localement les données de localisation des contacts</string>
+    <string name="settings_retention_location_subtitle">Durée de conservation sur cet appareil de vos données de localisation et de celles de vos contacts</string>
     <string name="settings_clear_all_location">Effacer toutes les données de localisation</string>
     <string name="settings_retention_messages">Messages</string>
-    <string name="settings_retention_messages_subtitle">Combien de temps conserver localement les messages reçus</string>
+    <string name="settings_retention_messages_subtitle">Durée de conservation sur cet appareil des messages envoyés et reçus</string>
     <string name="settings_clear_all_messages">Effacer tous les messages</string>
 
     <!-- Appearance -->
@@ -441,9 +441,7 @@
     <string name="peer_location_history_sub">Voir l\'historique des mouvements et le rapport cartographique pour %1$s</string>
     <string name="peer_section_retention">Rétention des données à distance</string>
     <string name="peer_retention_location_sub">Combien de temps %1$s conserve votre historique de localisation</string>
-    <string name="peer_purge_location">Purger toutes les données de localisation de %1$s</string>
     <string name="peer_retention_messages_sub">Combien de temps %1$s conserve les messages que vous avez envoyés</string>
-    <string name="peer_purge_messages">Purger tous les messages de %1$s</string>
     <string name="peer_precision_exact">GPS exact</string>
     <string name="peer_precision_exact_desc">Coordonnées précises</string>
     <string name="peer_precision_suburb">Quartier (~1 km)</string>
@@ -694,6 +692,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Toujours</string>
     <string name="retention_keep_for">Conserver pendant : %1$s</string>
+    <string name="retention_shorten_message">Tout ce qui est plus ancien sera définitivement supprimé. Cette action est irréversible.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours</item>

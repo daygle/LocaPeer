@@ -95,6 +95,9 @@ class MessageNotifier @Inject constructor(
         show(conversationId, isCircle = circleDao.getCircle(conversationId) != null, silent = true)
     }
 
+    /** [refresh] for every conversation, after messages were deleted across them. */
+    suspend fun refreshAll() = AppNotifications.shownConversations(context).forEach { refresh(it) }
+
     private suspend fun show(conversationId: String, isCircle: Boolean, silent: Boolean) {
         val unread = messageDao.getNewestUnread(conversationId, MAX_SHOWN).asReversed()
         if (unread.isEmpty()) {

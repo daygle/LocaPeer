@@ -78,6 +78,7 @@ class SettingsViewModel @Inject constructor(
     private val proximityStateStore: com.locapeer.proximity.ProximityStateStore,
     private val pauseNotifier: com.locapeer.sharing.SharingPauseNotifier,
     private val relayClient: com.locapeer.nostr.NostrRelayClient,
+    private val heartbeatStore: com.locapeer.subscriber.HeartbeatStore,
 ) : ViewModel() {
 
     val unlockState = supervisedModeManager.unlockState
@@ -232,6 +233,8 @@ class SettingsViewModel @Inject constructor(
         // Rejected readings live in the same table, so this clears them too.
         launchToCompletion {
             com.locapeer.subscriber.DeletedLocations.record(context, deviceId = null, System.currentTimeMillis())
+            // Positions received in the last moments are still waiting to be written.
+            heartbeatStore.discardAllPendingHeartbeats()
             heartbeatDao.deleteAll()
         }
     }

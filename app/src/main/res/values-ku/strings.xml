@@ -182,10 +182,10 @@
 
     <!-- Girtin -->
     <string name="settings_retention_location">Daneyên Cih</string>
-    <string name="settings_retention_location_subtitle">Daneyên cihê têkiliyan ji bo kengî bi herêmî werin girtin</string>
+    <string name="settings_retention_location_subtitle">Daneyên cihê we û yên têkiliyên we ji bo çiqas demê li ser vê amûrê werin girtin</string>
     <string name="settings_clear_all_location">Hemû Daneyên Cih Paqij Bike</string>
     <string name="settings_retention_messages">Peyam</string>
-    <string name="settings_retention_messages_subtitle">Peyamên hatî standin ji bo kengî bi herêmî werin girtin</string>
+    <string name="settings_retention_messages_subtitle">Peyamên şandî û yên hatî standin ji bo çiqas demê li ser vê amûrê werin girtin</string>
     <string name="settings_clear_all_messages">Hemû Peyaman Paqij Bike</string>
 
     <!-- Xuyabûn -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Dîroka tevgerê û rapora nexşeyê ji bo %1$s bibîne</string>
     <string name="peer_section_retention">Girtina Daneyan a Dûr</string>
     <string name="peer_retention_location_sub">%1$s dîroka cihê we ji bo kengî digire</string>
-    <string name="peer_purge_location">Hemû Daneyên Cih ji %1$s Paqij Bike</string>
     <string name="peer_retention_messages_sub">%1$s peyamên we şandine ji bo kengî digire</string>
-    <string name="peer_purge_messages">Hemû Peyaman ji %1$s Paqij Bike</string>
     <string name="peer_precision_exact">GPS-a Rast</string>
     <string name="peer_precision_exact_desc">Koordînatên rast</string>
     <string name="peer_precision_suburb">Tax (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Her tim</string>
     <string name="retention_keep_for">Bigire ji bo: %1$s</string>
+    <string name="retention_shorten_message">Her tiştê kevntir dê bi domdarî were jêbirin. Ev nayê vegerandin.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d roj</item>
         <item quantity="other">%1$d roj</item>

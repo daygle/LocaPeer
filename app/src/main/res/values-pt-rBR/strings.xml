@@ -183,10 +183,10 @@
 
     <!-- Retenção -->
     <string name="settings_retention_location">Dados de Localização</string>
-    <string name="settings_retention_location_subtitle">Quanto tempo manter os dados de localização dos contatos localmente</string>
+    <string name="settings_retention_location_subtitle">Quanto tempo manter neste dispositivo os dados de localização, seus e dos seus contatos</string>
     <string name="settings_clear_all_location">Limpar Todos os Dados de Localização</string>
     <string name="settings_retention_messages">Mensagens</string>
-    <string name="settings_retention_messages_subtitle">Quanto tempo manter as mensagens recebidas localmente</string>
+    <string name="settings_retention_messages_subtitle">Quanto tempo manter neste dispositivo as mensagens enviadas e recebidas</string>
     <string name="settings_clear_all_messages">Limpar Todas as Mensagens</string>
 
     <!-- Aparência -->
@@ -441,9 +441,7 @@
     <string name="peer_location_history_sub">Ver histórico de movimentação e relatório no mapa para %1$s</string>
     <string name="peer_section_retention">Retenção de Dados Remota</string>
     <string name="peer_retention_location_sub">Quanto tempo %1$s mantém seu histórico de localização</string>
-    <string name="peer_purge_location">Apagar Todos os Dados de Localização de %1$s</string>
     <string name="peer_retention_messages_sub">Quanto tempo %1$s mantém as mensagens que você enviou</string>
-    <string name="peer_purge_messages">Apagar Todas as Mensagens de %1$s</string>
     <string name="peer_precision_exact">GPS Exato</string>
     <string name="peer_precision_exact_desc">Coordenadas precisas</string>
     <string name="peer_precision_suburb">Bairro (~1km)</string>
@@ -692,6 +690,7 @@
     <!-- ── Seletor de retenção ────────────────────────────────────────────── -->
     <string name="retention_forever">Para sempre</string>
     <string name="retention_keep_for">Manter por: %1$s</string>
+    <string name="retention_shorten_message">Tudo o que for mais antigo será excluído permanentemente. Isso não pode ser desfeito.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d dia</item>
         <item quantity="other">%1$d dias</item>

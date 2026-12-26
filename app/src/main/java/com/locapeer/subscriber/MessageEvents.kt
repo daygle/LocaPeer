@@ -98,7 +98,8 @@ class MessageEvents @Inject constructor(
         // already gone would otherwise clear every decoded thumbnail - making every image bubble
         // in every chat decode again - whenever the sender chooses to resend this request.
         if (deleted > 0) {
-            messageNotifier.refresh(event.pubkey)
+            // Their messages can be in circles too, not only in the chat with them.
+            messageNotifier.refreshAll()
             // Reactions on the rows the peer asked us to purge would otherwise linger as orphans.
             messageReactionDao.deleteOrphans()
             com.locapeer.messaging.MediaCache.forgetDeletedMedia(context)

@@ -182,10 +182,10 @@
 
     <!-- ساتل -->
     <string name="settings_retention_location">د ځای ډاټا</string>
-    <string name="settings_retention_location_subtitle">د اړیکو د ځای ډاټا څومره وخت په وسیله کې وساتل شي</string>
+    <string name="settings_retention_location_subtitle">ستاسو او ستاسو د اړیکو د ځای ډاټا څومره وخت په دې وسیله کې وساتل شي</string>
     <string name="settings_clear_all_location">د ځای ټول ډاټا پاک کړئ</string>
     <string name="settings_retention_messages">پیغامونه</string>
-    <string name="settings_retention_messages_subtitle">ترلاسه شوي پیغامونه څومره وخت په وسیله کې وساتل شي</string>
+    <string name="settings_retention_messages_subtitle">لیږل شوي او ترلاسه شوي پیغامونه څومره وخت په دې وسیله کې وساتل شي</string>
     <string name="settings_clear_all_messages">ټول پیغامونه پاک کړئ</string>
 
     <!-- بڼه -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">د %1$s د حرکت تاریخچه او د نقشې راپور وګورئ</string>
     <string name="peer_section_retention">د معلوماتو د لیرې ساتلو موده</string>
     <string name="peer_retention_location_sub">%1$s ستاسو د ځای تاریخچه څومره وخت ساتي</string>
-    <string name="peer_purge_location">د %1$s څخه د ځای ټول معلومات پاک کړئ</string>
     <string name="peer_retention_messages_sub">%1$s ستاسو لیږل شوي پیغامونه څومره وخت ساتي</string>
-    <string name="peer_purge_messages">د %1$s څخه ټول پیغامونه پاک کړئ</string>
     <string name="peer_precision_exact">دقیق GPS</string>
     <string name="peer_precision_exact_desc">دقیق همغږي</string>
     <string name="peer_precision_suburb">سیمه (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── د ساتلو موده غوره کړئ ─────────────────────────────────────────────── -->
     <string name="retention_forever">تل لپاره</string>
     <string name="retention_keep_for">د دې مودې لپاره وساتئ: %1$s</string>
+    <string name="retention_shorten_message">له دې زاړه هر څه به د تل لپاره پاک شي. دا عمل نه شي بیرته کیدلی.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d ورځ</item>
         <item quantity="other">%1$d ورځې</item>

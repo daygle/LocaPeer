@@ -182,10 +182,10 @@
 
     <!-- Saqlash -->
     <string name="settings_retention_location">Joylashuv ma’lumotlari</string>
-    <string name="settings_retention_location_subtitle">Kontaktlarning joylashuv ma’lumotlari qurilmada qancha vaqt saqlanadi</string>
+    <string name="settings_retention_location_subtitle">Sizning va kontaktlaringizning joylashuv ma’lumotlari bu qurilmada qancha vaqt saqlanadi</string>
     <string name="settings_clear_all_location">Barcha joylashuv ma’lumotlarini tozalash</string>
     <string name="settings_retention_messages">Xabarlar</string>
-    <string name="settings_retention_messages_subtitle">Olingan xabarlar qurilmada qancha vaqt saqlanadi</string>
+    <string name="settings_retention_messages_subtitle">Yuborilgan va olingan xabarlar bu qurilmada qancha vaqt saqlanadi</string>
     <string name="settings_clear_all_messages">Barcha xabarlarni tozalash</string>
 
     <!-- Ko‘rinish -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s-ning harakat tarixi va xarita hisobotini ko‘rish</string>
     <string name="peer_section_retention">Masofadan ma’lumotlarni saqlash</string>
     <string name="peer_retention_location_sub">%1$s sizning joylashuv tarixingizni qancha vaqt saqlaydi</string>
-    <string name="peer_purge_location">%1$s-dan barcha joylashuv ma’lumotlarini o‘chirish</string>
     <string name="peer_retention_messages_sub">%1$s siz yuborgan xabarlarni qancha vaqt saqlaydi</string>
-    <string name="peer_purge_messages">%1$s-dan barcha xabarlarni o‘chirish</string>
     <string name="peer_precision_exact">Aniq GPS</string>
     <string name="peer_precision_exact_desc">Aniq koordinatalar</string>
     <string name="peer_precision_suburb">Tuman (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Saqlash muddatini tanlash ─────────────────────────────────────────────── -->
     <string name="retention_forever">Abadiy</string>
     <string name="retention_keep_for">Saqlash muddati: %1$s</string>
+    <string name="retention_shorten_message">Bundan eski hamma narsa butunlay o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d kun</item>
         <item quantity="other">%1$d kun</item>

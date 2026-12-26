@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">داده‌های موقعیت</string>
-    <string name="settings_retention_location_subtitle">داده‌های موقعیت مخاطبین چه مدت به‌صورت محلی نگه داشته شود</string>
+    <string name="settings_retention_location_subtitle">داده‌های موقعیت شما و مخاطبینتان چه مدت در این دستگاه نگه داشته شود</string>
     <string name="settings_clear_all_location">پاک‌کردن همه داده‌های موقعیت</string>
     <string name="settings_retention_messages">پیام‌ها</string>
-    <string name="settings_retention_messages_subtitle">پیام‌های دریافتی چه مدت به‌صورت محلی نگه داشته شوند</string>
+    <string name="settings_retention_messages_subtitle">پیام‌های ارسالی و دریافتی چه مدت در این دستگاه نگه داشته شوند</string>
     <string name="settings_clear_all_messages">پاک‌کردن همه پیام‌ها</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">مشاهده تاریخچه جابه‌جایی و گزارش نقشه %1$s</string>
     <string name="peer_section_retention">نگهداری داده در دستگاه مقابل</string>
     <string name="peer_retention_location_sub">%1$s تاریخچه موقعیت شما را چه مدت نگه می‌دارد</string>
-    <string name="peer_purge_location">پاک‌سازی همه داده‌های موقعیت از %1$s</string>
     <string name="peer_retention_messages_sub">%1$s پیام‌های ارسالی شما را چه مدت نگه می‌دارد</string>
-    <string name="peer_purge_messages">پاک‌سازی همه پیام‌ها از %1$s</string>
     <string name="peer_precision_exact">GPS دقیق</string>
     <string name="peer_precision_exact_desc">مختصات دقیق</string>
     <string name="peer_precision_suburb">محله (~۱ کیلومتر)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">برای همیشه</string>
     <string name="retention_keep_for">نگهداری برای: %1$s</string>
+    <string name="retention_shorten_message">هر چیز قدیمی‌تر برای همیشه حذف خواهد شد. این عمل قابل بازگشت نیست.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d روز</item>
         <item quantity="other">%1$d روز</item>

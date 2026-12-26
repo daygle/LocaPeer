@@ -183,10 +183,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Date de locație</string>
-    <string name="settings_retention_location_subtitle">Cât timp se păstrează local datele de locație ale contactelor</string>
+    <string name="settings_retention_location_subtitle">Cât timp se păstrează pe acest dispozitiv datele de locație, ale dvs. și ale contactelor</string>
     <string name="settings_clear_all_location">Ștergeți toate datele de locație</string>
     <string name="settings_retention_messages">Mesaje</string>
-    <string name="settings_retention_messages_subtitle">Cât timp se păstrează local mesajele primite</string>
+    <string name="settings_retention_messages_subtitle">Cât timp se păstrează pe acest dispozitiv mesajele trimise și primite</string>
     <string name="settings_clear_all_messages">Ștergeți toate mesajele</string>
 
     <!-- Appearance -->
@@ -448,9 +448,7 @@
     <string name="peer_location_history_sub">Vizualizați istoricul deplasărilor și raportul pe hartă pentru %1$s</string>
     <string name="peer_section_retention">Păstrarea datelor la distanță</string>
     <string name="peer_retention_location_sub">Cât timp păstrează %1$s istoricul locațiilor dvs.</string>
-    <string name="peer_purge_location">Ștergeți toate datele de locație de la %1$s</string>
     <string name="peer_retention_messages_sub">Cât timp păstrează %1$s mesajele trimise de dvs.</string>
-    <string name="peer_purge_messages">Ștergeți toate mesajele de la %1$s</string>
     <string name="peer_precision_exact">GPS exact</string>
     <string name="peer_precision_exact_desc">Coordonate precise</string>
     <string name="peer_precision_suburb">Cartier (~1 km)</string>
@@ -705,6 +703,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Pentru totdeauna</string>
     <string name="retention_keep_for">Păstrați: %1$s</string>
+    <string name="retention_shorten_message">Tot ce este mai vechi va fi șters definitiv. Acțiunea nu poate fi anulată.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d zi</item>
         <item quantity="few">%1$d zile</item>

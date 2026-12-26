@@ -586,29 +586,34 @@ fun PeerRetentionScreen(
     val cfg = state.config
     val retentionDaysLocation = cfg?.retentionDaysLocation ?: 30
     val retentionDaysMessages = cfg?.retentionDaysMessages ?: 0
-    val purgeResult by vm.lastPurgeResult.collectAsStateWithLifecycle()
 
-    PeerSharingSubScreen(stringResource(R.string.peer_category_retention_title), onNavigateBack) {
+    // A snackbar shows wherever the screen is scrolled to and is read out by a screen reader.
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deletionResult by vm.deletionResult.collectAsStateWithLifecycle()
+    LaunchedEffect(deletionResult) {
+        val msg = deletionResult ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        vm.clearDeletionResult()
+    }
+
+    PeerSharingSubScreen(
+        stringResource(R.string.peer_category_retention_title),
+        onNavigateBack,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) {
         SettingsCard(
             headerIcon = Icons.Default.DeleteSweep,
             headerTitle = stringResource(R.string.peer_section_retention)
         ) {
-            purgeResult?.let { result ->
-                Text(
-                    result.message,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (result.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                )
-                CardDivider()
-            }
             RetentionRow(
                 title = stringResource(R.string.settings_retention_location),
                 subtitle = stringResource(R.string.peer_retention_location_sub, peerName),
                 selected = retentionDaysLocation,
                 onSelected = { vm.setRetentionDaysLocation(it) },
-                purgeLabel = stringResource(R.string.peer_purge_location, peerName),
-                onPurge = { vm.sendLocationPurgeNow() }
+                clearLabel = stringResource(R.string.contacts_delete_locations_title),
+                clearTitle = stringResource(R.string.contacts_delete_locations_title),
+                clearMessage = stringResource(R.string.contacts_delete_locations_body, peerName),
+                onClear = { vm.deleteMyLocationOnPeer() }
             )
             CardDivider()
             RetentionRow(
@@ -616,8 +621,10 @@ fun PeerRetentionScreen(
                 subtitle = stringResource(R.string.peer_retention_messages_sub, peerName),
                 selected = retentionDaysMessages,
                 onSelected = { vm.setRetentionDaysMessages(it) },
-                purgeLabel = stringResource(R.string.peer_purge_messages, peerName),
-                onPurge = { vm.sendMessagePurgeNow() }
+                clearLabel = stringResource(R.string.contacts_delete_my_messages_title),
+                clearTitle = stringResource(R.string.contacts_delete_my_messages_title),
+                clearMessage = stringResource(R.string.contacts_delete_my_messages_body, peerName),
+                onClear = { vm.deleteMyMessagesOnPeer() }
             )
         }
     }

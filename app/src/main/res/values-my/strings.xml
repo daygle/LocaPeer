@@ -181,10 +181,10 @@
 
     <!-- ထိန်းသိမ်းမှု -->
     <string name="settings_retention_location">တည်နေရာ ဒေတာ</string>
-    <string name="settings_retention_location_subtitle">အဆက်အသွယ်များ၏ တည်နေရာဒေတာကို စက်တွင် မည်မျှကြာအောင် သိမ်းဆည်းမည်နည်း</string>
+    <string name="settings_retention_location_subtitle">သင်နှင့် သင့်အဆက်အသွယ်များ၏ တည်နေရာဒေတာကို ဤစက်တွင် မည်မျှကြာအောင် သိမ်းဆည်းမည်နည်း</string>
     <string name="settings_clear_all_location">တည်နေရာ ဒေတာအားလုံးကို ဖျက်ရန်</string>
     <string name="settings_retention_messages">မက်ဆေ့ဂျ်များ</string>
-    <string name="settings_retention_messages_subtitle">လက်ခံရရှိထားသော မက်ဆေ့ဂျ်များကို စက်တွင် မည်မျှကြာအောင် သိမ်းဆည်းမည်နည်း</string>
+    <string name="settings_retention_messages_subtitle">ပေးပို့ထားသောနှင့် လက်ခံရရှိထားသော မက်ဆေ့ဂျ်များကို ဤစက်တွင် မည်မျှကြာအောင် သိမ်းဆည်းမည်နည်း</string>
     <string name="settings_clear_all_messages">မက်ဆေ့ဂျ် အားလုံးကို ဖျက်ရန်</string>
 
     <!-- အသွင်အပြင် -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">%1$s ၏ လှုပ်ရှားမှုမှတ်တမ်းနှင့် မြေပုံကို ကြည့်ရန်</string>
     <string name="peer_section_retention">အဝေးမှ ဒေတာ ထိန်းသိမ်းမှု</string>
     <string name="peer_retention_location_sub">%1$s က သင့်တည်နေရာမှတ်တမ်းကို မည်မျှကြာအောင် သိမ်းဆည်းထားသနည်း</string>
-    <string name="peer_purge_location">%1$s ဆီမှ တည်နေရာဒေတာ အားလုံးကို ဖျက်ရန်</string>
     <string name="peer_retention_messages_sub">%1$s က သင်ပေးပို့ထားသော မက်ဆေ့ဂျ်များကို မည်မျှကြာအောင် သိမ်းဆည်းထားသနည်း</string>
-    <string name="peer_purge_messages">%1$s ဆီမှ မက်ဆေ့ဂျ် အားလုံးကို ဖျက်ရန်</string>
     <string name="peer_precision_exact">တိကျသော GPS</string>
     <string name="peer_precision_exact_desc">တိကျသော ကိုဩဒိနိတ်များ</string>
     <string name="peer_precision_suburb">ရပ်ကွက် (၁ ကီလိုမီတာခန့်)</string>
@@ -681,6 +679,7 @@
     <!-- ── ဒေတာ ထိန်းသိမ်းမှု ရွေးချယ်မှု ─────────────────────────────────────────────── -->
     <string name="retention_forever">အမြဲတမ်း</string>
     <string name="retention_keep_for">ထိန်းသိမ်းမည့် ကာလ- %1$s</string>
+    <string name="retention_shorten_message">ဤထက် ပိုဟောင်းသည့်အရာ အားလုံးကို အပြီးတိုင် ဖျက်ပစ်ပါမည်။ ၎င်းကို ပြန်ပြင်၍ မရပါ။</string>
     <plurals name="retention_days">
         <item quantity="other">%1$d ရက်</item>
     </plurals>

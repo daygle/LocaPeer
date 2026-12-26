@@ -182,10 +182,10 @@
 
     <!-- Retención -->
     <string name="settings_retention_location">Datos de ubicación</string>
-    <string name="settings_retention_location_subtitle">Cuánto tiempo conservar localmente los datos de ubicación de los contactos</string>
+    <string name="settings_retention_location_subtitle">Cuánto tiempo se conservan en este dispositivo sus datos de ubicación y los de sus contactos</string>
     <string name="settings_clear_all_location">Borrar todos los datos de ubicación</string>
     <string name="settings_retention_messages">Mensajes</string>
-    <string name="settings_retention_messages_subtitle">Cuánto tiempo conservar localmente los mensajes recibidos</string>
+    <string name="settings_retention_messages_subtitle">Cuánto tiempo se conservan en este dispositivo los mensajes enviados y recibidos</string>
     <string name="settings_clear_all_messages">Borrar todos los mensajes</string>
 
     <!-- Apariencia -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Ver el historial de movimiento y el informe del mapa de %1$s</string>
     <string name="peer_section_retention">Retención de datos remota</string>
     <string name="peer_retention_location_sub">Cuánto tiempo conserva %1$s su historial de ubicación</string>
-    <string name="peer_purge_location">Purgar todos los datos de ubicación de %1$s</string>
     <string name="peer_retention_messages_sub">Cuánto tiempo conserva %1$s los mensajes que envió</string>
-    <string name="peer_purge_messages">Purgar todos los mensajes de %1$s</string>
     <string name="peer_precision_exact">GPS exacto</string>
     <string name="peer_precision_exact_desc">Coordenadas precisas</string>
     <string name="peer_precision_suburb">Suburbio (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Selector de retención ─────────────────────────────────────────────── -->
     <string name="retention_forever">Para siempre</string>
     <string name="retention_keep_for">Conservar durante: %1$s</string>
+    <string name="retention_shorten_message">Todo lo anterior a ese plazo se eliminará permanentemente. Esto no se puede deshacer.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d día</item>
         <item quantity="other">%1$d días</item>

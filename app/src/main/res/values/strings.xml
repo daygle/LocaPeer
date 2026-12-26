@@ -210,10 +210,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Location Data</string>
-    <string name="settings_retention_location_subtitle">How long to keep contacts\' location data locally</string>
+    <string name="settings_retention_location_subtitle">How long location data is kept on this device, yours and your contacts\'</string>
     <string name="settings_clear_all_location">Clear All Location Data</string>
     <string name="settings_retention_messages">Messages</string>
-    <string name="settings_retention_messages_subtitle">How long to keep received messages locally</string>
+    <string name="settings_retention_messages_subtitle">How long messages are kept on this device, sent and received</string>
     <string name="settings_clear_all_messages">Clear All Messages</string>
 
     <!-- Appearance -->
@@ -522,9 +522,7 @@
     <string name="peer_location_history_sub">View movement history and map report for %1$s</string>
     <string name="peer_section_retention">Remote Data Retention</string>
     <string name="peer_retention_location_sub">How long %1$s keeps your location history</string>
-    <string name="peer_purge_location">Purge All Location Data from %1$s</string>
     <string name="peer_retention_messages_sub">How long %1$s keeps messages you sent</string>
-    <string name="peer_purge_messages">Purge All Messages from %1$s</string>
     <string name="peer_precision_exact">Exact GPS</string>
     <string name="peer_precision_exact_desc">Precise coordinates</string>
     <string name="peer_precision_suburb">Suburb (~1km)</string>
@@ -866,6 +864,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Forever</string>
     <string name="retention_keep_for">Keep for: %1$s</string>
+    <string name="retention_shorten_message">Anything older will be permanently deleted. This cannot be undone.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>

@@ -182,10 +182,10 @@
 
     <!-- ధారణ -->
     <string name="settings_retention_location">స్థాన డేటా</string>
-    <string name="settings_retention_location_subtitle">పరిచయాల స్థాన డేటాను స్థానికంగా ఎంతకాలం ఉంచాలి</string>
+    <string name="settings_retention_location_subtitle">మీ మరియు మీ పరిచయాల స్థాన డేటాను ఈ పరికరంలో ఎంతకాలం ఉంచాలి</string>
     <string name="settings_clear_all_location">అన్ని స్థాన డేటాను క్లియర్ చేయి</string>
     <string name="settings_retention_messages">సందేశాలు</string>
-    <string name="settings_retention_messages_subtitle">అందుకున్న సందేశాలను స్థానికంగా ఎంతకాలం ఉంచాలి</string>
+    <string name="settings_retention_messages_subtitle">పంపిన మరియు అందుకున్న సందేశాలను ఈ పరికరంలో ఎంతకాలం ఉంచాలి</string>
     <string name="settings_clear_all_messages">అన్ని సందేశాలను క్లియర్ చేయి</string>
 
     <!-- రూపం -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s కోసం కదలిక చరిత్ర మరియు మ్యాప్ నివేదికను చూడండి</string>
     <string name="peer_section_retention">రిమోట్ డేటా ధారణ</string>
     <string name="peer_retention_location_sub">%1$s మీ స్థాన చరిత్రను ఎంతకాలం ఉంచుతారు</string>
-    <string name="peer_purge_location">%1$s నుండి అన్ని స్థాన డేటాను తొలగించు</string>
     <string name="peer_retention_messages_sub">మీరు పంపిన సందేశాలను %1$s ఎంతకాలం ఉంచుతారు</string>
-    <string name="peer_purge_messages">%1$s నుండి అన్ని సందేశాలను తొలగించు</string>
     <string name="peer_precision_exact">ఖచ్చితమైన GPS</string>
     <string name="peer_precision_exact_desc">ఖచ్చితమైన కోఆర్డినేట్లు</string>
     <string name="peer_precision_suburb">సబర్బ్ (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── ధారణ ఎంపికకర్త ─────────────────────────────────────────────── -->
     <string name="retention_forever">ఎప్పటికీ</string>
     <string name="retention_keep_for">ఇంతకాలం ఉంచు: %1$s</string>
+    <string name="retention_shorten_message">దీని కంటే పాతవన్నీ శాశ్వతంగా తొలగించబడతాయి. దీన్ని రద్దు చేయడం సాధ్యం కాదు.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d రోజు</item>
         <item quantity="other">%1$d రోజులు</item>

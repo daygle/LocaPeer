@@ -181,10 +181,10 @@
 
     <!-- 保留 -->
     <string name="settings_retention_location">位置数据</string>
-    <string name="settings_retention_location_subtitle">联系人的位置数据在本地保存多久</string>
+    <string name="settings_retention_location_subtitle">您和联系人的位置数据在此设备上保存多久</string>
     <string name="settings_clear_all_location">清除所有位置数据</string>
     <string name="settings_retention_messages">消息</string>
-    <string name="settings_retention_messages_subtitle">收到的消息在本地保存多久</string>
+    <string name="settings_retention_messages_subtitle">收发的消息在此设备上保存多久</string>
     <string name="settings_clear_all_messages">清除所有消息</string>
 
     <!-- 外观 -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">查看 %1$s 的移动历史和地图报告</string>
     <string name="peer_section_retention">远程数据保留</string>
     <string name="peer_retention_location_sub">%1$s 保留您的位置历史多久</string>
-    <string name="peer_purge_location">从 %1$s 处清除所有位置数据</string>
     <string name="peer_retention_messages_sub">%1$s 保留您发送的消息多久</string>
-    <string name="peer_purge_messages">从 %1$s 处清除所有消息</string>
     <string name="peer_precision_exact">精确 GPS</string>
     <string name="peer_precision_exact_desc">精确坐标</string>
     <string name="peer_precision_suburb">郊区 (~1km)</string>
@@ -681,6 +679,7 @@
     <!-- ── 保留选择器 ─────────────────────────────────────────────── -->
     <string name="retention_forever">永久</string>
     <string name="retention_keep_for">保留时长: %1$s</string>
+    <string name="retention_shorten_message">更早的数据将全部被永久删除。此操作无法撤销。</string>
     <plurals name="retention_days">
         <item quantity="other">%1$d 天</item>
     </plurals>

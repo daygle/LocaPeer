@@ -182,10 +182,10 @@
 
     <!-- Tursiisuu -->
     <string name="settings_retention_location">Data Bakka Jiranii</string>
-    <string name="settings_retention_location_subtitle">Data bakka jiranii quunnamtiiwwanii hagamitti meeshaa keessa turuu akka qabu</string>
+    <string name="settings_retention_location_subtitle">Data bakka jiranii keetii fi kan quunnamtiiwwan keetii hagamitti meeshaa kana keessa turuu akka qabu</string>
     <string name="settings_clear_all_location">Data Bakka Jiranii Hunda Haqi</string>
     <string name="settings_retention_messages">Ergaawwan</string>
-    <string name="settings_retention_messages_subtitle">Ergaawwan dhufan hagamitti meeshaa keessa turuu akka qabu</string>
+    <string name="settings_retention_messages_subtitle">Ergaawwan ergamanii fi dhufan hagamitti meeshaa kana keessa turuu akka qaban</string>
     <string name="settings_clear_all_messages">Ergaawwan Hunda Haqi</string>
 
     <!-- Bifoota -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Seenaa sochii fi rapora kaartaa %1$s ilaali</string>
     <string name="peer_section_retention">Data Duubaa Tursiisuu</string>
     <string name="peer_retention_location_sub">%1$s seenaa bakka jiranii kee hagam akka tursiisu</string>
-    <string name="peer_purge_location">Data Bakka Jiranii hunda %1$s irraa haqi</string>
     <string name="peer_retention_messages_sub">%1$s ergaawwan ati ergan hagam akka tursiisu</string>
-    <string name="peer_purge_messages">Ergaawwan hunda %1$s irraa haqi</string>
     <string name="peer_precision_exact">GPS Sirrii</string>
     <string name="peer_precision_exact_desc">Bakka sirrii</string>
     <string name="peer_precision_suburb">Naannoo Magaalaa (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Bara baraan</string>
     <string name="retention_keep_for">Hanga kana tursi: %1$s</string>
+    <string name="retention_shorten_message">Wanti kana caalaa moofaa ta\'e hundi dhaabbataan ni haqama. Kun deebi\'uu hin danda\'u.</string>
     <plurals name="retention_days">
         <item quantity="one">Guyyaa %1$d</item>
         <item quantity="other">Guyyaa %1$d</item>
