@@ -21,6 +21,7 @@ import com.locapeer.data.dao.PendingRequestDao
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.messaging.MediaCache
+import com.locapeer.messaging.MessageNotifier
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
@@ -32,6 +33,7 @@ import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "RetentionWorker"
+private const val DAY_MS = 86_400_000L
 // Unactioned incoming track requests older than this are dropped as abandoned/spam.
 private const val PENDING_REQUEST_TTL_DAYS = 30L
 // Events queued this long for a relay that never came back are dropped, so a dead relay can't
@@ -54,7 +56,8 @@ class RetentionEnforcementWorker @AssistedInject constructor(
     private val notificationRecordDao: com.locapeer.data.dao.NotificationRecordDao,
     private val keyManager: KeyManager,
     private val crypto: CryptoUtils,
-    private val relayClient: NostrRelayClient
+    private val relayClient: NostrRelayClient,
+    private val messageNotifier: MessageNotifier
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -77,56 +80,49 @@ class RetentionEnforcementWorker @AssistedInject constructor(
             }
             val peerMap = peers.associateBy { it.deviceId }
 
-            val outboxCutoff = System.currentTimeMillis() - OUTBOX_TTL_DAYS * 24 * 3600 * 1000L
+            val now = System.currentTimeMillis()
+            val outboxCutoff = now - OUTBOX_TTL_DAYS * DAY_MS
             pendingMessageDao.deleteOlderThan(outboxCutoff)
             // Nothing will send these any more, so stop showing them as "sending".
             circleReceiptDao.markFailedOlderThan(outboxCutoff)
             messageDao.markFailedOlderThan(outboxCutoff)
             // Age out stale incoming track requests (never actioned) regardless of retention
             // settings, so the table and its notifications can't grow without bound from a
-            // stranger cycling keys. Runs before the no-retention early-out below.
-            pendingRequestDao.deleteOlderThan(
-                System.currentTimeMillis() - PENDING_REQUEST_TTL_DAYS * 24 * 3600 * 1000L
-            )
+            // stranger cycling keys.
+            pendingRequestDao.deleteOlderThan(now - PENDING_REQUEST_TTL_DAYS * DAY_MS)
 
             notificationRecordDao.deleteOlderThan(
-                com.locapeer.notifications.NotificationHistory.cutoff(
-                    System.currentTimeMillis(), settings.localLocationRetentionDays
-                )
+                com.locapeer.notifications.NotificationHistory.cutoff(now, settings.localLocationRetentionDays)
             )
 
-            val hasLocalWork =
-                settings.localLocationRetentionDays > 0 || settings.localMessageRetentionDays > 0
-            val hasRemoteWork = configs.any {
-                it.retentionDaysLocation > 0 || it.retentionDaysMessages > 0
-            }
-            // Rejected readings have their own fixed policy, independent of user retention
-            // and of any remote-purge work, so this runs before the early-outs below.
-            heartbeatDao.deleteRejectedOlderThan(
-                RejectedReadingRetention.cutoff(System.currentTimeMillis())
-            )
+            // Rejected readings have their own fixed policy, independent of user retention.
+            heartbeatDao.deleteRejectedOlderThan(RejectedReadingRetention.cutoff(now))
 
-            if (!hasLocalWork && !hasRemoteWork) return Result.success()
-
-            // Local retention (always global, applies to data we've received)
+            // Local retention: everything on this device, the user's own data included.
             if (settings.localLocationRetentionDays > 0) {
-                val cutoffMs = System.currentTimeMillis() - settings.localLocationRetentionDays * 86_400_000L
-                heartbeatDao.deleteOlderThan(cutoffMs)
+                heartbeatDao.deleteOlderThan(now - settings.localLocationRetentionDays * DAY_MS)
                 Log.d(TAG, "Purged local location data older than ${settings.localLocationRetentionDays} days")
             }
 
-            if (settings.localMessageRetentionDays > 0) {
-                val cutoffMs = System.currentTimeMillis() - settings.localMessageRetentionDays * 86_400_000L
-                messageDao.deleteOlderThan(cutoffMs)
-                // Reactions on the purged rows would otherwise linger as orphans.
-                messageReactionDao.deleteOrphans()
+            val deletedMessages = if (settings.localMessageRetentionDays > 0) {
+                messageDao.deleteOlderThan(now - settings.localMessageRetentionDays * DAY_MS)
+            } else 0
+            // Reactions on the purged rows would otherwise linger as orphans. Not only when some went
+            // now: a run that was cut short after the deletion is made good here.
+            messageReactionDao.deleteOrphans()
+            if (deletedMessages > 0) {
                 // Purge decrypted media staged in the cache for any now-deleted message.
                 MediaCache.clearDecryptedMedia(applicationContext)
-                Log.d(TAG, "Purged local messages older than ${settings.localMessageRetentionDays} days")
+                // A notification still in the tray would go on quoting them.
+                messageNotifier.refreshAll()
+                Log.d(TAG, "Purged $deletedMessages local messages older than ${settings.localMessageRetentionDays} days")
+            } else {
+                // Nothing went, so the thumbnails stay, and so does a file opened just now.
+                MediaCache.sweepOpenedAttachments(applicationContext)
             }
 
             // Local deletion must not depend on the Keystore being available.
-            if (!hasRemoteWork) return Result.success()
+            if (configs.none { it.retentionDaysLocation > 0 || it.retentionDaysMessages > 0 }) return Result.success()
             val (_, pubHex) = keyManager.ensureKeypair()
 
             // Per-peer remote purges
@@ -138,10 +134,9 @@ class RetentionEnforcementWorker @AssistedInject constructor(
                 if (cfg.retentionDaysLocation > 0 &&
                     (peer.locationRole == PeerEntity.ROLE_SEND || peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE)
                 ) {
-                    val cutoffMs = System.currentTimeMillis() - cfg.retentionDaysLocation * 86_400_000L
                     publishPurge(
                         recipientPubKeyHex = peer.publicKeyHex,
-                        deleteOlderThanMs = cutoffMs,
+                        deleteOlderThanMs = now - cfg.retentionDaysLocation * DAY_MS,
                         kind = NostrEventKind.PURGE_REQUEST,
                         pubHex = pubHex
                     )
@@ -149,10 +144,9 @@ class RetentionEnforcementWorker @AssistedInject constructor(
 
                 // Message purge: any peer we have chatted with could be holding messages
                 if (cfg.retentionDaysMessages > 0) {
-                    val cutoffMs = System.currentTimeMillis() - cfg.retentionDaysMessages * 86_400_000L
                     publishPurge(
                         recipientPubKeyHex = peer.publicKeyHex,
-                        deleteOlderThanMs = cutoffMs,
+                        deleteOlderThanMs = now - cfg.retentionDaysMessages * DAY_MS,
                         kind = NostrEventKind.MESSAGE_PURGE_REQUEST,
                         pubHex = pubHex
                     )

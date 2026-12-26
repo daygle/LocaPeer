@@ -182,10 +182,10 @@
 
     <!-- നിലനിർത്തൽ -->
     <string name="settings_retention_location">ലൊക്കേഷൻ ഡാറ്റ</string>
-    <string name="settings_retention_location_subtitle">കോൺടാക്റ്റുകളുടെ ലൊക്കേഷൻ ഡാറ്റ എത്രകാലം ലോക്കലായി സൂക്ഷിക്കണം</string>
+    <string name="settings_retention_location_subtitle">നിങ്ങളുടെയും നിങ്ങളുടെ കോൺടാക്റ്റുകളുടെയും ലൊക്കേഷൻ ഡാറ്റ ഈ ഉപകരണത്തിൽ എത്രകാലം സൂക്ഷിക്കണം</string>
     <string name="settings_clear_all_location">എല്ലാ ലൊക്കേഷൻ ഡാറ്റയും മായ്ക്കുക</string>
     <string name="settings_retention_messages">സന്ദേശങ്ങൾ</string>
-    <string name="settings_retention_messages_subtitle">ലഭിച്ച സന്ദേശങ്ങൾ എത്രകാലം ലോക്കലായി സൂക്ഷിക്കണം</string>
+    <string name="settings_retention_messages_subtitle">അയച്ചതും ലഭിച്ചതുമായ സന്ദേശങ്ങൾ ഈ ഉപകരണത്തിൽ എത്രകാലം സൂക്ഷിക്കണം</string>
     <string name="settings_clear_all_messages">എല്ലാ സന്ദേശങ്ങളും മായ്ക്കുക</string>
 
     <!-- രൂപഭാവം -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s-ന്റെ ചലന ചരിത്രവും മാപ്പ് റിപ്പോർട്ടും കാണുക</string>
     <string name="peer_section_retention">റിമോട്ട് ഡാറ്റ നിലനിർത്തൽ</string>
     <string name="peer_retention_location_sub">%1$s നിങ്ങളുടെ ലൊക്കേഷൻ ചരിത്രം എത്രകാലം സൂക്ഷിക്കുന്നു</string>
-    <string name="peer_purge_location">%1$s-ൽ നിന്ന് എല്ലാ ലൊക്കേഷൻ ഡാറ്റയും മായ്ക്കുക</string>
     <string name="peer_retention_messages_sub">നിങ്ങൾ അയച്ച സന്ദേശങ്ങൾ %1$s എത്രകാലം സൂക്ഷിക്കുന്നു</string>
-    <string name="peer_purge_messages">%1$s-ൽ നിന്ന് എല്ലാ സന്ദേശങ്ങളും മായ്ക്കുക</string>
     <string name="peer_precision_exact">കൃത്യമായ GPS</string>
     <string name="peer_precision_exact_desc">കൃത്യമായ കോർഡിനേറ്റുകൾ</string>
     <string name="peer_precision_suburb">സബർബ് (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── നിലനിർത്തൽ തിരഞ്ഞെടുപ്പ് ─────────────────────────────────────────────── -->
     <string name="retention_forever">എപ്പോഴും</string>
     <string name="retention_keep_for">സൂക്ഷിക്കേണ്ടത്: %1$s</string>
+    <string name="retention_shorten_message">ഇതിനേക്കാൾ പഴയതെല്ലാം ശാശ്വതമായി ഇല്ലാതാക്കപ്പെടും. ഇത് പഴയപടിയാക്കാൻ കഴിയില്ല.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d ദിവസം</item>
         <item quantity="other">%1$d ദിവസങ്ങൾ</item>

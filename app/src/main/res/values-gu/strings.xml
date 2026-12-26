@@ -182,10 +182,10 @@
 
     <!-- જાળવણી -->
     <string name="settings_retention_location">સ્થાન ડેટા</string>
-    <string name="settings_retention_location_subtitle">સંપર્કોનો સ્થાન ડેટા સ્થાનિક રીતે કેટલા સમય સુધી રાખવો</string>
+    <string name="settings_retention_location_subtitle">તમારો અને તમારા સંપર્કોનો સ્થાન ડેટા આ ઉપકરણ પર કેટલા સમય સુધી રાખવો</string>
     <string name="settings_clear_all_location">બધા સ્થાન ડેટા સાફ કરો</string>
     <string name="settings_retention_messages">સંદેશાઓ</string>
-    <string name="settings_retention_messages_subtitle">પ્રાપ્ત થયેલા સંદેશાઓ સ્થાનિક રીતે કેટલા સમય સુધી રાખવા</string>
+    <string name="settings_retention_messages_subtitle">મોકલેલા અને પ્રાપ્ત થયેલા સંદેશાઓ આ ઉપકરણ પર કેટલા સમય સુધી રાખવા</string>
     <string name="settings_clear_all_messages">બધા સંદેશાઓ સાફ કરો</string>
 
     <!-- દેખાવ -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s માટે હિલચાલનો ઇતિહાસ અને નકશો અહેવાલ જુઓ</string>
     <string name="peer_section_retention">રિમોટ ડેટા જાળવણી</string>
     <string name="peer_retention_location_sub">%1$s તમારો સ્થાન ઇતિહાસ કેટલા સમય સુધી રાખે છે</string>
-    <string name="peer_purge_location">%1$s માંથી તમામ સ્થાન ડેટા કાઢી નાખો</string>
     <string name="peer_retention_messages_sub">તમે મોકલેલા સંદેશાઓ %1$s કેટલા સમય સુધી રાખે છે</string>
-    <string name="peer_purge_messages">%1$s માંથી તમામ સંદેશાઓ કાઢી નાખો</string>
     <string name="peer_precision_exact">ચોક્કસ GPS</string>
     <string name="peer_precision_exact_desc">ચોક્કસ કો-ઓર્ડિનેટ્સ</string>
     <string name="peer_precision_suburb">પરા વિસ્તાર (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── જાળવણી પસંદગી ─────────────────────────────────────────────── -->
     <string name="retention_forever">કાયમ માટે</string>
     <string name="retention_keep_for">આના માટે રાખો: %1$s</string>
+    <string name="retention_shorten_message">આનાથી જૂનું બધું કાયમ માટે ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d દિવસ</item>
         <item quantity="other">%1$d દિવસ</item>

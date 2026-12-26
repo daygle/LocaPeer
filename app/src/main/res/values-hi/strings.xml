@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">स्थान डेटा</string>
-    <string name="settings_retention_location_subtitle">संपर्कों का स्थान डेटा स्थानीय रूप से कितने समय तक रखा जाए</string>
+    <string name="settings_retention_location_subtitle">आपका और आपके संपर्कों का स्थान डेटा इस डिवाइस पर कितने समय तक रखा जाए</string>
     <string name="settings_clear_all_location">सारा स्थान डेटा मिटाएँ</string>
     <string name="settings_retention_messages">संदेश</string>
-    <string name="settings_retention_messages_subtitle">प्राप्त संदेश स्थानीय रूप से कितने समय तक रखे जाएँ</string>
+    <string name="settings_retention_messages_subtitle">भेजे और प्राप्त संदेश इस डिवाइस पर कितने समय तक रखे जाएँ</string>
     <string name="settings_clear_all_messages">सारे संदेश मिटाएँ</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s का आवागमन इतिहास और नक्शा रिपोर्ट देखें</string>
     <string name="peer_section_retention">दूरस्थ डेटा प्रतिधारण</string>
     <string name="peer_retention_location_sub">%1$s आपका स्थान इतिहास कितने समय तक रखते हैं</string>
-    <string name="peer_purge_location">%1$s से सारा स्थान डेटा मिटाएँ</string>
     <string name="peer_retention_messages_sub">%1$s आपके भेजे संदेश कितने समय तक रखते हैं</string>
-    <string name="peer_purge_messages">%1$s से सारे संदेश मिटाएँ</string>
     <string name="peer_precision_exact">सटीक GPS</string>
     <string name="peer_precision_exact_desc">सटीक निर्देशांक</string>
     <string name="peer_precision_suburb">मोहल्ला (~1 किमी)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">हमेशा</string>
     <string name="retention_keep_for">रखें: %1$s</string>
+    <string name="retention_shorten_message">इससे पुराना सब कुछ स्थायी रूप से हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d दिन</item>
         <item quantity="other">%1$d दिन</item>

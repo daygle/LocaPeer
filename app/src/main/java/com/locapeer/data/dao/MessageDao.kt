@@ -139,8 +139,9 @@ interface MessageDao {
     )
     suspend fun applyEdit(id: String, content: String, editedAt: Long): Int
 
+    /** Returns the row count, so a run that had nothing left to delete can skip the cleanup. */
     @Query("DELETE FROM messages WHERE timestamp < :before")
-    suspend fun deleteOlderThan(before: Long)
+    suspend fun deleteOlderThan(before: Long): Int
 
     /** Every message, whatever its timestamp ("Clear all"). */
     @Query("DELETE FROM messages")

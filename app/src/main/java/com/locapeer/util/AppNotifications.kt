@@ -100,12 +100,16 @@ object AppNotifications {
     }
 
     /** Whether [conversationId]'s message notification is showing. */
-    fun isShown(context: Context, conversationId: String): Boolean = try {
+    fun isShown(context: Context, conversationId: String): Boolean =
+        conversationId in shownConversations(context)
+
+    /** The chats and circles whose message notification is in the tray. */
+    fun shownConversations(context: Context): List<String> = try {
         context.getSystemService(NotificationManager::class.java)?.activeNotifications
-            ?.any { it.tag == conversationId && it.id == ID_MESSAGE } == true
+            ?.filter { it.id == ID_MESSAGE }?.mapNotNull { it.tag }.orEmpty()
     } catch (e: Exception) {
         Log.w("AppNotifications", "Failed to read the shown notifications", e)
-        false
+        emptyList()
     }
 
     /**

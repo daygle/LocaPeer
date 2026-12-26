@@ -58,9 +58,6 @@ internal fun locationAccessRequestRole(ourRole: String): String =
     if (ourRole == PeerEntity.ROLE_SEND || ourRole == PeerEntity.ROLE_SEND_RECEIVE) PeerEntity.ROLE_SEND_RECEIVE
     else PeerEntity.ROLE_SEND
 
-/** Outcome of a manual remote-purge command, typed so the UI doesn't sniff message text. */
-data class PurgeResult(val message: String, val isError: Boolean = false)
-
 @HiltViewModel
 class PeerSharingViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -101,8 +98,10 @@ class PeerSharingViewModel @Inject constructor(
     val locationSharingOn: StateFlow<Boolean> = prefs.settings.map { it.heartbeatEnabled }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
-    private val _lastPurgeResult = MutableStateFlow<PurgeResult?>(null)
-    val lastPurgeResult: StateFlow<PurgeResult?> = _lastPurgeResult.asStateFlow()
+    /** Outcome of a "delete my data on their device" request, until it has been shown. */
+    private val _deletionResult = MutableStateFlow<String?>(null)
+    val deletionResult: StateFlow<String?> = _deletionResult.asStateFlow()
+    fun clearDeletionResult() { _deletionResult.value = null }
 
     private val _roleChangeResult = MutableStateFlow<String?>(null)
     val roleChangeResult: StateFlow<String?> = _roleChangeResult.asStateFlow()
@@ -340,47 +339,33 @@ class PeerSharingViewModel @Inject constructor(
         }
     }
 
-    /** Manually command this peer to delete ALL of our location data from their device,
-     *  regardless of their configured retention limit. */
-    fun sendLocationPurgeNow() {
-        launchToCompletion {
-            val peer = peerDao.getPeer(currentPeerId)
-            if (peer == null) {
-                _lastPurgeResult.value =
-                    PurgeResult(context.getString(com.locapeer.R.string.peer_not_found), isError = true)
-                return@launchToCompletion
-            }
-            _lastPurgeResult.value = if (peerManager.sendDeleteMyLocation(currentPeerId)) {
-                PurgeResult(context.getString(com.locapeer.R.string.peer_purge_location_sent, peer.displayName))
-            } else {
-                purgeFailed(com.locapeer.R.string.peer_purge_location, peer)
-            }
-        }
-    }
-
-    /** Manually command this peer to delete ALL of our messages from their device,
-     *  regardless of their configured retention limit. */
-    fun sendMessagePurgeNow() {
-        launchToCompletion {
-            val peer = peerDao.getPeer(currentPeerId)
-            if (peer == null) {
-                _lastPurgeResult.value =
-                    PurgeResult(context.getString(com.locapeer.R.string.peer_not_found), isError = true)
-                return@launchToCompletion
-            }
-            _lastPurgeResult.value = if (peerManager.sendDeleteMyMessages(currentPeerId)) {
-                PurgeResult(context.getString(com.locapeer.R.string.peer_purge_messages_sent, peer.displayName))
-            } else {
-                purgeFailed(com.locapeer.R.string.peer_purge_messages, peer)
-            }
-        }
-    }
-
-    /** "Failed: <the action's own label>". */
-    private fun purgeFailed(@androidx.annotation.StringRes action: Int, peer: PeerEntity) = PurgeResult(
-        context.getString(com.locapeer.R.string.restore_result_failed, context.getString(action, peer.displayName)),
-        isError = true
+    /** Ask this contact's device to delete ALL of our location data, whatever their retention. */
+    fun deleteMyLocationOnPeer() = deleteOnPeer(
+        com.locapeer.R.string.peer_purge_location_sent, com.locapeer.R.string.contacts_delete_locations_title,
+        peerManager::sendDeleteMyLocation
     )
+
+    /** Ask this contact's device to delete ALL of our messages, whatever their retention. */
+    fun deleteMyMessagesOnPeer() = deleteOnPeer(
+        com.locapeer.R.string.peer_purge_messages_sent, com.locapeer.R.string.contacts_delete_my_messages_title,
+        peerManager::sendDeleteMyMessages
+    )
+
+    /** Reports [sent], or "Failed: [action]" when [send] could not make the request. */
+    private fun deleteOnPeer(
+        @androidx.annotation.StringRes sent: Int,
+        @androidx.annotation.StringRes action: Int,
+        send: suspend (String) -> Boolean
+    ) {
+        launchToCompletion {
+            val peer = peerDao.getPeer(currentPeerId)
+            _deletionResult.value = when {
+                peer == null -> context.getString(com.locapeer.R.string.peer_not_found)
+                send(currentPeerId) -> context.getString(sent, peer.displayName)
+                else -> context.getString(com.locapeer.R.string.restore_result_failed, context.getString(action))
+            }
+        }
+    }
 
     /**
      * Set a one-off temporary share for the current peer. Overrides any recurring schedule

@@ -184,10 +184,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Dane lokalizacji</string>
-    <string name="settings_retention_location_subtitle">Jak długo przechowywać lokalnie dane lokalizacji kontaktów</string>
+    <string name="settings_retention_location_subtitle">Jak długo przechowywać na tym urządzeniu dane lokalizacji, Twoje i Twoich kontaktów</string>
     <string name="settings_clear_all_location">Wyczyść wszystkie dane lokalizacji</string>
     <string name="settings_retention_messages">Wiadomości</string>
-    <string name="settings_retention_messages_subtitle">Jak długo przechowywać lokalnie odebrane wiadomości</string>
+    <string name="settings_retention_messages_subtitle">Jak długo przechowywać na tym urządzeniu wysłane i odebrane wiadomości</string>
     <string name="settings_clear_all_messages">Wyczyść wszystkie wiadomości</string>
 
     <!-- Appearance -->
@@ -456,9 +456,7 @@
     <string name="peer_location_history_sub">Zobacz historię przemieszczania i raport mapowy dla %1$s</string>
     <string name="peer_section_retention">Przechowywanie danych zdalnych</string>
     <string name="peer_retention_location_sub">Jak długo %1$s przechowuje Twoją historię lokalizacji</string>
-    <string name="peer_purge_location">Wymaż wszystkie dane lokalizacji u %1$s</string>
     <string name="peer_retention_messages_sub">Jak długo %1$s przechowuje wysłane przez Ciebie wiadomości</string>
-    <string name="peer_purge_messages">Wymaż wszystkie wiadomości u %1$s</string>
     <string name="peer_precision_exact">Dokładny GPS</string>
     <string name="peer_precision_exact_desc">Precyzyjne współrzędne</string>
     <string name="peer_precision_suburb">Dzielnica (~1 km)</string>
@@ -717,6 +715,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Bezterminowo</string>
     <string name="retention_keep_for">Przechowuj przez: %1$s</string>
+    <string name="retention_shorten_message">Wszystko, co starsze, zostanie trwale usunięte. Tej operacji nie można cofnąć.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d dzień</item>
         <item quantity="few">%1$d dni</item>

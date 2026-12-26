@@ -182,10 +182,10 @@
 
     <!-- தக்கவைப்பு -->
     <string name="settings_retention_location">இருப்பிடத் தரவு</string>
-    <string name="settings_retention_location_subtitle">தொடர்புகளின் இருப்பிடத் தரவை உள்நாட்டில் எவ்வளவு காலம் வைத்திருக்க வேண்டும்</string>
+    <string name="settings_retention_location_subtitle">உங்களுடைய மற்றும் உங்கள் தொடர்புகளின் இருப்பிடத் தரவை இந்தச் சாதனத்தில் எவ்வளவு காலம் வைத்திருக்க வேண்டும்</string>
     <string name="settings_clear_all_location">அனைத்து இருப்பிடத் தரவையும் அழி</string>
     <string name="settings_retention_messages">செய்திகள்</string>
-    <string name="settings_retention_messages_subtitle">பெறப்பட்ட செய்திகளை உள்நாட்டில் எவ்வளவு காலம் வைத்திருக்க வேண்டும்</string>
+    <string name="settings_retention_messages_subtitle">அனுப்பிய மற்றும் பெறப்பட்ட செய்திகளை இந்தச் சாதனத்தில் எவ்வளவு காலம் வைத்திருக்க வேண்டும்</string>
     <string name="settings_clear_all_messages">அனைத்து செய்திகளையும் அழி</string>
 
     <!-- தோற்றம் -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s க்கான இயக்க வரலாறு மற்றும் வரைபட அறிக்கையைப் பார்</string>
     <string name="peer_section_retention">தொலைநிலை தரவு தக்கவைப்பு</string>
     <string name="peer_retention_location_sub">%1$s உங்கள் இருப்பிட வரலாற்றை எவ்வளவு காலம் வைத்திருக்கிறார்</string>
-    <string name="peer_purge_location">%1$s இடமிருந்து அனைத்து இருப்பிடத் தரவையும் அழி</string>
     <string name="peer_retention_messages_sub">நீங்கள் அனுப்பிய செய்திகளை %1$s எவ்வளவு காலம் வைத்திருக்கிறார்</string>
-    <string name="peer_purge_messages">%1$s இடமிருந்து அனைத்து செய்திகளையும் அழி</string>
     <string name="peer_precision_exact">துல்லியமான GPS</string>
     <string name="peer_precision_exact_desc">துல்லியமான ஆயத்தொலைவுகள்</string>
     <string name="peer_precision_suburb">நகர்ப்புறம் (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── தக்கவைப்பு தேர்வி ─────────────────────────────────────────────── -->
     <string name="retention_forever">எப்போதும்</string>
     <string name="retention_keep_for">தக்கவைக்கும் காலம்: %1$s</string>
+    <string name="retention_shorten_message">இதைவிடப் பழைய அனைத்தும் நிரந்தரமாக நீக்கப்படும். இதை மாற்ற முடியாது.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d நாள்</item>
         <item quantity="other">%1$d நாட்கள்</item>

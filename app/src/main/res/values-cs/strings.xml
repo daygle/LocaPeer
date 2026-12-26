@@ -184,10 +184,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Údaje o poloze</string>
-    <string name="settings_retention_location_subtitle">Jak dlouho uchovávat údaje o poloze kontaktů v tomto zařízení</string>
+    <string name="settings_retention_location_subtitle">Jak dlouho uchovávat v tomto zařízení údaje o poloze, vaše i vašich kontaktů</string>
     <string name="settings_clear_all_location">Vymazat všechny údaje o poloze</string>
     <string name="settings_retention_messages">Zprávy</string>
-    <string name="settings_retention_messages_subtitle">Jak dlouho uchovávat přijaté zprávy v tomto zařízení</string>
+    <string name="settings_retention_messages_subtitle">Jak dlouho uchovávat v tomto zařízení odeslané a přijaté zprávy</string>
     <string name="settings_clear_all_messages">Vymazat všechny zprávy</string>
 
     <!-- Appearance -->
@@ -456,9 +456,7 @@
     <string name="peer_location_history_sub">Zobrazit historii pohybu a mapový přehled pro %1$s</string>
     <string name="peer_section_retention">Uchovávání dat na vzdáleném zařízení</string>
     <string name="peer_retention_location_sub">Jak dlouho %1$s uchovává vaši historii polohy</string>
-    <string name="peer_purge_location">Vymazat všechny údaje o poloze u %1$s</string>
     <string name="peer_retention_messages_sub">Jak dlouho %1$s uchovává zprávy, které jste odeslali</string>
-    <string name="peer_purge_messages">Vymazat všechny zprávy u %1$s</string>
     <string name="peer_precision_exact">Přesné GPS</string>
     <string name="peer_precision_exact_desc">Přesné souřadnice</string>
     <string name="peer_precision_suburb">Čtvrť (~1 km)</string>
@@ -717,6 +715,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Navždy</string>
     <string name="retention_keep_for">Uchovávat: %1$s</string>
+    <string name="retention_shorten_message">Vše starší bude trvale smazáno. Nelze to vrátit zpět.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d den</item>
         <item quantity="few">%1$d dny</item>

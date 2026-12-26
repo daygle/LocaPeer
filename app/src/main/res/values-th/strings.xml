@@ -181,10 +181,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">ข้อมูลตำแหน่ง</string>
-    <string name="settings_retention_location_subtitle">เก็บข้อมูลตำแหน่งของผู้ติดต่อไว้ในเครื่องนานเท่าใด</string>
+    <string name="settings_retention_location_subtitle">เก็บข้อมูลตำแหน่งของคุณและผู้ติดต่อของคุณไว้ในอุปกรณ์นี้นานเท่าใด</string>
     <string name="settings_clear_all_location">ล้างข้อมูลตำแหน่งทั้งหมด</string>
     <string name="settings_retention_messages">ข้อความ</string>
-    <string name="settings_retention_messages_subtitle">เก็บข้อความที่ได้รับไว้ในเครื่องนานเท่าใด</string>
+    <string name="settings_retention_messages_subtitle">เก็บข้อความที่ส่งและได้รับไว้ในอุปกรณ์นี้นานเท่าใด</string>
     <string name="settings_clear_all_messages">ล้างข้อความทั้งหมด</string>
 
     <!-- Appearance -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">ดูประวัติการเดินทางและรายงานแผนที่ของ %1$s</string>
     <string name="peer_section_retention">การเก็บข้อมูลระยะไกล</string>
     <string name="peer_retention_location_sub">%1$s เก็บประวัติตำแหน่งของคุณนานเท่าใด</string>
-    <string name="peer_purge_location">ล้างข้อมูลตำแหน่งทั้งหมดจาก %1$s</string>
     <string name="peer_retention_messages_sub">%1$s เก็บข้อความที่คุณส่งนานเท่าใด</string>
-    <string name="peer_purge_messages">ล้างข้อความทั้งหมดจาก %1$s</string>
     <string name="peer_precision_exact">GPS แน่นอน</string>
     <string name="peer_precision_exact_desc">พิกัดแม่นยำ</string>
     <string name="peer_precision_suburb">ย่าน (~1 กม.)</string>
@@ -681,6 +679,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">ตลอดไป</string>
     <string name="retention_keep_for">เก็บไว้: %1$s</string>
+    <string name="retention_shorten_message">ทุกอย่างที่เก่ากว่านี้จะถูกลบอย่างถาวร ไม่สามารถเลิกทำได้</string>
     <plurals name="retention_days">
         <item quantity="other">%1$d วัน</item>
     </plurals>

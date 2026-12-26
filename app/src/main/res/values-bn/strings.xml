@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">অবস্থানের ডেটা</string>
-    <string name="settings_retention_location_subtitle">পরিচিতিদের অবস্থানের ডেটা স্থানীয়ভাবে কতদিন রাখা হবে</string>
+    <string name="settings_retention_location_subtitle">আপনার ও আপনার পরিচিতিদের অবস্থানের ডেটা এই ডিভাইসে কতদিন রাখা হবে</string>
     <string name="settings_clear_all_location">সব অবস্থানের ডেটা মুছুন</string>
     <string name="settings_retention_messages">বার্তা</string>
-    <string name="settings_retention_messages_subtitle">প্রাপ্ত বার্তা স্থানীয়ভাবে কতদিন রাখা হবে</string>
+    <string name="settings_retention_messages_subtitle">পাঠানো ও প্রাপ্ত বার্তা এই ডিভাইসে কতদিন রাখা হবে</string>
     <string name="settings_clear_all_messages">সব বার্তা মুছুন</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s-এর চলাচলের ইতিহাস ও ম্যাপ রিপোর্ট দেখুন</string>
     <string name="peer_section_retention">দূরবর্তী ডেটা সংরক্ষণ</string>
     <string name="peer_retention_location_sub">%1$s আপনার অবস্থানের ইতিহাস কতদিন রাখে</string>
-    <string name="peer_purge_location">%1$s থেকে সব অবস্থানের ডেটা মুছে ফেলুন</string>
     <string name="peer_retention_messages_sub">%1$s আপনার পাঠানো বার্তা কতদিন রাখে</string>
-    <string name="peer_purge_messages">%1$s থেকে সব বার্তা মুছে ফেলুন</string>
     <string name="peer_precision_exact">সঠিক GPS</string>
     <string name="peer_precision_exact_desc">নির্ভুল স্থানাঙ্ক</string>
     <string name="peer_precision_suburb">এলাকা (~১ কিমি)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">চিরকাল</string>
     <string name="retention_keep_for">রাখুন: %1$s</string>
+    <string name="retention_shorten_message">এর চেয়ে পুরোনো সবকিছু স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d দিন</item>
         <item quantity="other">%1$d দিন</item>

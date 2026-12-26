@@ -181,10 +181,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Dữ liệu vị trí</string>
-    <string name="settings_retention_location_subtitle">Thời gian lưu cục bộ dữ liệu vị trí của các liên hệ</string>
+    <string name="settings_retention_location_subtitle">Thời gian lưu dữ liệu vị trí của bạn và các liên hệ của bạn trên thiết bị này</string>
     <string name="settings_clear_all_location">Xóa toàn bộ dữ liệu vị trí</string>
     <string name="settings_retention_messages">Tin nhắn</string>
-    <string name="settings_retention_messages_subtitle">Thời gian lưu cục bộ các tin nhắn đã nhận</string>
+    <string name="settings_retention_messages_subtitle">Thời gian lưu tin nhắn đã gửi và đã nhận trên thiết bị này</string>
     <string name="settings_clear_all_messages">Xóa toàn bộ tin nhắn</string>
 
     <!-- Appearance -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">Xem lịch sử di chuyển và báo cáo bản đồ của %1$s</string>
     <string name="peer_section_retention">Lưu trữ dữ liệu từ xa</string>
     <string name="peer_retention_location_sub">%1$s giữ lịch sử vị trí của bạn trong bao lâu</string>
-    <string name="peer_purge_location">Xóa toàn bộ dữ liệu vị trí khỏi %1$s</string>
     <string name="peer_retention_messages_sub">%1$s giữ tin nhắn bạn đã gửi trong bao lâu</string>
-    <string name="peer_purge_messages">Xóa toàn bộ tin nhắn khỏi %1$s</string>
     <string name="peer_precision_exact">GPS chính xác</string>
     <string name="peer_precision_exact_desc">Tọa độ chính xác</string>
     <string name="peer_precision_suburb">Khu phố (~1 km)</string>
@@ -681,6 +679,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Vĩnh viễn</string>
     <string name="retention_keep_for">Giữ trong: %1$s</string>
+    <string name="retention_shorten_message">Mọi dữ liệu cũ hơn sẽ bị xóa vĩnh viễn. Không thể hoàn tác.</string>
     <plurals name="retention_days">
         <item quantity="other">%1$d ngày</item>
     </plurals>

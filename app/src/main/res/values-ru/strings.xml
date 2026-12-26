@@ -184,10 +184,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Данные о местоположении</string>
-    <string name="settings_retention_location_subtitle">Как долго хранить данные о местоположении контактов на этом устройстве</string>
+    <string name="settings_retention_location_subtitle">Как долго хранить на этом устройстве данные о местоположении, ваши и ваших контактов</string>
     <string name="settings_clear_all_location">Очистить все данные о местоположении</string>
     <string name="settings_retention_messages">Сообщения</string>
-    <string name="settings_retention_messages_subtitle">Как долго хранить полученные сообщения на этом устройстве</string>
+    <string name="settings_retention_messages_subtitle">Как долго хранить на этом устройстве отправленные и полученные сообщения</string>
     <string name="settings_clear_all_messages">Очистить все сообщения</string>
 
     <!-- Appearance -->
@@ -456,9 +456,7 @@
     <string name="peer_location_history_sub">История перемещений и отчёт на карте для %1$s</string>
     <string name="peer_section_retention">Хранение данных на удалённом устройстве</string>
     <string name="peer_retention_location_sub">Как долго %1$s хранит вашу историю местоположений</string>
-    <string name="peer_purge_location">Стереть все данные о местоположении у %1$s</string>
     <string name="peer_retention_messages_sub">Как долго %1$s хранит отправленные вами сообщения</string>
-    <string name="peer_purge_messages">Стереть все сообщения у %1$s</string>
     <string name="peer_precision_exact">Точный GPS</string>
     <string name="peer_precision_exact_desc">Точные координаты</string>
     <string name="peer_precision_suburb">Район (~1 км)</string>
@@ -717,6 +715,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Бессрочно</string>
     <string name="retention_keep_for">Хранить: %1$s</string>
+    <string name="retention_shorten_message">Всё более старое будет удалено безвозвратно. Это действие нельзя отменить.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дня</item>

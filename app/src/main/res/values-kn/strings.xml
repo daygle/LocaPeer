@@ -182,10 +182,10 @@
 
     <!-- ಧಾರಣ -->
     <string name="settings_retention_location">ಸ್ಥಳದ ಡೇಟಾ</string>
-    <string name="settings_retention_location_subtitle">ಸಂಪರ್ಕಗಳ ಸ್ಥಳದ ಡೇಟಾವನ್ನು ಸ್ಥಳೀಯವಾಗಿ ಎಷ್ಟು ಸಮಯದವರೆಗೆ ಇಡಬೇಕು</string>
+    <string name="settings_retention_location_subtitle">ನಿಮ್ಮ ಮತ್ತು ನಿಮ್ಮ ಸಂಪರ್ಕಗಳ ಸ್ಥಳದ ಡೇಟಾವನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಎಷ್ಟು ಸಮಯದವರೆಗೆ ಇಡಬೇಕು</string>
     <string name="settings_clear_all_location">ಎಲ್ಲಾ ಸ್ಥಳದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ</string>
     <string name="settings_retention_messages">ಸಂದೇಶಗಳು</string>
-    <string name="settings_retention_messages_subtitle">ಸ್ವೀಕರಿಸಿದ ಸಂದೇಶಗಳನ್ನು ಸ್ಥಳೀಯವಾಗಿ ಎಷ್ಟು ಸಮಯದವರೆಗೆ ಇಡಬೇಕು</string>
+    <string name="settings_retention_messages_subtitle">ಕಳುಹಿಸಿದ ಮತ್ತು ಸ್ವೀಕರಿಸಿದ ಸಂದೇಶಗಳನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಎಷ್ಟು ಸಮಯದವರೆಗೆ ಇಡಬೇಕು</string>
     <string name="settings_clear_all_messages">ಎಲ್ಲಾ ಸಂದೇಶಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ</string>
 
     <!-- ಗೋಚರತೆ -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s ರ ಚಲನೆಯ ಇತಿಹಾಸ ಮತ್ತು ಮ್ಯಾಪ್ ವರದಿಯನ್ನು ವೀಕ್ಷಿಸಿ</string>
     <string name="peer_section_retention">ರಿಮೋಟ್ ಡೇಟಾ ಧಾರಣ</string>
     <string name="peer_retention_location_sub">%1$s ನಿಮ್ಮ ಸ್ಥಳದ ಇತಿಹಾಸವನ್ನು ಎಷ್ಟು ಸಮಯದವರೆಗೆ ಇಟ್ಟುಕೊಳ್ಳುತ್ತಾರೆ</string>
-    <string name="peer_purge_location">%1$s ರಿಂದ ಎಲ್ಲಾ ಸ್ಥಳದ ಡೇಟಾವನ್ನು ಅಳಿಸಿ</string>
     <string name="peer_retention_messages_sub">ನೀವು ಕಳುಹಿಸಿದ ಸಂದೇಶಗಳನ್ನು %1$s ಎಷ್ಟು ಸಮಯದವರೆಗೆ ಇಟ್ಟುಕೊಳ್ಳುತ್ತಾರೆ</string>
-    <string name="peer_purge_messages">%1$s ರಿಂದ ಎಲ್ಲಾ ಸಂದೇಶಗಳನ್ನು ಅಳಿಸಿ</string>
     <string name="peer_precision_exact">ನಿಖರ GPS</string>
     <string name="peer_precision_exact_desc">ನಿಖರವಾದ ನಿರ್ದೇಶಾಂಕಗಳು</string>
     <string name="peer_precision_suburb">ಉಪನಗರ (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── ಧಾರಣ ಆಯ್ಕೆಗಾರ ─────────────────────────────────────────────── -->
     <string name="retention_forever">ಯಾವಾಗಲೂ</string>
     <string name="retention_keep_for">ಇಲ್ಲಿಯವರೆಗೆ ಇರಿಸಿ: %1$s</string>
+    <string name="retention_shorten_message">ಇದಕ್ಕಿಂತ ಹಳೆಯದೆಲ್ಲವನ್ನೂ ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d ದಿನ</item>
         <item quantity="other">%1$d ದಿನಗಳು</item>

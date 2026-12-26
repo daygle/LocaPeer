@@ -182,10 +182,10 @@
 
     <!-- Uhifadhi -->
     <string name="settings_retention_location">Data ya Mahali</string>
-    <string name="settings_retention_location_subtitle">Muda wa kuweka data ya eneo la anwani ndani ya kifaa</string>
+    <string name="settings_retention_location_subtitle">Muda wa kuweka data ya eneo lako na la anwani zako kwenye kifaa hiki</string>
     <string name="settings_clear_all_location">Futa Data Zote za Mahali</string>
     <string name="settings_retention_messages">Ujumbe</string>
-    <string name="settings_retention_messages_subtitle">Muda wa kuweka ujumbe uliopokelewa ndani ya kifaa</string>
+    <string name="settings_retention_messages_subtitle">Muda wa kuweka ujumbe uliotumwa na uliopokelewa kwenye kifaa hiki</string>
     <string name="settings_clear_all_messages">Futa Ujumbe Wote</string>
 
     <!-- Muonekano -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Angalia historia ya mwendo na ripoti ya ramani kwa %1$s</string>
     <string name="peer_section_retention">Uhifadhi wa Data ya Mbali</string>
     <string name="peer_retention_location_sub">Muda gani %1$s anaweka historia yako ya eneo</string>
-    <string name="peer_purge_location">Futa Data Zote za Mahali kutoka kwa %1$s</string>
     <string name="peer_retention_messages_sub">Muda gani %1$s anaweka ujumbe uliotuma</string>
-    <string name="peer_purge_messages">Futa Ujumbe Wote kutoka kwa %1$s</string>
     <string name="peer_precision_exact">GPS Halisi</string>
     <string name="peer_precision_exact_desc">Viwianishi sahihi</string>
     <string name="peer_precision_suburb">Mtaa (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Milele</string>
     <string name="retention_keep_for">Weka kwa: %1$s</string>
+    <string name="retention_shorten_message">Chochote cha zamani zaidi kitafutwa kabisa. Hii haiwezi kutenguliwa.</string>
     <plurals name="retention_days">
         <item quantity="one">Siku %1$d</item>
         <item quantity="other">Siku %1$d</item>

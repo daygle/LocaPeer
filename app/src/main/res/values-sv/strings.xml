@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Platsdata</string>
-    <string name="settings_retention_location_subtitle">Hur länge kontakters platsdata sparas lokalt</string>
+    <string name="settings_retention_location_subtitle">Hur länge platsdata, din och dina kontakters, sparas på den här enheten</string>
     <string name="settings_clear_all_location">Rensa all platsdata</string>
     <string name="settings_retention_messages">Meddelanden</string>
-    <string name="settings_retention_messages_subtitle">Hur länge mottagna meddelanden sparas lokalt</string>
+    <string name="settings_retention_messages_subtitle">Hur länge skickade och mottagna meddelanden sparas på den här enheten</string>
     <string name="settings_clear_all_messages">Rensa alla meddelanden</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Visa rörelsehistorik och kartrapport för %1$s</string>
     <string name="peer_section_retention">Fjärrdatalagring</string>
     <string name="peer_retention_location_sub">Hur länge %1$s behåller din platshistorik</string>
-    <string name="peer_purge_location">Rensa all platsdata hos %1$s</string>
     <string name="peer_retention_messages_sub">Hur länge %1$s behåller meddelanden du skickat</string>
-    <string name="peer_purge_messages">Rensa alla meddelanden hos %1$s</string>
     <string name="peer_precision_exact">Exakt GPS</string>
     <string name="peer_precision_exact_desc">Precisa koordinater</string>
     <string name="peer_precision_suburb">Stadsdel (~1 km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">För alltid</string>
     <string name="retention_keep_for">Behåll i: %1$s</string>
+    <string name="retention_shorten_message">Allt som är äldre raderas permanent. Det kan inte ångras.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d dag</item>
         <item quantity="other">%1$d dagar</item>

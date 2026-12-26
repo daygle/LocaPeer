@@ -181,10 +181,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Data Lokasi</string>
-    <string name="settings_retention_location_subtitle">Berapa lama data lokasi kontak disimpan secara lokal</string>
+    <string name="settings_retention_location_subtitle">Berapa lama data lokasi Anda dan kontak Anda disimpan di perangkat ini</string>
     <string name="settings_clear_all_location">Hapus Semua Data Lokasi</string>
     <string name="settings_retention_messages">Pesan</string>
-    <string name="settings_retention_messages_subtitle">Berapa lama pesan yang diterima disimpan secara lokal</string>
+    <string name="settings_retention_messages_subtitle">Berapa lama pesan terkirim dan diterima disimpan di perangkat ini</string>
     <string name="settings_clear_all_messages">Hapus Semua Pesan</string>
 
     <!-- Appearance -->
@@ -432,9 +432,7 @@
     <string name="peer_location_history_sub">Lihat riwayat pergerakan dan laporan peta untuk %1$s</string>
     <string name="peer_section_retention">Retensi Data Jarak Jauh</string>
     <string name="peer_retention_location_sub">Berapa lama %1$s menyimpan riwayat lokasi Anda</string>
-    <string name="peer_purge_location">Bersihkan Semua Data Lokasi dari %1$s</string>
     <string name="peer_retention_messages_sub">Berapa lama %1$s menyimpan pesan yang Anda kirim</string>
-    <string name="peer_purge_messages">Bersihkan Semua Pesan dari %1$s</string>
     <string name="peer_precision_exact">GPS Persis</string>
     <string name="peer_precision_exact_desc">Koordinat presisi</string>
     <string name="peer_precision_suburb">Lingkungan (~1 km)</string>
@@ -681,6 +679,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Selamanya</string>
     <string name="retention_keep_for">Simpan selama: %1$s</string>
+    <string name="retention_shorten_message">Semua yang lebih lama akan dihapus permanen. Tidak dapat diurungkan.</string>
     <plurals name="retention_days">
         <item quantity="other">%1$d hari</item>
     </plurals>

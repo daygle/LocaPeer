@@ -183,10 +183,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">נתוני מיקום</string>
-    <string name="settings_retention_location_subtitle">כמה זמן לשמור מקומית את נתוני המיקום של אנשי הקשר</string>
+    <string name="settings_retention_location_subtitle">כמה זמן לשמור במכשיר הזה את נתוני המיקום שלך ושל אנשי הקשר שלך</string>
     <string name="settings_clear_all_location">מחק את כל נתוני המיקום</string>
     <string name="settings_retention_messages">הודעות</string>
-    <string name="settings_retention_messages_subtitle">כמה זמן לשמור מקומית את ההודעות שהתקבלו</string>
+    <string name="settings_retention_messages_subtitle">כמה זמן לשמור במכשיר הזה הודעות שנשלחו ושהתקבלו</string>
     <string name="settings_clear_all_messages">מחק את כל ההודעות</string>
 
     <!-- Appearance -->
@@ -448,9 +448,7 @@
     <string name="peer_location_history_sub">צפה בהיסטוריית התנועה ובדוח המפה של %1$s</string>
     <string name="peer_section_retention">שמירת נתונים מרוחקת</string>
     <string name="peer_retention_location_sub">כמה זמן %1$s שומר את היסטוריית המיקום שלך</string>
-    <string name="peer_purge_location">מחק את כל נתוני המיקום מ-%1$s</string>
     <string name="peer_retention_messages_sub">כמה זמן %1$s שומר את ההודעות ששלחת</string>
-    <string name="peer_purge_messages">מחק את כל ההודעות מ-%1$s</string>
     <string name="peer_precision_exact">‏GPS מדויק</string>
     <string name="peer_precision_exact_desc">קואורדינטות מדויקות</string>
     <string name="peer_precision_suburb">שכונה (~1 ק״מ)</string>
@@ -705,6 +703,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">לתמיד</string>
     <string name="retention_keep_for">שמור למשך: %1$s</string>
+    <string name="retention_shorten_message">כל מה שישן יותר יימחק לצמיתות. לא ניתן לבטל.</string>
     <plurals name="retention_days">
         <item quantity="one">יום %1$d</item>
         <item quantity="two">%1$d ימים</item>

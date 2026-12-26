@@ -49,6 +49,15 @@ class HeartbeatSyncPointTest {
         assertEquals(60L, store.latestPending("alice")?.timestamp)
     }
 
+    @Test fun `clearing the history drops the positions still waiting to be written`() = runBlocking {
+        val store = HeartbeatStore(dao, prefs)
+        store.enqueueHeartbeat(position(1), liveOnly = true)
+        store.discardAllPendingHeartbeats()
+        assertEquals(null, store.latestPending("alice"))
+        store.catchUpFinished()
+        assertEquals(0, writes.get())
+    }
+
     @Test fun `it stays when positions were given up on`() = runBlocking {
         val store = HeartbeatStore(dao, prefs)
         store.catchUpStarted(at = 10_000, savedEpoch = 1_000)

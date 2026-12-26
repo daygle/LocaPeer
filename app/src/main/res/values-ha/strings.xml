@@ -182,10 +182,10 @@
 
     <!-- Riƙewa -->
     <string name="settings_retention_location">Bayanin Wuri</string>
-    <string name="settings_retention_location_subtitle">Tsayon lokacin da za a riƙe bayanan wurin lambobi a cikin na\'urar</string>
+    <string name="settings_retention_location_subtitle">Tsayon lokacin da za a riƙe bayanan wurinku da na lambobinku a wannan na\'urar</string>
     <string name="settings_clear_all_location">Share Dukkan Bayanan Wuri</string>
     <string name="settings_retention_messages">Saƙonni</string>
-    <string name="settings_retention_messages_subtitle">Tsayon lokacin da za a riƙe saƙonnin da aka karɓa a cikin na\'urar</string>
+    <string name="settings_retention_messages_subtitle">Tsayon lokacin da za a riƙe saƙonnin da aka aika da waɗanda aka karɓa a wannan na\'urar</string>
     <string name="settings_clear_all_messages">Share Dukkan Saƙonni</string>
 
     <!-- Kamanni -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Duba tarihin motsi da rahoton taswira na %1$s</string>
     <string name="peer_section_retention">Riƙewar Bayanan Nesa</string>
     <string name="peer_retention_location_sub">Tsayon lokacin da %1$s zai riƙe tarihin wurinku</string>
-    <string name="peer_purge_location">Share Dukkan Bayanan Wuri Daga %1$s</string>
     <string name="peer_retention_messages_sub">Tsayon lokacin da %1$s zai riƙe saƙonnin da kuka aika</string>
-    <string name="peer_purge_messages">Share Dukkan Saƙonni Daga %1$s</string>
     <string name="peer_precision_exact">GPS Madaidaici</string>
     <string name="peer_precision_exact_desc">Madaidaicin haɗin gwiwa</string>
     <string name="peer_precision_suburb">Unguwa (~1km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Har abada</string>
     <string name="retention_keep_for">Riƙe na: %1$s</string>
+    <string name="retention_shorten_message">Duk abin da ya fi haka daɗewa za a share shi gaba ɗaya. Wannan ba za a iya soke shi ba.</string>
     <plurals name="retention_days">
         <item quantity="one">Rana %1$d</item>
         <item quantity="other">Ranaku %1$d</item>

@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Helyadatok</string>
-    <string name="settings_retention_location_subtitle">Meddig tárolja helyben a névjegyek helyadatait</string>
+    <string name="settings_retention_location_subtitle">Meddig tárolja ez az eszköz az Ön és a névjegyei helyadatait</string>
     <string name="settings_clear_all_location">Összes helyadat törlése</string>
     <string name="settings_retention_messages">Üzenetek</string>
-    <string name="settings_retention_messages_subtitle">Meddig tárolja helyben a fogadott üzeneteket</string>
+    <string name="settings_retention_messages_subtitle">Meddig tárolja ez az eszköz az elküldött és a fogadott üzeneteket</string>
     <string name="settings_clear_all_messages">Összes üzenet törlése</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s mozgáselőzményeinek és térképes jelentésének megtekintése</string>
     <string name="peer_section_retention">Távoli adatmegőrzés</string>
     <string name="peer_retention_location_sub">Meddig őrzi meg %1$s az Ön helyelőzményeit</string>
-    <string name="peer_purge_location">Összes helyadat törlése %1$s eszközéről</string>
     <string name="peer_retention_messages_sub">Meddig őrzi meg %1$s az Ön által küldött üzeneteket</string>
-    <string name="peer_purge_messages">Összes üzenet törlése %1$s eszközéről</string>
     <string name="peer_precision_exact">Pontos GPS</string>
     <string name="peer_precision_exact_desc">Pontos koordináták</string>
     <string name="peer_precision_suburb">Városrész (~1 km)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Örökre</string>
     <string name="retention_keep_for">Megőrzés: %1$s</string>
+    <string name="retention_shorten_message">Minden ennél régebbi adat véglegesen törlődik. A művelet nem vonható vissza.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d nap</item>
         <item quantity="other">%1$d nap</item>

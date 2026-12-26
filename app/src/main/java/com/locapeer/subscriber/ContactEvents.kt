@@ -86,7 +86,8 @@ class ContactEvents @Inject constructor(
     private val notificationManager: NotificationManager,
     private val peerManager: PeerManager,
     private val heartbeatStore: HeartbeatStore,
-    private val notificationHistory: com.locapeer.notifications.NotificationHistory
+    private val notificationHistory: com.locapeer.notifications.NotificationHistory,
+    private val messageNotifier: com.locapeer.messaging.MessageNotifier
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -144,6 +145,8 @@ class ContactEvents @Inject constructor(
         if (payload.senderPubKeyHex.isNotEmpty() &&
             !payload.senderPubKeyHex.equals(event.pubkey, ignoreCase = true)) return
         peerManager.handleDeleteMyMessages(event.pubkey)
+        // A notification still in the tray would go on quoting them.
+        messageNotifier.refreshAll()
     }
 
     suspend fun processDeleteMyLocation(event: NostrEvent) {

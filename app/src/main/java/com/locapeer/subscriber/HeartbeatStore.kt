@@ -165,6 +165,14 @@ class HeartbeatStore @Inject constructor(
         }
     }
 
+    /** [discardPendingHeartbeats] for every device, when the whole history is deleted. */
+    suspend fun discardAllPendingHeartbeats() = batchMutex.withLock {
+        lastLivePoint.clear()
+        pendingHeartbeats.clear()
+        pendingDeletes.clear()
+        pendingKeys.clear()
+    }
+
     private fun hbKey(deviceId: String, timestamp: Long) = "$deviceId@$timestamp"
 
     /** True if this (deviceId, timestamp) is already persisted or already buffered for insert. */

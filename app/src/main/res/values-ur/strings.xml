@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">مقام کا ڈیٹا</string>
-    <string name="settings_retention_location_subtitle">رابطوں کے مقام کا ڈیٹا مقامی طور پر کتنی دیر رکھا جائے</string>
+    <string name="settings_retention_location_subtitle">آپ کا اور آپ کے رابطوں کے مقام کا ڈیٹا اس آلے پر کتنی دیر رکھا جائے</string>
     <string name="settings_clear_all_location">تمام مقام کا ڈیٹا صاف کریں</string>
     <string name="settings_retention_messages">پیغامات</string>
-    <string name="settings_retention_messages_subtitle">موصول پیغامات مقامی طور پر کتنی دیر رکھے جائیں</string>
+    <string name="settings_retention_messages_subtitle">بھیجے گئے اور موصول پیغامات اس آلے پر کتنی دیر رکھے جائیں</string>
     <string name="settings_clear_all_messages">تمام پیغامات صاف کریں</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">%1$s کی نقل و حرکت کی تاریخ اور نقشہ رپورٹ دیکھیں</string>
     <string name="peer_section_retention">دور دراز ڈیٹا برقراری</string>
     <string name="peer_retention_location_sub">%1$s آپ کی مقام کی تاریخ کتنی دیر رکھتا ہے</string>
-    <string name="peer_purge_location">%1$s سے تمام مقام کا ڈیٹا مٹا دیں</string>
     <string name="peer_retention_messages_sub">%1$s آپ کے بھیجے گئے پیغامات کتنی دیر رکھتا ہے</string>
-    <string name="peer_purge_messages">%1$s سے تمام پیغامات مٹا دیں</string>
     <string name="peer_precision_exact">درست GPS</string>
     <string name="peer_precision_exact_desc">درست کوآرڈینیٹس</string>
     <string name="peer_precision_suburb">محلہ (~1 کلومیٹر)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">ہمیشہ</string>
     <string name="retention_keep_for">رکھیں: %1$s</string>
+    <string name="retention_shorten_message">اس سے پرانی ہر چیز مستقل طور پر حذف ہو جائے گی۔ اسے واپس نہیں کیا جا سکتا۔</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d دن</item>
         <item quantity="other">%1$d دن</item>

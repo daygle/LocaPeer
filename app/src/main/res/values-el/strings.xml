@@ -182,10 +182,10 @@
 
     <!-- Retention -->
     <string name="settings_retention_location">Δεδομένα τοποθεσίας</string>
-    <string name="settings_retention_location_subtitle">Για πόσο διατηρούνται τοπικά τα δεδομένα τοποθεσίας των επαφών</string>
+    <string name="settings_retention_location_subtitle">Για πόσο διατηρούνται σε αυτήν τη συσκευή τα δεδομένα τοποθεσίας, δικά σας και των επαφών σας</string>
     <string name="settings_clear_all_location">Εκκαθάριση όλων των δεδομένων τοποθεσίας</string>
     <string name="settings_retention_messages">Μηνύματα</string>
-    <string name="settings_retention_messages_subtitle">Για πόσο διατηρούνται τοπικά τα εισερχόμενα μηνύματα</string>
+    <string name="settings_retention_messages_subtitle">Για πόσο διατηρούνται σε αυτήν τη συσκευή τα απεσταλμένα και τα εισερχόμενα μηνύματα</string>
     <string name="settings_clear_all_messages">Εκκαθάριση όλων των μηνυμάτων</string>
 
     <!-- Appearance -->
@@ -440,9 +440,7 @@
     <string name="peer_location_history_sub">Προβολή ιστορικού μετακινήσεων και αναφοράς χάρτη για τον/την %1$s</string>
     <string name="peer_section_retention">Απομακρυσμένη διατήρηση δεδομένων</string>
     <string name="peer_retention_location_sub">Για πόσο διατηρεί ο/η %1$s το ιστορικό τοποθεσίας σας</string>
-    <string name="peer_purge_location">Οριστική διαγραφή όλων των δεδομένων τοποθεσίας από τον/την %1$s</string>
     <string name="peer_retention_messages_sub">Για πόσο διατηρεί ο/η %1$s τα μηνύματα που στείλατε</string>
-    <string name="peer_purge_messages">Οριστική διαγραφή όλων των μηνυμάτων από τον/την %1$s</string>
     <string name="peer_precision_exact">Ακριβές GPS</string>
     <string name="peer_precision_exact_desc">Ακριβείς συντεταγμένες</string>
     <string name="peer_precision_suburb">Συνοικία (~1 χλμ)</string>
@@ -693,6 +691,7 @@
     <!-- ── Retention selector ─────────────────────────────────────────────── -->
     <string name="retention_forever">Για πάντα</string>
     <string name="retention_keep_for">Διατήρηση για: %1$s</string>
+    <string name="retention_shorten_message">Οτιδήποτε παλαιότερο θα διαγραφεί οριστικά. Δεν είναι δυνατή η αναίρεση.</string>
     <plurals name="retention_days">
         <item quantity="one">%1$d ημέρα</item>
         <item quantity="other">%1$d ημέρες</item>
