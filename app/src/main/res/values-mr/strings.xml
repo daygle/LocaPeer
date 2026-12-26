@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">नकाशा फिरवण्याची आणि कलवण्याची परवानगी द्या</string>
     <string name="settings_map_rotation_subtitle">दोन बोटांनी नकाशा फिरवा किंवा कलवा</string>
     <string name="settings_map_pin_colour">नकाशा पिन रंग</string>
+    <string name="color_red">लाल</string>
+    <string name="color_yellow">पिवळा</string>
+    <string name="color_teal">टील</string>
+    <string name="color_cyan">सायन</string>
+    <string name="color_dark_blue">गडद निळा</string>
+    <string name="color_brown">तपकिरी</string>
+    <string name="color_grey">राखाडी</string>
 
     <!-- बॅटरी आणि कार्यक्षमता -->
     <string name="settings_update_cadence">अपडेट वारंवारता</string>

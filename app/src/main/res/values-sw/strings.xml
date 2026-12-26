@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Ruhusu Kuzungusha na Kuinamisha Ramani</string>
     <string name="settings_map_rotation_subtitle">Zungusha au inamisha ramani kwa vidole viwili</string>
     <string name="settings_map_pin_colour">Rangi ya Pini ya Ramani</string>
+    <string name="color_red">Nyekundu</string>
+    <string name="color_yellow">Njano</string>
+    <string name="color_teal">Kijani-buluu</string>
+    <string name="color_cyan">Samawati</string>
+    <string name="color_dark_blue">Buluu Iliyokolea</string>
+    <string name="color_brown">Kahawia</string>
+    <string name="color_grey">Kijivu</string>
 
     <!-- Betri &amp; Utendaji -->
     <string name="settings_update_cadence">Mzunguko wa Kusasisha</string>

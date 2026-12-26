@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Tillåt kartrotation och lutning</string>
     <string name="settings_map_rotation_subtitle">Vrid eller luta kartan med två fingrar</string>
     <string name="settings_map_pin_colour">Kartnålens färg</string>
+    <string name="color_red">Röd</string>
+    <string name="color_yellow">Gul</string>
+    <string name="color_teal">Blågrön</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_dark_blue">Mörkblå</string>
+    <string name="color_brown">Brun</string>
+    <string name="color_grey">Grå</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Uppdateringsfrekvens</string>

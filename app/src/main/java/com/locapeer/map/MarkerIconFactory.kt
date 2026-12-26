@@ -38,6 +38,9 @@ private const val TAIL_DROP_DP = 9f
 private const val ARROW_REACH_DP = 18f
 private const val ARROW_HALF_WIDTH_DP = 11f
 
+/** The pin of a contact with an active SOS, whatever their own colour is. */
+internal const val SOS_PIN_COLOR = "#D32F2F"
+
 object MarkerIconFactory {
 
     /**
@@ -149,7 +152,7 @@ object MarkerIconFactory {
     /** The pin's fill colour, shared by the pin and its arrow so the two always match. */
     private fun pinFillColor(displayName: String, isSos: Boolean, isOverdue: Boolean, safePinColor: String): Int =
         when {
-            isSos -> "#D32F2F".toColorInt()
+            isSos -> SOS_PIN_COLOR.toColorInt()
             isOverdue -> "#9E9E9E".toColorInt()
             else -> contactColor(displayName, safePinColor)
         }
@@ -274,7 +277,7 @@ object MarkerIconFactory {
             val radius = dotPx / 2f - dp
 
             val fillColor = when {
-                isSos -> "#D32F2F".toColorInt()
+                isSos -> SOS_PIN_COLOR.toColorInt()
                 safePinColor.isNotEmpty() -> safePinColor.toColorInt()
                 else -> "#1976D2".toColorInt()
             }

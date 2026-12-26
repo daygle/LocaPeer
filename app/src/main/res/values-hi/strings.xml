@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">नक्शा घुमाने और झुकाने की अनुमति दें</string>
     <string name="settings_map_rotation_subtitle">दो उंगलियों से नक्शा घुमाएँ या झुकाएँ</string>
     <string name="settings_map_pin_colour">नक्शा पिन का रंग</string>
+    <string name="color_red">लाल</string>
+    <string name="color_yellow">पीला</string>
+    <string name="color_teal">टील</string>
+    <string name="color_cyan">सियान</string>
+    <string name="color_dark_blue">गहरा नीला</string>
+    <string name="color_brown">भूरा</string>
+    <string name="color_grey">स्लेटी</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">अपडेट आवृत्ति</string>

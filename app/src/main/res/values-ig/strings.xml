@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">Kwe ka Atụgharịa ma Hulata Map</string>
     <string name="settings_map_rotation_subtitle">Jiri mkpịsị aka abụọ tụgharịa ma ọ bụ hulata map</string>
     <string name="settings_map_pin_colour">Agba Pin Map</string>
+    <string name="color_red">Uhie</string>
+    <string name="color_yellow">Edo edo</string>
+    <string name="color_teal">Akwụkwọ ndụ na-acha anụnụ</string>
+    <string name="color_cyan">Anụnụ na-enwu enwu</string>
+    <string name="color_dark_blue">Anụnụ gbara ọchịchịrị</string>
+    <string name="color_brown">Aja aja</string>
+    <string name="color_grey">Ntụ ntụ</string>
 
     <!-- Batrị &amp; Ọrụ -->
     <string name="settings_update_cadence">Oge emelite</string>

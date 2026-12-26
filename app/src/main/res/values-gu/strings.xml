@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">નકશો ફેરવવાની અને નમાવવાની મંજૂરી આપો</string>
     <string name="settings_map_rotation_subtitle">બે આંગળીઓથી નકશો ફેરવો અથવા નમાવો</string>
     <string name="settings_map_pin_colour">નકશો પિન રંગ</string>
+    <string name="color_red">લાલ</string>
+    <string name="color_yellow">પીળો</string>
+    <string name="color_teal">ટીલ</string>
+    <string name="color_cyan">સાયન</string>
+    <string name="color_dark_blue">ઘેરો વાદળી</string>
+    <string name="color_brown">ભૂરો</string>
+    <string name="color_grey">રાખોડી</string>
 
     <!-- બેટરી અને પ્રદર્શન -->
     <string name="settings_update_cadence">અપડેટ આવર્તન</string>

@@ -135,6 +135,13 @@
     <string name="settings_map_rotation">Разрешить поворот и наклон карты</string>
     <string name="settings_map_rotation_subtitle">Поворачивайте или наклоняйте карту двумя пальцами</string>
     <string name="settings_map_pin_colour">Цвет метки на карте</string>
+    <string name="color_red">Красный</string>
+    <string name="color_yellow">Жёлтый</string>
+    <string name="color_teal">Сине-зелёный</string>
+    <string name="color_cyan">Бирюзовый</string>
+    <string name="color_dark_blue">Тёмно-синий</string>
+    <string name="color_brown">Коричневый</string>
+    <string name="color_grey">Серый</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Частота обновлений</string>

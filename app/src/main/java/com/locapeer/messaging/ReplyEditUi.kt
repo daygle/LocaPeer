@@ -1,5 +1,6 @@
 package com.locapeer.messaging
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,13 +62,24 @@ internal fun rememberQuoted(vm: MessagingViewModel, replyToId: String?): List<Me
     return quoted
 }
 
-/** One-line text standing in for [msg] in a quote or the composer bar. */
+/** One-line text standing in for [msg] in a quote, the composer bar or the list of chats. */
 @Composable
 internal fun messageSnippet(msg: MessageEntity): String {
+    val ownLabel = stringResource(R.string.chat_my_location_message, "")
+    val location = stringResource(R.string.chat_preview_location)
+    return remember(msg.content, ownLabel, location) { messageSnippet(msg.content, ownLabel, location) }
+}
+
+/** [messageSnippet] for a notification. */
+internal fun messageSnippet(context: Context, msg: MessageEntity): String = messageSnippet(
+    msg.content, context.getString(R.string.chat_my_location_message, ""), context.getString(R.string.chat_preview_location)
+)
+
+/** A shared location reads as the words sent with it, or as [location], never as its long link. */
+private fun messageSnippet(content: String, ownLabel: String, location: String): String {
     // Media rows already store their localized preview ("📷 Photo") as content.
-    val pin = remember(msg.content) { detectLocationPin(msg.content) }
-    if (pin == null) return msg.content
-    return rememberLocationCaption(msg.content, pin) ?: stringResource(R.string.chat_preview_location)
+    val pin = detectLocationPin(content) ?: return content
+    return locationCaption(content, pin.link, ownLabel) ?: location
 }
 
 /**

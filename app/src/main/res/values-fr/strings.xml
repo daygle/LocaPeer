@@ -134,6 +134,13 @@
     <string name="settings_map_rotation">Autoriser la rotation et l\'inclinaison de la carte</string>
     <string name="settings_map_rotation_subtitle">Tournez ou inclinez la carte avec deux doigts</string>
     <string name="settings_map_pin_colour">Couleur de l\'épingle de la carte</string>
+    <string name="color_red">Rouge</string>
+    <string name="color_yellow">Jaune</string>
+    <string name="color_teal">Bleu canard</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_dark_blue">Bleu foncé</string>
+    <string name="color_brown">Marron</string>
+    <string name="color_grey">Gris</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Cadence de mise à jour</string>

@@ -161,6 +161,13 @@
     <string name="settings_map_rotation">Allow Map Rotation and Tilt</string>
     <string name="settings_map_rotation_subtitle">Turn or tilt the map with two fingers</string>
     <string name="settings_map_pin_colour">Map Pin Colour</string>
+    <string name="color_red">Red</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_dark_blue">Dark Blue</string>
+    <string name="color_brown">Brown</string>
+    <string name="color_grey">Grey</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Update Cadence</string>

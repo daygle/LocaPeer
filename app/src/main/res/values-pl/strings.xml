@@ -135,6 +135,13 @@
     <string name="settings_map_rotation">Zezwalaj na obracanie i pochylanie mapy</string>
     <string name="settings_map_rotation_subtitle">Obracaj lub pochylaj mapę dwoma palcami</string>
     <string name="settings_map_pin_colour">Kolor pinezki na mapie</string>
+    <string name="color_red">Czerwony</string>
+    <string name="color_yellow">Żółty</string>
+    <string name="color_teal">Morski</string>
+    <string name="color_cyan">Cyjan</string>
+    <string name="color_dark_blue">Granatowy</string>
+    <string name="color_brown">Brązowy</string>
+    <string name="color_grey">Szary</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Częstotliwość aktualizacji</string>

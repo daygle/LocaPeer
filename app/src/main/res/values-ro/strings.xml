@@ -134,6 +134,13 @@
     <string name="settings_map_rotation">Permite rotirea și înclinarea hărții</string>
     <string name="settings_map_rotation_subtitle">Rotiți sau înclinați harta cu două degete</string>
     <string name="settings_map_pin_colour">Culoarea pinului pe hartă</string>
+    <string name="color_red">Roșu</string>
+    <string name="color_yellow">Galben</string>
+    <string name="color_teal">Verde-albăstrui</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_dark_blue">Albastru închis</string>
+    <string name="color_brown">Maro</string>
+    <string name="color_grey">Gri</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Frecvența actualizărilor</string>

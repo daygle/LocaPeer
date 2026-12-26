@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">মানচিত্র ঘোরানো ও কাত করার অনুমতি দিন</string>
     <string name="settings_map_rotation_subtitle">দুই আঙুল দিয়ে মানচিত্র ঘোরান বা কাত করুন</string>
     <string name="settings_map_pin_colour">ম্যাপ পিনের রং</string>
+    <string name="color_red">লাল</string>
+    <string name="color_yellow">হলুদ</string>
+    <string name="color_teal">টিল</string>
+    <string name="color_cyan">সায়ান</string>
+    <string name="color_dark_blue">গাঢ় নীল</string>
+    <string name="color_brown">বাদামি</string>
+    <string name="color_grey">ধূসর</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">আপডেটের হার</string>

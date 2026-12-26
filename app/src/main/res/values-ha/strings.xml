@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Ba da Izinin Juya da Karkatar da Taswira</string>
     <string name="settings_map_rotation_subtitle">Juya ko karkatar da taswira da yatsu biyu</string>
     <string name="settings_map_pin_colour">Launin Pin Na Taswira</string>
+    <string name="color_red">Ja</string>
+    <string name="color_yellow">Rawaya</string>
+    <string name="color_teal">Shuɗi-kore</string>
+    <string name="color_cyan">Shuɗi mai haske</string>
+    <string name="color_dark_blue">Shuɗi mai duhu</string>
+    <string name="color_brown">Ruwan ƙasa</string>
+    <string name="color_grey">Toka-toka</string>
 
     <!-- Baturi &amp; Aiki -->
     <string name="settings_update_cadence">Tsawon Lokacin Sabuntawa</string>

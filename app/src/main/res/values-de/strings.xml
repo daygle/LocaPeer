@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Drehen und Neigen der Karte erlauben</string>
     <string name="settings_map_rotation_subtitle">Karte mit zwei Fingern drehen oder neigen</string>
     <string name="settings_map_pin_colour">Farbe des Karten-Pins</string>
+    <string name="color_red">Rot</string>
+    <string name="color_yellow">Gelb</string>
+    <string name="color_teal">Blaugrün</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_dark_blue">Dunkelblau</string>
+    <string name="color_brown">Braun</string>
+    <string name="color_grey">Grau</string>
 
     <!-- Akku &amp; Leistung -->
     <string name="settings_update_cadence">Aktualisierungsintervall</string>

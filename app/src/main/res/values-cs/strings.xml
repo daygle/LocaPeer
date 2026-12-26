@@ -135,6 +135,13 @@
     <string name="settings_map_rotation">Povolit otáčení a naklánění mapy</string>
     <string name="settings_map_rotation_subtitle">Otáčejte nebo naklánějte mapu dvěma prsty</string>
     <string name="settings_map_pin_colour">Barva špendlíku na mapě</string>
+    <string name="color_red">Červená</string>
+    <string name="color_yellow">Žlutá</string>
+    <string name="color_teal">Modrozelená</string>
+    <string name="color_cyan">Azurová</string>
+    <string name="color_dark_blue">Tmavě modrá</string>
+    <string name="color_brown">Hnědá</string>
+    <string name="color_grey">Šedá</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Frekvence aktualizací</string>

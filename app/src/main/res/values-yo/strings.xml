@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">Gba Yíyí àti Títẹ̀ Máàpù Láàyè</string>
     <string name="settings_map_rotation_subtitle">Fi ìka méjì yí tàbí tẹ máàpù</string>
     <string name="settings_map_pin_colour">Àwọ̀ Máàpù Pin</string>
+    <string name="color_red">Pupa</string>
+    <string name="color_yellow">Yẹ́lò</string>
+    <string name="color_teal">Búlúù àwọ̀ ewé</string>
+    <string name="color_cyan">Búlúù fífẹ́</string>
+    <string name="color_dark_blue">Búlúù dúdú</string>
+    <string name="color_brown">Búráùn</string>
+    <string name="color_grey">Eérú</string>
 
     <!-- Bátìrì &amp; Iṣẹ́ -->
     <string name="settings_update_cadence">Ìgbà Ìsọfúnni</string>

@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">نقشہ گھمانے اور جھکانے کی اجازت دیں</string>
     <string name="settings_map_rotation_subtitle">دو انگلیوں سے نقشہ گھمائیں یا جھکائیں</string>
     <string name="settings_map_pin_colour">نقشہ پن کا رنگ</string>
+    <string name="color_red">سرخ</string>
+    <string name="color_yellow">پیلا</string>
+    <string name="color_teal">سبز مائل نیلا</string>
+    <string name="color_cyan">آسمانی</string>
+    <string name="color_dark_blue">گہرا نیلا</string>
+    <string name="color_brown">بھورا</string>
+    <string name="color_grey">سرمئی</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">اپ ڈیٹ کی تعدد</string>

@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Permitir girar e inclinar el mapa</string>
     <string name="settings_map_rotation_subtitle">Gira o inclina el mapa con dos dedos</string>
     <string name="settings_map_pin_colour">Color del pin del mapa</string>
+    <string name="color_red">Rojo</string>
+    <string name="color_yellow">Amarillo</string>
+    <string name="color_teal">Verde azulado</string>
+    <string name="color_cyan">Cian</string>
+    <string name="color_dark_blue">Azul oscuro</string>
+    <string name="color_brown">Marrón</string>
+    <string name="color_grey">Gris</string>
 
     <!-- Batería y rendimiento -->
     <string name="settings_update_cadence">Cadencia de actualización</string>

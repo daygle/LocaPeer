@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Payagan ang Pag-ikot at Pagkiling ng Mapa</string>
     <string name="settings_map_rotation_subtitle">Iikot o ikiling ang mapa gamit ang dalawang daliri</string>
     <string name="settings_map_pin_colour">Kulay ng Pin sa Mapa</string>
+    <string name="color_red">Pula</string>
+    <string name="color_yellow">Dilaw</string>
+    <string name="color_teal">Berdeng-asul</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_dark_blue">Madilim na Asul</string>
+    <string name="color_brown">Kayumanggi</string>
+    <string name="color_grey">Abo</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Dalas ng Update</string>

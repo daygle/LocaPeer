@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Térkép forgatásának és döntésének engedélyezése</string>
     <string name="settings_map_rotation_subtitle">Forgassa vagy döntse meg a térképet két ujjal</string>
     <string name="settings_map_pin_colour">Térképtű színe</string>
+    <string name="color_red">Piros</string>
+    <string name="color_yellow">Sárga</string>
+    <string name="color_teal">Kékeszöld</string>
+    <string name="color_cyan">Cián</string>
+    <string name="color_dark_blue">Sötétkék</string>
+    <string name="color_brown">Barna</string>
+    <string name="color_grey">Szürke</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Frissítési gyakoriság</string>

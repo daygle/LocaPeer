@@ -746,7 +746,7 @@ private fun CircleRow(
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             supportingContent = {
-                val preview = group.lastMessage?.content
+                val preview = group.lastMessage?.let { messageSnippet(it) }
                 Text(
                     preview ?: stringResource(R.string.circles_member_count, group.memberCount),
                     maxLines = 1,
@@ -1036,8 +1036,8 @@ private fun ConversationRow(
         supportingContent = {
             val preview = when {
                 isBlocked -> stringResource(R.string.conv_messages_blocked)
-                summary.lastMessage.isMine -> stringResource(R.string.conv_preview_mine, summary.lastMessage.content)
-                else -> summary.lastMessage.content
+                summary.lastMessage.isMine -> stringResource(R.string.conv_preview_mine, messageSnippet(summary.lastMessage))
+                else -> messageSnippet(summary.lastMessage)
             }
             Text(
                 preview,

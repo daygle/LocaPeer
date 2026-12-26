@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">อนุญาตให้หมุนและเอียงแผนที่</string>
     <string name="settings_map_rotation_subtitle">หมุนหรือเอียงแผนที่ด้วยสองนิ้ว</string>
     <string name="settings_map_pin_colour">สีหมุดแผนที่</string>
+    <string name="color_red">แดง</string>
+    <string name="color_yellow">เหลือง</string>
+    <string name="color_teal">เขียวอมฟ้า</string>
+    <string name="color_cyan">ฟ้า</string>
+    <string name="color_dark_blue">น้ำเงินเข้ม</string>
+    <string name="color_brown">น้ำตาล</string>
+    <string name="color_grey">เทา</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">ความถี่ในการอัปเดต</string>

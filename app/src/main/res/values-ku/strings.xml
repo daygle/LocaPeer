@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Destûrê Bide Zivirandin û Xwarkirina Nexşeyê</string>
     <string name="settings_map_rotation_subtitle">Nexşeyê bi du tiliyan bizivirîne an xwar bike</string>
     <string name="settings_map_pin_colour">Rengê Pîna Nexşeya</string>
+    <string name="color_red">Sor</string>
+    <string name="color_yellow">Zer</string>
+    <string name="color_teal">Şîn-kesk</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_dark_blue">Şînê tarî</string>
+    <string name="color_brown">Qehweyî</string>
+    <string name="color_grey">Gewr</string>
 
     <!-- Pîl &amp; Performans -->
     <string name="settings_update_cadence">Frekansa Nûvekirinê</string>

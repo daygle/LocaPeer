@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">地図の回転と傾きを許可</string>
     <string name="settings_map_rotation_subtitle">2本の指で地図を回転または傾けます</string>
     <string name="settings_map_pin_colour">マップピンの色</string>
+    <string name="color_red">赤</string>
+    <string name="color_yellow">黄</string>
+    <string name="color_teal">青緑</string>
+    <string name="color_cyan">シアン</string>
+    <string name="color_dark_blue">紺</string>
+    <string name="color_brown">茶</string>
+    <string name="color_grey">グレー</string>
 
     <!-- バッテリーとパフォーマンス -->
     <string name="settings_update_cadence">更新頻度</string>

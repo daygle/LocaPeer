@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">允許旋轉和傾斜地圖</string>
     <string name="settings_map_rotation_subtitle">用兩指旋轉或傾斜地圖</string>
     <string name="settings_map_pin_colour">地圖圖釘顏色</string>
+    <string name="color_red">紅色</string>
+    <string name="color_yellow">黃色</string>
+    <string name="color_teal">藍綠色</string>
+    <string name="color_cyan">青色</string>
+    <string name="color_dark_blue">深藍色</string>
+    <string name="color_brown">棕色</string>
+    <string name="color_grey">灰色</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">更新頻率</string>

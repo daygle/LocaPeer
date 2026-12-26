@@ -132,6 +132,13 @@
     <string name="settings_map_rotation">Cho phép xoay và nghiêng bản đồ</string>
     <string name="settings_map_rotation_subtitle">Xoay hoặc nghiêng bản đồ bằng hai ngón tay</string>
     <string name="settings_map_pin_colour">Màu ghim bản đồ</string>
+    <string name="color_red">Đỏ</string>
+    <string name="color_yellow">Vàng</string>
+    <string name="color_teal">Xanh mòng két</string>
+    <string name="color_cyan">Xanh lơ</string>
+    <string name="color_dark_blue">Xanh đậm</string>
+    <string name="color_brown">Nâu</string>
+    <string name="color_grey">Xám</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Tần suất cập nhật</string>

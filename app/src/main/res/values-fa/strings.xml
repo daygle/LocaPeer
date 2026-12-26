@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">اجازه چرخش و کج کردن نقشه</string>
     <string name="settings_map_rotation_subtitle">نقشه را با دو انگشت بچرخانید یا کج کنید</string>
     <string name="settings_map_pin_colour">رنگ پین نقشه</string>
+    <string name="color_red">قرمز</string>
+    <string name="color_yellow">زرد</string>
+    <string name="color_teal">سبزآبی</string>
+    <string name="color_cyan">فیروزه‌ای</string>
+    <string name="color_dark_blue">آبی تیره</string>
+    <string name="color_brown">قهوه‌ای</string>
+    <string name="color_grey">خاکستری</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">بسامد به‌روزرسانی</string>

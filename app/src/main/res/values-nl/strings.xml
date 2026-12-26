@@ -133,6 +133,13 @@
     <string name="settings_map_rotation">Kaart draaien en kantelen toestaan</string>
     <string name="settings_map_rotation_subtitle">Draai of kantel de kaart met twee vingers</string>
     <string name="settings_map_pin_colour">Kleur kaartspeld</string>
+    <string name="color_red">Rood</string>
+    <string name="color_yellow">Geel</string>
+    <string name="color_teal">Blauwgroen</string>
+    <string name="color_cyan">Cyaan</string>
+    <string name="color_dark_blue">Donkerblauw</string>
+    <string name="color_brown">Bruin</string>
+    <string name="color_grey">Grijs</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Updatefrequentie</string>

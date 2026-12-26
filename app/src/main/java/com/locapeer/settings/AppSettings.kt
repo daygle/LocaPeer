@@ -119,6 +119,10 @@ data class AppSettings(
     val notifyWhenWatched: Boolean = false,
     /** Let the main map turn and tilt. Off keeps it flat with north at the top, and no compass or 2D/3D button. */
     val mapRotationEnabled: Boolean = true,
+    /** The main map's light or dark style, once chosen with its button; null follows the phone. */
+    val mapDark: Boolean? = null,
+    /** The main map was last left in its 3D view. */
+    val mapTilted: Boolean = false,
     /** Draw geofence circles on the map. Off by default so the map stays uncluttered. */
     val showGeofencesOnMap: Boolean = false,
     /**
@@ -245,6 +249,8 @@ internal fun Preferences.toAppSettings(is24HourSystem: () -> Boolean): AppSettin
         notifyOnTrackingAlerts = this[KEY_NOTIFY_ON_TRACKING_ALERTS] ?: false,
         notifyWhenWatched = this[KEY_NOTIFY_WHEN_WATCHED] ?: false,
         mapRotationEnabled = this[KEY_MAP_ROTATION_ENABLED] ?: true,
+        mapDark = this[KEY_MAP_DARK],
+        mapTilted = this[KEY_MAP_TILTED] ?: false,
         showGeofencesOnMap = this[KEY_SHOW_GEOFENCES_ON_MAP] ?: false,
         reverseGeocodingEnabled = this[KEY_REVERSE_GEOCODING] ?: false,
         appLockEnabled = this[KEY_APP_LOCK_ENABLED] ?: false,
