@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">删除我的消息</string>
     <string name="contacts_delete_locations_title">删除共享位置</string>
     <string name="contacts_remove_contact_title">移除联系人</string>
-    <string name="contacts_leave_title">删除联系人和数据</string>
+    <string name="contacts_leave_title">移除并删除圈子消息</string>
     <string name="contacts_rename_title">重命名联系人</string>
-    <string name="contacts_remove_contact_body">从您的联系人中移除 %1$s？其位置历史也将被从本地删除。</string>
-    <string name="contacts_leave_body">这将从 %1$s 的联系人中移除您，并从其设备中删除您的所有消息和位置数据。您也将失去对其位置的访问权限。</string>
+    <string name="contacts_remove_contact_body">从您的联系人中移除 %1$s？你们将从彼此的联系人中移除，双方设备上的聊天和位置历史都会被删除。此操作无法撤销。</string>
+    <string name="contacts_leave_body">从您的联系人中移除 %1$s？你们将从彼此的联系人中移除，双方设备上的聊天和位置历史都会被删除。您在圈子中发送的消息也会从对方的设备上删除。此操作无法撤销。</string>
     <string name="contacts_delete_my_messages_body">您发送的所有消息都将从 %1$s 的设备上删除。此操作无法撤销。</string>
     <string name="contacts_delete_locations_body">您共享的所有位置数据都将从 %1$s 的设备上删除。此操作无法撤销。</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">移除 %1$d 个联系人</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">移除 %1$d 个联系人？他们的位置历史也将被从本地删除。</item>
+        <item quantity="other">移除 %1$d 个联系人？你们将从彼此的联系人中移除，双方设备上的聊天和位置历史都会被删除。此操作无法撤销。</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">您发送的所有消息都将从 %1$d 个联系人的设备上删除。此操作无法撤销。</item>
@@ -1052,7 +1052,7 @@
     <string name="settings_erase_identity">删除身份 &amp; 清除全部数据</string>
     <string name="settings_erase_identity_subtitle">删除身份密钥、联系人、位置历史、消息以及此设备的设置，然后重新开始初始设置</string>
     <string name="settings_erase_identity_title">删除身份并清除所有数据？</string>
-    <string name="settings_erase_identity_message">此操作将永久删除你的 Nostr 密钥对、全部联系人、地理围栏、位置历史、消息以及此设备的设置。联系人不会收到通知，其副本也不受影响。不会发送任何删除请求；想提醒某位联系人时，请先对每位联系人使用“删除联系人及数据”。</string>
+    <string name="settings_erase_identity_message">此操作将永久删除你的 Nostr 密钥对、全部联系人、地理围栏、位置历史、消息以及此设备的设置。联系人不会收到通知，其副本也不受影响。不会发送任何删除请求；想提醒某位联系人时，请先对每位联系人使用“移除并删除圈子消息”。</string>
     <string name="settings_erase_identity_final_title">最终确认</string>
     <string name="settings_erase_identity_final_message">清除所有内容并以新身份重新开始？此操作无法撤销。如果你之后可能还需要这个身份，请先导出一份加密备份。</string>
     <string name="settings_erase_identity_confirm">清除并重新开始</string>

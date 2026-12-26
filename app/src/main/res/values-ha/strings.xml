@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Share Saƙonnina</string>
     <string name="contacts_delete_locations_title">Share Wuraren Da Aka Raba</string>
     <string name="contacts_remove_contact_title">Cire Lamba</string>
-    <string name="contacts_leave_title">Share Lamba Da Bayanai</string>
+    <string name="contacts_leave_title">Cire kuma Share Saƙonnin Da\'ira</string>
     <string name="contacts_rename_title">Canza Sunan Lamba</string>
-    <string name="contacts_remove_contact_body">Shin kuna cire %1$s daga lambobinku? Tarihinsa na wuri kuma za a share shi a cikin na\'urar.</string>
-    <string name="contacts_leave_body">Wannan zai cire ku daga lambobin %1$s kuma zai share dukkan saƙonku da bayanan wurinku daga na\'urarsa. Haka kuma ba za ku sake samun damar shiga wurinsa ba.</string>
+    <string name="contacts_remove_contact_body">Shin kuna cire %1$s daga lambobinku? Wannan zai cire ku daga lambobin juna, kuma zai share hirarraki da tarihin wuri a na\'urorin ɓangarorin biyu. Wannan ba za a iya soke shi ba.</string>
+    <string name="contacts_leave_body">Shin kuna cire %1$s daga lambobinku? Wannan zai cire ku daga lambobin juna, kuma zai share hirarraki da tarihin wuri a na\'urorin ɓangarorin biyu. Za a kuma share saƙonnin da kuka aika a da\'irori daga na\'urarsa. Wannan ba za a iya soke shi ba.</string>
     <string name="contacts_delete_my_messages_body">Dukkan saƙonnin da kuka aika za a share su daga na\'urar %1$s. Wannan ba za a iya soke shi ba.</string>
     <string name="contacts_delete_locations_body">Dukkan bayanan wurin da kuka raba za a share su daga na\'urar %1$s. Wannan ba za a iya soke shi ba.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">Cire Lambobi %1$d</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Cire wannan lamba? Tarihinsa na wuri kuma za a share shi a cikin na\'urar.</item>
-        <item quantity="other">Cire lambobi %1$d? Tarihinsu na wuri kuma za a share su a cikin na\'urar.</item>
+        <item quantity="one">Cire wannan lamba? Wannan zai cire ku daga lambobin juna, kuma zai share hirarraki da tarihin wuri a na\'urorin ɓangarorin biyu. Wannan ba za a iya soke shi ba.</item>
+        <item quantity="other">Cire lambobi %1$d? Wannan zai cire ku daga lambobin juna, kuma zai share hirarraki da tarihin wuri a na\'urorin ɓangarorin biyu. Wannan ba za a iya soke shi ba.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Dukkan saƙonnin da kuka aika za a share su daga na\'urar wannan lamba. Wannan ba za a iya soke shi ba.</item>
@@ -1039,7 +1039,7 @@
     <string name="settings_erase_identity">Cire asali &amp; share duk bayanai</string>
     <string name="settings_erase_identity_subtitle">Yana cire maɓallin asali, abokan hulɗa, tarihin wuri, saƙonni da saitin wannan na\'ura sannan ya sake fara saitin farko</string>
     <string name="settings_erase_identity_title">A cire asali a share komai?</string>
-    <string name="settings_erase_identity_message">Wannan zai share maɓallin Nostr ɗinka, duk abokan hulɗa, duk yankuna, tarihin wuri, saƙonni da saitin wannan na\'ura har abada. Ba za a sanar da abokan hulɗa ba kuma kwafinsu ba zai shafa ba. Ba a aika wata buƙatar sharewa; don faɗakar da abokin hulɗa, da farko yi amfani da “Cire aboki da bayanai” ga kowanne.</string>
+    <string name="settings_erase_identity_message">Wannan zai share maɓallin Nostr ɗinka, duk abokan hulɗa, duk yankuna, tarihin wuri, saƙonni da saitin wannan na\'ura har abada. Ba za a sanar da abokan hulɗa ba kuma kwafinsu ba zai shafa ba. Ba a aika wata buƙatar sharewa; don faɗakar da abokin hulɗa, da farko yi amfani da “Cire kuma Share Saƙonnin Da\'ira” ga kowanne.</string>
     <string name="settings_erase_identity_final_title">Tabbatarwa ta ƙarshe</string>
     <string name="settings_erase_identity_final_message">A share komai a sake fara da sabon asali? Ba za a iya dawo da wannan ba. Idan kana tsammanin za ka buƙaci wannan asalin daga baya, da farko fitar da ajiyar da aka ɓoye.</string>
     <string name="settings_erase_identity_confirm">Share sannan a sake farawa</string>

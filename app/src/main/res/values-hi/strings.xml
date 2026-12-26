@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">मेरे संदेश हटाएँ</string>
     <string name="contacts_delete_locations_title">साझा किए गए स्थान हटाएँ</string>
     <string name="contacts_remove_contact_title">संपर्क हटाएँ</string>
-    <string name="contacts_leave_title">संपर्क और डेटा हटाएँ</string>
+    <string name="contacts_leave_title">हटाएँ और मंडली के संदेश मिटाएँ</string>
     <string name="contacts_rename_title">संपर्क का नाम बदलें</string>
-    <string name="contacts_remove_contact_body">%1$s को अपने संपर्कों से हटाएँ? उनका स्थान इतिहास भी स्थानीय रूप से हटा दिया जाएगा।</string>
-    <string name="contacts_leave_body">इससे आप %1$s के संपर्कों से हट जाएँगे और आपके सभी संदेश और स्थान डेटा उनके डिवाइस से मिट जाएँगे। आप उनके स्थान तक पहुँच भी खो देंगे।</string>
+    <string name="contacts_remove_contact_body">%1$s को अपने संपर्कों से हटाएँ? इससे आप एक-दूसरे के संपर्कों से हट जाएँगे और दोनों तरफ़ के डिवाइस से चैट और स्थान इतिहास मिट जाएँगे। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="contacts_leave_body">%1$s को अपने संपर्कों से हटाएँ? इससे आप एक-दूसरे के संपर्कों से हट जाएँगे और दोनों तरफ़ के डिवाइस से चैट और स्थान इतिहास मिट जाएँगे। मंडलियों में आपके भेजे संदेश भी उनके डिवाइस से मिट जाएँगे। इसे पूर्ववत नहीं किया जा सकता।</string>
     <string name="contacts_delete_my_messages_body">इससे आपके भेजे सभी संदेश %1$s के डिवाइस से हट जाएँगे। इसे पूर्ववत नहीं किया जा सकता।</string>
     <string name="contacts_delete_locations_body">इससे आपके द्वारा साझा किया गया सारा स्थान डेटा %1$s के डिवाइस से हट जाएगा। इसे पूर्ववत नहीं किया जा सकता।</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d संपर्क हटाएँ</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">यह संपर्क हटाएँ? उनका स्थान इतिहास भी स्थानीय रूप से हटा दिया जाएगा।</item>
-        <item quantity="other">%1$d संपर्क हटाएँ? उनका स्थान इतिहास भी स्थानीय रूप से हटा दिया जाएगा।</item>
+        <item quantity="one">यह संपर्क हटाएँ? इससे आप एक-दूसरे के संपर्कों से हट जाएँगे और दोनों तरफ़ के डिवाइस से चैट और स्थान इतिहास मिट जाएँगे। इसे पूर्ववत नहीं किया जा सकता।</item>
+        <item quantity="other">%1$d संपर्क हटाएँ? इससे आप एक-दूसरे के संपर्कों से हट जाएँगे और दोनों तरफ़ के डिवाइस से चैट और स्थान इतिहास मिट जाएँगे। इसे पूर्ववत नहीं किया जा सकता।</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">आपके भेजे सभी संदेश इस संपर्क के डिवाइस से दूरस्थ रूप से हटाएँ? इसे पूर्ववत नहीं किया जा सकता।</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">पहचान हटाएं &amp; सारा डेटा मिटाएं</string>
     <string name="settings_erase_identity_subtitle">पहचान कुंजी, संपर्क, लोकेशन इतिहास, संदेश और इस डिवाइस की सेटिंग्स हटाता है और प्रारंभिक सेटअप फिर से शुरू करता है</string>
     <string name="settings_erase_identity_title">पहचान हटाकर सब मिटाएं?</string>
-    <string name="settings_erase_identity_message">यह आपका Nostr कुंजी जोड़ा, सभी संपर्क, सभी जियोफ़ेंस, लोकेशन इतिहास, संदेश और इस डिवाइस की सेटिंग्स स्थायी रूप से मिटा देगा. संपर्कों को सूचित नहीं किया जाएगा और उनकी प्रतियों पर कोई असर नहीं पड़ेगा. कोई मिटाने का अनुरोध नहीं भेजा जाएगा; संपर्क को सूचित करने के लिए पहले हर एक पर "संपर्क और डेटा हटाएं" का इस्तेमाल करें.</string>
+    <string name="settings_erase_identity_message">यह आपका Nostr कुंजी जोड़ा, सभी संपर्क, सभी जियोफ़ेंस, लोकेशन इतिहास, संदेश और इस डिवाइस की सेटिंग्स स्थायी रूप से मिटा देगा. संपर्कों को सूचित नहीं किया जाएगा और उनकी प्रतियों पर कोई असर नहीं पड़ेगा. कोई मिटाने का अनुरोध नहीं भेजा जाएगा; संपर्क को सूचित करने के लिए पहले हर एक पर \"हटाएँ और मंडली के संदेश मिटाएँ\" का इस्तेमाल करें.</string>
     <string name="settings_erase_identity_final_title">अंतिम पुष्टि</string>
     <string name="settings_erase_identity_final_message">सब मिटाकर नई पहचान के साथ फिर से शुरू करें? यह वापस नहीं हो सकता. अगर यह पहचान आगे पड़ सकती है, पहले एन्क्रिप्टेड बैकअप निर्यात करें.</string>
     <string name="settings_erase_identity_confirm">मिटाएं और पुनः शुरू करें</string>

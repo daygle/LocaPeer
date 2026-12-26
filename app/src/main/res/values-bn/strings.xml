@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">আমার বার্তা মুছুন</string>
     <string name="contacts_delete_locations_title">শেয়ার করা অবস্থান মুছুন</string>
     <string name="contacts_remove_contact_title">পরিচিতি সরান</string>
-    <string name="contacts_leave_title">পরিচিতি ও ডেটা মুছুন</string>
+    <string name="contacts_leave_title">সরান ও বৃত্তের বার্তা মুছুন</string>
     <string name="contacts_rename_title">পরিচিতির নাম পরিবর্তন করুন</string>
-    <string name="contacts_remove_contact_body">%1$s-কে আপনার পরিচিতি থেকে সরাবেন? তাদের অবস্থানের ইতিহাসও স্থানীয়ভাবে মুছে যাবে।</string>
-    <string name="contacts_leave_body">এটি আপনাকে %1$s-এর পরিচিতি থেকে সরিয়ে দেবে এবং তাদের ডিভাইস থেকে আপনার সব বার্তা ও অবস্থানের ডেটা মুছে ফেলবে। আপনি তাদের অবস্থানে অ্যাক্সেসও হারাবেন।</string>
+    <string name="contacts_remove_contact_body">%1$s-কে আপনার পরিচিতি থেকে সরাবেন? এতে আপনারা একে অপরের পরিচিতি থেকে সরে যাবেন এবং উভয় পক্ষের ডিভাইস থেকে চ্যাট ও অবস্থানের ইতিহাস মুছে যাবে। এটি ফেরানো যাবে না।</string>
+    <string name="contacts_leave_body">%1$s-কে আপনার পরিচিতি থেকে সরাবেন? এতে আপনারা একে অপরের পরিচিতি থেকে সরে যাবেন এবং উভয় পক্ষের ডিভাইস থেকে চ্যাট ও অবস্থানের ইতিহাস মুছে যাবে। বৃত্তে আপনার পাঠানো বার্তাও তাদের ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</string>
     <string name="contacts_delete_my_messages_body">আপনার পাঠানো সব বার্তা %1$s-এর ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</string>
     <string name="contacts_delete_locations_body">আপনার শেয়ার করা সব অবস্থানের ডেটা %1$s-এর ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d পরিচিতি সরান</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">এই %1$d পরিচিতি সরাবেন? তাদের অবস্থানের ইতিহাসও স্থানীয়ভাবে মুছে যাবে।</item>
-        <item quantity="other">%1$d পরিচিতি সরাবেন? তাদের অবস্থানের ইতিহাসও স্থানীয়ভাবে মুছে যাবে।</item>
+        <item quantity="one">এই %1$d পরিচিতি সরাবেন? এতে আপনারা একে অপরের পরিচিতি থেকে সরে যাবেন এবং উভয় পক্ষের ডিভাইস থেকে চ্যাট ও অবস্থানের ইতিহাস মুছে যাবে। এটি ফেরানো যাবে না।</item>
+        <item quantity="other">%1$d পরিচিতি সরাবেন? এতে আপনারা একে অপরের পরিচিতি থেকে সরে যাবেন এবং উভয় পক্ষের ডিভাইস থেকে চ্যাট ও অবস্থানের ইতিহাস মুছে যাবে। এটি ফেরানো যাবে না।</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">আপনার পাঠানো সব বার্তা এই পরিচিতির ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">পরিচয় মুছে ফেলুন &amp; সব ডেটা মুছুন</string>
     <string name="settings_erase_identity_subtitle">পরিচয় কী, পরিচিতি, অবস্থানের ইতিহাস, বার্তা এবং এই ডিভাইসের সেটিংস মুছে ফেলে এবং প্রাথমিক সেটআপ পুনরায় শুরু করে</string>
     <string name="settings_erase_identity_title">পরিচয় মুছে সব ডেটা মুছবেন?</string>
-    <string name="settings_erase_identity_message">এটি আপনার Nostr কী জোড়া, সব পরিচিতি, সব জিওফেন্স, অবস্থানের ইতিহাস, বার্তা এবং এই ডিভাইসের সেটিংস চিরতরে মুছে ফেলবে। পরিচিতিদের জানানো হবে না এবং তাদের কপিতে কোনো প্রভাব নেই। কোনো মুছে ফেলার অনুরোধ পাঠানো হবে না; পরিচিতিকে সতর্ক করতে প্রথমে প্রত্যেকের কাছে "পরিচিতি ও ডেটা মুছুন" ব্যবহার করুন।</string>
+    <string name="settings_erase_identity_message">এটি আপনার Nostr কী জোড়া, সব পরিচিতি, সব জিওফেন্স, অবস্থানের ইতিহাস, বার্তা এবং এই ডিভাইসের সেটিংস চিরতরে মুছে ফেলবে। পরিচিতিদের জানানো হবে না এবং তাদের কপিতে কোনো প্রভাব নেই। কোনো মুছে ফেলার অনুরোধ পাঠানো হবে না; পরিচিতিকে সতর্ক করতে প্রথমে প্রত্যেকের কাছে "সরান ও বৃত্তের বার্তা মুছুন" ব্যবহার করুন।</string>
     <string name="settings_erase_identity_final_title">চূড়ান্ত নিশ্চিতকরণ</string>
     <string name="settings_erase_identity_final_message">সবকিছু মুছে নতুন পরিচয় নিয়ে আবার শুরু করবেন? এটি আর ফেরানো যাবে না। যদি এই পরিচয় পরে আবার দরকার হতে পারে, তাহলে প্রথমে এনক্রিপ্ট করা ব্যাকআপ রপ্তানি করুন।</string>
     <string name="settings_erase_identity_confirm">মুছে ফেলে পুনরায় শুরু করুন</string>

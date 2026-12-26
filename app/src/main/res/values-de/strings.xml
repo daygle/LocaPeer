@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Meine Nachrichten löschen</string>
     <string name="contacts_delete_locations_title">Geteilte Standorte löschen</string>
     <string name="contacts_remove_contact_title">Kontakt entfernen</string>
-    <string name="contacts_leave_title">Kontakt und Daten löschen</string>
+    <string name="contacts_leave_title">Entfernen und Kreisnachrichten löschen</string>
     <string name="contacts_rename_title">Kontakt umbenennen</string>
-    <string name="contacts_remove_contact_body">%1$s aus Ihren Kontakten entfernen? Der Standortverlauf wird lokal ebenfalls gelöscht.</string>
-    <string name="contacts_leave_body">Dies entfernt Sie aus den Kontakten von %1$s und löscht alle Ihre Nachrichten und Standortdaten von seinem Gerät. Sie verlieren auch den Zugriff auf seinen Standort.</string>
+    <string name="contacts_remove_contact_body">%1$s aus Ihren Kontakten entfernen? Sie werden gegenseitig aus den Kontakten entfernt. Chats und Standortverlauf werden auf beiden Seiten gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="contacts_leave_body">%1$s aus Ihren Kontakten entfernen? Sie werden gegenseitig aus den Kontakten entfernt. Chats und Standortverlauf werden auf beiden Seiten gelöscht. Nachrichten, die Sie in Kreisen gesendet haben, werden ebenfalls vom Gerät des Kontakts gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="contacts_delete_my_messages_body">Alle Nachrichten, die Sie gesendet haben, werden vom Gerät von %1$s gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="contacts_delete_locations_body">Alle Standortdaten, die Sie geteilt haben, werden vom Gerät von %1$s gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d Kontakte entfernen</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Diesen Kontakt entfernen? Der Standortverlauf wird lokal ebenfalls gelöscht.</item>
-        <item quantity="other">%1$d Kontakte entfernen? Der Standortverlauf wird lokal ebenfalls gelöscht.</item>
+        <item quantity="one">Diesen Kontakt entfernen? Sie werden gegenseitig aus den Kontakten entfernt. Chats und Standortverlauf werden auf beiden Seiten gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
+        <item quantity="other">%1$d Kontakte entfernen? Sie werden gegenseitig aus den Kontakten entfernt. Chats und Standortverlauf werden auf beiden Seiten gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Alle Nachrichten, die Sie gesendet haben, werden vom Gerät dieses Kontakts gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
@@ -1057,7 +1057,7 @@
     <string name="settings_erase_identity_confirm">Löschen und neu starten</string>
     <string name="settings_erase_identity_final_message">Alles löschen und mit einer neuen Identität neu starten? Das kann nicht rückgängig gemacht werden. Falls du diese Identität wiederbrauchen willst, exportiere zuerst ein verschlüsseltes Backup.</string>
     <string name="settings_erase_identity_final_title">Letzte Bestätigung</string>
-    <string name="settings_erase_identity_message">Das löscht dauerhaft deinen Nostr-Schlüssel, alle Kontakte, Geofences, Standortverlauf, Nachrichten und Einstellungen von diesem Gerät. Kontakte werden nicht benachrichtigt; ihre Kopien bleiben unberührt. Es werden keine Löschanfragen gesendet - um ein Gerät zu informieren, verwende zuerst „Kontakt und Daten löschen“ beim jeweiligen Kontakt.</string>
+    <string name="settings_erase_identity_message">Das löscht dauerhaft deinen Nostr-Schlüssel, alle Kontakte, Geofences, Standortverlauf, Nachrichten und Einstellungen von diesem Gerät. Kontakte werden nicht benachrichtigt; ihre Kopien bleiben unberührt. Es werden keine Löschanfragen gesendet - um ein Gerät zu informieren, verwende zuerst „Entfernen und Kreisnachrichten löschen“ beim jeweiligen Kontakt.</string>
     <string name="settings_erase_identity_subtitle">Entfernt Identitätsschlüssel, Kontakte, Standortverlauf, Nachrichten und Einstellungen von diesem Gerät und startet ins Onboarding</string>
     <string name="settings_erase_identity_title">Identität löschen und alles löschen?</string>
     <string name="settings_message_notifications">Nachrichten-Mitteilungen</string>

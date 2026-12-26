@@ -285,10 +285,10 @@
     <string name="contacts_delete_my_messages_title">حذف رسائلي</string>
     <string name="contacts_delete_locations_title">حذف المواقع المشتركة</string>
     <string name="contacts_remove_contact_title">إزالة جهة الاتصال</string>
-    <string name="contacts_leave_title">حذف جهة الاتصال والبيانات</string>
+    <string name="contacts_leave_title">إزالة وحذف رسائل الدوائر</string>
     <string name="contacts_rename_title">إعادة تسمية جهة الاتصال</string>
-    <string name="contacts_remove_contact_body">إزالة %1$s من جهات اتصالك؟ سيُحذف سجل مواقعه محليًا أيضًا.</string>
-    <string name="contacts_leave_body">سيؤدي هذا إلى إزالتك من جهات اتصال %1$s وحذف جميع رسائلك وبيانات موقعك من جهازه. ستفقد أيضًا الوصول إلى موقعه.</string>
+    <string name="contacts_remove_contact_body">إزالة %1$s من جهات اتصالك؟ سيُزال كل منكما من جهات اتصال الآخر، وستُحذف محادثاتكما وسجل المواقع لدى الطرفين. لا يمكن التراجع عن ذلك.</string>
+    <string name="contacts_leave_body">إزالة %1$s من جهات اتصالك؟ سيُزال كل منكما من جهات اتصال الآخر، وستُحذف محادثاتكما وسجل المواقع لدى الطرفين. ستُحذف أيضًا الرسائل التي أرسلتها في الدوائر من جهاز الطرف الآخر. لا يمكن التراجع عن ذلك.</string>
     <string name="contacts_delete_my_messages_body">ستُحذف من جهاز %1$s جميع الرسائل التي أرسلتها. لا يمكن التراجع عن ذلك.</string>
     <string name="contacts_delete_locations_body">ستُحذف من جهاز %1$s جميع بيانات الموقع التي شاركتها. لا يمكن التراجع عن ذلك.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -300,12 +300,12 @@
         <item quantity="other">إزالة %1$d جهة اتصال</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="zero">إزالة جهات الاتصال؟ سيُحذف سجل مواقعها محليًا أيضًا.</item>
-        <item quantity="one">إزالة جهة الاتصال هذه؟ سيُحذف سجل مواقعها محليًا أيضًا.</item>
-        <item quantity="two">إزالة جهتي الاتصال؟ سيُحذف سجل مواقعهما محليًا أيضًا.</item>
-        <item quantity="few">إزالة %1$d جهات اتصال؟ سيُحذف سجل مواقعها محليًا أيضًا.</item>
-        <item quantity="many">إزالة %1$d جهة اتصال؟ سيُحذف سجل مواقعها محليًا أيضًا.</item>
-        <item quantity="other">إزالة %1$d جهة اتصال؟ سيُحذف سجل مواقعها محليًا أيضًا.</item>
+        <item quantity="zero">إزالة جهات الاتصال؟ سيُزال كل منكما من جهات اتصال الآخر، وستُحذف محادثاتكما وسجل المواقع لدى الطرفين. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="one">إزالة جهة الاتصال هذه؟ سيُزال كل منكما من جهات اتصال الآخر، وستُحذف محادثاتكما وسجل المواقع لدى الطرفين. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="two">إزالة جهتي الاتصال؟ سيُزال كل منكما من جهات اتصال الآخر، وستُحذف محادثاتكما وسجل المواقع لدى الطرفين. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="few">إزالة %1$d جهات اتصال؟ سيُزال كل منكما من جهات اتصال الآخر، وستُحذف محادثاتكما وسجل المواقع لدى الطرفين. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="many">إزالة %1$d جهة اتصال؟ سيُزال كل منكما من جهات اتصال الآخر، وستُحذف محادثاتكما وسجل المواقع لدى الطرفين. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">إزالة %1$d جهة اتصال؟ سيُزال كل منكما من جهات اتصال الآخر، وستُحذف محادثاتكما وسجل المواقع لدى الطرفين. لا يمكن التراجع عن ذلك.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="zero">ستُحذف جميع الرسائل التي أرسلتها. لا يمكن التراجع عن ذلك.</item>
@@ -1129,7 +1129,7 @@
     <string name="settings_erase_identity">حذف الهوية &amp; مسح كل البيانات</string>
     <string name="settings_erase_identity_subtitle">يحذف مفتاح الهوية وجهات الاتصال وسجل الموقع والرسائل وإعدادات هذا الجهاز، ثم يعيد بدء الإعداد الأولي</string>
     <string name="settings_erase_identity_title">هل تحذف الهوية وتمسح كل شيء؟</string>
-    <string name="settings_erase_identity_message">هذا يمسح نهائيًا زوج مفاتيح Nostr الخاص بك، وكل جهات الاتصال، وكل النطاقات، وسجل الموقع، والرسائل، وإعدادات هذا الجهاز. لن تُبلَّغ جهات الاتصال ولن تتأثر نسخها. لن يُرسل أي طلب حذف؛ لتحذير جهة اتصال، استخدم «حذف جهة الاتصال والبيانات» لكل واحدة أولًا.</string>
+    <string name="settings_erase_identity_message">هذا يمسح نهائيًا زوج مفاتيح Nostr الخاص بك، وكل جهات الاتصال، وكل النطاقات، وسجل الموقع، والرسائل، وإعدادات هذا الجهاز. لن تُبلَّغ جهات الاتصال ولن تتأثر نسخها. لن يُرسل أي طلب حذف؛ لتحذير جهة اتصال، استخدم «إزالة وحذف رسائل الدوائر» لكل واحدة أولًا.</string>
     <string name="settings_erase_identity_final_title">التأكيد الأخير</string>
     <string name="settings_erase_identity_final_message">هل تمسح كل شيء وتبدأ من جديد بهوية جديدة؟ لا يمكن التراجع عن ذلك. إن كنت قد تحتاج هذه الهوية لاحقًا، فصدّر نسخة احتياطية مشفّرة أولًا.</string>
     <string name="settings_erase_identity_confirm">امسح وابدأ من جديد</string>

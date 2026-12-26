@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">내 메시지 삭제</string>
     <string name="contacts_delete_locations_title">공유한 위치 삭제</string>
     <string name="contacts_remove_contact_title">연락처 제거</string>
-    <string name="contacts_leave_title">연락처 및 데이터 삭제</string>
+    <string name="contacts_leave_title">제거 및 서클 메시지 삭제</string>
     <string name="contacts_rename_title">연락처 이름 바꾸기</string>
-    <string name="contacts_remove_contact_body">%1$s 님을 연락처에서 제거할까요? 해당 위치 기록도 이 기기에서 삭제됩니다.</string>
-    <string name="contacts_leave_body">%1$s 님의 연락처에서 내가 제거되고, 내 모든 메시지와 위치 데이터가 상대 기기에서 삭제됩니다. 상대의 위치에 대한 접근도 잃게 됩니다.</string>
+    <string name="contacts_remove_contact_body">%1$s 님을 연락처에서 제거할까요? 서로의 연락처에서 제거되며, 채팅과 위치 기록이 양쪽 기기에서 모두 삭제됩니다. 되돌릴 수 없습니다.</string>
+    <string name="contacts_leave_body">%1$s 님을 연락처에서 제거할까요? 서로의 연락처에서 제거되며, 채팅과 위치 기록이 양쪽 기기에서 모두 삭제됩니다. 서클에서 내가 보낸 메시지도 상대 기기에서 삭제됩니다. 되돌릴 수 없습니다.</string>
     <string name="contacts_delete_my_messages_body">내가 보낸 모든 메시지가 %1$s 님의 기기에서 삭제됩니다. 되돌릴 수 없습니다.</string>
     <string name="contacts_delete_locations_body">내가 공유한 모든 위치 데이터가 %1$s 님의 기기에서 삭제됩니다. 되돌릴 수 없습니다.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">연락처 %1$d개 제거</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">연락처 %1$d개를 제거할까요? 위치 기록도 이 기기에서 삭제됩니다.</item>
+        <item quantity="other">연락처 %1$d개를 제거할까요? 서로의 연락처에서 제거되며, 채팅과 위치 기록이 양쪽 기기에서 모두 삭제됩니다. 되돌릴 수 없습니다.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">내가 보낸 모든 메시지를 연락처 %1$d명의 기기에서 원격 삭제할까요? 되돌릴 수 없습니다.</item>
@@ -1053,7 +1053,7 @@
     <string name="settings_erase_identity">신원 삭제 &amp; 모든 데이터 지우기</string>
     <string name="settings_erase_identity_subtitle">신원 키, 연락처, 위치 기록, 메시지, 이 기기의 설정을 삭제하고 초기 설정을 다시 시작해요</string>
     <string name="settings_erase_identity_title">신원을 삭제하고 모두 지울까요?</string>
-    <string name="settings_erase_identity_message">이 작업은 Nostr 키 쌍, 모든 연락처, 지오펜스, 위치 기록, 메시지, 이 기기의 설정을 영구적으로 지워요. 연락처에는 알리지 않고 그들의 사본도 영향을 받지 않아요. 삭제 요청은 보내지 않아요. 연락처에게 알리려면 먼저 각 연락처에서 "연락처 및 데이터 삭제"를 사용하세요.</string>
+    <string name="settings_erase_identity_message">이 작업은 Nostr 키 쌍, 모든 연락처, 지오펜스, 위치 기록, 메시지, 이 기기의 설정을 영구적으로 지워요. 연락처에는 알리지 않고 그들의 사본도 영향을 받지 않아요. 삭제 요청은 보내지 않아요. 연락처에게 알리려면 먼저 각 연락처에서 "제거 및 서클 메시지 삭제"를 사용하세요.</string>
     <string name="settings_erase_identity_final_title">최종 확인</string>
     <string name="settings_erase_identity_final_message">모든 것을 지우고 새 신원으로 다시 시작할까요? 되돌릴 수 없어요. 이 신원이 나중에 필요할 수도 있다면 먼저 암호화된 백업을 내보내세요.</string>
     <string name="settings_erase_identity_confirm">지우고 다시 시작</string>

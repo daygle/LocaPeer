@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">زما پیغامونه پاک کړئ</string>
     <string name="contacts_delete_locations_title">شریک شوي ځایونه پاک کړئ</string>
     <string name="contacts_remove_contact_title">اړیکه لیرې کړئ</string>
-    <string name="contacts_leave_title">اړیکه او معلومات پاک کړئ</string>
+    <string name="contacts_leave_title">لیرې کړئ او د حلقو پیغامونه پاک کړئ</string>
     <string name="contacts_rename_title">د اړیکې نوم بدلول</string>
-    <string name="contacts_remove_contact_body">ایا %1$s له خپلو اړیکو لیرې کړئ؟ د دوی د ځای تاریخچه به هم په وسیله کې پاکه شي.</string>
-    <string name="contacts_leave_body">دا به تاسو د %1$s له اړیکو لیرې کړي او ستاسو ټول پیغامونه او د ځای معلومات به د هغوی له وسیلې پاک کړي. تاسو به د هغوی ځای ته لاسرسی هم له لاسه ورکړئ.</string>
+    <string name="contacts_remove_contact_body">ایا %1$s له خپلو اړیکو لیرې کړئ؟ دا به تاسو د یو بل له اړیکو لیرې کړي او د دواړو خواوو په وسیلو کې به خبرې اترې او د ځای تاریخچه پاکه کړي. دا عمل نه شي بیرته کیدلی.</string>
+    <string name="contacts_leave_body">ایا %1$s له خپلو اړیکو لیرې کړئ؟ دا به تاسو د یو بل له اړیکو لیرې کړي او د دواړو خواوو په وسیلو کې به خبرې اترې او د ځای تاریخچه پاکه کړي. هغه پیغامونه چې تاسو په حلقو کې لیږلي هم به د هغوی له وسیلې پاک شي. دا عمل نه شي بیرته کیدلی.</string>
     <string name="contacts_delete_my_messages_body">ستاسو ټول لیږل شوي پیغامونه به د %1$s له وسیلې پاک شي. دا عمل نه شي بیرته کیدلی.</string>
     <string name="contacts_delete_locations_body">ستاسو ټول شریک شوي د ځای معلومات به د %1$s له وسیلې پاک شي. دا عمل نه شي بیرته کیدلی.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d اړیکې لیرې کړئ</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">دا اړیکه لیرې کړئ؟ د هغوی د ځای تاریخچه به هم په وسیله کې پاکه شي.</item>
-        <item quantity="other">%1$d اړیکې لیرې کړئ؟ د هغوی د ځای تاریخچه به هم په وسیله کې پاکه شي.</item>
+        <item quantity="one">دا اړیکه لیرې کړئ؟ دا به تاسو د یو بل له اړیکو لیرې کړي او د دواړو خواوو په وسیلو کې به خبرې اترې او د ځای تاریخچه پاکه کړي. دا عمل نه شي بیرته کیدلی.</item>
+        <item quantity="other">%1$d اړیکې لیرې کړئ؟ دا به تاسو د یو بل له اړیکو لیرې کړي او د دواړو خواوو په وسیلو کې به خبرې اترې او د ځای تاریخچه پاکه کړي. دا عمل نه شي بیرته کیدلی.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">د دې اړیکې له وسیلې ستاسو ټول لیږل شوي پیغامونه له لرې څخه پاک کړئ؟ دا عمل نه شي بیرته کیدلی.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">پېژندنه لرې کړئ &amp; ټول معلومات پاک کړئ</string>
     <string name="settings_erase_identity_subtitle">د پېژندنې کی، اړیکې، د ځای تاریخ، پیغامونه او د دې وسیلې تنظیمات لرې کوي او لومړنی تنظیم بیا پیلوي</string>
     <string name="settings_erase_identity_title">پېژندنه لرې او هرڅه پاک شي؟</string>
-    <string name="settings_erase_identity_message">دا به ستاسو د Nostr کیو جوړه، ټولې اړیکې، ټولې سیمې، د ځای تاریخ، پیغامونه او د دې وسیلې تنظیمات تلپاتې پاک کړي. اړیکو ته به خبر نه ورکول کېږي او د هغوی کاپیانو ته به زیان نه رسېږي. د پاکولو هېڅ غوښتنه نه لېږل کېږي؛ د اړیکې خبرولو لپاره لومړی د هر یو لپاره “اړیکه او معلومات لرې کړئ” وکاروئ.</string>
+    <string name="settings_erase_identity_message">دا به ستاسو د Nostr کیو جوړه، ټولې اړیکې، ټولې سیمې، د ځای تاریخ، پیغامونه او د دې وسیلې تنظیمات تلپاتې پاک کړي. اړیکو ته به خبر نه ورکول کېږي او د هغوی کاپیانو ته به زیان نه رسېږي. د پاکولو هېڅ غوښتنه نه لېږل کېږي؛ د اړیکې خبرولو لپاره لومړی د هر یو لپاره “لیرې کړئ او د حلقو پیغامونه پاک کړئ” وکاروئ.</string>
     <string name="settings_erase_identity_final_title">وروستی تایید</string>
     <string name="settings_erase_identity_final_message">هرڅه پاک او له نوي پېژندنې سره بیا پیل شي؟ دا نشي بېرته راګرځېدلی. که ګومان کوئ چې دا پېژندنه به وروسته ورته اړتیا وي، لومړی کوډ شوی بیک اپ صادر کړئ.</string>
     <string name="settings_erase_identity_confirm">پاک کړئ او بیا پیل کړئ</string>

@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">自分のメッセージを削除</string>
     <string name="contacts_delete_locations_title">共有位置情報を削除</string>
     <string name="contacts_remove_contact_title">連絡先を削除</string>
-    <string name="contacts_leave_title">連絡先とデータを削除</string>
+    <string name="contacts_leave_title">削除してサークルのメッセージも消去</string>
     <string name="contacts_rename_title">連絡先の名前を変更</string>
-    <string name="contacts_remove_contact_body">%1$sを連絡先から削除しますか？相手の位置履歴もローカルから削除されます。</string>
-    <string name="contacts_leave_body">これにより、あなたは%1$sの連絡先から削除され、相手のデバイスからあなたのメッセージと位置データがすべて削除されます。また、相手の位置情報へのアクセス権も失われます。</string>
+    <string name="contacts_remove_contact_body">%1$sを連絡先から削除しますか？お互いの連絡先から削除され、チャットと位置履歴は双方のデバイスから削除されます。この操作は取り消せません。</string>
+    <string name="contacts_leave_body">%1$sを連絡先から削除しますか？お互いの連絡先から削除され、チャットと位置履歴は双方のデバイスから削除されます。サークルであなたが送信したメッセージも相手のデバイスから削除されます。この操作は取り消せません。</string>
     <string name="contacts_delete_my_messages_body">あなたが送信したすべてのメッセージが%1$sのデバイスから削除されます。この操作は取り消せません。</string>
     <string name="contacts_delete_locations_body">あなたが共有したすべての位置データが%1$sのデバイスから削除されます。この操作は取り消せません。</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">%1$d 件の連絡先を削除</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">%1$d 件の連絡先を削除しますか？位置履歴もローカルから削除されます。</item>
+        <item quantity="other">%1$d 件の連絡先を削除しますか？お互いの連絡先から削除され、チャットと位置履歴は双方のデバイスから削除されます。この操作は取り消せません。</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">あなたが送信したすべてのメッセージが%1$d件の連絡先のデバイスから削除されます。この操作は取り消せません。</item>
@@ -1052,7 +1052,7 @@
     <string name="settings_erase_identity">IDを削除 &amp; 全データを消去</string>
     <string name="settings_erase_identity_subtitle">IDの鍵、連絡先、位置情報の履歴、メッセージ、この端末の設定を削除し、初期設定をやり直します</string>
     <string name="settings_erase_identity_title">IDを削除してすべて消去しますか?</string>
-    <string name="settings_erase_identity_message">この操作により、Nostrの鍵ペア、すべての連絡先、ジオフェンス、位置情報の履歴、メッセージ、この端末の設定が完全に消去されます。連絡先には通知されず、そのコピーにも影響しません。削除リクエストは送られません。連絡先に知らせたい場合は、事前に「連絡先とデータを削除」を各連絡先で実行してください。</string>
+    <string name="settings_erase_identity_message">この操作により、Nostrの鍵ペア、すべての連絡先、ジオフェンス、位置情報の履歴、メッセージ、この端末の設定が完全に消去されます。連絡先には通知されず、そのコピーにも影響しません。削除リクエストは送られません。連絡先に知らせたい場合は、事前に「削除してサークルのメッセージも消去」を各連絡先で実行してください。</string>
     <string name="settings_erase_identity_final_title">最終確認</string>
     <string name="settings_erase_identity_final_message">すべて消去して新しいIDでやり直しますか? この操作は取り消せません。このIDが後で必要になる可能性があるなら、先に暗号化バックアップを書き出してください。</string>
     <string name="settings_erase_identity_confirm">消去してやり直す</string>

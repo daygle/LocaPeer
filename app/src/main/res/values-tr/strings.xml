@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Mesajlarımı Sil</string>
     <string name="contacts_delete_locations_title">Paylaşılan Konumları Sil</string>
     <string name="contacts_remove_contact_title">Kişiyi Kaldır</string>
-    <string name="contacts_leave_title">Kişiyi ve Verileri Sil</string>
+    <string name="contacts_leave_title">Kaldır ve Çevre Mesajlarını Sil</string>
     <string name="contacts_rename_title">Kişiyi Yeniden Adlandır</string>
-    <string name="contacts_remove_contact_body">%1$s kişilerinizden kaldırılsın mı? Konum geçmişi de bu cihazdan silinecek.</string>
-    <string name="contacts_leave_body">Bu, sizi %1$s kişisinin rehberinden kaldırır ve tüm mesajlarınızı ve konum verilerinizi onun cihazından siler. Onun konumuna erişiminizi de kaybedersiniz.</string>
+    <string name="contacts_remove_contact_body">%1$s kişilerinizden kaldırılsın mı? Birbirinizin kişilerinden kaldırılırsınız; sohbetler ve konum geçmişi her iki tarafta da silinir. Bu işlem geri alınamaz.</string>
+    <string name="contacts_leave_body">%1$s kişilerinizden kaldırılsın mı? Birbirinizin kişilerinden kaldırılırsınız; sohbetler ve konum geçmişi her iki tarafta da silinir. Çevrelerde gönderdiğiniz mesajlar da kişinin cihazından silinir. Bu işlem geri alınamaz.</string>
     <string name="contacts_delete_my_messages_body">Bu, gönderdiğiniz tüm mesajları %1$s kişisinin cihazından siler. Bu işlem geri alınamaz.</string>
     <string name="contacts_delete_locations_body">Bu, paylaştığınız tüm konum verilerini %1$s kişisinin cihazından siler. Bu işlem geri alınamaz.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d Kişiyi Kaldır</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Bu kişi kaldırılsın mı? Konum geçmişi de bu cihazdan silinecek.</item>
-        <item quantity="other">%1$d kişi kaldırılsın mı? Konum geçmişleri de bu cihazdan silinecek.</item>
+        <item quantity="one">Bu kişi kaldırılsın mı? Birbirinizin kişilerinden kaldırılırsınız; sohbetler ve konum geçmişi her iki tarafta da silinir. Bu işlem geri alınamaz.</item>
+        <item quantity="other">%1$d kişi kaldırılsın mı? Birbirinizin kişilerinden kaldırılırsınız; sohbetler ve konum geçmişi her iki tarafta da silinir. Bu işlem geri alınamaz.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Gönderdiğiniz tüm mesajlar bu kişinin cihazından uzaktan silinsin mi? Bu işlem geri alınamaz.</item>
@@ -1068,7 +1068,7 @@
     <string name="settings_erase_identity">Kimliği sil &amp; tüm verileri temizle</string>
     <string name="settings_erase_identity_subtitle">Kimlik anahtarını, kişileri, konum geçmişini, mesajları ve cihazın ayarlarını siler ve kurulumu yeniden başlatır</string>
     <string name="settings_erase_identity_title">Kimlik silinecek ve her şey temizlenecek mi?</string>
-    <string name="settings_erase_identity_message">Bu işlem Nostr anahtar çiftinizi, tüm kişileri, geofenceleri, konum geçmişini, mesajları ve cihazın ayarlarını kalıcı olarak siler. Kişiler haberdar edilmez ve kopyalarına dokunulmaz. Silme isteği gönderilmez; güven duyduğunuz bir kişiyi uyarmak isterseniz önce “Kişiyi ve verileri sil” ögesini kullanın.</string>
+    <string name="settings_erase_identity_message">Bu işlem Nostr anahtar çiftinizi, tüm kişileri, geofenceleri, konum geçmişini, mesajları ve cihazın ayarlarını kalıcı olarak siler. Kişiler haberdar edilmez ve kopyalarına dokunulmaz. Silme isteği gönderilmez; güven duyduğunuz bir kişiyi uyarmak isterseniz önce “Kaldır ve Çevre Mesajlarını Sil” ögesini kullanın.</string>
     <string name="settings_erase_identity_final_title">Son onay</string>
     <string name="settings_erase_identity_final_message">Her şey temizlenip yeni bir kimlikle başlansın mı? Bu geri alınamaz. Bu kimliğe hâla gereksiniminiz olabilir; önce şifreli bir yedek almayı düşünün.</string>
     <string name="settings_erase_identity_confirm">Temizle ve yeniden başlat</string>

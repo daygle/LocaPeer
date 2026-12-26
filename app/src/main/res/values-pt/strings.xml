@@ -278,10 +278,10 @@
     <string name="contacts_delete_my_messages_title">Excluir Minhas Mensagens</string>
     <string name="contacts_delete_locations_title">Excluir Localizações Compartilhadas</string>
     <string name="contacts_remove_contact_title">Remover Contato</string>
-    <string name="contacts_leave_title">Excluir Contato e Dados</string>
+    <string name="contacts_leave_title">Remover e Excluir Mensagens de Círculos</string>
     <string name="contacts_rename_title">Renomear contato</string>
-    <string name="contacts_remove_contact_body">Remover %1$s de seus contatos? O histórico de localização também será excluído localmente.</string>
-    <string name="contacts_leave_body">Isso removerá você dos contatos de %1$s e excluirá todas as suas mensagens e dados de localização do dispositivo dele. Você também perderá o acesso à localização dele.</string>
+    <string name="contacts_remove_contact_body">Remover %1$s de seus contatos? Vocês serão removidos dos contatos um do outro, e as conversas e o histórico de localização serão excluídos dos dois lados. Isso não pode ser desfeito.</string>
+    <string name="contacts_leave_body">Remover %1$s de seus contatos? Vocês serão removidos dos contatos um do outro, e as conversas e o histórico de localização serão excluídos dos dois lados. As mensagens que você enviou em círculos também serão excluídas do dispositivo do contato. Isso não pode ser desfeito.</string>
     <string name="contacts_delete_my_messages_body">Todas as mensagens que você enviou serão excluídas do dispositivo de %1$s. Isso não pode ser desfeito.</string>
     <string name="contacts_delete_locations_body">Todos os dados de localização que você compartilhou serão excluídos do dispositivo de %1$s. Isso não pode ser desfeito.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -289,8 +289,8 @@
         <item quantity="other">Remover %1$d contatos</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Remover este contato? O histórico de localização também será excluído localmente.</item>
-        <item quantity="other">Remover %1$d contatos? O histórico de localização deles também será excluído localmente.</item>
+        <item quantity="one">Remover este contato? Vocês serão removidos dos contatos um do outro, e as conversas e o histórico de localização serão excluídos dos dois lados. Isso não pode ser desfeito.</item>
+        <item quantity="other">Remover %1$d contatos? Vocês serão removidos dos contatos um do outro, e as conversas e o histórico de localização serão excluídos dos dois lados. Isso não pode ser desfeito.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Todas as mensagens que você enviou serão excluídas do dispositivo deste contato. Isso não pode ser desfeito.</item>
@@ -1056,7 +1056,7 @@
     <string name="settings_erase_identity_confirm">Apagar e reiniciar</string>
     <string name="settings_erase_identity_final_message">Apagar tudo e reiniciar com uma nova identidade? Isto não pode ser anulado. Se poder vir a querer esta identidade de novo, exporte primeiro uma cópia de segurança cifrada.</string>
     <string name="settings_erase_identity_final_title">Confirmação final</string>
-    <string name="settings_erase_identity_message">Isso apaga em definitivo o seu par de chaves Nostr, todos os contatos, cercas virtuais, histórico de localização, mensagens e ajustes deste aparelho. Os contatos não são avisados e as cópias deles não são afetadas. Nenhum pedido de exclusão é enviado - para avisar um par, use antes “Excluir contato e dados” em cada contato.</string>
+    <string name="settings_erase_identity_message">Isso apaga em definitivo o seu par de chaves Nostr, todos os contatos, cercas virtuais, histórico de localização, mensagens e ajustes deste aparelho. Os contatos não são avisados e as cópias deles não são afetadas. Nenhum pedido de exclusão é enviado - para avisar um par, use antes “Remover e Excluir Mensagens de Círculos” em cada contato.</string>
     <string name="settings_erase_identity_subtitle">Remove a chave da sua identidade, contactos, histórico de localização, mensagens e definições deste dispositivo e reinicia a configuração inicial</string>
     <string name="settings_erase_identity_title">Excluir a identidade e apagar tudo?</string>
     <string name="settings_message_notifications">Notificações de mensagens</string>

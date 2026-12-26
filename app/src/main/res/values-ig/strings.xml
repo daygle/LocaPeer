@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">Hichapụ Ozi m</string>
     <string name="contacts_delete_locations_title">Hichapụ Ebe Ekerịtara</string>
     <string name="contacts_remove_contact_title">Wepụ Kọntaktị</string>
-    <string name="contacts_leave_title">Hichapụ Kọntaktị na Data</string>
+    <string name="contacts_leave_title">Wepụ ma Hichapụ Ozi Okirikiri</string>
     <string name="contacts_rename_title">Nye kọntaktị aha ọzọ</string>
-    <string name="contacts_remove_contact_body">Wepụ %1$s na kọntaktị gị? A ga-ehichapụ akụkọ ebe ha n\'ime ngwaọrụ.</string>
-    <string name="contacts_leave_body">Nke a ga-ewepụ gị na kọntaktị %1$s wee hichapụ ozi gị niile na data ebe gị na ngwaọrụ ha. Ị ga-atụfu ohere ịnweta ebe ha nọ.</string>
+    <string name="contacts_remove_contact_body">Wepụ %1$s na kọntaktị gị? Nke a ga-ewepụ unu na kọntaktị ibe unu ma hichapụ mkparịta ụka na akụkọ ebe na ngwaọrụ akụkụ abụọ ahụ. A gaghị eweghachi ya.</string>
+    <string name="contacts_leave_body">Wepụ %1$s na kọntaktị gị? Nke a ga-ewepụ unu na kọntaktị ibe unu ma hichapụ mkparịta ụka na akụkọ ebe na ngwaọrụ akụkụ abụọ ahụ. A ga-ehichapụkwa ozi i zipụrụ n\'okirikiri na ngwaọrụ ha. A gaghị eweghachi ya.</string>
     <string name="contacts_delete_my_messages_body">Na ngwaọrụ %1$s, a ga-ehichapụ ozi niile i zipụrụ. A gaghị eweghachi ya.</string>
     <string name="contacts_delete_locations_body">Na ngwaọrụ %1$s, a ga-ehichapụ data ebe niile ị kesara. A gaghị eweghachi ya.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Wepụ kọntaktị %1$d</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">Wepụ kọntaktị %1$d? A ga-ehichapụ akụkọ ebe ha n\'ime ngwaọrụ.</item>
+        <item quantity="other">Wepụ kọntaktị %1$d? Nke a ga-ewepụ unu na kọntaktị ibe unu ma hichapụ mkparịta ụka na akụkọ ebe na ngwaọrụ akụkụ abụọ ahụ. A gaghị eweghachi ya.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">Na ngwaọrụ kọntaktị %1$d, a ga-ehichapụ ozi niile i zipụrụ. A gaghị eweghachi ya.</item>
@@ -1053,7 +1053,7 @@
     <string name="settings_erase_identity">Wepụ njirimara &amp; hichapụ data niile</string>
     <string name="settings_erase_identity_subtitle">Na-ewepụ igodo njirimara, kọntaktị, akụkọ ọnọdụ, ozi na ntọala ngwaọrụ a ma maliteghachi nhazi mbido</string>
     <string name="settings_erase_identity_title">Wepụ njirimara ma hichapụ ihe niile?</string>
-    <string name="settings_erase_identity_message">Nke a ga-ehichapụ ụzọ abụọ igodo Nostr gị, kọntaktị niile, mpaghara niile, akụkọ ọnọdụ, ozi na ntọala ngwaọrụ a ruo mgbe ebighị ebi. Agaghị agwa kọntaktị, ma ibe ha agaghị emetụta. Ọ dịghị arịrịọ nhichapụ a na-eziga; iji dọọ kọntaktị aka ná ntị, buru ụzọ jiri “Wepụ kọntaktị na data” nye onye ọ bụla.</string>
+    <string name="settings_erase_identity_message">Nke a ga-ehichapụ ụzọ abụọ igodo Nostr gị, kọntaktị niile, mpaghara niile, akụkọ ọnọdụ, ozi na ntọala ngwaọrụ a ruo mgbe ebighị ebi. Agaghị agwa kọntaktị, ma ibe ha agaghị emetụta. Ọ dịghị arịrịọ nhichapụ a na-eziga; iji dọọ kọntaktị aka ná ntị, buru ụzọ jiri “Wepụ ma Hichapụ Ozi Okirikiri” nye onye ọ bụla.</string>
     <string name="settings_erase_identity_final_title">Nkwenye ikpeazụ</string>
     <string name="settings_erase_identity_final_message">Hichapụ ihe niile ma maliteghachi na njirimara ọhụrụ? Enweghị ike ịlaghachi azụ na nke a. Ọ bụrụ na i chere na ị ga-achọ njirimara a ma emechaa, buru ụzọ zipụ ndabere e zoro ezo.</string>
     <string name="settings_erase_identity_confirm">Hichapụ ma maliteghachi</string>

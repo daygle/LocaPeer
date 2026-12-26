@@ -279,10 +279,10 @@
     <string name="contacts_delete_my_messages_title">מחק את ההודעות שלי</string>
     <string name="contacts_delete_locations_title">מחק מיקומים ששותפו</string>
     <string name="contacts_remove_contact_title">הסר איש קשר</string>
-    <string name="contacts_leave_title">מחק איש קשר ונתונים</string>
+    <string name="contacts_leave_title">הסר ומחק הודעות במעגלים</string>
     <string name="contacts_rename_title">שנה שם איש קשר</string>
-    <string name="contacts_remove_contact_body">להסיר את %1$s מאנשי הקשר שלך? היסטוריית המיקום שלו תימחק גם מקומית.</string>
-    <string name="contacts_leave_body">פעולה זו תסיר אותך מאנשי הקשר של %1$s ותמחק את כל ההודעות ונתוני המיקום שלך מהמכשיר שלו. תאבד גם את הגישה למיקום שלו.</string>
+    <string name="contacts_remove_contact_body">להסיר את %1$s מאנשי הקשר שלך? תוסרו זה מאנשי הקשר של זה, והצ\'אטים והיסטוריית המיקום יימחקו בשני הצדדים. לא ניתן לבטל.</string>
+    <string name="contacts_leave_body">להסיר את %1$s מאנשי הקשר שלך? תוסרו זה מאנשי הקשר של זה, והצ\'אטים והיסטוריית המיקום יימחקו בשני הצדדים. גם ההודעות ששלחת במעגלים יימחקו מהמכשיר של איש הקשר. לא ניתן לבטל.</string>
     <string name="contacts_delete_my_messages_body">כל ההודעות ששלחת יימחקו מהמכשיר של %1$s. לא ניתן לבטל.</string>
     <string name="contacts_delete_locations_body">כל נתוני המיקום ששיתפת יימחקו מהמכשיר של %1$s. לא ניתן לבטל.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -291,9 +291,9 @@
         <item quantity="other">הסר %1$d אנשי קשר</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">להסיר את איש הקשר הזה? היסטוריית המיקום שלו תימחק גם מקומית.</item>
-        <item quantity="two">להסיר %1$d אנשי קשר? היסטוריית המיקום שלהם תימחק גם מקומית.</item>
-        <item quantity="other">להסיר %1$d אנשי קשר? היסטוריית המיקום שלהם תימחק גם מקומית.</item>
+        <item quantity="one">להסיר את איש הקשר הזה? תוסרו זה מאנשי הקשר של זה, והצ\'אטים והיסטוריית המיקום יימחקו בשני הצדדים. לא ניתן לבטל.</item>
+        <item quantity="two">להסיר %1$d אנשי קשר? תוסרו זה מאנשי הקשר של זה, והצ\'אטים והיסטוריית המיקום יימחקו בשני הצדדים. לא ניתן לבטל.</item>
+        <item quantity="other">להסיר %1$d אנשי קשר? תוסרו זה מאנשי הקשר של זה, והצ\'אטים והיסטוריית המיקום יימחקו בשני הצדדים. לא ניתן לבטל.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">כל ההודעות ששלחת יימחקו מהמכשיר של איש הקשר הזה. לא ניתן לבטל.</item>
@@ -1084,7 +1084,7 @@
     <string name="settings_erase_identity">הסר זהות &amp; מחק את כל הנתונים</string>
     <string name="settings_erase_identity_subtitle">מסיר את מפתח הזהות, אנשי הקשר, היסטוריית המיקום, ההודעות והגדרות המכשיר הזה ומתחיל את ההגדרה מחדש</string>
     <string name="settings_erase_identity_title">להסיר זהות ולמחוק הכול?</string>
-    <string name="settings_erase_identity_message">פעולה זו תמחק לצמיתות את זוג מפתחות ה־Nostr שלך, את כל אנשי הקשר, כל האזורים, היסטוריית המיקום, ההודעות והגדרות המכשיר הזה. אנשי הקשר לא יקבלו הודעה והעותקים שלהם לא ייפגעו. לא נשלחת בקשת מחיקה; כדי להתריע לאיש קשר, השתמש תחילה ב״הסר איש קשר ונתונים״ עבור כל אחד מהם.</string>
+    <string name="settings_erase_identity_message">פעולה זו תמחק לצמיתות את זוג מפתחות ה־Nostr שלך, את כל אנשי הקשר, כל האזורים, היסטוריית המיקום, ההודעות והגדרות המכשיר הזה. אנשי הקשר לא יקבלו הודעה והעותקים שלהם לא ייפגעו. לא נשלחת בקשת מחיקה; כדי להתריע לאיש קשר, השתמש תחילה ב״הסר ומחק הודעות במעגלים״ עבור כל אחד מהם.</string>
     <string name="settings_erase_identity_final_title">אישור סופי</string>
     <string name="settings_erase_identity_final_message">למחוק הכול ולהתחיל מחדש עם זהות חדשה? לא ניתן לבטל פעולה זו. אם ייתכן שתזדקק לזהות הזו בהמשך, ייצא תחילה גיבוי מוצפן.</string>
     <string name="settings_erase_identity_confirm">מחק והתחל מחדש</string>

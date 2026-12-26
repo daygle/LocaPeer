@@ -279,10 +279,10 @@
     <string name="contacts_delete_my_messages_title">Ștergeți mesajele mele</string>
     <string name="contacts_delete_locations_title">Ștergeți locațiile partajate</string>
     <string name="contacts_remove_contact_title">Eliminați contactul</string>
-    <string name="contacts_leave_title">Ștergeți contactul și datele</string>
+    <string name="contacts_leave_title">Eliminați și ștergeți mesajele din cercuri</string>
     <string name="contacts_rename_title">Redenumiți contactul</string>
-    <string name="contacts_remove_contact_body">Eliminați %1$s din contacte? Istoricul locațiilor sale va fi șters și local.</string>
-    <string name="contacts_leave_body">Aceasta vă elimină din contactele lui %1$s și șterge toate mesajele și datele dvs. de locație de pe dispozitivul său. Veți pierde și accesul la locația sa.</string>
+    <string name="contacts_remove_contact_body">Eliminați %1$s din contacte? Veți fi eliminați reciproc din contacte, iar conversațiile și istoricul locațiilor vor fi șterse de ambele părți. Acțiunea nu poate fi anulată.</string>
+    <string name="contacts_leave_body">Eliminați %1$s din contacte? Veți fi eliminați reciproc din contacte, iar conversațiile și istoricul locațiilor vor fi șterse de ambele părți. Mesajele pe care le-ați trimis în cercuri vor fi șterse și de pe dispozitivul contactului. Acțiunea nu poate fi anulată.</string>
     <string name="contacts_delete_my_messages_body">Toate mesajele pe care le-ați trimis vor fi șterse de pe dispozitivul lui %1$s. Acțiunea nu poate fi anulată.</string>
     <string name="contacts_delete_locations_body">Toate datele de locație pe care le-ați partajat vor fi șterse de pe dispozitivul lui %1$s. Acțiunea nu poate fi anulată.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -291,9 +291,9 @@
         <item quantity="other">Eliminați %1$d de contacte</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Eliminați acest contact? Istoricul locațiilor sale va fi șters și local.</item>
-        <item quantity="few">Eliminați %1$d contacte? Istoricul locațiilor lor va fi șters și local.</item>
-        <item quantity="other">Eliminați %1$d de contacte? Istoricul locațiilor lor va fi șters și local.</item>
+        <item quantity="one">Eliminați acest contact? Veți fi eliminați reciproc din contacte, iar conversațiile și istoricul locațiilor vor fi șterse de ambele părți. Acțiunea nu poate fi anulată.</item>
+        <item quantity="few">Eliminați %1$d contacte? Veți fi eliminați reciproc din contacte, iar conversațiile și istoricul locațiilor vor fi șterse de ambele părți. Acțiunea nu poate fi anulată.</item>
+        <item quantity="other">Eliminați %1$d de contacte? Veți fi eliminați reciproc din contacte, iar conversațiile și istoricul locațiilor vor fi șterse de ambele părți. Acțiunea nu poate fi anulată.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Toate mesajele pe care le-ați trimis vor fi șterse de pe dispozitivul acestui contact. Acțiunea nu poate fi anulată.</item>
@@ -1085,7 +1085,7 @@
     <string name="settings_erase_identity">Șterge identitatea &amp; șterge toate datele</string>
     <string name="settings_erase_identity_subtitle">Șterge cheia identității, contactele, istoricul locației, mesajele și setările acestui dispozitiv și reia configurarea inițială</string>
     <string name="settings_erase_identity_title">Ștergi identitatea și toate datele?</string>
-    <string name="settings_erase_identity_message">Aceasta îți șterge definitiv perechea de chei Nostr, toate contactele, geofence-urile, istoricul locației, mesajele și setările acestui dispozitiv. Contactele nu sunt anunțate, iar copiile lor nu sunt afectate. Nicio cerere de ștergere nu este trimisă; pentru a avertiza un contact, folosește mai întâi „Șterge contactul și datele” la fiecare contact.</string>
+    <string name="settings_erase_identity_message">Aceasta îți șterge definitiv perechea de chei Nostr, toate contactele, geofence-urile, istoricul locației, mesajele și setările acestui dispozitiv. Contactele nu sunt anunțate, iar copiile lor nu sunt afectate. Nicio cerere de ștergere nu este trimisă; pentru a avertiza un contact, folosește mai întâi „Eliminați și ștergeți mesajele din cercuri” la fiecare contact.</string>
     <string name="settings_erase_identity_final_title">Confirmare finală</string>
     <string name="settings_erase_identity_final_message">Ștergi totul și reiei de la început cu o identitate nouă? Acest lucru nu poate fi anulat. Dacă poate mai ai nevoie de această identitate, exportă mai întâi o copie de rezervă criptată.</string>
     <string name="settings_erase_identity_confirm">Șterge și reia de la început</string>

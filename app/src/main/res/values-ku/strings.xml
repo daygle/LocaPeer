@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Peyamên Min Jê Bibe</string>
     <string name="contacts_delete_locations_title">Cihên Parvekirî Jê Bibe</string>
     <string name="contacts_remove_contact_title">Têkiliyê Rake</string>
-    <string name="contacts_leave_title">Têkilî û Daneyan Jê Bibe</string>
+    <string name="contacts_leave_title">Rake û Peyamên Xelekan Jê Bibe</string>
     <string name="contacts_rename_title">Têkiliyê ji nû ve nav bike</string>
-    <string name="contacts_remove_contact_body">Bila %1$s ji têkiliyên we were rakirin? Dîroka cihê wan dê herêmî jî were jêbirin.</string>
-    <string name="contacts_leave_body">Ev dê we ji têkiliyên %1$s rake û hemû peyam û daneyên cihê we ji amûra wan jê bibe. Hûn ê gihîştina cihê wan jî winda bikin.</string>
+    <string name="contacts_remove_contact_body">Bila %1$s ji têkiliyên we were rakirin? Ev dê we ji têkiliyên hev rake û sohbet û dîroka cihê li ser amûrên her du aliyan jê bibe. Ev nayê vegerandin.</string>
+    <string name="contacts_leave_body">Bila %1$s ji têkiliyên we were rakirin? Ev dê we ji têkiliyên hev rake û sohbet û dîroka cihê li ser amûrên her du aliyan jê bibe. Peyamên ku we di xelekan de şandine jî dê ji amûra wan werin jêbirin. Ev nayê vegerandin.</string>
     <string name="contacts_delete_my_messages_body">Hemû peyamên ku we şandine dê ji amûra %1$s werin jêbirin. Ev nayê vegerandin.</string>
     <string name="contacts_delete_locations_body">Hemû daneyên cih ên ku we parve kirine dê ji amûra %1$s werin jêbirin. Ev nayê vegerandin.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d Têkiliyan Rake</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Vê têkiliyê rake? Dîroka cihê wan dê herêmî jî were jêbirin.</item>
-        <item quantity="other">%1$d têkiliyan rake? Dîroka cihê wan dê herêmî jî were jêbirin.</item>
+        <item quantity="one">Vê têkiliyê rake? Ev dê we ji têkiliyên hev rake û sohbet û dîroka cihê li ser amûrên her du aliyan jê bibe. Ev nayê vegerandin.</item>
+        <item quantity="other">%1$d têkiliyan rake? Ev dê we ji têkiliyên hev rake û sohbet û dîroka cihê li ser amûrên her du aliyan jê bibe. Ev nayê vegerandin.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Hemû peyamên ku we şandine dê ji amûra vê têkiliyê werin jêbirin. Ev nayê vegerandin.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">Nasnameyê rake &amp; hemû daneyan jê bibe</string>
     <string name="settings_erase_identity_subtitle">Kilîda nasnameyê, têkilî, dîroka cîhê, peyam û sazkirinên vê amûrê radike û destpêka sazkirinê ji nû ve dide dest pê kirin</string>
     <string name="settings_erase_identity_title">Nasname were rakirin û her tişt were jêbirin?</string>
-    <string name="settings_erase_identity_message">Ev ê cota kilîda Nostr a te, hemû têkilî, hemû herêm, dîroka cîhê, peyaman û sazkirinên vê amûrê herheyî jê bibe. Têkilî nayên agahdarkirin û kopiyên wan bandor nabin. Tu daxwaza jêbirinê nayê şandin; ji bo hişyarkirina têkiliyê pêşî ji bo her yekê “Têkilî û daneyan rake” bikar bîne.</string>
+    <string name="settings_erase_identity_message">Ev ê cota kilîda Nostr a te, hemû têkilî, hemû herêm, dîroka cîhê, peyaman û sazkirinên vê amûrê herheyî jê bibe. Têkilî nayên agahdarkirin û kopiyên wan bandor nabin. Tu daxwaza jêbirinê nayê şandin; ji bo hişyarkirina têkiliyê pêşî ji bo her yekê “Rake û Peyamên Xelekan Jê Bibe” bikar bîne.</string>
     <string name="settings_erase_identity_final_title">Pejirandina dawî</string>
     <string name="settings_erase_identity_final_message">Her tişt were jêbirin û bi nasnameyeke nû ji nû ve dest pê bike? Ev nayê vegerandin. Heke dibe ku paşê pêdivî bi vê nasnameyê bibî, pêşî backupa şîfrekirî derxe.</string>
     <string name="settings_erase_identity_confirm">Jê bibe û ji nû ve dest pê bike</string>

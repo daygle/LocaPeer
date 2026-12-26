@@ -275,17 +275,17 @@
     <string name="contacts_delete_my_messages_title">刪除我的訊息</string>
     <string name="contacts_delete_locations_title">刪除已分享的位置</string>
     <string name="contacts_remove_contact_title">移除聯絡人</string>
-    <string name="contacts_leave_title">刪除聯絡人與資料</string>
+    <string name="contacts_leave_title">移除並刪除圈子訊息</string>
     <string name="contacts_rename_title">重新命名聯絡人</string>
-    <string name="contacts_remove_contact_body">要將 %1$s 從您的聯絡人中移除嗎？對方的位置紀錄也會從本機刪除。</string>
-    <string name="contacts_leave_body">這會將您從 %1$s 的聯絡人中移除，並從對方裝置刪除您的所有訊息與位置資料。您也將失去對方位置的存取權。</string>
+    <string name="contacts_remove_contact_body">要將 %1$s 從您的聯絡人中移除嗎？你們將從彼此的聯絡人中移除，雙方裝置上的聊天與位置紀錄都會刪除。此操作無法復原。</string>
+    <string name="contacts_leave_body">要將 %1$s 從您的聯絡人中移除嗎？你們將從彼此的聯絡人中移除，雙方裝置上的聊天與位置紀錄都會刪除。您在圈子中傳送的訊息也會從對方的裝置刪除。此操作無法復原。</string>
     <string name="contacts_delete_my_messages_body">這會從 %1$s 的裝置刪除您傳送的所有訊息。此操作無法復原。</string>
     <string name="contacts_delete_locations_body">這會從 %1$s 的裝置刪除您分享的所有位置資料。此操作無法復原。</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">移除 %1$d 位聯絡人</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="other">要移除 %1$d 位聯絡人嗎？他們的位置紀錄也會從本機刪除。</item>
+        <item quantity="other">要移除 %1$d 位聯絡人嗎？你們將從彼此的聯絡人中移除，雙方裝置上的聊天與位置紀錄都會刪除。此操作無法復原。</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="other">要從 %1$d 位聯絡人的裝置遠端刪除您傳送的所有訊息嗎？此操作無法復原。</item>
@@ -1010,7 +1010,7 @@
     <string name="settings_erase_identity">刪除身份 &amp; 清除全部資料</string>
     <string name="settings_erase_identity_subtitle">刪除身份金鑰、聯絡人、位置歷史、訊息以及此裝置的設定，然後重新開始初始設定</string>
     <string name="settings_erase_identity_title">刪除身份並清除所有資料？</string>
-    <string name="settings_erase_identity_message">此操作將永久刪除你的 Nostr 金鑰對、全部聯絡人、地理圍欄、位置歷史、訊息以及此裝置的設定。聯絡人不會收到通知，其副本也不受影響。不會傳送任何刪除請求；想提醒某位聯絡人時，請先對每位聯絡人使用“刪除聯絡人及資料”。</string>
+    <string name="settings_erase_identity_message">此操作將永久刪除你的 Nostr 金鑰對、全部聯絡人、地理圍欄、位置歷史、訊息以及此裝置的設定。聯絡人不會收到通知，其副本也不受影響。不會傳送任何刪除請求；想提醒某位聯絡人時，請先對每位聯絡人使用“移除並刪除圈子訊息”。</string>
     <string name="settings_erase_identity_final_title">最終確認</string>
     <string name="settings_erase_identity_final_message">清除所有內容並以新身份重新開始？此操作無法撤銷。如果你之後可能還需要這個身份，請先匯出一份加密備份。</string>
     <string name="settings_erase_identity_confirm">清除並重新開始</string>

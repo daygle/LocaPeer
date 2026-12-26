@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">ਮੇਰੇ ਸੁਨੇਹੇ ਮਿਟਾਓ</string>
     <string name="contacts_delete_locations_title">ਸਾਂਝੇ ਕੀਤੇ ਟਿਕਾਣੇ ਮਿਟਾਓ</string>
     <string name="contacts_remove_contact_title">ਸੰਪਰਕ ਹਟਾਓ</string>
-    <string name="contacts_leave_title">ਸੰਪਰਕ ਅਤੇ ਡਾਟਾ ਮਿਟਾਓ</string>
+    <string name="contacts_leave_title">ਹਟਾਓ ਅਤੇ ਸਰਕਲ ਦੇ ਸੁਨੇਹੇ ਮਿਟਾਓ</string>
     <string name="contacts_rename_title">ਸੰਪਰਕ ਦਾ ਨਾਂ ਬਦਲੋ</string>
-    <string name="contacts_remove_contact_body">ਕੀ %1$s ਨੂੰ ਆਪਣੇ ਸੰਪਰਕਾਂ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਹੈ? ਉਹਨਾਂ ਦਾ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਵੀ ਸਥਾਨਕ ਤੌਰ ਤੇ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।</string>
-    <string name="contacts_leave_body">ਇਹ ਤੁਹਾਨੂੰ %1$s ਦੇ ਸੰਪਰਕਾਂ ਵਿੱਚੋਂ ਹਟਾ ਦੇਵੇਗਾ ਅਤੇ ਤੁਹਾਡੇ ਸਾਰੇ ਸੁਨੇਹੇ ਅਤੇ ਟਿਕਾਣਾ ਡਾਟਾ ਉਹਨਾਂ ਦੀ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾ ਦੇਵੇਗਾ। ਤੁਸੀਂ ਉਹਨਾਂ ਦੇ ਟਿਕਾਣੇ ਤੱਕ ਪਹੁੰਚ ਵੀ ਗੁਆ ਬੈਠੋਗੇ।</string>
+    <string name="contacts_remove_contact_body">ਕੀ %1$s ਨੂੰ ਆਪਣੇ ਸੰਪਰਕਾਂ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਹੈ? ਇਸ ਨਾਲ ਤੁਸੀਂ ਇੱਕ-ਦੂਜੇ ਦੇ ਸੰਪਰਕਾਂ ਵਿੱਚੋਂ ਹਟ ਜਾਓਗੇ ਅਤੇ ਦੋਵਾਂ ਪਾਸਿਆਂ ਦੀਆਂ ਡਿਵਾਈਸਾਂ ਤੋਂ ਚੈਟਾਂ ਅਤੇ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਮਿਟ ਜਾਵੇਗਾ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।</string>
+    <string name="contacts_leave_body">ਕੀ %1$s ਨੂੰ ਆਪਣੇ ਸੰਪਰਕਾਂ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਹੈ? ਇਸ ਨਾਲ ਤੁਸੀਂ ਇੱਕ-ਦੂਜੇ ਦੇ ਸੰਪਰਕਾਂ ਵਿੱਚੋਂ ਹਟ ਜਾਓਗੇ ਅਤੇ ਦੋਵਾਂ ਪਾਸਿਆਂ ਦੀਆਂ ਡਿਵਾਈਸਾਂ ਤੋਂ ਚੈਟਾਂ ਅਤੇ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਮਿਟ ਜਾਵੇਗਾ। ਸਰਕਲਾਂ ਵਿੱਚ ਤੁਹਾਡੇ ਭੇਜੇ ਸੁਨੇਹੇ ਵੀ ਉਹਨਾਂ ਦੀ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।</string>
     <string name="contacts_delete_my_messages_body">ਤੁਹਾਡੇ ਦੁਆਰਾ ਭੇਜੇ ਗਏ ਸਾਰੇ ਸੁਨੇਹੇ %1$s ਦੀ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।</string>
     <string name="contacts_delete_locations_body">ਤੁਹਾਡੇ ਦੁਆਰਾ ਸਾਂਝਾ ਕੀਤਾ ਗਿਆ ਸਾਰਾ ਟਿਕਾਣਾ ਡਾਟਾ %1$s ਦੀ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">%1$d ਸੰਪਰਕ ਹਟਾਓ</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">ਕੀ %1$d ਸੰਪਰਕ ਹਟਾਉਣਾ ਹੈ? ਉਹਨਾਂ ਦਾ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਵੀ ਸਥਾਨਕ ਤੌਰ ਤੇ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।</item>
-        <item quantity="other">ਕੀ %1$d ਸੰਪਰਕ ਹਟਾਉਣੇ ਹਨ? ਉਹਨਾਂ ਦਾ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਵੀ ਸਥਾਨਕ ਤੌਰ ਤੇ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।</item>
+        <item quantity="one">ਕੀ %1$d ਸੰਪਰਕ ਹਟਾਉਣਾ ਹੈ? ਇਸ ਨਾਲ ਤੁਸੀਂ ਇੱਕ-ਦੂਜੇ ਦੇ ਸੰਪਰਕਾਂ ਵਿੱਚੋਂ ਹਟ ਜਾਓਗੇ ਅਤੇ ਦੋਵਾਂ ਪਾਸਿਆਂ ਦੀਆਂ ਡਿਵਾਈਸਾਂ ਤੋਂ ਚੈਟਾਂ ਅਤੇ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਮਿਟ ਜਾਵੇਗਾ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।</item>
+        <item quantity="other">ਕੀ %1$d ਸੰਪਰਕ ਹਟਾਉਣੇ ਹਨ? ਇਸ ਨਾਲ ਤੁਸੀਂ ਇੱਕ-ਦੂਜੇ ਦੇ ਸੰਪਰਕਾਂ ਵਿੱਚੋਂ ਹਟ ਜਾਓਗੇ ਅਤੇ ਦੋਵਾਂ ਪਾਸਿਆਂ ਦੀਆਂ ਡਿਵਾਈਸਾਂ ਤੋਂ ਚੈਟਾਂ ਅਤੇ ਟਿਕਾਣਾ ਇਤਿਹਾਸ ਮਿਟ ਜਾਵੇਗਾ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">ਤੁਹਾਡੇ ਦੁਆਰਾ ਭੇਜੇ ਗਏ ਸਾਰੇ ਸੁਨੇਹੇ ਇਸ ਸੰਪਰਕ ਦੀ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">ਪਛਾਣ ਹਟਾਓ &amp; ਸਾਰਾ ਡੇਟਾ ਮਿਟਾਓ</string>
     <string name="settings_erase_identity_subtitle">ਪਛਾਣ ਕੁੰਜੀ, ਸੰਪਰਕ, ਟਿਕਾਣਾ ਇਤਿਹਾਸ, ਸੁਨੇਹੇ ਅਤੇ ਇਸ ਡਿਵਾਈਸ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਹਟਾ ਕੇ ਸ਼ੁਰੂਆਤੀ ਸੈਟਅਪ ਮੁੜ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ</string>
     <string name="settings_erase_identity_title">ਪਛਾਣ ਹਟਾ ਕੇ ਸਭ ਕੁਝ ਮਿਟਾਉਣਾ?</string>
-    <string name="settings_erase_identity_message">ਇਹ ਤੁਹਾਡੀ Nostr ਕੁੰਜੀ ਜੋੜੀ, ਸਾਰੇ ਸੰਪਰਕ, ਸਾਰੇ ਖੇਤਰ, ਟਿਕਾਣਾ ਇਤਿਹਾਸ, ਸੁਨੇਹੇ ਅਤੇ ਇਸ ਡਿਵਾਈਸ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾ ਦੇਵੇਗਾ। ਸੰਪਰਕਾਂ ਨੂੰ ਦੱਸਿਆ ਨਹੀਂ ਜਾਵੇਗਾ ਅਤੇ ਉਹਨਾਂ ਦੀਆਂ ਕਾਪੀਆਂ ’ਤੇ ਅਸਰ ਨਹੀਂ ਪਵੇਗਾ। ਮਿਟਾਉਣ ਦੀ ਕੋਈ ਬੇਨਤੀ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ; ਸੰਪਰਕ ਨੂੰ ਚੇਤਾਵਨੀ ਦੇਣ ਲਈ ਪਹਿਲਾਂ ਹਰੇਕ ਲਈ “ਸੰਪਰਕ ਅਤੇ ਡੇਟਾ ਹਟਾਓ” ਵਰਤੋ।</string>
+    <string name="settings_erase_identity_message">ਇਹ ਤੁਹਾਡੀ Nostr ਕੁੰਜੀ ਜੋੜੀ, ਸਾਰੇ ਸੰਪਰਕ, ਸਾਰੇ ਖੇਤਰ, ਟਿਕਾਣਾ ਇਤਿਹਾਸ, ਸੁਨੇਹੇ ਅਤੇ ਇਸ ਡਿਵਾਈਸ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾ ਦੇਵੇਗਾ। ਸੰਪਰਕਾਂ ਨੂੰ ਦੱਸਿਆ ਨਹੀਂ ਜਾਵੇਗਾ ਅਤੇ ਉਹਨਾਂ ਦੀਆਂ ਕਾਪੀਆਂ ’ਤੇ ਅਸਰ ਨਹੀਂ ਪਵੇਗਾ। ਮਿਟਾਉਣ ਦੀ ਕੋਈ ਬੇਨਤੀ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ; ਸੰਪਰਕ ਨੂੰ ਚੇਤਾਵਨੀ ਦੇਣ ਲਈ ਪਹਿਲਾਂ ਹਰੇਕ ਲਈ “ਹਟਾਓ ਅਤੇ ਸਰਕਲ ਦੇ ਸੁਨੇਹੇ ਮਿਟਾਓ” ਵਰਤੋ।</string>
     <string name="settings_erase_identity_final_title">ਅੰਤਿਮ ਪੁਸ਼ਟੀ</string>
     <string name="settings_erase_identity_final_message">ਸਭ ਕੁਝ ਮਿਟਾ ਕੇ ਨਵੀਂ ਪਛਾਣ ਨਾਲ ਮੁੜ ਸ਼ੁਰੂ ਕਰਨਾ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ। ਜੇ ਇਹ ਪਛਾਣ ਅੱਗੇ ਲੋੜੀਂਦੀ ਹੋ ਸਕਦੀ ਹੈ, ਤਾਂ ਪਹਿਲਾਂ ਐਨਕ੍ਰਿਪਟਡ ਬੈਕਅਪ ਨਿਰਯਾਤ ਕਰੋ।</string>
     <string name="settings_erase_identity_confirm">ਮਿਟਾਓ ਅਤੇ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ</string>

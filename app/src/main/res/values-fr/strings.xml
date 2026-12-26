@@ -278,10 +278,10 @@
     <string name="contacts_delete_my_messages_title">Supprimer mes messages</string>
     <string name="contacts_delete_locations_title">Supprimer les localisations partagées</string>
     <string name="contacts_remove_contact_title">Retirer le contact</string>
-    <string name="contacts_leave_title">Supprimer le contact et les données</string>
+    <string name="contacts_leave_title">Retirer et supprimer les messages des cercles</string>
     <string name="contacts_rename_title">Renommer le contact</string>
-    <string name="contacts_remove_contact_body">Retirer %1$s de vos contacts ? Son historique de localisation sera également supprimé localement.</string>
-    <string name="contacts_leave_body">Cela vous retirera des contacts de %1$s et supprimera tous vos messages et données de localisation de son appareil. Vous perdrez également l\'accès à sa localisation.</string>
+    <string name="contacts_remove_contact_body">Retirer %1$s de vos contacts ? Vous serez mutuellement retirés de vos contacts, et les discussions et l\'historique de localisation seront supprimés des deux côtés. Cette action est irréversible.</string>
+    <string name="contacts_leave_body">Retirer %1$s de vos contacts ? Vous serez mutuellement retirés de vos contacts, et les discussions et l\'historique de localisation seront supprimés des deux côtés. Les messages que vous avez envoyés dans des cercles seront aussi supprimés de l\'appareil du contact. Cette action est irréversible.</string>
     <string name="contacts_delete_my_messages_body">Tous les messages que vous avez envoyés seront supprimés de l\'appareil de %1$s. Cette action est irréversible.</string>
     <string name="contacts_delete_locations_body">Toutes les données de localisation que vous avez partagées seront supprimées de l\'appareil de %1$s. Cette action est irréversible.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -289,8 +289,8 @@
         <item quantity="other">Retirer %1$d contacts</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Retirer ce contact ? Son historique de localisation sera également supprimé localement.</item>
-        <item quantity="other">Retirer %1$d contacts ? Leurs historiques de localisation seront également supprimés localement.</item>
+        <item quantity="one">Retirer ce contact ? Vous serez mutuellement retirés de vos contacts, et les discussions et l\'historique de localisation seront supprimés des deux côtés. Cette action est irréversible.</item>
+        <item quantity="other">Retirer %1$d contacts ? Vous serez mutuellement retirés de vos contacts, et les discussions et l\'historique de localisation seront supprimés des deux côtés. Cette action est irréversible.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Tous les messages que vous avez envoyés seront supprimés de l\'appareil de ce contact. Cette action est irréversible.</item>
@@ -1058,7 +1058,7 @@
     <string name="settings_erase_identity_confirm">Effacer et redémarrer</string>
     <string name="settings_erase_identity_final_message">Tout effacer et redémarrer avec une nouvelle identité ? C\'est irréversible. Si tu pourrais vouloir retrouver cette identité, exporte d\'abord une sauvegarde chiffrée.</string>
     <string name="settings_erase_identity_final_title">Confirmation finale</string>
-    <string name="settings_erase_identity_message">Cela supprime définitivement ta paire de clés Nostr, tous les contacts, les zones, l\'historique de localisation, les messages et les réglages de cet appareil. Les contacts ne sont pas informés et leurs copies restent intactes. Aucune demande de suppression n\'est envoyée - pour prévenir un pair, utilise d\'abord « Supprimer le contact et les données » sur chaque contact.</string>
+    <string name="settings_erase_identity_message">Cela supprime définitivement ta paire de clés Nostr, tous les contacts, les zones, l\'historique de localisation, les messages et les réglages de cet appareil. Les contacts ne sont pas informés et leurs copies restent intactes. Aucune demande de suppression n\'est envoyée - pour prévenir un pair, utilise d\'abord « Retirer et supprimer les messages des cercles » sur chaque contact.</string>
     <string name="settings_erase_identity_subtitle">Supprime ta clé d\'identité, les contacts, l\'historique de localisation, les messages et les réglages de cet appareil, puis redémarre à la configuration initiale</string>
     <string name="settings_erase_identity_title">Supprimer l\'identité et tout effacer ?</string>
     <string name="settings_message_notifications">Notifications de messages</string>

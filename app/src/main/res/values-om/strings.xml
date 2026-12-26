@@ -277,10 +277,10 @@
     <string name="contacts_delete_my_messages_title">Ergaawwan Koo Haqi</string>
     <string name="contacts_delete_locations_title">Bakkoota Qoodaman Haqi</string>
     <string name="contacts_remove_contact_title">Quunnamtii Baqsi</string>
-    <string name="contacts_leave_title">Quunnamtii fi Data Haqi</string>
+    <string name="contacts_leave_title">Baqsi fi Ergaawwan Geengoo Haqi</string>
     <string name="contacts_rename_title">Maqaa quunnamtii jijjiiri</string>
-    <string name="contacts_remove_contact_body">%1$s quunnamtii keessan irraa baqsuu? Seenaan bakka jiranii isaaniis ni haqama.</string>
-    <string name="contacts_leave_body">Kun quunnamtii %1$s irraa si baqsa, ergaawwan kee fi data bakka jiranii kee hunda meeshaa isaanii irraa ni haqsa. Bakka isaan jiran ilaaluu hin dandeessu.</string>
+    <string name="contacts_remove_contact_body">%1$s quunnamtii keessan irraa baqsuu? Kun quunnamtii walii keessaa wal baqsa, haasaa fi seenaa bakka jiranii meeshaalee gama lamaanii irraa ni haqa. Kun deebi\'uu hin danda\'u.</string>
+    <string name="contacts_leave_body">%1$s quunnamtii keessan irraa baqsuu? Kun quunnamtii walii keessaa wal baqsa, haasaa fi seenaa bakka jiranii meeshaalee gama lamaanii irraa ni haqa. Ergaawwan ati geengoowwan keessatti ergites meeshaa isaanii irraa ni haqamu. Kun deebi\'uu hin danda\'u.</string>
     <string name="contacts_delete_my_messages_body">Ergaawwan ati ergite hundi meeshaa %1$s irraa ni haqamu. Kun deebi\'uu hin danda\'u.</string>
     <string name="contacts_delete_locations_body">Data bakka jiranii ati qoodde hundi meeshaa %1$s irraa ni haqama. Kun deebi\'uu hin danda\'u.</string>
     <plurals name="contacts_bulk_remove_title">
@@ -288,8 +288,8 @@
         <item quantity="other">Quunnamtiiwwan %1$d Baqsi</item>
     </plurals>
     <plurals name="contacts_bulk_remove_body">
-        <item quantity="one">Quunnamtii kana baqsuu? Seenaan bakka jiranii isaanii ni haqama.</item>
-        <item quantity="other">Quunnamtiiwwan %1$d baqsuu? Seenaan bakka jiranii isaanii ni haqama.</item>
+        <item quantity="one">Quunnamtii kana baqsuu? Kun quunnamtii walii keessaa wal baqsa, haasaa fi seenaa bakka jiranii meeshaalee gama lamaanii irraa ni haqa. Kun deebi\'uu hin danda\'u.</item>
+        <item quantity="other">Quunnamtiiwwan %1$d baqsuu? Kun quunnamtii walii keessaa wal baqsa, haasaa fi seenaa bakka jiranii meeshaalee gama lamaanii irraa ni haqa. Kun deebi\'uu hin danda\'u.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
         <item quantity="one">Ergaawwan ati ergite hundi meeshaa quunnamtii kanaa irraa ni haqamu. Kun deebi\'uu hin danda\'u.</item>
@@ -1069,7 +1069,7 @@
     <string name="settings_erase_identity">Eenyummaa haqi &amp; daataa hunda balleessi</string>
     <string name="settings_erase_identity_subtitle">Furtuu eenyummaa, quunnamtii, seenaa bakkaa, ergaa fi qindaa\'ina meeshaa kanaa haqa, qindaa\'ina jalqabaa irra deebi\'ee jalqaba</string>
     <string name="settings_erase_identity_title">Eenyummaa haqnee waan hunda balleessinaa?</string>
-    <string name="settings_erase_identity_message">Kun cimdaa furtuu Nostr kee, quunnamtii hunda, naannoo hunda, seenaa bakkaa, ergaa fi qindaa\'ina meeshaa kanaa bara baraan ni balleessa. Quunnamtoonni hin beeksifamu, koppiin isaanii hin miidhamu. Gaaffiin haquu hin ergamu; quunnamtii akeekkachiisuuf dura nama tokkoon tokkoon “Quunnamtii fi daataa haqi” fayyadami.</string>
+    <string name="settings_erase_identity_message">Kun cimdaa furtuu Nostr kee, quunnamtii hunda, naannoo hunda, seenaa bakkaa, ergaa fi qindaa\'ina meeshaa kanaa bara baraan ni balleessa. Quunnamtoonni hin beeksifamu, koppiin isaanii hin miidhamu. Gaaffiin haquu hin ergamu; quunnamtii akeekkachiisuuf dura nama tokkoon tokkoon “Baqsi fi Ergaawwan Geengoo Haqi” fayyadami.</string>
     <string name="settings_erase_identity_final_title">Mirkaneessa dhumaa</string>
     <string name="settings_erase_identity_final_message">Waan hunda haqnee eenyummaa haaraadhaan irra deebi\'ii jalqabnaa? Kun hin deebi\'u. Yoo eenyummaan kun booda si barbaachisuu mala jettee yaadde, dura backup encrypted ta\'e baasi.</string>
     <string name="settings_erase_identity_confirm">Haqiitii irra deebi\'ii jalqabi</string>
