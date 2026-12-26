@@ -142,4 +142,27 @@ class MapCompassTest {
         compose.waitForIdle()
         assertEquals(2, (0..3).map { compose.onAllNodesWithTag("button")[it].getBoundsInRoot().left }.distinct().size)
     }
+
+    @Test
+    @Config(qualifiers = "w720dp-h280dp-land")
+    fun `under a warning on a phone on its side the round buttons go beside the compass`() {
+        compose.setContent {
+            Box(Modifier.fillMaxSize()) {
+                MapScaleBar(camera = { 51.5 to 14.0 }, isDark = false, below = 130.dp)
+                MapTiltButton(tilted = false, below = 130.dp, onClick = {})
+                MapButtons(controlsBelow = 130.dp) {
+                    repeat(4) { Box(Modifier.size(56.dp).testTag("button")) }
+                }
+            }
+        }
+        val buttons = (0..3).map { compose.onAllNodesWithTag("button")[it].getBoundsInRoot() }
+        assertEquals(1, buttons.map { it.top }.distinct().size)
+        val controls = listOf(
+            compose.onNodeWithContentDescription("3D view"),
+            compose.onNodeWithText("200 m"),
+        ).map { it.getBoundsInRoot() }
+        assertTrue(buttons.maxOf { it.right } < controls.minOf { it.left })
+        // The other end stays free for the connection status.
+        assertTrue(buttons.minOf { it.left } >= 240.dp)
+    }
 }

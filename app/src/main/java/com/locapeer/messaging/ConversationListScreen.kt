@@ -603,7 +603,7 @@ fun ConversationListScreen(
 }
 
 /** The messages a search found, below the conversations whose name matches. */
-private fun LazyListScope.messageHitRows(hits: List<MessageHit>, query: String, onOpen: (MessageHit) -> Unit) {
+internal fun LazyListScope.messageHitRows(hits: List<MessageHit>, query: String, onOpen: (MessageHit) -> Unit) {
     if (hits.isEmpty()) return
     item(key = "message-hits") {
         Text(
@@ -614,7 +614,7 @@ private fun LazyListScope.messageHitRows(hits: List<MessageHit>, query: String, 
         )
     }
     items(hits, key = { "hit-" + it.message.id }) { hit ->
-        val text = snippetAround(hit.message.content, query)
+        val text = snippetAround(messageSnippet(hit.message), query)
         ListItem(
             supportingContent = {
                 Text(
