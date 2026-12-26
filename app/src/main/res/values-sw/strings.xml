@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Badilisha Jina la Anwani</string>
     <string name="contacts_remove_contact_body">Je, unamwondoa %1$s kutoka kwa anwani zako? Historia yake ya eneo pia itafutwa ndani ya kifaa.</string>
     <string name="contacts_leave_body">Hii itakuondoa kwenye anwani za %1$s na kufuta ujumbe wako wote na data ya eneo kutoka kwa kifaa chake. Pia utapoteza ufikiaji wa eneo lake.</string>
-    <string name="contacts_delete_my_messages_body">Hii itafuta ujumbe wote uliotuma kutoka kwa kifaa cha %1$s. Hii haiwezi kutenguliwa.</string>
-    <string name="contacts_delete_locations_body">Hii itafuta data yote ya eneo uliyoshiriki kutoka kwa kifaa cha %1$s. Hii haiwezi kutenguliwa.</string>
+    <string name="contacts_delete_my_messages_body">Ujumbe wote uliotuma utafutwa kwenye kifaa cha %1$s. Hii haiwezi kutenguliwa.</string>
+    <string name="contacts_delete_locations_body">Data yote ya eneo uliyoshiriki itafutwa kwenye kifaa cha %1$s. Hii haiwezi kutenguliwa.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Ondoa Anwani</item>
         <item quantity="other">Ondoa Anwani %1$d</item>
@@ -292,12 +292,12 @@
         <item quantity="other">Ondoa anwani %1$d? Historia zao za eneo pia zitafutwa ndani ya kifaa.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Futa kwa mbali ujumbe wote uliotuma kutoka kwa kifaa cha anwani hii? Hii haiwezi kutenguliwa.</item>
-        <item quantity="other">Futa kwa mbali ujumbe wote uliotuma kutoka kwa vifaa vya anwani %1$d? Hii haiwezi kutenguliwa.</item>
+        <item quantity="one">Ujumbe wote uliotuma utafutwa kwenye kifaa cha anwani hii. Hii haiwezi kutenguliwa.</item>
+        <item quantity="other">Ujumbe wote uliotuma utafutwa kwenye vifaa vya anwani %1$d. Hii haiwezi kutenguliwa.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Futa kwa mbali historia yote ya eneo uliyoshiriki kutoka kwa kifaa cha anwani hii? Hii haiwezi kutenguliwa.</item>
-        <item quantity="other">Futa kwa mbali historia yote ya eneo uliyoshiriki kutoka kwa vifaa vya anwani %1$d? Hii haiwezi kutenguliwa.</item>
+        <item quantity="one">Data yote ya eneo uliyoshiriki itafutwa kwenye kifaa cha anwani hii. Hii haiwezi kutenguliwa.</item>
+        <item quantity="other">Data yote ya eneo uliyoshiriki itafutwa kwenye vifaa vya anwani %1$d. Hii haiwezi kutenguliwa.</item>
     </plurals>
 
     <string name="common_continue">Endelea</string>

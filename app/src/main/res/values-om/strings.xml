@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Maqaa quunnamtii jijjiiri</string>
     <string name="contacts_remove_contact_body">%1$s quunnamtii keessan irraa baqsuu? Seenaan bakka jiranii isaaniis ni haqama.</string>
     <string name="contacts_leave_body">Kun quunnamtii %1$s irraa si baqsa, ergaawwan kee fi data bakka jiranii kee hunda meeshaa isaanii irraa ni haqsa. Bakka isaan jiran ilaaluu hin dandeessu.</string>
-    <string name="contacts_delete_my_messages_body">Kun ergaawwan ati meeshaa %1$s irraa ergan hunda ni haqsa. Kun deebi\'uu hin danda\'u.</string>
-    <string name="contacts_delete_locations_body">Kun data bakka jiranii ati meeshaa %1$s irraa qooddan hunda ni haqsa. Kun deebi\'uu hin danda\'u.</string>
+    <string name="contacts_delete_my_messages_body">Ergaawwan ati ergite hundi meeshaa %1$s irraa ni haqamu. Kun deebi\'uu hin danda\'u.</string>
+    <string name="contacts_delete_locations_body">Data bakka jiranii ati qoodde hundi meeshaa %1$s irraa ni haqama. Kun deebi\'uu hin danda\'u.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Quunnamtii Baqsi</item>
         <item quantity="other">Quunnamtiiwwan %1$d Baqsi</item>
@@ -292,12 +292,12 @@
         <item quantity="other">Quunnamtiiwwan %1$d baqsuu? Seenaan bakka jiranii isaanii ni haqama.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Ergaawwan ati meeshaa quunnamtii kanaa irraa ergan hunda ni haqsuu? Kun deebi\'uu hin danda\'u.</item>
-        <item quantity="other">Ergaawwan ati meeshaa quunnamtiiwwan %1$d irraa ergan hunda ni haqsuu? Kun deebi\'uu hin danda\'u.</item>
+        <item quantity="one">Ergaawwan ati ergite hundi meeshaa quunnamtii kanaa irraa ni haqamu. Kun deebi\'uu hin danda\'u.</item>
+        <item quantity="other">Ergaawwan ati ergite hundi meeshaalee quunnamtiiwwan %1$d irraa ni haqamu. Kun deebi\'uu hin danda\'u.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Seenaa bakka jiranii ati meeshaa quunnamtii kanaa irratti qooddan hunda ni haqsuu? Kun deebi\'uu hin danda\'u.</item>
-        <item quantity="other">Seenaa bakka jiranii ati meeshaa quunnamtiiwwan %1$d irratti qooddan hunda ni haqsuu? Kun deebi\'uu hin danda\'u.</item>
+        <item quantity="one">Data bakka jiranii ati qoodde hundi meeshaa quunnamtii kanaa irraa ni haqama. Kun deebi\'uu hin danda\'u.</item>
+        <item quantity="other">Data bakka jiranii ati qoodde hundi meeshaalee quunnamtiiwwan %1$d irraa ni haqama. Kun deebi\'uu hin danda\'u.</item>
     </plurals>
 
     <string name="common_continue">Itti fufi</string>

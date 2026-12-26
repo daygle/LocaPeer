@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">د اړیکې نوم بدلول</string>
     <string name="contacts_remove_contact_body">ایا %1$s له خپلو اړیکو لیرې کړئ؟ د دوی د ځای تاریخچه به هم په وسیله کې پاکه شي.</string>
     <string name="contacts_leave_body">دا به تاسو د %1$s له اړیکو لیرې کړي او ستاسو ټول پیغامونه او د ځای معلومات به د هغوی له وسیلې پاک کړي. تاسو به د هغوی ځای ته لاسرسی هم له لاسه ورکړئ.</string>
-    <string name="contacts_delete_my_messages_body">دا به ستاسو ټول هغه پیغامونه پاک کړي چې تاسو د %1$s له وسیلې لیږلي دي. دا عمل نه شي بیرته کیدلی.</string>
-    <string name="contacts_delete_locations_body">دا به ستاسو د ځای ټول معلومات پاک کړي چې تاسو د %1$s له وسیلې شریک کړي دي. دا عمل نه شي بیرته کیدلی.</string>
+    <string name="contacts_delete_my_messages_body">ستاسو ټول لیږل شوي پیغامونه به د %1$s له وسیلې پاک شي. دا عمل نه شي بیرته کیدلی.</string>
+    <string name="contacts_delete_locations_body">ستاسو ټول شریک شوي د ځای معلومات به د %1$s له وسیلې پاک شي. دا عمل نه شي بیرته کیدلی.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">اړیکه لیرې کړئ</item>
         <item quantity="other">%1$d اړیکې لیرې کړئ</item>

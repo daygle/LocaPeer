@@ -279,8 +279,8 @@
     <string name="contacts_rename_title">Ganti Nama Kontak</string>
     <string name="contacts_remove_contact_body">Hapus %1$s dari kontak Anda? Riwayat lokasinya juga akan dihapus secara lokal.</string>
     <string name="contacts_leave_body">Ini akan menghapus Anda dari kontak %1$s dan menghapus semua pesan serta data lokasi Anda dari perangkatnya. Anda juga akan kehilangan akses ke lokasinya.</string>
-    <string name="contacts_delete_my_messages_body">Ini akan menghapus semua pesan yang Anda kirim dari perangkat %1$s. Tidak dapat diurungkan.</string>
-    <string name="contacts_delete_locations_body">Ini akan menghapus semua data lokasi yang Anda bagikan dari perangkat %1$s. Tidak dapat diurungkan.</string>
+    <string name="contacts_delete_my_messages_body">Semua pesan yang Anda kirim akan dihapus dari perangkat %1$s. Tidak dapat diurungkan.</string>
+    <string name="contacts_delete_locations_body">Semua data lokasi yang Anda bagikan akan dihapus dari perangkat %1$s. Tidak dapat diurungkan.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Hapus %1$d Kontak</item>
     </plurals>
@@ -288,10 +288,10 @@
         <item quantity="other">Hapus %1$d kontak? Riwayat lokasi mereka juga akan dihapus secara lokal.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">Hapus jarak jauh semua pesan yang Anda kirim dari perangkat %1$d kontak? Tidak dapat diurungkan.</item>
+        <item quantity="other">Semua pesan yang Anda kirim akan dihapus dari perangkat %1$d kontak. Tidak dapat diurungkan.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">Hapus jarak jauh semua riwayat lokasi yang Anda bagikan dari perangkat %1$d kontak? Tidak dapat diurungkan.</item>
+        <item quantity="other">Semua data lokasi yang Anda bagikan akan dihapus dari perangkat %1$d kontak. Tidak dapat diurungkan.</item>
     </plurals>
 
     <string name="common_continue">Lanjutkan</string>

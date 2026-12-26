@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">পরিচিতির নাম পরিবর্তন করুন</string>
     <string name="contacts_remove_contact_body">%1$s-কে আপনার পরিচিতি থেকে সরাবেন? তাদের অবস্থানের ইতিহাসও স্থানীয়ভাবে মুছে যাবে।</string>
     <string name="contacts_leave_body">এটি আপনাকে %1$s-এর পরিচিতি থেকে সরিয়ে দেবে এবং তাদের ডিভাইস থেকে আপনার সব বার্তা ও অবস্থানের ডেটা মুছে ফেলবে। আপনি তাদের অবস্থানে অ্যাক্সেসও হারাবেন।</string>
-    <string name="contacts_delete_my_messages_body">এটি %1$s-এর ডিভাইস থেকে আপনার পাঠানো সব বার্তা মুছে ফেলবে। এটি ফেরানো যাবে না।</string>
-    <string name="contacts_delete_locations_body">এটি %1$s-এর ডিভাইস থেকে আপনার শেয়ার করা সব অবস্থানের ডেটা মুছে ফেলবে। এটি ফেরানো যাবে না।</string>
+    <string name="contacts_delete_my_messages_body">আপনার পাঠানো সব বার্তা %1$s-এর ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</string>
+    <string name="contacts_delete_locations_body">আপনার শেয়ার করা সব অবস্থানের ডেটা %1$s-এর ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">%1$d পরিচিতি সরান</item>
         <item quantity="other">%1$d পরিচিতি সরান</item>
@@ -292,12 +292,12 @@
         <item quantity="other">%1$d পরিচিতি সরাবেন? তাদের অবস্থানের ইতিহাসও স্থানীয়ভাবে মুছে যাবে।</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">এই %1$d পরিচিতির ডিভাইস থেকে আপনার পাঠানো সব বার্তা দূরবর্তীভাবে মুছবেন? এটি ফেরানো যাবে না।</item>
-        <item quantity="other">%1$d পরিচিতির ডিভাইস থেকে আপনার পাঠানো সব বার্তা দূরবর্তীভাবে মুছবেন? এটি ফেরানো যাবে না।</item>
+        <item quantity="one">আপনার পাঠানো সব বার্তা এই পরিচিতির ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</item>
+        <item quantity="other">আপনার পাঠানো সব বার্তা %1$d পরিচিতির ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">এই %1$d পরিচিতির ডিভাইস থেকে আপনার শেয়ার করা সব অবস্থানের ইতিহাস দূরবর্তীভাবে মুছবেন? এটি ফেরানো যাবে না।</item>
-        <item quantity="other">%1$d পরিচিতির ডিভাইস থেকে আপনার শেয়ার করা সব অবস্থানের ইতিহাস দূরবর্তীভাবে মুছবেন? এটি ফেরানো যাবে না।</item>
+        <item quantity="one">আপনার শেয়ার করা সব অবস্থানের ডেটা এই পরিচিতির ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</item>
+        <item quantity="other">আপনার শেয়ার করা সব অবস্থানের ডেটা %1$d পরিচিতির ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।</item>
     </plurals>
 
     <string name="common_continue">চালিয়ে যান</string>

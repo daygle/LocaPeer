@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Contact hernoemen</string>
     <string name="contacts_remove_contact_body">%1$s uit je contacten verwijderen? De locatiegeschiedenis wordt ook lokaal verwijderd.</string>
     <string name="contacts_leave_body">Dit verwijdert je uit de contacten van %1$s en wist al je berichten en locatiegegevens van dat apparaat. Je verliest ook de toegang tot diens locatie.</string>
-    <string name="contacts_delete_my_messages_body">Dit verwijdert alle berichten die je hebt verstuurd van het apparaat van %1$s. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="contacts_delete_locations_body">Dit verwijdert alle locatiegegevens die je hebt gedeeld van het apparaat van %1$s. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="contacts_delete_my_messages_body">Alle berichten die je hebt verstuurd, worden van het apparaat van %1$s verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="contacts_delete_locations_body">Alle locatiegegevens die je hebt gedeeld, worden van het apparaat van %1$s verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Contact verwijderen</item>
         <item quantity="other">%1$d contacten verwijderen</item>

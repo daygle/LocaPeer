@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Byt namn på kontakt</string>
     <string name="contacts_remove_contact_body">Ta bort %1$s från dina kontakter? Platshistoriken raderas också lokalt.</string>
     <string name="contacts_leave_body">Detta tar bort dig från %1$s kontakter och raderar alla dina meddelanden och platsdata från dennes enhet. Du förlorar också åtkomsten till dennes plats.</string>
-    <string name="contacts_delete_my_messages_body">Detta raderar alla meddelanden du skickat från %1$s enhet. Det kan inte ångras.</string>
-    <string name="contacts_delete_locations_body">Detta raderar all platsdata du delat från %1$s enhet. Det kan inte ångras.</string>
+    <string name="contacts_delete_my_messages_body">Alla meddelanden du har skickat raderas från enheten som tillhör %1$s. Det kan inte ångras.</string>
+    <string name="contacts_delete_locations_body">All platsdata du har delat raderas från enheten som tillhör %1$s. Det kan inte ångras.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Ta bort kontakt</item>
         <item quantity="other">Ta bort %1$d kontakter</item>
@@ -292,12 +292,12 @@
         <item quantity="other">Ta bort %1$d kontakter? Deras platshistorik raderas också lokalt.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Fjärradera alla meddelanden du skickat från denna kontakts enhet? Det kan inte ångras.</item>
-        <item quantity="other">Fjärradera alla meddelanden du skickat från %1$d kontakters enheter? Det kan inte ångras.</item>
+        <item quantity="one">Alla meddelanden du har skickat raderas från den här kontaktens enhet. Det kan inte ångras.</item>
+        <item quantity="other">Alla meddelanden du har skickat raderas från %1$d kontakters enheter. Det kan inte ångras.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Fjärradera all platshistorik du delat från denna kontakts enhet? Det kan inte ångras.</item>
-        <item quantity="other">Fjärradera all platshistorik du delat från %1$d kontakters enheter? Det kan inte ångras.</item>
+        <item quantity="one">All platsdata du har delat raderas från den här kontaktens enhet. Det kan inte ångras.</item>
+        <item quantity="other">All platsdata du har delat raderas från %1$d kontakters enheter. Det kan inte ångras.</item>
     </plurals>
 
     <string name="common_continue">Fortsätt</string>

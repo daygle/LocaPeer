@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">સંપર્કનું નામ બદલો</string>
     <string name="contacts_remove_contact_body">%1$s ને તમારા સંપર્કોમાંથી દૂર કરવા છે? તેમનો સ્થાન ઇતિહાસ પણ સ્થાનિક રીતે ડીલીટ કરવામાં આવશે.</string>
     <string name="contacts_leave_body">આ તમને %1$s ના સંપર્કોમાંથી દૂર કરશે અને તેમના ઉપકરણમાંથી તમારા બધા સંદેશાઓ અને સ્થાન ડેટા ડીલીટ કરશે. તમે તેમના સ્થાનની ઍક્સેસ પણ ગુમાવશો.</string>
-    <string name="contacts_delete_my_messages_body">આ તમે %1$s ના ઉપકરણમાંથી મોકલેલા બધા સંદેશાઓ ડીલીટ કરશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
-    <string name="contacts_delete_locations_body">આ તમે %1$s ના ઉપકરણમાંથી શેર કરેલ તમામ સ્થાન ડેટા ડીલીટ કરશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
+    <string name="contacts_delete_my_messages_body">તમે મોકલેલા બધા સંદેશાઓ %1$s ના ઉપકરણમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
+    <string name="contacts_delete_locations_body">તમે શેર કરેલો તમામ સ્થાન ડેટા %1$s ના ઉપકરણમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">%1$d સંપર્ક દૂર કરો</item>
         <item quantity="other">%1$d સંપર્કો દૂર કરો</item>
@@ -292,12 +292,12 @@
         <item quantity="other">%1$d સંપર્કો દૂર કરવા છે? તેમનો સ્થાન ઇતિહાસ પણ સ્થાનિક રીતે ડીલીટ કરવામાં આવશે.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">આ સંપર્કના ઉપકરણમાંથી તમે મોકલેલા બધા સંદેશાઓ રિમોટલી ડીલીટ કરવા છે? આ પૂર્વવત્ કરી શકાશે નહીં.</item>
-        <item quantity="other">%1$d સંપર્કોના ઉપકરણોમાંથી તમે મોકલેલા બધા સંદેશાઓ રિમોટલી ડીલીટ કરવા છે? આ પૂર્વવત્ કરી શકાશે નહીં.</item>
+        <item quantity="one">તમે મોકલેલા બધા સંદેશાઓ આ સંપર્કના ઉપકરણમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</item>
+        <item quantity="other">તમે મોકલેલા બધા સંદેશાઓ %1$d સંપર્કોના ઉપકરણોમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">આ સંપર્કના ઉપકરણમાંથી તમે શેર કરેલ તમામ સ્થાન ઇતિહાસ રિમોટલી ડીલીટ કરવો છે? આ પૂર્વવત્ કરી શકાશે નહીં.</item>
-        <item quantity="other">%1$d સંપર્કોના ઉપકરણોમાંથી તમે શેર કરેલ તમામ સ્થાન ઇતિહાસ રિમોટલી ડીલીટ કરવો છે? આ પૂર્વવત્ કરી શકાશે નહીં.</item>
+        <item quantity="one">તમે શેર કરેલો તમામ સ્થાન ડેટા આ સંપર્કના ઉપકરણમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</item>
+        <item quantity="other">તમે શેર કરેલો તમામ સ્થાન ડેટા %1$d સંપર્કોના ઉપકરણોમાંથી ડીલીટ કરવામાં આવશે. આ પૂર્વવત્ કરી શકાશે નહીં.</item>
     </plurals>
 
     <string name="common_continue">ચાલુ રાખો</string>

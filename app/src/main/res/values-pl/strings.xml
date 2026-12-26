@@ -300,10 +300,10 @@
         <item quantity="other">Usunąć %1$d kontaktu? Historia ich lokalizacji zostanie także usunięta lokalnie.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Zdalnie usunąć wszystkie wiadomości wysłane przez Ciebie z urządzenia tego kontaktu? Tej operacji nie można cofnąć.</item>
-        <item quantity="few">Zdalnie usunąć wszystkie wiadomości wysłane przez Ciebie z urządzeń %1$d kontaktów? Tej operacji nie można cofnąć.</item>
-        <item quantity="many">Zdalnie usunąć wszystkie wiadomości wysłane przez Ciebie z urządzeń %1$d kontaktów? Tej operacji nie można cofnąć.</item>
-        <item quantity="other">Zdalnie usunąć wszystkie wiadomości wysłane przez Ciebie z urządzeń %1$d kontaktów? Tej operacji nie można cofnąć.</item>
+        <item quantity="one">Zdalnie usunąć z urządzenia tego kontaktu wszystkie wiadomości wysłane przez Ciebie? Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Zdalnie usunąć z urządzeń %1$d kontaktów wszystkie wiadomości wysłane przez Ciebie? Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Zdalnie usunąć z urządzeń %1$d kontaktów wszystkie wiadomości wysłane przez Ciebie? Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Zdalnie usunąć z urządzeń %1$d kontaktów wszystkie wiadomości wysłane przez Ciebie? Tej operacji nie można cofnąć.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
         <item quantity="one">Zdalnie usunąć całą udostępnioną przez Ciebie historię lokalizacji z urządzenia tego kontaktu? Tej operacji nie można cofnąć.</item>

@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Têkiliyê ji nû ve nav bike</string>
     <string name="contacts_remove_contact_body">Bila %1$s ji têkiliyên we were rakirin? Dîroka cihê wan dê herêmî jî were jêbirin.</string>
     <string name="contacts_leave_body">Ev dê we ji têkiliyên %1$s rake û hemû peyam û daneyên cihê we ji amûra wan jê bibe. Hûn ê gihîştina cihê wan jî winda bikin.</string>
-    <string name="contacts_delete_my_messages_body">Ev dê hemû peyamên ku we ji amûra %1$s şandine jê bibe. Ev nayê vegerandin.</string>
-    <string name="contacts_delete_locations_body">Ev dê hemû daneyên cih ên ku we ji amûra %1$s parve kirine jê bibe. Ev nayê vegerandin.</string>
+    <string name="contacts_delete_my_messages_body">Hemû peyamên ku we şandine dê ji amûra %1$s werin jêbirin. Ev nayê vegerandin.</string>
+    <string name="contacts_delete_locations_body">Hemû daneyên cih ên ku we parve kirine dê ji amûra %1$s werin jêbirin. Ev nayê vegerandin.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Têkiliyê Rake</item>
         <item quantity="other">%1$d Têkiliyan Rake</item>
@@ -292,12 +292,12 @@
         <item quantity="other">%1$d têkiliyan rake? Dîroka cihê wan dê herêmî jî were jêbirin.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Hemû peyamên ku we ji amûra vê têkiliyê şandine ji dûr ve jê bibe? Ev nayê vegerandin.</item>
-        <item quantity="other">Hemû peyamên ku we ji amûrên %1$d têkiliyan şandine ji dûr ve jê bibe? Ev nayê vegerandin.</item>
+        <item quantity="one">Hemû peyamên ku we şandine dê ji amûra vê têkiliyê werin jêbirin. Ev nayê vegerandin.</item>
+        <item quantity="other">Hemû peyamên ku we şandine dê ji amûrên %1$d têkiliyan werin jêbirin. Ev nayê vegerandin.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Hemû dîroka cihê ku we ji amûra vê têkiliyê parve kiriye ji dûr ve jê bibe? Ev nayê vegerandin.</item>
-        <item quantity="other">Hemû dîroka cihê ku we ji amûrên %1$d têkiliyan parve kiriye ji dûr ve jê bibe? Ev nayê vegerandin.</item>
+        <item quantity="one">Hemû daneyên cih ên ku we parve kirine dê ji amûra vê têkiliyê werin jêbirin. Ev nayê vegerandin.</item>
+        <item quantity="other">Hemû daneyên cih ên ku we parve kirine dê ji amûrên %1$d têkiliyan werin jêbirin. Ev nayê vegerandin.</item>
     </plurals>
 
     <string name="common_continue">Berdewam bike</string>

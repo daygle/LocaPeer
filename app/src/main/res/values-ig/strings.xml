@@ -279,8 +279,8 @@
     <string name="contacts_rename_title">Nye kọntaktị aha ọzọ</string>
     <string name="contacts_remove_contact_body">Wepụ %1$s na kọntaktị gị? A ga-ehichapụ akụkọ ebe ha n\'ime ngwaọrụ.</string>
     <string name="contacts_leave_body">Nke a ga-ewepụ gị na kọntaktị %1$s wee hichapụ ozi gị niile na data ebe gị na ngwaọrụ ha. Ị ga-atụfu ohere ịnweta ebe ha nọ.</string>
-    <string name="contacts_delete_my_messages_body">Nke a ga-ehichapụ ozi niile ị siri na ngwaọrụ %1$s zipụ. Nke a enweghị ike ihichapụ ya.</string>
-    <string name="contacts_delete_locations_body">Nke a ga-ehichapụ data ebe niile ị kesara na ngwaọrụ %1$s. Nke a enweghị ike ihichapụ ya.</string>
+    <string name="contacts_delete_my_messages_body">Na ngwaọrụ %1$s, a ga-ehichapụ ozi niile i zipụrụ. A gaghị eweghachi ya.</string>
+    <string name="contacts_delete_locations_body">Na ngwaọrụ %1$s, a ga-ehichapụ data ebe niile ị kesara. A gaghị eweghachi ya.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Wepụ kọntaktị %1$d</item>
     </plurals>
@@ -288,10 +288,10 @@
         <item quantity="other">Wepụ kọntaktị %1$d? A ga-ehichapụ akụkọ ebe ha n\'ime ngwaọrụ.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">Hichapụ ozi niile ị siri na ngwaọrụ kọntaktị %1$d zipụ n\'ebe dị anya? Nke a enweghị ike ihichapụ ya.</item>
+        <item quantity="other">Na ngwaọrụ kọntaktị %1$d, a ga-ehichapụ ozi niile i zipụrụ. A gaghị eweghachi ya.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">Hichapụ akụkọ ebe niile ị kesara na ngwaọrụ kọntaktị %1$d zipụ n\'ebe dị anya? Nke a enweghị ike ihichapụ ya.</item>
+        <item quantity="other">Na ngwaọrụ kọntaktị %1$d, a ga-ehichapụ data ebe niile ị kesara. A gaghị eweghachi ya.</item>
     </plurals>
 
     <string name="common_continue">Gaa n\'ihu</string>

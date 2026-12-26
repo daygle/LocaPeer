@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">እውቂያውን እንደገና ይሰይሙ</string>
     <string name="contacts_remove_contact_body">%1$sን ከእውቂያዎችዎ ያስወግዱ? የአካባቢ ታሪካቸውም በመሣሪያው ውስጥ ይጠፋል።</string>
     <string name="contacts_leave_body">ይህ እርስዎን ከ%1$s እውቂያዎች ያስወግዳል እና ሁሉንም መልእክቶችዎን እና የአካባቢ ውሂብዎን ከመሣሪያቸው ያጠፋል። እንዲሁም አካባቢያቸውን ማየት አይችሉም።</string>
-    <string name="contacts_delete_my_messages_body">ይህ ከ%1$s መሣሪያ የላኳቸውን ሁሉንም መልእክቶች ያጠፋል። ይህ ሊመለስ አይችልም።</string>
-    <string name="contacts_delete_locations_body">ይህ ከ%1$s መሣሪያ ያጋሯቸውን ሁሉንም የአካባቢ ውሂብ ያጠፋል። ይህ ሊመለስ አይችልም።</string>
+    <string name="contacts_delete_my_messages_body">የላኳቸው ሁሉም መልእክቶች ከ%1$s መሣሪያ ይጠፋሉ። ይህ ሊመለስ አይችልም።</string>
+    <string name="contacts_delete_locations_body">ያጋሩት የአካባቢ ውሂብ ሁሉ ከ%1$s መሣሪያ ይጠፋል። ይህ ሊመለስ አይችልም።</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">%1$d እውቂያን ያስወግዱ</item>
         <item quantity="other">%1$d እውቂያዎችን ያስወግዱ</item>
@@ -292,12 +292,12 @@
         <item quantity="other">%1$d እውቂያዎችን ያስወግዱ? የአካባቢ ታሪካቸውም በመሣሪያው ውስጥ ይጠፋል።</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">ከዚህ እውቂያ መሣሪያ የላኳቸውን መልእክቶች በሙሉ በርቀት ያጥፉ? ይህ ሊመለስ አይችልም።</item>
-        <item quantity="other">ከ%1$d እውቂያዎች መሣሪያ የላኳቸውን መልእክቶች በሙሉ በርቀት ያጥፉ? ይህ ሊመለስ አይችልም።</item>
+        <item quantity="one">የላኳቸው ሁሉም መልእክቶች ከዚህ እውቂያ መሣሪያ ይጠፋሉ። ይህ ሊመለስ አይችልም።</item>
+        <item quantity="other">የላኳቸው ሁሉም መልእክቶች ከ%1$d እውቂያዎች መሣሪያዎች ይጠፋሉ። ይህ ሊመለስ አይችልም።</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">ለዚህ እውቂያ ያጋሩትን የአካባቢ ታሪክ በሙሉ በርቀት ያጥፉ? ይህ ሊመለስ አይችልም።</item>
-        <item quantity="other">ለ%1$d እውቂያዎች ያጋሩትን የአካባቢ ታሪክ በሙሉ በርቀት ያጥፉ? ይህ ሊመለስ አይችልም።</item>
+        <item quantity="one">ያጋሩት የአካባቢ ውሂብ ሁሉ ከዚህ እውቂያ መሣሪያ ይጠፋል። ይህ ሊመለስ አይችልም።</item>
+        <item quantity="other">ያጋሩት የአካባቢ ውሂብ ሁሉ ከ%1$d እውቂያዎች መሣሪያዎች ይጠፋል። ይህ ሊመለስ አይችልም።</item>
     </plurals>
 
     <string name="common_continue">ቀጥል</string>

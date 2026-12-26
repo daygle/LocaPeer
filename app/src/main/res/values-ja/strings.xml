@@ -279,8 +279,8 @@
     <string name="contacts_rename_title">連絡先の名前を変更</string>
     <string name="contacts_remove_contact_body">%1$sを連絡先から削除しますか？相手の位置履歴もローカルから削除されます。</string>
     <string name="contacts_leave_body">これにより、あなたは%1$sの連絡先から削除され、相手のデバイスからあなたのメッセージと位置データがすべて削除されます。また、相手の位置情報へのアクセス権も失われます。</string>
-    <string name="contacts_delete_my_messages_body">%1$sのデバイスから送信したすべてのメッセージが削除されます。この操作は取り消せません。</string>
-    <string name="contacts_delete_locations_body">%1$sのデバイスから共有したすべての位置データが削除されます。この操作は取り消せません。</string>
+    <string name="contacts_delete_my_messages_body">あなたが送信したすべてのメッセージが%1$sのデバイスから削除されます。この操作は取り消せません。</string>
+    <string name="contacts_delete_locations_body">あなたが共有したすべての位置データが%1$sのデバイスから削除されます。この操作は取り消せません。</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">%1$d 件の連絡先を削除</item>
     </plurals>
@@ -288,10 +288,10 @@
         <item quantity="other">%1$d 件の連絡先を削除しますか？位置履歴もローカルから削除されます。</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">この%1$d件の連絡先のデバイスから送信したすべてのメッセージをリモート削除しますか？この操作は取り消せません。</item>
+        <item quantity="other">あなたが送信したすべてのメッセージが%1$d件の連絡先のデバイスから削除されます。この操作は取り消せません。</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">この%1$d件の連絡先のデバイスから共有したすべての位置履歴をリモート削除しますか？この操作は取り消せません。</item>
+        <item quantity="other">あなたが共有したすべての位置データが%1$d件の連絡先のデバイスから削除されます。この操作は取り消せません。</item>
     </plurals>
 
     <string name="common_continue">続行</string>

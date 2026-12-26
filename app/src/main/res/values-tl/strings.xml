@@ -281,8 +281,8 @@
     <string name="contacts_rename_title">Palitan ang Pangalan ng Contact</string>
     <string name="contacts_remove_contact_body">Alisin si %1$s sa iyong mga contact? Buburahin din nang lokal ang kanyang kasaysayan ng lokasyon.</string>
     <string name="contacts_leave_body">Aalisin ka nito sa mga contact ni %1$s at buburahin ang lahat ng iyong mensahe at data ng lokasyon mula sa kanyang device. Mawawala rin ang iyong access sa kanyang lokasyon.</string>
-    <string name="contacts_delete_my_messages_body">Buburahin nito ang lahat ng mensaheng ipinadala mo mula sa device ni %1$s. Hindi ito maibabalik.</string>
-    <string name="contacts_delete_locations_body">Buburahin nito ang lahat ng data ng lokasyong ibinahagi mo mula sa device ni %1$s. Hindi ito maibabalik.</string>
+    <string name="contacts_delete_my_messages_body">Buburahin mula sa device ni %1$s ang lahat ng mensaheng ipinadala mo. Hindi ito maibabalik.</string>
+    <string name="contacts_delete_locations_body">Buburahin mula sa device ni %1$s ang lahat ng data ng lokasyong ibinahagi mo. Hindi ito maibabalik.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Alisin ang Contact</item>
         <item quantity="other">Alisin ang %1$d Contact</item>
@@ -292,12 +292,12 @@
         <item quantity="other">Alisin ang %1$d contact? Buburahin din nang lokal ang kanilang kasaysayan ng lokasyon.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Remote na burahin ang lahat ng mensaheng ipinadala mo mula sa device ng contact na ito? Hindi ito maibabalik.</item>
-        <item quantity="other">Remote na burahin ang lahat ng mensaheng ipinadala mo mula sa mga device ng %1$d contact? Hindi ito maibabalik.</item>
+        <item quantity="one">Buburahin mula sa device ng contact na ito ang lahat ng mensaheng ipinadala mo. Hindi ito maibabalik.</item>
+        <item quantity="other">Buburahin mula sa mga device ng %1$d contact ang lahat ng mensaheng ipinadala mo. Hindi ito maibabalik.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Remote na burahin ang lahat ng kasaysayan ng lokasyong ibinahagi mo mula sa device ng contact na ito? Hindi ito maibabalik.</item>
-        <item quantity="other">Remote na burahin ang lahat ng kasaysayan ng lokasyong ibinahagi mo mula sa mga device ng %1$d contact? Hindi ito maibabalik.</item>
+        <item quantity="one">Buburahin mula sa device ng contact na ito ang lahat ng data ng lokasyong ibinahagi mo. Hindi ito maibabalik.</item>
+        <item quantity="other">Buburahin mula sa mga device ng %1$d contact ang lahat ng data ng lokasyong ibinahagi mo. Hindi ito maibabalik.</item>
     </plurals>
 
     <string name="common_continue">Magpatuloy</string>

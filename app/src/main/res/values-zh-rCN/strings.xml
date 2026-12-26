@@ -279,8 +279,8 @@
     <string name="contacts_rename_title">重命名联系人</string>
     <string name="contacts_remove_contact_body">从您的联系人中移除 %1$s？其位置历史也将被从本地删除。</string>
     <string name="contacts_leave_body">这将从 %1$s 的联系人中移除您，并从其设备中删除您的所有消息和位置数据。您也将失去对其位置的访问权限。</string>
-    <string name="contacts_delete_my_messages_body">这将删除您从 %1$s 的设备发送的所有消息。此操作无法撤销。</string>
-    <string name="contacts_delete_locations_body">这将删除您从 %1$s 的设备共享的所有位置数据。此操作无法撤销。</string>
+    <string name="contacts_delete_my_messages_body">您发送的所有消息都将从 %1$s 的设备上删除。此操作无法撤销。</string>
+    <string name="contacts_delete_locations_body">您共享的所有位置数据都将从 %1$s 的设备上删除。此操作无法撤销。</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">移除 %1$d 个联系人</item>
     </plurals>
@@ -288,10 +288,10 @@
         <item quantity="other">移除 %1$d 个联系人？他们的位置历史也将被从本地删除。</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">远程删除您从这 %1$d 个联系人的设备上发送的所有消息？此操作无法撤销。</item>
+        <item quantity="other">您发送的所有消息都将从 %1$d 个联系人的设备上删除。此操作无法撤销。</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">远程删除您从这 %1$d 个联系人的设备上共享的所有位置历史？此操作无法撤销。</item>
+        <item quantity="other">您共享的所有位置数据都将从 %1$d 个联系人的设备上删除。此操作无法撤销。</item>
     </plurals>
 
     <string name="common_continue">继续</string>

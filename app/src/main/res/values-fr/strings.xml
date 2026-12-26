@@ -282,8 +282,8 @@
     <string name="contacts_rename_title">Renommer le contact</string>
     <string name="contacts_remove_contact_body">Retirer %1$s de vos contacts ? Son historique de localisation sera également supprimé localement.</string>
     <string name="contacts_leave_body">Cela vous retirera des contacts de %1$s et supprimera tous vos messages et données de localisation de son appareil. Vous perdrez également l\'accès à sa localisation.</string>
-    <string name="contacts_delete_my_messages_body">Cela supprimera tous les messages que vous avez envoyés depuis l\'appareil de %1$s. Cette action est irréversible.</string>
-    <string name="contacts_delete_locations_body">Cela supprimera toutes les données de localisation que vous avez partagées depuis l\'appareil de %1$s. Cette action est irréversible.</string>
+    <string name="contacts_delete_my_messages_body">Tous les messages que vous avez envoyés seront supprimés de l\'appareil de %1$s. Cette action est irréversible.</string>
+    <string name="contacts_delete_locations_body">Toutes les données de localisation que vous avez partagées seront supprimées de l\'appareil de %1$s. Cette action est irréversible.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="one">Retirer le contact</item>
         <item quantity="other">Retirer %1$d contacts</item>
@@ -293,12 +293,12 @@
         <item quantity="other">Retirer %1$d contacts ? Leurs historiques de localisation seront également supprimés localement.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="one">Supprimer à distance tous les messages que vous avez envoyés depuis l\'appareil de ce contact ? Cette action est irréversible.</item>
-        <item quantity="other">Supprimer à distance tous les messages que vous avez envoyés depuis les appareils de %1$d contacts ? Cette action est irréversible.</item>
+        <item quantity="one">Tous les messages que vous avez envoyés seront supprimés de l\'appareil de ce contact. Cette action est irréversible.</item>
+        <item quantity="other">Tous les messages que vous avez envoyés seront supprimés des appareils de %1$d contacts. Cette action est irréversible.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="one">Supprimer à distance tout l\'historique de localisation que vous avez partagé depuis l\'appareil de ce contact ? Cette action est irréversible.</item>
-        <item quantity="other">Supprimer à distance tout l\'historique de localisation que vous avez partagé depuis les appareils de %1$d contacts ? Cette action est irréversible.</item>
+        <item quantity="one">Toutes les données de localisation que vous avez partagées seront supprimées de l\'appareil de ce contact. Cette action est irréversible.</item>
+        <item quantity="other">Toutes les données de localisation que vous avez partagées seront supprimées des appareils de %1$d contacts. Cette action est irréversible.</item>
     </plurals>
 
     <string name="common_continue">Continuer</string>

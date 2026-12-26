@@ -279,8 +279,8 @@
     <string name="contacts_rename_title">Yí Orúkọ Ojúlùmọ̀ Padà</string>
     <string name="contacts_remove_contact_body">Yọ %1$s kúrò nínú àwọn ojúlùmọ̀ rẹ? Ìtàn ipò wọn yóò parẹ́ pátápátá sínú ẹ̀rọ yìí.</string>
     <string name="contacts_leave_body">Èyí yóò yọ ọ́ kúrò nínú àwọn ojúlùmọ̀ %1$s yóò sì pa gbogbo ifiranṣẹ rẹ àti data ipò rẹ rẹ́ lórí ẹ̀rọ wọn. O kò ní le rí ipò wọn mọ́.</string>
-    <string name="contacts_delete_my_messages_body">Èyí yóò pa gbogbo ifiranṣẹ tí o ránṣẹ́ láti inú ẹ̀rọ %1$s rẹ́. Èyí kò ní le padà bọ̀.</string>
-    <string name="contacts_delete_locations_body">Èyí yóò pa gbogbo data ipò tí o pín láti inú ẹ̀rọ %1$s rẹ́. Èyí kò ní le padà bọ̀.</string>
+    <string name="contacts_delete_my_messages_body">A ó pa gbogbo ifiranṣẹ tí o fi ránṣẹ́ rẹ́ lórí ẹ̀rọ %1$s. Èyí kò ní le padà bọ̀.</string>
+    <string name="contacts_delete_locations_body">A ó pa gbogbo data ipò tí o pín rẹ́ lórí ẹ̀rọ %1$s. Èyí kò ní le padà bọ̀.</string>
     <plurals name="contacts_bulk_remove_title">
         <item quantity="other">Yọ àwọn ojúlùmọ̀ %1$d kúrò</item>
     </plurals>
@@ -288,10 +288,10 @@
         <item quantity="other">Yọ àwọn ojúlùmọ̀ %1$d kúrò? Ìtàn ipò wọn yóò parẹ́ pátápátá sínú ẹ̀rọ yìí.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_messages_body">
-        <item quantity="other">Pa gbogbo ifiranṣẹ tí o ránṣẹ́ láti inú ẹ̀rọ àwọn ojúlùmọ̀ %1$d rẹ́? Èyí kò ní le padà bọ̀.</item>
+        <item quantity="other">A ó pa gbogbo ifiranṣẹ tí o fi ránṣẹ́ rẹ́ lórí ẹ̀rọ àwọn ojúlùmọ̀ %1$d. Èyí kò ní le padà bọ̀.</item>
     </plurals>
     <plurals name="contacts_bulk_delete_locations_body">
-        <item quantity="other">Pa gbogbo ìtàn ipò tí o pín láti inú ẹ̀rọ àwọn ojúlùmọ̀ %1$d rẹ́? Èyí kò ní le padà bọ̀.</item>
+        <item quantity="other">A ó pa gbogbo data ipò tí o pín rẹ́ lórí ẹ̀rọ àwọn ojúlùmọ̀ %1$d. Èyí kò ní le padà bọ̀.</item>
     </plurals>
 
     <string name="common_continue">Tẹ̀ síwájú</string>
