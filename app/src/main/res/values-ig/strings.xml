@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">Onye nlekọta gị jụrụ arịrịọ ahụ - agbanyụrụ ọnọdụ nlekọta</string>
     <string name="notif_tracking_alert_title">Mkpu Nleba anya</string>
     <string name="notif_live_watch_title">%1$s na-ele gị ndụ</string>
+    <string name="notif_watch_title">%1$s na-ele ebe ị nọ</string>
     <string name="notif_live_watch_text">A na-emelite ọnọdụ gị ozugbo.</string>
     <string name="notif_live_watch_text_low_battery">Akwụsịtụrụ mmelite ndụ ka batrị gị dị ala.</string>
     <string name="notif_tracking_proximity">%1$s nwetara mkpu nso gbasara gị</string>

@@ -743,6 +743,7 @@
     <string name="notif_supervised_declined_text">Votre superviseur a refusé la demande - le mode supervisé a été désactivé</string>
     <string name="notif_tracking_alert_title">Alerte de suivi</string>
     <string name="notif_live_watch_title">%1$s vous regarde en direct</string>
+    <string name="notif_watch_title">%1$s regarde votre position</string>
     <string name="notif_live_watch_text">Votre position est mise à jour en temps réel.</string>
     <string name="notif_live_watch_text_low_battery">Les mises à jour en direct sont suspendues tant que votre batterie est faible.</string>
     <string name="notif_tracking_proximity">%1$s a reçu une alerte de proximité vous concernant</string>

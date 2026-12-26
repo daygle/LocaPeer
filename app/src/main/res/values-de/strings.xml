@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Ihr Betreuer hat die Anfrage abgelehnt - der betreute Modus wurde deaktiviert</string>
     <string name="notif_tracking_alert_title">Verfolgungswarnung</string>
     <string name="notif_live_watch_title">%1$s sieht dich live an</string>
+    <string name="notif_watch_title">%1$s sieht sich deinen Standort an</string>
     <string name="notif_live_watch_text">Dein Standort wird in Echtzeit aktualisiert.</string>
     <string name="notif_live_watch_text_low_battery">Live-Aktualisierungen sind pausiert, solange dein Akku schwach ist.</string>
     <string name="notif_tracking_proximity">%1$s hat eine Annäherungswarnung über Sie erhalten</string>

@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Tinanggihan ng iyong superbisor ang kahilingan - na-disable ang supervised mode</string>
     <string name="notif_tracking_alert_title">Alerto sa Pagtunton</string>
     <string name="notif_live_watch_title">Tinitingnan ka ni %1$s nang live</string>
+    <string name="notif_watch_title">Tinitingnan ni %1$s ang lokasyon mo</string>
     <string name="notif_live_watch_text">Nag-a-update ang iyong lokasyon nang real time.</string>
     <string name="notif_live_watch_text_low_battery">Naka-pause ang mga live na update habang mahina ang iyong baterya.</string>
     <string name="notif_tracking_proximity">Nakatanggap si %1$s ng proximity alert tungkol sa iyo</string>

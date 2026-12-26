@@ -768,6 +768,7 @@
     <string name="notif_supervised_declined_text">Dohlížitel žádost odmítl - režim pod dohledem byl vypnut</string>
     <string name="notif_tracking_alert_title">Upozornění na sledování</string>
     <string name="notif_live_watch_title">%1$s vás sleduje živě</string>
+    <string name="notif_watch_title">%1$s si prohlíží vaši polohu</string>
     <string name="notif_live_watch_text">Vaše poloha se aktualizuje v reálném čase.</string>
     <string name="notif_live_watch_text_low_battery">Živé aktualizace jsou pozastaveny, dokud je baterie slabá.</string>
     <string name="notif_tracking_proximity">%1$s obdržel(a) upozornění na vaši blízkost</string>

@@ -49,7 +49,7 @@ class LiveViewEvents @Inject constructor(
         // Not sharing at all right now (sharing off, or outside the global schedule): no
         // live updates can flow, so there is no lease to grant - and nothing to tell the
         // user ("watched live") that wouldn't be false.
-        if (!settings.allowLiveBoost || !settings.canShareRoutineLocation) return
+        if (!settings.canShareRoutineLocation) return
         val peer = peerDao.getPeer(event.pubkey) ?: return
         // Only meaningful for a contact we send location to; boosting for anyone else
         // would change nothing they can see.
@@ -93,6 +93,12 @@ class LiveViewEvents @Inject constructor(
             )
         ) return
 
+        // Without Live Boost there is no lease to grant, but they are looking all the same.
+        if (!settings.allowLiveBoost) {
+            if (startsViewing(event.pubkey)) alertNewWatcher(peer, live = false)
+            return
+        }
+
         val grant = liveViewRegistry.grant(event.pubkey)
         if (grant == com.locapeer.beacon.LiveViewRegistry.Grant.REFUSED) {
             // Refused: this viewer's session reached LIVE_VIEW_MAX_SESSION_MS.
@@ -101,7 +107,7 @@ class LiveViewEvents @Inject constructor(
         }
         // Only the first viewer: while already live the service re-reads the registry every 5s.
         if (grant == com.locapeer.beacon.LiveViewRegistry.Grant.FIRST_VIEWER) nudgeLiveView()
-        if (grant != com.locapeer.beacon.LiveViewRegistry.Grant.RENEWED) alertNewWatcher(peer)
+        if (grant != com.locapeer.beacon.LiveViewRegistry.Grant.RENEWED) alertNewWatcher(peer, live = true)
         Log.d(TAG, "Live-view request granted for ${event.pubkey}")
     }
 
@@ -110,12 +116,22 @@ class LiveViewEvents @Inject constructor(
     // viewer pubkey -> elapsedRealtime of the last "watching you" alert, for the cooldown.
     private val lastWatchAlertAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
+    // viewer pubkey -> elapsedRealtime of their last request while Live Boost is off.
+    private val lastUnboostedRequestAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** Whether this request begins a viewing session, as the registry tells them apart, rather than continuing one. */
+    private fun startsViewing(viewer: String): Boolean {
+        val now = android.os.SystemClock.elapsedRealtime()
+        val last = lastUnboostedRequestAt.put(viewer, now)
+        return last == null || now - last > com.locapeer.beacon.LIVE_VIEW_SESSION_GAP_MS
+    }
+
     /**
-     * Tell the user a contact has just started watching them live (selected their pin), if
-     * they opted in. Shares the gates of the other alerts (global alert switch, quiet hours)
+     * Tell the user a contact has just started watching them (selected their pin), if they opted
+     * in. [live] is whether that speeds up their updates. Shares the gates of the other alerts (global alert switch, quiet hours)
      * and is rate-limited per contact by [LIVE_WATCH_ALERT_COOLDOWN_MS].
      */
-    private suspend fun alertNewWatcher(peer: PeerEntity) {
+    private suspend fun alertNewWatcher(peer: PeerEntity, live: Boolean) {
         val settings = prefs.settings.first()
         if (!settings.notifyWhenWatched || !settings.alertNotificationsEnabled) return
         if (com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)) return
@@ -137,14 +153,17 @@ class LiveViewEvents @Inject constructor(
         val pi = PendingIntent.getActivity(context, NOTIF_ID_LIVE_WATCH, intent, PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
             .setSmallIcon(R.drawable.ic_notif_location)
-            .setContentTitle(context.getString(R.string.notif_live_watch_title, name))
+            .setContentTitle(
+                context.getString(if (live) R.string.notif_live_watch_title else R.string.notif_watch_title, name)
+            )
             // Below 20% battery live mode is suppressed (battery protection wins), so don't
             // claim a real-time stream that isn't happening.
             .setContentText(
-                context.getString(
-                    if (isBatteryLow()) R.string.notif_live_watch_text_low_battery
-                    else R.string.notif_live_watch_text
-                )
+                when {
+                    !live -> null
+                    isBatteryLow() -> context.getString(R.string.notif_live_watch_text_low_battery)
+                    else -> context.getString(R.string.notif_live_watch_text)
+                }
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pi)

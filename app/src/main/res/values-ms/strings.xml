@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">Penyelia anda menolak permintaan - mod diselia telah dimatikan</string>
     <string name="notif_tracking_alert_title">Amaran Penjejakan</string>
     <string name="notif_live_watch_title">%1$s sedang melihat anda secara langsung</string>
+    <string name="notif_watch_title">%1$s sedang melihat lokasi anda</string>
     <string name="notif_live_watch_text">Lokasi anda dikemas kini dalam masa nyata.</string>
     <string name="notif_live_watch_text_low_battery">Kemas kini langsung dijeda semasa bateri anda lemah.</string>
     <string name="notif_tracking_proximity">%1$s menerima amaran jarak dekat mengenai anda</string>

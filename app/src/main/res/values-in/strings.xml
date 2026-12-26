@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">Pengawas Anda menolak permintaan - mode terawasi telah dinonaktifkan</string>
     <string name="notif_tracking_alert_title">Peringatan Pelacakan</string>
     <string name="notif_live_watch_title">%1$s sedang melihat Anda secara langsung</string>
+    <string name="notif_watch_title">%1$s sedang melihat lokasi Anda</string>
     <string name="notif_live_watch_text">Lokasi Anda diperbarui secara real time.</string>
     <string name="notif_live_watch_text_low_battery">Pembaruan langsung dijeda selama baterai Anda lemah.</string>
     <string name="notif_tracking_proximity">%1$s menerima peringatan jarak dekat tentang Anda</string>

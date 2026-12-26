@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">監視者がリクエストを拒否しました - 監視モードは無効になりました</string>
     <string name="notif_tracking_alert_title">追跡アラート</string>
     <string name="notif_live_watch_title">%1$s があなたをライブで見ています</string>
+    <string name="notif_watch_title">%1$s があなたの位置を見ています</string>
     <string name="notif_live_watch_text">位置情報がリアルタイムで更新されています。</string>
     <string name="notif_live_watch_text_low_battery">バッテリー残量が少ないため、ライブ更新は一時停止中です。</string>
     <string name="notif_tracking_proximity">%1$sがあなたに関する近接アラートを受信しました</string>

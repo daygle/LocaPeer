@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">તમારા સુપરવાઇઝરે વિનંતી નકારી દીધી છે - સુપરવાઇઝ્ડ મોડ નિષ્ક્રિય કરવામાં આવ્યો છે</string>
     <string name="notif_tracking_alert_title">ટ્રેકિંગ ચેતવણી</string>
     <string name="notif_live_watch_title">%1$s તમને લાઇવ જોઈ રહ્યા છે</string>
+    <string name="notif_watch_title">%1$s તમારું સ્થાન જોઈ રહ્યા છે</string>
     <string name="notif_live_watch_text">તમારું સ્થાન રીઅલ ટાઇમમાં અપડેટ થઈ રહ્યું છે.</string>
     <string name="notif_live_watch_text_low_battery">તમારી બૅટરી ઓછી હોવાથી લાઇવ અપડેટ થોભાવેલ છે.</string>
     <string name="notif_tracking_proximity">તમારા વિશે %1$s ને નિકટતા ચેતવણી મળી છે</string>

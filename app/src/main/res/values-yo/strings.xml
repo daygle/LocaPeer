@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">Olùbójútó rẹ kọ̀ - ipo ìbójútó ti pá</string>
     <string name="notif_tracking_alert_title">Mkpu Nleba anya</string>
     <string name="notif_live_watch_title">%1$s ń wò ọ́ láàyè</string>
+    <string name="notif_watch_title">%1$s ń wo ibi tí o wà</string>
     <string name="notif_live_watch_text">Ibi tí o wà ń ṣe ìmúdójúìwọ̀n ní àkókò gidi.</string>
     <string name="notif_live_watch_text_low_battery">A ti dá ìmúdójúìwọ̀n láàyè dúró nígbà tí bátìrì rẹ bá lọ sílẹ̀.</string>
     <string name="notif_tracking_proximity">%1$s nwetara mkpu nso gbasara gị</string>

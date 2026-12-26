@@ -729,6 +729,7 @@
     <string name="notif_supervised_declined_text">您的監督者拒絕了要求 - 受監督模式已停用</string>
     <string name="notif_tracking_alert_title">追蹤警示</string>
     <string name="notif_live_watch_title">%1$s 正在即時查看你</string>
+    <string name="notif_watch_title">%1$s 正在查看你的位置</string>
     <string name="notif_live_watch_text">你的位置正在即時更新。</string>
     <string name="notif_live_watch_text_low_battery">電量不足期間，即時更新已暫停。</string>
     <string name="notif_tracking_proximity">%1$s 收到了關於您的鄰近警示</string>

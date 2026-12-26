@@ -741,6 +741,7 @@
     <string name="notif_supervised_declined_text">Seu supervisor recusou a solicitação - o modo supervisionado foi desativado</string>
     <string name="notif_tracking_alert_title">Alerta de Rastreamento</string>
     <string name="notif_live_watch_title">%1$s está a vê-lo ao vivo</string>
+    <string name="notif_watch_title">%1$s está a ver a sua localização</string>
     <string name="notif_live_watch_text">A sua localização está a ser atualizada em tempo real.</string>
     <string name="notif_live_watch_text_low_battery">As atualizações ao vivo estão em pausa enquanto a bateria estiver fraca.</string>
     <string name="notif_tracking_proximity">%1$s recebeu um alerta de proximidade sobre você</string>

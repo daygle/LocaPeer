@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Msimamizi wako amekataa ombi - hali ya kusimamiwa imezimwa</string>
     <string name="notif_tracking_alert_title">Arifa ya Ufuatiliaji</string>
     <string name="notif_live_watch_title">%1$s anakutazama moja kwa moja</string>
+    <string name="notif_watch_title">%1$s anatazama mahali ulipo</string>
     <string name="notif_live_watch_text">Eneo lako linasasishwa papo hapo.</string>
     <string name="notif_live_watch_text_low_battery">Masasisho ya moja kwa moja yamesitishwa wakati betri yako iko chini.</string>
     <string name="notif_tracking_proximity">%1$s amepokea arifa ya ukaribu kukuhusu</string>

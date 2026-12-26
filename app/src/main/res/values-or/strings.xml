@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">ଆପଣଙ୍କ ପର୍ଯ୍ୟବେକ୍ଷକ ଅନୁରୋଧ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିଛନ୍ତି - ତଦାରଖ ମୋଡ୍ ଅକ୍ଷମ ହୋଇଛି</string>
     <string name="notif_tracking_alert_title">ଟ୍ରାକିଂ ସତର୍କତା</string>
     <string name="notif_live_watch_title">%1$s ଆପଣଙ୍କୁ ଲାଇଭ୍ ଦେଖୁଛନ୍ତି</string>
+    <string name="notif_watch_title">%1$s ଆପଣଙ୍କ ସ୍ଥାନ ଦେଖୁଛନ୍ତି</string>
     <string name="notif_live_watch_text">ଆପଣଙ୍କ ଅବସ୍ଥାନ ରିଅଲ୍ ଟାଇମରେ ଅପଡେଟ୍ ହେଉଛି।</string>
     <string name="notif_live_watch_text_low_battery">ଆପଣଙ୍କ ବ୍ୟାଟେରୀ କମ୍ ଥିବା ବେଳେ ଲାଇଭ୍ ଅପଡେଟ୍ ବିରତ ରହିଛି।</string>
     <string name="notif_tracking_proximity">%1$s ଆପଣଙ୍କ ବିଷୟରେ ଏକ ନିକଟତରତା ସତର୍କତା ପାଇଛନ୍ତି</string>

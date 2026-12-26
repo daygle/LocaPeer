@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">To\'ataan kee gaaffii diddeera - modiin to\'annoo cufameera</string>
     <string name="notif_tracking_alert_title">Akeekkachiisa Hordoffii</string>
     <string name="notif_live_watch_title">%1$s kallattiin si ilaalaa jira</string>
+    <string name="notif_watch_title">%1$s bakka ati jirtu ilaalaa jira</string>
     <string name="notif_live_watch_text">Iddoon kee yeroo dhugaatti haaromfamaa jira.</string>
     <string name="notif_live_watch_text_low_battery">Yeroo baatiriin kee gadi aanaa taʼetti haaromsi kallattii dhaabbateera.</string>
     <string name="notif_tracking_proximity">%1$s akeekkachiisa dhiheenyaa waa\'ee kee argateera</string>

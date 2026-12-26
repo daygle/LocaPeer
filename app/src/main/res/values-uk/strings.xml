@@ -768,6 +768,7 @@
     <string name="notif_supervised_declined_text">Наглядач відхилив запит - контрольований режим вимкнено</string>
     <string name="notif_tracking_alert_title">Оповіщення про стеження</string>
     <string name="notif_live_watch_title">%1$s дивиться на вас наживо</string>
+    <string name="notif_watch_title">%1$s переглядає ваше місцезнаходження</string>
     <string name="notif_live_watch_text">Ваше місцезнаходження оновлюється в реальному часі.</string>
     <string name="notif_live_watch_text_low_battery">Оновлення наживо призупинено, поки батарея розряджена.</string>
     <string name="notif_tracking_proximity">%1$s отримав(-ла) оповіщення про ваше наближення</string>

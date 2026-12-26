@@ -742,6 +742,7 @@
     <string name="notif_supervised_declined_text">Ο επόπτης απέρριψε το αίτημα - η εποπτευόμενη λειτουργία απενεργοποιήθηκε</string>
     <string name="notif_tracking_alert_title">Ειδοποίηση παρακολούθησης</string>
     <string name="notif_live_watch_title">Ο/Η %1$s σας παρακολουθεί ζωντανά</string>
+    <string name="notif_watch_title">Ο/Η %1$s βλέπει την τοποθεσία σας</string>
     <string name="notif_live_watch_text">Η τοποθεσία σας ενημερώνεται σε πραγματικό χρόνο.</string>
     <string name="notif_live_watch_text_low_battery">Οι ζωντανές ενημερώσεις έχουν παυθεί όσο η μπαταρία σας είναι χαμηλή.</string>
     <string name="notif_tracking_proximity">Ο/Η %1$s έλαβε ειδοποίηση εγγύτητας για εσάς</string>
