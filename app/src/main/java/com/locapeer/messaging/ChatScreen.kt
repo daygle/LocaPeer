@@ -49,6 +49,7 @@ import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.flatMapLatest
+import com.locapeer.ui.components.ContactAvatar
 import com.locapeer.ui.components.VisibleConversation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -117,6 +118,9 @@ fun ChatScreen(
     val peerName = peer?.displayName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.fallback_unknown)
     // Latest fix from this contact, shown as "last seen" under their name in the top bar.
     val lastHeartbeat by remember(peerId) { vm.observeLastHeartbeat(peerId) }
+        .collectAsStateWithLifecycle(initialValue = null)
+    // Null until read, so the circle in the top bar does not appear in one colour and turn into another.
+    val pinColor by remember(peerId) { vm.observePinColor(peerId) }
         .collectAsStateWithLifecycle(initialValue = null)
     // Read only by the "last seen" line, so a contact who goes quiet stops showing "just now".
     val relativeTimeClock = rememberRelativeTimeClock()
@@ -276,19 +280,10 @@ fun ChatScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                peerName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
+                        if (peer != null && pinColor != null) {
+                            ContactAvatar(peerName, pinColor, size = 36.dp, style = MaterialTheme.typography.titleSmall)
+                        } else {
+                            Spacer(Modifier.size(36.dp))
                         }
                         // Weighted like the circle title, so a long name ellipsizes instead of
                         // squeezing the options menu off the bar.

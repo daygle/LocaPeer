@@ -8,6 +8,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
+import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.MessageDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
@@ -64,6 +65,7 @@ class PeerSharingViewModel @Inject constructor(
     private val peerDao: PeerDao,
     private val configDao: PeerSharingConfigDao,
     private val messageDao: MessageDao,
+    private val heartbeatDao: HeartbeatDao,
     private val workManager: WorkManager,
     private val proximityAlertDao: ProximityAlertDao,
     private val keyManager: KeyManager,
@@ -92,6 +94,10 @@ class PeerSharingViewModel @Inject constructor(
      *  accept (see [AppPreferences.supervisionInvitesAwaiting]). */
     fun observeSuperviseAwaiting(peerId: String): Flow<Boolean> =
         prefs.supervisionInvitesAwaiting.map { peerId in it }
+
+    /** The pin colour that contact chose; empty for none. */
+    fun observePinColor(peerId: String): Flow<String> =
+        heartbeatDao.observeLatestHeartbeat(peerId).map { it?.pinColor.orEmpty() }.distinctUntilChanged()
 
     /** Whether location sharing is switched on at all. A temporary share overrides the
      *  schedule but not this switch, so the screen warns while it is off. */

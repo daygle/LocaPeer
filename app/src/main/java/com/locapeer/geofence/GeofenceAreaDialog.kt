@@ -398,13 +398,13 @@ internal fun GeofenceAreaDialog(
                         lat == null || lng == null -> stringResource(R.string.geo_hint_tap)
                         else -> stringResource(R.string.geo_hint_move)
                     }
-                    val showHintAtTop = shape == GeofenceShape.POLYGON || lat == null || lng == null
-                    val hintAlign = if (showHintAtTop) Alignment.TopCenter else Alignment.BottomCenter
+                    // At the top: the bottom has the OpenStreetMap credit and the buttons, and a
+                    // longer translation would cover both.
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
-                            .align(hintAlign)
+                            .align(Alignment.TopCenter)
                             .padding(8.dp)
                     ) {
                         Text(

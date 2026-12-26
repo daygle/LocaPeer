@@ -183,6 +183,10 @@ class MessagingViewModel @Inject constructor(
     /** Latest location fix from the chat's contact, shown as "last seen" under their name. */
     fun observeLastHeartbeat(peerId: String) = heartbeatDao.observeLatestHeartbeat(peerId)
 
+    /** The pin colour that contact chose; empty for none. */
+    fun observePinColor(peerId: String): Flow<String> =
+        heartbeatDao.observeLatestHeartbeat(peerId).map { it?.pinColor.orEmpty() }.distinctUntilChanged()
+
     /** Appearance settings; the chat screen reads [com.locapeer.settings.AppSettings.bubbleColor]. */
     val appSettings: StateFlow<com.locapeer.settings.AppSettings?> = prefs.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
