@@ -951,6 +951,7 @@ class SettingsViewModel @Inject constructor(
                 //    camera position live in their own stores, outside the settings store.
                 val _ = runCatching { proximityStateStore.clearAll() }
                 val _ = runCatching { com.locapeer.map.clearMapPrefs(context) }
+                val _ = runCatching { com.locapeer.map.BatteryWarning.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.SeenArrivals.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.PeerQuietPeriods.clearAll(context) }
                 val _ = runCatching { com.locapeer.subscriber.DeletedLocations.clearAll(context) }

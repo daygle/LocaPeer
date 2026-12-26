@@ -291,7 +291,7 @@ line instead, pass the same values as Gradle properties:
 | Camera | Scan invite QR codes |
 | Microphone | Record voice notes |
 | Alarms & reminders (exact alarms) | The backstop alarm that keeps sharing running in Doze |
-| Ignore battery optimisations (offered in Settings → Security → Permissions) | Keep sharing reliable on phones that stop background apps |
+| Ignore battery optimisations (asked during setup; also in Settings → Security → Permissions, and in a warning on the map until allowed or dismissed) | Keep sharing reliable on phones that stop background apps |
 | Biometrics | Application lock |
 | Google Play billing | Optional tips on the Support screen |
 | Foreground service, wake lock, start at boot, network | Run location sharing in the background and resume it after a restart |

@@ -110,6 +110,8 @@ fun MapScreen(
     // banner prompting them to turn it back on. Only relevant once location permission is granted;
     // the permission flow covers the not-granted case.
     var locationServicesOff by remember { mutableStateOf(false) }
+    // Read on resume too: Android's own question about it pauses this screen.
+    var batteryWarningDue by remember { mutableStateOf(false) }
     val locationCheckOwner = LocalLifecycleOwner.current
     // Key on context too: if LocalContext changes (e.g. Activity recreation) the effect restarts
     // with the fresh context rather than reading location state through a stale one.
@@ -117,6 +119,7 @@ fun MapScreen(
         fun refresh() {
             locationServicesOff = PermissionManager.hasLocationPermission(context) &&
                 !PermissionManager.isLocationServicesEnabled(context)
+            batteryWarningDue = BatteryWarning.isDue(context)
         }
         refresh()
         val observer = LifecycleEventObserver { _, event ->
@@ -226,18 +229,35 @@ fun MapScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // An SOS that is running stays switchable off even after its last SOS contact is
-            // removed (or unmarked): hiding the button then left no way to end it.
-            if (hasSosContacts || isSosActive || isSosStarting) {
-                SosButton(
-                    isActive = isSosActive,
-                    isStarting = isSosStarting,
-                    onClick = { showSosConfirm = true },
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .statusBarsPadding()
-                        .padding(16.dp)
+            // One warning at a time: without location there is nothing for the battery to stop.
+            // The SOS button goes below it, never under it.
+            Column(Modifier.align(Alignment.TopStart).fillMaxWidth()) {
+                val showBatteryWarning = batteryWarningDue && !locationServicesOff
+                LocationOffBanner(
+                    visible = locationServicesOff,
+                    onEnable = { PermissionManager.openLocationSettings(context) }
                 )
+                BatteryBanner(
+                    visible = showBatteryWarning,
+                    onFix = { PermissionManager.requestBatteryOptimizationExemption(context) },
+                    onDismiss = {
+                        BatteryWarning.dismiss(context)
+                        batteryWarningDue = false
+                    }
+                )
+                // An SOS that is running stays switchable off even after its last SOS contact is
+                // removed (or unmarked): hiding the button then left no way to end it.
+                if (hasSosContacts || isSosActive || isSosStarting) {
+                    SosButton(
+                        isActive = isSosActive,
+                        isStarting = isSosStarting,
+                        onClick = { showSosConfirm = true },
+                        modifier = Modifier
+                            // A banner already keeps clear of the status bar.
+                            .then(if (locationServicesOff || showBatteryWarning) Modifier else Modifier.statusBarsPadding())
+                            .padding(16.dp)
+                    )
+                }
             }
 
             // Who is watching us live: opened by tapping our own eye-badged location dot.
@@ -430,71 +450,8 @@ fun MapScreen(
                     )
                 }
             }
-
-            LocationOffBanner(
-                visible = locationServicesOff,
-                onEnable = { PermissionManager.openLocationSettings(context) },
-                modifier = Modifier.align(Alignment.TopCenter)
-            )
         }
     }
-
-/**
- * A dismiss-free warning shown at the very top of the map when the device's location master
- * switch is off. Location fixes never arrive in that state, so the map would otherwise look
- * broken with no explanation; this tells the user what's wrong and routes them to fix it.
- */
-@Composable
-private fun LocationOffBanner(visible: Boolean, onEnable: () -> Unit, modifier: Modifier = Modifier) {
-    AnimatedVisibility(
-        visible = visible,
-        modifier = modifier,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
-    ) {
-        Surface(
-            color = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.LocationOff,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.map_location_off_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        stringResource(R.string.map_location_off_message),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                Button(
-                    onClick = onEnable,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                ) {
-                    Text(stringResource(R.string.map_location_off_action))
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun FriendListPanel(
