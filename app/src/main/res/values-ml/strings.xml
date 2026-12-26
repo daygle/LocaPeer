@@ -984,6 +984,7 @@
     <string name="map_location_off_title">ലൊക്കേഷൻ ഓഫാണ്</string>
     <string name="map_location_off_message">നിങ്ങൾ ഉപകരണ ലൊക്കേഷൻ ഓണാക്കുന്നത് വരെ നിങ്ങളുടെ സ്ഥാനം അപ്ഡേറ്റ് ചെയ്യാനോ പങ്കിടാനോ കഴിയില്ല.</string>
     <string name="map_location_off_action">ക്രമീകരണങ്ങൾ തുറക്കുക</string>
+    <string name="map_warning_never">വീണ്ടും ഓർമ്മിപ്പിക്കരുത്</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">തത്സമയ അപ്‌ഡേറ്റുകൾ സമയപരിധിയിൽ എത്തി.</string>
     <string name="map_live_resume">പുനരാരംഭിക്കുക</string>

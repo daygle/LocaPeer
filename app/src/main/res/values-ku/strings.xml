@@ -984,6 +984,7 @@
     <string name="map_location_off_title">Cih girtî ye</string>
     <string name="map_location_off_message">Cihê te nayê nûvekirin an parvekirin heya ku tu cihê cîhazê venekî.</string>
     <string name="map_location_off_action">Sazkirin veke</string>
+    <string name="map_warning_never">Careke din bi bîr nexe</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Nûvekirinên zindî gihîştin sînorê demê.</string>
     <string name="map_live_resume">Berdewam bike</string>

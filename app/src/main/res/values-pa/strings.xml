@@ -984,6 +984,7 @@
     <string name="map_location_off_title">ਟਿਕਾਣਾ ਬੰਦ ਹੈ</string>
     <string name="map_location_off_message">ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਡਿਵਾਈਸ ਟਿਕาਣਾ ਚਾਲੂ ਨਹੀਂ ਕਰਦੇ, ਤੁਹਾਡੀ ਸਥਿਤੀ ਅੱਪਡੇਟ ਜਾਂ ਸਾਂਝੀ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ।</string>
     <string name="map_location_off_action">ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ</string>
+    <string name="map_warning_never">ਦੁਬਾਰਾ ਯਾਦ ਨਾ ਕਰਵਾਓ</string>
     <string name="map_live">● ਲਾਈਵ</string>
     <string name="map_live_session_ended">ਲਾਈਵ ਅੱਪਡੇਟ ਆਪਣੀ ਸਮਾਂ ਸੀਮਾ ਤੱਕ ਪਹੁੰਚ ਗਏ।</string>
     <string name="map_live_resume">ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ</string>

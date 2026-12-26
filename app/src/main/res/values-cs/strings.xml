@@ -1014,6 +1014,7 @@
     <string name="map_location_off_title">Poloha je vypnutá</string>
     <string name="map_location_off_message">Vaši polohu nelze aktualizovat ani sdílet, dokud nezapnete polohu zařízení.</string>
     <string name="map_location_off_action">Otevřít nastavení</string>
+    <string name="map_warning_never">Už nepřipomínat</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Živé aktualizace dosáhly časového limitu.</string>
     <string name="map_live_resume">Obnovit</string>

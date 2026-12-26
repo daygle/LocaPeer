@@ -984,6 +984,7 @@
     <string name="map_location_off_title">Naka-off ang lokasyon</string>
     <string name="map_location_off_message">Hindi ma-update o maibahagi ang iyong posisyon hangga\'t hindi mo binubuksan ang lokasyon ng device.</string>
     <string name="map_location_off_action">Buksan ang mga setting</string>
+    <string name="map_warning_never">Huwag nang ipaalala muli</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Naabot na ng mga live na update ang kanilang limitasyon sa oras.</string>
     <string name="map_live_resume">Ituloy</string>

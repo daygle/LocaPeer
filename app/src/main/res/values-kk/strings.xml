@@ -984,6 +984,7 @@
     <string name="map_location_off_title">Орын өшірулі</string>
     <string name="map_location_off_message">Құрылғының орнын қосқанша, сіздің орныңызды жаңартуға немесе бөлісуге болмайды.</string>
     <string name="map_location_off_action">Параметрлерді ашу</string>
+    <string name="map_warning_never">Қайта еске салмау</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Тікелей жаңартулар уақыт шегіне жетті.</string>
     <string name="map_live_resume">Жалғастыру</string>

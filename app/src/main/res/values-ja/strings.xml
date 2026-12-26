@@ -968,6 +968,7 @@
     <string name="map_location_off_title">位置情報がオフです</string>
     <string name="map_location_off_message">デバイスの位置情報をオンにするまで、現在地を更新または共有できません。</string>
     <string name="map_location_off_action">設定を開く</string>
+    <string name="map_warning_never">今後通知しない</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">ライブ更新が制限時間に達しました。</string>
     <string name="map_live_resume">再開</string>

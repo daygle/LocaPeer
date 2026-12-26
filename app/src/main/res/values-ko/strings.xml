@@ -969,6 +969,7 @@
     <string name="map_location_off_title">위치가 꺼져 있습니다</string>
     <string name="map_location_off_message">기기 위치를 켤 때까지 내 위치를 업데이트하거나 공유할 수 없습니다.</string>
     <string name="map_location_off_action">설정 열기</string>
+    <string name="map_warning_never">다시 알리지 않음</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">실시간 업데이트가 시간 제한에 도달했습니다.</string>
     <string name="map_live_resume">다시 시작</string>

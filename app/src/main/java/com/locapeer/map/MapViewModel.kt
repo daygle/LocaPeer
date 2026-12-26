@@ -124,6 +124,8 @@ data class MapSettings(
      * backend, so it stays behind the same explicit opt-in.
      */
     val reverseGeocodingEnabled: Boolean,
+    /** Whether location sharing is on; false until the settings are read. */
+    val sharingOn: Boolean,
 )
 
 @HiltViewModel
@@ -149,7 +151,7 @@ class MapViewModel @Inject constructor(
     val mapSettings: StateFlow<MapSettings> = appPreferences.settings
         .map { it.toMapSettings() }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Lazily, AppSettings().toMapSettings())
+        .stateIn(viewModelScope, SharingStarted.Lazily, AppSettings(heartbeatEnabled = false).toMapSettings())
 
     private fun AppSettings.toMapSettings() = MapSettings(
         myDisplayName = displayName.ifBlank { appContext.getString(com.locapeer.R.string.fallback_me) },
@@ -160,6 +162,7 @@ class MapViewModel @Inject constructor(
         fixedLng = mapFixedLng,
         showGeofences = showGeofencesOnMap,
         reverseGeocodingEnabled = reverseGeocodingEnabled,
+        sharingOn = canShareRoutineLocation,
     )
 
     fun toggleGeofences() {

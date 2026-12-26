@@ -984,6 +984,7 @@
     <string name="map_location_off_title">A helyszín ki van kapcsolva</string>
     <string name="map_location_off_message">A helyzeted nem frissíthető és nem osztható meg, amíg be nem kapcsolod az eszköz helymeghatározását.</string>
     <string name="map_location_off_action">Beállítások megnyitása</string>
+    <string name="map_warning_never">Ne emlékeztessen többé</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Az élő frissítések elérték az időkorlátjukat.</string>
     <string name="map_live_resume">Folytatás</string>

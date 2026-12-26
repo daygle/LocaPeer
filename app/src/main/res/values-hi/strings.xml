@@ -984,6 +984,7 @@
     <string name="map_location_off_title">स्थान बंद है</string>
     <string name="map_location_off_message">जब तक आप डिवाइस का स्थान चालू नहीं करते, आपका स्थान अपडेट या साझा नहीं किया जा सकता।</string>
     <string name="map_location_off_action">सेटिंग्स खोलें</string>
+    <string name="map_warning_never">दोबारा याद न दिलाएं</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">लाइव अपडेट अपनी समय सीमा तक पहुँच गए।</string>
     <string name="map_live_resume">फिर से शुरू करें</string>

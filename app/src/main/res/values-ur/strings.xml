@@ -984,6 +984,7 @@
     <string name="map_location_off_title">مقام بند ہے</string>
     <string name="map_location_off_message">جب تک آپ ڈیوائس کا مقام آن نہیں کرتے، آپ کی پوزیشن اپ ڈیٹ یا شیئر نہیں کی جا سکتی۔</string>
     <string name="map_location_off_action">ترتیبات کھولیں</string>
+    <string name="map_warning_never">دوبارہ یاد نہ دلائیں</string>
     <string name="map_live">● لائیو</string>
     <string name="map_live_session_ended">لائیو اپ ڈیٹس اپنی وقت کی حد تک پہنچ گئیں۔</string>
     <string name="map_live_resume">دوبارہ شروع کریں</string>

@@ -983,6 +983,7 @@
     <string name="map_location_off_title">La posizione è disattivata</string>
     <string name="map_location_off_message">La tua posizione non può essere aggiornata o condivisa finché non attivi la posizione del dispositivo.</string>
     <string name="map_location_off_action">Apri impostazioni</string>
+    <string name="map_warning_never">Non ricordarmelo più</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Gli aggiornamenti in tempo reale hanno raggiunto il limite di tempo.</string>
     <string name="map_live_resume">Riprendi</string>

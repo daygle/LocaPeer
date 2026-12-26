@@ -1014,6 +1014,7 @@
     <string name="map_location_off_title">Місцезнаходження вимкнено</string>
     <string name="map_location_off_message">Ваше місцезнаходження не може бути оновлено або передано, поки ви не ввімкнете геолокацію на пристрої.</string>
     <string name="map_location_off_action">Відкрити налаштування</string>
+    <string name="map_warning_never">Більше не нагадувати</string>
     <string name="map_live">● Наживо</string>
     <string name="map_live_session_ended">Оновлення в реальному часі досягли ліміту часу.</string>
     <string name="map_live_resume">Відновити</string>

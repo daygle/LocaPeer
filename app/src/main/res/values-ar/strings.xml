@@ -1044,6 +1044,7 @@
     <string name="map_location_off_title">الموقع متوقف</string>
     <string name="map_location_off_message">لا يمكن تحديث موقعك أو مشاركته حتى تقوم بتشغيل موقع الجهاز.</string>
     <string name="map_location_off_action">افتح الإعدادات</string>
+    <string name="map_warning_never">عدم التذكير مجددًا</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">بلغت التحديثات المباشرة حدها الزمني.</string>
     <string name="map_live_resume">استئناف</string>

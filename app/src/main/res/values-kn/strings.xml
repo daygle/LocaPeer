@@ -984,6 +984,7 @@
     <string name="map_location_off_title">ಸ್ಥಳವನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ</string>
     <string name="map_location_off_message">ನೀವು ಸಾಧನದ ಸ್ಥಳವನ್ನು ಆನ್ ಮಾಡುವವರೆಗೆ ನಿಮ್ಮ ಸ್ಥಾನವನ್ನು ನವೀಕರಿಸಲು ಅಥವಾ ಹಂಚಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="map_location_off_action">ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
+    <string name="map_warning_never">ಮತ್ತೆ ನೆನಪಿಸಬೇಡಿ</string>
     <string name="map_live">● ಲೈವ್</string>
     <string name="map_live_session_ended">ಲೈವ್ ಅಪ್‌ಡೇಟ್‌ಗಳು ಅವುಗಳ ಸಮಯ ಮಿತಿಯನ್ನು ತಲುಪಿವೆ.</string>
     <string name="map_live_resume">ಮುಂದುವರಿಸಿ</string>

@@ -984,6 +984,7 @@
     <string name="map_location_off_title">Mahali pamezimwa</string>
     <string name="map_location_off_message">Nafasi yako haiwezi kusasishwa au kushirikiwa hadi uwashe mahali kwenye kifaa.</string>
     <string name="map_location_off_action">Fungua mipangilio</string>
+    <string name="map_warning_never">Usinikumbushe tena</string>
     <string name="map_live">● Moja kwa moja</string>
     <string name="map_live_session_ended">Masasisho ya moja kwa moja yamefikia kikomo chake cha muda.</string>
     <string name="map_live_resume">Endelea</string>

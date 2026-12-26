@@ -968,6 +968,7 @@
     <string name="map_location_off_title">位置已关闭</string>
     <string name="map_location_off_message">在开启设备位置之前，无法更新或共享您的位置。</string>
     <string name="map_location_off_action">打开设置</string>
+    <string name="map_warning_never">不再提醒</string>
     <string name="map_live">● 实况</string>
     <string name="map_live_session_ended">实时更新已达到时间上限。</string>
     <string name="map_live_resume">继续</string>

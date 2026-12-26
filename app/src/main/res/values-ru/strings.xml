@@ -1014,6 +1014,7 @@
     <string name="map_location_off_title">Местоположение выключено</string>
     <string name="map_location_off_message">Ваше местоположение не может быть обновлено или передано, пока вы не включите геолокацию на устройстве.</string>
     <string name="map_location_off_action">Открыть настройки</string>
+    <string name="map_warning_never">Больше не напоминать</string>
     <string name="map_live">● В эфире</string>
     <string name="map_live_session_ended">Обновления в реальном времени достигли лимита времени.</string>
     <string name="map_live_resume">Возобновить</string>

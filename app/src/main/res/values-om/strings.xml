@@ -984,6 +984,7 @@
     <string name="map_location_off_title">Bakki cufameera</string>
     <string name="map_location_off_message">Hanga ati bakka meeshaa bantutti, bakki kee hin oomishamu yookiin hin qoodamu.</string>
     <string name="map_location_off_action">Sajataawwan bani</string>
+    <string name="map_warning_never">Lammata na hin yaadachiisin</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Haaromsi kallattii daangaa yeroo isaa ga\'eera.</string>
     <string name="map_live_resume">Itti fufi</string>

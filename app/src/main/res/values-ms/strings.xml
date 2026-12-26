@@ -969,6 +969,7 @@
     <string name="map_location_off_title">Lokasi dimatikan</string>
     <string name="map_location_off_message">Lokasi anda tidak boleh dikemas kini atau dikongsi sehingga anda menghidupkan lokasi peranti.</string>
     <string name="map_location_off_action">Buka tetapan</string>
+    <string name="map_warning_never">Jangan ingatkan lagi</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Kemas kini langsung telah mencapai had masanya.</string>
     <string name="map_live_resume">Sambung semula</string>

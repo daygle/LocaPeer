@@ -984,6 +984,7 @@
     <string name="map_location_off_title">Joylashuv o\'chirilgan</string>
     <string name="map_location_off_message">Qurilmaning joylashuv xizmatini yoqmaguningizcha, joylashuvingiz yangilanmaydi va ulashilmaydi.</string>
     <string name="map_location_off_action">Sozlamalarni ochish</string>
+    <string name="map_warning_never">Boshqa eslatilmasin</string>
     <string name="map_live">● Jonli</string>
     <string name="map_live_session_ended">Jonli yangilanishlar vaqt chegarasiga yetdi.</string>
     <string name="map_live_resume">Davom ettirish</string>

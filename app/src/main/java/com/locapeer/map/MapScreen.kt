@@ -1,5 +1,6 @@
 package com.locapeer.map
 
+import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
@@ -34,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.locapeer.R
 import com.locapeer.onboarding.PermissionManager
+import com.locapeer.onboarding.rememberPermissionRefusal
 import com.locapeer.ui.components.RelayStatusChip
 import com.locapeer.util.DisplayFormat
 import com.locapeer.util.GeoMath
@@ -104,29 +106,28 @@ fun MapScreen(
     var mapStyle by remember { mutableStateOf(if (systemDark) "DARK" else "LIGHT") }
     val isDark = mapStyle == "DARK"
 
-    // The device location master switch can be off even after every app permission is granted,
-    // in which case no fixes are ever produced and the map would silently show nothing. Watch it
-    // (re-reading on resume, since the user toggles it in system settings) so we can surface a
-    // banner prompting them to turn it back on. Only relevant once location permission is granted;
-    // the permission flow covers the not-granted case.
-    var locationServicesOff by remember { mutableStateOf(false) }
-    // Read on resume too: Android's own question about it pauses this screen.
-    var batteryWarningDue by remember { mutableStateOf(false) }
+    // Sharing can be on while something it needs is missing, and the map would not show it. Read
+    // again on resume: Android's own questions about these pause this screen, as its settings do.
+    var warning by remember { mutableStateOf<MapWarning?>(null) }
+    val sharingOn = mapSettings.sharingOn
+    val refreshWarning = { warning = MapWarning.current(context, sharingOn) }
     val locationCheckOwner = LocalLifecycleOwner.current
     // Key on context too: if LocalContext changes (e.g. Activity recreation) the effect restarts
-    // with the fresh context rather than reading location state through a stale one.
-    DisposableEffect(locationCheckOwner, context) {
-        fun refresh() {
-            locationServicesOff = PermissionManager.hasLocationPermission(context) &&
-                !PermissionManager.isLocationServicesEnabled(context)
-            batteryWarningDue = BatteryWarning.isDue(context)
-        }
-        refresh()
+    // with the fresh context rather than reading the state through a stale one.
+    DisposableEffect(locationCheckOwner, context, sharingOn) {
+        refreshWarning()
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) refresh()
+            if (event == Lifecycle.Event.ON_RESUME) refreshWarning()
         }
         locationCheckOwner.lifecycle.addObserver(observer)
         onDispose { locationCheckOwner.lifecycle.removeObserver(observer) }
+    }
+    val locationRefusal = rememberPermissionRefusal(Manifest.permission.ACCESS_FINE_LOCATION)
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        if (granted.values.none { it } && locationRefusal.onRefused()) PermissionManager.openAppDetailsSettings(context)
+        refreshWarning()
     }
 
     // Live updates are requested only for the contact whose pin is selected, and only while
@@ -229,20 +230,25 @@ fun MapScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // One warning at a time: without location there is nothing for the battery to stop.
-            // The SOS button goes below it, never under it.
+            // The SOS button goes below a warning, never under it.
             Column(Modifier.align(Alignment.TopStart).fillMaxWidth()) {
-                val showBatteryWarning = batteryWarningDue && !locationServicesOff
-                LocationOffBanner(
-                    visible = locationServicesOff,
-                    onEnable = { PermissionManager.openLocationSettings(context) }
-                )
-                BatteryBanner(
-                    visible = showBatteryWarning,
-                    onFix = { PermissionManager.requestBatteryOptimizationExemption(context) },
-                    onDismiss = {
-                        BatteryWarning.dismiss(context)
-                        batteryWarningDue = false
+                MapWarningBanner(
+                    warning = warning,
+                    onFix = {
+                        when (it) {
+                            MapWarning.LOCATION_PERMISSION -> {
+                                locationRefusal.onAsk()
+                                locationPermissionLauncher.launch(PermissionManager.LOCATION_PERMISSIONS.toTypedArray())
+                            }
+                            MapWarning.LOCATION_OFF -> PermissionManager.openLocationSettings(context)
+                            MapWarning.BACKGROUND_LOCATION -> PermissionManager.openAppDetailsSettings(context)
+                            MapWarning.NOTIFICATIONS -> PermissionManager.openNotificationSettings(context)
+                            MapWarning.BATTERY -> PermissionManager.requestBatteryOptimizationExemption(context)
+                        }
+                    },
+                    onDismiss = { dismissed, forever ->
+                        dismissed.dismiss(context, forever)
+                        refreshWarning()
                     }
                 )
                 // An SOS that is running stays switchable off even after its last SOS contact is
@@ -253,8 +259,8 @@ fun MapScreen(
                         isStarting = isSosStarting,
                         onClick = { showSosConfirm = true },
                         modifier = Modifier
-                            // A banner already keeps clear of the status bar.
-                            .then(if (locationServicesOff || showBatteryWarning) Modifier else Modifier.statusBarsPadding())
+                            // A warning already keeps clear of the status bar.
+                            .then(if (warning != null) Modifier else Modifier.statusBarsPadding())
                             .padding(16.dp)
                     )
                 }

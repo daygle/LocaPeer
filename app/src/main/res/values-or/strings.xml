@@ -984,6 +984,7 @@
     <string name="map_location_off_title">ସ୍ଥାନ ବନ୍ଦ ଅଛି</string>
     <string name="map_location_off_message">ଆପଣ ଡିଭାଇସ୍ ସ୍ଥାନ ଚାଲୁ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ସ୍ଥାନ ଅପଡେଟ୍ କିମ୍ବା ସେୟାର କରାଯାଇ ପାରିବ ନାହିଁ।</string>
     <string name="map_location_off_action">ସେଟିଂସମୂହ ଖୋଲନ୍ତୁ</string>
+    <string name="map_warning_never">ପୁଣି ମନେ ପକାନ୍ତୁ ନାହିଁ</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">ଲାଇଭ୍ ଅପଡେଟ୍ ସେମାନଙ୍କ ସମୟ ସୀମାରେ ପହଞ୍ଚିଛି।</string>
     <string name="map_live_resume">ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ</string>

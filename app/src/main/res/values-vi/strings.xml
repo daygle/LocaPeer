@@ -969,6 +969,7 @@
     <string name="map_location_off_title">Vị trí đã bị tắt</string>
     <string name="map_location_off_message">Vị trí của bạn không thể cập nhật hoặc chia sẻ cho đến khi bạn bật vị trí trên thiết bị.</string>
     <string name="map_location_off_action">Mở cài đặt</string>
+    <string name="map_warning_never">Không nhắc lại</string>
     <string name="map_live">● Trực tiếp</string>
     <string name="map_live_session_ended">Cập nhật trực tiếp đã đạt giới hạn thời gian.</string>
     <string name="map_live_resume">Tiếp tục</string>

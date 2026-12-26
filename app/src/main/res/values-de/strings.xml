@@ -983,6 +983,7 @@
     <string name="map_location_off_title">Standort ist ausgeschaltet</string>
     <string name="map_location_off_message">Dein Standort kann erst aktualisiert oder geteilt werden, wenn du den Gerätestandort einschaltest.</string>
     <string name="map_location_off_action">Einstellungen öffnen</string>
+    <string name="map_warning_never">Nicht mehr erinnern</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Live-Updates haben ihr Zeitlimit erreicht.</string>
     <string name="map_live_resume">Fortsetzen</string>

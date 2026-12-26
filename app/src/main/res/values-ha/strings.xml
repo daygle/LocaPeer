@@ -984,6 +984,7 @@
     <string name="map_location_off_title">An kashe wurin</string>
     <string name="map_location_off_message">Ba za a iya sabunta wurinka ko raba shi ba sai kun kunna wurin na\'urar.</string>
     <string name="map_location_off_action">Buɗe saitunan</string>
+    <string name="map_warning_never">Kada a sake tunatarwa</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Sabuntawa kai tsaye sun kai iyakar lokacinsu.</string>
     <string name="map_live_resume">Ci gaba</string>

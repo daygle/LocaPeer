@@ -982,6 +982,7 @@
     <string name="map_location_off_title">A localização está desativada</string>
     <string name="map_location_off_message">A sua posição não pode ser atualizada ou partilhada até que ative a localização do dispositivo.</string>
     <string name="map_location_off_action">Abrir definições</string>
+    <string name="map_warning_never">Não voltar a lembrar</string>
     <string name="map_live">● Ao vivo</string>
     <string name="map_live_session_ended">As atualizações em direto atingiram o limite de tempo.</string>
     <string name="map_live_resume">Retomar</string>

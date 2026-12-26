@@ -291,9 +291,11 @@ line instead, pass the same values as Gradle properties:
 | Camera | Scan invite QR codes |
 | Microphone | Record voice notes |
 | Alarms & reminders (exact alarms) | The backstop alarm that keeps sharing running in Doze |
-| Ignore battery optimisations (asked during setup; also in Settings → Security → Permissions, and in a warning on the map until allowed or dismissed) | Keep sharing reliable on phones that stop background apps |
+| Ignore battery optimisations (asked during setup; also in Settings → Security → Permissions) | Keep sharing reliable on phones that stop background apps |
 | Biometrics | Application lock |
 | Google Play billing | Optional tips on the Support screen |
+
+The map shows a warning, one at a time, while the location permission is missing, device location is off, background location or notifications are not allowed, or battery optimisation is on. The last three can be dismissed for a week, or for good with "Don't Remind Again"; Settings → Security → Permissions always shows what is missing. The two about location permissions show only while sharing is on.
 | Foreground service, wake lock, start at boot, network | Run location sharing in the background and resume it after a restart |
 
 ## Privacy & Security

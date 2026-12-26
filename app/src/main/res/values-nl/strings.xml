@@ -984,6 +984,7 @@
     <string name="map_location_off_title">Locatie is uitgeschakeld</string>
     <string name="map_location_off_message">Je locatie kan niet worden bijgewerkt of gedeeld totdat je de locatie van het apparaat inschakelt.</string>
     <string name="map_location_off_action">Instellingen openen</string>
+    <string name="map_warning_never">Niet meer herinneren</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Live-updates hebben hun tijdslimiet bereikt.</string>
     <string name="map_live_resume">Hervatten</string>

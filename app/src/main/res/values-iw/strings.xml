@@ -999,6 +999,7 @@
     <string name="map_location_off_title">המיקום כבוי</string>
     <string name="map_location_off_message">לא ניתן לעדכן או לשתף את המיקום שלך עד שתפעיל את מיקום המכשיר.</string>
     <string name="map_location_off_action">פתח הגדרות</string>
+    <string name="map_warning_never">אין להזכיר שוב</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">העדכונים החיים הגיעו למגבלת הזמן שלהם.</string>
     <string name="map_live_resume">המשך</string>
