@@ -73,6 +73,14 @@ private const val KEEPALIVE_SUBSCRIPTION_ID = "lp-keepalive"
 private val KEEPALIVE_PROBE_FRAME =
     "[\"REQ\",\"$KEEPALIVE_SUBSCRIPTION_ID\",{\"ids\":[\"${"0".repeat(64)}\"],\"limit\":1}]"
 
+/**
+ * How much a relay must have sent since the last tick for an unanswered probe to be excused. The
+ * answer waits behind whatever the relay is already sending, and on a very slow link one photo
+ * takes longer than an interval; dropping the socket then would only start it over. Far above
+ * what WebSocket pings add up to, so a relay that sends nothing else is still recycled.
+ */
+internal const val KEEPALIVE_PROGRESS_BYTES = 4 * 1024L
+
 private const val KEEPALIVE_CLOSE_FRAME = "[\"CLOSE\",\"$KEEPALIVE_SUBSCRIPTION_ID\"]"
 // A connection must stay open this long before a close resets the reconnect backoff.
 private const val STABLE_CONNECTION_NANOS = 60_000_000_000L
@@ -140,16 +148,22 @@ internal fun incomingEventBytes(event: NostrEvent): Long {
 }
 
 /** What a keep-alive tick does for one relay. */
-internal enum class KeepAliveAction { NONE, PROBE, RECYCLE }
+internal enum class KeepAliveAction { NONE, PROBE, WAIT, RECYCLE }
 
 /**
  * The keep-alive decision for one relay at a tick: nothing while it has no open socket, a
  * fresh probe when the relay has answered since the last one, and a recycle when the last
- * probe - sent a whole interval ago - is still unanswered. That matches the detection
+ * probe - sent at least a whole interval ago - is still unanswered. That matches the detection
  * latency of a WebSocket ping, which fails the socket when a pong is missing by the next ping.
+ * A relay still in the middle of a large message ([receivedSinceLastTick] bytes) is waited for.
  */
-internal fun keepAliveAction(connected: Boolean, probeUnanswered: Boolean): KeepAliveAction = when {
+internal fun keepAliveAction(
+    connected: Boolean,
+    probeUnanswered: Boolean,
+    receivedSinceLastTick: Long,
+): KeepAliveAction = when {
     !connected -> KeepAliveAction.NONE
+    probeUnanswered && receivedSinceLastTick >= KEEPALIVE_PROGRESS_BYTES -> KeepAliveAction.WAIT
     probeUnanswered -> KeepAliveAction.RECYCLE
     else -> KeepAliveAction.PROBE
 }
@@ -240,6 +254,7 @@ class NostrRelayClient @Inject constructor(
                     .tlsVersions(TlsVersion.TLS_1_3, TlsVersion.TLS_1_2)
                     .build(),
             ))
+            .addInterceptor(ReceivedBytes.interceptor)
             .build()
     }
 
@@ -613,15 +628,20 @@ class NostrRelayClient @Inject constructor(
         scope.launch {
             while (true) {
                 delay(KEEPALIVE_INTERVAL_MS)
-                relays.values.forEach { relay ->
-                    try {
-                        relay.keepAliveTick()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Keep-alive tick failed for ${relayLogHost(relay.url)}", e)
-                    }
-                }
+                keepAliveTick()
+            }
+        }
+    }
+
+    /** One keep-alive step for every relay. */
+    internal fun keepAliveTick() {
+        relays.values.forEach { relay ->
+            try {
+                relay.keepAliveTick()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Keep-alive tick failed for ${relayLogHost(relay.url)}", e)
             }
         }
     }
@@ -1199,6 +1219,8 @@ class NostrRelayClient @Inject constructor(
         /** The socket a keep-alive probe went out on and has had no frame back since, or
          *  null. Any inbound frame proves liveness, not only the probe's own answer. */
         @Volatile private var unansweredProbeSocket: WebSocket? = null
+        /** What the socket had received at the last keep-alive tick. Only the tick uses it. */
+        private var receivedAtLastTick = 0L
         /** When the last probe was sent (elapsedRealtime). */
         @Volatile private var probeSentAtMs = 0L
 
@@ -1221,12 +1243,16 @@ class NostrRelayClient @Inject constructor(
         fun keepAliveTick() {
             if (removed) return
             val socket = synchronized(connectLock) { webSocket.takeIf { isConnected } }
+            val received = socket?.request()?.tag(ReceivedBytes::class)?.total ?: 0L
             val action = keepAliveAction(
                 connected = socket != null,
                 probeUnanswered = socket != null && unansweredProbeSocket === socket,
+                receivedSinceLastTick = received - receivedAtLastTick,
             )
+            receivedAtLastTick = received
             when (action) {
                 KeepAliveAction.NONE -> unansweredProbeSocket = null
+                KeepAliveAction.WAIT -> Log.d(TAG, "Still receiving a large message from $logHost")
                 KeepAliveAction.RECYCLE -> {
                     Log.w(TAG, "No answer from $logHost since the last keep-alive probe; reconnecting")
                     unansweredProbeSocket = null
@@ -1263,6 +1289,7 @@ class NostrRelayClient @Inject constructor(
                     val request = Request.Builder()
                         .url(url)
                         .header("User-Agent", "LocaPeer/${com.locapeer.BuildConfig.VERSION_NAME} (https://github.com/daygle/LocaPeer)")
+                        .tag(ReceivedBytes::class, ReceivedBytes())
                         .build()
                     webSocket = sockets().newWebSocket(request, Listener())
                     return
