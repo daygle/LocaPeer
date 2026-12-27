@@ -12,6 +12,8 @@ Each language has a folder named after its Play Console code, such as `en-AU`.
 | `release-notes/<version>.txt` | Release notes of that version | 500 characters |
 | `feature-graphic.png` | Feature graphic | 1024 x 500 px |
 | `screenshots/` | Phone screenshots | 2 to 8 images |
+| `screenshots-7-inch/` | 7-inch tablet screenshots | 4 to 8 images |
+| `screenshots-10-inch/` | 10-inch tablet screenshots | 4 to 8 images |
 
 `PlayStoreTextTest` checks the limits, and that the texts use normal dashes.
 
