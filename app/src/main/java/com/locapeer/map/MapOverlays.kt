@@ -3,10 +3,10 @@ package com.locapeer.map
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowColumn
 import androidx.compose.foundation.layout.WindowInsets
@@ -213,9 +213,13 @@ private const val MAP_BUTTON_COUNT = 4
 /** Room the compass and the scale bar under it take at the top right, with a gap. */
 private val CORNER_CONTROLS_HEIGHT = 112.dp
 
+/** How far those reach in from the right, the 2D/3D button furthest, with a gap. */
+private val CORNER_CONTROLS_WIDTH = COMPASS_END + CORNER_BUTTON_SIZE * 2 + 8.dp + 16.dp
+
 /**
  * The map's four round buttons at the bottom right: one column, or on a map too low for that under
  * the compass (a phone on its side, split screen) one row, or two by two where a row is too wide.
+ * Where a warning leaves too little height even for the row, it goes beside the compass.
  */
 @Composable
 internal fun MapButtons(controlsBelow: Dp, buttons: @Composable () -> Unit) {
@@ -228,8 +232,9 @@ internal fun MapButtons(controlsBelow: Dp, buttons: @Composable () -> Unit) {
             maxWidth >= column * 2 -> 1
             else -> 2
         }
+        val beside = rows == 1 && maxHeight < top + CORNER_CONTROLS_HEIGHT + MAP_BUTTON_SIZE + MAP_BUTTONS_BOTTOM
         FlowColumn(
-            modifier = Modifier.padding(end = 24.dp, bottom = MAP_BUTTONS_BOTTOM),
+            modifier = Modifier.padding(end = if (beside) CORNER_CONTROLS_WIDTH else 24.dp, bottom = MAP_BUTTONS_BOTTOM),
             verticalArrangement = Arrangement.spacedBy(MAP_BUTTON_SPACING),
             horizontalArrangement = Arrangement.spacedBy(MAP_BUTTON_SPACING),
             maxItemsInEachColumn = rows
