@@ -17,10 +17,10 @@ Please include:
 - A description of the impact and your suggested severity, if you have one
 - Where possible, a proof of concept without exposing other users' data
 
-## Response Commitment
+## What to Expect
 
-- **Acknowledgment:** within **3 business days** of your report
-- **Status update:** within **7 business days** (triaged, reproducing, or fixed)
+- **Response time:** this is a small project, so there is no guaranteed response time
+- **Status updates:** we'll keep you informed while a fix is in progress
 - **Fix & disclosure:** we aim to ship a fix before publicly disclosing, following coordinated disclosure once a patched release is available
 
 ## Scope
