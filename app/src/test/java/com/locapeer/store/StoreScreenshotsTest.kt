@@ -53,10 +53,11 @@ import org.robolectric.annotation.GraphicsMode
  *         -Proborazzi.test.record=true
  *
  * Each screen is drawn once per [StoreDevice]. The emulator route captures the map screens at the
- * same `wm size` and `wm density`, so all store images in a folder share one viewport. Each screen is composed standalone and fed a mocked ViewModel holding the
- * fake data below, so no database, relay or network is involved. The bottom navigation bar is part of
- * the app's NavHost (it needs a NavController and a settings flow), so it is not in these images,
- * exactly as in AboutScreenScreenshotTest.
+ * same `wm size` and `wm density`, so all store images in a folder share one viewport. Each screen
+ * is composed standalone and fed a mocked ViewModel holding the fake data below, so no database,
+ * relay or network is involved. The bottom navigation bar is part of the app's NavHost (it needs a
+ * NavController and a settings flow), so it is not in these images, exactly as in
+ * AboutScreenScreenshotTest.
  *
  * The map screens (Map, Location History) are not here: they render a MapLibre GLSurfaceView, and
  * MapLibre's native renderer does not run on the JVM. Capture those from an emulator instead - the
