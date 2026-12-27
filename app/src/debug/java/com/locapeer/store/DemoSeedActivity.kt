@@ -7,7 +7,9 @@ import com.locapeer.EXTRA_ALLOW_SCREENSHOTS
 import com.locapeer.MainActivity
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.AppDatabase
+import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.HeartbeatEntity
+import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.map.clearMapPrefs
@@ -27,8 +29,8 @@ import kotlinx.coroutines.launch
  * run in the JVM Roborazzi harness, so the Map and Location History screens are captured from
  * a real emulator instead).
  *
- * It writes an entirely fabricated cast of contacts, current locations and one day of walking
- * history through the app's real Hilt graph - the same encrypted Room database and DataStore
+ * It writes an entirely fabricated cast of contacts, their chats, current locations and one day of
+ * walking history through the app's real Hilt graph - the same encrypted Room database and DataStore
  * preferences the UI reads - then opens [MainActivity] with screenshot protection lifted for
  * that launch. Nothing here ships in a release build: the whole file lives in `src/debug`.
  *
@@ -86,6 +88,7 @@ class DemoSeedActivity : ComponentActivity() {
             db.heartbeatDao().deleteAllForDevice(peer.id)
             db.peerDao().deletePeerById(peer.id)
             db.peerSharingConfigDao().deleteForPeer(peer.id)
+            db.messageDao().deleteAllForPeer(peer.id)
         }
         db.heartbeatDao().deleteAllForDevice(me)
 
@@ -109,6 +112,20 @@ class DemoSeedActivity : ComponentActivity() {
                 )
             )
             demo.heartbeat(now)?.let { db.heartbeatDao().insert(it) }
+        }
+        demoMessages.forEachIndexed { index, demo ->
+            db.messageDao().insert(
+                MessageEntity(
+                    id = "demo-$index",
+                    peerId = demo.peerId,
+                    senderPublicKeyHex = if (demo.mine) me else demo.peerId,
+                    content = demo.text,
+                    timestamp = now - demo.minutesAgo * 60_000,
+                    isMine = demo.mine,
+                    deliveryState = DeliveryState.READ.name,
+                    isRead = !demo.unread,
+                )
+            )
         }
 
         // The demo user's own trail doubles as the Location History screenshot and gives the
@@ -212,6 +229,14 @@ class DemoSeedActivity : ComponentActivity() {
         val pinEmoji: String = "",
     )
 
+    private data class DemoMessage(
+        val peerId: String,
+        val text: String,
+        val mine: Boolean,
+        val minutesAgo: Long,
+        val unread: Boolean = false,
+    )
+
     private companion object {
         const val EXTRA_SEED = "seed"
         const val EXTRA_START_ROUTE = "start"
@@ -250,6 +275,22 @@ class DemoSeedActivity : ComponentActivity() {
             ),
             // Messaging-only contact: appears in Contacts, never as a map pin.
             DemoPeer(id = pubkey("dana"), name = "Dana Whitfield", role = PeerEntity.ROLE_NONE),
+        )
+
+        // The same chats as the drawn store pictures (StoreScreenshotsTest).
+        val demoMessages = listOf(
+            DemoMessage(pubkey("maya"), "Morning! Are we still on for the market?", false, 96),
+            DemoMessage(pubkey("maya"), "Yes - leaving in ten minutes.", true, 92),
+            DemoMessage(pubkey("maya"), "I'll be by the flower stand.", false, 74),
+            DemoMessage(pubkey("maya"), "Got it, two minutes away.", true, 4),
+            DemoMessage(pubkey("maya"), "Just parked - see you in five.", false, 1),
+            DemoMessage(pubkey("sam"), "Your spare key is under the blue pot.", false, 31),
+            DemoMessage(pubkey("sam"), "Perfect, thanks!", true, 24),
+            DemoMessage(pubkey("priya"), "Landed! Heading to the hotel now.", false, 68, unread = true),
+            DemoMessage(
+                pubkey("jonas"), "I've paused sharing for now - nothing wrong, just need some quiet.", false, 190
+            ),
+            DemoMessage(pubkey("dana"), "Thanks for the help yesterday!", false, 1450),
         )
 
         /** Trafalgar Square down to the Embankment, then a loop back north. */
