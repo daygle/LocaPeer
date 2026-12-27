@@ -220,9 +220,9 @@ Each application event is addressed to one recipient (`p` tag) and carries its p
 ## Building
 
 **Requirements**
-- Android Studio (latest stable recommended, for `compileSdk` 37.1 support)
+- Android Studio (latest stable recommended, for `compileSdk` 37.2 support)
 - JDK 25+ (the build compiles to Java 21 bytecode)
-- Android SDK: `compileSdk` 37.1, `targetSdk` 37, `minSdk` 26 (Android 8.0)
+- Android SDK: `compileSdk` 37.2, `targetSdk` 37, `minSdk` 26 (Android 8.0)
 
 ```bash
 git clone https://github.com/daygle/LocaPeer.git
