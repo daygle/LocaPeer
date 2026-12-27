@@ -41,6 +41,7 @@ Private by design
 
 Made for everyday use
 • Updates more often when you move and less often when you are still, to save battery
+• Works on phones, tablets and foldables, with your chats beside the open chat on larger screens
 • Light and dark themes, metric and imperial units
 • Available in more than 50 languages
 
