@@ -19,7 +19,10 @@ class AppLocaleTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @After
-    fun forget() = AppLocale.eraseStored(context)
+    fun forget() {
+        AppLocale.eraseStored(context)
+        AppLocale.attach(context) // drops the language it still holds, or later tests run in French
+    }
 
     @Test
     fun `a context in the app's language still follows the device into dark mode`() {
