@@ -1,0 +1,7 @@
+• Put an emoji on your pin. Contacts see it on the map, in their contacts and in chats
+• Turn the map with two fingers, lean it back for a 3D view, and press the compass to face north
+• Give each geofence its own colour
+• Contacts now have their pin colour everywhere
+• Swipe a circle to archive it
+• Bigger direction arrows and a tidier map and Contacts page
+• Clearer choices for deleting messages and locations

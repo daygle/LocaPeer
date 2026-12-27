@@ -15,6 +15,7 @@ import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
+import com.locapeer.map.PinStyle
 import com.locapeer.messaging.AttachmentDrafts
 import com.locapeer.messaging.ChatScreen
 import com.locapeer.messaging.ConversationListScreen
@@ -184,7 +185,7 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.groupConversations).thenReturn(MutableStateFlow(fakeCircles()))
         Mockito.`when`(vm.archivedGroupConversations).thenReturn(MutableStateFlow(emptyList()))
         Mockito.`when`(vm.peers).thenReturn(MutableStateFlow(fakePeers()))
-        Mockito.`when`(vm.pinStyles).thenReturn(MutableStateFlow(emptyMap()))
+        Mockito.`when`(vm.pinStyles).thenReturn(MutableStateFlow(PIN_STYLES))
         Mockito.`when`(vm.unreadCounts).thenReturn(
             MutableStateFlow(mapOf(MAYA_ID to 0, SAM_ID to 2, PRIYA_ID to 1)),
         )
@@ -209,7 +210,9 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.observeLastHeartbeat(Mockito.anyString())).thenAnswer {
             MutableStateFlow(fakeHeartbeats()[MAYA_ID]) as Flow<HeartbeatEntity?>
         }
-        Mockito.`when`(vm.observePinStyle(Mockito.anyString())).thenReturn(MutableStateFlow(com.locapeer.map.PinStyle()))
+        Mockito.`when`(vm.observePinStyle(Mockito.anyString())).thenAnswer {
+            MutableStateFlow(PIN_STYLES[it.getArgument<String>(0)] ?: PinStyle())
+        }
         Mockito.`when`(vm.getMessages(Mockito.anyString(), Mockito.anyInt()))
             .thenReturn(MutableStateFlow(fakeMessages()) as Flow<List<MessageEntity>>)
         return vm
@@ -217,7 +220,9 @@ class StoreScreenshotsTest {
 
     private fun settingsViewModel(): SettingsViewModel {
         val vm = Mockito.mock(SettingsViewModel::class.java)
-        val settings = AppSettings(displayName = "Alex Rivera", onboardingComplete = true)
+        val settings = AppSettings(
+            displayName = "Alex Rivera", onboardingComplete = true, pinColor = "#1976D2", pinEmoji = "🚲",
+        )
         Mockito.`when`(vm.settings).thenReturn(MutableStateFlow(settings))
         Mockito.`when`(vm.supervisionSettings).thenReturn(MutableStateFlow(settings))
         Mockito.`when`(vm.publicKeyHex).thenReturn(
@@ -255,6 +260,8 @@ class StoreScreenshotsTest {
                 motionState = "walking",
                 receivedAt = now - minutes * 60_000,
                 expectedIntervalSeconds = 300,
+                pinColor = PIN_STYLES[id]?.color.orEmpty(),
+                pinEmoji = PIN_STYLES[id]?.emoji.orEmpty(),
             )
         }
     }
@@ -306,6 +313,7 @@ class StoreScreenshotsTest {
         return listOf(
             ConversationSummary(
                 peer = peers.getValue(MAYA_ID),
+                pinStyle = PIN_STYLES[MAYA_ID],
                 lastMessage = message(
                     id = "m1", peerId = MAYA_ID, content = "Just parked - see you in five.",
                     mine = false, minutesAgo = 1,
@@ -313,6 +321,7 @@ class StoreScreenshotsTest {
             ),
             ConversationSummary(
                 peer = peers.getValue(SAM_ID),
+                pinStyle = PIN_STYLES[SAM_ID],
                 lastMessage = message(
                     id = "m2", peerId = SAM_ID, content = "Perfect, thanks!", mine = true,
                     minutesAgo = 24,
@@ -320,6 +329,7 @@ class StoreScreenshotsTest {
             ),
             ConversationSummary(
                 peer = peers.getValue(PRIYA_ID),
+                pinStyle = PIN_STYLES[PRIYA_ID],
                 lastMessage = message(
                     id = "m3", peerId = PRIYA_ID,
                     content = "https://www.openstreetmap.org/?mlat=51.5074&mlon=-0.1278",
@@ -328,6 +338,7 @@ class StoreScreenshotsTest {
             ),
             ConversationSummary(
                 peer = peers.getValue(JONAS_ID),
+                pinStyle = PIN_STYLES[JONAS_ID],
                 lastMessage = message(
                     id = "m4", peerId = JONAS_ID, content = "I've paused sharing for now - nothing wrong, just need some quiet.",
                     mine = false, minutesAgo = 190,
@@ -335,6 +346,7 @@ class StoreScreenshotsTest {
             ),
             ConversationSummary(
                 peer = peers.getValue(DANA_ID),
+                pinStyle = PIN_STYLES[DANA_ID],
                 lastMessage = message(
                     id = "m5", peerId = DANA_ID, content = "Thanks for the help yesterday!",
                     mine = false, minutesAgo = 1450,
@@ -412,5 +424,8 @@ class StoreScreenshotsTest {
         const val PRIYA_ID = "priya"
         const val JONAS_ID = "jonas"
         const val DANA_ID = "dana"
+
+        /** Those who chose a look for their pin, as in `DemoSeedActivity`. */
+        val PIN_STYLES = mapOf(MAYA_ID to PinStyle("#C2185B", "🦊"), PRIYA_ID to PinStyle("#00897B", "🌻"))
     }
 }
