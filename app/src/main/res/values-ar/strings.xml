@@ -794,6 +794,7 @@
     <string name="about_privacy_policy">سياسة الخصوصية</string>
     <string name="about_open_source_licences">تراخيص البرمجيات مفتوحة المصدر</string>
     <string name="support_title">ادعم LocaPeer</string>
+    <string name="support_subtitle">إكراميات اختيارية عبر Google Play</string>
     <string name="support_body">تطبيق LocaPeer مجاني وبدون إعلانات وبدون تتبّع. إذا وجدته مفيدًا، يمكنك تقديم إكرامية للمساعدة في تغطية تكاليف تطويره.</string>
     <string name="support_details">الإكراميات اختيارية ولا تفتح أي ميزات. يتولى Google Play عملية الدفع.</string>
     <string name="support_thanks">شكرًا لدعمك LocaPeer!</string>

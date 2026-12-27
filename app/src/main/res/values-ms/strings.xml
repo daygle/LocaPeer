@@ -729,6 +729,7 @@
     <string name="about_privacy_policy">Dasar privasi</string>
     <string name="about_open_source_licences">Lesen sumber terbuka</string>
     <string name="support_title">Sokong LocaPeer</string>
+    <string name="support_subtitle">Tip pilihan melalui Google Play</string>
     <string name="support_body">LocaPeer percuma, tanpa iklan dan tanpa penjejakan. Jika anda mendapati aplikasi ini berguna, anda boleh memberi tip untuk membantu membiayai pembangunannya.</string>
     <string name="support_details">Tip adalah pilihan dan tidak membuka apa-apa ciri. Google Play mengendalikan pembayaran.</string>
     <string name="support_thanks">Terima kasih kerana menyokong LocaPeer!</string>

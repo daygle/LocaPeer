@@ -79,10 +79,10 @@ if (providedVersionName != null && providedVersionCode != null) {
 
 android {
     namespace = "com.locapeer"
-    // API 37.1: Compose 1.13 (BOM 2026.12) needs 37.1+ to compile against. compileSdk only
+    // API 37.2: Compose 1.13 (BOM 2026.12) needs 37.1+ to compile against. compileSdk only
     // changes which APIs are visible at build time; targetSdk stays 37.
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {

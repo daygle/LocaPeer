@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">Política de privacidad</string>
     <string name="about_open_source_licences">Licencias de código abierto</string>
     <string name="support_title">Apoyar a LocaPeer</string>
+    <string name="support_subtitle">Propinas opcionales a través de Google Play</string>
     <string name="support_body">LocaPeer es gratis, sin anuncios ni rastreo. Si te resulta útil, puedes dejar una propina para ayudar a pagar su desarrollo.</string>
     <string name="support_details">Las propinas son opcionales y no desbloquean nada. Google Play se encarga del pago.</string>
     <string name="support_thanks">¡Gracias por apoyar a LocaPeer!</string>

@@ -42,6 +42,7 @@ import com.locapeer.ui.components.CategoryRow
 fun SettingsScreen(
     onNavigateToPeerSharing: (peerId: String, peerName: String) -> Unit = { _, _ -> },
     onNavigateToAbout: () -> Unit = {},
+    onNavigateToSupport: () -> Unit = {},
     onNavigateToLocation: () -> Unit = {},
     onNavigateToLocationHistory: (pubkeyHex: String) -> Unit = {},
     onNavigateToGeofences: () -> Unit = {},
@@ -330,6 +331,13 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_section_backup_keys),
                             subtitle = stringResource(R.string.settings_category_backup_subtitle),
                             onClick = onNavigateToBackup
+                        )
+                        CardDivider()
+                        CategoryRow(
+                            icon = Icons.Default.Favorite,
+                            title = stringResource(R.string.support_title),
+                            subtitle = stringResource(R.string.support_subtitle),
+                            onClick = onNavigateToSupport
                         )
                         CardDivider()
                         CategoryRow(

@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">Datenschutzerklärung</string>
     <string name="about_open_source_licences">Open-Source-Lizenzen</string>
     <string name="support_title">LocaPeer unterstützen</string>
+    <string name="support_subtitle">Freiwillige Trinkgelder über Google Play</string>
     <string name="support_body">LocaPeer ist kostenlos, ohne Werbung und ohne Tracking. Wenn Sie die App nützlich finden, können Sie mit einem Trinkgeld zur Entwicklung beitragen.</string>
     <string name="support_details">Trinkgelder sind freiwillig und schalten nichts frei. Die Zahlung läuft über Google Play.</string>
     <string name="support_thanks">Vielen Dank, dass Sie LocaPeer unterstützen!</string>

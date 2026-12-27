@@ -768,6 +768,7 @@
     <string name="about_privacy_policy">Политика конфиденциальности</string>
     <string name="about_open_source_licences">Лицензии открытого ПО</string>
     <string name="support_title">Поддержать LocaPeer</string>
+    <string name="support_subtitle">Необязательные чаевые через Google Play</string>
     <string name="support_body">LocaPeer бесплатен, без рекламы и отслеживания. Если приложение вам полезно, вы можете оставить чаевые, чтобы помочь оплатить его разработку.</string>
     <string name="support_details">Чаевые необязательны и ничего не открывают. Платёж обрабатывает Google Play.</string>
     <string name="support_thanks">Спасибо за поддержку LocaPeer!</string>

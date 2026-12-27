@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">Patakaran sa privacy</string>
     <string name="about_open_source_licences">Mga lisensya ng open source</string>
     <string name="support_title">Suportahan ang LocaPeer</string>
+    <string name="support_subtitle">Mga opsyonal na tip sa pamamagitan ng Google Play</string>
     <string name="support_body">Libre ang LocaPeer, walang ad at walang pagsubaybay. Kung kapaki-pakinabang ito sa iyo, puwede kang magbigay ng tip para makatulong sa gastos sa pag-develop nito.</string>
     <string name="support_details">Opsyonal ang mga tip at walang naa-unlock ang mga ito. Google Play ang humahawak sa pagbabayad.</string>
     <string name="support_thanks">Salamat sa pagsuporta sa LocaPeer!</string>

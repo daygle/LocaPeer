@@ -743,6 +743,7 @@
     <string name="about_privacy_policy">የግላዊነት መመሪያ</string>
     <string name="about_open_source_licences">የክፍት ምንጭ ፈቃዶች</string>
     <string name="support_title">LocaPeerን ይደግፉ</string>
+    <string name="support_subtitle">በፈቃደኝነት የሚደረግ ድጋፍ በGoogle Play</string>
     <string name="support_body">LocaPeer ነፃ ነው፣ ያለ ማስታወቂያ እና ያለ ክትትል። ጠቃሚ ሆኖ ካገኙት፣ ለልማቱ ወጪ የሚረዳ የድጋፍ ገንዘብ መስጠት ይችላሉ።</string>
     <string name="support_details">ድጋፍ በፈቃደኝነት ነው፣ ምንም ተጨማሪ ነገር አይከፍትም። ክፍያውን Google Play ያስተናግዳል።</string>
     <string name="support_thanks">LocaPeerን ስለደገፉ እናመሰግናለን!</string>

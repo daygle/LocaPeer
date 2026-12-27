@@ -78,7 +78,6 @@ class AboutScreenScreenshotTest {
                     versionName = "1.1.45",
                     versionCode = 10145,
                     onOpenLicences = {},
-                    onOpenSupport = {},
                 )
             }
         }

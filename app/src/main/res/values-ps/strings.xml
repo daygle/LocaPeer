@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">د محرمیت تګلاره</string>
     <string name="about_open_source_licences">د خلاصې سرچینې جوازونه</string>
     <string name="support_title">د LocaPeer ملاتړ وکړئ</string>
+    <string name="support_subtitle">د Google Play له لارې اختیاري بخشش</string>
     <string name="support_body">LocaPeer وړیا دی، بې اعلاناتو او بې تعقیبه. که درته ګټور وي، کولی شئ د پراختیا په لګښت کې د مرستې لپاره بخشش ورکړئ.</string>
     <string name="support_details">بخشش اختیاري دی او هېڅ شی نه خلاصوي. تادیه Google Play ترسره کوي.</string>
     <string name="support_thanks">د LocaPeer د ملاتړ لپاره مننه!</string>

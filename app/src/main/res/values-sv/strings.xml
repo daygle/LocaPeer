@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">Integritetspolicy</string>
     <string name="about_open_source_licences">Licenser för öppen källkod</string>
     <string name="support_title">Stöd LocaPeer</string>
+    <string name="support_subtitle">Frivillig dricks via Google Play</string>
     <string name="support_body">LocaPeer är gratis, utan annonser och utan spårning. Om du har nytta av appen kan du lämna dricks för att hjälpa till att betala för utvecklingen.</string>
     <string name="support_details">Dricks är frivilligt och låser inte upp något. Google Play sköter betalningen.</string>
     <string name="support_thanks">Tack för att du stöder LocaPeer!</string>

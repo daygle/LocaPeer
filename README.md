@@ -37,7 +37,7 @@ Bug reports and feature requests belong in [GitHub Issues](https://github.com/da
 - **Location History** - Browse a contact's (or your own) past location data day-by-day, on an interactive OpenStreetMap view or as a list of stops and trips (when, how long, how far) that expand to the individual readings, each of which can be opened on the map. Getting out to walk for at least 5 minutes between two drives, such as a visit to a shop, gets its own row. An adjustable time-of-day range narrows the day. DST-aware day bounds (a 23 h or 25 h day stays anchored to local midnight), optional distance-thinning and accuracy filters declutter the trail, and street-address lookup is available as an explicit opt-in (off by default, since it queries the device geocoder).
 - **Supervised Mode** - Lock Settings behind remote Nostr-based approval. Supervised devices register with a supervisor via a two-sided consent handshake; unlock requests are approved or denied in real time with no static PIN to compromise. While supervised, location to the supervisor can't be paused, scheduled away or reduced to approximate precision.
 - **Application Lock** - Require biometric or device-credential authentication at launch, with a configurable re-lock grace period (immediate / 30 s / 1 min / 5 min). The lock tracks whole-process backgrounding, not per-Activity stop, so a transient system dialog does not lock you out mid-task.
-- **Support LocaPeer** - Optional tips through Google Play billing, under Settings → About LocaPeer. A tip unlocks nothing and can be given more than once. The three one-time products (`tip_small`, `tip_medium`, `tip_large`) and their prices are set up in Play Console; the screen offers whichever are active, cheapest first.
+- **Support LocaPeer** - Optional tips through Google Play billing, under Settings → Support LocaPeer. A tip unlocks nothing and can be given more than once. The three one-time products (`tip_small`, `tip_medium`, `tip_large`) and their prices are set up in Play Console; the screen offers whichever are active, cheapest first.
 - **Theme & Material You** - Light, dark, or follow-system theme with an independent toggle for Material You dynamic colours (Android 12+).
 - **Customizable Navigation & Units** - Choose which bottom-navigation tabs appear, reorder them, and set the screen shown on launch. Distances, speeds, elevation, and clock format follow your metric/imperial and 12/24-hour preferences, with sensible defaults taken from the device locale.
 - **Customizable Map** - Pick your map starting point (current location, fit-to-all contacts, a fixed location picked on the map, or restore the last position), set the default zoom level (3 - 18), and choose a pin colour from 12 preset swatches and an emoji to show in place of your initial. Turn the map with two fingers, and slide them up or down (or press the 3D button) to lean it back for a 3D view. The compass lays it flat again with north at the top, and switching off "Allow Map Rotation and Tilt" keeps it that way. A button on the map switches between light and dark styles (OpenStreetMap tiles, darkened on the device); until you use it, the map follows the phone. The map remembers that choice and the 3D view. No third-party API key is needed.
@@ -220,9 +220,9 @@ Each application event is addressed to one recipient (`p` tag) and carries its p
 ## Building
 
 **Requirements**
-- Android Studio (latest stable recommended, for `compileSdk` 37.1 support)
+- Android Studio (latest stable recommended, for `compileSdk` 37.2 support)
 - JDK 25+ (the build compiles to Java 21 bytecode)
-- Android SDK: `compileSdk` 37.1, `targetSdk` 37, `minSdk` 26 (Android 8.0)
+- Android SDK: `compileSdk` 37.2, `targetSdk` 37, `minSdk` 26 (Android 8.0)
 
 ```bash
 git clone https://github.com/daygle/LocaPeer.git

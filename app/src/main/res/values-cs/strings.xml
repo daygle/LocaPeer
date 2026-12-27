@@ -768,6 +768,7 @@
     <string name="about_privacy_policy">Zásady ochrany osobních údajů</string>
     <string name="about_open_source_licences">Licence open source</string>
     <string name="support_title">Podpořit LocaPeer</string>
+    <string name="support_subtitle">Dobrovolné příspěvky přes Google Play</string>
     <string name="support_body">LocaPeer je zdarma, bez reklam a bez sledování. Pokud je pro vás užitečný, můžete přispět na jeho vývoj.</string>
     <string name="support_details">Příspěvky jsou dobrovolné a nic neodemykají. Platbu zajišťuje Google Play.</string>
     <string name="support_thanks">Děkujeme, že podporujete LocaPeer!</string>
