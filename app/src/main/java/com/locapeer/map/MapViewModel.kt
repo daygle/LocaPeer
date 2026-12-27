@@ -123,6 +123,7 @@ private data class UiSnapshot(
 data class MapSettings(
     val myDisplayName: String,
     val myPinColor: String,
+    val myPinEmoji: String,
     val startZoom: Double,
     val startingPoint: String,
     val fixedLat: Double,
@@ -171,6 +172,7 @@ class MapViewModel @Inject constructor(
     private fun AppSettings.toMapSettings() = MapSettings(
         myDisplayName = displayName.ifBlank { appContext.getString(com.locapeer.R.string.fallback_me) },
         myPinColor = pinColor,
+        myPinEmoji = pinEmoji,
         startZoom = mapStartZoom,
         startingPoint = mapStartingPoint,
         fixedLat = mapFixedLat,

@@ -9,6 +9,11 @@ private val FLAG_TAGS = 0xE0020..0xE007F
 private val PICTURES = 0x1F000..0x1FAFF
 private val OLDER_SYMBOLS = 0x2000..0x32FF
 
+/** Emoji among the older characters that do not count as [OLDER_SYMBOLS]: © ® ‼ ⁉ ℹ ↔ ⤴ ⤵ ◻ ◼ ◽ ◾ 〰 〽. */
+private val OTHER_EMOJI = setOf(
+    0xA9, 0xAE, 0x203C, 0x2049, 0x2139, 0x2194, 0x2934, 0x2935, 0x25FB, 0x25FC, 0x25FD, 0x25FE, 0x3030, 0x303D
+)
+
 /** Longer than any real emoji. A family with a skin tone each is about half of this. */
 private const val MAX_EMOJI_CHARS = 40
 
@@ -40,7 +45,7 @@ private fun singleEmojiEnd(text: String, start: Int): Int {
         if (text.getOrNull(end) == EMOJI_STYLE) end++
         return if ((code.toChar() in '0'..'9' || code == '#'.code || code == '*'.code) && text.getOrNull(end) == KEYCAP) end + 1 else start
     }
-    val isEmoji = (code in PICTURES && code !in SKIN_TONES) ||
+    val isEmoji = code in OTHER_EMOJI || (code in PICTURES && code !in SKIN_TONES) ||
         (code in OLDER_SYMBOLS && Character.getType(code) == Character.OTHER_SYMBOL.toInt())
     if (!isEmoji) return start
     while (end < text.length) {

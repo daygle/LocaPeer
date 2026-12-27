@@ -1,9 +1,12 @@
 package com.locapeer.beacon
 
 import android.app.Application
+import android.app.NotificationManager
+import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
+import com.locapeer.data.AppDatabase
 import com.locapeer.data.dao.HeartbeatDao
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
@@ -11,19 +14,30 @@ import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.data.entity.ReadingStatus
+import com.locapeer.geofence.GeofenceEngine
+import com.locapeer.map.PinStyle
+import com.locapeer.map.observePinStyle
+import com.locapeer.map.pinStyle
+import com.locapeer.map.pinSymbol
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind.HEARTBEAT
 import com.locapeer.nostr.NostrEventKind.SOS_ALERT
 import com.locapeer.nostr.NostrEventKind.SOS_ENDED
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.notifications.NotificationHistory
+import com.locapeer.proximity.ProximityEngine
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sos.SosDelivery
 import com.locapeer.sos.SosEndedPayload
+import com.locapeer.subscriber.HeartbeatStore
+import com.locapeer.subscriber.LocationEvents
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,13 +49,16 @@ import org.mockito.stubbing.Answer
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.Instant
+import org.robolectric.annotation.GraphicsMode
 
 /** Who is sent what from one reading. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, sdk = [35])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HeartbeatSenderTest {
     private val sosContact = "a".repeat(64)
     private val friend = "c".repeat(64)
+    private val ann = "b".repeat(64)
     private val paused = "d".repeat(64)
 
     private val configs = mutableListOf(
@@ -59,7 +76,7 @@ class HeartbeatSenderTest {
 
         private val sender = HeartbeatSender(
             context = RuntimeEnvironment.getApplication(),
-            keyManager = mock(KeyManager::class.java, Answer { "1".repeat(64) to "b".repeat(64) }),
+            keyManager = mock(KeyManager::class.java, Answer { "1".repeat(64) to ann }),
             crypto = CryptoUtils(),
             relayClient = mock(NostrRelayClient::class.java, Answer {
                 when (it.method.name) {
@@ -109,6 +126,55 @@ class HeartbeatSenderTest {
         fun ended() = Json.decodeFromString<SosEndedPayload>(sent.single { it.first.kind == SOS_ENDED }.first.content)
         fun payload(kind: Int) =
             Json.decodeFromString<HeartbeatPayload>(sent.single { it.first.kind == kind }.first.content)
+    }
+
+    /** The phone of [id], who has the sender as a contact and knows of them only what [arrive]s. */
+    private inner class ContactPhone(private val id: String) : AutoCloseable {
+        private val db = Room.inMemoryDatabaseBuilder(
+            RuntimeEnvironment.getApplication(), AppDatabase::class.java
+        ).allowMainThreadQueries().build()
+        private val prefs = mock(AppPreferences::class.java, Answer { Unit })
+        private val events = LocationEvents(
+            context = RuntimeEnvironment.getApplication(),
+            heartbeatDao = db.heartbeatDao(),
+            peerDao = db.peerDao(),
+            prefs = prefs,
+            geofenceEngine = mock(GeofenceEngine::class.java, Answer { Unit }),
+            proximityEngine = mock(ProximityEngine::class.java, Answer { Unit }),
+            notificationManager = mock(NotificationManager::class.java),
+            heartbeatStore = HeartbeatStore(db.heartbeatDao(), prefs),
+            notificationHistory = mock(NotificationHistory::class.java),
+            notificationRecordDao = db.notificationRecordDao(),
+        )
+
+        init {
+            runBlocking {
+                db.peerDao().upsertPeer(PeerEntity(ann, "Ann", ann, "", PeerEntity.ROLE_SEND_RECEIVE))
+            }
+        }
+
+        /** Takes in what [phone] sent this contact, and says how the chat list and the map then show Ann. */
+        fun arrive(phone: Phone, expected: PinStyle) = runBlocking {
+            val event = phone.sent.map { it.first }.last { listOf("p", id) in it.tags }
+            events.processEvent(event)
+            withTimeout(10_000) {
+                // Its own page and chat, then the chat list, contacts page and map.
+                db.heartbeatDao().observePinStyle(ann).first { it == expected }
+                db.heartbeatDao().getLatestHeartbeatPerDevice().first { it.singleOrNull()?.pinStyle == expected }
+            }
+            pinSymbol("Ann", expected.emoji)
+        }
+
+        override fun close() = db.close()
+    }
+
+    @Test fun `every contact sees the emoji, its change and its removal`() {
+        val phones = listOf(sosContact, friend).map { ContactPhone(it) }
+        for ((emoji, shown) in listOf("🐶" to "🐶", "👨‍👩‍👧" to "👨‍👩‍👧", "" to "A")) {
+            val hers = Phone(settings = AppSettings(pinColor = "#1976D2", pinEmoji = emoji)).send()
+            phones.forEach { assertEquals(shown, it.arrive(hers, PinStyle("#1976D2", emoji))) }
+        }
+        phones.forEach { it.close() }
     }
 
     @Test fun `a full disk stops neither an SOS nor a regular update`() {
@@ -201,7 +267,7 @@ class HeartbeatSenderTest {
         fun lastPosition(row: () -> HeartbeatEntity?) = runBlocking {
             HeartbeatSender(
                 context = RuntimeEnvironment.getApplication(),
-                keyManager = mock(KeyManager::class.java, Answer { "1".repeat(64) to "b".repeat(64) }),
+                keyManager = mock(KeyManager::class.java, Answer { "1".repeat(64) to ann }),
                 crypto = CryptoUtils(),
                 relayClient = mock(NostrRelayClient::class.java),
                 peerDao = mock(PeerDao::class.java),
