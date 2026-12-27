@@ -140,6 +140,10 @@
     <string name="color_dark_blue">गहरा नीला</string>
     <string name="color_brown">भूरा</string>
     <string name="color_grey">स्लेटी</string>
+    <string name="settings_map_pin_emoji">पिन इमोजी</string>
+    <string name="settings_map_pin_emoji_subtitle">संपर्कों को आपके नाम के पहले अक्षर की जगह यह दिखता है।</string>
+    <string name="settings_map_pin_emoji_none">कोई नहीं</string>
+    <string name="settings_map_pin_emoji_other">दूसरा इमोजी</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">अपडेट आवृत्ति</string>

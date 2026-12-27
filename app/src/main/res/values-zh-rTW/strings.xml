@@ -139,6 +139,10 @@
     <string name="color_dark_blue">深藍色</string>
     <string name="color_brown">棕色</string>
     <string name="color_grey">灰色</string>
+    <string name="settings_map_pin_emoji">圖釘表情符號</string>
+    <string name="settings_map_pin_emoji_subtitle">聯絡人看到的是它，而不是您姓名的首字。</string>
+    <string name="settings_map_pin_emoji_none">無</string>
+    <string name="settings_map_pin_emoji_other">其他表情符號</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">更新頻率</string>

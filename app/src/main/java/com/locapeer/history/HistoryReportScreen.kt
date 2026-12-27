@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
+import com.locapeer.map.pinStyle
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -734,7 +735,7 @@ private fun HistoryMapTab(
                     displayName = ping.displayName,
                     isOverdue = false,
                     isSos = ping.isSos,
-                    pinColor = ping.pinColor,
+                    pin = ping.pinStyle,
                     isSelected = isSelected
                 )
             } else {

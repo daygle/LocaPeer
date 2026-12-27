@@ -142,6 +142,10 @@
     <string name="color_dark_blue">Granatowy</string>
     <string name="color_brown">Brązowy</string>
     <string name="color_grey">Szary</string>
+    <string name="settings_map_pin_emoji">Emoji pinezki</string>
+    <string name="settings_map_pin_emoji_subtitle">Kontakty widzą je zamiast Twojego inicjału.</string>
+    <string name="settings_map_pin_emoji_none">Brak</string>
+    <string name="settings_map_pin_emoji_other">Inne emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Częstotliwość aktualizacji</string>

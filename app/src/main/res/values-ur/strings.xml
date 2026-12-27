@@ -140,6 +140,10 @@
     <string name="color_dark_blue">گہرا نیلا</string>
     <string name="color_brown">بھورا</string>
     <string name="color_grey">سرمئی</string>
+    <string name="settings_map_pin_emoji">پن ایموجی</string>
+    <string name="settings_map_pin_emoji_subtitle">رابطوں کو آپ کے نام کے پہلے حرف کی جگہ یہ نظر آتا ہے۔</string>
+    <string name="settings_map_pin_emoji_none">کوئی نہیں</string>
+    <string name="settings_map_pin_emoji_other">دوسرا ایموجی</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">اپ ڈیٹ کی تعدد</string>

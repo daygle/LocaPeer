@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Shuɗi mai duhu</string>
     <string name="color_brown">Ruwan ƙasa</string>
     <string name="color_grey">Toka-toka</string>
+    <string name="settings_map_pin_emoji">Emoji na fil</string>
+    <string name="settings_map_pin_emoji_subtitle">Abokan hulɗa suna ganinsa a maimakon harafin farko na sunanka.</string>
+    <string name="settings_map_pin_emoji_none">Babu</string>
+    <string name="settings_map_pin_emoji_other">Wani emoji</string>
 
     <!-- Baturi &amp; Aiki -->
     <string name="settings_update_cadence">Tsawon Lokacin Sabuntawa</string>

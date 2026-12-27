@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Madilim na Asul</string>
     <string name="color_brown">Kayumanggi</string>
     <string name="color_grey">Abo</string>
+    <string name="settings_map_pin_emoji">Emoji ng Pin</string>
+    <string name="settings_map_pin_emoji_subtitle">Ito ang makikita ng mga contact sa halip na unang titik ng pangalan mo.</string>
+    <string name="settings_map_pin_emoji_none">Wala</string>
+    <string name="settings_map_pin_emoji_other">Ibang Emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Dalas ng Update</string>

@@ -46,7 +46,7 @@ fun PeerSharingScreen(
 
     val state by vm.uiState.collectAsStateWithLifecycle()
     // Null until read, so the circle does not appear in one colour and turn into another.
-    val pinColor by remember(peerId) { vm.observePinColor(peerId) }.collectAsStateWithLifecycle(initialValue = null)
+    val pinStyle by remember(peerId) { vm.observePinStyle(peerId) }.collectAsStateWithLifecycle(initialValue = null)
     val cfg = state.config
     val tempShareEndsAt = cfg?.temporaryShareEndsAtEpochSeconds
     val nowSec = rememberCountdownSeconds(tempShareEndsAt)
@@ -81,8 +81,8 @@ fun PeerSharingScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (pinColor != null) {
-                        ContactAvatar(peerName, pinColor, size = 72.dp, style = MaterialTheme.typography.headlineMedium)
+                    if (pinStyle != null) {
+                        ContactAvatar(peerName, pinStyle, size = 72.dp, style = MaterialTheme.typography.headlineMedium)
                     } else {
                         Spacer(Modifier.size(72.dp))
                     }

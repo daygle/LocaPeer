@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Şînê tarî</string>
     <string name="color_brown">Qehweyî</string>
     <string name="color_grey">Gewr</string>
+    <string name="settings_map_pin_emoji">Emojiya pînê</string>
+    <string name="settings_map_pin_emoji_subtitle">Têkilî wê li şûna tîpa pêşîn a navê te dibînin.</string>
+    <string name="settings_map_pin_emoji_none">Tune</string>
+    <string name="settings_map_pin_emoji_other">Emojiyeke din</string>
 
     <!-- Pîl &amp; Performans -->
     <string name="settings_update_cadence">Frekansa Nûvekirinê</string>

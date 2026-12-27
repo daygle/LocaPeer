@@ -139,6 +139,10 @@
     <string name="color_dark_blue">Xanh đậm</string>
     <string name="color_brown">Nâu</string>
     <string name="color_grey">Xám</string>
+    <string name="settings_map_pin_emoji">Emoji của ghim</string>
+    <string name="settings_map_pin_emoji_subtitle">Liên hệ thấy biểu tượng này thay cho chữ cái đầu tên bạn.</string>
+    <string name="settings_map_pin_emoji_none">Không có</string>
+    <string name="settings_map_pin_emoji_other">Emoji khác</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Tần suất cập nhật</string>

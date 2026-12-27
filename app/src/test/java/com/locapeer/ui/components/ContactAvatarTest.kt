@@ -7,6 +7,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.locapeer.map.PinStyle
 import com.locapeer.map.contactColor
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,9 +27,9 @@ class ContactAvatarTest {
     fun `the circle has the chosen colour, made opaque, or else the one the map gives the name`() {
         compose.setContent {
             Column {
-                ContactAvatar("Ann", "#303F9F")
+                ContactAvatar("Ann", PinStyle("#303F9F"))
                 ContactAvatar("Bob", null)
-                ContactAvatar("Cleo", "#00F9A825")
+                ContactAvatar("Cleo", PinStyle("#00F9A825"))
             }
         }
         val screen = compose.onRoot().captureToImage().asAndroidBitmap()

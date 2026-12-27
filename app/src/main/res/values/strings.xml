@@ -168,6 +168,10 @@
     <string name="color_dark_blue">Dark Blue</string>
     <string name="color_brown">Brown</string>
     <string name="color_grey">Grey</string>
+    <string name="settings_map_pin_emoji">Pin Emoji</string>
+    <string name="settings_map_pin_emoji_subtitle">Contacts see it in place of your initial.</string>
+    <string name="settings_map_pin_emoji_none">None</string>
+    <string name="settings_map_pin_emoji_other">Another Emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Update Cadence</string>

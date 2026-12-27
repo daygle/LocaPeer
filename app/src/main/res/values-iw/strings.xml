@@ -141,6 +141,10 @@
     <string name="color_dark_blue">כחול כהה</string>
     <string name="color_brown">חום</string>
     <string name="color_grey">אפור</string>
+    <string name="settings_map_pin_emoji">אמוג\'י לסיכה</string>
+    <string name="settings_map_pin_emoji_subtitle">אנשי הקשר רואים אותו במקום האות הראשונה של שמך.</string>
+    <string name="settings_map_pin_emoji_none">ללא</string>
+    <string name="settings_map_pin_emoji_other">אמוג\'י אחר</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">תדירות עדכון</string>

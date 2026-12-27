@@ -167,6 +167,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setPinEmoji(emoji: String) {
+        viewModelScope.launch { prefs.setPinEmoji(emoji) }
+    }
+
     fun setPinColor(hex: String) {
         viewModelScope.launch { prefs.setPinColor(hex) }
     }
@@ -355,6 +359,7 @@ class SettingsViewModel @Inject constructor(
                             navTabIds = s.navTabIds,
                             startRoute = s.startRoute,
                             pinColor = s.pinColor,
+                            pinEmoji = s.pinEmoji,
                             localLocationRetentionDays = s.localLocationRetentionDays,
                             localMessageRetentionDays = s.localMessageRetentionDays,
                             historyMinDistanceMeters = s.historyMinDistanceMeters,
@@ -837,6 +842,7 @@ class SettingsViewModel @Inject constructor(
                             ?.let { prefs.setMapStartZoom(it.coerceIn(MIN_RESTORED_ZOOM, MAX_RESTORED_ZOOM)) }
                         BackupValidation.mapFixedLocation(s.mapFixedLat, s.mapFixedLng)
                             ?.let { (lat, lng) -> prefs.setMapFixedLocation(lat, lng) }
+                        s.pinEmoji?.let { prefs.setPinEmoji(it) }
                         s.mapRotationEnabled?.let { prefs.setMapRotationEnabled(it) }
                         when (s.mapStyle) {
                             ThemeMode.SYSTEM.name -> prefs.setMapDark(null)

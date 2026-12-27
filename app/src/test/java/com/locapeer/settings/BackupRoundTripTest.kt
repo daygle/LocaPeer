@@ -158,6 +158,15 @@ class BackupRoundTripTest {
         }
     }
 
+    @Test
+    fun `the emoji on the pin is restored`() {
+        for (emoji in listOf("🐶", "")) {
+            val prefs = preferences()
+            restoreSettings(export(device(), preferences(AppSettings(pinEmoji = emoji)), BackupSection.SETTINGS), prefs)
+            runBlocking { verify(prefs).setPinEmoji(emoji) }
+        }
+    }
+
     private fun restoreSettings(file: File, prefs: AppPreferences) {
         val vm = viewModel(device(), prefs)
         vm.loadBackupForRestore(Uri.fromFile(file))

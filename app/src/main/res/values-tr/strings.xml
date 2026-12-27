@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Koyu mavi</string>
     <string name="color_brown">Kahverengi</string>
     <string name="color_grey">Gri</string>
+    <string name="settings_map_pin_emoji">İğne emojisi</string>
+    <string name="settings_map_pin_emoji_subtitle">Kişiler adınızın baş harfi yerine bunu görür.</string>
+    <string name="settings_map_pin_emoji_none">Yok</string>
+    <string name="settings_map_pin_emoji_other">Başka emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Güncelleme Sıklığı</string>

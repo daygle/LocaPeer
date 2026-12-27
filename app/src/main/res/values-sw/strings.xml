@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Buluu Iliyokolea</string>
     <string name="color_brown">Kahawia</string>
     <string name="color_grey">Kijivu</string>
+    <string name="settings_map_pin_emoji">Emoji ya Pini</string>
+    <string name="settings_map_pin_emoji_subtitle">Anwani huiona badala ya herufi ya kwanza ya jina lako.</string>
+    <string name="settings_map_pin_emoji_none">Hakuna</string>
+    <string name="settings_map_pin_emoji_other">Emoji Nyingine</string>
 
     <!-- Betri &amp; Utendaji -->
     <string name="settings_update_cadence">Mzunguko wa Kusasisha</string>

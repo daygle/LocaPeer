@@ -11,6 +11,9 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import com.locapeer.data.entity.MessageType
+import com.locapeer.map.PinStyle
+import com.locapeer.map.observePinStyle
+import com.locapeer.map.pinStyle
 import com.locapeer.sharing.mayBeSupervisedBy
 import java.io.File
 import androidx.lifecycle.ViewModel
@@ -82,14 +85,14 @@ class MessagingViewModel @Inject constructor(
         .map { rows -> rows.associate { it.peerId to it.cnt } }
         .shareWhileSubscribed()
 
-    /** The pin colour each contact's last location came with. Locations arrive often; the colours rarely change. */
-    private val pinColorByPeer: Flow<Map<String, String>> = heartbeatDao.getLatestHeartbeatPerDevice()
-        .map { latest -> latest.associate { it.deviceId to it.pinColor } }
+    /** The pin style each contact's last location came with. Locations arrive often; the styles rarely change. */
+    private val pinStyleByPeer: Flow<Map<String, PinStyle>> = heartbeatDao.getLatestHeartbeatPerDevice()
+        .map { latest -> latest.associate { it.deviceId to it.pinStyle } }
         .distinctUntilChanged()
         .shareWhileSubscribed()
 
-    val pinColors: StateFlow<Map<String, String>> =
-        pinColorByPeer.stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
+    val pinStyles: StateFlow<Map<String, PinStyle>> =
+        pinStyleByPeer.stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
 
     val peers: StateFlow<List<PeerEntity>> =
         allPeers.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
@@ -173,9 +176,9 @@ class MessagingViewModel @Inject constructor(
                         .thenByDescending { it.lastMessage.timestamp }
                 )
             }
-        }.combine(pinColorByPeer) { summaries, colors ->
+        }.combine(pinStyleByPeer) { summaries, styles ->
             // Part of the row, so a circle never appears in one colour and turns into another.
-            summaries.map { it.copy(pinColor = colors[it.peer.deviceId]) }
+            summaries.map { it.copy(pinStyle = styles[it.peer.deviceId]) }
         }
 
     fun observePeer(peerId: String): Flow<PeerEntity?> = peerDao.observePeer(peerId)
@@ -183,9 +186,8 @@ class MessagingViewModel @Inject constructor(
     /** Latest location fix from the chat's contact, shown as "last seen" under their name. */
     fun observeLastHeartbeat(peerId: String) = heartbeatDao.observeLatestHeartbeat(peerId)
 
-    /** The pin colour that contact chose; empty for none. */
-    fun observePinColor(peerId: String): Flow<String> =
-        heartbeatDao.observeLatestHeartbeat(peerId).map { it?.pinColor.orEmpty() }.distinctUntilChanged()
+    /** How that contact chose to look. */
+    fun observePinStyle(peerId: String): Flow<PinStyle> = heartbeatDao.observePinStyle(peerId)
 
     /** Appearance settings; the chat screen reads [com.locapeer.settings.AppSettings.bubbleColor]. */
     val appSettings: StateFlow<com.locapeer.settings.AppSettings?> = prefs.settings
@@ -1460,8 +1462,8 @@ internal fun isFreshTypingEvent(createdAtEpoch: Long, nowEpoch: Long): Boolean =
 data class ConversationSummary(
     val peer: PeerEntity,
     val lastMessage: MessageEntity,
-    /** The pin colour the contact chose; null or empty for none. */
-    val pinColor: String? = null
+    /** How the contact chose to look; null before their first location. */
+    val pinStyle: PinStyle? = null
 )
 
 data class GroupConversationSummary(

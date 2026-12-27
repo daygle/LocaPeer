@@ -139,6 +139,10 @@
     <string name="color_dark_blue">紺</string>
     <string name="color_brown">茶</string>
     <string name="color_grey">グレー</string>
+    <string name="settings_map_pin_emoji">ピンの絵文字</string>
+    <string name="settings_map_pin_emoji_subtitle">連絡先には、名前の頭文字の代わりに表示されます。</string>
+    <string name="settings_map_pin_emoji_none">なし</string>
+    <string name="settings_map_pin_emoji_other">別の絵文字</string>
 
     <!-- バッテリーとパフォーマンス -->
     <string name="settings_update_cadence">更新頻度</string>

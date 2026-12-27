@@ -18,6 +18,7 @@ import com.locapeer.map.LocaMap
 import com.locapeer.map.MapGeometry
 import com.locapeer.map.MapMarker
 import com.locapeer.map.MarkerIconFactory
+import com.locapeer.map.PinStyle
 
 @Composable
 fun MapLocationPicker(
@@ -34,7 +35,7 @@ fun MapLocationPicker(
             displayName = "",
             isOverdue = false,
             isSos = false,
-            pinColor = "#1565C0"
+            pin = PinStyle(color = "#1565C0")
         ).bitmap
     }
     val (lat, lng) = selectedPoint.value

@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Σκούρο μπλε</string>
     <string name="color_brown">Καφέ</string>
     <string name="color_grey">Γκρι</string>
+    <string name="settings_map_pin_emoji">Emoji καρφίτσας</string>
+    <string name="settings_map_pin_emoji_subtitle">Οι επαφές το βλέπουν αντί για το αρχικό σας γράμμα.</string>
+    <string name="settings_map_pin_emoji_none">Κανένα</string>
+    <string name="settings_map_pin_emoji_other">Άλλο emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Συχνότητα ενημερώσεων</string>

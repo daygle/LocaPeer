@@ -141,6 +141,10 @@
     <string name="color_dark_blue">Azul-escuro</string>
     <string name="color_brown">Castanho</string>
     <string name="color_grey">Cinzento</string>
+    <string name="settings_map_pin_emoji">Emoji do marcador</string>
+    <string name="settings_map_pin_emoji_subtitle">Os contactos veem-no em vez da sua inicial.</string>
+    <string name="settings_map_pin_emoji_none">Nenhum</string>
+    <string name="settings_map_pin_emoji_other">Outro emoji</string>
 
     <!-- Bateria e Desempenho -->
     <string name="settings_update_cadence">Frequência de Atualização</string>

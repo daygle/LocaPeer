@@ -1,6 +1,7 @@
 package com.locapeer.subscriber
 
 import com.locapeer.util.backgroundScope
+import com.locapeer.util.normalizeEmoji
 import com.locapeer.util.normalizeHexColor
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -172,6 +173,8 @@ class LocationEvents @Inject constructor(
                 isSos = isSos,
                 // Peer-supplied: a malformed colour would crash toColorInt() on the map.
                 pinColor = normalizeHexColor(payload.pinColor),
+                // Shown large on the map and in lists, so not just any text a contact sends.
+                pinEmoji = normalizeEmoji(payload.pinEmoji),
                 speed = finiteInRange(payload.speed, 0f, MAX_HEARTBEAT_SPEED_MPS),
                 bearing = finiteInRange(payload.bearing, 0f, 360f),
                 altitude = finiteInRange(payload.altitude, MIN_HEARTBEAT_ALTITUDE_M, MAX_HEARTBEAT_ALTITUDE_M),

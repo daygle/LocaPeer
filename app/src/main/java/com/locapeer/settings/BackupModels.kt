@@ -145,6 +145,7 @@ data class SettingsBackup(
     val mapStartZoom: Double? = null,
     val mapFixedLat: Double? = null,
     val mapFixedLng: Double? = null,
+    val pinEmoji: String? = null,
     val mapRotationEnabled: Boolean? = null,
     /** The map's style, a [ThemeMode] name: SYSTEM follows the phone. */
     val mapStyle: String? = null,

@@ -140,6 +140,10 @@
     <string name="color_dark_blue">ጥቁር ሰማያዊ</string>
     <string name="color_brown">ቡናማ</string>
     <string name="color_grey">ግራጫ</string>
+    <string name="settings_map_pin_emoji">የፒን ኢሞጂ</string>
+    <string name="settings_map_pin_emoji_subtitle">እውቂያዎች ከስምዎ የመጀመሪያ ፊደል ይልቅ ይህን ያያሉ።</string>
+    <string name="settings_map_pin_emoji_none">ምንም</string>
+    <string name="settings_map_pin_emoji_other">ሌላ ኢሞጂ</string>
 
     <!-- ባትሪ እና አፈጻጸም -->
     <string name="settings_update_cadence">የዝመና ድግግሞሽ</string>

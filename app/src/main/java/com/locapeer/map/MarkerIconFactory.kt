@@ -58,7 +58,7 @@ object MarkerIconFactory {
     }
 
     /**
-     * Creates a colored circle with initials as a marker icon.
+     * Creates a colored circle with the contact's emoji or initial as a marker icon.
      *
      * The heading arrow is deliberately not part of this bitmap: it is drawn by
      * [directionArrow] as its own rotated symbol, so a moving contact keeps the same pin bitmap
@@ -69,15 +69,17 @@ object MarkerIconFactory {
         displayName: String,
         isOverdue: Boolean,
         isSos: Boolean,
-        pinColor: String = "",
+        pin: PinStyle = PinStyle(),
         isSelected: Boolean = false,
         isLive: Boolean = false,
         isWatchingMe: Boolean = false
     ): BitmapDrawable {
         val density = context.resources.displayMetrics.density
-        val safePinColor = normalizeHexColor(pinColor)
+        val safePinColor = normalizeHexColor(pin.color)
+        // An SOS is no time for a joke: only the red and who it is.
+        val symbol = if (isSos) nameInitial(displayName) else pinSymbol(displayName, pin.emoji)
         val showLive = isLive && !isSos && !isOverdue
-        val key = "pin-$density-$displayName-$isOverdue-$isSos-$safePinColor-$isSelected-$showLive-$isWatchingMe"
+        val key = "pin-$density-$symbol-$displayName-$isOverdue-$isSos-$safePinColor-$isSelected-$showLive-$isWatchingMe"
         cache.get(key)?.let { return it.toDrawable(context.resources) }
 
         val sizePx = (density * if (isSelected) SELECTED_PIN_SIZE_DP else PIN_SIZE_DP).toInt()
@@ -123,8 +125,7 @@ object MarkerIconFactory {
                 })
             }
 
-            // Initials
-            val initial = nameInitial(displayName)
+            // Emoji or initial
             val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = readableOn(Color(fillColor)).toArgb()
                 textSize = sizePx * 0.42f
@@ -132,8 +133,8 @@ object MarkerIconFactory {
                 textAlign = Paint.Align.CENTER
             }
             val bounds = Rect()
-            textPaint.getTextBounds(initial, 0, initial.length, bounds)
-            drawText(initial, cx, cy - bounds.exactCenterY(), textPaint)
+            textPaint.getTextBounds(symbol, 0, symbol.length, bounds)
+            drawText(symbol, cx, cy - bounds.exactCenterY(), textPaint)
 
             // Tail (downward triangle to anchor the pin)
             val tailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor }

@@ -34,6 +34,7 @@ internal val KEY_HISTORY_MIN_DISTANCE = intPreferencesKey("history_min_distance_
 internal val KEY_HISTORY_MAX_ACCURACY = intPreferencesKey("history_max_accuracy_m")
 internal val KEY_SEND_MAX_ACCURACY = intPreferencesKey("send_max_accuracy_m")
 internal val KEY_PIN_COLOR = stringPreferencesKey("pin_color")
+internal val KEY_PIN_EMOJI = stringPreferencesKey("pin_emoji")
 internal val KEY_SOS_ACTIVE = booleanPreferencesKey("sos_active")
 internal val KEY_LAST_CONTROL_SUB_EPOCH = longPreferencesKey("last_control_sub_epoch")
 internal val KEY_LAST_HEARTBEAT_SUB_EPOCH = longPreferencesKey("last_heartbeat_sub_epoch")

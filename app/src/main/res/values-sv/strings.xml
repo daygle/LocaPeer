@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Mörkblå</string>
     <string name="color_brown">Brun</string>
     <string name="color_grey">Grå</string>
+    <string name="settings_map_pin_emoji">Emoji på nålen</string>
+    <string name="settings_map_pin_emoji_subtitle">Kontakter ser den i stället för din initial.</string>
+    <string name="settings_map_pin_emoji_none">Ingen</string>
+    <string name="settings_map_pin_emoji_other">Annan emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Uppdateringsfrekvens</string>

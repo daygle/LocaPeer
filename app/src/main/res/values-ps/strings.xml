@@ -140,6 +140,10 @@
     <string name="color_dark_blue">تیاره آبي</string>
     <string name="color_brown">نسواري</string>
     <string name="color_grey">خړ</string>
+    <string name="settings_map_pin_emoji">د پن ایموجي</string>
+    <string name="settings_map_pin_emoji_subtitle">اړیکې یې ستاسو د نوم د لومړي توري پر ځای ویني.</string>
+    <string name="settings_map_pin_emoji_none">هېڅ</string>
+    <string name="settings_map_pin_emoji_other">بله ایموجي</string>
 
     <!-- بیټرۍ او فعالیت -->
     <string name="settings_update_cadence">د تازه کولو فریکونسۍ</string>

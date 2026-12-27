@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Қою көк</string>
     <string name="color_brown">Қоңыр</string>
     <string name="color_grey">Сұр</string>
+    <string name="settings_map_pin_emoji">Белгі эмодзиі</string>
+    <string name="settings_map_pin_emoji_subtitle">Контактілер оны атыңыздың бірінші әрпінің орнына көреді.</string>
+    <string name="settings_map_pin_emoji_none">Жоқ</string>
+    <string name="settings_map_pin_emoji_other">Басқа эмодзи</string>
 
     <!-- Батарея және өнімділік -->
     <string name="settings_update_cadence">Жаңарту жиілігі</string>

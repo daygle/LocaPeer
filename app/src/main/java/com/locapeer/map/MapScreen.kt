@@ -51,7 +51,6 @@ import com.locapeer.util.GeoMath
 import com.locapeer.util.Geocoding
 import com.locapeer.util.GeofencePolygon
 import com.locapeer.util.motionLabelResource
-import com.locapeer.util.nameInitial
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 
@@ -417,6 +416,7 @@ fun MapScreen(
                 FriendListPanel(
                     pins = uiState.pins,
                     myDisplayName = mapSettings.myDisplayName,
+                    myPinEmoji = mapSettings.myPinEmoji,
                     userLocation = userLocation,
                     onDismiss = { showFriendList = false },
                     onLocateMe = {
@@ -493,6 +493,7 @@ fun MapScreen(
 private fun FriendListPanel(
     pins: List<PinData>,
     myDisplayName: String,
+    myPinEmoji: String,
     userLocation: LatLng?,
     onDismiss: () -> Unit,
     onLocateMe: () -> Unit,
@@ -521,7 +522,7 @@ private fun FriendListPanel(
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            MeItem(displayName = myDisplayName, hasLocation = userLocation != null, onLocate = onLocateMe)
+            MeItem(displayName = myDisplayName, emoji = myPinEmoji, hasLocation = userLocation != null, onLocate = onLocateMe)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             if (pins.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -545,7 +546,7 @@ private fun FriendListPanel(
 }
 
 @Composable
-private fun MeItem(displayName: String, hasLocation: Boolean, onLocate: () -> Unit) {
+private fun MeItem(displayName: String, emoji: String, hasLocation: Boolean, onLocate: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable(enabled = hasLocation, onClick = onLocate).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -554,7 +555,7 @@ private fun MeItem(displayName: String, hasLocation: Boolean, onLocate: () -> Un
             modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Text(if (displayName.isBlank()) "M" else nameInitial(displayName), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Text(remember(displayName, emoji) { pinSymbol(displayName.ifBlank { "M" }, emoji) }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -569,10 +570,10 @@ private fun MeItem(displayName: String, hasLocation: Boolean, onLocate: () -> Un
     }
 }
 
-/** The contact's circle in the colour of their pin, which is red during an SOS. */
+/** The contact's circle, as on their pin: red and with their initial during an SOS. */
 @Composable
 private fun PinAvatar(pin: PinData, size: Dp, style: TextStyle) =
-    ContactAvatar(pin.peer.displayName, if (pin.heartbeat?.isSos == true) SOS_PIN_COLOR else pin.heartbeat?.pinColor, size, style)
+    ContactAvatar(pin.peer.displayName, if (pin.heartbeat?.isSos == true) PinStyle(SOS_PIN_COLOR) else pin.heartbeat?.pinStyle, size, style)
 
 @Composable
 private fun FriendItem(pin: PinData, onClick: () -> Unit, onMessage: () -> Unit, onLocate: () -> Unit, formatTimestamp: (Long) -> String = { "" }) {
@@ -794,7 +795,7 @@ private fun MainMapView(
                     lat = hb.lat,
                     lng = hb.lng,
                     icon = MarkerIconFactory.create(
-                        context, pinData.peer.displayName, pinData.isOverdue, hb.isSos, hb.pinColor,
+                        context, pinData.peer.displayName, pinData.isOverdue, hb.isSos, hb.pinStyle,
                         isLive = pinData.isLive,
                         isWatchingMe = pinData.isWatchingMe
                     ).bitmap,

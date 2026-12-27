@@ -140,6 +140,10 @@
     <string name="color_dark_blue">ముదురు నీలం</string>
     <string name="color_brown">గోధుమ</string>
     <string name="color_grey">బూడిద</string>
+    <string name="settings_map_pin_emoji">పిన్ ఎమోజీ</string>
+    <string name="settings_map_pin_emoji_subtitle">కాంటాక్ట్‌లకు మీ పేరులోని మొదటి అక్షరానికి బదులుగా ఇది కనిపిస్తుంది.</string>
+    <string name="settings_map_pin_emoji_none">ఏదీ లేదు</string>
+    <string name="settings_map_pin_emoji_other">మరొక ఎమోజీ</string>
 
     <!-- బ్యాటరీ &amp; పనితీరు -->
     <string name="settings_update_cadence">అప్‌డేట్ ఫ్రీక్వెన్సీ</string>

@@ -100,6 +100,7 @@ class BackupSerializationTest {
             mapStartZoom = 13.5,
             mapFixedLat = 51.5,
             mapFixedLng = -1.0,
+            pinEmoji = "🐶",
             mapRotationEnabled = false,
             mapStyle = "SYSTEM",
             mapTilted = true,
@@ -265,6 +266,7 @@ class BackupSerializationTest {
         assertNull(settings.mapStartZoom)
         assertNull(settings.mapFixedLat)
         assertNull(settings.mapFixedLng)
+        assertNull(settings.pinEmoji)
         assertNull(settings.mapRotationEnabled)
         assertNull(settings.mapStyle)
         assertNull(settings.mapTilted)

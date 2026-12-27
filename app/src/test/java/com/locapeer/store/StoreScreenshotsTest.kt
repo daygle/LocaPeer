@@ -184,7 +184,7 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.groupConversations).thenReturn(MutableStateFlow(fakeCircles()))
         Mockito.`when`(vm.archivedGroupConversations).thenReturn(MutableStateFlow(emptyList()))
         Mockito.`when`(vm.peers).thenReturn(MutableStateFlow(fakePeers()))
-        Mockito.`when`(vm.pinColors).thenReturn(MutableStateFlow(emptyMap()))
+        Mockito.`when`(vm.pinStyles).thenReturn(MutableStateFlow(emptyMap()))
         Mockito.`when`(vm.unreadCounts).thenReturn(
             MutableStateFlow(mapOf(MAYA_ID to 0, SAM_ID to 2, PRIYA_ID to 1)),
         )
@@ -209,7 +209,7 @@ class StoreScreenshotsTest {
         Mockito.`when`(vm.observeLastHeartbeat(Mockito.anyString())).thenAnswer {
             MutableStateFlow(fakeHeartbeats()[MAYA_ID]) as Flow<HeartbeatEntity?>
         }
-        Mockito.`when`(vm.observePinColor(Mockito.anyString())).thenReturn(MutableStateFlow(""))
+        Mockito.`when`(vm.observePinStyle(Mockito.anyString())).thenReturn(MutableStateFlow(com.locapeer.map.PinStyle()))
         Mockito.`when`(vm.getMessages(Mockito.anyString(), Mockito.anyInt()))
             .thenReturn(MutableStateFlow(fakeMessages()) as Flow<List<MessageEntity>>)
         return vm

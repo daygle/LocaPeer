@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Cuquliisa dukkanaa</string>
     <string name="color_brown">Magaala</string>
     <string name="color_grey">Daalacha</string>
+    <string name="settings_map_pin_emoji">Imojii piinii</string>
+    <string name="settings_map_pin_emoji_subtitle">Quunnamtoonni bakka qubee jalqabaa maqaa keetii isa argu.</string>
+    <string name="settings_map_pin_emoji_none">Hin jiru</string>
+    <string name="settings_map_pin_emoji_other">Imojii biraa</string>
 
     <!-- Baatiri &amp; Hojii -->
     <string name="settings_update_cadence">Irra-deddeebii Haaromsaa</string>
