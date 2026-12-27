@@ -93,7 +93,7 @@ object AppLocale {
      * Wraps [base] so its resources resolve in the app language. Use it for contexts the
      * framework hands out (services) instead of trusting their default locale.
      */
-    fun wrap(base: Context): Context = base.createConfigurationContext(configuration(base, locale()))
+    fun wrap(base: Context): Context = base.createConfigurationContext(configuration(locale()))
 
     /**
      * Records the language just applied in the picker; "" means "follow the system".
@@ -151,14 +151,17 @@ object AppLocale {
         // "Follow the system" resolves against the system configuration rather than
         // Locale.getDefault(), which can still hold the previously chosen app language.
         val locale = if (tag.isEmpty()) systemLocale() else Locale.forLanguageTag(tag)
-        return Snapshot(tag, locale, context.createConfigurationContext(configuration(context, locale)))
+        return Snapshot(tag, locale, context.createConfigurationContext(configuration(locale)))
     }
 
     private fun systemLocale(): Locale =
         Resources.getSystem().configuration.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
 
-    private fun configuration(base: Context, locale: Locale): Configuration =
-        Configuration(base.resources.configuration).apply {
+    // Only what the language decides. Whatever else this held would stay as it is now for as long as
+    // the process lives: with the whole configuration in it, the app stayed light when the device
+    // turned dark, since AppCompat reads day or night from the Application.
+    private fun configuration(locale: Locale): Configuration =
+        Configuration().apply {
             setLocales(LocaleList(locale))
             setLayoutDirection(locale)
         }
