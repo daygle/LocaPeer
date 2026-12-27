@@ -72,6 +72,8 @@ class DemoSeedActivity : ComponentActivity() {
         val (_, me) = keyManager.ensureKeypair()
         prefs.updateDisplayName(ME_NAME)
         prefs.setOnboardingComplete(true)
+        prefs.setPinColor("#1976D2")
+        prefs.setPinEmoji("🚲")
         // No real heartbeat service: the emulator's own GPS fixes must not overwrite the
         // fabricated positions (and there is no relay to send anything to).
         prefs.setHeartbeatEnabled(false)
@@ -132,9 +134,12 @@ class DemoSeedActivity : ComponentActivity() {
             speed = speed,
             bearing = bearing,
             altitude = 18.0,
-            expectedIntervalSeconds = 300,
+            // As the app sends it: less often at rest, so a still contact is not shown as overdue.
+            expectedIntervalSeconds = if (motion == "stationary") 900 else 300,
             capturedAt = timestamp,
             source = "gps",
+            pinColor = pinColor,
+            pinEmoji = pinEmoji,
         )
     }
 
@@ -203,6 +208,8 @@ class DemoSeedActivity : ComponentActivity() {
         val bearing: Float = 0f,
         val precision: String = "EXACT",
         val sos: Boolean = false,
+        val pinColor: String = "",
+        val pinEmoji: String = "",
     )
 
     private companion object {
@@ -223,6 +230,7 @@ class DemoSeedActivity : ComponentActivity() {
                 id = pubkey("maya"), name = "Maya Chen", role = PeerEntity.ROLE_SEND_RECEIVE,
                 lat = 51.5110, lng = -0.1271, minutesAgo = 2, motion = "walking",
                 battery = 76, accuracy = 6f, speed = 1.3f, bearing = 42f, sos = true,
+                pinColor = "#C2185B", pinEmoji = "🦊",
             ),
             DemoPeer(
                 id = pubkey("sam"), name = "Sam Okafor", role = PeerEntity.ROLE_SEND_RECEIVE,
@@ -233,6 +241,7 @@ class DemoSeedActivity : ComponentActivity() {
                 id = pubkey("priya"), name = "Priya Raman", role = PeerEntity.ROLE_RECEIVE,
                 lat = 51.5107, lng = -0.1308, minutesAgo = 21, motion = "stationary",
                 battery = 88, accuracy = 12f, speed = 0f, bearing = 0f, precision = "SUBURB",
+                pinColor = "#00897B", pinEmoji = "🌻",
             ),
             DemoPeer(
                 id = pubkey("jonas"), name = "Jonas Weber", role = PeerEntity.ROLE_SEND_RECEIVE,

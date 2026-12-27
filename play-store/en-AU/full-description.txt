@@ -20,13 +20,18 @@ Know that everyone is OK
 • Get an alert when a contact is nearby, or when their updates stop
 
 Chat privately
-• Send messages, photos, short voice notes, small files and location pins
+• Send messages, photos, short voice notes, small files and location pins, even several photos at once
 • Create circles for your family, friends or a trip
 • Reply, react, edit and delete
 
+Make it yours
+• Pick a colour and an emoji for your pin
+• Turn the map, lean it back for a 3D view, or switch it to dark
+• Give each of your places its own colour
+
 Look back
 • See past days on a map, or as a list of stops and trips
-• Decide how long your history is kept
+• Decide how long locations and messages are kept
 
 Private by design
 • End-to-end encrypted, with the data on your phone encrypted too
