@@ -1,0 +1,75 @@
+name: Clean up old workflow runs
+
+# Deletes workflow runs older than 30 days so the Actions tab stays short.
+# Two kinds of older run are kept:
+# - the newest push run of each workflow on the default branch, which status
+#   badges and release checks read
+# - release runs whose saved files have not expired yet
+
+on:
+  schedule:
+    - cron: "45 16 * * 0"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: clean-up-old-runs
+
+jobs:
+  clean-up:
+    name: Delete runs older than 30 days
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Delete old runs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          KEEP_DAYS: "30"
+          # The token allows 1,000 requests an hour; the next run does the rest.
+          MAX_DELETES: "800"
+        run: |
+          : "${DEFAULT_BRANCH:?}"
+          api="repos/$GITHUB_REPOSITORY/actions"
+          cutoff=$(date -u -d "$KEEP_DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
+          cd "$(mktemp -d)"
+
+          # Every lookup runs before the first delete, and a failed one stops the job.
+          gh api --paginate "$api/workflows?per_page=100" \
+            --jq '.workflows[] | select(.path | startswith(".github/workflows/")) | .id' > workflows
+          : > keep
+          while read -r workflow; do
+            gh api "$api/workflows/$workflow/runs?branch=$DEFAULT_BRANCH&event=push&status=completed&per_page=1" \
+              --jq '.workflow_runs[].id' >> keep
+          done < workflows
+          gh api --paginate "$api/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired | not) | .workflow_run.id' > has_files
+          gh api --paginate "$api/runs?created=%3C$cutoff&status=completed&per_page=100" \
+            --jq '.workflow_runs[] | "\(.id) \(.path)"' > old
+
+          deleted=0 failed=0 kept=0
+          while read -r run path; do
+            if grep -qx "$run" keep || { [[ "$path" == *release* ]] && grep -qx "$run" has_files; }; then
+              kept=$((kept + 1))
+              continue
+            fi
+            if [ $((deleted + failed)) -ge "$MAX_DELETES" ]; then
+              break
+            fi
+            if gh api --silent -X DELETE "$api/runs/$run"; then
+              deleted=$((deleted + 1))
+            else
+              failed=$((failed + 1))
+            fi
+            sleep 1
+          done < old
+
+          echo "Deleted $deleted, kept $kept, could not delete $failed." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$failed" -gt 0 ]; then
+            echo "::warning::Could not delete $failed old runs."
+            [ "$deleted" -gt 0 ]
+          fi
