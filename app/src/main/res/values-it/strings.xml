@@ -47,6 +47,9 @@
     <string name="tab_history">Cronologia</string>
     <string name="tab_contacts">Contatti</string>
     <string name="tab_settings">Impostazioni</string>
+    <string name="pane_choose_chat">Scegli una chat</string>
+    <string name="pane_choose_contact">Scegli un contatto</string>
+    <string name="pane_choose_setting">Scegli un\'impostazione</string>
 
     <!-- ── Stati di movimento / attività ───────────────────────────────────────── -->
     <string name="motion_stationary">Stazionario</string>

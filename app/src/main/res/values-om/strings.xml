@@ -47,6 +47,9 @@
     <string name="tab_history">Seenaa</string>
     <string name="tab_contacts">Quunnamtiiwwan</string>
     <string name="tab_settings">Sajataawwan</string>
+    <string name="pane_choose_chat">Chat filadhaa</string>
+    <string name="pane_choose_contact">Quunnamtii filadhaa</string>
+    <string name="pane_choose_setting">Sajataa filadhaa</string>
 
     <!-- ── Haalawwan sochi / hojii ───────────────────────────────────────── -->
     <string name="motion_stationary">Kan hin sochoone</string>

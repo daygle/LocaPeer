@@ -47,6 +47,9 @@
     <string name="tab_history">Verlauf</string>
     <string name="tab_contacts">Kontakte</string>
     <string name="tab_settings">Einstellungen</string>
+    <string name="pane_choose_chat">Chat auswählen</string>
+    <string name="pane_choose_contact">Kontakt auswählen</string>
+    <string name="pane_choose_setting">Einstellung auswählen</string>
 
     <!-- ── Bewegungs- / Aktivitätszustände ───────────────────────────────────────── -->
     <string name="motion_stationary">Stationär</string>

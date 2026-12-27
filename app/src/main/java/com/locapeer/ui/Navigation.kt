@@ -5,9 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Map
@@ -19,9 +16,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.annotation.StringRes
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
 import android.net.Uri
 import com.locapeer.R
 import androidx.navigation.NavType
@@ -118,7 +115,7 @@ internal fun navTabLabel(routeId: String): String =
     SCREEN_BY_ROUTE[routeId]?.let { stringResource(it.labelRes) }
         ?: routeId.replaceFirstChar { it.uppercaseChar() }
 
-private val SETTINGS_DETAIL_ROUTES = setOf(
+internal val SETTINGS_DETAIL_ROUTES = setOf(
     "about",
     "open-source-licences",
     "support",
@@ -169,8 +166,14 @@ fun LocaPeerNavHost(
     }
 
     val baseRoute = currentRoute?.substringBefore('?')
+    // Read through a state, like settingsAccess below: a value in the graph's lambdas would replace the
+    // graph when it changes, which closes every open screen.
+    val layout by rememberUpdatedState(currentWindowLayout())
+    val pane = rememberListPane(backstackEntry?.id, baseRoute)
     val inSettings = baseRoute == Screen.Settings.route || baseRoute?.startsWith("settings/") == true ||
-        baseRoute in SETTINGS_DETAIL_ROUTES
+        baseRoute in SETTINGS_DETAIL_ROUTES ||
+        // Location history opened from the settings leaves their list on screen.
+        (layout.twoPanes && pane == ListPane.SETTINGS)
     val session = remember(inSettings, settings.supervisionActive, settings.supervisorPubkey) {
         SettingsAccessSession()
     }
@@ -183,6 +186,12 @@ fun LocaPeerNavHost(
         baseRoute in SETTINGS_DETAIL_ROUTES ||
         baseRoute?.startsWith("settings/") == true ||
         baseRoute?.startsWith("peer-sharing/") == true
+
+    fun openTab(screen: Screen) = navController.navigate(screen.route) {
+        popUpTo(startDestination) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 
     // Deep-link from notification. MainActivity is exported and the locapeer:// scheme is
     // BROWSABLE, so every value here may come from another app or a web page: encode each
@@ -236,38 +245,56 @@ fun LocaPeerNavHost(
         }
     }
 
-    Scaffold(
-        bottomBar = {
+    val openArguments = backstackEntry?.arguments
+    AppFrame(
+        bottomMenu = {
             if (showBottomBar) {
                 NavigationBar {
                     bottomNavItems.forEach { screen ->
                         NavigationBarItem(
                             selected = currentRoute?.substringBefore('?') == screen.route,
-                            onClick = {
-                                navController.navigate(screen.route) {
-                                    popUpTo(startDestination) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                            onClick = { openTab(screen) },
                             icon = { Icon(screen.icon, contentDescription = navTabLabel(screen.route)) },
                             label = { Text(navTabLabel(screen.route), style = MaterialTheme.typography.labelMedium) }
                         )
                     }
                 }
             }
+        },
+        sideMenu = {
+            val selected = pane?.screen?.route ?: baseRoute
+            SideMenu(bottomNavItems, selected) { screen ->
+                // Pressing the section that is already open closes what is open beside its list.
+                val closed = screen.route == selected && screen.route != baseRoute &&
+                    navController.popBackStack(screen.route, inclusive = false)
+                if (!closed) openTab(screen)
+            }
+        },
+        pane = pane,
+        list = { shown ->
+            when (shown) {
+                ListPane.MESSAGES -> MessagesList(
+                    navController,
+                    beside = true,
+                    openId = openArguments?.getString("peerId") ?: openArguments?.getString("circleId")
+                )
+                ListPane.CONTACTS -> ContactsList(
+                    navController,
+                    unnamedPeer,
+                    onInvite = { openTab(Screen.Invite) },
+                    beside = true,
+                    openId = openArguments?.getString("peerId")
+                )
+                ListPane.SETTINGS -> CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
+                    SettingsList(navController, unnamedPeer, beside = true, openRoute = settingsRowFor(baseRoute))
+                }
+            }
         }
-    ) { padding ->
-        // Apply (and consume) only the bottom padding: screens draw their own top bars
-        // under the status bar, and consuming the bottom inset stops nested Scaffolds
-        // (e.g. the history screen) from re-adding it as a white gap above the nav bar.
-        val bottomPadding = padding.calculateBottomPadding()
+    ) { modifier ->
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier
-                .padding(bottom = bottomPadding)
-                .consumeWindowInsets(PaddingValues(bottom = bottomPadding)),
+            modifier = modifier,
             enterTransition = { fadeEnter },
             exitTransition = { fadeExit },
             popEnterTransition = { fadeEnter },
@@ -294,52 +321,12 @@ fun LocaPeerNavHost(
                 )
             }
             composable(Screen.Messages.route) {
-                ConversationListScreen(
-                    onOpenChat = { peerId, _ ->
-                        navController.navigate("chat/${Uri.encode(peerId)}")
-                    },
-                    onOpenGroup = { circleId -> navController.navigate("groupchat/${Uri.encode(circleId)}") },
-                    onCreateCircle = { navController.navigate("circle-edit") },
-                    onOpenMessage = { hit ->
-                        val route = if (hit.isCircle) "groupchat" else "chat"
-                        navController.navigate(
-                            "$route/${Uri.encode(hit.message.peerId)}?messageId=${Uri.encode(hit.message.id)}"
-                        )
-                    }
-                )
+                if (layout.twoPanes) NothingOpen(ListPane.MESSAGES)
+                else MessagesList(navController)
             }
             composable(Screen.Contacts.route) {
-                ContactsScreen(
-                    onNavigateToChat = { peerId, _ ->
-                        navController.navigate("chat/${Uri.encode(peerId)}")
-                    },
-                    onNavigateToMap = { peerId ->
-                        // Switch to the map as a new entry, dropping the previous one so the back
-                        // stack still never walks Map -> Contacts -> Map. Reusing the map entry
-                        // (launchSingleTop) keeps that entry's original arguments - and its
-                        // ViewModel - so the peerId below never became the map's target and the
-                        // camera stayed on the Starting Point setting instead of the contact.
-                        navController.navigate("${Screen.Map.route}?peerId=${Uri.encode(peerId)}") {
-                            popUpTo(Screen.Map.route) { inclusive = true }
-                        }
-                    },
-                    onNavigateToSharingSettings = { peerId, peerName ->
-                        navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
-                    },
-                    onNavigateToPendingRequests = {
-                        navController.navigate("pending-requests")
-                    },
-                    onNavigateToHistory = { peerId ->
-                        navController.navigate("history-report?peerId=$peerId")
-                    },
-                    onNavigateToInvite = {
-                        navController.navigate(Screen.Invite.route) {
-                            popUpTo(startDestination) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
-                )
+                if (layout.twoPanes) NothingOpen(ListPane.CONTACTS)
+                else ContactsList(navController, unnamedPeer, onInvite = { openTab(Screen.Invite) })
             }
             composable(
                 route = "${Screen.Invite.route}?inviteData={inviteData}",
@@ -356,26 +343,8 @@ fun LocaPeerNavHost(
             }
             composable(Screen.Settings.route) {
                 CompositionLocalProvider(LocalSettingsAccessSession provides settingsAccess) {
-                    SettingsScreen(
-                        onNavigateToPeerSharing = { peerId, peerName ->
-                            navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
-                        },
-                        onNavigateToAbout = { navController.navigate("about") },
-                        onNavigateToSupport = { navController.navigate("support") { launchSingleTop = true } },
-                        onNavigateToLocation = { navController.navigate("settings/location") },
-                        onNavigateToLocationHistory = { pubkeyHex -> navController.navigate("history-report?peerId=$pubkeyHex") },
-                        onNavigateToGeofences = { navController.navigate("geofences") },
-                        onNavigateToPrivacy = { navController.navigate("settings/privacy") },
-                        onNavigateToNotifications = { navController.navigate("settings/notifications") },
-                        onNavigateToSecurity = { navController.navigate("settings/security") },
-                        onNavigateToMap = { navController.navigate("settings/map") },
-                        onNavigateToUnits = { navController.navigate("settings/units") },
-                        onNavigateToRetention = { navController.navigate("settings/retention") },
-                        onNavigateToAppearance = { navController.navigate("settings/appearance") },
-                        onNavigateToLanguage = { navController.navigate("settings/language") },
-                        onNavigateToConnection = { navController.navigate("settings/connection") },
-                        onNavigateToBackup = { navController.navigate("settings/backup") },
-                    )
+                    if (layout.twoPanes) NothingOpen(ListPane.SETTINGS)
+                    else SettingsList(navController, unnamedPeer)
                 }
             }
             composable(
@@ -921,4 +890,92 @@ fun LocaPeerNavHost(
             }
         }
     }
+}
+
+/**
+ * The chats and circles: a screen of its own, or [beside] the chat that is open, [openId].
+ */
+@Composable
+private fun MessagesList(navController: NavController, beside: Boolean = false, openId: String? = null) {
+    fun open(route: String) =
+        if (beside) navController.openBeside(Screen.Messages.route, route) else navController.navigate(route)
+    ConversationListScreen(
+        onOpenChat = { peerId, _ -> if (peerId != openId) open("chat/${Uri.encode(peerId)}") },
+        onOpenGroup = { circleId -> if (circleId != openId) open("groupchat/${Uri.encode(circleId)}") },
+        onCreateCircle = { open("circle-edit") },
+        onOpenMessage = { hit ->
+            val route = if (hit.isCircle) "groupchat" else "chat"
+            open("$route/${Uri.encode(hit.message.peerId)}?messageId=${Uri.encode(hit.message.id)}")
+        },
+        openId = openId
+    )
+}
+
+/** The contacts: a screen of its own, or [beside] the settings of the contact [openId]. */
+@Composable
+private fun ContactsList(
+    navController: NavController,
+    unnamedPeer: String,
+    onInvite: () -> Unit,
+    beside: Boolean = false,
+    openId: String? = null
+) {
+    fun open(route: String) =
+        if (beside) navController.openBeside(Screen.Contacts.route, route) else navController.navigate(route)
+    ContactsScreen(
+        onNavigateToChat = { peerId, _ -> navController.navigate("chat/${Uri.encode(peerId)}") },
+        onNavigateToMap = { peerId ->
+            // Switch to the map as a new entry, dropping the previous one so the back
+            // stack still never walks Map -> Contacts -> Map. Reusing the map entry
+            // (launchSingleTop) keeps that entry's original arguments - and its
+            // ViewModel - so the peerId below never became the map's target and the
+            // camera stayed on the Starting Point setting instead of the contact.
+            navController.navigate("${Screen.Map.route}?peerId=${Uri.encode(peerId)}") {
+                popUpTo(Screen.Map.route) { inclusive = true }
+            }
+        },
+        onNavigateToSharingSettings = { peerId, peerName ->
+            open("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
+        },
+        onNavigateToPendingRequests = { open("pending-requests") },
+        onNavigateToHistory = { peerId -> open("history-report?peerId=$peerId") },
+        onNavigateToInvite = onInvite,
+        openId = openId,
+        onOpenContactRemoved = {
+            if (!navController.popBackStack(Screen.Contacts.route, inclusive = false)) navController.popBackStack()
+        }
+    )
+}
+
+/** The settings: a screen of its own, or [beside] the section that is open, [openRoute]. */
+@Composable
+private fun SettingsList(
+    navController: NavController,
+    unnamedPeer: String,
+    beside: Boolean = false,
+    openRoute: String? = null
+) {
+    fun open(route: String) =
+        if (beside) navController.openBeside(Screen.Settings.route, route) else navController.navigate(route)
+    SettingsScreen(
+        onNavigateToPeerSharing = { peerId, peerName ->
+            navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
+        },
+        onNavigateToAbout = { open("about") },
+        onNavigateToSupport = { open("support") },
+        onNavigateToLocation = { open("settings/location") },
+        onNavigateToLocationHistory = { pubkeyHex -> open("history-report?peerId=$pubkeyHex") },
+        onNavigateToGeofences = { open("geofences") },
+        onNavigateToPrivacy = { open("settings/privacy") },
+        onNavigateToNotifications = { open("settings/notifications") },
+        onNavigateToSecurity = { open("settings/security") },
+        onNavigateToMap = { open("settings/map") },
+        onNavigateToUnits = { open("settings/units") },
+        onNavigateToRetention = { open("settings/retention") },
+        onNavigateToAppearance = { open("settings/appearance") },
+        onNavigateToLanguage = { open("settings/language") },
+        onNavigateToConnection = { open("settings/connection") },
+        onNavigateToBackup = { open("settings/backup") },
+        openRoute = openRoute
+    )
 }

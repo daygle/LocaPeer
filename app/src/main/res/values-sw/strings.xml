@@ -47,6 +47,9 @@
     <string name="tab_history">Historia</string>
     <string name="tab_contacts">Anwani</string>
     <string name="tab_settings">Mipangilio</string>
+    <string name="pane_choose_chat">Chagua gumzo</string>
+    <string name="pane_choose_contact">Chagua anwani</string>
+    <string name="pane_choose_setting">Chagua mpangilio</string>
 
     <!-- ── Hali ya Mwendo / Shughuli ───────────────────────────────────────── -->
     <string name="motion_stationary">Imetulia</string>

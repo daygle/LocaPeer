@@ -47,6 +47,9 @@
     <string name="tab_history">చరిత్ర</string>
     <string name="tab_contacts">పరిచయాలు</string>
     <string name="tab_settings">సెట్టింగ్‌లు</string>
+    <string name="pane_choose_chat">చాట్‌ను ఎంచుకోండి</string>
+    <string name="pane_choose_contact">పరిచయాన్ని ఎంచుకోండి</string>
+    <string name="pane_choose_setting">సెట్టింగ్‌ను ఎంచుకోండి</string>
 
     <!-- ── కదలిక / కార్యాచరణ స్థితిగతులు ───────────────────────────────────────── -->
     <string name="motion_stationary">నిశ్చలంగా ఉంది</string>

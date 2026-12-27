@@ -47,6 +47,9 @@
     <string name="tab_history">Riwayat</string>
     <string name="tab_contacts">Kontak</string>
     <string name="tab_settings">Pengaturan</string>
+    <string name="pane_choose_chat">Pilih obrolan</string>
+    <string name="pane_choose_contact">Pilih kontak</string>
+    <string name="pane_choose_setting">Pilih pengaturan</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">Diam</string>

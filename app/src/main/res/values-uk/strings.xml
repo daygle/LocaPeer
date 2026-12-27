@@ -47,6 +47,9 @@
     <string name="tab_history">Історія</string>
     <string name="tab_contacts">Контакти</string>
     <string name="tab_settings">Налаштування</string>
+    <string name="pane_choose_chat">Виберіть чат</string>
+    <string name="pane_choose_contact">Виберіть контакт</string>
+    <string name="pane_choose_setting">Виберіть налаштування</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">Нерухомо</string>

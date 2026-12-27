@@ -39,6 +39,7 @@ import com.locapeer.messaging.ChatPage
 import com.locapeer.messaging.chatPage
 import com.locapeer.messaging.withMedia
 import com.locapeer.ui.components.VisibleConversation
+import com.locapeer.ui.maxBubbleWidth
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -614,7 +615,7 @@ private fun GroupMessageBubble(
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = alignment) {
         Box(
             modifier = Modifier
-                .widthIn(max = 280.dp)
+                .widthIn(max = maxBubbleWidth())
                 .background(
                     bubbleBg,
                     RoundedCornerShape(

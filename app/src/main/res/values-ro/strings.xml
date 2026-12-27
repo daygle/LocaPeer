@@ -47,6 +47,9 @@
     <string name="tab_history">Istoric</string>
     <string name="tab_contacts">Contacte</string>
     <string name="tab_settings">Setări</string>
+    <string name="pane_choose_chat">Alegeți o conversație</string>
+    <string name="pane_choose_contact">Alegeți un contact</string>
+    <string name="pane_choose_setting">Alegeți o setare</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">Staționar</string>

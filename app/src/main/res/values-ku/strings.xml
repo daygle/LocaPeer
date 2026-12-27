@@ -47,6 +47,9 @@
     <string name="tab_history">Dîrok</string>
     <string name="tab_contacts">Têkilî</string>
     <string name="tab_settings">Sazkirin</string>
+    <string name="pane_choose_chat">Chatekê hilbijêre</string>
+    <string name="pane_choose_contact">Têkiliyekê hilbijêre</string>
+    <string name="pane_choose_setting">Sazkirinekê hilbijêre</string>
 
     <!-- ── Rewşên tevgerê ───────────────────────────────────────── -->
     <string name="motion_stationary">Rawestî</string>

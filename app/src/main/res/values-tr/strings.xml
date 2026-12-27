@@ -47,6 +47,9 @@
     <string name="tab_history">Geçmiş</string>
     <string name="tab_contacts">Kişiler</string>
     <string name="tab_settings">Ayarlar</string>
+    <string name="pane_choose_chat">Bir sohbet seçin</string>
+    <string name="pane_choose_contact">Bir kişi seçin</string>
+    <string name="pane_choose_setting">Bir ayar seçin</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">Sabit</string>

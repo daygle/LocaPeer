@@ -56,6 +56,8 @@ fun SettingsScreen(
     onNavigateToLanguage: () -> Unit = {},
     onNavigateToConnection: () -> Unit = {},
     onNavigateToBackup: () -> Unit = {},
+    /** The route of the section that is open beside this list. */
+    openRoute: String? = null,
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -242,6 +244,7 @@ fun SettingsScreen(
                             icon = Icons.Default.LocationOn,
                             title = stringResource(R.string.settings_section_location),
                             subtitle = stringResource(R.string.settings_category_location_subtitle),
+                            isOpen = openRoute == "settings/location",
                             onClick = onNavigateToLocation
                         )
                         CardDivider()
@@ -252,6 +255,7 @@ fun SettingsScreen(
                                 icon = Icons.Default.Timeline,
                                 title = stringResource(R.string.settings_my_location_history),
                                 subtitle = stringResource(R.string.settings_my_location_history_subtitle),
+                                isOpen = openRoute == "history-report",
                                 onClick = { if (publicKeyHex.isNotBlank()) onNavigateToLocationHistory(publicKeyHex) }
                             )
                             CardDivider()
@@ -260,6 +264,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Fence,
                             title = stringResource(R.string.settings_geofences),
                             subtitle = stringResource(R.string.settings_geofences_subtitle),
+                            isOpen = openRoute == "geofences",
                             onClick = onNavigateToGeofences
                         )
                         CardDivider()
@@ -267,6 +272,7 @@ fun SettingsScreen(
                             icon = Icons.Default.PrivacyTip,
                             title = stringResource(R.string.settings_section_privacy),
                             subtitle = stringResource(R.string.settings_category_privacy_subtitle),
+                            isOpen = openRoute == "settings/privacy",
                             onClick = onNavigateToPrivacy
                         )
                         CardDivider()
@@ -274,6 +280,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Notifications,
                             title = stringResource(R.string.settings_notifications_title),
                             subtitle = stringResource(R.string.settings_category_notifications_subtitle),
+                            isOpen = openRoute == "settings/notifications",
                             onClick = onNavigateToNotifications
                         )
                         CardDivider()
@@ -281,6 +288,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Map,
                             title = stringResource(R.string.settings_section_map),
                             subtitle = stringResource(R.string.settings_category_map_subtitle),
+                            isOpen = openRoute == "settings/map",
                             onClick = onNavigateToMap
                         )
                         CardDivider()
@@ -288,6 +296,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Shield,
                             title = stringResource(R.string.settings_section_security),
                             subtitle = stringResource(R.string.settings_category_security_subtitle),
+                            isOpen = openRoute == "settings/security",
                             onClick = onNavigateToSecurity
                         )
                         CardDivider()
@@ -295,6 +304,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Palette,
                             title = stringResource(R.string.settings_section_appearance),
                             subtitle = stringResource(R.string.settings_category_appearance_subtitle),
+                            isOpen = openRoute == "settings/appearance",
                             onClick = onNavigateToAppearance
                         )
                         CardDivider()
@@ -302,6 +312,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Translate,
                             title = stringResource(R.string.settings_section_language),
                             subtitle = stringResource(R.string.settings_category_language_subtitle),
+                            isOpen = openRoute == "settings/language",
                             onClick = onNavigateToLanguage
                         )
                         CardDivider()
@@ -309,6 +320,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Straighten,
                             title = stringResource(R.string.settings_section_units_display),
                             subtitle = stringResource(R.string.settings_category_units_subtitle),
+                            isOpen = openRoute == "settings/units",
                             onClick = onNavigateToUnits
                         )
                         CardDivider()
@@ -316,6 +328,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Wifi,
                             title = stringResource(R.string.settings_section_connection),
                             subtitle = stringResource(R.string.settings_category_connection_subtitle),
+                            isOpen = openRoute == "settings/connection",
                             onClick = onNavigateToConnection
                         )
                         CardDivider()
@@ -323,6 +336,7 @@ fun SettingsScreen(
                             icon = Icons.Default.History,
                             title = stringResource(R.string.settings_section_retention),
                             subtitle = stringResource(R.string.settings_category_retention_subtitle),
+                            isOpen = openRoute == "settings/retention",
                             onClick = onNavigateToRetention
                         )
                         CardDivider()
@@ -330,6 +344,7 @@ fun SettingsScreen(
                             icon = Icons.Default.VpnKey,
                             title = stringResource(R.string.settings_section_backup_keys),
                             subtitle = stringResource(R.string.settings_category_backup_subtitle),
+                            isOpen = openRoute == "settings/backup",
                             onClick = onNavigateToBackup
                         )
                         CardDivider()
@@ -337,6 +352,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Favorite,
                             title = stringResource(R.string.support_title),
                             subtitle = stringResource(R.string.support_subtitle),
+                            isOpen = openRoute == "support",
                             onClick = onNavigateToSupport
                         )
                         CardDivider()
@@ -344,6 +360,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Info,
                             title = stringResource(R.string.settings_about_locapeer),
                             subtitle = stringResource(R.string.settings_about_subtitle),
+                            isOpen = openRoute == "about",
                             onClick = onNavigateToAbout
                         )
                     }

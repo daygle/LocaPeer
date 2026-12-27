@@ -47,6 +47,9 @@
     <string name="tab_history">வரலாறு</string>
     <string name="tab_contacts">தொடர்புகள்</string>
     <string name="tab_settings">அமைப்புகள்</string>
+    <string name="pane_choose_chat">சாட்டைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="pane_choose_contact">தொடர்பைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="pane_choose_setting">அமைப்பைத் தேர்ந்தெடுக்கவும்</string>
 
     <!-- ── இயக்கம் / செயல்பாட்டு நிலைகள் ───────────────────────────────────────── -->
     <string name="motion_stationary">நிலையானது</string>
