@@ -3,6 +3,7 @@ package com.locapeer.store
 import android.app.Application
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.locapeer.contacts.ContactItem
 import com.locapeer.contacts.ContactUpdateState
@@ -34,11 +35,8 @@ import org.junit.Assume
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.mockito.Mockito
-import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -46,18 +44,18 @@ import org.robolectric.annotation.GraphicsMode
  * Renders real screens of the app with a fabricated cast of contacts, messages and locations, for
  * use as store images on Google Play and daygle.net.
  *
- * This is not a golden-image test: it writes PNGs into the folders of [StoreDevice] in
- * `play-store/en-AU/` at the repository root and never compares them, so run it by name:
+ * This is not a golden-image test: it writes PNGs into `play-store/en-AU/screenshots/` at the repository
+ * root and never compares them, so run it by name:
  *
  *     ./gradlew :app:testDebugUnitTest --tests 'com.locapeer.store.StoreScreenshotsTest' \
  *         -Proborazzi.test.record=true
  *
- * Each screen is drawn once per [StoreDevice]. The emulator route captures the map screens at the
- * same `wm size` and `wm density`, so all store images in a folder share one viewport. Each screen
- * is composed standalone and fed a mocked ViewModel holding the fake data below, so no database,
- * relay or network is involved. The bottom navigation bar is part of the app's NavHost (it needs a
- * NavController and a settings flow), so it is not in these images, exactly as in
- * AboutScreenScreenshotTest.
+ * 411x731dp at xxhdpi is 1233x2193 px (9:16). The emulator route captures the map screens at the
+ * same `wm size 1233x2193` / `wm density 480`, so every store image in `play-store/en-AU/screenshots/`
+ * shares one viewport. Each screen is composed standalone and fed a mocked ViewModel holding the
+ * fake data below, so no database, relay or network is involved. The bottom navigation bar is part of
+ * the app's NavHost (it needs a NavController and a settings flow), so it is not in these images,
+ * exactly as in AboutScreenScreenshotTest.
  *
  * The map screens (Map, Location History) are not here: they render a MapLibre GLSurfaceView, and
  * MapLibre's native renderer does not run on the JVM. Capture those from an emulator instead - the
@@ -67,23 +65,22 @@ import org.robolectric.annotation.GraphicsMode
  *
  *     adb shell am start -n com.locapeer/.store.DemoSeedActivity --ez seed true
  *     adb exec-out screencap -p > play-store/en-AU/screenshots/map.png
+ *
+ * All the tablet pictures are taken that way too, since their menu and lists beside the open screen
+ * are part of the app's NavHost: `wm density 320`, with `wm size 2144x1206` for
+ * `screenshots-7-inch/` and `wm size 2560x1440` for `screenshots-10-inch/`.
  */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
+    qualifiers = "w411dp-h731dp-xxhdpi",
     // The real Application opens SQLCipher in onCreate, whose native library doesn't load on the JVM.
     application = Application::class,
     sdk = [35],
 )
-class StoreScreenshotsTest(private val device: StoreDevice) {
+class StoreScreenshotsTest {
 
-    /** Before [compose], which starts the activity that the screen is drawn in. */
-    @get:Rule(order = 0)
-    val screenSize = object : ExternalResource() {
-        override fun before() = RuntimeEnvironment.setQualifiers(device.qualifiers)
-    }
-
-    @get:Rule(order = 1)
+    @get:Rule
     val compose = createComposeRule()
 
     /**
@@ -156,7 +153,7 @@ class StoreScreenshotsTest(private val device: StoreDevice) {
     private fun capture(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
         compose.setContent(content)
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage("../play-store/en-AU/${device.folder}/$name.png")
+        compose.onRoot().captureRoboImage("../play-store/en-AU/screenshots/$name.png")
     }
 
     /** "Just now" / "12 min ago" / "1 hour ago", mirroring DisplayFormat.relativeTimestamp. */
@@ -424,31 +421,15 @@ class StoreScreenshotsTest(private val device: StoreDevice) {
         messagingEnabled = true,
     )
 
-    /** Google Play takes 9:16 or 16:9 images, and wants every side of a tablet's to be 1080 px or more. */
-    enum class StoreDevice(val folder: String, val qualifiers: String) {
-        /** 1233x2193 px: `wm size 1233x2193`, `wm density 480`. */
-        PHONE("screenshots", "w411dp-h731dp-xxhdpi"),
-
-        /** 2144x1206 px: `wm size 2144x1206`, `wm density 320`. */
-        TABLET_7_INCH("screenshots-7-inch", "w1072dp-h603dp-land-xhdpi"),
-
-        /** 2560x1440 px: `wm size 2560x1440`, `wm density 320`. */
-        TABLET_10_INCH("screenshots-10-inch", "w1280dp-h720dp-land-xhdpi"),
-    }
-
-    companion object {
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun devices(): List<Array<Any>> = StoreDevice.entries.map { arrayOf(it) }
-
-        private const val SELF = "self"
-        private const val MAYA_ID = "maya"
-        private const val SAM_ID = "sam"
-        private const val PRIYA_ID = "priya"
-        private const val JONAS_ID = "jonas"
-        private const val DANA_ID = "dana"
+    private companion object {
+        const val SELF = "self"
+        const val MAYA_ID = "maya"
+        const val SAM_ID = "sam"
+        const val PRIYA_ID = "priya"
+        const val JONAS_ID = "jonas"
+        const val DANA_ID = "dana"
 
         /** Those who chose a look for their pin, as in `DemoSeedActivity`. */
-        private val PIN_STYLES = mapOf(MAYA_ID to PinStyle("#C2185B", "🦊"), PRIYA_ID to PinStyle("#00897B", "🌻"))
+        val PIN_STYLES = mapOf(MAYA_ID to PinStyle("#C2185B", "🦊"), PRIYA_ID to PinStyle("#00897B", "🌻"))
     }
 }

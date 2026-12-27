@@ -17,4 +17,4 @@ Each language has a folder named after its Play Console code, such as `en-AU`.
 
 `PlayStoreTextTest` checks the limits, and that the texts use normal dashes.
 
-`StoreScreenshotsTest` draws the chat, message list, contacts and settings screenshots. Its comments explain how to run it, and how the map and history ones are taken.
+`StoreScreenshotsTest` draws the phone screenshots of the chat, message list, contacts and settings. Its comments explain how to run it, and how the map, history and tablet ones are taken.
