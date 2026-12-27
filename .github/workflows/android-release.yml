@@ -3,13 +3,23 @@ name: Android Release
 # Builds the signed release App Bundle (AAB) on GitHub instead of via Android Studio's
 # "Generate Signed Bundle" wizard. The keystore is the same one, supplied through
 # repository secrets, so Play keeps recognising it as the upload key.
+#
+# "Run workflow" in the Actions tab releases main as the next patch version (1.1.106 ->
+# 1.1.107) and creates the tag itself, once the build has succeeded. Pushing a tag vX.Y.Z
+# still releases exactly that version.
 on:
   push:
     tags: [ "v*" ]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the release (untick to only build the bundle)
+        type: boolean
+        default: true
 
+# One release at a time, so two runs can't work out the same next version.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 permissions:
@@ -24,6 +34,52 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Before the long build, so a release that can't be made stops here.
+      - name: Work Out the Version
+        env:
+          PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            if [ "$PUBLISH" = "true" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "::error::Releases are made from main, not $GITHUB_REF_NAME."
+              exit 1
+            fi
+            # The checkout has no tags, so ask the remote. "^{}" lines are what annotated tags point to.
+            TAGS=$(git ls-remote --tags origin 'v*')
+            LATEST=$(echo "$TAGS" | sed -nE 's#^.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$#\1#p' | sort -V | tail -n 1)
+            if [ -z "$LATEST" ]; then
+              echo "::error::No release tag to count on from. Push the first one by hand."
+              exit 1
+            fi
+            if [ "$PUBLISH" = "true" ]; then
+              # Re-running an old run keeps its old commit, which must not go out under a newer version.
+              HEAD=$(git ls-remote origin refs/heads/main | cut -f 1)
+              if [ "$GITHUB_SHA" != "$HEAD" ]; then
+                echo "::error::main has moved on since this run was started. Start a new run instead."
+                exit 1
+              fi
+              if grep -qE "^$GITHUB_SHA.*refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(\^\{\})?$" <<< "$TAGS"; then
+                echo "::error::This commit is already released."
+                exit 1
+              fi
+            fi
+            VERSION="${LATEST%.*}.$((10#${LATEST##*.} + 1))"
+          fi
+          # Three digits each for minor and patch keep version codes increasing across releases.
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+            echo "::error::$VERSION is not MAJOR.MINOR.PATCH with minor and patch 0-999."
+            exit 1
+          fi
+          echo "Version $VERSION, publish: $PUBLISH"
+          {
+            echo "VERSION=$VERSION"
+            echo "TAG=v$VERSION"
+            echo "PUBLISH=$PUBLISH"
+            echo "AAB_NAME=LocaPeer-$VERSION.aab"
+          } >> "$GITHUB_ENV"
 
       - name: Set up JDK 25
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -102,31 +158,7 @@ jobs:
           LOCAPEER_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           LOCAPEER_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           LOCAPEER_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          # On a tag, derive both versions from it so a release needs no manual edits:
-          # v1.1.99 -> versionName 1.1.99, versionCode 1001099 (major*1000000 + minor*1000 + patch).
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-            if ! [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-              echo "::error::Tag $GITHUB_REF_NAME is not of the form vMAJOR.MINOR.PATCH."
-              exit 1
-            fi
-            MAJOR=$((10#${BASH_REMATCH[1]}))
-            MINOR=$((10#${BASH_REMATCH[2]}))
-            PATCH=$((10#${BASH_REMATCH[3]}))
-            # Three digits each for minor and patch keep codes strictly increasing across releases.
-            if [ "$MINOR" -gt 999 ] || [ "$PATCH" -gt 999 ]; then
-              echo "::error::Minor and patch must be 0-999 for the versionCode scheme (got $VERSION)."
-              exit 1
-            fi
-            VERSION_CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))
-            echo "versionName=$VERSION versionCode=$VERSION_CODE"
-            ./gradlew bundleRelease --warning-mode=fail -PappVersionName="$VERSION" -PappVersionCode="$VERSION_CODE"
-            echo "AAB_NAME=LocaPeer-$VERSION.aab" >> "$GITHUB_ENV"
-          else
-            ./gradlew bundleRelease --warning-mode=fail
-            echo "AAB_NAME=LocaPeer-${GITHUB_SHA::7}.aab" >> "$GITHUB_ENV"
-          fi
+        run: ./gradlew bundleRelease --warning-mode=fail -PappVersionName="$VERSION"
 
       # The AAB is what Google Play takes; it is signed with the same key (Play uses it as
       # the upload key). apksigner can't read bundles, so check it with jarsigner.
@@ -165,14 +197,20 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # Creates the tag too when a button run gets here. A tag made with this token doesn't
+      # start the workflow again.
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           AAB=app/build/outputs/bundle/release/$AAB_NAME
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$AAB" --clobber
+          if [ "$GITHUB_REF_TYPE" != "tag" ] && [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            echo "::error::$TAG was created while this ran. Run the workflow again."
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$AAB" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes "$AAB"
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes "$AAB"
           fi
