@@ -1,3 +1,5 @@
+import java.io.ByteArrayOutputStream
+import javax.inject.Inject
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -52,29 +54,49 @@ val releaseKeyPassword = providers.gradleProperty("locapeerKeyPassword").orNull
 val hasReleaseSigning = listOf(releaseKeystoreFile, releaseKeystorePassword, releaseKeyAlias, releaseKeyPassword)
     .all { it.isNotBlank() }
 
-// Version sanity for explicit release inputs (CI tag builds and local signed builds). The tag
-// workflow derives both values from vX.Y.Z and already rejects minor/patch > 999 there; this
-// catches the other paths (workflow_dispatch, local -P overrides) so two releases can never
-// be published with a versionName/versionCode pair that doesn't follow the same scheme:
-// versionCode = major*1000000 + minor*1000 + patch, with minor and patch each 0-999.
-// Earlier releases used major*10000 + minor*100 + patch, whose codes are all lower.
-val providedVersionName = providers.gradleProperty("appVersionName").orNull
-val providedVersionCode = providers.gradleProperty("appVersionCode").orNull
-if (providedVersionName != null && providedVersionCode != null) {
-    val semVer = Regex("^(\\d+)\\.(\\d+)\\.(\\d+)$").matchEntire(providedVersionName)
-    requireNotNull(semVer) {
-        "appVersionName must be MAJOR.MINOR.PATCH (got \"$providedVersionName\")"
+/** The latest release tag this checkout is built on (v1.1.99), or "" without git or tags. */
+abstract class LatestReleaseTag : ValueSource<String, LatestReleaseTag.Params> {
+    interface Params : ValueSourceParameters {
+        val rootDir: DirectoryProperty
+    }
+
+    @get:Inject
+    abstract val execOperations: ExecOperations
+
+    override fun obtain(): String = try {
+        val out = ByteArrayOutputStream()
+        val result = execOperations.exec {
+            workingDir(parameters.rootDir)
+            commandLine("git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*.[0-9]*.[0-9]*")
+            standardOutput = out
+            errorOutput = ByteArrayOutputStream()
+            isIgnoreExitValue = true
+        }
+        if (result.exitValue == 0) out.toString().trim() else ""
+    } catch (_: Exception) {
+        "" // git is not installed, or not on the PATH Android Studio runs with
+    }
+}
+
+// The app's version comes from the release tags, so no file has to be edited for a release: the
+// release workflow passes the version it is releasing as -PappVersionName, and every other build
+// has that of the latest tag. A checkout without tags (CI's shallow clone) gets 0.0.1.
+val appVersionName: String = providers.gradleProperty("appVersionName").orNull
+    ?: providers.of(LatestReleaseTag::class) { parameters.rootDir = rootProject.layout.projectDirectory }
+        .get().removePrefix("v").ifEmpty { "0.0.1" }
+
+// versionCode = major*1000000 + minor*1000 + patch, with minor and patch each 0-999, so codes
+// keep increasing. Earlier releases used major*10000 + minor*100 + patch, whose codes are all lower.
+val appVersionCode: Int = run {
+    val semVer = requireNotNull(Regex("^(\\d+)\\.(\\d+)\\.(\\d+)$").matchEntire(appVersionName)) {
+        "The app version must be MAJOR.MINOR.PATCH (got \"$appVersionName\")"
     }
     // groupValues[0] is the whole match; captures start at [1].
     val (major, minor, patch) = semVer.groupValues.drop(1).map { it.toInt() }
-    val expectedCode = major * 1_000_000 + minor * 1000 + patch
     require(minor <= 999 && patch <= 999) {
-        "Minor and patch must each be 0-999 for the versionCode scheme (got appVersionName \"$providedVersionName\")"
+        "Minor and patch must each be 0-999 for the versionCode scheme (got \"$appVersionName\")"
     }
-    check(providedVersionCode.toIntOrNull() == expectedCode) {
-        "appVersionCode ($providedVersionCode) does not match appVersionName \"$providedVersionName\" " +
-            "under the major*1000000 + minor*1000 + patch scheme; expected $expectedCode"
-    }
+    major * 1_000_000 + minor * 1000 + patch
 }
 
 android {
@@ -89,8 +111,8 @@ android {
         applicationId = "com.locapeer"
         minSdk = 26
         targetSdk = 37
-        versionCode = providers.gradleProperty("appVersionCode").getOrElse("1").toInt()
-        versionName = providers.gradleProperty("appVersionName").getOrElse("1.0")
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

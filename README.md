@@ -233,27 +233,29 @@ cd LocaPeer
 ### Signed release AAB (GitHub Actions)
 
 Signed release builds run on CI (`.github/workflows/android-release.yml`), so the Android Studio
-*Generate Signed Bundle* wizard is no longer needed. Push a version tag - or run the workflow
-manually from the Actions tab:
+*Generate Signed Bundle* wizard is no longer needed. To release `main`, open **Actions -> Android
+Release -> Run workflow** and press the button. It takes the next patch version after the latest tag
+(1.1.106 -> 1.1.107), and creates the tag and the GitHub Release once the bundle is built, so a failed
+run leaves nothing behind. Untick *Publish the release* to only build the bundle.
+
+To choose the version yourself, push a tag instead:
 
 ```bash
 git tag v1.1.99
 git push origin v1.1.99
 ```
 
-A tag build derives both versions from the tag, so no file needs editing: `v1.1.99` gives
-`versionName` 1.1.99 and `versionCode` 1001099 (major x 1000000 + minor x 1000 + patch; minor and patch
-must stay below 1000). Both the tag workflow and the Gradle build itself validate the pair, so a
-tag with minor/patch above 999 - or an explicit `appVersionName`/`appVersionCode` override that
-disagree with each other - fails the build instead of publishing colliding version codes.
+No file needs editing for a release: `v1.1.99` gives `versionName` 1.1.99 and `versionCode` 1001099
+(major x 1000000 + minor x 1000 + patch; minor and patch must stay below 1000, or the build fails).
+Local builds take the version of the latest tag in your clone (`git fetch --tags` brings it up to
+date), or 0.0.1 without tags; `-PappVersionName=1.2.3` overrides it.
 
 The workflow runs lint (`lintRelease`, with `warningsAsErrors` on) and the unit tests first, so any
 lint warning or failing test stops the release before anything is signed or published. It then builds a signed AAB for Google Play,
 named `LocaPeer-<version>.aab`, attaches it to a GitHub Release and uploads it as a workflow
 artifact on its own, not wrapped in a zip. No APK is built. R8's `mapping.txt` is uploaded as the
 separate `LocaPeer-mapping` artifact; upload it in Play Console alongside the bundle so crash traces
-are deobfuscated. A manual (`workflow_dispatch`) run uses the versions in
-`gradle.properties`, names the bundle `LocaPeer-<commit>.aab` and only uploads the artifacts.
+are deobfuscated.
 
 Add your signing key to **Settings -> Secrets and variables -> Actions** - use the *same keystore*
 you have been signing with, so Play keeps recognising it as your upload key:
