@@ -1,4 +1,4 @@
-name: Dependency freshness
+name: Dependency Freshness
 
 on:
   schedule:
