@@ -1,3 +1,4 @@
 • New layout for tablets and unfolded foldables, with the menu at the side
 • On wider screens, your chats stay beside the open chat, your contacts beside a contact's settings, and your settings beside the open section
 • While you're selecting chats, Back now ends the selection instead of leaving the page
+• LocaPeer now follows your device when it switches to dark or light mode, without a restart
