@@ -140,6 +140,10 @@
     <string name="color_dark_blue">ଗାଢ଼ ନୀଳ</string>
     <string name="color_brown">ବାଦାମୀ</string>
     <string name="color_grey">ଧୂସର</string>
+    <string name="settings_map_pin_emoji">ପିନ୍ ଇମୋଜି</string>
+    <string name="settings_map_pin_emoji_subtitle">ଯୋଗାଯୋଗମାନେ ଆପଣଙ୍କ ନାମର ପ୍ରଥମ ଅକ୍ଷର ବଦଳରେ ଏହା ଦେଖନ୍ତି।</string>
+    <string name="settings_map_pin_emoji_none">କିଛି ନାହିଁ</string>
+    <string name="settings_map_pin_emoji_other">ଅନ୍ୟ ଇମୋଜି</string>
 
     <!-- ବ୍ୟାଟେରୀ ଏବଂ ପ୍ରଦର୍ଶନ -->
     <string name="settings_update_cadence">ଅପଡେଟ୍ ଆବୃତ୍ତି</string>

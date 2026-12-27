@@ -140,6 +140,10 @@
     <string name="color_dark_blue">آبی تیره</string>
     <string name="color_brown">قهوه‌ای</string>
     <string name="color_grey">خاکستری</string>
+    <string name="settings_map_pin_emoji">ایموجی پین</string>
+    <string name="settings_map_pin_emoji_subtitle">مخاطبان آن را به جای حرف اول نام شما می‌بینند.</string>
+    <string name="settings_map_pin_emoji_none">هیچ‌کدام</string>
+    <string name="settings_map_pin_emoji_other">ایموجی دیگر</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">بسامد به‌روزرسانی</string>

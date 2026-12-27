@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Azul oscuro</string>
     <string name="color_brown">Marrón</string>
     <string name="color_grey">Gris</string>
+    <string name="settings_map_pin_emoji">Emoji del marcador</string>
+    <string name="settings_map_pin_emoji_subtitle">Tus contactos lo ven en lugar de tu inicial.</string>
+    <string name="settings_map_pin_emoji_none">Ninguno</string>
+    <string name="settings_map_pin_emoji_other">Otro emoji</string>
 
     <!-- Batería y rendimiento -->
     <string name="settings_update_cadence">Cadencia de actualización</string>

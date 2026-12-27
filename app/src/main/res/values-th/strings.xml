@@ -139,6 +139,10 @@
     <string name="color_dark_blue">น้ำเงินเข้ม</string>
     <string name="color_brown">น้ำตาล</string>
     <string name="color_grey">เทา</string>
+    <string name="settings_map_pin_emoji">อีโมจิของหมุด</string>
+    <string name="settings_map_pin_emoji_subtitle">ผู้ติดต่อจะเห็นแทนอักษรตัวแรกของชื่อคุณ</string>
+    <string name="settings_map_pin_emoji_none">ไม่มี</string>
+    <string name="settings_map_pin_emoji_other">อีโมจิอื่น</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">ความถี่ในการอัปเดต</string>

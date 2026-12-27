@@ -139,6 +139,10 @@
     <string name="color_dark_blue">Biru Tua</string>
     <string name="color_brown">Coklat</string>
     <string name="color_grey">Kelabu</string>
+    <string name="settings_map_pin_emoji">Emoji Pin</string>
+    <string name="settings_map_pin_emoji_subtitle">Kenalan melihatnya menggantikan huruf awal nama anda.</string>
+    <string name="settings_map_pin_emoji_none">Tiada</string>
+    <string name="settings_map_pin_emoji_other">Emoji Lain</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Kekerapan Kemas Kini</string>

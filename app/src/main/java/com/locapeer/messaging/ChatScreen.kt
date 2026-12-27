@@ -120,7 +120,7 @@ fun ChatScreen(
     val lastHeartbeat by remember(peerId) { vm.observeLastHeartbeat(peerId) }
         .collectAsStateWithLifecycle(initialValue = null)
     // Null until read, so the circle in the top bar does not appear in one colour and turn into another.
-    val pinColor by remember(peerId) { vm.observePinColor(peerId) }
+    val pinStyle by remember(peerId) { vm.observePinStyle(peerId) }
         .collectAsStateWithLifecycle(initialValue = null)
     // Read only by the "last seen" line, so a contact who goes quiet stops showing "just now".
     val relativeTimeClock = rememberRelativeTimeClock()
@@ -280,8 +280,8 @@ fun ChatScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        if (peer != null && pinColor != null) {
-                            ContactAvatar(peerName, pinColor, size = 36.dp, style = MaterialTheme.typography.titleSmall)
+                        if (peer != null && pinStyle != null) {
+                            ContactAvatar(peerName, pinStyle, size = 36.dp, style = MaterialTheme.typography.titleSmall)
                         } else {
                             Spacer(Modifier.size(36.dp))
                         }

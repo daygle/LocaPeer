@@ -9,7 +9,8 @@ import java.text.BreakIterator
 internal fun nameInitial(name: String): String {
     val start = name.trimStart()
     if (start.isEmpty()) return "?"
-    val end = BreakIterator.getCharacterInstance().apply { setText(start) }.next()
+    val emoji = emojiEnd(start, 0)
+    val end = if (emoji > 0) emoji else BreakIterator.getCharacterInstance().apply { setText(start) }.next()
     val first = start.substring(0, end)
     return first.singleOrNull()?.uppercaseChar()?.toString() ?: first
 }

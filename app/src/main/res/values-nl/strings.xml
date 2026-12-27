@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Donkerblauw</string>
     <string name="color_brown">Bruin</string>
     <string name="color_grey">Grijs</string>
+    <string name="settings_map_pin_emoji">Emoji op pin</string>
+    <string name="settings_map_pin_emoji_subtitle">Contacten zien deze in plaats van je beginletter.</string>
+    <string name="settings_map_pin_emoji_none">Geen</string>
+    <string name="settings_map_pin_emoji_other">Andere emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Updatefrequentie</string>

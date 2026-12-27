@@ -5,6 +5,7 @@ import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.toSharingRules
 import com.locapeer.ui.ALL_NAV_SCREENS
 import com.locapeer.ui.DEFAULT_NAV_TAB_IDS
+import com.locapeer.util.normalizeEmoji
 import com.locapeer.util.normalizeHexColor
 import kotlinx.coroutines.flow.map
 
@@ -94,6 +95,8 @@ data class AppSettings(
     val startRoute: String = "map",
     /** Hex colour string for the user's own map pin (e.g. "#1565C0"). Empty = auto from name. */
     val pinColor: String = "",
+    /** The emoji on the user's own pin, as contacts see it. Empty = the initial of their name. */
+    val pinEmoji: String = "",
     /** Persisted SOS state so it survives process death while HeartbeatService is sticky. */
     val sosActive: Boolean = false,
     /** Default zoom level (3-18) applied for all starting-point modes except Remember last position. */
@@ -236,6 +239,7 @@ internal fun Preferences.toAppSettings(is24HourSystem: () -> Boolean): AppSettin
         sendMaxAccuracyMeters = this[KEY_SEND_MAX_ACCURACY] ?: 0,
         // A restored or hand-edited colour must never reach toColorInt() unvalidated.
         pinColor = normalizeHexColor(this[KEY_PIN_COLOR] ?: ""),
+        pinEmoji = normalizeEmoji(this[KEY_PIN_EMOJI] ?: ""),
         sosActive = this[KEY_SOS_ACTIVE] ?: false,
         mapStartZoom = this[KEY_MAP_START_ZOOM] ?: 16.0,
         mapStartingPoint = normalizeMapStartingPoint(this[KEY_MAP_STARTING_POINT] ?: "OWN_PIN"),

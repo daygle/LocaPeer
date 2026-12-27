@@ -140,6 +140,10 @@
     <string name="color_dark_blue">To\'q ko\'k</string>
     <string name="color_brown">Jigarrang</string>
     <string name="color_grey">Kulrang</string>
+    <string name="settings_map_pin_emoji">Belgi emojisi</string>
+    <string name="settings_map_pin_emoji_subtitle">Kontaktlar uni ismingizning bosh harfi o\'rnida ko\'radi.</string>
+    <string name="settings_map_pin_emoji_none">Yo\'q</string>
+    <string name="settings_map_pin_emoji_other">Boshqa emoji</string>
 
     <!-- Batareya va unumdorlik -->
     <string name="settings_update_cadence">Yangilanish chastotasi</string>

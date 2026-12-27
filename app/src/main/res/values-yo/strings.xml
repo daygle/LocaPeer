@@ -139,6 +139,10 @@
     <string name="color_dark_blue">Búlúù dúdú</string>
     <string name="color_brown">Búráùn</string>
     <string name="color_grey">Eérú</string>
+    <string name="settings_map_pin_emoji">Emoji Pínnì</string>
+    <string name="settings_map_pin_emoji_subtitle">Àwọn olùbásọ̀rọ̀ máa rí i dípò lẹ́tà àkọ́kọ́ orúkọ rẹ.</string>
+    <string name="settings_map_pin_emoji_none">Kò sí</string>
+    <string name="settings_map_pin_emoji_other">Emoji mìíràn</string>
 
     <!-- Bátìrì &amp; Iṣẹ́ -->
     <string name="settings_update_cadence">Ìgbà Ìsọfúnni</string>

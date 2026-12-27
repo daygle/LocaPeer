@@ -33,7 +33,7 @@ class StalePositionAlertTest {
     private val sentAt = System.currentTimeMillis()
 
     /** The readings the geofence engine was asked to judge. */
-    private fun evaluated(positionAgeSeconds: Long, latest: HeartbeatEntity? = null): List<HeartbeatEntity> = runBlocking {
+    private fun evaluated(positionAgeSeconds: Long, latest: HeartbeatEntity? = null, pinEmoji: String = ""): List<HeartbeatEntity> = runBlocking {
         val seen = mutableListOf<HeartbeatEntity>()
         val peer = PeerEntity(
             deviceId = alex, displayName = "Alex", publicKeyHex = alex, relayUrl = "",
@@ -69,7 +69,7 @@ class StalePositionAlertTest {
                     HeartbeatPayload(
                         deviceId = alex, displayName = "Alex", timestamp = Instant.ofEpochMilli(sentAt).toString(),
                         lat = 1.0, lng = 1.0, accuracy = 5f, battery = 50, motionState = "WALKING",
-                        expectedIntervalSeconds = 60, positionAgeSeconds = positionAgeSeconds
+                        expectedIntervalSeconds = 60, positionAgeSeconds = positionAgeSeconds, pinEmoji = pinEmoji
                     )
                 )
             )
@@ -82,6 +82,11 @@ class StalePositionAlertTest {
 
     @Test fun `an old position sent just now is not judged`() =
         assertTrue(evaluated(positionAgeSeconds = 20 * 60).isEmpty())
+
+    @Test fun `only a real emoji is taken from a contact`() {
+        assertEquals("🐶", evaluated(positionAgeSeconds = 0, pinEmoji = "🐶").single().pinEmoji)
+        assertEquals("", evaluated(positionAgeSeconds = 0, pinEmoji = "Call me").single().pinEmoji)
+    }
 
     /** The last position before this one, stamped [aheadMs] later than it was received. */
     private fun latest(aheadMs: Long) = HeartbeatEntity(

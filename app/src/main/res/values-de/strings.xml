@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Dunkelblau</string>
     <string name="color_brown">Braun</string>
     <string name="color_grey">Grau</string>
+    <string name="settings_map_pin_emoji">Pin-Emoji</string>
+    <string name="settings_map_pin_emoji_subtitle">Kontakte sehen es anstelle deines Anfangsbuchstabens.</string>
+    <string name="settings_map_pin_emoji_none">Keines</string>
+    <string name="settings_map_pin_emoji_other">Anderes Emoji</string>
 
     <!-- Akku &amp; Leistung -->
     <string name="settings_update_cadence">Aktualisierungsintervall</string>

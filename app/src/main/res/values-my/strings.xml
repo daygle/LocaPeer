@@ -139,6 +139,10 @@
     <string name="color_dark_blue">အပြာရင့်</string>
     <string name="color_brown">အညို</string>
     <string name="color_grey">မီးခိုး</string>
+    <string name="settings_map_pin_emoji">ပင် အီမိုဂျီ</string>
+    <string name="settings_map_pin_emoji_subtitle">အဆက်အသွယ်များက သင့်အမည်၏ ပထမစာလုံးအစား ၎င်းကို မြင်ရပါမည်။</string>
+    <string name="settings_map_pin_emoji_none">မရှိ</string>
+    <string name="settings_map_pin_emoji_other">အခြား အီမိုဂျီ</string>
 
     <!-- ဘက်ထရီနှင့် စွမ်းဆောင်ရည် -->
     <string name="settings_update_cadence">အပ်ဒိတ် အကြိမ်အရေအတွက်</string>

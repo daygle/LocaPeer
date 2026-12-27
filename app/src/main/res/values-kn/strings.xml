@@ -140,6 +140,10 @@
     <string name="color_dark_blue">ಗಾಢ ನೀಲಿ</string>
     <string name="color_brown">ಕಂದು</string>
     <string name="color_grey">ಬೂದು</string>
+    <string name="settings_map_pin_emoji">ಪಿನ್ ಎಮೋಜಿ</string>
+    <string name="settings_map_pin_emoji_subtitle">ಸಂಪರ್ಕಗಳು ನಿಮ್ಮ ಹೆಸರಿನ ಮೊದಲ ಅಕ್ಷರದ ಬದಲು ಇದನ್ನು ನೋಡುತ್ತಾರೆ.</string>
+    <string name="settings_map_pin_emoji_none">ಯಾವುದೂ ಇಲ್ಲ</string>
+    <string name="settings_map_pin_emoji_other">ಬೇರೆ ಎಮೋಜಿ</string>
 
     <!-- ಬ್ಯಾಟರಿ ಮತ್ತು ಕಾರ್ಯಕ್ಷಮತೆ -->
     <string name="settings_update_cadence">ನವೀಕರಣದ ಆವರ್ತನ</string>

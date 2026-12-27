@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The heading arrow used to be baked into the pin bitmap, so every bearing change produced a new
@@ -20,14 +21,15 @@ import org.robolectric.annotation.Config
  */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, sdk = [35])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MarkerIconFactoryTest {
 
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
     @Test
     fun `a pin bitmap is reused for the same contact`() {
-        val first = MarkerIconFactory.create(context, "Ada", false, false, "#E53935").bitmap
-        val second = MarkerIconFactory.create(context, "Ada", false, false, "#E53935").bitmap
+        val first = MarkerIconFactory.create(context, "Ada", false, false, PinStyle("#E53935")).bitmap
+        val second = MarkerIconFactory.create(context, "Ada", false, false, PinStyle("#E53935")).bitmap
         // Same object, so the map keeps the same image and texture as the contact moves.
         assertSame(first, second)
     }
@@ -36,12 +38,27 @@ class MarkerIconFactoryTest {
     fun `the pin bitmap carries no heading`() {
         // Nothing in create() takes a bearing any more: the same contact always maps to the same
         // cached bitmap, whatever direction they are moving in.
-        val pin = MarkerIconFactory.create(context, "Ada", false, false, "#E53935").bitmap
-        val again = MarkerIconFactory.create(context, "Ada", false, false, "#E53935").bitmap
+        val pin = MarkerIconFactory.create(context, "Ada", false, false, PinStyle("#E53935")).bitmap
+        val again = MarkerIconFactory.create(context, "Ada", false, false, PinStyle("#E53935")).bitmap
         assertSame(pin, again)
         // A different contact still gets its own bitmap.
-        val other = MarkerIconFactory.create(context, "Bob", false, false, "#E53935").bitmap
+        val other = MarkerIconFactory.create(context, "Bob", false, false, PinStyle("#E53935")).bitmap
         assertNotSame(pin, other)
+    }
+
+    @Test
+    fun `an emoji changes the pin, except during an SOS`() {
+        fun pin(emoji: String, isSos: Boolean) =
+            MarkerIconFactory.create(context, "Ada", false, isSos, PinStyle("#E53935", emoji)).bitmap
+        assertNotSame(pin("", isSos = false), pin("🐶", isSos = false))
+        assertSame(pin("", isSos = true), pin("🐶", isSos = true))
+    }
+
+    @Test
+    fun `an emoji stands in for the initial if this phone can draw it`() {
+        assertEquals("🐶", pinSymbol("Ada", "🐶"))
+        assertEquals("A", pinSymbol("Ada", ""))
+        assertEquals("A", pinSymbol("Ada", "\uDBFF\uDFFD"))
     }
 
     @Test

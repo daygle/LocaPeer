@@ -15,6 +15,8 @@ data class HeartbeatPayload(
     val isSos: Boolean = false,
     /** Hex colour string chosen by the sender for their map pin (e.g. "#1565C0"). Empty = auto. */
     val pinColor: String = "",
+    /** The emoji the sender chose for their map pin. Empty, and absent from older senders = their initial. */
+    val pinEmoji: String = "",
     /** Speed in m/s from GPS. 0 when stationary or unavailable. */
     val speed: Float = 0f,
     /** Bearing in degrees (0-360) from GPS. 0 when stationary or unavailable. */

@@ -716,6 +716,10 @@ fun MapSettingsScreen(
             Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 PinColorPicker(settings.pinColor) { vm.setPinColor(it) }
             }
+            CardDivider()
+            Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                PinEmojiPicker(settings.pinEmoji) { vm.setPinEmoji(it) }
+            }
         }
     }
 

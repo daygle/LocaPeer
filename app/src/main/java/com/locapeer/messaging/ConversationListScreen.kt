@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.*
+import com.locapeer.map.PinStyle
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -92,7 +93,7 @@ fun ConversationListScreen(
     val groupConversations by vm.groupConversations.collectAsStateWithLifecycle()
     val archivedGroupConversations by vm.archivedGroupConversations.collectAsStateWithLifecycle()
     val peers by vm.peers.collectAsStateWithLifecycle()
-    val pinColors by vm.pinColors.collectAsStateWithLifecycle()
+    val pinStyles by vm.pinStyles.collectAsStateWithLifecycle()
     val unreadCounts by vm.unreadCounts.collectAsStateWithLifecycle()
     val chatsUnreadTotal by vm.chatsUnreadTotal.collectAsStateWithLifecycle()
     val circlesUnreadTotal by vm.circlesUnreadTotal.collectAsStateWithLifecycle()
@@ -194,7 +195,7 @@ fun ConversationListScreen(
     if (showContactPicker) {
         ContactPickerDialog(
             peers = peers,
-            pinColors = pinColors,
+            pinStyles = pinStyles,
             onSelect = { peerId, peerName ->
                 showContactPicker = false
                 onOpenChat(peerId, peerName)
@@ -1014,7 +1015,7 @@ private fun ConversationRow(
     ListItem(
         leadingContent = {
             Box(modifier = Modifier.size(48.dp)) {
-                ContactAvatar(summary.peer.displayName, summary.pinColor)
+                ContactAvatar(summary.peer.displayName, summary.pinStyle)
                 if (isSelected) {
                     Box(
                         modifier = Modifier
@@ -1101,7 +1102,7 @@ private fun ConversationRow(
 @Composable
 private fun ContactPickerDialog(
     peers: List<PeerEntity>,
-    pinColors: Map<String, String>,
+    pinStyles: Map<String, PinStyle>,
     onSelect: (peerId: String, peerName: String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -1122,7 +1123,7 @@ private fun ContactPickerDialog(
                         ListItem(
                             leadingContent = {
                                 ContactAvatar(
-                                    peer.displayName, pinColors[peer.deviceId], size = 40.dp,
+                                    peer.displayName, pinStyles[peer.deviceId], size = 40.dp,
                                     style = MaterialTheme.typography.titleSmall
                                 )
                             },

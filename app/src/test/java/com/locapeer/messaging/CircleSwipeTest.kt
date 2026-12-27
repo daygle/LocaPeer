@@ -38,7 +38,7 @@ class CircleSwipeTest {
         Mockito.`when`(vm.groupConversations).thenReturn(MutableStateFlow(listOf(circle("c1", "Family", false))))
         Mockito.`when`(vm.archivedGroupConversations).thenReturn(MutableStateFlow(listOf(circle("c2", "Old trip", true))))
         Mockito.`when`(vm.peers).thenReturn(MutableStateFlow(emptyList()))
-        Mockito.`when`(vm.pinColors).thenReturn(MutableStateFlow(emptyMap()))
+        Mockito.`when`(vm.pinStyles).thenReturn(MutableStateFlow(emptyMap()))
         Mockito.`when`(vm.unreadCounts).thenReturn(MutableStateFlow(emptyMap()))
         Mockito.`when`(vm.chatsUnreadTotal).thenReturn(MutableStateFlow(0))
         Mockito.`when`(vm.circlesUnreadTotal).thenReturn(MutableStateFlow(0))

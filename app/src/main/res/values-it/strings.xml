@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Blu scuro</string>
     <string name="color_brown">Marrone</string>
     <string name="color_grey">Grigio</string>
+    <string name="settings_map_pin_emoji">Emoji del segnaposto</string>
+    <string name="settings_map_pin_emoji_subtitle">I contatti la vedono al posto della tua iniziale.</string>
+    <string name="settings_map_pin_emoji_none">Nessuna</string>
+    <string name="settings_map_pin_emoji_other">Altra emoji</string>
 
     <!-- Batteria e Prestazioni -->
     <string name="settings_update_cadence">Cadenza aggiornamento</string>

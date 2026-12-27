@@ -140,6 +140,10 @@
     <string name="color_dark_blue">ઘેરો વાદળી</string>
     <string name="color_brown">ભૂરો</string>
     <string name="color_grey">રાખોડી</string>
+    <string name="settings_map_pin_emoji">પિન ઇમોજી</string>
+    <string name="settings_map_pin_emoji_subtitle">સંપર્કોને તમારા નામના પહેલા અક્ષરને બદલે આ દેખાય છે.</string>
+    <string name="settings_map_pin_emoji_none">કોઈ નહીં</string>
+    <string name="settings_map_pin_emoji_other">બીજું ઇમોજી</string>
 
     <!-- બેટરી અને પ્રદર્શન -->
     <string name="settings_update_cadence">અપડેટ આવર્તન</string>

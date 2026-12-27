@@ -139,6 +139,10 @@
     <string name="color_dark_blue">Anụnụ gbara ọchịchịrị</string>
     <string name="color_brown">Aja aja</string>
     <string name="color_grey">Ntụ ntụ</string>
+    <string name="settings_map_pin_emoji">Emoji nke pin</string>
+    <string name="settings_map_pin_emoji_subtitle">Ndị kọntaktị na-ahụ ya n\'ọnọdụ mkpụrụedemede mbụ nke aha gị.</string>
+    <string name="settings_map_pin_emoji_none">Ọ dịghị</string>
+    <string name="settings_map_pin_emoji_other">Emoji ọzọ</string>
 
     <!-- Batrị &amp; Ọrụ -->
     <string name="settings_update_cadence">Oge emelite</string>

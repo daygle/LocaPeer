@@ -144,6 +144,10 @@
     <string name="color_dark_blue">أزرق داكن</string>
     <string name="color_brown">بني</string>
     <string name="color_grey">رمادي</string>
+    <string name="settings_map_pin_emoji">رمز الدبوس التعبيري</string>
+    <string name="settings_map_pin_emoji_subtitle">تراه جهات الاتصال بدلاً من الحرف الأول من اسمك.</string>
+    <string name="settings_map_pin_emoji_none">بدون</string>
+    <string name="settings_map_pin_emoji_other">رمز تعبيري آخر</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">وتيرة التحديث</string>

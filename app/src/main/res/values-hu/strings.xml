@@ -140,6 +140,10 @@
     <string name="color_dark_blue">Sötétkék</string>
     <string name="color_brown">Barna</string>
     <string name="color_grey">Szürke</string>
+    <string name="settings_map_pin_emoji">Jelölő emojija</string>
+    <string name="settings_map_pin_emoji_subtitle">A névjegyek ezt látják a kezdőbetűd helyett.</string>
+    <string name="settings_map_pin_emoji_none">Nincs</string>
+    <string name="settings_map_pin_emoji_other">Másik emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Frissítési gyakoriság</string>

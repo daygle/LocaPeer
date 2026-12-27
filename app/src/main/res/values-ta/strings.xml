@@ -140,6 +140,10 @@
     <string name="color_dark_blue">அடர் நீலம்</string>
     <string name="color_brown">பழுப்பு</string>
     <string name="color_grey">சாம்பல்</string>
+    <string name="settings_map_pin_emoji">பின் எமோஜி</string>
+    <string name="settings_map_pin_emoji_subtitle">தொடர்புகள் உங்கள் பெயரின் முதல் எழுத்துக்குப் பதிலாக இதைப் பார்ப்பார்கள்.</string>
+    <string name="settings_map_pin_emoji_none">எதுவுமில்லை</string>
+    <string name="settings_map_pin_emoji_other">வேறு எமோஜி</string>
 
     <!-- பேட்டரி &amp; செயல்திறன் -->
     <string name="settings_update_cadence">புதுப்பிப்பு அதிவெண்</string>

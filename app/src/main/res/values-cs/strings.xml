@@ -142,6 +142,10 @@
     <string name="color_dark_blue">Tmavě modrá</string>
     <string name="color_brown">Hnědá</string>
     <string name="color_grey">Šedá</string>
+    <string name="settings_map_pin_emoji">Emoji špendlíku</string>
+    <string name="settings_map_pin_emoji_subtitle">Kontakty ho uvidí místo vašeho počátečního písmene.</string>
+    <string name="settings_map_pin_emoji_none">Žádné</string>
+    <string name="settings_map_pin_emoji_other">Jiné emoji</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">Frekvence aktualizací</string>

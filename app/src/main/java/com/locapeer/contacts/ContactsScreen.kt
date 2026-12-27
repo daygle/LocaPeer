@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import com.locapeer.map.pinStyle
 import com.locapeer.ui.theme.locaPeerTopAppBarColors
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -488,7 +489,7 @@ private fun ContactRow(
                     Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onPrimary)
                 }
             } else {
-                ContactAvatar(item.peer.displayName, hb?.pinColor)
+                ContactAvatar(item.peer.displayName, hb?.pinStyle)
             }
         },
         supportingContent = {

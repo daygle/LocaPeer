@@ -18,6 +18,8 @@ import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.data.entity.ProximityAlertEntity
 import com.locapeer.invite.TrackRequestPayload
+import com.locapeer.map.PinStyle
+import com.locapeer.map.observePinStyle
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
@@ -95,9 +97,8 @@ class PeerSharingViewModel @Inject constructor(
     fun observeSuperviseAwaiting(peerId: String): Flow<Boolean> =
         prefs.supervisionInvitesAwaiting.map { peerId in it }
 
-    /** The pin colour that contact chose; empty for none. */
-    fun observePinColor(peerId: String): Flow<String> =
-        heartbeatDao.observeLatestHeartbeat(peerId).map { it?.pinColor.orEmpty() }.distinctUntilChanged()
+    /** How that contact chose to look. */
+    fun observePinStyle(peerId: String): Flow<PinStyle> = heartbeatDao.observePinStyle(peerId)
 
     /** Whether location sharing is switched on at all. A temporary share overrides the
      *  schedule but not this switch, so the screen warns while it is off. */

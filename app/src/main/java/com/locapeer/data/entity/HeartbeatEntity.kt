@@ -1,5 +1,6 @@
 package com.locapeer.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -37,6 +38,8 @@ data class HeartbeatEntity(
     val receivedAt: Long = System.currentTimeMillis(),
     /** Hex colour string the sender chose for their map pin. Empty = use auto colour. */
     val pinColor: String = "",
+    /** The emoji the sender chose for their map pin. Empty = the initial of their name. */
+    @ColumnInfo(defaultValue = "") val pinEmoji: String = "",
     /** Speed in m/s from GPS. 0 when stationary or unavailable. */
     val speed: Float = 0f,
     /** Bearing in degrees (0-360) from GPS. 0 when stationary or unavailable. */

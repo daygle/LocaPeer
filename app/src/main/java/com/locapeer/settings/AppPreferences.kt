@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.locapeer.sharing.ScheduleRule
 import com.locapeer.util.backgroundScope
+import com.locapeer.util.normalizeEmoji
 import com.locapeer.util.normalizeHexColor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -215,6 +216,11 @@ class AppPreferences @Inject constructor(
 
     suspend fun setSendMaxAccuracyMeters(meters: Int) {
         context.settingsStore.edit { it[KEY_SEND_MAX_ACCURACY] = meters }
+    }
+
+    /** Empty goes back to the initial of the user's name. */
+    suspend fun setPinEmoji(emoji: String) {
+        context.settingsStore.edit { it[KEY_PIN_EMOJI] = normalizeEmoji(emoji) }
     }
 
     suspend fun setPinColor(hex: String) {

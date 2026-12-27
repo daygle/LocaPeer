@@ -139,6 +139,10 @@
     <string name="color_dark_blue">남색</string>
     <string name="color_brown">갈색</string>
     <string name="color_grey">회색</string>
+    <string name="settings_map_pin_emoji">핀 이모티콘</string>
+    <string name="settings_map_pin_emoji_subtitle">연락처에 이름 첫 글자 대신 표시됩니다.</string>
+    <string name="settings_map_pin_emoji_none">없음</string>
+    <string name="settings_map_pin_emoji_other">다른 이모티콘</string>
 
     <!-- Battery &amp; Performance -->
     <string name="settings_update_cadence">업데이트 주기</string>

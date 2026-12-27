@@ -569,10 +569,10 @@ private fun MeItem(displayName: String, hasLocation: Boolean, onLocate: () -> Un
     }
 }
 
-/** The contact's circle in the colour of their pin, which is red during an SOS. */
+/** The contact's circle, as on their pin: red and with their initial during an SOS. */
 @Composable
 private fun PinAvatar(pin: PinData, size: Dp, style: TextStyle) =
-    ContactAvatar(pin.peer.displayName, if (pin.heartbeat?.isSos == true) SOS_PIN_COLOR else pin.heartbeat?.pinColor, size, style)
+    ContactAvatar(pin.peer.displayName, if (pin.heartbeat?.isSos == true) PinStyle(SOS_PIN_COLOR) else pin.heartbeat?.pinStyle, size, style)
 
 @Composable
 private fun FriendItem(pin: PinData, onClick: () -> Unit, onMessage: () -> Unit, onLocate: () -> Unit, formatTimestamp: (Long) -> String = { "" }) {
@@ -794,7 +794,7 @@ private fun MainMapView(
                     lat = hb.lat,
                     lng = hb.lng,
                     icon = MarkerIconFactory.create(
-                        context, pinData.peer.displayName, pinData.isOverdue, hb.isSos, hb.pinColor,
+                        context, pinData.peer.displayName, pinData.isOverdue, hb.isSos, hb.pinStyle,
                         isLive = pinData.isLive,
                         isWatchingMe = pinData.isWatchingMe
                     ).bitmap,

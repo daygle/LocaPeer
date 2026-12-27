@@ -140,6 +140,10 @@
     <string name="color_dark_blue">गडद निळा</string>
     <string name="color_brown">तपकिरी</string>
     <string name="color_grey">राखाडी</string>
+    <string name="settings_map_pin_emoji">पिन इमोजी</string>
+    <string name="settings_map_pin_emoji_subtitle">संपर्कांना तुमच्या नावाच्या पहिल्या अक्षराऐवजी हे दिसते.</string>
+    <string name="settings_map_pin_emoji_none">काहीही नाही</string>
+    <string name="settings_map_pin_emoji_other">दुसरा इमोजी</string>
 
     <!-- बॅटरी आणि कार्यक्षमता -->
     <string name="settings_update_cadence">अपडेट वारंवारता</string>
