@@ -28,3 +28,25 @@ captures/
 .freebuff/
 .artifacts/
 __pycache__/
+
+# Secrets and signing keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Build and test output
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Editor, system and log files
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+*.log
