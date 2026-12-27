@@ -47,6 +47,9 @@
     <string name="tab_history">Ìtàn</string>
     <string name="tab_contacts">Awọn ojúlùmọ̀</string>
     <string name="tab_settings">Ètò</string>
+    <string name="pane_choose_chat">Yan chat kan</string>
+    <string name="pane_choose_contact">Yan ojúlùmọ̀ kan</string>
+    <string name="pane_choose_setting">Yan ètò kan</string>
 
     <!-- ── Iṣipopada / awọn ipinlẹ iṣẹ ───────────────────────────────────────── -->
     <string name="motion_stationary">Dúró sójú kan</string>

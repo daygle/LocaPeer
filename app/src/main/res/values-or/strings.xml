@@ -47,6 +47,9 @@
     <string name="tab_history">ଇତିହାସ</string>
     <string name="tab_contacts">ସମ୍ପର୍କ</string>
     <string name="tab_settings">ସେଟିଂସମୂହ</string>
+    <string name="pane_choose_chat">ଏକ ଚାଟ୍ ବାଛନ୍ତୁ</string>
+    <string name="pane_choose_contact">ଏକ ସମ୍ପର୍କ ବାଛନ୍ତୁ</string>
+    <string name="pane_choose_setting">ଏକ ସେଟିଂ ବାଛନ୍ତୁ</string>
 
     <!-- ── ଗତିବିଧି ସ୍ଥିତି ───────────────────────────────────────── -->
     <string name="motion_stationary">ସ୍ଥିର</string>

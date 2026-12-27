@@ -1,5 +1,6 @@
 package com.locapeer.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,13 +18,18 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -165,11 +171,14 @@ fun CategoryRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
+    /** Its screen is open beside the list that this row is in. */
+    isOpen: Boolean = false,
     onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .openRow(isOpen)
             .clickable(onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -199,6 +208,16 @@ fun CategoryRow(
         )
     }
 }
+
+/** Marks a row whose screen is open beside its list, for the eye and for screen readers. */
+@Composable
+internal fun Modifier.openRow(isOpen: Boolean): Modifier =
+    if (isOpen) background(MaterialTheme.colorScheme.secondaryContainer).semantics { selected = true } else this
+
+/** For a [ListItem] marked with [openRow], which would otherwise paint over it. */
+@Composable
+internal fun openRowColors(isOpen: Boolean): ListItemColors =
+    if (isOpen) ListItemDefaults.colors(containerColor = Color.Transparent) else ListItemDefaults.colors()
 
 /** A settings row with a trailing [Switch]. Tapping the whole row toggles it. */
 @Composable

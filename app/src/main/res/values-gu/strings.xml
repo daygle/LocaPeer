@@ -47,6 +47,9 @@
     <string name="tab_history">ઇતિહાસ</string>
     <string name="tab_contacts">સંપર્કો</string>
     <string name="tab_settings">સેટિંગ્સ</string>
+    <string name="pane_choose_chat">ચેટ પસંદ કરો</string>
+    <string name="pane_choose_contact">સંપર્ક પસંદ કરો</string>
+    <string name="pane_choose_setting">સેટિંગ પસંદ કરો</string>
 
     <!-- ── ગતિ / પ્રવૃત્તિ અવસ્થાઓ ───────────────────────────────────────── -->
     <string name="motion_stationary">સ્થિર</string>

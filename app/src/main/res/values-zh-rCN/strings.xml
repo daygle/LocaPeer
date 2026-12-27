@@ -47,6 +47,9 @@
     <string name="tab_history">历史</string>
     <string name="tab_contacts">联系人</string>
     <string name="tab_settings">设置</string>
+    <string name="pane_choose_chat">选择聊天</string>
+    <string name="pane_choose_contact">选择联系人</string>
+    <string name="pane_choose_setting">选择设置项</string>
 
     <!-- ── 运动 / 活动状态 ───────────────────────────────────────── -->
     <string name="motion_stationary">静止</string>

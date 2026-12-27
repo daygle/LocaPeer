@@ -47,6 +47,9 @@
     <string name="tab_history">Sejarah</string>
     <string name="tab_contacts">Kenalan</string>
     <string name="tab_settings">Tetapan</string>
+    <string name="pane_choose_chat">Pilih sembang</string>
+    <string name="pane_choose_contact">Pilih kenalan</string>
+    <string name="pane_choose_setting">Pilih tetapan</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">Pegun</string>

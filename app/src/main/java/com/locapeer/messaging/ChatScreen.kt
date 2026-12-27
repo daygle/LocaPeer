@@ -86,6 +86,7 @@ import com.locapeer.R
 import com.locapeer.data.entity.DeliveryState
 import com.locapeer.data.entity.MessageEntity
 import com.locapeer.ui.components.rememberRelativeTimeClock
+import com.locapeer.ui.maxBubbleWidth
 import android.content.Intent
 import android.os.SystemClock
 import android.text.format.DateUtils
@@ -883,7 +884,7 @@ private fun MessageBubble(
     ) {
         Box(
             modifier = Modifier
-                .widthIn(max = 280.dp)
+                .widthIn(max = maxBubbleWidth())
                 // Intentionally NO combinedClickable on the bubble Box. The SwipeToDismissBox
                 // wrapper's `pointerInput` blocks nested combinedClickable long-press detection;
                 // long-press on the message body is owned by the wrapper's outer Box (above

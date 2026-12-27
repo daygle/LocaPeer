@@ -47,6 +47,9 @@
     <string name="tab_history">ചരിത്രം</string>
     <string name="tab_contacts">കോൺടാക്റ്റുകൾ</string>
     <string name="tab_settings">ക്രമീകരണങ്ങൾ</string>
+    <string name="pane_choose_chat">ഒരു ചാറ്റ് തിരഞ്ഞെടുക്കുക</string>
+    <string name="pane_choose_contact">ഒരു കോൺടാക്റ്റ് തിരഞ്ഞെടുക്കുക</string>
+    <string name="pane_choose_setting">ഒരു ക്രമീകരണം തിരഞ്ഞെടുക്കുക</string>
 
     <!-- ── ചലന / പ്രവർത്തന അവസ്ഥകൾ ───────────────────────────────────────── -->
     <string name="motion_stationary">നിശ്ചലം</string>

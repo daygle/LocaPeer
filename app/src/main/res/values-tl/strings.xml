@@ -47,6 +47,9 @@
     <string name="tab_history">Kasaysayan</string>
     <string name="tab_contacts">Mga Contact</string>
     <string name="tab_settings">Mga Setting</string>
+    <string name="pane_choose_chat">Pumili ng chat</string>
+    <string name="pane_choose_contact">Pumili ng contact</string>
+    <string name="pane_choose_setting">Pumili ng setting</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">Nakatigil</string>

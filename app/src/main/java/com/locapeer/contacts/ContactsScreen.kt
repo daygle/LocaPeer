@@ -32,6 +32,8 @@ import com.locapeer.data.entity.PeerEntity
 import com.locapeer.map.hasMapPin
 import com.locapeer.ui.components.ContactAvatar
 import com.locapeer.ui.components.EmptyState
+import com.locapeer.ui.components.openRow
+import com.locapeer.ui.components.openRowColors
 import com.locapeer.ui.components.rememberRelativeTimeClock
 import java.util.Locale
 
@@ -48,10 +50,20 @@ fun ContactsScreen(
     onNavigateToPendingRequests: () -> Unit = {},
     onNavigateToHistory: (peerId: String) -> Unit = {},
     onNavigateToInvite: () -> Unit = {},
+    /** The contact whose settings are open beside this list. */
+    openId: String? = null,
+    onOpenContactRemoved: () -> Unit = {},
     vm: ContactsViewModel = hiltViewModel()
 ) {
     val contacts by vm.contacts.collectAsStateWithLifecycle()
     val pendingCount by vm.pendingRequestCount.collectAsStateWithLifecycle()
+
+    // Their settings close with them. A contact that never was in the list is still loading.
+    val openIsListed = openId != null && contacts.any { it.peer.deviceId == openId }
+    var openWasListed by remember(openId) { mutableStateOf(false) }
+    LaunchedEffect(openId, openIsListed) {
+        if (openIsListed) openWasListed = true else if (openWasListed) onOpenContactRemoved()
+    }
 
     // One-shot messages (e.g. a blocked supervisor removal) surfaced as a snackbar.
     // Strings are resolved via stringResource (Configuration-aware) here at composable
@@ -293,6 +305,7 @@ fun ContactsScreen(
                             item = item,
                             isSelected = isSelected,
                             isSelectionMode = isSelectionMode,
+                            isOpen = item.peer.deviceId == openId,
                             formatLastSeen = formatLastSeen,
                             onMessage = { onNavigateToChat(item.peer.deviceId, item.peer.displayName) },
                             onShowOnMap = { onNavigateToMap(item.peer.deviceId) },
@@ -452,6 +465,7 @@ private fun ContactRow(
     item: ContactItem,
     isSelected: Boolean,
     isSelectionMode: Boolean,
+    isOpen: Boolean,
     formatLastSeen: (Long) -> String,
     onMessage: () -> Unit,
     onShowOnMap: () -> Unit,
@@ -473,7 +487,8 @@ private fun ContactRow(
     var showOverflow by remember { mutableStateOf(false) }
 
     ListItem(
-        modifier = Modifier.combinedClickable(
+        colors = openRowColors(isOpen),
+        modifier = Modifier.openRow(isOpen).combinedClickable(
             onClick = if (isSelectionMode) onToggleSelect else onSharingSettings,
             onLongClick = if (isSelectionMode) null else onEnterSelectionMode
         ),

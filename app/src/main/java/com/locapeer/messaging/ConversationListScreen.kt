@@ -62,6 +62,8 @@ import com.locapeer.settings.AppPreferences
 import com.locapeer.ui.components.ContactAvatar
 import com.locapeer.ui.components.ConversationShimmerRow
 import com.locapeer.ui.components.EmptyState
+import com.locapeer.ui.components.openRow
+import com.locapeer.ui.components.openRowColors
 import com.locapeer.util.badgeCount
 
 private enum class LoadState { LOADING, EMPTY, CONTENT }
@@ -86,6 +88,8 @@ fun ConversationListScreen(
     onOpenGroup: (circleId: String) -> Unit = {},
     onCreateCircle: () -> Unit = {},
     onOpenMessage: (MessageHit) -> Unit = {},
+    /** The chat or circle that is open beside this list. */
+    openId: String? = null,
     vm: MessagingViewModel = hiltViewModel()
 ) {
     val conversations by vm.conversations.collectAsStateWithLifecycle()
@@ -508,6 +512,7 @@ fun ConversationListScreen(
                                     group = group,
                                     isSelected = isSelected,
                                     isSelectionMode = isSelectionMode,
+                                    isOpen = group.circle.id == openId,
                                     isMuted = AppPreferences.circleMuteKey(group.circle.id) in mutedConversations,
                                     onClick = { onOpenGroup(group.circle.id) },
                                     onToggleSelect = {
@@ -551,6 +556,7 @@ fun ConversationListScreen(
                                             unreadCount = unreadCounts[conv.peer.deviceId] ?: 0,
                                             isSelected = isSelected,
                                             isSelectionMode = isSelectionMode,
+                                            isOpen = conv.peer.deviceId == openId,
                                             isMuted = AppPreferences.peerMuteKey(conv.peer.deviceId) in mutedConversations,
                                             onClick = { onOpenChat(conv.peer.deviceId, conv.peer.displayName) },
                                             onToggleSelect = {
@@ -574,6 +580,7 @@ fun ConversationListScreen(
                                             group = group,
                                             isSelected = isSelected,
                                             isSelectionMode = isSelectionMode,
+                                            isOpen = group.circle.id == openId,
                                             isMuted = AppPreferences.circleMuteKey(group.circle.id) in mutedConversations,
                                             onClick = { onOpenGroup(group.circle.id) },
                                             onToggleSelect = {
@@ -733,6 +740,7 @@ private fun CircleRow(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     isSelectionMode: Boolean = false,
+    isOpen: Boolean = false,
     isMuted: Boolean = false,
     onClick: () -> Unit,
     onToggleSelect: () -> Unit = {},
@@ -797,7 +805,7 @@ private fun CircleRow(
                     }
                 }
             },
-            modifier = modifier.combinedClickable(
+            modifier = modifier.openRow(isOpen && !isSelectionMode).combinedClickable(
                 onClick = { if (isSelectionMode) onToggleSelect() else onClick() },
                 onLongClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -826,6 +834,7 @@ private fun SwipeActionsCircle(
     group: GroupConversationSummary,
     isSelected: Boolean,
     isSelectionMode: Boolean,
+    isOpen: Boolean,
     isMuted: Boolean,
     onClick: () -> Unit,
     onToggleSelect: () -> Unit,
@@ -837,6 +846,7 @@ private fun SwipeActionsCircle(
         group = group,
         isSelected = isSelected,
         isSelectionMode = isSelectionMode,
+        isOpen = isOpen,
         isMuted = isMuted,
         onClick = onClick,
         onToggleSelect = onToggleSelect,
@@ -856,6 +866,7 @@ private fun SwipeActionsConversation(
     unreadCount: Int,
     isSelected: Boolean = false,
     isSelectionMode: Boolean = false,
+    isOpen: Boolean = false,
     isMuted: Boolean = false,
     onClick: () -> Unit,
     onToggleSelect: () -> Unit = {},
@@ -918,6 +929,7 @@ private fun SwipeActionsConversation(
         ConversationRow(
             summary = conv,
             unreadCount = unreadCount,
+            isOpen = isOpen,
             isMuted = isMuted,
             onClick = onClick,
             onLongClick = onEnterSelectionMode,
@@ -1005,6 +1017,7 @@ private fun ConversationRow(
     unreadCount: Int,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
+    isOpen: Boolean = false,
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
     isMuted: Boolean = false
@@ -1013,6 +1026,7 @@ private fun ConversationRow(
     val isBlocked = !summary.peer.messagingEnabled
     val haptic = LocalHapticFeedback.current
     ListItem(
+        colors = openRowColors(isOpen),
         leadingContent = {
             Box(modifier = Modifier.size(48.dp)) {
                 ContactAvatar(summary.peer.displayName, summary.pinStyle)
@@ -1063,7 +1077,7 @@ private fun ConversationRow(
                 }
             }
         },
-        modifier = modifier.combinedClickable(
+        modifier = modifier.openRow(isOpen).combinedClickable(
             onClick = onClick,
             onLongClick = {
                 // Same confirmation the circle rows give: entering selection mode is a mode

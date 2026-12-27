@@ -47,6 +47,9 @@
     <string name="tab_history">تاریخچه</string>
     <string name="tab_contacts">اړیکې</string>
     <string name="tab_settings">ترتیبات</string>
+    <string name="pane_choose_chat">یو چاټ غوره کړئ</string>
+    <string name="pane_choose_contact">یوه اړیکه غوره کړئ</string>
+    <string name="pane_choose_setting">یو ترتیب غوره کړئ</string>
 
     <!-- ── د حرکت حالتونه ───────────────────────────────────────── -->
     <string name="motion_stationary">ثابت</string>

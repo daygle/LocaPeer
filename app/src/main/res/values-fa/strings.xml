@@ -47,6 +47,9 @@
     <string name="tab_history">تاریخچه</string>
     <string name="tab_contacts">مخاطبین</string>
     <string name="tab_settings">تنظیمات</string>
+    <string name="pane_choose_chat">یک گفتگو انتخاب کنید</string>
+    <string name="pane_choose_contact">یک مخاطب انتخاب کنید</string>
+    <string name="pane_choose_setting">یک تنظیم انتخاب کنید</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">ثابت</string>

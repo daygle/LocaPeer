@@ -47,6 +47,9 @@
     <string name="tab_history">Akụkọ</string>
     <string name="tab_contacts">Kọntaktị</string>
     <string name="tab_settings">Ntọala</string>
+    <string name="pane_choose_chat">Họrọ chat</string>
+    <string name="pane_choose_contact">Họrọ kọntaktị</string>
+    <string name="pane_choose_setting">Họrọ ntọala</string>
 
     <!-- ── steeti mmegharị / ọrụ ───────────────────────────────────────── -->
     <string name="motion_stationary">Guzo otu ebe</string>

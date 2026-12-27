@@ -47,6 +47,9 @@
     <string name="tab_history">ประวัติ</string>
     <string name="tab_contacts">ผู้ติดต่อ</string>
     <string name="tab_settings">ตั้งค่า</string>
+    <string name="pane_choose_chat">เลือกแชท</string>
+    <string name="pane_choose_contact">เลือกผู้ติดต่อ</string>
+    <string name="pane_choose_setting">เลือกการตั้งค่า</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">อยู่กับที่</string>

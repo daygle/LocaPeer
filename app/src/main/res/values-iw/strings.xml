@@ -47,6 +47,9 @@
     <string name="tab_history">היסטוריה</string>
     <string name="tab_contacts">אנשי קשר</string>
     <string name="tab_settings">הגדרות</string>
+    <string name="pane_choose_chat">בחר צ׳אט</string>
+    <string name="pane_choose_contact">בחר איש קשר</string>
+    <string name="pane_choose_setting">בחר הגדרה</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">נייח</string>

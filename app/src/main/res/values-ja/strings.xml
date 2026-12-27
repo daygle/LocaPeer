@@ -47,6 +47,9 @@
     <string name="tab_history">履歴</string>
     <string name="tab_contacts">連絡先</string>
     <string name="tab_settings">設定</string>
+    <string name="pane_choose_chat">チャットを選択</string>
+    <string name="pane_choose_contact">連絡先を選択</string>
+    <string name="pane_choose_setting">設定項目を選択</string>
 
     <!-- ── 移動/活動状態 ───────────────────────────────────────── -->
     <string name="motion_stationary">静止</string>

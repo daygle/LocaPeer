@@ -47,6 +47,9 @@
     <string name="tab_history">इतिहास</string>
     <string name="tab_contacts">संपर्क</string>
     <string name="tab_settings">सेटिंग्ज</string>
+    <string name="pane_choose_chat">चॅट निवडा</string>
+    <string name="pane_choose_contact">संपर्क निवडा</string>
+    <string name="pane_choose_setting">सेटिंग निवडा</string>
 
     <!-- ── हालचाल / क्रियाकलाप स्थिती ───────────────────────────────────────── -->
     <string name="motion_stationary">स्थिर</string>

@@ -47,6 +47,9 @@
     <string name="tab_history">Lịch sử</string>
     <string name="tab_contacts">Liên hệ</string>
     <string name="tab_settings">Cài đặt</string>
+    <string name="pane_choose_chat">Chọn một cuộc trò chuyện</string>
+    <string name="pane_choose_contact">Chọn một liên hệ</string>
+    <string name="pane_choose_setting">Chọn một mục cài đặt</string>
 
     <!-- ── Motion / activity states ───────────────────────────────────────── -->
     <string name="motion_stationary">Đứng yên</string>
