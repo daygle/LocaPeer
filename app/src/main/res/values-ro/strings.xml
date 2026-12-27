@@ -755,6 +755,7 @@
     <string name="about_privacy_policy">Politica de confidențialitate</string>
     <string name="about_open_source_licences">Licențe open source</string>
     <string name="support_title">Susțineți LocaPeer</string>
+    <string name="support_subtitle">Bacșișuri opționale prin Google Play</string>
     <string name="support_body">LocaPeer este gratuit, fără reclame și fără urmărire. Dacă vă este util, puteți lăsa un bacșiș pentru a contribui la dezvoltarea sa.</string>
     <string name="support_details">Bacșișurile sunt opționale și nu deblochează nimic. Plata este gestionată de Google Play.</string>
     <string name="support_thanks">Vă mulțumim că susțineți LocaPeer!</string>

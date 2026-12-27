@@ -729,6 +729,7 @@
     <string name="about_privacy_policy">Chính sách quyền riêng tư</string>
     <string name="about_open_source_licences">Giấy phép mã nguồn mở</string>
     <string name="support_title">Ủng hộ LocaPeer</string>
+    <string name="support_subtitle">Ủng hộ tùy chọn qua Google Play</string>
     <string name="support_body">LocaPeer miễn phí, không có quảng cáo và không theo dõi. Nếu thấy ứng dụng hữu ích, bạn có thể gửi tiền ủng hộ để góp phần chi trả cho việc phát triển.</string>
     <string name="support_details">Việc ủng hộ là tùy chọn và không mở khóa tính năng nào. Google Play xử lý khoản thanh toán.</string>
     <string name="support_thanks">Cảm ơn bạn đã ủng hộ LocaPeer!</string>

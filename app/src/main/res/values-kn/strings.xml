@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">ಗೌಪ್ಯತಾ ನೀತಿ</string>
     <string name="about_open_source_licences">ಓಪನ್ ಸೋರ್ಸ್ ಪರವಾನಗಿಗಳು</string>
     <string name="support_title">LocaPeer ಅನ್ನು ಬೆಂಬಲಿಸಿ</string>
+    <string name="support_subtitle">Google Play ಮೂಲಕ ಐಚ್ಛಿಕ ಟಿಪ್</string>
     <string name="support_body">LocaPeer ಉಚಿತವಾಗಿದೆ, ಜಾಹೀರಾತುಗಳಿಲ್ಲ ಮತ್ತು ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ. ಇದು ನಿಮಗೆ ಉಪಯುಕ್ತವಾಗಿದ್ದರೆ, ಅಭಿವೃದ್ಧಿಯ ವೆಚ್ಚಕ್ಕೆ ಸಹಾಯ ಮಾಡಲು ನೀವು ಟಿಪ್ ನೀಡಬಹುದು.</string>
     <string name="support_details">ಟಿಪ್ ಐಚ್ಛಿಕವಾಗಿದೆ ಮತ್ತು ಏನನ್ನೂ ಅನ್‌ಲಾಕ್ ಮಾಡುವುದಿಲ್ಲ. ಪಾವತಿಯನ್ನು Google Play ನಿರ್ವಹಿಸುತ್ತದೆ.</string>
     <string name="support_thanks">LocaPeer ಅನ್ನು ಬೆಂಬಲಿಸಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು!</string>

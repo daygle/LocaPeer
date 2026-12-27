@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">Adatvédelmi irányelvek</string>
     <string name="about_open_source_licences">Nyílt forráskódú licencek</string>
     <string name="support_title">A LocaPeer támogatása</string>
+    <string name="support_subtitle">Önkéntes borravaló a Google Playen keresztül</string>
     <string name="support_body">A LocaPeer ingyenes, reklámok és nyomkövetés nélkül. Ha hasznosnak találja, borravalóval hozzájárulhat a fejlesztéséhez.</string>
     <string name="support_details">A borravaló önkéntes, és semmit sem old fel. A fizetést a Google Play kezeli.</string>
     <string name="support_thanks">Köszönjük, hogy támogatja a LocaPeert!</string>

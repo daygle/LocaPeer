@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">தனியுரிமைக் கொள்கை</string>
     <string name="about_open_source_licences">திறந்த மூல உரிமங்கள்</string>
     <string name="support_title">LocaPeer-ஐ ஆதரிக்கவும்</string>
+    <string name="support_subtitle">Google Play வழியாக விருப்பத்திற்குரிய டிப்ஸ்</string>
     <string name="support_body">LocaPeer இலவசமானது, விளம்பரங்களும் கண்காணிப்பும் இல்லை. இது உங்களுக்குப் பயனுள்ளதாக இருந்தால், இதன் மேம்பாட்டுச் செலவுக்கு உதவ டிப்ஸ் வழங்கலாம்.</string>
     <string name="support_details">டிப்ஸ் விருப்பத்திற்குரியது, அது எதையும் திறக்காது. கட்டணத்தை Google Play கையாளுகிறது.</string>
     <string name="support_thanks">LocaPeer-ஐ ஆதரித்ததற்கு நன்றி!</string>

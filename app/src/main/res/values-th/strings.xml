@@ -729,6 +729,7 @@
     <string name="about_privacy_policy">นโยบายความเป็นส่วนตัว</string>
     <string name="about_open_source_licences">สัญญาอนุญาตโอเพนซอร์ส</string>
     <string name="support_title">สนับสนุน LocaPeer</string>
+    <string name="support_subtitle">ให้ทิปตามความสมัครใจผ่าน Google Play</string>
     <string name="support_body">LocaPeer ใช้งานได้ฟรี ไม่มีโฆษณาและไม่มีการติดตาม หากคุณเห็นว่ามีประโยชน์ คุณสามารถให้ทิปเพื่อช่วยค่าใช้จ่ายในการพัฒนาได้</string>
     <string name="support_details">การให้ทิปเป็นไปตามความสมัครใจและไม่ได้ปลดล็อกสิ่งใด Google Play เป็นผู้ดำเนินการชำระเงิน</string>
     <string name="support_thanks">ขอบคุณที่สนับสนุน LocaPeer!</string>

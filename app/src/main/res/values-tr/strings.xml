@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">Gizlilik politikası</string>
     <string name="about_open_source_licences">Açık kaynak lisansları</string>
     <string name="support_title">LocaPeer\'ı destekleyin</string>
+    <string name="support_subtitle">Google Play üzerinden isteğe bağlı bahşiş</string>
     <string name="support_body">LocaPeer ücretsizdir, reklam ve takip içermez. Yararlı buluyorsanız geliştirme masraflarına yardımcı olmak için bahşiş bırakabilirsiniz.</string>
     <string name="support_details">Bahşişler isteğe bağlıdır ve hiçbir özelliğin kilidini açmaz. Ödemeyi Google Play gerçekleştirir.</string>
     <string name="support_thanks">LocaPeer\'ı desteklediğiniz için teşekkürler!</string>

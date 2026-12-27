@@ -729,6 +729,7 @@
     <string name="about_privacy_policy">개인정보처리방침</string>
     <string name="about_open_source_licences">오픈 소스 라이선스</string>
     <string name="support_title">LocaPeer 후원</string>
+    <string name="support_subtitle">Google Play를 통한 선택적 팁</string>
     <string name="support_body">LocaPeer는 무료이며 광고와 추적이 없습니다. 유용하게 쓰고 계신다면 팁으로 개발 비용을 후원하실 수 있습니다.</string>
     <string name="support_details">팁은 선택 사항이며 추가로 잠금 해제되는 기능은 없습니다. 결제는 Google Play에서 처리합니다.</string>
     <string name="support_thanks">LocaPeer를 후원해 주셔서 감사합니다!</string>

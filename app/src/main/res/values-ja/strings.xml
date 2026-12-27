@@ -729,6 +729,7 @@
     <string name="about_privacy_policy">プライバシーポリシー</string>
     <string name="about_open_source_licences">オープンソースライセンス</string>
     <string name="support_title">LocaPeer を支援</string>
+    <string name="support_subtitle">Google Play での任意のチップ</string>
     <string name="support_body">LocaPeer は無料で、広告も追跡もありません。お役に立ちましたら、チップで開発費をご支援いただけます。</string>
     <string name="support_details">チップは任意で、機能が追加されることはありません。お支払いは Google Play が処理します。</string>
     <string name="support_thanks">LocaPeer をご支援いただきありがとうございます!</string>

@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">ગોપનીયતા નીતિ</string>
     <string name="about_open_source_licences">ઓપન સોર્સ લાઇસન્સ</string>
     <string name="support_title">LocaPeer ને સમર્થન આપો</string>
+    <string name="support_subtitle">Google Play દ્વારા વૈકલ્પિક ટિપ</string>
     <string name="support_body">LocaPeer મફત છે, તેમાં કોઈ જાહેરાત કે ટ્રેકિંગ નથી. જો તમને તે ઉપયોગી લાગે, તો તેના વિકાસના ખર્ચમાં મદદ કરવા તમે ટિપ આપી શકો છો.</string>
     <string name="support_details">ટિપ વૈકલ્પિક છે અને તેનાથી કંઈ અનલૉક થતું નથી. ચુકવણી Google Play સંભાળે છે.</string>
     <string name="support_thanks">LocaPeer ને સમર્થન આપવા બદલ આભાર!</string>

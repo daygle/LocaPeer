@@ -729,6 +729,7 @@
     <string name="about_privacy_policy">隱私權政策</string>
     <string name="about_open_source_licences">開放原始碼授權</string>
     <string name="support_title">支持 LocaPeer</string>
+    <string name="support_subtitle">透過 Google Play 自願給小費</string>
     <string name="support_body">LocaPeer 免費，無廣告，無追蹤。如果您覺得它有用，可以贊助小費，協助支付開發費用。</string>
     <string name="support_details">小費純屬自願，不會解鎖任何功能。付款由 Google Play 處理。</string>
     <string name="support_thanks">感謝您支持 LocaPeer！</string>

@@ -755,6 +755,7 @@
     <string name="about_privacy_policy">מדיניות פרטיות</string>
     <string name="about_open_source_licences">רישיונות קוד פתוח</string>
     <string name="support_title">תמיכה ב-LocaPeer</string>
+    <string name="support_subtitle">טיפים שהם רשות דרך Google Play</string>
     <string name="support_body">LocaPeer חינמית, ללא פרסומות וללא מעקב. אם היא שימושית לך, אפשר להשאיר טיפ כדי לעזור במימון הפיתוח שלה.</string>
     <string name="support_details">הטיפים הם רשות ואינם פותחים דבר. התשלום מתבצע דרך Google Play.</string>
     <string name="support_thanks">תודה על התמיכה ב-LocaPeer!</string>

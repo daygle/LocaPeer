@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">Құпиялық саясаты</string>
     <string name="about_open_source_licences">Ашық бастапқы код лицензиялары</string>
     <string name="support_title">LocaPeer-ді қолдау</string>
+    <string name="support_subtitle">Google Play арқылы ерікті шайпұл</string>
     <string name="support_body">LocaPeer тегін, жарнамасыз және бақылаусыз. Егер ол сізге пайдалы болса, әзірлеу шығындарына көмектесу үшін шайпұл қалдыра аласыз.</string>
     <string name="support_details">Шайпұл ерікті және ешқандай мүмкіндік ашпайды. Төлемді Google Play өңдейді.</string>
     <string name="support_thanks">LocaPeer-ді қолдағаныңыз үшін рақмет!</string>

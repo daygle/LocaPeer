@@ -768,6 +768,7 @@
     <string name="about_privacy_policy">Polityka prywatności</string>
     <string name="about_open_source_licences">Licencje open source</string>
     <string name="support_title">Wesprzyj LocaPeer</string>
+    <string name="support_subtitle">Dobrowolne napiwki przez Google Play</string>
     <string name="support_body">LocaPeer jest bezpłatny, bez reklam i bez śledzenia. Jeśli uważasz go za przydatny, możesz zostawić napiwek i wesprzeć jego rozwój.</string>
     <string name="support_details">Napiwki są dobrowolne i niczego nie odblokowują. Płatność obsługuje Google Play.</string>
     <string name="support_thanks">Dziękujemy za wsparcie LocaPeer!</string>

@@ -729,6 +729,7 @@
     <string name="about_privacy_policy">ကိုယ်ရေးကိုယ်တာမူဝါဒ</string>
     <string name="about_open_source_licences">Open source လိုင်စင်များ</string>
     <string name="support_title">LocaPeer ကို ပံ့ပိုးပါ</string>
+    <string name="support_subtitle">Google Play မှတစ်ဆင့် စိတ်ကြိုက် ဘောက်ဆူးငွေ</string>
     <string name="support_body">LocaPeer သည် အခမဲ့ဖြစ်ပြီး ကြော်ငြာမရှိ၊ ခြေရာခံခြင်းမရှိပါ။ အသုံးဝင်သည်ဟု ထင်ပါက ဖွံ့ဖြိုးရေးကုန်ကျစရိတ်အတွက် ဘောက်ဆူးငွေ ပေးနိုင်ပါသည်။</string>
     <string name="support_details">ဘောက်ဆူးငွေသည် စိတ်ကြိုက်ဖြစ်ပြီး မည်သည့်အရာကိုမျှ ဖွင့်မပေးပါ။ ငွေပေးချေမှုကို Google Play က ဆောင်ရွက်ပါသည်။</string>
     <string name="support_thanks">LocaPeer ကို ပံ့ပိုးပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။</string>

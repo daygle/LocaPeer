@@ -741,6 +741,7 @@
     <string name="about_privacy_policy">Política de privacidade</string>
     <string name="about_open_source_licences">Licenças de código aberto</string>
     <string name="support_title">Apoiar o LocaPeer</string>
+    <string name="support_subtitle">Gorjetas opcionais através do Google Play</string>
     <string name="support_body">O LocaPeer é gratuito, sem anúncios e sem rastreio. Se o considera útil, pode deixar uma gorjeta para ajudar a pagar o seu desenvolvimento.</string>
     <string name="support_details">As gorjetas são opcionais e não desbloqueiam nada. O pagamento é tratado pelo Google Play.</string>
     <string name="support_thanks">Obrigado por apoiar o LocaPeer!</string>

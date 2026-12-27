@@ -742,6 +742,7 @@
     <string name="about_privacy_policy">গোপনীয়তা নীতি</string>
     <string name="about_open_source_licences">ওপেন সোর্স লাইসেন্স</string>
     <string name="support_title">LocaPeer-কে সহায়তা করুন</string>
+    <string name="support_subtitle">Google Play-এর মাধ্যমে ঐচ্ছিক টিপ</string>
     <string name="support_body">LocaPeer বিনামূল্যের, কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। এটি আপনার কাজে লাগলে, এর উন্নয়নের খরচে সাহায্য করতে আপনি টিপ দিতে পারেন।</string>
     <string name="support_details">টিপ দেওয়া ঐচ্ছিক এবং এতে কোনো কিছু আনলক হয় না। পেমেন্ট Google Play পরিচালনা করে।</string>
     <string name="support_thanks">LocaPeer-কে সহায়তা করার জন্য ধন্যবাদ!</string>

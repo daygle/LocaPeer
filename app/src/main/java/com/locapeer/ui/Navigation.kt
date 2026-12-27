@@ -361,6 +361,7 @@ fun LocaPeerNavHost(
                             navController.navigate("peer-sharing/$peerId/${Uri.encode(peerName.ifBlank { unnamedPeer })}")
                         },
                         onNavigateToAbout = { navController.navigate("about") },
+                        onNavigateToSupport = { navController.navigate("support") { launchSingleTop = true } },
                         onNavigateToLocation = { navController.navigate("settings/location") },
                         onNavigateToLocationHistory = { pubkeyHex -> navController.navigate("history-report?peerId=$pubkeyHex") },
                         onNavigateToGeofences = { navController.navigate("geofences") },
@@ -651,8 +652,7 @@ fun LocaPeerNavHost(
                     onNavigateBack = { navController.popBackStack() },
                     versionName = com.locapeer.BuildConfig.VERSION_NAME,
                     versionCode = com.locapeer.BuildConfig.VERSION_CODE,
-                    onOpenLicences = { navController.navigate("open-source-licences") },
-                    onOpenSupport = { navController.navigate("support") { launchSingleTop = true } }
+                    onOpenLicences = { navController.navigate("open-source-licences") }
                 )
             }
             composable(
