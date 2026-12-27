@@ -54,9 +54,17 @@ jobs:
               echo "::error::No release tag to count on from. Push the first one by hand."
               exit 1
             fi
-            if [ "$PUBLISH" = "true" ] && grep -qE "^$GITHUB_SHA.*refs/tags/v${LATEST//./\\.}(\^\{\})?$" <<< "$TAGS"; then
-              echo "::error::This commit is already released as v$LATEST."
-              exit 1
+            if [ "$PUBLISH" = "true" ]; then
+              # Re-running an old run keeps its old commit, which must not go out under a newer version.
+              HEAD=$(git ls-remote origin refs/heads/main | cut -f 1)
+              if [ "$GITHUB_SHA" != "$HEAD" ]; then
+                echo "::error::main has moved on since this run was started. Start a new run instead."
+                exit 1
+              fi
+              if grep -qE "^$GITHUB_SHA.*refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(\^\{\})?$" <<< "$TAGS"; then
+                echo "::error::This commit is already released."
+                exit 1
+              fi
             fi
             VERSION="${LATEST%.*}.$((10#${LATEST##*.} + 1))"
           fi
