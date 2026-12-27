@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -175,6 +176,7 @@ fun ConversationListScreen(
     val safeArchivedGroups = currentArchivedGroups ?: emptyList()
 
     val isSelectionMode = selectedIds.isNotEmpty()
+    BackHandler(enabled = isSelectionMode) { selectedIds = emptySet() }
     // Selection can hold peer device ids (Chats / Archived rows) and circle ids (Circles tab and
     // the circle section of the Archived tab). Bulk actions dispatch per id kind through this set;
     // selection is cleared on tab switch so the two id spaces never mix on the single-type tabs.

@@ -137,6 +137,33 @@ class TabletLayoutTest {
 
     @Test
     @Config(qualifiers = "w1280dp-h720dp-land")
+    fun `a screen left open keeps its list when its section is opened again`() {
+        fun section(route: String) = compose.runOnIdle {
+            nav.navigate(route) {
+                popUpTo("map") { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+        show(start = "map")
+        section("settings")
+        compose.runOnIdle { nav.navigate("geofences") }
+        compose.onNodeWithText("Beside SETTINGS").assertIsDisplayed()
+        section("messages")
+        compose.onNodeWithText("Beside MESSAGES").assertIsDisplayed()
+
+        section("settings")
+        compose.onNodeWithText("Geofences").assertIsDisplayed()
+        compose.onNodeWithText("Beside SETTINGS").assertIsDisplayed()
+
+        // From the map they belong to no list, wherever the user was before.
+        section("map")
+        compose.runOnIdle { nav.navigate("geofences") }
+        compose.onNodeWithText("Beside", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h720dp-land")
     fun `the side menu marks the section and names each item once`() {
         val pressed = mutableListOf<Screen>()
         compose.setContent { SideMenu(ALL_NAV_SCREENS, Screen.Messages.route) { pressed += it } }
@@ -157,12 +184,13 @@ class TabletLayoutTest {
         AppFrame(
             bottomMenu = { Text("Bottom menu") },
             sideMenu = { SideMenu(ALL_NAV_SCREENS, null) {} },
-            pane = listPaneFor(entry?.destination?.route, null),
-            list = {
+            pane = rememberListPane(entry?.id, entry?.destination?.route),
+            list = { pane ->
                 var selecting by remember { mutableStateOf(false) }
                 BackHandler(selecting) { selecting = false }
                 androidx.compose.foundation.layout.Column {
                     Text("List")
+                    Text("Beside $pane")
                     if (selecting) Text("Selecting")
                     TextButton({ selecting = true }) { Text("Select") }
                     TextButton({ nav.openBeside("messages", "chat/maya") }) { Text("Open Maya") }
@@ -173,6 +201,8 @@ class TabletLayoutTest {
             NavHost(nav, start, modifier) {
                 composable("map") { Text("Map screen") }
                 composable("messages") { Text("Nothing open") }
+                composable("settings") { Text("No setting open") }
+                composable("geofences") { Text("Geofences") }
                 composable("chat/{peerId}") { Text("Chat ${it.arguments?.getString("peerId")}") }
             }
         }

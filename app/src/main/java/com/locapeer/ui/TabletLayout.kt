@@ -25,7 +25,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -83,6 +88,22 @@ internal fun listPaneFor(route: String?, previous: ListPane?): ListPane? = when 
     route == Screen.Settings.route || route.startsWith("settings/") ||
         route in SETTINGS_DETAIL_ROUTES -> ListPane.SETTINGS
     else -> null
+}
+
+/**
+ * [listPaneFor] the open screen, the back stack entry [entryId]. An entry that took its list from
+ * the screen before it keeps that list: its section can be left and come back to from another one.
+ */
+@Composable
+internal fun rememberListPane(entryId: String?, route: String?): ListPane? {
+    var last by rememberSaveable { mutableStateOf<ListPane?>(null) }
+    val kept = rememberSaveable { HashMap<String, ListPane>() }
+    val pane = kept[entryId] ?: listPaneFor(route, last)
+    SideEffect {
+        last = pane
+        if (entryId != null && pane != null && listPaneFor(route, null) == null) kept[entryId] = pane
+    }
+    return pane
 }
 
 /** The row of the settings list that leads to [route], a destination's route without its query. */

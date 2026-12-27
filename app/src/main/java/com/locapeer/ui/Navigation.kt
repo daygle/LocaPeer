@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -170,9 +169,7 @@ fun LocaPeerNavHost(
     // Read through a state, like settingsAccess below: a value in the graph's lambdas would replace the
     // graph when it changes, which closes every open screen.
     val layout by rememberUpdatedState(currentWindowLayout())
-    var lastPane by rememberSaveable { mutableStateOf<ListPane?>(null) }
-    val pane = listPaneFor(baseRoute, lastPane)
-    SideEffect { lastPane = pane }
+    val pane = rememberListPane(backstackEntry?.id, baseRoute)
     val inSettings = baseRoute == Screen.Settings.route || baseRoute?.startsWith("settings/") == true ||
         baseRoute in SETTINGS_DETAIL_ROUTES ||
         // Location history opened from the settings leaves their list on screen.

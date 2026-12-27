@@ -1,9 +1,13 @@
 package com.locapeer.messaging
 
 import android.app.Application
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -27,6 +31,9 @@ class CircleSwipeTest {
 
     private val vm = Mockito.mock(MessagingViewModel::class.java)
 
+    private lateinit var back: OnBackPressedDispatcher
+    private var left = false
+
     private fun circle(id: String, name: String, archived: Boolean) = GroupConversationSummary(
         circle = CircleEntity(id = id, name = name, isArchived = archived), lastMessage = null, memberCount = 3, unread = 0
     )
@@ -46,7 +53,25 @@ class CircleSwipeTest {
         Mockito.`when`(vm.messageHits).thenReturn(MutableStateFlow(emptyList()))
         Mockito.`when`(vm.sortOrder).thenReturn(MutableStateFlow(SortOrder.DATE))
         Mockito.`when`(vm.mutedConversations).thenReturn(MutableStateFlow(emptySet()))
-        compose.setContent { ConversationListScreen(onOpenChat = { _, _ -> }, vm = vm) }
+        compose.setContent {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            BackHandler { left = true }
+            ConversationListScreen(onOpenChat = { _, _ -> }, vm = vm)
+        }
+    }
+
+    @Test
+    fun `Back ends a selection before it leaves the list`() {
+        compose.onNodeWithText("Circles").performClick()
+        compose.onNodeWithText("Family").performTouchInput { longClick() }
+        compose.onNodeWithText("1 selected").assertExists()
+
+        compose.runOnIdle { back.onBackPressed() }
+        compose.onNodeWithText("1 selected").assertDoesNotExist()
+        assertEquals(false, left)
+
+        compose.runOnIdle { back.onBackPressed() }
+        assertEquals(true, left)
     }
 
     @Test
