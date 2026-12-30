@@ -105,7 +105,10 @@ jobs:
         # CodeQL's Kotlin extractor supports compilers only up to some release behind the
         # newest, so the scan compiles with CODEQL_KOTLIN_VERSION instead of gradle.properties'
         # kotlinVersion. Raise it as the CodeQL bundle (tools: linked above) catches up.
-        ./gradlew clean assembleDebug --no-daemon --no-build-cache -PkotlinVersion="$CODEQL_KOTLIN_VERSION"
+        #
+        # The init script downloads from Google's copy of Maven Central first, to avoid 429 answers.
+        ./gradlew clean assembleDebug --no-daemon --no-build-cache -PkotlinVersion="$CODEQL_KOTLIN_VERSION" \
+          --init-script .github/scripts/central-mirror.init.gradle.kts
       env:
         CODEQL_KOTLIN_VERSION: "2.4.21"
 
