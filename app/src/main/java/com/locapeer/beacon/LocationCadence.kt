@@ -35,6 +35,27 @@ private const val SOS_BACKSTOP_DELAY_MS = 60_000L
  *  alarm out before it fires. */
 private const val SOS_BACKSTOP_REARM_TOLERANCE_MS = 20_000L
 
+/** A pulse due within this much of the cadence still goes out, rather than re-posting a
+ *  near-instant wait for the last couple of seconds (timer and scheduling jitter). */
+internal const val CADENCE_EARLY_TOLERANCE_MS = 2_000L
+
+/**
+ * When the next pulse is due by elapsedRealtime. The handler that normally runs it counts only the
+ * time the CPU is awake, and with the screen off that is a few seconds in each minute, even while
+ * driving. Location fixes do wake the phone, so each one checks here whether a pulse is overdue.
+ */
+internal class PulseDue {
+    private var dueAtMs: Long? = null
+
+    fun scheduled(delayMs: Long, nowMs: Long) {
+        // Fixes come about as far apart as pulses are, or half that: one that lands a moment early
+        // must not leave the pulse to the next one. Live pulses are only seconds apart.
+        dueAtMs = nowMs + delayMs - minOf(CADENCE_EARLY_TOLERANCE_MS, delayMs / 10)
+    }
+
+    fun isDue(nowMs: Long): Boolean = dueAtMs?.let { nowMs >= it } == true
+}
+
 /** How far out to arm the backstop alarm for a pulse [pulseDelayMs] away. */
 internal fun backstopDelayMs(pulseDelayMs: Long, isSos: Boolean = false): Long = when {
     isSos -> maxOf(pulseDelayMs, SOS_BACKSTOP_DELAY_MS)

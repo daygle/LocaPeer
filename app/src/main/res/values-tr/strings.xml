@@ -1013,6 +1013,7 @@
     <string name="map_location_off_message">Cihaz konumunu açana kadar konumunuz güncellenemez veya paylaşılamaz.</string>
     <string name="map_location_off_action">Ayarları aç</string>
     <string name="map_warning_never">Bir daha hatırlatma</string>
+    <string name="map_alerts_need_sharing">Bu kapalıyken Android, LocaPeer\'i arka planda durdurabilir. O zaman kişilerle ilgili uyarılar geç gelebilir.</string>
     <string name="map_live">● Canlı</string>
     <string name="map_live_session_ended">Canlı güncellemeler süre sınırına ulaştı.</string>
     <string name="map_live_resume">Sürdür</string>

@@ -1013,6 +1013,7 @@
     <string name="map_location_off_message">ستاسو موقعیت نشي تازه کیدی یا شریک کیدی تر هغه چې تاسو د وسیلې موقعیت فعال نه کړئ.</string>
     <string name="map_location_off_action">ترتیبات خلاص کړئ</string>
     <string name="map_warning_never">بیا یادونه مه کوئ</string>
+    <string name="map_alerts_need_sharing">کله چې دا بند وي، Android کولی شي LocaPeer په شالید کې ودروي. بیا ممکن د اړیکو په اړه خبرتیاوې ناوخته راورسیږي.</string>
     <string name="map_live">● ژوندی</string>
     <string name="map_live_session_ended">ژوندي تازه معلومات خپل وخت حد ته ورسېدل.</string>
     <string name="map_live_resume">بیا پیل</string>

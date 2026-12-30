@@ -61,9 +61,6 @@ const val ACTION_PULSE_CHECK = "com.locapeer.PULSE_CHECK"
 const val ACTION_LIVE_VIEW = "com.locapeer.LIVE_VIEW"
 const val ACTION_ACTIVITY_TRANSITION = "com.locapeer.ACTIVITY_TRANSITION"
 const val ACTION_REFRESH_ACTIVITY_RECOGNITION = "com.locapeer.REFRESH_ACTIVITY_RECOGNITION"
-/** A pulse due within this much of the cadence still goes out, rather than re-posting a
- *  near-instant wait for the last couple of seconds (timer and scheduling jitter). */
-private const val CADENCE_EARLY_TOLERANCE_MS = 2_000L
 /** Re-check cadence while suspended when the schedule can never match (all-empty
  *  day masks), where there is no next-window time to sleep towards. */
 private const val NEVER_ACTIVE_RECHECK_MS = 3_600_000L
@@ -201,8 +198,13 @@ class HeartbeatService : LifecycleService() {
      *  arrival, or the GPS fallback for the same stop would be suppressed. */
     private var arrivalPulsePending = false
     /** Set when the GPS classifier's moving -> STATIONARY transition queues its arrival
-     *  pulse, and consumed by the next heartbeat attempt like [arrivalPulsePending]. */
+     *  pulse, or a sharper fix a follow-up to an arrival, and consumed by the next heartbeat
+     *  attempt like [arrivalPulsePending]. */
     private var gpsArrivalPulsePending = false
+    /** Sends an arrival again once its position is much sharper. */
+    private val arrivalFollowUp = ArrivalFollowUp()
+    /** The position every contact was last sent, so not one that only went to live viewers. */
+    private var lastShared: ReportedStop? = null
     // Play services can restart the process with a transition before settings have loaded.
     private var startupTransition: Intent? = null
     /** The cadence state last pushed into [intervalManager], so [refreshCadenceState]
@@ -228,6 +230,7 @@ class HeartbeatService : LifecycleService() {
     private var appliedPriority = Priority.PRIORITY_HIGH_ACCURACY
     private var appliedPollMs = 0L
     @Volatile private var lastPulseElapsedMs = 0L
+    private val pulseDue = PulseDue()
     /** Set by [pulseNow]: the next pulse is a deliberate early one (first fix, confirmed
      *  departure, SOS, fresh fix after a schedule gap) and must not wait out the cadence. */
     @Volatile private var forcePulse = false
@@ -320,6 +323,14 @@ class HeartbeatService : LifecycleService() {
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             if (!isStarted || gpsSuspendedBySchedule || !sharingWindowOpen()) return
+            handleFix(result)
+            // Whatever became of the fix, it woke the phone. Our own timers stand still while it
+            // sleeps, so this is the time to send what is overdue.
+            catchUpPulse()
+            relayClient.onDeviceAwake()
+        }
+
+        private fun handleFix(result: LocationResult) {
             result.lastLocation?.let { loc ->
                 // Outlier fixes are dropped wholesale - before motion
                 // classification too, since a glitch fix also poisons the
@@ -354,7 +365,7 @@ class HeartbeatService : LifecycleService() {
                         StationaryExitDetector.Verdict.EXIT -> {
                             diagnostics.onExitConfirmed()
                             motion.reset()
-                            arrivalPulseSentAt = null
+                            forgetArrival()
                             arArrivalPulse.cancel()
                             // The device has PROVABLY left the anchor, so an AR STILL is
                             // wrong about right now whatever its age (fresh = AR lagging a
@@ -418,6 +429,14 @@ class HeartbeatService : LifecycleService() {
                 // that follows cancels a pulse posted earlier in this callback. The pulse
                 // also carries the reclassified motion label instead of UNKNOWN.
                 if (exitConfirmed && isStarted) pulseNow()
+                if (selected && arrivalFollowUp.improvesOn(
+                        reportedFix.accuracy, shareable = !sharingRejects(reportedFix.accuracy),
+                        nowMs = SystemClock.elapsedRealtime()
+                    )
+                ) {
+                    gpsArrivalPulsePending = true
+                    pulseNow()
+                }
                 // Two cases need a pulse as soon as a usable fix exists: no heartbeat has
                 // gone out yet (empty lastLocation cache at start, so the initial pulse
                 // was skipped), or GPS just resumed after a schedule suspension and the
@@ -542,8 +561,14 @@ class HeartbeatService : LifecycleService() {
             }
             arrivalPulseSentAt = null
         } else if (newState.isMoving()) {
-            arrivalPulseSentAt = null
+            forgetArrival()
         }
+    }
+
+    /** The device is moving again, so its next stop is a new arrival. */
+    private fun forgetArrival() {
+        arrivalPulseSentAt = null
+        arrivalFollowUp.cancel()
     }
 
     /**
@@ -607,6 +632,8 @@ class HeartbeatService : LifecycleService() {
             // re-arms the self-rescheduling loop in a destroyed service.
             // While the settings are loading it is dropped too: startup schedules its own pulse.
             if (!mayCollect) return
+            // An alarm can bring us here while fixes are held back, as on a phone lying still.
+            relayClient.onDeviceAwake()
             // Consumed by every run, so a forced pulse that ends early can't leak the flag.
             val forced = forcePulse
             forcePulse = false
@@ -669,7 +696,7 @@ class HeartbeatService : LifecycleService() {
                 )
                 val delay = minutesUntilOpen?.let { (it * 60_000L).coerceAtLeast(60_000L) }
                     ?: NEVER_ACTIVE_RECHECK_MS
-                handler.postDelayed(this, delay)
+                schedulePulse(delay)
                 backstop.arm(delay, isSos, intervalManager.isLowBattery())
                 return
             }
@@ -691,7 +718,7 @@ class HeartbeatService : LifecycleService() {
                     intervalManager.cadenceIntervalMillis(currentSettings)
                 )
                 if (remaining > CADENCE_EARLY_TOLERANCE_MS) {
-                    handler.postDelayed(this, remaining)
+                    schedulePulse(remaining)
                     backstop.arm(remaining, isSos, intervalManager.isLowBattery())
                     return
                 }
@@ -710,6 +737,7 @@ class HeartbeatService : LifecycleService() {
             // to remove.
             if (broadcastHeartbeat(
                     arrivalPulse = arrivalPulse,
+                    gpsArrivalPulse = gpsArrivalPulse,
                     forceCadence = arrivalPulse || gpsArrivalPulse || (retryStalePulse && forced),
                 )
             ) {
@@ -718,7 +746,7 @@ class HeartbeatService : LifecycleService() {
 
             val baseInterval = intervalManager.getIntervalMillis(currentSettings).coerceAtLeast(5000L)
             val interval = AttemptCadence.nextDelayMs(baseInterval, consecutiveRejections)
-            handler.postDelayed(this, interval)
+            schedulePulse(interval)
             backstop.arm(interval, isSos, intervalManager.isLowBattery())
         }
     }
@@ -1242,13 +1270,13 @@ class HeartbeatService : LifecycleService() {
         // A moving reading means any arrival candidate is over (a red light
         // resuming, a brief slow patch), and a later real arrival must be
         // free to report itself.
-        if (mapped.isMoving()) arrivalPulseSentAt = null
+        if (mapped.isMoving()) forgetArrival()
         // AR STILL after motion is the earliest reliable sign of an arrival.
         // It is minutes ahead of the GPS classifier's 4-sample settle, so
         // fetch one fresh fix now and let the fix corroborate the stop.
         // Outside the sharing window GPS is deliberately off and nothing
         // would be sent, so no high-accuracy fix is taken there either.
-        if (arArrivalPulse.onArTransition(previousAr, mapped, currentMotionState)) {
+        if (arArrivalPulse.onArTransition(previousAr, mapped)) {
             if (sharingWindowOpen() && !gpsSuspendedBySchedule) {
                 fetchFreshFixForArrival()
             } else {
@@ -1269,6 +1297,20 @@ class HeartbeatService : LifecycleService() {
             // the on-foot poll on whether AR is live at all.
             updateLocationRequest()
         }
+    }
+
+    /** Runs the next pulse in [delayMs]. */
+    private fun schedulePulse(delayMs: Long) {
+        pulseDue.scheduled(delayMs, SystemClock.elapsedRealtime())
+        handler.postDelayed(heartbeatRunnable, delayMs)
+    }
+
+    /** Runs the scheduled pulse now if its time has passed while the phone slept (see [PulseDue]). */
+    private fun catchUpPulse() {
+        // One that is forced is on its way already.
+        if (!isStarted || forcePulse || !pulseDue.isDue(SystemClock.elapsedRealtime())) return
+        handler.removeCallbacks(heartbeatRunnable)
+        handler.post(heartbeatRunnable)
     }
 
     /** Fire a heartbeat now and restart the pulse schedule from this moment. */
@@ -1345,13 +1387,19 @@ class HeartbeatService : LifecycleService() {
      * current fix before pulsing. A cached reading from the driving cadence could be tens
      * of seconds old - hundreds of metres behind at road speed - so the request forces a
      * new fix and caps how long the pulse waits. [ArArrivalPulse] rejects the arrival if the
-     * device moved on while the fix was in flight, or if the fix itself still reports
-     * motion (a red light that has just released).
+     * device moved on while the fix was in flight, if the fix itself still reports motion (a
+     * red light that has just released), or if this stop was reported already.
      */
     @SuppressLint("MissingPermission")
     private fun fetchFreshFixForArrival() {
+        // GPS did not see this device move. Mostly it hasn't gone far, as when someone walks about
+        // the house, so finding out must not cost a satellite fix each time.
+        val settled = currentMotionState == MotionState.STATIONARY
         val request = CurrentLocationRequest.Builder()
-            .setPriority(accurateFixPriority(batterySaverEnabled(), intervalManager.isLowBattery(), isSos))
+            .setPriority(
+                if (settled) Priority.PRIORITY_BALANCED_POWER_ACCURACY
+                else accurateFixPriority(batterySaverEnabled(), intervalManager.isLowBattery(), isSos)
+            )
             .setMaxUpdateAgeMillis(ARRIVAL_FIX_MAX_AGE_MS)
             .setDurationMillis(ARRIVAL_FIX_TIMEOUT_MS)
             .build()
@@ -1365,10 +1413,17 @@ class HeartbeatService : LifecycleService() {
                 val accepted = arArrivalPulse.onFreshFix(
                     speedMps = if (loc.hasSpeed()) loc.speed else null,
                     arState = activityFeed.state,
-                    gpsState = currentMotionState
+                    gpsState = currentMotionState,
+                    movedSinceShared = lastShared?.let {
+                        ArrivalPulse.hasMoved(
+                            distanceM = GeoMath.haversineMetres(it.lat, it.lng, loc.latitude, loc.longitude),
+                            sharedAccuracyM = it.accuracyM,
+                            fixAccuracyM = loc.accuracy,
+                        )
+                    } == true
                 )
                 if (!accepted) {
-                    Log.d(TAG, "Arrival pulse skipped: motion resumed or fix not at rest")
+                    Log.d(TAG, "Arrival pulse skipped: motion resumed, fix not at rest or same place")
                     return@addOnSuccessListener
                 }
                 // This one-shot fix bypasses locationCallback, so it has to pass the same
@@ -1392,6 +1447,14 @@ class HeartbeatService : LifecycleService() {
                 // Report the fresh stop position, not the last driving fix the cadence
                 // would have shipped.
                 applyReportedFix(loc)
+                // Without a speed of its own the fix would be sent with the one from the drive here.
+                if (!loc.hasSpeed()) reportedFix = reportedFix.copy(speed = 0f)
+                if (currentMotionState == MotionState.STATIONARY) {
+                    // The stay goes on here, and this fix may be coarse: sharpen it as for any stop.
+                    stationaryExit.setAnchor(loc.latitude, loc.longitude, loc.accuracy)
+                    beginStationaryAnchorBoost()
+                    updateLocationRequest()
+                }
                 if (isStarted) {
                     arrivalPulsePending = true
                     Log.d(TAG, "Arrival pulse: AR STILL confirmed by a fresh fix")
@@ -1463,7 +1526,7 @@ class HeartbeatService : LifecycleService() {
         )
         val elapsed = SystemClock.elapsedRealtime() - anchor
         val delay = (interval - elapsed).coerceAtLeast(0L)
-        handler.postDelayed(heartbeatRunnable, delay)
+        schedulePulse(delay)
         // Each PULSE_CHECK lands back in this method, so the alarm is never armed closer
         // than WATCHDOG_MIN_DELAY_MS outside an SOS (see backstopDelayMs): no short-interval
         // alarm chain.
@@ -1489,7 +1552,8 @@ class HeartbeatService : LifecycleService() {
      * so the next pulse can be scheduled from the attempt rather than from the last success.
      * Returns false only when no position exists at all (see the return statement).
      */
-    private fun broadcastHeartbeat(arrivalPulse: Boolean, forceCadence: Boolean): Boolean {
+    private fun broadcastHeartbeat(arrivalPulse: Boolean, gpsArrivalPulse: Boolean, forceCadence: Boolean): Boolean {
+        val arrival = arrivalPulse || gpsArrivalPulse
         // Read once: SOS can be switched while the rest of this attempt runs in the background.
         val isSos = this.isSos
         // Read once too: fixes keep landing while the rest runs in the background, and the history
@@ -1581,6 +1645,12 @@ class HeartbeatService : LifecycleService() {
         // for the same stop instead of leaving watchers on the stationary cadence.
         if (arrivalPulse && verdict.accepted && hasFix) {
             arrivalPulseSentAt = ReportedStop(fix.lat, fix.lng, fix.accuracy)
+        }
+        if (arrival && hasFix) {
+            arrivalFollowUp.onArrival(fix.accuracy, shared = verdict.accepted, nowMs = nowElapsed)
+        }
+        if (cadencePulse && (!isSos || regularDuringSos) && verdict.accepted) {
+            lastShared = ReportedStop(fix.lat, fix.lng, fix.accuracy)
         }
         // One line per attempt, accepted or rejected, including the reason. The old code
         // was silent on rejection, which is why a six-reading gap took a manual

@@ -59,6 +59,7 @@ fun MapScreen(
     onNavigateToChat: (peerId: String, peerName: String) -> Unit,
     onNavigateToHistory: (peerId: String) -> Unit = {},
     onEditGeofence: (areaId: String) -> Unit = {},
+    onOpenLocationSharing: () -> Unit = {},
     vm: MapViewModel = hiltViewModel()
 ) {
     val uiState by vm.uiState.collectAsStateWithLifecycle()
@@ -115,11 +116,12 @@ fun MapScreen(
     // again on resume: Android's own questions about these pause this screen, as its settings do.
     var warning by remember { mutableStateOf<MapWarning?>(null) }
     val sharingOn = mapSettings.sharingOn
-    val refreshWarning = { warning = MapWarning.current(context, sharingOn) }
+    val alertsWithoutSharing by vm.alertsWithoutSharing.collectAsStateWithLifecycle()
+    val refreshWarning = { warning = MapWarning.current(context, sharingOn, alertsWithoutSharing) }
     val locationCheckOwner = LocalLifecycleOwner.current
     // Key on context too: if LocalContext changes (e.g. Activity recreation) the effect restarts
     // with the fresh context rather than reading the state through a stale one.
-    DisposableEffect(locationCheckOwner, context, sharingOn) {
+    DisposableEffect(locationCheckOwner, context, sharingOn, alertsWithoutSharing) {
         refreshWarning()
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) refreshWarning()
@@ -278,6 +280,7 @@ fun MapScreen(
                                 MapWarning.LOCATION_OFF -> PermissionManager.openLocationSettings(context)
                                 MapWarning.BACKGROUND_LOCATION -> PermissionManager.openAppDetailsSettings(context)
                                 MapWarning.NOTIFICATIONS -> PermissionManager.openNotificationSettings(context)
+                                MapWarning.ALERTS_NEED_SHARING -> onOpenLocationSharing()
                                 MapWarning.BATTERY -> PermissionManager.requestBatteryOptimizationExemption(context)
                             }
                         },

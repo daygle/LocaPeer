@@ -62,6 +62,14 @@ private const val TAG = "NostrRelayClient"
  * idle timeouts.
  */
 private const val KEEPALIVE_INTERVAL_MS = 120_000L
+/**
+ * The same while the phone sleeps with the screen off, when only the location service wakes it (see
+ * [NostrRelayClient.onDeviceAwake]). Longer, because each probe then costs a radio wake-up of its own.
+ */
+private const val KEEPALIVE_ASLEEP_INTERVAL_MS = 5 * 60_000L
+/** How long the phone must have been awake since the last probe before the next tick may judge it:
+ *  an answer can still be waiting to be read when the phone has only just woken up. */
+private const val KEEPALIVE_MIN_AWAKE_MS = 5_000L
 /** Subscription id of the keep-alive probe. Reused, so a REQ replaces the previous probe. */
 private const val KEEPALIVE_SUBSCRIPTION_ID = "lp-keepalive"
 
@@ -151,6 +159,14 @@ internal fun incomingEventBytes(event: NostrEvent): Long {
         32L + tag.sumOf { value -> 24L + 2L * value.length }
     }
 }
+
+/**
+ * When the next keep-alive tick is due: [intervalMs] after the last one, and not before the phone
+ * has been awake for [KEEPALIVE_MIN_AWAKE_MS] since. Uptime stops while the CPU sleeps, elapsed time
+ * doesn't. 0 when it is due now.
+ */
+internal fun keepAliveDelayMs(intervalMs: Long, sinceTickElapsedMs: Long, sinceTickUptimeMs: Long): Long =
+    maxOf(intervalMs - sinceTickElapsedMs, KEEPALIVE_MIN_AWAKE_MS - sinceTickUptimeMs, 0L)
 
 /** What a keep-alive tick does for one relay. */
 internal enum class KeepAliveAction { NONE, PROBE, WAIT, RECYCLE }
@@ -641,15 +657,50 @@ class NostrRelayClient @Inject constructor(
     /**
      * Probe every connected relay on one shared timer, so all keep-alive traffic leaves in a
      * single burst (one radio wake-up) rather than on each socket's own schedule. The
-     * coroutine's delay, like a WebSocket ping timer, does not run while the CPU sleeps.
+     * coroutine's delay, like a WebSocket ping timer, does not run while the CPU sleeps;
+     * [onDeviceAwake] stands in for it then.
      */
     private fun startKeepAlive() {
         if (!keepAliveStarted.compareAndSet(false, true)) return
         scope.launch {
             while (true) {
-                delay(KEEPALIVE_INTERVAL_MS)
-                keepAliveTick()
+                delay(untilKeepAliveMs(KEEPALIVE_INTERVAL_MS).coerceAtLeast(1_000L).milliseconds)
+                keepAliveIfDue(KEEPALIVE_INTERVAL_MS)
             }
+        }
+    }
+
+    private val keepAliveLock = Any()
+    private var lastTickElapsedMs = android.os.SystemClock.elapsedRealtime()
+    private var lastTickUptimeMs = android.os.SystemClock.uptimeMillis()
+
+    private fun untilKeepAliveMs(intervalMs: Long): Long = synchronized(keepAliveLock) {
+        keepAliveDelayMs(
+            intervalMs,
+            sinceTickElapsedMs = android.os.SystemClock.elapsedRealtime() - lastTickElapsedMs,
+            sinceTickUptimeMs = android.os.SystemClock.uptimeMillis() - lastTickUptimeMs,
+        )
+    }
+
+    private fun keepAliveIfDue(intervalMs: Long) {
+        synchronized(keepAliveLock) {
+            if (untilKeepAliveMs(intervalMs) > 0L) return
+            lastTickElapsedMs = android.os.SystemClock.elapsedRealtime()
+            lastTickUptimeMs = android.os.SystemClock.uptimeMillis()
+        }
+        keepAliveTick()
+    }
+
+    /**
+     * The location service woke the phone. The timers here stand still while it sleeps, so a
+     * connection that died unnoticed would go on swallowing contacts' positions, and the alerts
+     * they raise, for hours. Checks the connections and makes the reconnects that are overdue.
+     */
+    fun onDeviceAwake() {
+        if (!isStarted) return
+        scope.launch {
+            relays.values.forEach { it.reconnectIfOverdue() }
+            keepAliveIfDue(KEEPALIVE_ASLEEP_INTERVAL_MS)
         }
     }
 
@@ -1244,6 +1295,8 @@ class NostrRelayClient @Inject constructor(
         private val reconnectLock = Any()
         private var reconnectJob: Job? = null
         private var reconnectAttempts = 0
+        /** When [reconnectJob] is to connect (elapsedRealtime). */
+        private var reconnectDueAtMs = 0L
         /** Monotonic time (System.nanoTime) the current socket opened, or null while closed. */
         private var openedAtNanos: Long? = null
         /** The socket a keep-alive probe went out on and has had no frame back since, or
@@ -1421,6 +1474,19 @@ class NostrRelayClient @Inject constructor(
             connect()
         }
 
+        /** Connects if the pending backoff has passed while its timer stood still (see [onDeviceAwake]). */
+        fun reconnectIfOverdue() {
+            if (isConnected || webSocket != null || !canAttemptConnection()) return
+            synchronized(reconnectLock) {
+                if (reconnectJob?.isActive != true || android.os.SystemClock.elapsedRealtime() < reconnectDueAtMs) return
+                reconnectJob?.cancel()
+                reconnectJob = null
+                // It still counts, so a relay that is down is not tried at every location fix.
+                reconnectAttempts++
+            }
+            connect()
+        }
+
         fun send(msg: String): Boolean =
             if (isConnected) webSocket?.send(msg) ?: false else false
 
@@ -1505,6 +1571,7 @@ class NostrRelayClient @Inject constructor(
                     if (System.nanoTime() - openedAt >= STABLE_CONNECTION_NANOS) reconnectAttempts = 0
                 }
                 openedAtNanos = null
+                reconnectDueAtMs = Long.MAX_VALUE // Until the wait below is known.
                 reconnectJob = scope.launch {
                     // Exponential backoff: 5s, 10s, 20s, 40s … capped at 5 minutes, ±20% jitter
                     val attempt = synchronized(reconnectLock) { reconnectAttempts }
@@ -1513,6 +1580,9 @@ class NostrRelayClient @Inject constructor(
                     val waitMs = (baseDelay + jitter).coerceAtLeast(1_000L)
                     Log.d(TAG, "Reconnecting to $logHost in ${waitMs}ms (attempt ${attempt + 1})")
                     setRetryTime(System.currentTimeMillis() + waitMs)
+                    synchronized(reconnectLock) {
+                        reconnectDueAtMs = android.os.SystemClock.elapsedRealtime() + waitMs
+                    }
                     delay(waitMs.milliseconds)
                     if (!isStarted) return@launch
                     // Offline: park the retry instead of failing it and arming the next one.

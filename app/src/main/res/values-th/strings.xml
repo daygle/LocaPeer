@@ -998,6 +998,7 @@
     <string name="map_location_off_message">ตำแหน่งของคุณไม่สามารถอัปเดตหรือแชร์ได้จนกว่าคุณจะเปิดตำแหน่งของอุปกรณ์</string>
     <string name="map_location_off_action">เปิดการตั้งค่า</string>
     <string name="map_warning_never">ไม่ต้องเตือนอีก</string>
+    <string name="map_alerts_need_sharing">ขณะที่ปิดตัวเลือกนี้ Android อาจหยุด LocaPeer ในเบื้องหลัง การแจ้งเตือนเกี่ยวกับผู้ติดต่ออาจมาถึงล่าช้า</string>
     <string name="map_live">● สด</string>
     <string name="map_live_session_ended">การอัปเดตสดถึงขีดจำกัดเวลาแล้ว</string>
     <string name="map_live_resume">ดำเนินการต่อ</string>

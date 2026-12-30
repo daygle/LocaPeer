@@ -317,7 +317,8 @@ fun LocaPeerNavHost(
                     },
                     onEditGeofence = { areaId ->
                         navController.navigate("geofences?areaId=$areaId")
-                    }
+                    },
+                    onOpenLocationSharing = { navController.navigate("settings/location") }
                 )
             }
             composable(Screen.Messages.route) {

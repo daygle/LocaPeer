@@ -1013,6 +1013,7 @@
     <string name="map_location_off_message">جب تک آپ ڈیوائس کا مقام آن نہیں کرتے، آپ کی پوزیشن اپ ڈیٹ یا شیئر نہیں کی جا سکتی۔</string>
     <string name="map_location_off_action">ترتیبات کھولیں</string>
     <string name="map_warning_never">دوبارہ یاد نہ دلائیں</string>
+    <string name="map_alerts_need_sharing">جب تک یہ بند ہے، Android پس منظر میں LocaPeer کو روک سکتا ہے۔ تب رابطوں کے بارے میں انتباہات دیر سے آ سکتے ہیں۔</string>
     <string name="map_live">● لائیو</string>
     <string name="map_live_session_ended">لائیو اپ ڈیٹس اپنی وقت کی حد تک پہنچ گئیں۔</string>
     <string name="map_live_resume">دوبارہ شروع کریں</string>

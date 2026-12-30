@@ -1,6 +1,7 @@
 package com.locapeer.nostr
 
 import android.app.Application
+import android.net.ConnectivityManager
 import androidx.room.Room
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
@@ -35,6 +36,7 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 import java.io.IOException
@@ -65,10 +67,12 @@ class UnconfirmedEventTest {
         val requestIds = CopyOnWriteArrayList<String>()
         @Volatile var eventBytes = 0
         @Volatile var cancelled = false
+        @Volatile var connections = 0
         private lateinit var socket: WebSocket
         private lateinit var listener: WebSocketListener
 
         override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket {
+            connections++
             this.listener = listener
             socket = object : WebSocket {
                 override fun request() = request
@@ -314,5 +318,38 @@ class UnconfirmedEventTest {
             relay.receive(100_000)
             relay.drop()
         })
+    }
+
+    @Test fun `a wake-up makes the reconnect that slept through its time`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        // Offline, it would wait for the network instead.
+        val connectivity = RuntimeEnvironment.getApplication().getSystemService(ConnectivityManager::class.java)
+        shadowOf(connectivity).networkCallbacks.forEach { it.onAvailable(checkNotNull(connectivity.activeNetwork)) }
+        relay.drop()
+        // The retry timer itself runs for at least four more seconds here.
+        withTimeout(3_000L) {
+            while (relay.connections < 2) {
+                ShadowSystemClock.advanceBy(Duration.ofMinutes(1))
+                app.onDeviceAwake()
+                delay(20)
+            }
+        }
+    }
+
+    @Test fun `a wake-up checks the connection, but not at every location`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        val before = relay.requestIds.size
+        app.onDeviceAwake()
+        delay(200)
+        assertEquals(before, relay.requestIds.size)
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(5))
+        app.onDeviceAwake()
+        until { relay.requestIds.size > before }
+        // Nothing answers, so the next check gives the connection up.
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(5))
+        app.onDeviceAwake()
+        until { relay.cancelled }
     }
 }

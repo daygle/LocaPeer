@@ -1013,6 +1013,7 @@
     <string name="map_location_off_message">আপনি ডিভাইসের অবস্থান চালু না করা পর্যন্ত আপনার অবস্থান আপডেট বা শেয়ার করা যাবে না।</string>
     <string name="map_location_off_action">সেটিংস খুলুন</string>
     <string name="map_warning_never">আর মনে করাবেন না</string>
+    <string name="map_alerts_need_sharing">এটি বন্ধ থাকলে Android ব্যাকগ্রাউন্ডে LocaPeer বন্ধ করতে পারে। তখন পরিচিতিদের সম্পর্কে সতর্কতা দেরিতে আসতে পারে।</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">লাইভ আপডেট সময়সীমায় পৌঁছেছে।</string>
     <string name="map_live_resume">আবার চালু করুন</string>

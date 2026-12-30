@@ -1013,6 +1013,7 @@
     <string name="map_location_off_message">మీరు పరికర స్థానాన్ని ఆన్ చేసే వరకు మీ స్థానం అప్‌డేట్ చేయబడదు లేదా భాగస్వామ్యం చేయబడదు.</string>
     <string name="map_location_off_action">సెట్టింగ్‌లను తెరువు</string>
     <string name="map_warning_never">మళ్లీ గుర్తు చేయవద్దు</string>
+    <string name="map_alerts_need_sharing">ఇది ఆఫ్‌లో ఉన్నప్పుడు, ఆండ్రాయిడ్ నేపథ్యంలో LocaPeer ని నిలిపివేయవచ్చు. అప్పుడు పరిచయాల గురించిన హెచ్చరికలు ఆలస్యంగా రావచ్చు.</string>
     <string name="map_live">● ప్రత్యక్ష ప్రసారం</string>
     <string name="map_live_session_ended">లైవ్ అప్‌డేట్‌లు వాటి సమయ పరిమితిని చేరుకున్నాయి.</string>
     <string name="map_live_resume">కొనసాగించు</string>

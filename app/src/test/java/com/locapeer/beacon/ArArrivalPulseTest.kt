@@ -29,8 +29,7 @@ class ArArrivalPulseTest {
         assertTrue(
             onArTransition(
                 previous = MotionState.DRIVING,
-                current = MotionState.STATIONARY,
-                gpsState = MotionState.DRIVING
+                current = MotionState.STATIONARY
             )
         )
     }
@@ -39,18 +38,18 @@ class ArArrivalPulseTest {
     fun `still after motion requests a fresh fix and a resting fix completes the arrival`() {
         val pulse = ArArrivalPulse()
         assertTrue(
-            pulse.onArTransition(MotionState.DRIVING, MotionState.STATIONARY, MotionState.DRIVING)
+            pulse.onArTransition(MotionState.DRIVING, MotionState.STATIONARY)
         )
-        assertTrue(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING))
+        assertTrue(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
     }
 
     @Test
     fun `walking to a stop is also a fast-path arrival`() {
         val pulse = ArArrivalPulse()
         assertTrue(
-            pulse.onArTransition(MotionState.WALKING, MotionState.STATIONARY, MotionState.WALKING)
+            pulse.onArTransition(MotionState.WALKING, MotionState.STATIONARY)
         )
-        assertTrue(pulse.onFreshFix(0.2f, MotionState.STATIONARY, MotionState.WALKING))
+        assertTrue(pulse.onFreshFix(0.2f, MotionState.STATIONARY, MotionState.WALKING, movedSinceShared = false))
     }
 
     @Test
@@ -58,15 +57,15 @@ class ArArrivalPulseTest {
         val pulse = pending()
         // The vehicle pulls away while the fresh fix is in flight.
         assertFalse(
-            pulse.onArTransition(MotionState.STATIONARY, MotionState.DRIVING, MotionState.DRIVING)
+            pulse.onArTransition(MotionState.STATIONARY, MotionState.DRIVING)
         )
         // The fix lands after the cancellation: no arrival heartbeat.
-        assertFalse(pulse.onFreshFix(0f, MotionState.DRIVING, MotionState.DRIVING))
+        assertFalse(pulse.onFreshFix(0f, MotionState.DRIVING, MotionState.DRIVING, movedSinceShared = false))
     }
 
     @Test
     fun `a fresh fix that still reports motion does not pulse`() {
-        assertFalse(pending().onFreshFix(4f, MotionState.STATIONARY, MotionState.DRIVING))
+        assertFalse(pending().onFreshFix(4f, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
     }
 
     @Test
@@ -75,68 +74,70 @@ class ArArrivalPulseTest {
             pending().onFreshFix(
                 MotionMath.STATIONARY_MAX_MPS,
                 MotionState.STATIONARY,
-                MotionState.DRIVING
+                MotionState.DRIVING,
+                movedSinceShared = false
             )
         )
         assertFalse(
             pending().onFreshFix(
                 MotionMath.STATIONARY_MAX_MPS + 0.01f,
                 MotionState.STATIONARY,
-                MotionState.DRIVING
+                MotionState.DRIVING,
+                movedSinceShared = false
             )
         )
     }
 
     @Test
-    fun `a missing speed cannot corroborate rest`() {
-        assertFalse(pending().onFreshFix(null, MotionState.STATIONARY, MotionState.DRIVING))
+    fun `a fix without a speed is taken as at rest while the sensors say still`() {
+        assertTrue(pending().onFreshFix(null, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
+        assertFalse(pending().onFreshFix(null, MotionState.DRIVING, MotionState.DRIVING, movedSinceShared = false))
+        assertFalse(pending().onFreshFix(Float.NaN, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
     }
 
     @Test
-    fun `an already settled device does not open a request`() {
-        val pulse = ArArrivalPulse()
-        // The GPS classifier already settled, and its own transition pulsed.
-        assertFalse(
-            pulse.onArTransition(MotionState.DRIVING, MotionState.STATIONARY, MotionState.STATIONARY)
-        )
-        assertFalse(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.STATIONARY))
+    fun `a device that GPS considers settled pulses only from another place`() {
+        // GPS settled on its own, and its transition pulsed for this stop.
+        assertFalse(pending().onFreshFix(0f, MotionState.STATIONARY, MotionState.STATIONARY, movedSinceShared = false))
+        // GPS never noticed the trip, so nothing has reported this stop.
+        assertTrue(pending().onFreshFix(0f, MotionState.STATIONARY, MotionState.STATIONARY, movedSinceShared = true))
     }
 
     @Test
     fun `a repeated still event does not open a second request`() {
         val pulse = pending()
         assertFalse(
-            pulse.onArTransition(MotionState.STATIONARY, MotionState.STATIONARY, MotionState.DRIVING)
+            pulse.onArTransition(MotionState.STATIONARY, MotionState.STATIONARY)
         )
         // The original candidate is still the open one.
-        assertTrue(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING))
+        assertTrue(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
     }
 
     @Test
     fun `a stop is reported at most once`() {
         val pulse = pending()
-        assertTrue(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING))
-        assertFalse(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING))
+        assertTrue(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
+        assertFalse(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
     }
 
     @Test
     fun `a first reading without a previous moving state does not open a request`() {
         val pulse = ArArrivalPulse()
-        assertFalse(pulse.onArTransition(null, MotionState.STATIONARY, MotionState.DRIVING))
-        assertFalse(pulse.onArTransition(MotionState.UNKNOWN, MotionState.STATIONARY, MotionState.DRIVING))
+        assertFalse(pulse.onArTransition(null, MotionState.STATIONARY))
+        assertFalse(pulse.onArTransition(MotionState.UNKNOWN, MotionState.STATIONARY))
     }
 
     @Test
     fun `a failed fix gives up without pulsing`() {
         val pulse = pending()
         pulse.onFixUnavailable()
-        assertFalse(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING))
+        assertFalse(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
     }
 
     @Test
     fun `a cancelled candidate gives up without pulsing`() {
         val pulse = pending()
         pulse.cancel()
-        assertFalse(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING))
+        assertFalse(pulse.onFreshFix(0f, MotionState.STATIONARY, MotionState.DRIVING, movedSinceShared = false))
     }
 }

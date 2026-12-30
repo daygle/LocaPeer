@@ -1043,6 +1043,7 @@
     <string name="map_location_off_message">Twoja pozycja nie może być aktualizowana ani udostępniana, dopóki nie włączysz lokalizacji w urządzeniu.</string>
     <string name="map_location_off_action">Otwórz ustawienia</string>
     <string name="map_warning_never">Nie przypominaj więcej</string>
+    <string name="map_alerts_need_sharing">Gdy ta opcja jest wyłączona, Android może zatrzymać LocaPeer w tle. Alerty o kontaktach mogą wtedy przychodzić z opóźnieniem.</string>
     <string name="map_live">● Na żywo</string>
     <string name="map_live_session_ended">Aktualizacje na żywo osiągnęły limit czasu.</string>
     <string name="map_live_resume">Wznów</string>

@@ -694,6 +694,7 @@
     <string name="map_location_off_message">Your position can\'t update or be shared until you turn on device location.</string>
     <string name="map_location_off_action">Open Settings</string>
     <string name="map_warning_never">Don\'t Remind Again</string>
+    <string name="map_alerts_need_sharing">While this is off, Android can stop LocaPeer in the background. Alerts about contacts may then arrive late.</string>
     <string name="map_sos_activate_title">Activate SOS?</string>
     <string name="map_sos_deactivate_title">Deactivate SOS?</string>
     <string name="map_sos_activate_msg">This will broadcast your location every 15 seconds to your designated SOS contacts until deactivated.</string>
