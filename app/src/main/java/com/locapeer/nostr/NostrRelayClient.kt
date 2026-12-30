@@ -1090,6 +1090,7 @@ class NostrRelayClient @Inject constructor(
     fun flushAllPending() {
         relays.values.forEach { relay ->
             if (relay.isConnected) {
+                relay.acks.resetRetries()
                 flushPendingTo(relay)
             } else {
                 relay.reconnectNow()
@@ -1106,7 +1107,7 @@ class NostrRelayClient @Inject constructor(
                 pendingMessageDao.flushPendingBatch(
                     rowIds = pendingMessageDao.getSendOrder(relay.url, SOS_QUEUE_PATTERN),
                     outboxMutex = outboxMutex,
-                    isInFlight = relay.acks::isRowInFlight,
+                    skip = relay.acks::holdsRow,
                     // Outside the outbox lock: waiting for OKs must not hold up queueing.
                     beforeSend = relay::awaitOutboxWindow
                 ) { entity ->
@@ -1458,6 +1459,8 @@ class NostrRelayClient @Inject constructor(
             // REQs sent before the AUTH completed were answered with CLOSED "auth-required:".
             replaySubscriptions()
             resetOutboxRetry()
+            // It may have ignored what it was sent before this.
+            acks.resetRetries()
             flushPendingTo(this)
         }
         @Volatile var webSocket: WebSocket? = null
@@ -1556,6 +1559,9 @@ class NostrRelayClient @Inject constructor(
         private fun probeAnswered() {
             acks.answered(probeSentAtMs)
             removeExpiredAcks()
+            // The connection works, so nothing else would send a row whose answer never came
+            // until the next message or reconnect.
+            if (acks.takeUnansweredRows(android.os.SystemClock.elapsedRealtime())) flushPendingTo(this)
         }
 
         fun connect() {

@@ -38,6 +38,7 @@ import com.locapeer.subscriber.clearAllMissedHeartbeatAlertState
 import com.locapeer.supervised.SupervisedInviteReceiver
 import com.locapeer.supervised.SupervisedRegisterReceiver
 import com.locapeer.util.AppLocale
+import com.locapeer.util.NotificationCancelToken
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.channels.FileChannel
@@ -218,6 +219,7 @@ internal object IdentityErase {
         // Do not delete while a writer might still be active.
         check(failures.isEmpty()) { "Could not stop background work" }
 
+        attempt("work records") { forgetWork(context) }
         attempt("database") { DatabaseEncryption.eraseAll(context, DatabaseModule.DB_NAME) }
         attempt("identity keys") {
             val store = KeyStore.getInstance("AndroidKeyStore").also { it.load(null) }
@@ -247,8 +249,16 @@ internal object IdentityErase {
         }
         attempt("map tiles") { deleteMapTileCache(context) }
         attempt("language") { AppLocale.eraseStored(context) }
+        attempt("notification token") { NotificationCancelToken.erase(context) }
+        // The "tips" preferences stay. They only say whether a tip is still to be finished with
+        // Google Play, which refunds one that isn't; see TipJar.
         attempt("notifications") { context.getSystemService(NotificationManager::class.java).cancelAll() }
         finish(context, failures) { unblockEntryPoints(context) }
+    }
+
+    /** Cancelled work stays in WorkManager's own database, and a share's expiry names the contact. */
+    internal fun forgetWork(context: Context) {
+        val _ = WorkManager.getInstance(context).pruneWork().result.get(10, TimeUnit.SECONDS)
     }
 
     /** Cleanup has finished before removing the gate; the recovery launcher repairs an interrupted unblock. */

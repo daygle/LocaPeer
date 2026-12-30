@@ -20,6 +20,7 @@ import com.locapeer.notifications.ContactAlerts
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -113,13 +114,15 @@ class ProximityEngineTest {
     }
 
     @Test
-    fun `a state save failure after posting does not repeat the alert on replay`() = runBlocking {
+    fun `a state that could not be saved does not repeat the alert at the next position`() = runBlocking {
+        val saved = mutableListOf<ProximityPeerState>()
         var saveAttempts = 0
         val failingStore = mock(ProximityStateStore::class.java) { call ->
             when (call.method.name) {
                 "read" -> ProximityPeerState(nearby = false, lastNotifiedAtMs = 0L)
                 "save" -> {
-                    if (++saveAttempts == 1) error("save failed")
+                    if (++saveAttempts <= 2) error("save failed")
+                    saved += call.arguments[1] as ProximityPeerState
                     null
                 }
                 else -> null
@@ -131,15 +134,11 @@ class ProximityEngineTest {
         field("cachedOwnLocation").set(engine, ownFix(accuracyM = 10f))
         field("lastOwnLocationFetchAt").set(engine, SystemClock.elapsedRealtime())
         val beat = besideUs()
-        try {
-            engine.evaluate(beat)
-            fail("save failure must reach the receiver")
-        } catch (e: IllegalStateException) {
-            assertEquals("save failed", e.message)
-        }
-        engine.evaluate(beat)
-        assertEquals(2, saveAttempts)
-        assertEquals(1, alertsShown())
+        repeat(4) { engine.evaluate(beat.copy(timestamp = beat.timestamp + it)) }
+        assertEquals(listOf("show", "tellPeer"), mockingDetails(alerts).invocations.map { it.method.name })
+        assertEquals("saved at the third position, and then left alone", 3, saveAttempts)
+        assertEquals(true, saved.single().nearby)
+        assertTrue("the cooldown is kept", saved.single().lastNotifiedAtMs > 0L)
     }
 
     @Test

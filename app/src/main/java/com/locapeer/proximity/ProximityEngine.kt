@@ -85,9 +85,6 @@ class ProximityEngine @Inject constructor(
     // waiting on the own-location fetch; two interleaved evaluations would both read the
     // old state before either wrote, double-alerting one arrival.
     private val decisionMutex = Mutex()
-    // A posted alert whose state save failed. Avoid posting it twice while the same beat retries.
-    // Access only under decisionMutex.
-    private val postedBeforeSave = mutableMapOf<String, Long>()
     // Whether each peer's alert was on at the last DB emission, so an alert switched back
     // on can report the visit already in progress.
     private val alertWasActive = ConcurrentHashMap<String, Boolean>()
@@ -247,7 +244,7 @@ class ProximityEngine @Inject constructor(
             // obsolete decision; a later beat will evaluate the updated alert instead.
             if (decision.notify && activeAlertFor(peerId) != alert) return@withLock
             val stillWanted: suspend () -> Boolean = { stateCache.isCurrent(peerId, snapshot) }
-            if (decision.notify && postedBeforeSave[peerId] != peerHeartbeat.timestamp) {
+            if (decision.notify) {
                 contactAlerts.show(
                     source = "proximity",
                     tag = peerId,
@@ -259,14 +256,18 @@ class ProximityEngine @Inject constructor(
                     personName = peerHeartbeat.displayName,
                     stillWanted = stillWanted
                 )
-                postedBeforeSave[peerId] = peerHeartbeat.timestamp
             }
-            // A failed notification leaves the previous state in place for replay. If the
-            // save fails after posting, the marker prevents a duplicate on the same retry.
-            if (nearby != wasInside || decision.notify) {
-                stateCache.save(peerId, snapshot, ProximityPeerState(nearby, notifiedAtMs))
+            // A failed notification leaves the previous state in place, so the next position tries
+            // again. A failed save does not: the state stays in memory and is saved again then.
+            if (nearby != wasInside || decision.notify || !snapshot.stored) {
+                try {
+                    stateCache.save(peerId, snapshot, ProximityPeerState(nearby, notifiedAtMs))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to save the nearby state", e)
+                }
             }
-            postedBeforeSave.remove(peerId)
             if (announce) announceOnNextEvaluation.remove(peerId)
             scheduleStart.judged(peerId, nowMs)
             if (decision.notify) contactAlerts.tellPeer(peerId, type = "PROXIMITY", stillWanted = stillWanted)
@@ -285,7 +286,6 @@ class ProximityEngine @Inject constructor(
         // Invalidate the generation before waiting for an active notification decision.
         // This lets stillWanted reject a post for a contact being removed.
         stateCache.remove(deviceId)
-        decisionMutex.withLock { postedBeforeSave.remove(deviceId) }
         announceOnNextEvaluation.remove(deviceId)
         newestHeartbeat.remove(deviceId)
         scheduleStart.forgetIf { it == deviceId }

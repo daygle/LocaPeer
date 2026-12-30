@@ -74,18 +74,18 @@ internal inline fun wrapOutcome(
 internal suspend fun PendingMessageDao.flushPendingBatch(
     rowIds: List<Long>,
     outboxMutex: Mutex,
-    isInFlight: (Long) -> Boolean,
+    skip: (Long) -> Boolean,
     beforeSend: suspend () -> Boolean = { true },
     send: suspend (PendingMessageEntity) -> Boolean
 ) {
     for (id in rowIds) {
-        if (isInFlight(id)) continue
+        if (skip(id)) continue
         // Flow control, outside the lock: stop when the connection can take no more now.
         if (!beforeSend()) break
         // A purge must be ordered against both the database check and the socket send.
         val canContinue = outboxMutex.withLock {
             // Checked again: a new event is stored and sent in one hold of this lock.
-            if (isInFlight(id)) true else getById(id)?.let { send(it) } ?: true
+            if (skip(id)) true else getById(id)?.let { send(it) } ?: true
         }
         if (!canContinue) break
     }

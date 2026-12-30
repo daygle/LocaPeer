@@ -3,6 +3,9 @@ package com.locapeer.nostr
 /** The slowest upload allowed for, and the longest time allowed; see [OutboxAckTracker.sendTimeMs]. */
 private const val SLOW_UPLOAD_BYTES_PER_SECOND = 2 * 1024L
 private const val MAX_SEND_TIME_MS = 10 * 60_000L
+/** How often one connection sends a row again by itself. Every try stores another copy on a relay
+ *  that takes events but never sends an `OK`. */
+internal const val MAX_UNANSWERED_RETRIES = 3
 
 /**
  * Tracks queueable events handed to one relay's socket until the relay answers with an
@@ -39,6 +42,10 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
 
     private val inFlight = LinkedHashMap<String, InFlight>()
     private var answeredUpToMs = Long.MIN_VALUE
+    /** How many sends of each outbox row timed out on this connection. */
+    private val timeouts = HashMap<Long, Int>()
+    /** Rows whose last send timed out and that were not sent again since. */
+    private val unansweredRows = HashSet<Long>()
 
     /** The relay answered something sent at [sentAtMs], so all that was sent before it arrived too. */
     @Synchronized
@@ -54,6 +61,7 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
         // It waits behind the events already on their way.
         val arrivesByMs = nowMs + sendTimeMs(extraBytes = bytes)
         inFlight[eventId] = InFlight(eventId, message, pendingRowId, nowMs, innerId, bytes, arrivesByMs)
+        pendingRowId?.let(unansweredRows::remove)
     }
 
     /**
@@ -80,7 +88,9 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
 
     /** The relay answered for [eventId]; returns the entry it resolves, if still tracked. */
     @Synchronized
-    fun acknowledged(eventId: String): InFlight? = inFlight.remove(eventId)
+    fun acknowledged(eventId: String): InFlight? = inFlight.remove(eventId)?.also { entry ->
+        entry.pendingRowId?.let(timeouts::remove)
+    }
 
     /** A flush retries timed-out durable rows. Live sends have no row to retry. One that may still
      *  be on its way is not timed out: sending a photo twice makes a slow link slower. */
@@ -89,8 +99,33 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
         val entries = inFlight.values.iterator()
         while (entries.hasNext()) {
             val entry = entries.next()
-            if (entry.pendingRowId != null && nowMs - entry.arrivesByMs >= ackTimeoutMs) entries.remove()
+            val row = entry.pendingRowId ?: continue
+            if (nowMs - entry.arrivesByMs < ackTimeoutMs) continue
+            entries.remove()
+            timeouts[row] = (timeouts[row] ?: 0) + 1
+            unansweredRows += row
         }
+    }
+
+    private fun usedUpRetries(row: Long): Boolean = (timeouts[row] ?: 0) > MAX_UNANSWERED_RETRIES
+
+    /** Whether a flush must leave this row alone: its answer may still come, or it was sent again
+     *  [MAX_UNANSWERED_RETRIES] times on this connection without one. */
+    @Synchronized
+    fun holdsRow(pendingRowId: Long): Boolean = isRowInFlight(pendingRowId) || usedUpRetries(pendingRowId)
+
+    /** Lets every row be sent again, as on a new connection. */
+    @Synchronized
+    fun resetRetries() = timeouts.clear()
+
+    /** Releases timed-out rows and returns whether a flush should send any of them again now. Each
+     *  timeout is reported once. */
+    @Synchronized
+    fun takeUnansweredRows(nowMs: Long): Boolean {
+        releaseTimedOutRows(nowMs)
+        val due = unansweredRows.any { !usedUpRetries(it) }
+        unansweredRows.clear()
+        return due
     }
 
     /**
@@ -112,6 +147,8 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
     fun drainOnClose(): List<InFlight> {
         val all = inFlight.values.toList()
         inFlight.clear()
+        timeouts.clear()
+        unansweredRows.clear()
         return all
     }
 
