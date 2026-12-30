@@ -144,6 +144,21 @@ class TipJarTest {
         launchCode = BillingResponseCode.ERROR
         openAndGive()
         assertEquals(TipNotice.FAILED, jar.state.value.notice)
+        assertFalse(outstanding)
+    }
+
+    @Test fun `a failed payment keeps an earlier tip outstanding`() {
+        held = listOf(purchase("t1", Purchase.PurchaseState.PENDING))
+        launchCode = BillingResponseCode.ERROR
+        openAndGive()
+        assertTrue(outstanding)
+    }
+
+    @Test fun `an earlier tip Play still holds stays outstanding until it can be read`() {
+        launchCode = BillingResponseCode.ITEM_ALREADY_OWNED
+        queryCode = BillingResponseCode.NETWORK_ERROR
+        openAndGive()
+        assertTrue(outstanding)
     }
 
     @Test fun `an unanswered purchase query keeps the tip outstanding`() {

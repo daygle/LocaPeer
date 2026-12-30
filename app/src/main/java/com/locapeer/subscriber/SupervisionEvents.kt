@@ -376,6 +376,8 @@ class SupervisionEvents @Inject constructor(
         } catch (e: Exception) { return }
         val (_, pubHex) = keyManager.ensureKeypair()
         if (payload.devicePubkeyHex != pubHex) return
+        // An answer that contradicts itself is neither.
+        if (payload.accepted != accepted) return
         if (!doesRegisterAnswerMatchRequest(payload.requestCreatedAt, settings.supervisionRequestedAt)) return
         // Other responses or local cancellation can race decryption. Decide and update the
         // same pending request atomically before notifying the user or resetting state.

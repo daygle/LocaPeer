@@ -1,5 +1,6 @@
 package com.locapeer.sharing
 
+import com.locapeer.util.epochMsAtMinute
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -19,8 +20,7 @@ internal fun currentWindowStartMs(rules: List<ScheduleRule>, nowMs: Long, zone: 
     return (0L..7L).flatMap { daysAgo ->
         val date = today.minusDays(daysAgo)
         rules.filter { it.days and (1 shl (date.dayOfWeek.value - 1)) != 0 }
-            .map { date.atStartOfDay(zone).withHour(it.startMinute / 60).withMinute(it.startMinute % 60) }
-            .map { it.toInstant().toEpochMilli() }
+            .map { date.epochMsAtMinute(it.startMinute, zone) }
     }.filter { it <= nowMs && !activeAt(it - 60_000L) }.maxOrNull()
 }
 

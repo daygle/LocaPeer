@@ -44,6 +44,21 @@ class OutdatedContactsTest {
     }
 
     @Test
+    fun `an old event that arrives late does not mark an updated contact, now or after a restart`() {
+        val contacts = OutdatedContacts(context)
+        contacts.sawModern(kept, now - 10)
+        contacts.sawLegacy(kept, now - 3600)
+        assertTrue(contacts.outdated.value.isEmpty())
+
+        val restarted = OutdatedContacts(context)
+        restarted.sawLegacy(kept, now - 3600)
+        assertTrue(restarted.outdated.value.isEmpty())
+        // But one newer than anything current they sent: they went back.
+        restarted.sawLegacy(kept, now - 5)
+        assertEquals(setOf(kept.lowercase()), restarted.outdated.value)
+    }
+
+    @Test
     fun `a malformed record is dropped rather than stopping the app from starting`() {
         val prefs = context.getSharedPreferences("outdated_contacts", Context.MODE_PRIVATE)
         prefs.edit().putLong("", now).putLong("l", now).putLong("x:$kept", now).commit()

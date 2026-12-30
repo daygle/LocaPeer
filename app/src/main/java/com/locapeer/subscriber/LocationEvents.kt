@@ -289,7 +289,7 @@ class LocationEvents @Inject constructor(
         if (payload.deviceId != event.pubkey) return
         val now = System.currentTimeMillis()
         // Bounded like the SOS alerts it is compared with.
-        val endedAt = payload.endedAtMs.coerceAtMost(now + HEARTBEAT_FUTURE_SKEW_MS)
+        val endedAt = payload.endedAtMs.coerceIn(0L, now + HEARTBEAT_FUTURE_SKEW_MS)
         val end = SosEnd(endedAt, now, payload.expectedIntervalSeconds.coerceIn(0L, MAX_EXPECTED_INTERVAL_S))
         if (!SosEnds.record(context, event.pubkey, end)) return
         // The SOS alerts said that updates continue. After it, sharing may be off or paused again.

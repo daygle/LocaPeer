@@ -28,7 +28,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locapeer.R
-import com.locapeer.data.entity.PeerEntity
 import com.locapeer.map.hasMapPin
 import com.locapeer.ui.components.ContactAvatar
 import com.locapeer.ui.components.EmptyState

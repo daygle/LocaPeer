@@ -76,6 +76,21 @@ class MessageSearchTest {
         assertEquals(found.size, found.map { it.message.id }.toSet().size)
     }
 
+    @Test fun `the search stops once every list that has conversations is full`() = runBlocking {
+        repeat(SEARCH_PAGE_SIZE + 20) { db.messageDao().insert(message("m$it", "hi", time = it.toLong())) }
+        suspend fun pages(circles: List<CircleEntity>): Int {
+            var pages = 0
+            findMessages("hi", listOf(alice), circles) { pattern, time, id, limit ->
+                pages++
+                db.messageDao().getMatchingOlderThan(pattern, time, id, limit)
+            }
+            return pages
+        }
+        assertEquals(1, pages(circles = emptyList()))
+        // The circle's list could still fill up.
+        assertEquals(2, pages(circles = listOf(family)))
+    }
+
     @Test fun `a hit names its conversation, and blocked or missing ones are left out`() = runBlocking {
         db.messageDao().insert(message("a", "hi", time = 3))
         db.messageDao().insert(message("b", "hi", time = 2, group = "g"))

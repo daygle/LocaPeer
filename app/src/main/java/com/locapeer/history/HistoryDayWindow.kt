@@ -1,5 +1,6 @@
 package com.locapeer.history
 
+import com.locapeer.util.epochMsAtMinute
 import java.time.Instant
 import java.time.ZoneId
 
@@ -22,18 +23,13 @@ internal object HistoryDayWindow {
      * minute resolves to its first occurrence.
      */
     fun atLocalMinute(dayStartMs: Long, minuteOfDay: Int, zone: ZoneId): Long {
-        val minute = minuteOfDay.coerceIn(0, MINUTES_PER_DAY - 1)
         val date = Instant.ofEpochMilli(dayStartMs).atZone(zone).toLocalDate()
-        val local = date.atTime(minute / 60, minute % 60)
-        // A skipped time has no offset. atZone() would then move it later by the whole gap
-        // (02:30 becomes 03:30), which lands past a close end (03:15) and empties the window.
-        val rules = zone.rules
-        val gap = if (rules.getValidOffsets(local).isEmpty()) rules.getTransition(local) else null
-        return (gap?.instant ?: local.atZone(zone).toInstant()).toEpochMilli()
+        return date.epochMsAtMinute(minuteOfDay.coerceIn(0, MINUTES_PER_DAY - 1), zone)
     }
 
     /**
-     * [from, to) for the query. [MINUTES_PER_DAY] as the end means "to the end of the day", so
+     * [from, to) for the query. The end minute is included whole, as in the sharing schedules, so
+     * a point shown as 10:00 is in a window that ends at 10:00. [MINUTES_PER_DAY] as the end means "to the end of the day", so
      * the caller's real day end (the next local midnight) is used.
      */
     fun bounds(
@@ -45,7 +41,7 @@ internal object HistoryDayWindow {
     ): Pair<Long, Long> {
         val from = atLocalMinute(dayStartMs, startMinute, zone).coerceIn(dayStartMs, dayEndMs)
         val to = if (endMinute >= MINUTES_PER_DAY) dayEndMs
-                 else atLocalMinute(dayStartMs, endMinute, zone) + 1
+                 else atLocalMinute(dayStartMs, endMinute, zone) + 60_000L
         return from to to.coerceIn(from, dayEndMs)
     }
 

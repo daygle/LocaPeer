@@ -687,15 +687,11 @@ class HeartbeatService : LifecycleService() {
                 // actually opens instead of re-checking at the motion cadence: the rules
                 // are fully known, so pulsing every few minutes all night (each pulse a
                 // wakeup, some an exact alarm) buys nothing. Rule edits mid-sleep are
-                // handled by the settings collector, and a DST shift is self-correcting -
-                // the woken pulse re-checks and re-sleeps on the recomputed gap.
+                // handled by the settings collector.
                 suspendLocationUpdatesForSchedule()
-                val (dayIndex, minute) = SharingSchedule.nowDayMinute()
-                val minutesUntilOpen = SharingSchedule.minutesUntilNextActive(
-                    currentSettings.globalScheduleRules, dayIndex, minute
-                )
-                val delay = minutesUntilOpen?.let { (it * 60_000L).coerceAtLeast(60_000L) }
-                    ?: NEVER_ACTIVE_RECHECK_MS
+                val delay = SharingSchedule.msUntilNextActive(
+                    currentSettings.globalScheduleRules, System.currentTimeMillis(), java.time.ZoneId.systemDefault()
+                )?.coerceAtLeast(1_000L) ?: NEVER_ACTIVE_RECHECK_MS
                 schedulePulse(delay)
                 backstop.arm(delay, isSos, intervalManager.isLowBattery())
                 return
