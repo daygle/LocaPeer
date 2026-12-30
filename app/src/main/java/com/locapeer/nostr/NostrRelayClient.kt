@@ -1556,6 +1556,9 @@ class NostrRelayClient @Inject constructor(
         private fun probeAnswered() {
             acks.answered(probeSentAtMs)
             removeExpiredAcks()
+            // The connection works, so nothing else would send a row whose answer never came
+            // until the next message or reconnect.
+            if (acks.takeUnansweredRows(android.os.SystemClock.elapsedRealtime())) flushPendingTo(this)
         }
 
         fun connect() {

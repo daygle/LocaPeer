@@ -21,6 +21,24 @@ class OutboxAckTrackerTest {
         assertEquals(1L, tracker.acknowledged("expired")?.pendingRowId)
     }
 
+    @Test fun `an unanswered row is sent again a few times per connection`() {
+        val tracker = OutboxAckTracker(ackTimeoutMs = 1_000)
+        var now = 0L
+        /** Whether a row sent now, and never answered, is to be sent again. */
+        fun retried(): Boolean {
+            tracker.sent("e$now", "m", pendingRowId = 1, nowMs = now, bytes = 0)
+            assertFalse("not timed out yet", tracker.takeUnansweredRows(now + 999))
+            now += 1_000
+            return tracker.takeUnansweredRows(now).also {
+                assertFalse("reported once", tracker.takeUnansweredRows(now))
+            }
+        }
+        repeat(MAX_UNANSWERED_RETRIES) { assertTrue(retried()) }
+        assertFalse(retried())
+        tracker.drainOnClose()
+        assertTrue("a new connection tries again", retried())
+    }
+
     @Test fun `the in-flight count bounds a paced flush`() {
         val tracker = OutboxAckTracker(ackTimeoutMs = 30_000)
         tracker.sent("e1", "msg1", pendingRowId = 1, nowMs = 0)

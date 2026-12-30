@@ -107,6 +107,9 @@ class UnconfirmedEventTest {
             """["EVENT","$wireId",${Json.encodeToString(NostrEvent.serializer(), wrap)}]"""
         )
 
+        /** Answers the last keep-alive probe. */
+        fun answerProbe() = listener.onMessage(socket, """["EOSE","lp-keepalive"]""")
+
         fun endHistory(wireId: String, metadata: String) =
             listener.onMessage(socket, """["EOSE","$wireId",$metadata]""")
 
@@ -194,6 +197,27 @@ class UnconfirmedEventTest {
         ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
         until { relay.eventIds.size == OUTBOX_FLUSH_WINDOW + 2 }
         assertEquals("unanswered events stay queued", OUTBOX_FLUSH_WINDOW + 2, queued())
+    }
+
+    @Test fun `an unanswered message is sent again on a connection that works, but not forever`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        app.publishEvent(event(NostrEventKind.ENCRYPTED_DM))
+        until { relay.eventIds.size == 1 }
+        relay.answerProbe()
+        delay(200)
+        assertEquals("it may still be answered", 1, relay.eventIds.size)
+
+        repeat(MAX_UNANSWERED_RETRIES) { sent ->
+            ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+            relay.answerProbe()
+            until { relay.eventIds.size == sent + 2 }
+        }
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        relay.answerProbe()
+        delay(200)
+        assertEquals(1 + MAX_UNANSWERED_RETRIES, relay.eventIds.size)
+        assertEquals("it stays queued for the next connection", 1, queued())
     }
 
     @Test fun `a queueable event waits for the first relay target`() = runBlocking {

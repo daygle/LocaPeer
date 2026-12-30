@@ -5,6 +5,13 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.Configuration
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.locapeer.sharing.TempShareExpiryWorker
+import com.locapeer.util.NotificationCancelToken
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -87,6 +94,28 @@ class IdentityEraseTest {
         for (name in listOf("beacon.HeartbeatService", "MainActivity", "EraseRecoveryLauncher")) {
             assertEquals(name, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, state(name))
         }
+    }
+
+    @Test fun `erasing leaves no work that names a contact`() {
+        WorkManager.initialize(context, Configuration.Builder().build())
+        val work = WorkManager.getInstance(context)
+        val request = OneTimeWorkRequestBuilder<TempShareExpiryWorker>()
+            .setInitialDelay(1, TimeUnit.HOURS)
+            .setInputData(Data.Builder().putString(TempShareExpiryWorker.INPUT_PEER_DEVICE_ID, "peer").build())
+            .build()
+        val name = TempShareExpiryWorker.workNameFor("peer")
+        val _ = work.enqueueUniqueWork(name, ExistingWorkPolicy.REPLACE, request).result.get(10, TimeUnit.SECONDS)
+        val _ = work.cancelAllWork().result.get(10, TimeUnit.SECONDS)
+        assertEquals(1, work.getWorkInfosForUniqueWork(name).get(10, TimeUnit.SECONDS).size)
+        IdentityErase.forgetWork(context)
+        assertEquals(0, work.getWorkInfosForUniqueWork(name).get(10, TimeUnit.SECONDS).size)
+    }
+
+    @Test fun `erasing deletes the notification token`() {
+        NotificationCancelToken.erase(context) // Nothing to delete is fine.
+        val token = File(context.noBackupFilesDir, "notif_cancel_token").apply { writeText("token") }
+        NotificationCancelToken.erase(context)
+        assertFalse(token.exists())
     }
 
     @Test fun `recovery lock serializes instances in one process`() {

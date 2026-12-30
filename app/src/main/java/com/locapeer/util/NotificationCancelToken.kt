@@ -44,6 +44,12 @@ object NotificationCancelToken {
         }
     }
 
+    /** For the identity erase, which runs in its own process. The next start makes a new token. */
+    fun erase(context: Context) {
+        val file = File(context.noBackupFilesDir, FILE_NAME)
+        check(file.delete() || !file.exists()) { "Could not delete ${file.name}" }
+    }
+
     /** True only if [candidate] equals this install's token (constant-time comparison). */
     fun matches(context: Context, candidate: String?): Boolean {
         if (candidate.isNullOrEmpty()) return false
