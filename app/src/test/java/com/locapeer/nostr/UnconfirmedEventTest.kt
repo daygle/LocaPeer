@@ -176,6 +176,26 @@ class UnconfirmedEventTest {
         assertEquals(inner, second.await().event)
     }
 
+    @Test fun `a queue flush gets past events the relay never answers`() = runBlocking {
+        repeat(OUTBOX_FLUSH_WINDOW + 2) {
+            db.pendingMessageDao().insert(
+                com.locapeer.data.entity.PendingMessageEntity(
+                    relayUrl = url,
+                    content = """["EVENT",${Json.encodeToString(NostrEvent.serializer(), event(NostrEventKind.ENCRYPTED_DM, "m$it"))}]"""
+                )
+            )
+        }
+        val relay = Relay()
+        startApp(relay)
+        until { relay.eventIds.size == OUTBOX_FLUSH_WINDOW }
+        delay(200)
+        assertEquals(OUTBOX_FLUSH_WINDOW, relay.eventIds.size)
+
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        until { relay.eventIds.size == OUTBOX_FLUSH_WINDOW + 2 }
+        assertEquals("unanswered events stay queued", OUTBOX_FLUSH_WINDOW + 2, queued())
+    }
+
     @Test fun `a queueable event waits for the first relay target`() = runBlocking {
         val relay = Relay()
         val keys = mock(KeyManager::class.java) { call -> if (call.method.name in setOf("loadedKeypair", "storedKeypair")) me else null }

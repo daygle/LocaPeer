@@ -612,6 +612,7 @@
     <string name="geo_empty_title">ไม่มีรั้วเสมือน</string>
     <string name="geo_empty_sub">แตะ + เพื่อสร้างพื้นที่รั้วเสมือน แล้วกำหนดผู้ติดต่อให้กับพื้นที่จากการตั้งค่าการแชร์ของเขา</string>
     <string name="geo_delete_title">ลบรั้วเสมือน?</string>
+    <string name="geo_delete_failed">ลบรั้วเสมือนไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="geo_delete_simple">ลบ \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">\"%1$s\" ถูกกำหนดให้ผู้ติดต่อ %2$d ราย การลบจะนำการกำหนดเหล่านั้นออกด้วย</item>
@@ -1078,6 +1079,8 @@
     <string name="settings_erase_identity_final_title">ยืนยันครั้งสุดท้าย</string>
     <string name="settings_erase_identity_final_message">ล้างทั้งหมดและเริ่มต้นใหม่ด้วยตัวตนใหม่? ย้อนกลับไม่ได้ ถ้ายังอาจจำเป็นต้องใช้ตัวตนนี้ ให้ส่งออกสำรองข้อมูลที่เข้ารหัสไว้ก่อน</string>
     <string name="settings_erase_identity_confirm">ล้างและเริ่มใหม่</string>
+    <string name="settings_erase_identity_failed_title">ล้างข้อมูลไม่เสร็จสมบูรณ์</string>
+    <string name="settings_erase_identity_failed_message">ล้างข้อมูลบางส่วนไม่ได้ และข้อมูลนั้นอาจยังอยู่ในอุปกรณ์นี้ การเพิ่มพื้นที่เก็บข้อมูลว่างอาจช่วยได้</string>
     <string name="toast_now_supervised">ถูกกำกับดูแลโดย %1$s แล้ว</string>
     <string name="toast_already_supervised">ถูกกำกับดูแลอยู่แล้ว ปฏิเสธคำขอนี้แทน</string>
     <string name="toast_declined_supervision_invite">ปฏิเสธคำขอกำกับดูแลจาก %1$s</string>

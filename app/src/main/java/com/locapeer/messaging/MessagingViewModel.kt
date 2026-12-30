@@ -637,7 +637,7 @@ class MessagingViewModel @Inject constructor(
             withContext(Dispatchers.Default) {
                 recipients.forEach { recipientPub ->
                     try {
-                        val event = buildReactionEvent(pubHex, recipientPub, content, crypto)
+                        val event = buildReactionEvent(pubHex, recipientPub, content, crypto, reactedAt / 1000L)
                         relayClient.publishEvent(event)
                     } catch (e: Exception) {
                         if (e is CancellationException) throw e

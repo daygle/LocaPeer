@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Hakuna maeneo ya kijiografia</string>
     <string name="geo_empty_sub">Gusa + ili utengeneze eneo la kijiografia, kisha panga anwani kwake kutoka kwa mipangilio yao ya kushiriki.</string>
     <string name="geo_delete_title">Futa eneo la kijiografia?</string>
+    <string name="geo_delete_failed">Imeshindwa kufuta eneo la kijiografia. Jaribu tena.</string>
     <string name="geo_delete_simple">Futa \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" imepangwa kwa anwani %2$d. Kuifuta kunaondoa mipango hiyo pia.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">Uthibitisho wa mwisho</string>
     <string name="settings_erase_identity_final_message">Safisha yote na uanze upya na utambulisho mpya? Hii haiwezi kutenduliwa. Kama bado unaweza kuhitaji utambulisho huu, hamisha chelezo kilichofichwa kwanza.</string>
     <string name="settings_erase_identity_confirm">Safisha na anza upya</string>
+    <string name="settings_erase_identity_failed_title">Ufutaji haujakamilika</string>
+    <string name="settings_erase_identity_failed_message">Baadhi ya data haikuweza kufutwa na huenda bado ipo kwenye kifaa hiki. Kuongeza nafasi ya hifadhi kunaweza kusaidia.</string>
     <string name="toast_now_supervised">Sasa unadhibitiwa na %1$s</string>
     <string name="toast_already_supervised">Unadhibitiwa tayari; ghairi ombi hili badala yake</string>
     <string name="toast_declined_supervision_invite">Ombi la usimamizi kutoka %1$s limekataliwa</string>

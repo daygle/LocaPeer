@@ -998,7 +998,7 @@ class SettingsViewModel @Inject constructor(
                 return@withContext
             }
             try {
-                IdentityErase.blockEntryPoints(context)
+                IdentityErase.blockBackgroundEntryPoints(context)
             } catch (e: Exception) {
                 // The durable marker still gates the next launch and recovery retries the block.
                 Log.e(TAG, "Could not block all app entry points", e)

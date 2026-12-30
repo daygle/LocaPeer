@@ -622,6 +622,7 @@
     <string name="geo_empty_title">कोई जियोफ़ेंस नहीं</string>
     <string name="geo_empty_sub">जियोफ़ेंस क्षेत्र बनाने के लिए + पर टैप करें, फिर उनके साझाकरण सेटिंग्स से संपर्क असाइन करें।</string>
     <string name="geo_delete_title">जियोफ़ेंस हटाएँ?</string>
+    <string name="geo_delete_failed">जियोफ़ेंस हटाया नहीं जा सका। फिर से कोशिश करें।</string>
     <string name="geo_delete_simple">\"%1$s\" हटाएँ?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d संपर्क को असाइन है। हटाने पर ये असाइनमेंट भी हट जाएँगे।</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">अंतिम पुष्टि</string>
     <string name="settings_erase_identity_final_message">सब मिटाकर नई पहचान के साथ फिर से शुरू करें? यह वापस नहीं हो सकता. अगर यह पहचान आगे पड़ सकती है, पहले एन्क्रिप्टेड बैकअप निर्यात करें.</string>
     <string name="settings_erase_identity_confirm">मिटाएं और पुनः शुरू करें</string>
+    <string name="settings_erase_identity_failed_title">मिटाना अधूरा रहा</string>
+    <string name="settings_erase_identity_failed_message">कुछ डेटा मिटाया नहीं जा सका और वह अब भी इस डिवाइस पर हो सकता है। स्टोरेज खाली करने से मदद मिल सकती है।</string>
     <string name="toast_now_supervised">अब आपकी देखरेख %1$s कर रहा है</string>
     <string name="toast_already_supervised">पहले से पर्यवेक्षित है; इसके बजाय अनुरोध अस्वीकार करें</string>
     <string name="toast_declined_supervision_invite">%1$s से पर्यवेक्षण का अनुरोध अस्वीकार किया गया</string>

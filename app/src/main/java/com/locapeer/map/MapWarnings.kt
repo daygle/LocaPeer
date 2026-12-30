@@ -45,6 +45,7 @@ import androidx.core.content.edit
 import com.locapeer.R
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.sos.SosTrouble
+import com.locapeer.util.clearPreferencesOrThrow
 
 private const val PREFS = "map_warnings"
 private const val DISMISSED_MS = 7 * 24 * 60 * 60_000L // a week
@@ -125,12 +126,7 @@ internal enum class MapWarning(
         }
 
         /** Part of "Delete Identity & Erase All Data". */
-        fun clearAll(context: Context) {
-            check(
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .edit().clear().commit()
-            ) { "Could not clear map warnings" }
-        }
+        fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
     }
 }
 

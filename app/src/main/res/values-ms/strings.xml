@@ -612,6 +612,7 @@
     <string name="geo_empty_title">Tiada geopagar</string>
     <string name="geo_empty_sub">Ketik + untuk mencipta kawasan geopagar, kemudian tugaskan kenalan kepadanya daripada tetapan perkongsian mereka.</string>
     <string name="geo_delete_title">Padam geopagar?</string>
+    <string name="geo_delete_failed">Geopagar tidak dapat dipadamkan. Cuba lagi.</string>
     <string name="geo_delete_simple">Padam \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">\"%1$s\" ditugaskan kepada %2$d kenalan. Memadamkannya turut mengalih keluar tugasan tersebut.</item>
@@ -1078,6 +1079,8 @@
     <string name="settings_erase_identity_final_title">Pengesahan akhir</string>
     <string name="settings_erase_identity_final_message">Padam semua dan mulakan semula dengan identiti baharu? Ini tidak boleh dibatalkan. Jika mungkin anda masih perlukan identiti ini, eksport sandaran disulitkan terlebih dahulu.</string>
     <string name="settings_erase_identity_confirm">Padam dan mulakan semula</string>
+    <string name="settings_erase_identity_failed_title">Pemadaman tidak selesai</string>
+    <string name="settings_erase_identity_failed_message">Sesetengah data tidak dapat dipadamkan dan mungkin masih ada pada peranti ini. Mengosongkan ruang storan mungkin membantu.</string>
     <string name="toast_now_supervised">Kini diselia oleh %1$s</string>
     <string name="toast_already_supervised">Anda sudah diselia; tolak sahaja permintaan ini</string>
     <string name="toast_declined_supervision_invite">Permintaan penyeliaan daripada %1$s ditolak</string>

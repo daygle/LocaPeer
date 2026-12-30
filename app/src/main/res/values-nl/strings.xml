@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Geen geofences</string>
     <string name="geo_empty_sub">Tik op + om een geofencegebied te maken en wijs er vervolgens contacten aan toe via hun deelinstellingen.</string>
     <string name="geo_delete_title">Geofence verwijderen?</string>
+    <string name="geo_delete_failed">De geofence kon niet worden verwijderd. Probeer het opnieuw.</string>
     <string name="geo_delete_simple">\"%1$s\" verwijderen?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" is toegewezen aan %2$d contact. Bij verwijderen vervallen die toewijzingen ook.</item>
@@ -1077,6 +1078,8 @@
     <string name="settings_erase_identity">Identiteit verwijderen &amp; alle data wissen</string>
     <string name="settings_erase_identity_card">Gevaarzone</string>
     <string name="settings_erase_identity_confirm">Wissen en opnieuw beginnen</string>
+    <string name="settings_erase_identity_failed_title">Wissen niet voltooid</string>
+    <string name="settings_erase_identity_failed_message">Sommige gegevens konden niet worden gewist en staan mogelijk nog op dit apparaat. Opslagruimte vrijmaken kan helpen.</string>
     <string name="settings_erase_identity_final_message">Alles wissen en opnieuw beginnen met een nieuwe identiteit? Dit kan niet ongedaan worden gemaakt. Als je deze identiteit later nog wilt, exporteer dan eerst een versleutelde back-up.</string>
     <string name="settings_erase_identity_final_title">Laatste bevestiging</string>
     <string name="settings_erase_identity_message">Dit wist uw Nostr-sleutelpaar, alle contacten, geofences, locatiehistorie, berichten en instellingen van dit apparaat onherroepelijk. Contacten worden niet op de hoogte gesteld en hun kopieën worden niet gewijzigd. Er wordt geen verwijderverzoek gestuurd - om een vertrouwenspersoon te waarschuwen gebruik je eerst \'Verwijderen en kringberichten wissen\' bij elk contact.</string>

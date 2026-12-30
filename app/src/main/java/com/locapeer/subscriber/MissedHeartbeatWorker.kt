@@ -25,6 +25,7 @@ import com.locapeer.data.dao.PeerSharingConfigDao
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.AppNotifications
+import com.locapeer.util.clearPreferencesOrThrow
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
@@ -63,12 +64,7 @@ internal fun clearMissedHeartbeatAlertState(context: Context, deviceId: String) 
 }
 
 /** Forget every contact's alert marker; part of "Delete Identity & Erase All Data". */
-internal fun clearAllMissedHeartbeatAlertState(context: Context) {
-    check(
-        context.getSharedPreferences(ALERT_STATE_PREFS, Context.MODE_PRIVATE)
-            .edit().clear().commit()
-    ) { "Could not clear missed-heartbeat alert state" }
-}
+internal fun clearAllMissedHeartbeatAlertState(context: Context) = clearPreferencesOrThrow(context, ALERT_STATE_PREFS)
 
 @HiltWorker
 class MissedHeartbeatWorker @AssistedInject constructor(

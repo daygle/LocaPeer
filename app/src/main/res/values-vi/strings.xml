@@ -612,6 +612,7 @@
     <string name="geo_empty_title">Không có hàng rào địa lý</string>
     <string name="geo_empty_sub">Chạm + để tạo khu vực hàng rào địa lý, sau đó gán liên hệ cho nó trong cài đặt chia sẻ của họ.</string>
     <string name="geo_delete_title">Xóa hàng rào địa lý?</string>
+    <string name="geo_delete_failed">Không thể xóa hàng rào địa lý. Hãy thử lại.</string>
     <string name="geo_delete_simple">Xóa \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">\"%1$s\" được gán cho %2$d liên hệ. Xóa nó cũng sẽ gỡ các gán này.</item>
@@ -1078,6 +1079,8 @@
     <string name="settings_erase_identity_final_title">Xác nhận cuối cùng</string>
     <string name="settings_erase_identity_final_message">Xóa tất cả và bắt đầu lại với danh tính mới? Hành động này không thể hoàn tác. Nếu vẫn còn khả năng bạn sẽ cần danh tính này, hãy xuất bản sao lưu đã mã hóa trước.</string>
     <string name="settings_erase_identity_confirm">Xóa và bắt đầu lại</string>
+    <string name="settings_erase_identity_failed_title">Chưa xóa xong</string>
+    <string name="settings_erase_identity_failed_message">Không thể xóa một số dữ liệu và chúng có thể vẫn còn trên thiết bị này. Giải phóng dung lượng bộ nhớ có thể giúp ích.</string>
     <string name="toast_now_supervised">Bây giờ được giám sát bởi %1$s</string>
     <string name="toast_already_supervised">Bạn đã được giám sát rồi; thay vào đó, hãy từ chối yêu cầu này.</string>
     <string name="toast_declined_supervision_invite">Đã từ chối yêu cầu giám sát từ %1$s</string>

@@ -149,6 +149,30 @@ class GeofenceEngineTest {
         GeofenceEngine::class.java.getDeclaredField(name).apply { isAccessible = true }.get(engine)
 
     @Test
+    fun `an arrival whose alert failed on the first look is reported at the next position`() = runBlocking {
+        activeFences = listOf(fence())
+        seedGeofenceRow()
+        var calls = 0
+        val alerts = mock(ContactAlerts::class.java) { call ->
+            if (call.method.name == "show" && ++calls == 1) error("post failed")
+            null
+        }
+        val engine = engine(alerts)
+        val now = System.currentTimeMillis()
+        val outside = heartbeat(0.05, 0.05, 10f, timestamp = now - 60_000L)
+        val inside = heartbeat(0.005, 0.005, 10f, timestamp = now)
+        // Nothing is remembered yet, as after a restart: the previous position says where they were.
+        try {
+            engine.evaluate(inside, outside)
+            fail("notification failure must reach the caller")
+        } catch (e: IllegalStateException) {
+            assertEquals("post failed", e.message)
+        }
+        engine.evaluate(heartbeat(0.005, 0.005, 10f, timestamp = now + 60_000L), inside)
+        assertEquals(2, calls)
+    }
+
+    @Test
     fun `failed notification is retried without repeating a completed fence`() = runBlocking {
         val first = fence()
         val second = first.copy(id = "fence-2")

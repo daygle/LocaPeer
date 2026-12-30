@@ -612,6 +612,7 @@
     <string name="geo_empty_title">沒有地理圍欄</string>
     <string name="geo_empty_sub">點選 + 建立地理圍欄區域，然後在聯絡人的分享設定中指派給他們。</string>
     <string name="geo_delete_title">要刪除地理圍欄嗎？</string>
+    <string name="geo_delete_failed">無法刪除地理圍欄。請再試一次。</string>
     <string name="geo_delete_simple">要刪除「%1$s」嗎？</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">「%1$s」已指派給 %2$d 位聯絡人。刪除後這些指派也會一併移除。</item>
@@ -1035,6 +1036,8 @@
     <string name="settings_erase_identity_final_title">最終確認</string>
     <string name="settings_erase_identity_final_message">清除所有內容並以新身份重新開始？此操作無法撤銷。如果你之後可能還需要這個身份，請先匯出一份加密備份。</string>
     <string name="settings_erase_identity_confirm">清除並重新開始</string>
+    <string name="settings_erase_identity_failed_title">清除未完成</string>
+    <string name="settings_erase_identity_failed_message">部分資料無法清除，可能仍留在這部裝置上。釋出儲存空間可能有所幫助。</string>
     <string name="notif_supervised_invite_title">%1$s 想要監督你</string>
     <string name="notif_supervised_invite_text">接受後，此裝置的設定將鎖定在須經你批准之後。之後你隨時可以申請解鎖。</string>
     <string name="toast_now_supervised">現在由 %1$s 監督</string>

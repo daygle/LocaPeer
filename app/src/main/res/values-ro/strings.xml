@@ -632,6 +632,7 @@
     <string name="geo_empty_title">Niciun perimetru</string>
     <string name="geo_empty_sub">Atingeți + pentru a crea o zonă de perimetru, apoi atribuiți-i contacte din setările lor de partajare.</string>
     <string name="geo_delete_title">Ștergeți perimetrul?</string>
+    <string name="geo_delete_failed">Perimetrul nu a putut fi șters. Încearcă din nou.</string>
     <string name="geo_delete_simple">Ștergeți „%1$s”?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">„%1$s” este atribuit unui %2$d contact. Ștergerea elimină și aceste atribuiri.</item>
@@ -1110,6 +1111,8 @@
     <string name="settings_erase_identity_final_title">Confirmare finală</string>
     <string name="settings_erase_identity_final_message">Ștergi totul și reiei de la început cu o identitate nouă? Acest lucru nu poate fi anulat. Dacă poate mai ai nevoie de această identitate, exportă mai întâi o copie de rezervă criptată.</string>
     <string name="settings_erase_identity_confirm">Șterge și reia de la început</string>
+    <string name="settings_erase_identity_failed_title">Ștergere incompletă</string>
+    <string name="settings_erase_identity_failed_message">Unele date nu au putut fi șterse și pot fi încă pe acest dispozitiv. Eliberarea spațiului de stocare poate ajuta.</string>
     <string name="toast_now_supervised">Acum ești supravegheat de %1$s</string>
     <string name="toast_already_supervised">Deja ești supravegheat; refuză mai degrabă cererea</string>
     <string name="toast_declined_supervision_invite">Cererea de supraveghere de la %1$s a fost refuzată</string>

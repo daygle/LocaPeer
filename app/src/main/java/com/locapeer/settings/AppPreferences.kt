@@ -27,7 +27,9 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.settingsStore by preferencesDataStore(name = "locapeer_settings")
+/** The DataStore file of every setting. */
+internal const val SETTINGS_STORE = "locapeer_settings"
+private val Context.settingsStore by preferencesDataStore(name = SETTINGS_STORE)
 private const val TAG = "AppPreferences"
 private const val READ_RETRY_MS = 5_000L
 
@@ -531,16 +533,6 @@ class AppPreferences @Inject constructor(
             if (json == null) prefs.remove(KEY_PENDING_SUPERVISION_INVITE_RESPONSES)
             else prefs[KEY_PENDING_SUPERVISION_INVITE_RESPONSES] = json
         }
-    }
-
-    /**
-     * Full settings wipe for "Delete identity & erase all data": every key in the settings
-     * store (name, intervals, schedules, relays, mute lists, supervision, SOS flag, sync
-     * bookmarks). Returns the store to pristine DataStore state; next launch generates a new
-     * identity and starts onboarding.
-     */
-    suspend fun wipeAllSettings() {
-        context.settingsStore.edit { it.clear() }
     }
 
     suspend fun clearSupervisedMode() {

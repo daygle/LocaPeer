@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Walang geofence</string>
     <string name="geo_empty_sub">I-tap ang + para gumawa ng geofence area, pagkatapos ay mag-assign ng mga contact dito mula sa kanilang mga setting ng pagbabahagi.</string>
     <string name="geo_delete_title">Burahin ang geofence?</string>
+    <string name="geo_delete_failed">Hindi mabura ang geofence. Subukan muli.</string>
     <string name="geo_delete_simple">Burahin ang \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">Naka-assign ang \"%1$s\" sa %2$d contact. Aalisin din ng pagbura ang mga assignment na iyon.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">Panghuling pagkumpirma</string>
     <string name="settings_erase_identity_final_message">Buburahin ang lahat at magsisimula muli sa bagong identity? Hindi na maibabalik ito. Kung maaaring kailanganin mo pa ito, mag-export muna ng naka-encrypt na backup.</string>
     <string name="settings_erase_identity_confirm">Burahin at magsimulang muli</string>
+    <string name="settings_erase_identity_failed_title">Hindi kumpleto ang pagbura</string>
+    <string name="settings_erase_identity_failed_message">Hindi mabura ang ilang data at maaaring nasa device na ito pa rin. Maaaring makatulong ang pagbakante ng storage.</string>
     <string name="toast_now_supervised">Ngayon ay sinusubaybayan ka na ni %1$s</string>
     <string name="toast_already_supervised">Nakasubaybay na ang iyong device; tanggihan na lang ang hiling</string>
     <string name="toast_declined_supervision_invite">Tinanggihan ang hiling sa pagsubaybay mula kay %1$s</string>

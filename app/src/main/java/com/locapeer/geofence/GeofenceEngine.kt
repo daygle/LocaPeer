@@ -213,8 +213,8 @@ class GeofenceEngine @Inject constructor(
             // reported as being there. The report waits for a fix that can tell.
             val canTell = !inNow || (metresOutside == 0.0 && !tooCoarse)
             val announce = pending && canTell
-            // Commit this fence only after any notification succeeds. If another fence or
-            // engine fails, replay sees completed fences as already handled but retries this one.
+            // Commit this fence only after any notification succeeds. If that fails, the next
+            // position reports this fence again, and the fences before it stay handled.
             fun commitDecision() {
                 if (canTell) {
                     announceOnNextEvaluation -= key
@@ -262,6 +262,9 @@ class GeofenceEngine @Inject constructor(
                 else -> R.string.notif_geofence_inside_title
             }
             val time = DisplayFormat.timeFormat().format(Date(current.positionTimeMs))
+            // After a restart this came from the previous position. If the alert fails, the next look
+            // must still know it, since this position is then the previous one.
+            if (wasInside != null) insideState[key] = wasInside
             contactAlerts.show(
                 source = "geofence/${fence.id}",
                 tag = key,

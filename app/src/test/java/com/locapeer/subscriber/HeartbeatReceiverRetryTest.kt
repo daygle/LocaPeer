@@ -32,6 +32,8 @@ import org.mockito.Mockito.mock
 import org.mockito.stubbing.Answer
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -78,6 +80,108 @@ class HeartbeatReceiverRetryTest {
         val event = NostrEvent(id = "stale", pubkey = "sender", createdAt = 1, kind = NostrEventKind.LIVE_VIEW_REQUEST)
         assertTrue(retryLiveViewRequest(event, { calls++ }, initialDelayMs = 1))
         assertEquals(1, calls)
+    }
+
+    /** Runs a receiver whose location handler does [onLocation], and gives [check] its events. */
+    private suspend fun withReceiver(
+        abandoned: MutableList<String>,
+        caughtUp: AtomicInteger,
+        onLocation: () -> Unit,
+        check: suspend (MutableSharedFlow<RelayUpdate>) -> Unit,
+    ) {
+        val updates = MutableSharedFlow<RelayUpdate>()
+        val relay = mock(NostrRelayClient::class.java, Answer { invocation ->
+            when {
+                invocation.method.name.startsWith("getUpdates") -> updates
+                invocation.method.name == "getRelayStatus" -> MutableStateFlow(mapOf("relay" to true))
+                invocation.method.name.startsWith("getLegacySightings") -> MutableSharedFlow<LegacySighting>()
+                invocation.method.name == "getOkEvents" || invocation.method.name == "getRefusedEvents" -> MutableSharedFlow<String>()
+                invocation.method.name.startsWith("abandonInbound") -> {
+                    abandoned += invocation.getArgument<String>(1)
+                    null
+                }
+                else -> RETURNS_DEFAULTS.answer(invocation)
+            }
+        })
+        val receiver = HeartbeatReceiver(
+            context = RuntimeEnvironment.getApplication(),
+            relayClient = relay,
+            keyManager = mock(KeyManager::class.java, Answer {
+                if (it.method.name == "ensureKeypair") "private" to "public" else RETURNS_DEFAULTS.answer(it)
+            }),
+            messageDao = mock(MessageDao::class.java),
+            circleReceiptDao = mock(CircleReceiptDao::class.java),
+            peerDao = mock(PeerDao::class.java),
+            prefs = mock(AppPreferences::class.java),
+            supervisionApprovalManager = mock(SupervisionApprovalManager::class.java, Answer {
+                if (it.method.name == "getPending") MutableStateFlow(null) else RETURNS_DEFAULTS.answer(it)
+            }),
+            outdatedContacts = mock(OutdatedContacts::class.java),
+            heartbeatStore = mock(HeartbeatStore::class.java, Answer {
+                if (it.method.name == "catchUpFinished") caughtUp.incrementAndGet()
+                RETURNS_DEFAULTS.answer(it)
+            }),
+            locationEvents = mock(LocationEvents::class.java, Answer {
+                if (it.method.name == "processEvent") onLocation()
+                RETURNS_DEFAULTS.answer(it)
+            }),
+            liveViewEvents = mock(LiveViewEvents::class.java),
+            messageEvents = mock(MessageEvents::class.java),
+            supervisionEvents = mock(SupervisionEvents::class.java),
+            circleEvents = mock(CircleEvents::class.java),
+            contactEvents = mock(ContactEvents::class.java),
+        )
+        try {
+            receiver.start()
+            withTimeout(5_000) { while (updates.subscriptionCount.value == 0) delay(10) }
+            check(updates)
+        } finally {
+            val field = HeartbeatReceiver::class.java.getDeclaredField("scope").apply { isAccessible = true }
+            (field.get(receiver) as CoroutineScope).cancel()
+        }
+    }
+
+    private fun location() = RelayUpdate.Event(
+        NostrEvent(id = "event", pubkey = "sender", createdAt = Instant.now().epochSecond, kind = NostrEventKind.HEARTBEAT),
+        Instant.now().epochSecond, "wrap-id"
+    )
+
+    /** Emitting returns once the collector took the item before, so this waits for all sent so far. */
+    private suspend fun MutableSharedFlow<RelayUpdate>.settle() = repeat(2) {
+        emit(RelayUpdate.CatchUpComplete("other"))
+    }
+
+    @Test fun `an event that always fails stops holding the sync points back`() = runBlocking {
+        val abandoned = CopyOnWriteArrayList<String>()
+        val caughtUp = AtomicInteger()
+        withReceiver(abandoned, caughtUp, onLocation = { error("always") }) { updates ->
+            updates.emit(location())
+            updates.emit(RelayUpdate.CatchUpComplete("lp-catchup"))
+            updates.settle()
+            assertEquals("held back while a retry can still succeed", 0, caughtUp.get())
+
+            ShadowSystemClock.advanceBy(Duration.ofMinutes(6))
+            updates.settle()
+            assertEquals(listOf("wrap-id"), abandoned)
+            assertEquals(1, caughtUp.get())
+        }
+    }
+
+    @Test fun `a catch-up that ended before the retry succeeded counts afterwards`() = runBlocking {
+        val abandoned = CopyOnWriteArrayList<String>()
+        val caughtUp = AtomicInteger()
+        var failing = true
+        withReceiver(abandoned, caughtUp, onLocation = { if (failing) error("once") }) { updates ->
+            updates.emit(location())
+            updates.emit(RelayUpdate.CatchUpComplete("lp-catchup"))
+            updates.settle()
+            assertEquals(0, caughtUp.get())
+            failing = false
+            updates.emit(location())
+            updates.settle()
+            assertEquals(1, caughtUp.get())
+            assertEquals(emptyList<String>(), abandoned)
+        }
     }
 
     private suspend fun checkRetry(kind: Int, liveAlwaysFails: Boolean = false) {

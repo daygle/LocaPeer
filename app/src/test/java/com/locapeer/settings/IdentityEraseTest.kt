@@ -2,6 +2,8 @@ package com.locapeer.settings
 
 import android.app.ActivityManager
 import android.app.Application
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -66,6 +68,25 @@ class IdentityEraseTest {
             fail("Failed unblock must be reported")
         } catch (_: IllegalStateException) { }
         assertFalse(IdentityErase.pending(context))
+    }
+
+    @Test fun `only an erase that did not finish takes the app icon away`() {
+        val packages = context.packageManager
+        fun state(name: String) = packages.getComponentEnabledSetting(ComponentName(context, "com.locapeer.$name"))
+        IdentityErase.blockBackgroundEntryPoints(context)
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, state("beacon.HeartbeatService"))
+        // Launchers drop the home screen icon of a disabled activity.
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, state("MainActivity"))
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, state("EraseRecoveryLauncher"))
+
+        IdentityErase.blockEntryPoints(context)
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, state("MainActivity"))
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, state("EraseRecoveryLauncher"))
+
+        IdentityErase.unblockEntryPoints(context)
+        for (name in listOf("beacon.HeartbeatService", "MainActivity", "EraseRecoveryLauncher")) {
+            assertEquals(name, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, state(name))
+        }
     }
 
     @Test fun `recovery lock serializes instances in one process`() {

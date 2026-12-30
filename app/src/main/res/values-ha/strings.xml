@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Babu geofences</string>
     <string name="geo_empty_sub">Danna + don ƙirƙirar wurin geofence, sannan ka sanya lambobi a kai daga saitunansu na rabawa.</string>
     <string name="geo_delete_title">Share geofence?</string>
+    <string name="geo_delete_failed">Ba a iya share geofence ba. Sake gwadawa.</string>
     <string name="geo_delete_simple">Share \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">An sanya \"%1$s\" ga lamba %2$d. Share shi yana cire waɗancan sanya ɗin ma.</item>
@@ -1064,6 +1065,8 @@
     <string name="settings_erase_identity_final_title">Tabbatarwa ta ƙarshe</string>
     <string name="settings_erase_identity_final_message">A share komai a sake fara da sabon asali? Ba za a iya dawo da wannan ba. Idan kana tsammanin za ka buƙaci wannan asalin daga baya, da farko fitar da ajiyar da aka ɓoye.</string>
     <string name="settings_erase_identity_confirm">Share sannan a sake farawa</string>
+    <string name="settings_erase_identity_failed_title">Ba a gama sharewa ba</string>
+    <string name="settings_erase_identity_failed_message">Ba a iya share wasu bayanai ba, kuma wataƙila har yanzu suna kan wannan na\'ura. Sakin wurin ajiya zai iya taimakawa.</string>
     <string name="notif_supervised_invite_title">%1$s na son yin kulawa da kai</string>
     <string name="notif_supervised_invite_text">Karɓa domin saitin wannan na\'ura ya kasance a kulle bayan yardarka. Daga baya za ka iya neman buɗewa kowane lokaci.</string>
     <string name="notif_supervision_ended_title">Kulawa ta ƙare</string>

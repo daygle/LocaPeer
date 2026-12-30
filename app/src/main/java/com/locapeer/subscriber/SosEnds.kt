@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.locapeer.data.entity.HeartbeatEntity
+import com.locapeer.util.clearPreferencesOrThrow
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -44,9 +45,7 @@ internal object SosEnds {
     fun clear(context: Context, pubkey: String) = prefs(context).edit { remove(pubkey) }
 
     /** Empties the store; part of "Delete Identity & Erase All Data". */
-    fun clearAll(context: Context) {
-        check(prefs(context).edit().clear().commit()) { "Could not clear SOS end state" }
-    }
+    fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
 
     private fun parse(value: String?): SosEnd? = value?.split(',')?.mapNotNull { it.toLongOrNull() }
         ?.takeIf { it.size == 3 }?.let { SosEnd(it[0], it[1], it[2]) }

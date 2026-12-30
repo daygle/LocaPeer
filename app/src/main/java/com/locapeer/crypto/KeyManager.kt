@@ -33,13 +33,17 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.keyStore by preferencesDataStore(name = "locapeer_keys")
+/** The DataStore file that holds the wrapped identity. */
+internal const val IDENTITY_STORE = "locapeer_keys"
+private val Context.keyStore by preferencesDataStore(name = IDENTITY_STORE)
 private const val TAG = "KeyManager"
 private const val KEYSTORE_ALIAS = "locapeer_private_key"
 // v2: per-use key that a device PIN/pattern/password can also authorise (API 30+). The v1
 // key was biometric-only, so a credential unlock could never use it; it is deleted on sight.
 private const val APPLOCK_KEYSTORE_ALIAS = "locapeer_applock_key_v2"
 private const val APPLOCK_KEYSTORE_ALIAS_V1 = "locapeer_applock_key"
+/** Every Keystore entry of the identity and App Lock, for the identity erase. */
+internal val IDENTITY_KEYSTORE_ALIASES = listOf(KEYSTORE_ALIAS, APPLOCK_KEYSTORE_ALIAS, APPLOCK_KEYSTORE_ALIAS_V1)
 private const val ANDROID_KEYSTORE = "AndroidKeyStore"
 private const val AES_GCM = "AES/GCM/NoPadding"
 private val APPLOCK_CHALLENGE = "locapeer-app-lock".toByteArray()
@@ -97,7 +101,7 @@ class KeyManager @Inject constructor(
      * reader during an import can never pair the new key with the old one. Inbound events each
      * need it, and a DataStore read plus a hardware Keystore unwrap per event made catch-up bursts
      * slow.
-     * Updated by [saveKeypair] and cleared by [eraseAll].
+     * Updated by [saveKeypair].
      */
     @Volatile private var cachedPair: Pair<String, String>? = null
 
@@ -410,53 +414,9 @@ class KeyManager @Inject constructor(
 
     private fun deleteKeystoreEntry(alias: String) {
         try {
-            deleteKeystoreEntryChecked(alias)
+            KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }.deleteEntry(alias)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to delete Keystore entry $alias", e)
-        }
-    }
-
-    private fun deleteKeystoreEntryChecked(alias: String) {
-        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
-        ks.deleteEntry(alias)
-        check(!ks.containsAlias(alias)) { "Keystore entry $alias is still present after deletion" }
-    }
-
-    /**
-     * Full identity erase for Settings -> "Delete identity & erase all data". Clears the stored
-     * key DataStore (identity key blob and public metadata), every app Keystore entry (identity
-     * wrap key, App Lock keys), and resets the public-key cache. Every target is attempted even
-     * if another fails, then an exception reports an incomplete erase so the caller does not
-     * restart as though it succeeded. The next [ensureKeypair] call generates a brand-new
-     * identity only after every stored key and Keystore entry is gone. Used only together with
-     * a full local data wipe, after writers stop, and an immediate process restart after success.
-     */
-    suspend fun eraseAll() = mutex.withLock {
-        cachedPair = null
-        withContext(Dispatchers.IO) {
-            val failures = mutableListOf<Throwable>()
-            try {
-                context.keyStore.edit { it.clear() }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to clear identity DataStore", e)
-                failures += e
-            }
-            for (alias in listOf(KEYSTORE_ALIAS, APPLOCK_KEYSTORE_ALIAS, APPLOCK_KEYSTORE_ALIAS_V1)) {
-                try {
-                    deleteKeystoreEntryChecked(alias)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Failed to delete Keystore entry $alias", e)
-                    failures += e
-                }
-            }
-            _publicKeyFlow.value = null
-            if (failures.isNotEmpty()) {
-                val error = IllegalStateException("Identity erase incomplete", failures.first())
-                failures.drop(1).forEach(error::addSuppressed)
-                throw error
-            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.locapeer.subscriber
 
+import com.locapeer.util.backgroundScope
 import com.locapeer.util.normalizeEmoji
 import com.locapeer.util.normalizeHexColor
 import android.app.NotificationManager
@@ -29,6 +30,7 @@ import com.locapeer.util.DisplayFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.time.Instant
 import javax.inject.Inject
@@ -91,6 +93,7 @@ class LocationEvents @Inject constructor(
     private val notificationHistory: com.locapeer.notifications.NotificationHistory,
     private val notificationRecordDao: com.locapeer.data.dao.NotificationRecordDao
 ) {
+    private val scope = backgroundScope(TAG)
     private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun processPurgeRequest(event: NostrEvent) {
@@ -123,171 +126,173 @@ class LocationEvents @Inject constructor(
             Log.w(TAG, "Dropping malformed heartbeat", e)
             return
         }
-        run {
-            // The signed event kind is authoritative: a payload flag cannot elevate a normal
-            // heartbeat to SOS, while older SOS senders may omit the optional flag.
-            val isSos = isSosEvent(event.kind)
-            // Reject out-of-range coordinates outright: the payload is peer-controlled,
-            // and a lat/lng outside the valid range feeds NaN-free but nonsensical values
-            // into the geofence/proximity distance math and the map. (kotlinx blocks
-            // NaN/Infinity already; this covers merely-implausible finite values.)
-            if (payload.lat !in -90.0..90.0 || payload.lng !in -180.0..180.0) {
-                Log.w(TAG, "Dropping heartbeat from ${event.pubkey}: out-of-range coords")
-                return
+        // The signed event kind is authoritative: a payload flag cannot elevate a normal
+        // heartbeat to SOS, while older SOS senders may omit the optional flag.
+        val isSos = isSosEvent(event.kind)
+        // Reject out-of-range coordinates outright: the payload is peer-controlled,
+        // and a lat/lng outside the valid range feeds NaN-free but nonsensical values
+        // into the geofence/proximity distance math and the map. (kotlinx blocks
+        // NaN/Infinity already; this covers merely-implausible finite values.)
+        if (payload.lat !in -90.0..90.0 || payload.lng !in -180.0..180.0) {
+            Log.w(TAG, "Dropping heartbeat from ${event.pubkey}: out-of-range coords")
+            return
+        }
+        // Use event.pubkey (canonical 64-char Nostr pubkey) so the heartbeat always
+        // matches the peer row regardless of what the payload.deviceId contains.
+        val canonicalDeviceId = event.pubkey
+        // Bound a future-dated timestamp (see HEARTBEAT_FUTURE_SKEW_MS). Queries order by the
+        // sender-controlled timestamp, so a far-future value would pin as the
+        // permanent "latest" position and re-pass the isFresh gate on every relay
+        // redelivery, re-firing SOS/geofence alerts. Past timestamps are fine -
+        // they are exactly how catch-up backfill lands as history.
+        val now = System.currentTimeMillis()
+        val rawTimestampMs = try {
+            Instant.parse(payload.timestamp).toEpochMilli()
+        } catch (e: java.time.DateTimeException) {
+            Log.w(TAG, "Dropping heartbeat with an invalid timestamp", e)
+            return
+        } catch (e: ArithmeticException) {
+            Log.w(TAG, "Dropping heartbeat with an out-of-range timestamp", e)
+            return
+        }
+        if (!isSos && rawTimestampMs > now + HEARTBEAT_FUTURE_SKEW_MS) {
+            Log.w(TAG, "Dropping heartbeat stamped more than an hour ahead from ${canonicalDeviceId.take(8)}")
+            return
+        }
+        val timestampMs = rawTimestampMs.coerceAtMost(now + HEARTBEAT_FUTURE_SKEW_MS)
+        // Keep contacts who raise a verified SOS visible in the contacts UI. Like a message, an
+        // SOS from before the contact was archived doesn't undo that when it is replayed.
+        if (isSos && broadcaster.isArchived && timestampMs > broadcaster.archivedAt) {
+            peerDao.unarchive(event.pubkey)
+        }
+        // Catch-up subscriptions can replay events already stored (relay overlap,
+        // dedupe-cache eviction across restarts) - never insert the same ping twice.
+        // Also drops duplicates still sitting in the un-flushed batch buffer.
+        if (heartbeatStore.isDuplicateHeartbeat(canonicalDeviceId, timestampMs)) {
+            heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
+            return
+        }
+        val positionAgeSeconds = payload.positionAgeSeconds.coerceIn(0L, MAX_POSITION_AGE_S)
+        val entity = HeartbeatEntity(
+            deviceId = canonicalDeviceId,
+            displayName = payload.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS),
+            timestamp = timestampMs,
+            lat = payload.lat,
+            lng = payload.lng,
+            accuracy = finiteInRange(payload.accuracy, 0f, MAX_HEARTBEAT_ACCURACY_M),
+            battery = payload.battery.coerceIn(0, 100),
+            motionState = payload.motionState.take(MAX_MOTION_STATE_CHARS).ifBlank { "UNKNOWN" },
+            isSos = isSos,
+            // Peer-supplied: a malformed colour would crash toColorInt() on the map.
+            pinColor = normalizeHexColor(payload.pinColor),
+            // Shown large on the map and in lists, so not just any text a contact sends.
+            pinEmoji = normalizeEmoji(payload.pinEmoji),
+            speed = finiteInRange(payload.speed, 0f, MAX_HEARTBEAT_SPEED_MPS),
+            bearing = finiteInRange(payload.bearing, 0f, 360f),
+            altitude = finiteInRange(payload.altitude, MIN_HEARTBEAT_ALTITUDE_M, MAX_HEARTBEAT_ALTITUDE_M),
+            // Bound the sender-reported interval to a sane range. The missed-heartbeat
+            // watchdog multiplies this by 1000 then ×2; an unbounded value would either
+            // overflow or push the alert threshold so far out that a peer could silently
+            // suppress their own missed-location alerts by claiming a huge interval.
+            expectedIntervalSeconds = payload.expectedIntervalSeconds.coerceIn(0L, MAX_EXPECTED_INTERVAL_S),
+            // Quality metadata for a received reading: the sender stamps the send time and
+            // says how old the position was then (0 from older senders and at rest).
+            // Provider and device offset are not part of the wire payload and stay empty.
+            capturedAt = timestampMs - positionAgeSeconds * 1000L,
+            fixAgeSeconds = ((now - timestampMs) / 1000L).coerceAtLeast(0L) + positionAgeSeconds
+        )
+        // Replayed (old) heartbeats are history backfill: recording them is correct,
+        // but alerting on them is not - the situation they describe is long over.
+        // The bulk of a catch-up burst is stale, so this side-effect path (and its
+        // extra DB read for the previous position) is skipped for the common case.
+        val isFresh = System.currentTimeMillis() - timestampMs < FRESH_HEARTBEAT_MS
+        // A live-only pulse replayed later (catch-up from a relay that ignored its
+        // NIP-40 expiry) has no use: the live moment is over and the sender's cadence
+        // heartbeats already cover the history. Drop it.
+        if (payload.live && !isFresh && !isSos) {
+            heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
+            return
+        }
+        // Only an old one: a contact whose clock is slow must not lose their next positions.
+        if (!isFresh && DeletedLocations.covers(context, canonicalDeviceId, timestampMs)) {
+            heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
+            return
+        }
+        // Read the previous position BEFORE buffering this one: a size-triggered flush
+        // inside enqueueHeartbeat would otherwise make this very ping the "previous"
+        // one, and the geofence engine would then never see the transition.
+        val prevHeartbeat = if (isFresh) {
+            val buffered = heartbeatStore.latestPending(canonicalDeviceId)
+            val stored = heartbeatDao.getLatestHeartbeat(canonicalDeviceId)
+            listOfNotNull(buffered, stored).maxByOrNull { it.timestamp }
+        } else null
+        val liveOnly = payload.live && !isSos
+        // An older live point has no history value. Keep older cadence and SOS rows.
+        if (liveOnly && prevHeartbeat != null && timestampMs <= prevHeartbeat.timestamp) {
+            heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
+            return
+        }
+        // A planned gap the sender announced (0 = none, also from older senders), for the
+        // missed-update alert. Older catch-up heartbeats can't overwrite a newer entry.
+        PeerQuietPeriods.record(context, canonicalDeviceId, payload.quietUntilMs, timestampMs)
+        // Relays don't guarantee order: a cadence pulse can land after the newer live
+        // pulses sent around it. That older fix is history, not where the contact is now,
+        // so it must not drive area or proximity alerts: placed between two newer fixes it
+        // flips the inside/outside state back and forth and reports a crossing that never
+        // happened (an "entered" right after the real "left").
+        val outOfOrder = prevHeartbeat != null && entity.isSentBefore(prevHeartbeat)
+        // They're updating again: a "hasn't updated" alert for them is now wrong.
+        if (isFresh) notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
+        // Not one from before the contact was archived, nor one that a newer SOS has overtaken, nor
+        // one of an SOS that is known to be over: its end was announced.
+        if (isSos && (isFresh || !broadcaster.isArchived || timestampMs > broadcaster.archivedAt) &&
+            !(outOfOrder && prevHeartbeat.isSos) &&
+            SosEnds.get(context, canonicalDeviceId)?.covers(timestampMs, now) != true
+        ) {
+            val alert = SosAlerts.next(context, canonicalDeviceId, timestampMs, now, isFresh)
+            if (alert != null) {
+                sendSosNotification(broadcaster.displayName, entity, isFresh, alert.remember)
+                SosAlerts.shown(context, canonicalDeviceId, timestampMs, now)
             }
-            // Use event.pubkey (canonical 64-char Nostr pubkey) so the heartbeat always
-            // matches the peer row regardless of what the payload.deviceId contains.
-            val canonicalDeviceId = event.pubkey
-            // Bound a future-dated timestamp (see HEARTBEAT_FUTURE_SKEW_MS). Queries order by the
-            // sender-controlled timestamp, so a far-future value would pin as the
-            // permanent "latest" position and re-pass the isFresh gate on every relay
-            // redelivery, re-firing SOS/geofence alerts. Past timestamps are fine -
-            // they are exactly how catch-up backfill lands as history.
-            val now = System.currentTimeMillis()
-            val rawTimestampMs = try {
-                Instant.parse(payload.timestamp).toEpochMilli()
-            } catch (e: java.time.DateTimeException) {
-                Log.w(TAG, "Dropping heartbeat with an invalid timestamp", e)
-                return
-            } catch (e: ArithmeticException) {
-                Log.w(TAG, "Dropping heartbeat with an out-of-range timestamp", e)
-                return
-            }
-            if (!isSos && rawTimestampMs > now + HEARTBEAT_FUTURE_SKEW_MS) {
-                Log.w(TAG, "Dropping heartbeat stamped more than an hour ahead from ${canonicalDeviceId.take(8)}")
-                return
-            }
-            val timestampMs = rawTimestampMs.coerceAtMost(now + HEARTBEAT_FUTURE_SKEW_MS)
-            // Keep contacts who raise a verified SOS visible in the contacts UI. Like a message, an
-            // SOS from before the contact was archived doesn't undo that when it is replayed.
-            if (isSos && broadcaster.isArchived && timestampMs > broadcaster.archivedAt) {
-                peerDao.unarchive(event.pubkey)
-            }
-            // Catch-up subscriptions can replay events already stored (relay overlap,
-            // dedupe-cache eviction across restarts) - never insert the same ping twice.
-            // Also drops duplicates still sitting in the un-flushed batch buffer.
-            if (heartbeatStore.isDuplicateHeartbeat(canonicalDeviceId, timestampMs)) {
-                heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
-                return
-            }
-            val positionAgeSeconds = payload.positionAgeSeconds.coerceIn(0L, MAX_POSITION_AGE_S)
-            val entity = HeartbeatEntity(
-                deviceId = canonicalDeviceId,
-                displayName = payload.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS),
-                timestamp = timestampMs,
-                lat = payload.lat,
-                lng = payload.lng,
-                accuracy = finiteInRange(payload.accuracy, 0f, MAX_HEARTBEAT_ACCURACY_M),
-                battery = payload.battery.coerceIn(0, 100),
-                motionState = payload.motionState.take(MAX_MOTION_STATE_CHARS).ifBlank { "UNKNOWN" },
-                isSos = isSos,
-                // Peer-supplied: a malformed colour would crash toColorInt() on the map.
-                pinColor = normalizeHexColor(payload.pinColor),
-                // Shown large on the map and in lists, so not just any text a contact sends.
-                pinEmoji = normalizeEmoji(payload.pinEmoji),
-                speed = finiteInRange(payload.speed, 0f, MAX_HEARTBEAT_SPEED_MPS),
-                bearing = finiteInRange(payload.bearing, 0f, 360f),
-                altitude = finiteInRange(payload.altitude, MIN_HEARTBEAT_ALTITUDE_M, MAX_HEARTBEAT_ALTITUDE_M),
-                // Bound the sender-reported interval to a sane range. The missed-heartbeat
-                // watchdog multiplies this by 1000 then ×2; an unbounded value would either
-                // overflow or push the alert threshold so far out that a peer could silently
-                // suppress their own missed-location alerts by claiming a huge interval.
-                expectedIntervalSeconds = payload.expectedIntervalSeconds.coerceIn(0L, MAX_EXPECTED_INTERVAL_S),
-                // Quality metadata for a received reading: the sender stamps the send time and
-                // says how old the position was then (0 from older senders and at rest).
-                // Provider and device offset are not part of the wire payload and stay empty.
-                capturedAt = timestampMs - positionAgeSeconds * 1000L,
-                fixAgeSeconds = ((now - timestampMs) / 1000L).coerceAtLeast(0L) + positionAgeSeconds
+        }
+        // Buffer the insert; the batch flusher persists it transactionally so a
+        // catch-up burst produces a handful of Room invalidations, not hundreds.
+        // Only after the SOS alert: if that failed, the event is replayed, and a buffered
+        // position would make the replay look like a duplicate.
+        heartbeatStore.enqueueHeartbeat(entity, liveOnly)
+        // An old position sent just now is as stale as one that arrived late: it says where
+        // they were. The next real fix decides, so a crossing is reported then, not lost.
+        val positionFresh = System.currentTimeMillis() - entity.positionTimeMs < FRESH_HEARTBEAT_MS
+        if (isFresh && positionFresh && !outOfOrder) {
+            // Alerts name the contact as saved locally, not by the payload's
+            // self-reported (peer-controlled) display name.
+            // A contact with no name at all reads "Unknown", not "  is nearby".
+            val alertEntity = entity.copy(
+                displayName = broadcaster.displayName.ifBlank { entity.displayName }
+                    .ifBlank { context.getString(R.string.fallback_unknown) }
             )
-            // Replayed (old) heartbeats are history backfill: recording them is correct,
-            // but alerting on them is not - the situation they describe is long over.
-            // The bulk of a catch-up burst is stale, so this side-effect path (and its
-            // extra DB read for the previous position) is skipped for the common case.
-            val isFresh = System.currentTimeMillis() - timestampMs < FRESH_HEARTBEAT_MS
-            // A live-only pulse replayed later (catch-up from a relay that ignored its
-            // NIP-40 expiry) has no use: the live moment is over and the sender's cadence
-            // heartbeats already cover the history. Drop it.
-            if (payload.live && !isFresh && !isSos) {
-                heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
-                return
+            // A failed alert must not cost the position, which is buffered above. The engines record
+            // a crossing only once it was reported, so the contact's next position tries it again.
+            try {
+                geofenceEngine.evaluate(alertEntity, prevHeartbeat)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Geofence evaluation failed", e)
             }
-            // Only an old one: a contact whose clock is slow must not lose their next positions.
-            if (!isFresh && DeletedLocations.covers(context, canonicalDeviceId, timestampMs)) {
-                heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
-                return
-            }
-            // Read the previous position BEFORE buffering this one: a size-triggered flush
-            // inside enqueueHeartbeat would otherwise make this very ping the "previous"
-            // one, and the geofence engine would then never see the transition.
-            val prevHeartbeat = if (isFresh) {
-                val buffered = heartbeatStore.latestPending(canonicalDeviceId)
-                val stored = heartbeatDao.getLatestHeartbeat(canonicalDeviceId)
-                listOfNotNull(buffered, stored).maxByOrNull { it.timestamp }
-            } else null
-            val liveOnly = payload.live && !isSos
-            // An older live point has no history value. Keep older cadence and SOS rows.
-            if (liveOnly && prevHeartbeat != null && timestampMs <= prevHeartbeat.timestamp) {
-                heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
-                return
-            }
-            // A planned gap the sender announced (0 = none, also from older senders), for the
-            // missed-update alert. Older catch-up heartbeats can't overwrite a newer entry.
-            PeerQuietPeriods.record(context, canonicalDeviceId, payload.quietUntilMs, timestampMs)
-            // Relays don't guarantee order: a cadence pulse can land after the newer live
-            // pulses sent around it. That older fix is history, not where the contact is now,
-            // so it must not drive area or proximity alerts: placed between two newer fixes it
-            // flips the inside/outside state back and forth and reports a crossing that never
-            // happened (an "entered" right after the real "left").
-            val outOfOrder = prevHeartbeat != null && entity.isSentBefore(prevHeartbeat)
-            // They're updating again: a "hasn't updated" alert for them is now wrong.
-            if (isFresh) notificationManager.cancel(canonicalDeviceId, NOTIF_ID_MISSED_HEARTBEAT)
-            // Not one from before the contact was archived, nor one that a newer SOS has overtaken, nor
-            // one of an SOS that is known to be over: its end was announced.
-            if (isSos && (isFresh || !broadcaster.isArchived || timestampMs > broadcaster.archivedAt) &&
-                !(outOfOrder && prevHeartbeat.isSos) &&
-                SosEnds.get(context, canonicalDeviceId)?.covers(timestampMs, now) != true
-            ) {
-                val alert = SosAlerts.next(context, canonicalDeviceId, timestampMs, now, isFresh)
-                if (alert != null) {
-                    sendSosNotification(broadcaster.displayName, entity, isFresh, alert.remember)
-                    SosAlerts.shown(context, canonicalDeviceId, timestampMs, now)
-                }
-            }
-            // An old position sent just now is as stale as one that arrived late: it says where
-            // they were. The next real fix decides, so a crossing is reported then, not lost.
-            val positionFresh = System.currentTimeMillis() - entity.positionTimeMs < FRESH_HEARTBEAT_MS
-            if (isFresh && positionFresh && !outOfOrder) {
-                // Alerts name the contact as saved locally, not by the payload's
-                // self-reported (peer-controlled) display name.
-                // A contact with no name at all reads "Unknown", not "  is nearby".
-                val alertEntity = entity.copy(
-                    displayName = broadcaster.displayName.ifBlank { entity.displayName }
-                        .ifBlank { context.getString(R.string.fallback_unknown) }
-                )
-                // Give both alert engines a chance even when one fails. Report the failure to
-                // the receiver so the event can be replayed before its checkpoint advances.
-                var failure: Exception? = null
-                try {
-                    geofenceEngine.evaluate(alertEntity, prevHeartbeat)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    failure = e
-                }
+            // Proximity may wait up to half a minute for an own-location fix; run it beside the
+            // event pipeline so it can't stall every other incoming event, an SOS among them.
+            scope.launch {
                 try {
                     proximityEngine.evaluate(alertEntity, positionAgeSeconds * 1000L, prevHeartbeat)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    if (failure == null) failure = e else failure.addSuppressed(e)
+                    Log.w(TAG, "Proximity evaluation failed", e)
                 }
-                failure?.let { throw it }
             }
-            // Only mark this heartbeat as buffered after every handler succeeds. Otherwise a
-            // replay would see the pending row as a duplicate and skip the failed handler.
-            heartbeatStore.enqueueHeartbeat(entity, liveOnly)
-            heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
         }
+        heartbeatStore.advanceHeartbeatBaseline(event.createdAt)
     }
 
     /** Kind 1078: the contact switched their SOS off. */
@@ -416,46 +421,46 @@ class LocationEvents @Inject constructor(
         // Before the switches below, as for arrivals: a relay repeats a day's alerts after a restart.
         if (!SeenArrivals.acceptTrackingAlert(context, event.pubkey, event.id, event.createdAt)) return
         try {
-        // Same gates as the local geofence/proximity/missed-location alerts: the global
-        // alert switch and quiet hours (Settings -> Privacy).
-        val settings = prefs.settings.first()
-        if (!settings.notifyOnTrackingAlerts || settings.alertsSilencedNow()) return
+            // Same gates as the local geofence/proximity/missed-location alerts: the global
+            // alert switch and quiet hours (Settings -> Privacy).
+            val settings = prefs.settings.first()
+            if (!settings.notifyOnTrackingAlerts || settings.alertsSilencedNow()) return
 
-        val title = context.getString(R.string.notif_tracking_alert_title)
-        val triggerName = payload.triggerName.take(MAX_PEER_DISPLAY_NAME_CHARS)
-        // Current senders omit the fence name (it is the watcher's private label), and any
-        // sender may omit it: a missing name must not render as the literal "null".
-        val fenceName = payload.alertName?.take(MAX_CIRCLE_NAME_CHARS)?.takeIf { it.isNotBlank() }
-        val message = when (payload.type) {
-            "PROXIMITY" -> context.getString(R.string.notif_tracking_proximity, triggerName)
-            "GEOFENCE" -> if (fenceName != null)
-                context.getString(R.string.notif_tracking_geofence, triggerName, fenceName)
-            else
-                context.getString(R.string.notif_tracking_geofence_unnamed, triggerName)
-            else -> context.getString(R.string.notif_tracking_generic, triggerName)
-        }
+            val title = context.getString(R.string.notif_tracking_alert_title)
+            val triggerName = payload.triggerName.take(MAX_PEER_DISPLAY_NAME_CHARS)
+            // Current senders omit the fence name (it is the watcher's private label), and any
+            // sender may omit it: a missing name must not render as the literal "null".
+            val fenceName = payload.alertName?.take(MAX_CIRCLE_NAME_CHARS)?.takeIf { it.isNotBlank() }
+            val message = when (payload.type) {
+                "PROXIMITY" -> context.getString(R.string.notif_tracking_proximity, triggerName)
+                "GEOFENCE" -> if (fenceName != null)
+                    context.getString(R.string.notif_tracking_geofence, triggerName, fenceName)
+                else
+                    context.getString(R.string.notif_tracking_geofence_unnamed, triggerName)
+                else -> context.getString(R.string.notif_tracking_generic, triggerName)
+            }
 
-        val intent = Intent(context, MainActivity::class.java).apply {
-            setPackage(context.packageName)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-        val pi = PendingIntent.getActivity(context, NOTIF_ID_TRACKING_ALERT, intent, PendingIntent.FLAG_IMMUTABLE)
+            val intent = Intent(context, MainActivity::class.java).apply {
+                setPackage(context.packageName)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            val pi = PendingIntent.getActivity(context, NOTIF_ID_TRACKING_ALERT, intent, PendingIntent.FLAG_IMMUTABLE)
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
-            .setSmallIcon(R.drawable.ic_notif_location)
-            .setContentTitle(title)
-            .setContentText(message)
-            // A phone that was offline can get this up to a day late: show when it happened,
-            // so it doesn't read as something happening now.
-            .setWhen(minOf(event.createdAt * 1000L, System.currentTimeMillis()))
-            .setShowWhen(true)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pi)
-            .setAutoCancel(true)
-            // Names in the body are hidden on a locked screen.
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .build()
-        notificationHistory.post(event.pubkey, NOTIF_ID_TRACKING_ALERT, notification, event.pubkey)
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
+                .setSmallIcon(R.drawable.ic_notif_location)
+                .setContentTitle(title)
+                .setContentText(message)
+                // A phone that was offline can get this up to a day late: show when it happened,
+                // so it doesn't read as something happening now.
+                .setWhen(minOf(event.createdAt * 1000L, System.currentTimeMillis()))
+                .setShowWhen(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                // Names in the body are hidden on a locked screen.
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .build()
+            notificationHistory.post(event.pubkey, NOTIF_ID_TRACKING_ALERT, notification, event.pubkey)
         } catch (e: Exception) {
             SeenArrivals.forget(context, event.pubkey, event.id, tracking = true)
             throw e
@@ -475,41 +480,41 @@ class LocationEvents @Inject constructor(
         // relay repeats it later.
         if (!SeenArrivals.accept(context, event.pubkey, event.id, areaName, event.createdAt)) return
         try {
-        if (prefs.settings.first().alertsSilencedNow()) return
+            if (prefs.settings.first().alertsSilencedNow()) return
 
-        // The name this user knows the contact by, not one the sender supplies.
-        val name = peer.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS)
-            .ifBlank { context.getString(R.string.fallback_unknown) }
-        val title = context.getString(
-            if (payload.arrived) R.string.notif_arrived_title else R.string.notif_geofence_left_title,
-            name, areaName
-        )
-        val time = DisplayFormat.timeFormat()
-            .format(java.util.Date(arrivalTimeMs(payload.atMs, event.createdAt)))
-        val intent = Intent(context, MainActivity::class.java).apply {
-            setPackage(context.packageName)
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            data = "locapeer-notif://arrival/${peer.deviceId}".toUri()
-            putExtra("navigateTo", "chat")
-            putExtra("openChat", peer.deviceId)
-            putExtra("peerName", name)
-        }
-        val pi = PendingIntent.getActivity(
-            context, "arrival:${peer.deviceId}".hashCode(), intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
-            .setSmallIcon(R.drawable.ic_notif_location)
-            .setContentTitle(title)
-            .setContentText(context.getString(R.string.notif_geofence_subtitle, time))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pi)
-            .setAutoCancel(true)
-            // Who arrived where is location data: redact it on a locked screen.
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .build()
-        // One per place, so "left Home" replaces "arrived at Home".
-        notificationHistory.post("${areaName.hashCode()}:${event.pubkey}", NOTIF_ID_ARRIVAL, notification, event.pubkey)
+            // The name this user knows the contact by, not one the sender supplies.
+            val name = peer.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS)
+                .ifBlank { context.getString(R.string.fallback_unknown) }
+            val title = context.getString(
+                if (payload.arrived) R.string.notif_arrived_title else R.string.notif_geofence_left_title,
+                name, areaName
+            )
+            val time = DisplayFormat.timeFormat()
+                .format(java.util.Date(arrivalTimeMs(payload.atMs, event.createdAt)))
+            val intent = Intent(context, MainActivity::class.java).apply {
+                setPackage(context.packageName)
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                data = "locapeer-notif://arrival/${peer.deviceId}".toUri()
+                putExtra("navigateTo", "chat")
+                putExtra("openChat", peer.deviceId)
+                putExtra("peerName", name)
+            }
+            val pi = PendingIntent.getActivity(
+                context, "arrival:${peer.deviceId}".hashCode(), intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
+                .setSmallIcon(R.drawable.ic_notif_location)
+                .setContentTitle(title)
+                .setContentText(context.getString(R.string.notif_geofence_subtitle, time))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                // Who arrived where is location data: redact it on a locked screen.
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .build()
+            // One per place, so "left Home" replaces "arrived at Home".
+            notificationHistory.post("${areaName.hashCode()}:${event.pubkey}", NOTIF_ID_ARRIVAL, notification, event.pubkey)
         } catch (e: Exception) {
             SeenArrivals.forget(context, event.pubkey, event.id)
             throw e

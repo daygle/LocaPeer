@@ -621,6 +621,7 @@
     <string name="geo_empty_title">Sem geocercas</string>
     <string name="geo_empty_sub">Toque em + para criar uma área de geocerca e atribua contatos a ela nas configurações de compartilhamento.</string>
     <string name="geo_delete_title">Excluir geocerca?</string>
+    <string name="geo_delete_failed">Não foi possível excluir a geocerca. Tente de novo.</string>
     <string name="geo_delete_simple">Excluir \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" está atribuída a %2$d contato. Excluí-la também removerá essas atribuições.</item>
@@ -1075,6 +1076,8 @@
     <string name="settings_erase_identity">Excluir identidade &amp; apagar todos os dados</string>
     <string name="settings_erase_identity_card">Zona de perigo</string>
     <string name="settings_erase_identity_confirm">Apagar e reiniciar</string>
+    <string name="settings_erase_identity_failed_title">Exclusão incompleta</string>
+    <string name="settings_erase_identity_failed_message">Não foi possível apagar alguns dados, e eles ainda podem estar neste dispositivo. Liberar espaço de armazenamento pode ajudar.</string>
     <string name="settings_erase_identity_final_message">Apagar tudo e reiniciar com uma nova identidade? Isso não pode ser desfeito. Se você talvez queira essa identidade de novo, exporte antes um backup criptografado.</string>
     <string name="settings_erase_identity_final_title">Confirmação final</string>
     <string name="settings_erase_identity_message">Isso apaga em definitivo o seu par de chaves Nostr, todos os contatos, cercas virtuais, histórico de localização, mensagens e ajustes deste aparelho. Os contatos não são avisados e as cópias deles não são afetadas. Nenhum pedido de exclusão é enviado - para avisar um par, use antes “Remover e Excluir Mensagens de Círculos” em cada contato.</string>

@@ -5,9 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Process
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import com.locapeer.MainActivity
 import com.locapeer.R
@@ -15,12 +17,14 @@ import kotlin.concurrent.thread
 
 /** A separate process keeps partially erased state away from Room and normal app components. */
 class EraseRecoveryActivity : Activity() {
+    private lateinit var progress: ProgressBar
     private lateinit var message: TextView
     private lateinit var retry: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        progress = ProgressBar(this)
         message = TextView(this).apply {
             text = getString(R.string.settings_erase_identity_failed_message)
             textSize = 18f
@@ -33,6 +37,7 @@ class EraseRecoveryActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(48, 48, 48, 48)
+            addView(progress)
             addView(message)
             addView(retry)
         })
@@ -40,17 +45,23 @@ class EraseRecoveryActivity : Activity() {
     }
 
     private fun recover() {
-        retry.isEnabled = false
+        showFailure(false)
         thread(name = "identity-erase") {
             // The lock covers both cleanup and reopening, including concurrent Activity instances.
             val result = runCatching { IdentityErase.recover(applicationContext) }
             runOnUiThread {
                 if (result.isSuccess) openApp() else {
-                    message.text = getString(R.string.settings_erase_identity_failed_message)
-                    retry.isEnabled = true
+                    showFailure(true)
                 }
             }
         }
+    }
+
+    /** The message says that data is left, so it must not show while the erase is still running. */
+    private fun showFailure(failed: Boolean) {
+        progress.visibility = if (failed) View.GONE else View.VISIBLE
+        message.visibility = if (failed) View.VISIBLE else View.GONE
+        retry.visibility = message.visibility
     }
 
     private fun openApp() {

@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Keine Geofences</string>
     <string name="geo_empty_sub">Tippen Sie auf +, um einen Geofence-Bereich zu erstellen, und weisen Sie ihm dann Kontakte in deren Freigabe-Einstellungen zu.</string>
     <string name="geo_delete_title">Geofence löschen?</string>
+    <string name="geo_delete_failed">Der Geofence konnte nicht gelöscht werden. Versuche es erneut.</string>
     <string name="geo_delete_simple">\"%1$s\" löschen?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" ist %2$d Kontakt zugewiesen. Das Löschen entfernt auch diese Zuweisungen.</item>
@@ -1076,6 +1077,8 @@
     <string name="settings_erase_identity">Identität löschen &amp; alle Daten löschen</string>
     <string name="settings_erase_identity_card">Gefahrenzone</string>
     <string name="settings_erase_identity_confirm">Löschen und neu starten</string>
+    <string name="settings_erase_identity_failed_title">Löschen unvollständig</string>
+    <string name="settings_erase_identity_failed_message">Einige Daten konnten nicht gelöscht werden und sind möglicherweise noch auf diesem Gerät. Freier Speicherplatz kann helfen.</string>
     <string name="settings_erase_identity_final_message">Alles löschen und mit einer neuen Identität neu starten? Das kann nicht rückgängig gemacht werden. Falls du diese Identität wiederbrauchen willst, exportiere zuerst ein verschlüsseltes Backup.</string>
     <string name="settings_erase_identity_final_title">Letzte Bestätigung</string>
     <string name="settings_erase_identity_message">Das löscht dauerhaft deinen Nostr-Schlüssel, alle Kontakte, Geofences, Standortverlauf, Nachrichten und Einstellungen von diesem Gerät. Kontakte werden nicht benachrichtigt; ihre Kopien bleiben unberührt. Es werden keine Löschanfragen gesendet - um ein Gerät zu informieren, verwende zuerst „Entfernen und Kreisnachrichten löschen“ beim jeweiligen Kontakt.</string>

@@ -2,6 +2,7 @@ package com.locapeer.subscriber
 
 import android.content.Context
 import androidx.core.content.edit
+import com.locapeer.util.clearPreferencesOrThrow
 
 /**
  * The arrival announcements (kind 1077) already handled, per contact. A relay hands recent events
@@ -55,12 +56,7 @@ internal object SeenArrivals {
         }
     }
 
-    fun clearAll(context: Context) {
-        check(
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().clear().commit()
-        ) { "Could not clear seen-arrival state" }
-    }
+    fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
 
     private const val MAX_ENTRIES = 50
 }

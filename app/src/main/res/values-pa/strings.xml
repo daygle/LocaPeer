@@ -622,6 +622,7 @@
     <string name="geo_empty_title">ਕੋਈ ਜੀਓਫੈਂਸ ਨਹੀਂ ਹੈ</string>
     <string name="geo_empty_sub">ਜੀਓਫੈਂਸ ਖੇਤਰ ਬਣਾਉਣ ਲਈ + \'ਤੇ ਟੈਪ ਕਰੋ, ਫਿਰ ਉਹਨਾਂ ਦੀਆਂ ਸਾਂਝਾ ਕਰਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਤੋਂ ਸੰਪਰਕ ਨਿਰਧਾਰਤ ਕਰੋ।</string>
     <string name="geo_delete_title">ਜੀਓਫੈਂਸ ਮਿਟਾਈਏ?</string>
+    <string name="geo_delete_failed">ਜੀਓਫੈਂਸ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="geo_delete_simple">\"%1$s\" ਮਿਟਾਈਏ?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d ਸੰਪਰਕ ਲਈ ਨਿਰਧਾਰਤ ਹੈ। ਇਸਨੂੰ ਮਿਟਾਉਣ ਨਾਲ ਉਹ ਨਿਰਧਾਰਨ ਵੀ ਹਟ ਜਾਣਗੇ।</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">ਅੰਤਿਮ ਪੁਸ਼ਟੀ</string>
     <string name="settings_erase_identity_final_message">ਸਭ ਕੁਝ ਮਿਟਾ ਕੇ ਨਵੀਂ ਪਛਾਣ ਨਾਲ ਮੁੜ ਸ਼ੁਰੂ ਕਰਨਾ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ। ਜੇ ਇਹ ਪਛਾਣ ਅੱਗੇ ਲੋੜੀਂਦੀ ਹੋ ਸਕਦੀ ਹੈ, ਤਾਂ ਪਹਿਲਾਂ ਐਨਕ੍ਰਿਪਟਡ ਬੈਕਅਪ ਨਿਰਯਾਤ ਕਰੋ।</string>
     <string name="settings_erase_identity_confirm">ਮਿਟਾਓ ਅਤੇ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ</string>
+    <string name="settings_erase_identity_failed_title">ਮਿਟਾਉਣਾ ਅਧੂਰਾ ਰਿਹਾ</string>
+    <string name="settings_erase_identity_failed_message">ਕੁਝ ਡਾਟਾ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ ਅਤੇ ਉਹ ਹਾਲੇ ਵੀ ਇਸ ਡੀਵਾਈਸ \'ਤੇ ਹੋ ਸਕਦਾ ਹੈ। ਸਟੋਰੇਜ ਖਾਲੀ ਕਰਨ ਨਾਲ ਮਦਦ ਮਿਲ ਸਕਦੀ ਹੈ।</string>
     <string name="toast_now_supervised">ਹੁਣ %1$s ਨਿਗਰਾਨੀ ਕਰਦੇ ਹਨ</string>
     <string name="toast_already_supervised">ਪਹਿਲਾਂ ਹੀ ਨਿਗਰਾਨੀ ਹੇਠ ਹੈ; ਇਸ ਦੀ ਥਾਂ ਇਹ ਬੇਨਤੀ ਨਾਮਨਜ਼ੂਰ ਕਰੋ</string>
     <string name="toast_declined_supervision_invite">%1$s ਵੱਲੋਂ ਨਿਗਰਾਨੀ ਬੇਨਤੀ ਨਾਮਨਜ਼ੂਰ ਕੀਤੀ</string>

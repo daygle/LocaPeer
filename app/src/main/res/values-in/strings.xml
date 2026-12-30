@@ -612,6 +612,7 @@
     <string name="geo_empty_title">Tidak ada geofence</string>
     <string name="geo_empty_sub">Ketuk + untuk membuat area geofence, lalu tetapkan kontak ke area itu dari setelan berbagi mereka.</string>
     <string name="geo_delete_title">Hapus geofence?</string>
+    <string name="geo_delete_failed">Geofence tidak dapat dihapus. Coba lagi.</string>
     <string name="geo_delete_simple">Hapus \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">\"%1$s\" ditetapkan ke %2$d kontak. Menghapusnya juga menghapus penetapan tersebut.</item>
@@ -1078,6 +1079,8 @@
     <string name="settings_erase_identity_final_title">Konfirmasi akhir</string>
     <string name="settings_erase_identity_final_message">Hapus semuanya dan mulai ulang dengan identitas baru? Tindakan ini tidak bisa dibatalkan. Jika mungkin masih Anda perlukan identitas ini, ekspor dahulu cadangan terenkripsi.</string>
     <string name="settings_erase_identity_confirm">Hapus dan mulai ulang</string>
+    <string name="settings_erase_identity_failed_title">Penghapusan belum selesai</string>
+    <string name="settings_erase_identity_failed_message">Sebagian data tidak dapat dihapus dan mungkin masih ada di perangkat ini. Mengosongkan ruang penyimpanan mungkin membantu.</string>
     <string name="toast_now_supervised">Kini diawasi oleh %1$s</string>
     <string name="toast_already_supervised">Anda sudah diawasi; tolak saja permintaan ini</string>
     <string name="toast_declined_supervision_invite">Permintaan pengawasan dari %1$s ditolak</string>

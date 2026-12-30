@@ -50,12 +50,13 @@ import java.io.IOException
 import javax.inject.Inject
 
 // A damaged file only loses the saved camera position, so it is replaced instead of failing every read.
+internal const val MAP_STORE = "map_prefs"
 private val Context.mapPrefs by preferencesDataStore(
-    name = "map_prefs",
+    name = MAP_STORE,
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
-/** Drops the map's saved camera position; part of "Delete Identity & Erase All Data". */
+/** Drops the map's saved camera position. */
 internal suspend fun clearMapPrefs(context: Context) {
     context.applicationContext.mapPrefs.edit { it.clear() }
 }

@@ -38,6 +38,9 @@ private const val SUB_ID_CATCHUP = "lp-catchup"
 private const val LIVE_RETRY_ATTEMPTS = 4
 private const val LIVE_RETRY_INITIAL_DELAY_MS = 1_000L
 private const val LIVE_RETRY_TIMEOUT_MS = 12_000L
+// How long a failed event may hold the sync points back. One that fails every time, or that the
+// relays no longer have, would otherwise hold them, and have the history replayed, for good.
+private const val FAILED_EVENT_HOLD_MS = 5 * 60_000L
 
 /** Retry in the ordered collector, without depending on relay storage or starting another handler. */
 internal suspend fun retryLiveViewRequest(
@@ -214,8 +217,14 @@ class HeartbeatReceiver @Inject constructor(
      *  the gap first. */
     @Volatile private var messagesInSync = false
 
-    /** Incoming events whose handler failed and that the relay client was asked to replay. */
-    private val failedInboundEvents = HashSet<String>()
+    /** An event that could not be handled and that the relay client was asked to replay. */
+    private class FailedEvent(val event: NostrEvent, val wrapId: String, val sinceMs: Long)
+
+    /** Failed events by id. Only the ordered collector in [start] uses this. */
+    private val failedInboundEvents = LinkedHashMap<String, FailedEvent>()
+
+    /** A catch-up was read to its end while [failedInboundEvents] still held the sync points back. */
+    @Volatile private var catchUpHeldBack = false
 
     fun start() {
         com.locapeer.util.AppNotifications.ensureChannels(context)
@@ -271,6 +280,7 @@ class HeartbeatReceiver @Inject constructor(
             .onEach { status ->
                 if (status.values.none { it }) {
                     messagesInSync = false
+                    catchUpHeldBack = false
                     heartbeatStore.catchUpNeeded()
                 }
             }
@@ -362,6 +372,7 @@ class HeartbeatReceiver @Inject constructor(
         relayClient.updates
             .onSubscription { receivingUpdates.complete(Unit) }
             .onEach { update ->
+              giveUpOnOldFailures()
               if (update is RelayUpdate.CatchUpComplete) {
                   try {
                       completeCatchUp(update.subscriptionId)
@@ -443,9 +454,10 @@ class HeartbeatReceiver @Inject constructor(
                     NostrEventKind.EVENT_DELETION -> messageEvents.processDeletionEvent(event)
                 }
                 handled = true
-                failedInboundEvents.remove(event.id)
-                relayClient.inboundHandled()
+                val _ = failedInboundEvents.remove(event.id)
+                if (failedInboundEvents.isEmpty()) relayClient.inboundRecovered()
                 relayClient.rememberProcessed(event, saveNow = late)
+                releaseHeldCatchUp()
                 if (event.kind in MESSAGE_KINDS) advanceMessageBaseline(event.createdAt)
               } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -454,7 +466,9 @@ class HeartbeatReceiver @Inject constructor(
                     Log.w(TAG, "Failed to record handled event ${event.id} (kind ${event.kind})", e)
                 } else {
                     Log.w(TAG, "Failed to handle event ${event.id} (kind ${event.kind}); it stays retryable", e)
-                    failedInboundEvents += event.id
+                    val _ = failedInboundEvents.getOrPut(event.id) {
+                        FailedEvent(event, wrapId, android.os.SystemClock.elapsedRealtime())
+                    }
                     // The location baseline has its own live-event updates. Freeze it too until
                     // catch-up has replayed every failed event and reports completion again.
                     heartbeatStore.catchUpNeeded()
@@ -471,8 +485,12 @@ class HeartbeatReceiver @Inject constructor(
         // One catch-up covers all three sync points, so finishing it advances each of them.
         if (subscriptionId != SUB_ID_CATCHUP) return
         // A failed event can still be unreplayed: keep every checkpoint before it until the
-        // replay succeeds (the retry subscription reports completion again).
-        if (failedInboundEvents.isNotEmpty()) return
+        // replay succeeds or is given up; see [releaseHeldCatchUp].
+        if (failedInboundEvents.isNotEmpty()) {
+            catchUpHeldBack = true
+            return
+        }
+        catchUpHeldBack = false
         if (pendingControlEpoch > 0L) {
             prefs.setLastControlSubEpoch(pendingControlEpoch)
             pendingControlEpoch = 0L
@@ -480,6 +498,31 @@ class HeartbeatReceiver @Inject constructor(
         messagesInSync = true
         advanceMessageBaseline(messageCatchUpEpoch)
         heartbeatStore.catchUpFinished()
+    }
+
+    /** The last failed event was handled or given up: a catch-up that ended meanwhile counts now. */
+    private suspend fun releaseHeldCatchUp() {
+        if (catchUpHeldBack && failedInboundEvents.isEmpty()) completeCatchUp(SUB_ID_CATCHUP)
+    }
+
+    /** Stops retrying events that have failed for [FAILED_EVENT_HOLD_MS]. */
+    private suspend fun giveUpOnOldFailures() {
+        if (failedInboundEvents.isEmpty()) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val old = failedInboundEvents.values.filter { now - it.sinceMs >= FAILED_EVENT_HOLD_MS }
+        if (old.isEmpty()) return
+        old.forEach {
+            Log.w(TAG, "Giving up on event ${it.event.id} (kind ${it.event.kind})")
+            relayClient.abandonInbound(it.event, it.wrapId)
+            val _ = failedInboundEvents.remove(it.event.id)
+        }
+        try {
+            releaseHeldCatchUp()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to save catch-up checkpoint", e)
+        }
     }
 
     /**

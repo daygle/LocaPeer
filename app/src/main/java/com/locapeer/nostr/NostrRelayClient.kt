@@ -497,8 +497,14 @@ class NostrRelayClient @Inject constructor(
         }
     }
 
-    /** A handler succeeded, so a later failure starts again with the short retry delay. */
-    internal fun inboundHandled() {
+    /** The caller gave up on [event], delivered inside [wrapId]: no replay is asked for or let through. */
+    internal fun abandonInbound(event: NostrEvent, wrapId: String) = synchronized(recentEventLock) {
+        retryInboundEvents -= (event.pubkey to event.id)
+        retryInboundWraps -= wrapId
+    }
+
+    /** No failed event is left, so a later failure starts again with the short retry delay. */
+    internal fun inboundRecovered() {
         synchronized(retryReplayLock) { retryReplayAttempts = 0 }
     }
 
@@ -1362,6 +1368,9 @@ class NostrRelayClient @Inject constructor(
                 if (removed || !isConnected ||
                     android.os.SystemClock.elapsedRealtime() < outboxPausedUntilMs) return false
                 removeExpiredAcks()
+                // Rows the relay never answered would otherwise fill the window, and this flush
+                // would wait here, polling, until the socket closed. They stay in the outbox.
+                acks.releaseTimedOutRows(android.os.SystemClock.elapsedRealtime())
                 if (acks.inFlightCount() < OUTBOX_FLUSH_WINDOW) return true
                 delay(OUTBOX_WINDOW_POLL_MS)
             }

@@ -622,6 +622,7 @@
     <string name="geo_empty_title">કોઈ જીઓફેન્સ નથી</string>
     <string name="geo_empty_sub">જીઓફેન્સ વિસ્તાર બનાવવા માટે + પર ટેપ કરો, પછી તેમના શેરિંગ સેટિંગ્સમાંથી સંપર્કોને તેને સોંપો.</string>
     <string name="geo_delete_title">જીઓફેન્સ ડીલીટ કરવો છે?</string>
+    <string name="geo_delete_failed">જીઓફેન્સ ડીલીટ કરી શકાયો નથી. ફરી પ્રયાસ કરો.</string>
     <string name="geo_delete_simple">\"%1$s\" ડીલીટ કરવા છે?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d સંપર્કને સોંપેલ છે. તેને ડીલીટ કરવાથી તે સોંપણીઓ પણ દૂર થઈ જશે.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">અંતિમ પુષ્ટિ</string>
     <string name="settings_erase_identity_final_message">બધું ભૂંસીને નવી ઓળખ સાથે ફરી શરૂ કરવું? આ પાછું વાળી શકાતું નથી. જો આ ઓળખ આગળ જરૂરી થઈ શકે, તો પહેલાં એન્ક્રિપ્ટેડ બૅકઅપ નિકાસ કરો.</string>
     <string name="settings_erase_identity_confirm">ભૂંસો અને ફરી શરૂ કરો</string>
+    <string name="settings_erase_identity_failed_title">ભૂંસવાનું પૂરું થયું નથી</string>
+    <string name="settings_erase_identity_failed_message">કેટલોક ડેટા ભૂંસી શકાયો નથી અને તે હજી આ ડિવાઇસ પર હોઈ શકે છે. સ્ટોરેજ ખાલી કરવાથી મદદ મળી શકે છે.</string>
     <string name="toast_now_supervised">હવે %1$s દેખરેખ રાખે છે</string>
     <string name="toast_already_supervised">પહેલેથી દેખરેખ હેઠળ છે; તેના બદલે આ વિનંતી નકારો</string>
     <string name="toast_declined_supervision_invite">%1$s તરફથી દેખરેખ વિનંતી નકારાઈ</string>

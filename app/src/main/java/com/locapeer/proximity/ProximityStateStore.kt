@@ -16,8 +16,9 @@ import javax.inject.Singleton
 // engine bookkeeping.
 // A damaged file is replaced: every read of it fails, which would stop proximity alerts for good. The
 // state it held is only seeded again.
+internal const val PROXIMITY_STATE_STORE = "locapeer_proximity_state"
 private val Context.proximityStateStore by preferencesDataStore(
-    name = "locapeer_proximity_state",
+    name = PROXIMITY_STATE_STORE,
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
@@ -47,11 +48,6 @@ class ProximityStateStore @Inject constructor(@ApplicationContext private val co
             .map { it.name }
             .filter { it.startsWith(KEY_PREFIX) }
             .mapTo(mutableSetOf()) { it.removePrefix(KEY_PREFIX) }
-
-    /** Drops every peer's state; part of "Delete Identity & Erase All Data". */
-    suspend fun clearAll() {
-        context.proximityStateStore.edit { prefs -> prefs.clear() }
-    }
 
     private fun key(peerId: String) = stringPreferencesKey("$KEY_PREFIX$peerId")
 

@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Nessun geofence</string>
     <string name="geo_empty_sub">Tocca + per creare un\'area geofence, quindi assegna i contatti ad essa dalle loro impostazioni di condivisione.</string>
     <string name="geo_delete_title">Eliminare geofence?</string>
+    <string name="geo_delete_failed">Impossibile eliminare il geofence. Riprova.</string>
     <string name="geo_delete_simple">Eliminare \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" è assegnato a %2$d contatto. Eliminandolo verranno rimosse anche queste assegnazioni.</item>
@@ -1076,6 +1077,8 @@
     <string name="settings_erase_identity">Elimina identità &amp; cancella tutti i dati</string>
     <string name="settings_erase_identity_card">Zona di pericolo</string>
     <string name="settings_erase_identity_confirm">Cancella e riavvia</string>
+    <string name="settings_erase_identity_failed_title">Cancellazione incompleta</string>
+    <string name="settings_erase_identity_failed_message">Non è stato possibile cancellare alcuni dati, che potrebbero essere ancora su questo dispositivo. Liberare spazio di archiviazione può aiutare.</string>
     <string name="settings_erase_identity_final_message">Cancellare tutto e riavviare con una nuova identità? Non si può annullare. Se potresti voler riavere questa identità, esporta prima un backup cifrato.</string>
     <string name="settings_erase_identity_final_title">Conferma finale</string>
     <string name="settings_erase_identity_message">Questo elimina definitivamente la tua coppia di chiavi Nostr, tutti i contatti, i georecinti, la cronologia posizione, i messaggi e le impostazioni da questo dispositivo. I contatti non vengono avvisati e le loro copie restano intatte. Nessuna richiesta di cancellazione viene inviata: per avvisare un peer, usa prima «Rimuovi ed elimina i messaggi delle cerchie» su ciascun contatto.</string>

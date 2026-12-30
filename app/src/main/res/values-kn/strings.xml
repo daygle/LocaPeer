@@ -622,6 +622,7 @@
     <string name="geo_empty_title">ಯಾವುದೇ ಜಿಯೋಫೆನ್ಸ್‌ಗಳಿಲ್ಲ</string>
     <string name="geo_empty_sub">ಜಿಯೋಫೆನ್ಸ್ ಪ್ರದೇಶವನ್ನು ರಚಿಸಲು + ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ ಅವರ ಹಂಚಿಕೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ಸಂಪರ್ಕಗಳನ್ನು ಅದಕ್ಕೆ ನಿಯೋಜಿಸಿ.</string>
     <string name="geo_delete_title">ಜಿಯೋಫೆನ್ಸ್ ಅಳಿಸಬೇಕೇ?</string>
+    <string name="geo_delete_failed">ಜಿಯೋಫೆನ್ಸ್ ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="geo_delete_simple">\"%1$s\" ಅಳಿಸಬೇಕೇ?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" ಅನ್ನು %2$d ಸಂಪರ್ಕಕ್ಕೆ ನಿಯೋಜಿಸಲಾಗಿದೆ. ಅದನ್ನು ಅಳಿಸುವುದರಿಂದ ಆ ನಿಯೋಜನೆಗಳೂ ದೂರವಾಗುತ್ತವೆ.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">ಅಂತಿಮ ದೃಢೀಕರಣ</string>
     <string name="settings_erase_identity_final_message">ಎಲ್ಲವನ್ನೂ ಅಳಿಸಿ ಹೊಸ ಗುರುತಿನೊಂದಿಗೆ ಮರುಪ್ರಾರಂಭಿಸಬೇಕೆ? ಇದನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗದು. ಈ ಗುರುತು ಮುಂದೆ ಬೇಕಾಗಬಹುದು ಎಂದು ಭಾವಿಸಿದರೆ, ಮೊದಲು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಬ್ಯಾಕಪ್ ರಫ್ತು ಮಾಡಿ.</string>
     <string name="settings_erase_identity_confirm">ಅಳಿಸಿ ಮತ್ತು ಮರುಪ್ರಾರಂಭಿಸಿ</string>
+    <string name="settings_erase_identity_failed_title">ಅಳಿಸುವಿಕೆ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ</string>
+    <string name="settings_erase_identity_failed_message">ಕೆಲವು ಡೇಟಾವನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಅದು ಇನ್ನೂ ಈ ಸಾಧನದಲ್ಲಿ ಇರಬಹುದು. ಸಂಗ್ರಹಣೆ ಸ್ಥಳವನ್ನು ಖಾಲಿ ಮಾಡುವುದು ಸಹಾಯ ಮಾಡಬಹುದು.</string>
     <string name="toast_now_supervised">ಈಗ %1$s ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡುತ್ತಿದ್ದಾರೆ</string>
     <string name="toast_already_supervised">ಈಗಾಗಲೇ ಮೇಲ್ವಿಚಾರಣೆಯಲ್ಲಿದೆ; ಬದಲಾಗಿ ಈ ವಿನಂತಿಯನ್ನು ನಿರಾಕರಿಸಿ</string>
     <string name="toast_declined_supervision_invite">%1$s ಅವರ ಮೇಲ್ವಿಚಾರಣೆ ವಿನಂತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ</string>

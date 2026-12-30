@@ -2,6 +2,7 @@ package com.locapeer.sos
 
 import android.content.Context
 import androidx.core.content.edit
+import com.locapeer.util.clearPreferencesOrThrow
 
 /**
  * Device ids of the contacts who got this device's SOS alerts and don't know yet that it is over. Kept
@@ -22,7 +23,5 @@ internal object AlertedContacts {
     fun remove(context: Context, deviceIds: Set<String>) = prefs(context).edit { deviceIds.forEach { remove(it) } }
 
     /** Empties the store; part of "Delete Identity & Erase All Data". */
-    fun clearAll(context: Context) {
-        check(prefs(context).edit().clear().commit()) { "Could not clear alerted contacts" }
-    }
+    fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
 }

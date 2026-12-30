@@ -622,6 +622,7 @@
     <string name="geo_empty_title">कोणतेही जिओफेन्सेस नाहीत</string>
     <string name="geo_empty_sub">जिओफेन्स क्षेत्र तयार करण्यासाठी + वर टॅप करा, नंतर त्यांच्या शेअरिंग सेटिंग्जमधून संपर्क नियुक्त करा.</string>
     <string name="geo_delete_title">जिओफेन्स हटवायचा?</string>
+    <string name="geo_delete_failed">जिओफेन्स हटवता आला नाही. पुन्हा प्रयत्न करा.</string>
     <string name="geo_delete_simple">\"%1$s\" हटवायचे?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d संपर्कासाठी नियुक्त आहे. ते हटवल्याने त्या नियुक्त्या देखील निघून जातील.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">अंतिम पुष्टी</string>
     <string name="settings_erase_identity_final_message">सर्व पुसून नव्या ओळखीने पुन्हा सुरू करायचे? हे परत करता येणार नाही. ही ओळख पुढे लागू शकते असे वाटल्यास आधी एन्क्रिप्टेड बॅकअप निर्यात करा.</string>
     <string name="settings_erase_identity_confirm">पुसा आणि पुन्हा सुरू करा</string>
+    <string name="settings_erase_identity_failed_title">पुसणे अपूर्ण राहिले</string>
+    <string name="settings_erase_identity_failed_message">काही डेटा पुसता आला नाही आणि तो अजूनही या डिव्हाइसवर असू शकतो. स्टोरेज मोकळे केल्याने मदत होऊ शकते.</string>
     <string name="toast_now_supervised">आता %1$s देखरेख करतात</string>
     <string name="toast_already_supervised">आधीच देखरेखीखाली आहे; त्याऐवजी ही विनंती नाकारा</string>
     <string name="toast_declined_supervision_invite">%1$s यांची देखरेख विनंती नाकारली</string>

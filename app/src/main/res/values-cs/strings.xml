@@ -642,6 +642,7 @@
     <string name="geo_empty_title">Žádné geofence</string>
     <string name="geo_empty_sub">Klepnutím na + vytvořte oblast geofence a poté k ní přiřaďte kontakty v jejich nastavení sdílení.</string>
     <string name="geo_delete_title">Smazat geofence?</string>
+    <string name="geo_delete_failed">Geofence se nepodařilo smazat. Zkuste to znovu.</string>
     <string name="geo_delete_simple">Smazat „%1$s“?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">„%1$s“ je přiřazena %2$d kontaktu. Smazáním se odstraní i tato přiřazení.</item>
@@ -1109,6 +1110,8 @@
     <string name="settings_erase_identity">Smazat identitu a vymazat všechna data</string>
     <string name="settings_erase_identity_card">Nebezpečná zóna</string>
     <string name="settings_erase_identity_confirm">Vymazat a restartovat</string>
+    <string name="settings_erase_identity_failed_title">Vymazání není dokončeno</string>
+    <string name="settings_erase_identity_failed_message">Některá data se nepodařilo vymazat a mohou v tomto zařízení zůstat. Pomoci může uvolnění místa v úložišti.</string>
     <string name="settings_erase_identity_final_message">Vymazat vše a začít s novou identitou? Nejde vrátit zpět. Pokud byste tuto identitu ještě mohli chtít, nejdříve vyexportujte šifrovanou zálohu.</string>
     <string name="settings_erase_identity_final_title">Konečné potvrzení</string>
     <string name="settings_erase_identity_message">Trvale smaže váš klíč Nostr, všechny kontakty, geofence, historii polohy, zprávy a nastavení přístroje. Kontakty nebudou upozorněny a jejich kopie nebudou dotčeny. Žádost o smazání se neposílá - abyste upozornili důvěryhodnou osobu, použijte u ní odděleně „Odebrat a smazat zprávy v kruzích“.</string>

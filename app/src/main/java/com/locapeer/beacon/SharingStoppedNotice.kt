@@ -13,6 +13,7 @@ import com.locapeer.onboarding.PermissionManager
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.AppNotifications
 import com.locapeer.util.backgroundScope
+import com.locapeer.util.clearPreferencesOrThrow
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -102,11 +103,6 @@ class SharingStoppedNotice @Inject constructor(
             context.getSystemService(NotificationManager::class.java).cancel(NOTIF_ID_SHARING_STOPPED)
 
         /** Part of "Delete Identity & Erase All Data". */
-        fun clearAll(context: Context) {
-            check(
-                context.getSharedPreferences(NOTICE_PREFS, Context.MODE_PRIVATE)
-                    .edit().clear().commit()
-            ) { "Could not clear the stopped-sharing notice" }
-        }
+        fun clearAll(context: Context) = clearPreferencesOrThrow(context, NOTICE_PREFS)
     }
 }

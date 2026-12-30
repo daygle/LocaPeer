@@ -3,6 +3,7 @@ package com.locapeer.subscriber
 import android.content.Context
 import androidx.core.content.edit
 import com.locapeer.sharing.SharingSchedule
+import com.locapeer.util.clearPreferencesOrThrow
 
 /**
  * Per-contact "updates stopped on purpose until" times, as told by the contact's own app (in a
@@ -34,12 +35,7 @@ object PeerQuietPeriods {
     }
 
     /** Empties the store; part of "Delete Identity & Erase All Data". */
-    fun clearAll(context: Context) {
-        check(
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().clear().commit()
-        ) { "Could not clear announced pause state" }
-    }
+    fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
 
     private fun parse(value: String?): Pair<Long, Long>? {
         val parts = value?.split(',') ?: return null

@@ -612,6 +612,7 @@
     <string name="geo_empty_title">Kò sí geofence</string>
     <string name="geo_empty_sub">Tẹ + láti ṣẹ̀dá agbègbè geofence, lẹ́yìn náà yan àwọn ojúlùmọ̀ fún un láti inú ètò ìpínpín wọn.</string>
     <string name="geo_delete_title">Pa geofence rẹ́?</string>
+    <string name="geo_delete_failed">A kò lè pa geofence rẹ́. Gbìyànjú lẹ́ẹ̀kan sí i.</string>
     <string name="geo_delete_simple">Pa \"%1$s\" rẹ́?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">O ti tò \"%1$s\" fún àwọn ojúlùmọ̀ %2$d. Ìpajẹ́ rẹ̀ yóò yọ àwọn ìtò náà kúrò pẹ̀lú.</item>
@@ -1078,6 +1079,8 @@
     <string name="settings_erase_identity_final_title">Ìjẹ́rìí ìkẹyìn</string>
     <string name="settings_erase_identity_final_message">Ṣé kí a pa gbogbo rẹ̀ rẹ́ kí a sì tún bẹ̀rẹ̀ pẹ̀lú ìdánimọ̀ tuntun? A kò lè yí èyí padà. Bí o bá rò pé ìwọ yóò nílò ìdánimọ̀ yìí lẹ́yìn náà, kọ́kọ́ gbé àkópamọ́ tí a fi àṣírí pamọ́ jáde.</string>
     <string name="settings_erase_identity_confirm">Pa á rẹ́ kí o sì tún bẹ̀rẹ̀</string>
+    <string name="settings_erase_identity_failed_title">Ìparẹ́ kò parí</string>
+    <string name="settings_erase_identity_failed_message">A kò lè pa àwọn dátà kan rẹ́, wọ́n sì lè wà lórí ẹ̀rọ yìí síbẹ̀. Ṣíṣe àyè sí ibi ìpamọ́ lè ṣèrànwọ́.</string>
     <string name="toast_now_supervised">Nísisìyí %1$s ń tọ́jú rẹ</string>
     <string name="toast_already_supervised">Ó ti wà lábẹ́ àbójútó; kọ̀ ìbéèrè yìí dípò rẹ̀</string>
     <string name="toast_declined_supervision_invite">A kọ̀ ìbéèrè àbójútó láti ọ̀dọ̀ %1$s</string>

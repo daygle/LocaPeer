@@ -612,6 +612,7 @@
     <string name="geo_empty_title">지오펜스 없음</string>
     <string name="geo_empty_sub">+를 탭하여 지오펜스 영역을 만든 다음, 각 연락처의 공유 설정에서 연락처를 할당하세요.</string>
     <string name="geo_delete_title">지오펜스를 삭제할까요?</string>
+    <string name="geo_delete_failed">지오펜스를 삭제하지 못했습니다. 다시 시도하세요.</string>
     <string name="geo_delete_simple">\"%1$s\"을(를) 삭제할까요?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">\"%1$s\"이(가) 연락처 %2$d명에게 할당되어 있습니다. 삭제하면 해당 할당도 제거됩니다.</item>
@@ -1078,6 +1079,8 @@
     <string name="settings_erase_identity_final_title">최종 확인</string>
     <string name="settings_erase_identity_final_message">모든 것을 지우고 새 신원으로 다시 시작할까요? 되돌릴 수 없어요. 이 신원이 나중에 필요할 수도 있다면 먼저 암호화된 백업을 내보내세요.</string>
     <string name="settings_erase_identity_confirm">지우고 다시 시작</string>
+    <string name="settings_erase_identity_failed_title">삭제가 완료되지 않음</string>
+    <string name="settings_erase_identity_failed_message">일부 데이터를 지우지 못했습니다. 아직 이 기기에 남아 있을 수 있습니다. 저장 공간을 확보하면 도움이 될 수 있습니다.</string>
     <string name="toast_now_supervised">지금 %1$s 이(가) 감독하고 있어요</string>
     <string name="toast_already_supervised">이미 감독 중이에요. 대신 이 요청을 거부하세요</string>
     <string name="toast_declined_supervision_invite">%1$s 의 감독 요청을 거부했어요</string>

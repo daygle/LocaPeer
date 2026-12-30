@@ -113,8 +113,7 @@ object AppLocale {
      * process ends right after, and the next one starts in the system language.
      */
     fun eraseStored(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        check(prefs.edit().clear().commit()) { "Could not clear the stored app language" }
+        clearPreferencesOrThrow(context, PREFS_NAME)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.getSystemService(LocaleManager::class.java)?.applicationLocales = LocaleList.getEmptyLocaleList()
         } else {

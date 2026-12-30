@@ -642,6 +642,7 @@
     <string name="geo_empty_title">Brak geoogrodzeń</string>
     <string name="geo_empty_sub">Dotknij +, aby utworzyć obszar geoogrodzenia, a następnie przypisz do niego kontakty w ich ustawieniach udostępniania.</string>
     <string name="geo_delete_title">Usunąć geoogrodzenie?</string>
+    <string name="geo_delete_failed">Nie udało się usunąć geoogrodzenia. Spróbuj ponownie.</string>
     <string name="geo_delete_simple">Usunąć „%1$s”?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">„%1$s” jest przypisane do %2$d kontaktu. Usunięcie skasuje także te przypisania.</item>
@@ -1109,6 +1110,8 @@
     <string name="settings_erase_identity">Usuń tożsamość i wymaż wszystkie dane</string>
     <string name="settings_erase_identity_card">Strefa zagrożenia</string>
     <string name="settings_erase_identity_confirm">Wymaż i uruchom ponownie</string>
+    <string name="settings_erase_identity_failed_title">Wymazywanie nieukończone</string>
+    <string name="settings_erase_identity_failed_message">Niektórych danych nie udało się wymazać i mogą nadal być na tym urządzeniu. Pomóc może zwolnienie miejsca w pamięci.</string>
     <string name="settings_erase_identity_final_message">Wymazać wszystko i zacząć od nowej tożsamości? Tego nie można cofnąć. Jeśli jeszcze możesz chcieć tę tożsamość, najpierw wyeksportuj zaszyfrowaną kopię zapasową.</string>
     <string name="settings_erase_identity_final_title">Ostateczne potwierdzenie</string>
     <string name="settings_erase_identity_message">Nieodwracalnie usunie to Twój klucz Nostr, wszystkie kontakty, geofence, historię lokalizacji, wiadomości i ustawienia tego urządzenia. Kontakty nie zostaną powiadomione, a ich kopie nie będą dotknięte. Żądanie usunięcia nie jest wysyłane - aby ostrzec zaufaną osobę, użyj osobno „Usuń kontakt i wiadomości z kręgów” przy każdym z nich.</string>

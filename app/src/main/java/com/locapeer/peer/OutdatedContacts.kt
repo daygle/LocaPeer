@@ -3,6 +3,7 @@ package com.locapeer.peer
 import android.content.Context
 import androidx.core.content.edit
 import com.locapeer.nostr.ProtocolInfo
+import com.locapeer.util.clearPreferencesOrThrow
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -322,11 +323,6 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
 
     companion object {
         /** Empties the store; part of "Delete Identity & Erase All Data". */
-        fun clearAll(context: Context) {
-            check(
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .edit().clear().commit()
-            ) { "Could not clear outdated-contact state" }
-        }
+        fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
     }
 }

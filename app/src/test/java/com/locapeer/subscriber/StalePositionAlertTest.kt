@@ -15,6 +15,7 @@ import com.locapeer.proximity.ProximityEngine
 import com.locapeer.settings.AppPreferences
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -26,6 +27,8 @@ import org.mockito.stubbing.Answer
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** A heartbeat sent just now can still carry an old position, which must not raise an area alert. */
 @RunWith(AndroidJUnit4::class)
@@ -138,7 +141,7 @@ class StalePositionAlertTest {
         assertEquals("", evaluated(positionAgeSeconds = 0, pinEmoji = "Call me").single().pinEmoji)
     }
 
-    @Test fun `failed location evaluation is retried before the heartbeat is buffered`() = runBlocking {
+    @Test fun `a failed or slow alert costs neither the position nor the events after it`() = runBlocking {
         val peer = PeerEntity(
             deviceId = alex, displayName = "Alex", publicKeyHex = alex, relayUrl = "",
             locationRole = PeerEntity.ROLE_SEND_RECEIVE
@@ -153,7 +156,8 @@ class StalePositionAlertTest {
         })
         val prefs = mock(AppPreferences::class.java, Answer { Unit })
         var geofenceCalls = 0
-        var proximityCalls = 0
+        val proximityAsked = CountDownLatch(1)
+        val ownFix = CountDownLatch(1)
         val store = HeartbeatStore(heartbeatDao, prefs)
         val events = LocationEvents(
             RuntimeEnvironment.getApplication(), heartbeatDao, peerDao, prefs,
@@ -162,7 +166,10 @@ class StalePositionAlertTest {
                 Unit
             }),
             mock(ProximityEngine::class.java, Answer {
-                if (it.method.name == "evaluate") proximityCalls++
+                if (it.method.name == "evaluate") {
+                    proximityAsked.countDown()
+                    ownFix.await(10, TimeUnit.SECONDS)
+                }
                 Unit
             }),
             mock(NotificationManager::class.java), store,
@@ -180,15 +187,61 @@ class StalePositionAlertTest {
             )
         )
         try {
-            events.processEvent(event)
-            fail("A failed location handler must be reported")
+            // Returns although the proximity check still waits for an own fix.
+            withTimeout(5_000) { events.processEvent(event) }
+            assertEquals(1, geofenceCalls)
+            assertEquals(sentAt, store.latestPending(alex)?.timestamp)
+            assertTrue("A failed area alert must not skip proximity", proximityAsked.await(5, TimeUnit.SECONDS))
+        } finally {
+            ownFix.countDown()
+        }
+    }
+
+    @Test fun `a failed SOS alert leaves the event to be replayed`() = runBlocking {
+        val peer = PeerEntity(
+            deviceId = alex, displayName = "Alex", publicKeyHex = alex, relayUrl = "",
+            locationRole = PeerEntity.ROLE_SEND_RECEIVE
+        )
+        val heartbeatDao = mock(HeartbeatDao::class.java, Answer {
+            when (it.method.name) {
+                "countByDeviceAndTimestamp" -> 0
+                "getLatestHeartbeat" -> null
+                else -> Unit
+            }
+        })
+        val prefs = mock(AppPreferences::class.java, Answer { Unit })
+        var posts = 0
+        val store = HeartbeatStore(heartbeatDao, prefs)
+        val events = LocationEvents(
+            RuntimeEnvironment.getApplication(), heartbeatDao,
+            mock(PeerDao::class.java, Answer { if (it.method.name == "getPeer") peer else Unit }), prefs,
+            mock(GeofenceEngine::class.java), mock(ProximityEngine::class.java),
+            mock(NotificationManager::class.java), store,
+            mock(com.locapeer.notifications.NotificationHistory::class.java, Answer {
+                if (it.method.name == "post" && ++posts == 1) error("post failed")
+                null
+            }),
+            mock(com.locapeer.data.dao.NotificationRecordDao::class.java),
+        )
+        val sos = NostrEvent(
+            id = "sos", pubkey = alex, createdAt = sentAt / 1000, kind = NostrEventKind.SOS_ALERT,
+            tags = emptyList(), content = Json.encodeToString(
+                HeartbeatPayload(
+                    deviceId = alex, displayName = "Alex", timestamp = Instant.ofEpochMilli(sentAt).toString(),
+                    lat = 1.0, lng = 1.0, accuracy = 5f, battery = 50, motionState = "WALKING",
+                    expectedIntervalSeconds = 60
+                )
+            )
+        )
+        try {
+            events.processEvent(sos)
+            fail("A failed SOS alert must be reported")
         } catch (e: IllegalStateException) {
-            assertEquals("database unavailable", e.message)
+            assertEquals("post failed", e.message)
         }
         assertEquals(null, store.latestPending(alex))
-        events.processEvent(event)
-        assertEquals(2, geofenceCalls)
-        assertEquals(2, proximityCalls)
+        events.processEvent(sos)
+        assertEquals(2, posts)
         assertEquals(sentAt, store.latestPending(alex)?.timestamp)
     }
 
