@@ -105,7 +105,12 @@ jobs:
         # CodeQL's Kotlin extractor supports compilers only up to some release behind the
         # newest, so the scan compiles with CODEQL_KOTLIN_VERSION instead of gradle.properties'
         # kotlinVersion. Raise it as the CodeQL bundle (tools: linked above) catches up.
-        ./gradlew clean assembleDebug --no-daemon --no-build-cache -PkotlinVersion="$CODEQL_KOTLIN_VERSION"
+        #
+        # Maven Central answers 429 to a busy runner address. Gradle gives up after 3 tries in 3
+        # seconds; 9 tries wait up to about 4 minutes (1, 2, 4... seconds) for a library that
+        # isn't cached yet, such as one just updated.
+        ./gradlew clean assembleDebug --no-daemon --no-build-cache -PkotlinVersion="$CODEQL_KOTLIN_VERSION" \
+          -Dorg.gradle.internal.repository.max.tentatives=9
       env:
         CODEQL_KOTLIN_VERSION: "2.4.21"
 
