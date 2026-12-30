@@ -107,12 +107,23 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
         }
     }
 
+    private fun usedUpRetries(row: Long): Boolean = (timeouts[row] ?: 0) > MAX_UNANSWERED_RETRIES
+
+    /** Whether a flush must leave this row alone: its answer may still come, or it was sent again
+     *  [MAX_UNANSWERED_RETRIES] times on this connection without one. */
+    @Synchronized
+    fun holdsRow(pendingRowId: Long): Boolean = isRowInFlight(pendingRowId) || usedUpRetries(pendingRowId)
+
+    /** Lets every row be sent again, as on a new connection. */
+    @Synchronized
+    fun resetRetries() = timeouts.clear()
+
     /** Releases timed-out rows and returns whether a flush should send any of them again now. Each
-     *  timeout is reported once, and a row at most [MAX_UNANSWERED_RETRIES] times. */
+     *  timeout is reported once. */
     @Synchronized
     fun takeUnansweredRows(nowMs: Long): Boolean {
         releaseTimedOutRows(nowMs)
-        val due = unansweredRows.any { (timeouts[it] ?: 0) <= MAX_UNANSWERED_RETRIES }
+        val due = unansweredRows.any { !usedUpRetries(it) }
         unansweredRows.clear()
         return due
     }

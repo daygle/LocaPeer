@@ -161,7 +161,7 @@ class PendingMessageOutboxTest {
         removeFromOutbox(removed)
 
         val attempts = mutableListOf<String>()
-        dao.flushPendingBatch(batch, Mutex(), isInFlight = { false }) { row ->
+        dao.flushPendingBatch(batch, Mutex(), skip = { false }) { row ->
             val id = row.id()
             attempts += id
             id != "blocked"
@@ -181,7 +181,7 @@ class PendingMessageOutboxTest {
         // The relay answered "rate-limited:" after the second send: the window check refuses.
         var windowOpen = 2
         val attempts = mutableListOf<String>()
-        dao.flushPendingBatch(batch, Mutex(), isInFlight = { false }, beforeSend = { windowOpen-- > 0 }) { row ->
+        dao.flushPendingBatch(batch, Mutex(), skip = { false }, beforeSend = { windowOpen-- > 0 }) { row ->
             attempts += row.id()
             true
         }
@@ -198,7 +198,7 @@ class PendingMessageOutboxTest {
         val attempts = mutableListOf<String>()
 
         db.pendingMessageDao().flushPendingBatch(
-            db.pendingMessageDao().getSendOrder("wss://a", urgentPattern = ""), Mutex(), isInFlight = { inFlight.removeFirst() }
+            db.pendingMessageDao().getSendOrder("wss://a", urgentPattern = ""), Mutex(), skip = { inFlight.removeFirst() }
         ) { row -> attempts.add(row.id()) }
 
         assertEquals(emptyList<String>(), attempts)

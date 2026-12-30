@@ -218,6 +218,20 @@ class UnconfirmedEventTest {
         delay(200)
         assertEquals(1 + MAX_UNANSWERED_RETRIES, relay.eventIds.size)
         assertEquals("it stays queued for the next connection", 1, queued())
+
+        // A flush for a newer message must not take the old one along.
+        app.publishEvent(event(NostrEventKind.ENCRYPTED_DM))
+        until { relay.eventIds.size == 2 + MAX_UNANSWERED_RETRIES }
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        relay.answerProbe()
+        until { relay.eventIds.size == 3 + MAX_UNANSWERED_RETRIES }
+        delay(200)
+        assertEquals(3 + MAX_UNANSWERED_RETRIES, relay.eventIds.size)
+
+        // The user asking for it sends both.
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        app.flushAllPending()
+        until { relay.eventIds.size == 5 + MAX_UNANSWERED_RETRIES }
     }
 
     @Test fun `a queueable event waits for the first relay target`() = runBlocking {

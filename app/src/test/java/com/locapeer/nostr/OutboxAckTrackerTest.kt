@@ -35,7 +35,13 @@ class OutboxAckTrackerTest {
         }
         repeat(MAX_UNANSWERED_RETRIES) { assertTrue(retried()) }
         assertFalse(retried())
+        assertTrue("no flush takes it along", tracker.holdsRow(1))
+        tracker.resetRetries()
+        assertFalse(tracker.holdsRow(1))
+        repeat(MAX_UNANSWERED_RETRIES) { assertTrue(retried()) }
+        assertFalse(retried())
         tracker.drainOnClose()
+        assertFalse(tracker.holdsRow(1))
         assertTrue("a new connection tries again", retried())
     }
 
