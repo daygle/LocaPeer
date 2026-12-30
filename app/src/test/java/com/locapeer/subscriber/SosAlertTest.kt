@@ -172,6 +172,11 @@ class SosAlertTest {
         assertEquals(now - 60 * minute, shown.single().first.`when`)
     }
 
+    @Test fun `an end with an impossible date is too old to tell`() {
+        receiveEnd(Long.MIN_VALUE)
+        assertTrue(shown.isEmpty())
+    }
+
     @Test fun `the end of an earlier SOS leaves the alert of a new one`() {
         receive(now)
         receiveEnd(now - 60 * minute)

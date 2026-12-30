@@ -1080,6 +1080,7 @@ fun BackupSettingsScreen(
     val backupResult by vm.backupResult.collectAsStateWithLifecycle()
     val pendingRestore by vm.pendingRestore.collectAsStateWithLifecycle()
     val restorePasswordError by vm.restorePasswordError.collectAsStateWithLifecycle()
+    val backupUnlocking by vm.backupUnlocking.collectAsStateWithLifecycle()
     val importLauncher = rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri -> uri?.let { vm.loadBackupForRestore(it) } }
@@ -1159,7 +1160,7 @@ fun BackupSettingsScreen(
                 confirmButton = {
                     Button(
                         onClick = { vm.decryptBackupForRestore(passwordInput) },
-                        enabled = passwordInput.isNotBlank()
+                        enabled = passwordInput.isNotBlank() && !backupUnlocking
                     ) { Text(stringResource(R.string.common_unlock)) }
                 },
                 dismissButton = {

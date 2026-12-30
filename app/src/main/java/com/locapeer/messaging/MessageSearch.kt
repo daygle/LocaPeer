@@ -48,12 +48,13 @@ data class MessageHit(
 /** The list a hit belongs to; each is limited on its own, so one can't crowd out another. */
 internal enum class HitSection { CHATS, CIRCLES, ARCHIVED }
 
-internal val MessageHit.section: HitSection
-    get() = when {
-        isArchived -> HitSection.ARCHIVED
-        isCircle -> HitSection.CIRCLES
-        else -> HitSection.CHATS
-    }
+internal val MessageHit.section: HitSection get() = hitSection(isCircle, isArchived)
+
+private fun hitSection(isCircle: Boolean, isArchived: Boolean) = when {
+    isArchived -> HitSection.ARCHIVED
+    isCircle -> HitSection.CIRCLES
+    else -> HitSection.CHATS
+}
 
 /**
  * The newest [MAX_SEARCH_HITS] messages of each section whose text or file name contains [query],
@@ -79,6 +80,9 @@ internal suspend fun findMessages(
             peerById[msg.peerId]?.let { MessageHit(msg, it.displayName, isCircle = false, isArchived = it.isArchived) }
         }
     }
+    // A section without conversations never fills up, so it must not keep the search going.
+    val searched = peerById.values.map { hitSection(isCircle = false, it.isArchived) }.toSet() +
+        circles.map { hitSection(isCircle = true, it.isArchived) }
     val hits = HitSection.entries.associateWith { mutableListOf<MessageHit>() }
     var time = Long.MAX_VALUE
     var id = ""
@@ -91,7 +95,7 @@ internal suspend fun findMessages(
             if (list.size < MAX_SEARCH_HITS) list += hit
         }
         page.lastOrNull()?.let { time = it.timestamp; id = it.id }
-    } while (page.size == SEARCH_PAGE_SIZE && hits.values.any { it.size < MAX_SEARCH_HITS })
+    } while (page.size == SEARCH_PAGE_SIZE && searched.any { hits.getValue(it).size < MAX_SEARCH_HITS })
     return hits.values.flatten()
 }
 

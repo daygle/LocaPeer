@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 /**
  * Backs the relay-management screen: exposes the effective connection status per relay,
- * the user's custom relays and public-relay toggle, and validated mutations. Relay-list
+ * the user's custom relays, the on/off switch of each relay, and validated mutations. Relay-list
  * changes are picked up live by [NostrRelayClient] (it observes the same preferences), so
  * saving here reconfigures connections without an app restart.
  */
@@ -41,8 +41,8 @@ class RelaySettingsViewModel @Inject constructor(
         val url = raw.trim()
         if (!isStorableRelay(url)) return RelayAddResult.INVALID
         val normalized = canonicalRelayUrl(url)
-        val existing = (current + PRIMARY_RELAY + PUBLIC_RELAYS).map { canonicalRelayUrl(it).lowercase() }
-        if (normalized.lowercase() in existing) return RelayAddResult.DUPLICATE
+        val existing = (current + PRIMARY_RELAY + PUBLIC_RELAYS).map(::canonicalRelayUrl)
+        if (normalized in existing) return RelayAddResult.DUPLICATE
         viewModelScope.launch { prefs.updateCustomRelay(normalized, add = true) }
         return RelayAddResult.OK
     }

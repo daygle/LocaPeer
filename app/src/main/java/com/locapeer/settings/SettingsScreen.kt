@@ -423,6 +423,22 @@ internal class SettingsAccessSession {
 
 internal val LocalSettingsAccessSession = staticCompositionLocalOf<SettingsAccessSession?> { null }
 
+/**
+ * [content] behind the same lock as the settings screens, for the screens opened from them. A saved
+ * back stack can bring one of those back in a new session, without the settings screen before it.
+ */
+@Composable
+internal fun SettingsLocked(
+    session: SettingsAccessSession,
+    onNavigateBack: () -> Unit,
+    vm: SettingsViewModel = hiltViewModel(),
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalSettingsAccessSession provides session) {
+        if (settingsAccessGranted(vm, onNavigateBack)) content()
+    }
+}
+
 @Composable
 internal fun settingsAccessGranted(vm: SettingsViewModel, onNavigateBack: (() -> Unit)? = null): Boolean {
     val settings by vm.supervisionSettings.collectAsStateWithLifecycle()

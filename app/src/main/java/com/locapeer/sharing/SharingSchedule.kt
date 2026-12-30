@@ -2,6 +2,8 @@ package com.locapeer.sharing
 
 import com.locapeer.util.AppLocale
 import com.locapeer.util.DisplayFormat
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Calendar
 
 object SharingSchedule {
@@ -82,26 +84,41 @@ object SharingSchedule {
             (previousDaySelected && currentMinute <= endMinute)
     }
 
-    /**
-     * Minutes from (dayIndex, currentMinute) until [isActive] next returns true, or null
-     * when the rules can never match (every rule's day-mask is empty). Returns 0 when the
-     * schedule is active right now. Once outside all windows, only
-     * a selected start minute can reopen one, including overnight windows.
-     */
-    fun minutesUntilNextActive(rules: List<ScheduleRule>, dayIndex: Int, currentMinute: Int): Int? {
-        if (isActive(rules, dayIndex, currentMinute)) return 0
-        val weekMinutes = 7 * 1440
-        var earliest = weekMinutes
-        for (rule in rules) {
-            for (daysAhead in 0..6) {
-                val day = (dayIndex + daysAhead) % 7
-                if (rule.days and (1 shl day) == 0) continue
-                val delta = daysAhead * 1440 + rule.startMinute - currentMinute
-                earliest = minOf(earliest, Math.floorMod(delta, weekMinutes))
-            }
-        }
-        return earliest.takeIf { it < weekMinutes }
+    /** [isActive] for the minute that contains [epochMs] in [zone]. */
+    private fun isActiveAt(rules: List<ScheduleRule>, epochMs: Long, zone: ZoneId): Boolean {
+        val local = Instant.ofEpochMilli(epochMs).atZone(zone)
+        // Monday = 0, matching nowDayMinute().
+        return isActive(rules, local.dayOfWeek.value - 1, local.hour * 60 + local.minute)
     }
+
+    /**
+     * Milliseconds from [nowMs] until [isActive] next returns true in [zone], or null when the
+     * rules can never match (every rule's day-mask is empty). Returns 0 when the schedule is
+     * active right now. This is elapsed time, so a clock change on the way doesn't move the start.
+     */
+    fun msUntilNextActive(rules: List<ScheduleRule>, nowMs: Long, zone: ZoneId): Long? {
+        if (isActiveAt(rules, nowMs, zone)) return 0L
+        return firstActiveMinuteAfter(nowMs, neverActive(rules)) { isActiveAt(rules, it, zone) }?.minus(nowMs)
+    }
+
+    /** A schedule without any day never allows sending: no need to look at every minute. */
+    private fun neverActive(rules: List<ScheduleRule>) = rules.isNotEmpty() && rules.all { it.days and 0b1111111 == 0 }
+
+    /** The first whole minute after [fromMs], within about a week, that [active] allows. */
+    private inline fun firstActiveMinuteAfter(fromMs: Long, never: Boolean, active: (Long) -> Boolean): Long? {
+        if (never) return null
+        // Two hours past a week: when the clocks go back, the same local time next week is more
+        // than seven days away.
+        val searchEnd = fromMs + (7 * 1440 + 120) * MINUTE_MS
+        var t = (fromMs / MINUTE_MS + 1) * MINUTE_MS
+        while (t <= searchEnd) {
+            if (active(t)) return t
+            t += MINUTE_MS
+        }
+        return null
+    }
+
+    private const val MINUTE_MS = 60_000L
 
     /** [quietUntilMs] result for a stop with no resume within a week (e.g. a schedule with no days). */
     const val QUIET_INDEFINITELY = Long.MAX_VALUE
@@ -124,25 +141,20 @@ object SharingSchedule {
         tempEndsAtEpochSeconds: Long?,
         nowMs: Long,
         horizonMs: Long,
-        zone: java.time.ZoneId,
+        zone: ZoneId,
     ): Long {
         if (globalRules.isEmpty() && peerRules.isEmpty()) return 0L
         fun sendingAt(epochMs: Long): Boolean {
             if (tempEndsAtEpochSeconds != null && epochMs / 1000L < tempEndsAtEpochSeconds) return true
-            val local = java.time.Instant.ofEpochMilli(epochMs).atZone(zone)
-            val dayIndex = local.dayOfWeek.value - 1 // Monday = 0, matching nowDayMinute()
-            val minute = local.hour * 60 + local.minute
-            return isActive(globalRules, dayIndex, minute) && isActive(peerRules, dayIndex, minute)
+            return isActiveAt(globalRules, epochMs, zone) && isActiveAt(peerRules, epochMs, zone)
         }
-        val minuteMs = 60_000L
         // Minute boundaries from the next one, so "now" itself (already being sent) doesn't count.
-        val firstMinute = (nowMs / minuteMs + 1) * minuteMs
-        var t = firstMinute
+        var t = (nowMs / MINUTE_MS + 1) * MINUTE_MS
         val horizonEnd = nowMs + horizonMs
         var stopAt = -1L
         while (t <= horizonEnd) {
             if (!sendingAt(t)) { stopAt = t; break }
-            t += minuteMs
+            t += MINUTE_MS
         }
         // A temporary share can end between two ticks, even just before the
         // horizon ends. Resume still occurs on a local minute boundary.
@@ -153,18 +165,8 @@ object SharingSchedule {
             if (!sendingAt(expiry)) stopAt = expiry
         }
         if (stopAt < 0) return 0L
-        // A schedule without any day never allows sending again: no need to look at every minute.
-        fun neverActive(rules: List<ScheduleRule>) = rules.isNotEmpty() && rules.all { it.days and 0b1111111 == 0 }
-        if (neverActive(globalRules) || neverActive(peerRules)) return QUIET_INDEFINITELY
-        // Two hours past a week: when the clocks go back, the same local time next week is more
-        // than seven days away.
-        val searchEnd = stopAt + (7 * 1440 + 120) * minuteMs
-        t = (stopAt / minuteMs + 1) * minuteMs
-        while (t <= searchEnd) {
-            if (sendingAt(t)) return t
-            t += minuteMs
-        }
-        return QUIET_INDEFINITELY
+        val never = neverActive(globalRules) || neverActive(peerRules)
+        return firstActiveMinuteAfter(stopAt, never, ::sendingAt) ?: QUIET_INDEFINITELY
     }
 
     /**

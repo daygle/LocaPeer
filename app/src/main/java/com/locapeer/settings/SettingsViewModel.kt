@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -511,8 +512,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    private val _backupUnlocking = MutableStateFlow(false)
+    /** True while a password is being tried on an encrypted backup, which takes seconds. */
+    val backupUnlocking: StateFlow<Boolean> = _backupUnlocking
+    private var backupUnlockJob: kotlinx.coroutines.Job? = null
+
     /** Attempts to decrypt an encrypted backup using the provided password. */
     fun decryptBackupForRestore(password: String) {
+        if (_backupUnlocking.value) return
         val pending = _pendingRestore.value ?: return
         val backup = pending.backup
         if (backup.ciphertext == null || backup.iv == null || backup.salt == null) {
@@ -526,7 +533,8 @@ class SettingsViewModel @Inject constructor(
             return
         }
 
-        viewModelScope.launch {
+        _backupUnlocking.value = true
+        backupUnlockJob = viewModelScope.launch {
             try {
                 // Base64 decoding can touch the entire backup. Keep it off the UI thread too.
                 val decryptedJson = withContext(Dispatchers.Default) {
@@ -555,9 +563,14 @@ class SettingsViewModel @Inject constructor(
                 }
                 _pendingRestore.value = PendingRestore(decryptedBackup, available, requiresPassword = false)
                 _restorePasswordError.value = null
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Backup decryption failed", e)
                 _restorePasswordError.value = context.getString(com.locapeer.R.string.backup_incorrect_password)
+            } finally {
+                // Once cancelled, the flag may already belong to a newer attempt.
+                if (isActive) _backupUnlocking.value = false
             }
         }
     }
@@ -915,6 +928,9 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun dismissPendingRestore() {
+        // A late result would open the dialog again.
+        backupUnlockJob?.cancel()
+        _backupUnlocking.value = false
         _pendingRestore.value = null
         _restorePasswordError.value = null
     }

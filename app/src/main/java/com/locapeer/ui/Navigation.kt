@@ -54,6 +54,7 @@ import com.locapeer.settings.SecuritySettingsScreen
 import com.locapeer.settings.SettingsScreen
 import com.locapeer.settings.LocalSettingsAccessSession
 import com.locapeer.settings.SettingsAccessSession
+import com.locapeer.settings.SettingsLocked
 import com.locapeer.settings.UnitsDisplaySettingsScreen
 import com.locapeer.contacts.ContactsScreen
 import com.locapeer.circles.CircleEditScreen
@@ -483,7 +484,9 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                com.locapeer.notifications.NotificationHistoryScreen(onNavigateBack = { navController.popBackStack() })
+                SettingsLocked(settingsAccess, onNavigateBack = { navController.popBackStack() }) {
+                    com.locapeer.notifications.NotificationHistoryScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
             composable(
                 "queued-messages",
@@ -492,7 +495,9 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                QueuedMessagesScreen(onNavigateBack = { navController.popBackStack() })
+                SettingsLocked(settingsAccess, onNavigateBack = { navController.popBackStack() }) {
+                    QueuedMessagesScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
             composable(
                 "settings/backup",
@@ -512,6 +517,8 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
+                // Not locked: the "sharing stopped" notice opens this, and a permission taken away
+                // must be fixable without waiting for the supervisor.
                 PermissionsScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable(
@@ -825,10 +832,12 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                CustomizeNavScreen(
-                    prefs = prefs,
-                    onNavigateBack = { navController.popBackStack() }
-                )
+                SettingsLocked(settingsAccess, onNavigateBack = { navController.popBackStack() }) {
+                    CustomizeNavScreen(
+                        prefs = prefs,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
             }
             composable(
                 "relays",
@@ -837,9 +846,9 @@ fun LocaPeerNavHost(
                 popEnterTransition = { slidePopEnter },
                 popExitTransition = { slidePopExit }
             ) {
-                RelaySettingsScreen(
-                    onNavigateBack = { navController.popBackStack() }
-                )
+                SettingsLocked(settingsAccess, onNavigateBack = { navController.popBackStack() }) {
+                    RelaySettingsScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
             composable(
                 "pending-requests",

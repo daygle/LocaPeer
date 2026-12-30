@@ -57,6 +57,9 @@ internal class AppVersionSightings {
         modernAt[pubkey.lowercase()] = createdAtSec
     }
 
+    /** The date of the newest gift-wrapped event seen from [pubkey]. */
+    fun modernAt(pubkey: String): Long? = modernAt[pubkey.lowercase()]
+
     /** Records an old-format event. True when the stored sightings changed. */
     fun sawLegacy(pubkey: String, createdAtSec: Long): Boolean {
         val key = pubkey.lowercase()
@@ -174,9 +177,9 @@ internal class ProtocolSightings {
  * Fed by [com.locapeer.subscriber.HeartbeatReceiver].
  *
  * Both kinds of sighting that decide a mark survive restarts: the old-release ones, and the
- * current-release one that cleared a mark. Without the second, an old receipt the next start's
- * catch-up delivers would mark an updated contact again, and their gift-wrapped events, already
- * seen, would not come back to clear it.
+ * current-release one that cleared a mark or kept an old event from making one. Without the
+ * second, an old receipt the next start's catch-up delivers would mark an updated contact again,
+ * and their gift-wrapped events, already seen, would not come back to clear it.
  */
 @Singleton
 class OutdatedContacts @Inject constructor(@ApplicationContext context: Context) {
@@ -253,12 +256,23 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
     /** A known contact sent an old-format event dated [createdAtSec]. */
     fun sawLegacy(pubkey: String, createdAtSec: Long) = synchronized(lock) {
         val now = nowSec()
-        if (createdAtSec >= now - OUTDATED_SIGHTING_MAX_AGE_S && sightings.sawLegacy(pubkey, createdAtSec)) {
+        val recent = createdAtSec >= now - OUTDATED_SIGHTING_MAX_AGE_S
+        if (recent && sightings.sawLegacy(pubkey, createdAtSec)) {
             prefs.edit { putLong(LEGACY_PREFIX + pubkey.lowercase(), createdAtSec) }
             publish(now)
         } else {
+            if (recent) storeOverrulingModern(pubkey, createdAtSec)
             refreshIfDue(now)
         }
+    }
+
+    // The probe delivers the same old event again after a restart, when the newer gift-wrapped one
+    // that overruled it is no longer in memory.
+    private fun storeOverrulingModern(pubkey: String, legacyAtSec: Long) {
+        val modernAt = sightings.modernAt(pubkey) ?: return
+        val key = MODERN_PREFIX + pubkey.lowercase()
+        if (modernAt < legacyAtSec || prefs.getLong(key, Long.MIN_VALUE) >= legacyAtSec) return
+        prefs.edit { putLong(key, modernAt) }
     }
 
     /** [pubkey] sent a gift-wrapped event dated [createdAtSec]. */

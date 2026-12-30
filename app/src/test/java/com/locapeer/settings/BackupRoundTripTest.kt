@@ -28,6 +28,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,6 +42,9 @@ import org.mockito.Mockito.`when`
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Contacts' proximity alerts, and the map's style, through a real export file and back. */
 @RunWith(AndroidJUnit4::class)
@@ -67,9 +71,9 @@ class BackupRoundTripTest {
     private fun preferences(settings: AppSettings = AppSettings()): AppPreferences =
         mock(AppPreferences::class.java).also { `when`(it.settings).thenReturn(flowOf(settings)) }
 
-    private fun viewModel(db: AppDatabase, prefs: AppPreferences = preferences()): SettingsViewModel {
+    private fun viewModel(db: AppDatabase, prefs: AppPreferences = preferences(), crypto: CryptoUtils = CryptoUtils()): SettingsViewModel {
         return SettingsViewModel(
-            context, prefs, mock(KeyManager::class.java), CryptoUtils(),
+            context, prefs, mock(KeyManager::class.java), crypto,
             db.peerDao(), db.geofenceDao(), db.geofenceAssignmentDao(), db.geofenceAnnouncementDao(),
             db.heartbeatDao(), db.messageDao(), db.messageReactionDao(), db.peerSharingConfigDao(),
             db.proximityAlertDao(), mock(QrCodeGenerator::class.java), mock(SupervisedModeManager::class.java),
@@ -83,11 +87,12 @@ class BackupRoundTripTest {
     private fun export(
         db: AppDatabase,
         prefs: AppPreferences = preferences(),
-        section: BackupSection = BackupSection.CONTACTS
+        section: BackupSection = BackupSection.CONTACTS,
+        password: String? = null
     ): File {
         val file = folder.newFile()
         val vm = viewModel(db, prefs)
-        vm.exportBackup(Uri.fromFile(file), setOf(section))
+        vm.exportBackup(Uri.fromFile(file), setOf(section), password)
         awaitTrue { vm.backupResult.value != null }
         assertFalse(vm.backupResult.value!!.isError)
         return file
@@ -165,6 +170,58 @@ class BackupRoundTripTest {
             restoreSettings(export(device(), preferences(AppSettings(pinEmoji = emoji)), BackupSection.SETTINGS), prefs)
             runBlocking { verify(prefs).setPinEmoji(emoji) }
         }
+    }
+
+    /** Key derivation that waits for [release], so a test can act while a password is being tried. */
+    private class SlowCrypto {
+        val release = CountDownLatch(1)
+        val started = AtomicInteger()
+        val finished = AtomicInteger()
+        val utils: CryptoUtils = mock(CryptoUtils::class.java) { call ->
+            if (call.method.name == "deriveBackupKey") {
+                started.incrementAndGet()
+                release.await(10, TimeUnit.SECONDS)
+            }
+            call.callRealMethod().also { if (call.method.name == "deriveBackupKey") finished.incrementAndGet() }
+        }
+    }
+
+    private fun unlocking(crypto: SlowCrypto): SettingsViewModel {
+        val file = export(device(), section = BackupSection.SETTINGS, password = "secret")
+        val vm = viewModel(device(), crypto = crypto.utils)
+        vm.loadBackupForRestore(Uri.fromFile(file))
+        awaitTrue { vm.pendingRestore.value != null }
+        vm.decryptBackupForRestore("secret")
+        awaitTrue { crypto.started.get() == 1 }
+        assertTrue(vm.backupUnlocking.value)
+        return vm
+    }
+
+    @Test
+    fun `tapping Unlock again tries the password once`() {
+        val crypto = SlowCrypto()
+        val vm = unlocking(crypto)
+        vm.decryptBackupForRestore("secret")
+        crypto.release.countDown()
+        awaitTrue { vm.pendingRestore.value?.requiresPassword == false }
+        awaitTrue { !vm.backupUnlocking.value }
+        assertEquals(1, crypto.started.get())
+    }
+
+    @Test
+    fun `cancelling while the password is tried does not open the restore again`() {
+        val crypto = SlowCrypto()
+        val vm = unlocking(crypto)
+        vm.dismissPendingRestore()
+        assertFalse(vm.backupUnlocking.value)
+        crypto.release.countDown()
+        awaitTrue { crypto.finished.get() == 1 }
+        repeat(40) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+        assertNull(vm.pendingRestore.value)
+        assertNull(vm.restorePasswordError.value)
     }
 
     private fun restoreSettings(file: File, prefs: AppPreferences) {

@@ -155,6 +155,7 @@ class TipJar internal constructor(
             .apply { offer.offerToken?.let(::setOfferToken) }
             .build()
         _state.update { it.copy(notice = null) }
+        val wasOutstanding = outstanding
         // Before the sheet opens, so a payment made just before the process dies is still finished.
         outstanding = true
         val result = billing.launchBillingFlow(
@@ -162,7 +163,10 @@ class TipJar internal constructor(
             BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(product)).build(),
         )
         // Any later outcome arrives in onPurchasesUpdated.
-        if (result.responseCode != BillingResponseCode.OK) onPurchasesUpdated(result, null)
+        if (result.responseCode == BillingResponseCode.OK) return
+        // The sheet never opened, so there is no payment to look for unless Play says there is one.
+        if (result.responseCode != BillingResponseCode.ITEM_ALREADY_OWNED) outstanding = wasOutstanding
+        onPurchasesUpdated(result, null)
     }
 
     private fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {

@@ -66,6 +66,16 @@ class AlertScheduleStartTest {
     }
 
     @Test
+    fun `a start the clocks skip is the moment they go forward`() {
+        val zone = ZoneId.of("Europe/Berlin")
+        val rule = ScheduleRule("a", startMinute = 150, endMinute = 360) // 02:30-06:00
+        val threeOClock = LocalDateTime.of(2026, 3, 29, 3, 0).atZone(zone).toInstant().toEpochMilli()
+        for (minutes in listOf(0, 10, 120)) {
+            assertEquals(threeOClock, currentWindowStartMs(listOf(rule), threeOClock + minutes * 60_000L, zone))
+        }
+    }
+
+    @Test
     fun `only the first decided look after the start is due`() {
         val rules = listOf(windowAroundNow(startedMinutesAgo = 10))
         val now = System.currentTimeMillis()

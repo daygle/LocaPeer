@@ -63,7 +63,7 @@ class HistoryDayWindowTest {
         // the picked end of 03:15, so the window came out empty.
         val (from, to) = bounds(2 * hour + 30, 3 * hour + 15, springStart, springEnd)
         assertEquals(springStart + 2 * 3_600_000L, from) // 01:00Z, where the gap ends
-        assertEquals(springStart + 2 * 3_600_000L + 15 * 60_000L + 1, to)
+        assertEquals(springStart + 2 * 3_600_000L + 16 * 60_000L, to)
         assertTrue("the window must not be empty", from < to)
     }
 
@@ -71,7 +71,7 @@ class HistoryDayWindowTest {
     fun `a window entirely inside the gap still covers the gap end`() {
         val (from, to) = bounds(2 * hour + 10, 2 * hour + 50, springStart, springEnd)
         assertEquals(springStart + 2 * 3_600_000L, from)
-        assertEquals(from + 1, to)
+        assertEquals(from + 60_000L, to)
     }
 
     @Test
@@ -105,7 +105,16 @@ class HistoryDayWindowTest {
         assertEquals(8 * hour, end)
         val (from, to) = bounds(start, end)
         assertEquals(summerStart, from)
-        assertEquals(summerStart + 8 * 3_600_000L + 1, to)
+        assertEquals(summerStart + 8 * 3_600_000L + 60_000L, to)
+    }
+
+    @Test
+    fun `the last minute picked is included whole`() {
+        val (_, to) = bounds(8 * hour, 10 * hour)
+        val tenOClock = summerStart + 10 * 3_600_000L
+        assertTrue(tenOClock + 59_999L < to)
+        assertEquals(tenOClock + 60_000L, to)
+        assertEquals(summerEnd, bounds(0, MINUTES_PER_DAY - 1).second)
     }
 
     @Test
