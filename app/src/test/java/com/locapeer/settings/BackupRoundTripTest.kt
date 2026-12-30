@@ -15,7 +15,6 @@ import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.ProximityAlertEntity
 import com.locapeer.invite.QrCodeGenerator
 import com.locapeer.nostr.NostrRelayClient
-import com.locapeer.proximity.ProximityStateStore
 import com.locapeer.sharing.SharingPauseNotifier
 import com.locapeer.subscriber.HeartbeatStore
 import com.locapeer.supervised.SupervisedModeManager
@@ -78,7 +77,7 @@ class BackupRoundTripTest {
             db.heartbeatDao(), db.messageDao(), db.messageReactionDao(), db.peerSharingConfigDao(),
             db.proximityAlertDao(), mock(QrCodeGenerator::class.java), mock(SupervisedModeManager::class.java),
             mock(SupervisionInviteResponder::class.java), mock(SupervisionChangeReporter::class.java),
-            mock(WorkManager::class.java), db, mock(ProximityStateStore::class.java),
+            mock(WorkManager::class.java), db,
             mock(SharingPauseNotifier::class.java), mock(NostrRelayClient::class.java),
             HeartbeatStore(db.heartbeatDao(), prefs)
         )

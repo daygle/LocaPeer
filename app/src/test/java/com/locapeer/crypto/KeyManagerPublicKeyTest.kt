@@ -3,6 +3,7 @@ package com.locapeer.crypto
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.security.UnrecoverableKeyException
 
 /**
  * The public key is always derived from the private key, and the stored metadata is repaired when
@@ -43,5 +44,15 @@ class KeyManagerPublicKeyTest {
     @Test
     fun `the same key in another case is kept`() {
         assertFalse(publicKeyNeedsRepair(key.uppercase(), key))
+    }
+
+    @Test
+    fun `a transient unrecoverable-key error does not justify replacing the identity`() {
+        assertFalse(isPermanentIdentityKeyFailure(UnrecoverableKeyException("Keystore is busy")))
+    }
+
+    @Test
+    fun `a missing identity wrap key is permanent`() {
+        assertTrue(isPermanentIdentityKeyFailure(IdentityWrapKeyMissingException()))
     }
 }

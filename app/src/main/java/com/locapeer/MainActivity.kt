@@ -110,6 +110,13 @@ class MainActivity : AppCompatActivity() {
     private val pendingNavTarget = mutableStateOf<NavTarget?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (com.locapeer.settings.IdentityErase.pending(this)) {
+            startActivity(Intent(this, com.locapeer.settings.EraseRecoveryActivity::class.java).addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            ))
+            android.os.Process.killProcess(android.os.Process.myPid())
+            return
+        }
         super.onCreate(savedInstanceState)
         // Adopt a language AppCompat stored for an install that picked one before AppLocale
         // existed: below API 33 AppCompat keeps it in its own store, which is restored by

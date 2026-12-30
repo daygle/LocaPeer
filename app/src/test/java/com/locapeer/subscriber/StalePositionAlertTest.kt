@@ -13,10 +13,12 @@ import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.proximity.ProximityEngine
 import com.locapeer.settings.AppPreferences
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
@@ -31,6 +33,54 @@ import java.time.Instant
 class StalePositionAlertTest {
     private val alex = "a".repeat(64)
     private val sentAt = System.currentTimeMillis()
+
+    @Test fun `failed arrival and tracking notifications are attempted again`() = runBlocking {
+        val peer = PeerEntity(
+            deviceId = alex, displayName = "Alex", publicKeyHex = alex, relayUrl = "",
+            locationRole = PeerEntity.ROLE_SEND_RECEIVE
+        )
+        val dao = mock(HeartbeatDao::class.java, Answer { Unit })
+        val prefs = mock(AppPreferences::class.java, Answer {
+            if (it.method.name == "getSettings") flowOf(com.locapeer.settings.AppSettings(notifyOnTrackingAlerts = true)) else Unit
+        })
+        var failPost = true
+        var posted = 0
+        val events = LocationEvents(
+            RuntimeEnvironment.getApplication(), dao,
+            mock(PeerDao::class.java, Answer { if (it.method.name == "getPeer") peer else Unit }), prefs,
+            mock(GeofenceEngine::class.java), mock(ProximityEngine::class.java),
+            mock(NotificationManager::class.java), HeartbeatStore(dao, prefs),
+            mock(com.locapeer.notifications.NotificationHistory::class.java, Answer {
+                if (it.method.name == "post") {
+                    if (failPost) error("post failed")
+                    posted++
+                }
+                null
+            }), mock(com.locapeer.data.dao.NotificationRecordDao::class.java),
+        )
+        val arrival = NostrEvent(
+            id = "arrival-retry", pubkey = alex, createdAt = sentAt / 1000,
+            kind = NostrEventKind.ARRIVAL, tags = emptyList(),
+            content = Json.encodeToString(com.locapeer.geofence.ArrivalPayload("Home", true, sentAt))
+        )
+        val tracking = NostrEvent(
+            id = "tracking-retry", pubkey = alex, createdAt = sentAt / 1000,
+            kind = NostrEventKind.TRACKING_ALERT, tags = emptyList(),
+            content = Json.encodeToString(TrackingAlertPayload("PROXIMITY", triggerName = "Alex"))
+        )
+        for (event in listOf(arrival, tracking)) {
+            failPost = true
+            try {
+                if (event.kind == NostrEventKind.ARRIVAL) events.processArrival(event) else events.processTrackingAlert(event)
+                fail("Expected a notification failure")
+            } catch (e: IllegalStateException) {
+                assertEquals("post failed", e.message)
+            }
+            failPost = false
+            if (event.kind == NostrEventKind.ARRIVAL) events.processArrival(event) else events.processTrackingAlert(event)
+        }
+        assertEquals(2, posted)
+    }
 
     /** The readings the geofence engine was asked to judge. */
     private fun evaluated(positionAgeSeconds: Long, latest: HeartbeatEntity? = null, pinEmoji: String = ""): List<HeartbeatEntity> = runBlocking {
@@ -86,6 +136,83 @@ class StalePositionAlertTest {
     @Test fun `only a real emoji is taken from a contact`() {
         assertEquals("🐶", evaluated(positionAgeSeconds = 0, pinEmoji = "🐶").single().pinEmoji)
         assertEquals("", evaluated(positionAgeSeconds = 0, pinEmoji = "Call me").single().pinEmoji)
+    }
+
+    @Test fun `failed location evaluation is retried before the heartbeat is buffered`() = runBlocking {
+        val peer = PeerEntity(
+            deviceId = alex, displayName = "Alex", publicKeyHex = alex, relayUrl = "",
+            locationRole = PeerEntity.ROLE_SEND_RECEIVE
+        )
+        val peerDao = mock(PeerDao::class.java, Answer { if (it.method.name == "getPeer") peer else Unit })
+        val heartbeatDao = mock(HeartbeatDao::class.java, Answer {
+            when (it.method.name) {
+                "countByDeviceAndTimestamp" -> 0
+                "getLatestHeartbeat" -> null
+                else -> Unit
+            }
+        })
+        val prefs = mock(AppPreferences::class.java, Answer { Unit })
+        var geofenceCalls = 0
+        var proximityCalls = 0
+        val store = HeartbeatStore(heartbeatDao, prefs)
+        val events = LocationEvents(
+            RuntimeEnvironment.getApplication(), heartbeatDao, peerDao, prefs,
+            mock(GeofenceEngine::class.java, Answer {
+                if (it.method.name == "evaluate" && ++geofenceCalls == 1) error("database unavailable")
+                Unit
+            }),
+            mock(ProximityEngine::class.java, Answer {
+                if (it.method.name == "evaluate") proximityCalls++
+                Unit
+            }),
+            mock(NotificationManager::class.java), store,
+            mock(com.locapeer.notifications.NotificationHistory::class.java),
+            mock(com.locapeer.data.dao.NotificationRecordDao::class.java),
+        )
+        val event = NostrEvent(
+            id = "retry", pubkey = alex, createdAt = sentAt / 1000, kind = NostrEventKind.HEARTBEAT,
+            tags = emptyList(), content = Json.encodeToString(
+                HeartbeatPayload(
+                    deviceId = alex, displayName = "Alex", timestamp = Instant.ofEpochMilli(sentAt).toString(),
+                    lat = 1.0, lng = 1.0, accuracy = 5f, battery = 50, motionState = "WALKING",
+                    expectedIntervalSeconds = 60
+                )
+            )
+        )
+        try {
+            events.processEvent(event)
+            fail("A failed location handler must be reported")
+        } catch (e: IllegalStateException) {
+            assertEquals("database unavailable", e.message)
+        }
+        assertEquals(null, store.latestPending(alex))
+        events.processEvent(event)
+        assertEquals(2, geofenceCalls)
+        assertEquals(2, proximityCalls)
+        assertEquals(sentAt, store.latestPending(alex)?.timestamp)
+    }
+
+    @Test fun `malformed location input is ignored`() = runBlocking {
+        val peer = PeerEntity(
+            deviceId = alex, displayName = "Alex", publicKeyHex = alex, relayUrl = "",
+            locationRole = PeerEntity.ROLE_SEND_RECEIVE
+        )
+        val peerDao = mock(PeerDao::class.java, Answer { if (it.method.name == "getPeer") peer else Unit })
+        val dao = mock(HeartbeatDao::class.java)
+        val prefs = mock(AppPreferences::class.java)
+        val events = LocationEvents(
+            RuntimeEnvironment.getApplication(), dao, peerDao, prefs, mock(GeofenceEngine::class.java),
+            mock(ProximityEngine::class.java), mock(NotificationManager::class.java), HeartbeatStore(dao, prefs),
+            mock(com.locapeer.notifications.NotificationHistory::class.java),
+            mock(com.locapeer.data.dao.NotificationRecordDao::class.java),
+        )
+        val badTime = HeartbeatPayload(
+            deviceId = alex, displayName = "Alex", timestamp = "bad time", lat = 1.0, lng = 1.0,
+            accuracy = 5f, battery = 50, motionState = "WALKING", expectedIntervalSeconds = 60
+        )
+        for (content in listOf("{", Json.encodeToString(badTime))) {
+            events.processEvent(NostrEvent("bad", alex, sentAt / 1000, NostrEventKind.HEARTBEAT, emptyList(), content))
+        }
     }
 
     /** The last position before this one, stamped [aheadMs] later than it was received. */

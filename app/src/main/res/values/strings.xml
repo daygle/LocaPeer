@@ -39,6 +39,8 @@
     <string name="settings_erase_identity_final_title">Final Confirmation</string>
     <string name="settings_erase_identity_final_message">Erase everything and restart with a new identity? This cannot be undone. If you might want this identity again, export an encrypted backup first.</string>
     <string name="settings_erase_identity_confirm">Erase and Restart</string>
+    <string name="settings_erase_identity_failed_title" translatable="false">Erase incomplete</string>
+    <string name="settings_erase_identity_failed_message" translatable="false">Some data could not be erased. The erase has not finished and some old data may remain on this device. Check available storage and device security settings, then try again.</string>
 
     <!-- ── Common / reusable actions ──────────────────────────────────────── -->
     <string name="common_save">Save</string>
@@ -794,6 +796,7 @@
     <string name="geo_empty_title">No geofences</string>
     <string name="geo_empty_sub">Tap + to create a geofence area, then assign contacts to it from their sharing settings.</string>
     <string name="geo_delete_title">Delete Geofence?</string>
+    <string name="geo_delete_failed" translatable="false">Could not delete the area. Try again.</string>
     <string name="geo_delete_simple">Delete \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" is assigned to %2$d contact. Deleting it removes those assignments too.</item>

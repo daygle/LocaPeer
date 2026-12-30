@@ -22,5 +22,7 @@ internal object AlertedContacts {
     fun remove(context: Context, deviceIds: Set<String>) = prefs(context).edit { deviceIds.forEach { remove(it) } }
 
     /** Empties the store; part of "Delete Identity & Erase All Data". */
-    fun clearAll(context: Context) = prefs(context).edit(commit = true) { clear() }
+    fun clearAll(context: Context) {
+        check(prefs(context).edit().clear().commit()) { "Could not clear alerted contacts" }
+    }
 }

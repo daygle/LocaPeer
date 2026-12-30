@@ -14,6 +14,7 @@ import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.HARDCODED_RELAYS
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -138,6 +140,15 @@ private const val OUTBOX_WINDOW_POLL_MS = 50L
 // pauses and is retried on its own, instead of waiting for the next reconnect.
 private const val OUTBOX_RETRY_BASE_MS = 5_000L
 private const val OUTBOX_RETRY_MAX_MS = 300_000L
+// A failed incoming event is released back to the relays after a short delay, so a batch of
+// failures results in one replay instead of one reconnect storm per event. Repeats back off so
+// a permanently failing event cannot hammer the relay.
+private const val INBOUND_RETRY_REPLAY_DELAY_MS = 1_000L
+private const val INBOUND_RETRY_REPLAY_MAX_DELAY_MS = 5 * 60_000L
+// How long the single sender waits before checking again whether a first relay is available.
+private const val OUTGOING_RETRY_WAIT_MS = 5_000L
+// Completed hand-offs are remembered briefly so a caller can await the result after publishing.
+private const val COMPLETED_HANDOFFS_MAX = 512
 // Keep bursts of verified relay events bounded while the ordered downstream collector is busy.
 // The count must comfortably exceed a catch-up replay (the heartbeat catch-up asks for up to
 // 1,000 events), so ordinary restore never trips the overflow path; the byte budget is the real
@@ -208,8 +219,9 @@ internal data class LegacySighting(val pubkey: String, val createdAt: Long)
 private const val LEGACY_SIGHTINGS_BUFFER = 1024
 
 internal sealed interface RelayUpdate {
-    /** [wrappedAt] is the date on the gift wrap, in epoch seconds; see [GiftWrap.wrap]. */
-    data class Event(val event: NostrEvent, val wrappedAt: Long) : RelayUpdate
+    /** [wrappedAt] is the date on the gift wrap, in epoch seconds; see [GiftWrap.wrap].
+     *  [wrapId] is its event id, so a handler can release the wrap for replay after a failure. */
+    data class Event(val event: NostrEvent, val wrappedAt: Long, val wrapId: String = "") : RelayUpdate
     data class CatchUpComplete(val subscriptionId: String) : RelayUpdate
 }
 
@@ -310,17 +322,23 @@ class NostrRelayClient @Inject constructor(
     private sealed interface InboundFrame {
         /** [bytes] is the queue reservation from [incomingEventBytes], kept from enqueue so the
          *  drainer releases exactly what was reserved instead of estimating the event again. */
-        data class Event(val event: NostrEvent, val bytes: Long, val wrappedAt: Long) : InboundFrame
+        data class Event(val event: NostrEvent, val bytes: Long, val wrappedAt: Long, val wrapId: String) : InboundFrame
         data class EndOfPage(val process: suspend () -> Unit) : InboundFrame
     }
 
     private val inboundEvents = Channel<InboundFrame>(INBOUND_EVENT_QUEUE_CAPACITY)
 
-    private class OutgoingEvent(val event: NostrEvent, val queueIfUndelivered: Boolean)
+    private class OutgoingEvent(
+        val event: NostrEvent,
+        val queueIfUndelivered: Boolean,
+        val handoff: CompletableDeferred<Unit>? = null,
+    )
 
     /** Events waiting to be gift-wrapped and sent; see [publishEvent]. Declared before [init],
      *  whose sender coroutine reads it. */
     private val outgoing = Channel<OutgoingEvent>(Channel.UNLIMITED)
+    /** Wakes the sender when a relay was added, so a queueable event waiting for a target retries. */
+    private val outgoingRetry = Channel<Unit>(Channel.CONFLATED)
     private val inboundQueuedBytes = java.util.concurrent.atomic.AtomicLong(0)
     private val inboundQueuedCount = java.util.concurrent.atomic.AtomicInteger(0)
     /** Set when the inbound queue overflows; every relay stops reading until the drainer catches
@@ -428,7 +446,17 @@ class NostrRelayClient @Inject constructor(
     // so they share one bucket here rather than each taking a sender slot in [dedupCache]; the
     // app event inside is deduplicated there by its real author.
     private val openedWraps = EventIdDedupCache(senderCap = OPENED_WRAPS_CAP, globalCap = OPENED_WRAPS_CAP)
+    // Failed incoming events stay retryable: their ids in dedupCache and openedWraps are bypassed
+    // once, and the relay is asked to replay them. Guarded by recentEventLock.
+    private val retryInboundEvents = HashSet<Pair<String, String>>()
+    private val retryInboundWraps = HashSet<String>()
     private var processedSinceLastSave = 0
+    private val retryReplayLock = Any()
+    private var retryReplayJob: Job? = null
+    private var retryReplayAttempts = 0
+    private val handoffLock = Any()
+    private val pendingHandoffs = HashMap<String, CompletableDeferred<Unit>>()
+    private val completedHandoffs = LinkedHashMap<String, CompletableDeferred<Unit>>()
 
     /** [saveNow]: a restart would otherwise handle the event again, as its age doesn't keep it out. */
     internal suspend fun rememberProcessed(event: NostrEvent, saveNow: Boolean = false) {
@@ -443,6 +471,40 @@ class NostrRelayClient @Inject constructor(
         }
         prefs.saveRecentEventIds(snapshot)
     }
+
+    /**
+     * A handler could not process [event] delivered inside [wrapId]. Release its dedup markers
+     * so a relay replay can deliver it again, and ask connected relays to replay their active
+     * subscriptions. The checkpoint owner must keep its sync point until the retry succeeds.
+     */
+    internal fun retryInbound(event: NostrEvent, wrapId: String) {
+        synchronized(recentEventLock) {
+            retryInboundEvents += (event.pubkey to event.id)
+            if (wrapId.isNotEmpty()) retryInboundWraps += wrapId
+        }
+        synchronized(retryReplayLock) {
+            if (retryReplayJob?.isActive == true) return
+            val delayMs = minOf(
+                INBOUND_RETRY_REPLAY_DELAY_MS shl retryReplayAttempts.coerceAtMost(8),
+                INBOUND_RETRY_REPLAY_MAX_DELAY_MS,
+            )
+            retryReplayAttempts++
+            retryReplayJob = scope.launch {
+                delay(delayMs)
+                synchronized(retryReplayLock) { retryReplayJob = null }
+                resubscribeAll(restart = true)
+            }
+        }
+    }
+
+    /** A handler succeeded, so a later failure starts again with the short retry delay. */
+    internal fun inboundHandled() {
+        synchronized(retryReplayLock) { retryReplayAttempts = 0 }
+    }
+
+    /** Caller holds [recentEventLock]. */
+    private fun isKnownInboundLocked(event: NostrEvent): Boolean =
+        (event.pubkey to event.id) !in retryInboundEvents && dedupCache.isKnown(event.pubkey, event.id)
 
     /**
      * When connectivity returns, kick every relay to reconnect at once instead of waiting
@@ -498,14 +560,32 @@ class NostrRelayClient @Inject constructor(
 
     init {
         scope.launch {
-            for (next in outgoing) {
+            // A queueable event that has no relay target yet stays at the head, preserving order.
+            val waiting = ArrayDeque<OutgoingEvent>()
+            while (true) {
+                val next = waiting.firstOrNull() ?: outgoing.receive().also { waiting.addLast(it) }
                 // One bad event must not end the loop: nothing would be sent again.
-                try {
-                    publishNow(next.event, next.queueIfUndelivered)
+                val outcome = try {
+                    publishNow(next.event, next.queueIfUndelivered, tracked = next.handoff != null)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Log.w(TAG, "Could not send kind ${next.event.kind}: ${e.javaClass.simpleName}")
+                    settleHandoff(next, e)
+                    PublishOutcome.DONE
+                }
+                when (outcome) {
+                    PublishOutcome.DONE -> {
+                        waiting.removeFirst()
+                        settleHandoff(next, null)
+                    }
+                    PublishOutcome.NOT_HANDED_OFF -> {
+                        waiting.removeFirst()
+                        settleHandoff(next, IllegalStateException("No relay target is ready"))
+                    }
+                    PublishOutcome.RETRY_LATER -> {
+                        withTimeoutOrNull(OUTGOING_RETRY_WAIT_MS) { outgoingRetry.receive() }
+                    }
                 }
             }
         }
@@ -531,7 +611,7 @@ class NostrRelayClient @Inject constructor(
                 // skipped, so ask every connected relay for them again.
                 if (resume) resubscribeAll()
                 when (frame) {
-                    is InboundFrame.Event -> _updates.emit(RelayUpdate.Event(frame.event, frame.wrappedAt))
+                    is InboundFrame.Event -> _updates.emit(RelayUpdate.Event(frame.event, frame.wrappedAt, frame.wrapId))
                     // This loop is the only consumer of the inbound queue: if one page step
                     // threw, the loop would end, the queue would fill, and no relay event
                     // would be delivered again until the process restarted.
@@ -620,6 +700,7 @@ class NostrRelayClient @Inject constructor(
         } catch (e: Exception) {
             Log.w(TAG, "Failed to prune outbox rows for removed relays", e)
         }
+        wakeOutgoing()
     }
 
     /**
@@ -726,9 +807,19 @@ class NostrRelayClient @Inject constructor(
         val normalized = url.trimEnd('/')
         if (!isValidRelayUrl(normalized)) return
         val conn = addRelay(normalized) ?: return
+        wakeOutgoing()
         if (isStarted) {
             conn.connect()
         }
+    }
+
+    private enum class PublishOutcome {
+        /** Delivered to the relay client, stored for retry, or cannot ever be sent. */
+        DONE,
+        /** Queueable, but relay selection has not provided a target yet: keep it in memory. */
+        RETRY_LATER,
+        /** A tracked event could not be handed off: its owner must keep its stored copy. */
+        NOT_HANDED_OFF,
     }
 
     /**
@@ -736,35 +827,96 @@ class NostrRelayClient @Inject constructor(
      * are queued for a later flush unless [queueIfUndelivered] is false - used for ephemeral signals
      * (typing, live-view requests, live-only locations) that are worthless by the time a connection
      * returns and would only bloat the outbox.
+     *
+     * With [trackHandoff] the caller can await [awaitPublished] and keep its own durable copy until
+     * the relay client has stored the outbox rows or finished sending the event.
      */
-    fun publishEvent(event: NostrEvent, queueIfUndelivered: Boolean = true) {
+    fun publishEvent(event: NostrEvent, queueIfUndelivered: Boolean = true, trackHandoff: Boolean = false) {
         // Sealing and wrapping take two encryptions and two signatures, too slow for the main
         // thread with a media payload, so they run in [init]'s single sender. One consumer keeps
         // events in the order they were published.
-        outgoing.trySend(OutgoingEvent(event, queueIfUndelivered))
+        val handoff = if (trackHandoff) CompletableDeferred<Unit>() else null
+        if (handoff != null) synchronized(handoffLock) { pendingHandoffs[event.id] = handoff }
+        val item = OutgoingEvent(event, queueIfUndelivered, handoff)
+        if (outgoing.trySend(item).isFailure) settleHandoff(item, IllegalStateException("Sender stopped"))
     }
 
-    private suspend fun publishNow(event: NostrEvent, queueIfUndelivered: Boolean) {
+    /** Waits until the relay client has taken durable responsibility for [eventId], or throws. */
+    internal suspend fun awaitPublished(eventId: String) {
+        val handoff = synchronized(handoffLock) {
+            pendingHandoffs[eventId] ?: completedHandoffs[eventId]
+        } ?: throw IllegalStateException("No hand-off for event $eventId")
+        handoff.await()
+    }
+
+    private fun settleHandoff(item: OutgoingEvent, failure: Throwable?) {
+        val handoff = item.handoff ?: return
+        if (failure == null) handoff.complete(Unit) else handoff.completeExceptionally(failure)
+        val id = item.event.id
+        synchronized(handoffLock) {
+            if (pendingHandoffs[id] === handoff) pendingHandoffs.remove(id)
+            completedHandoffs.remove(id)
+            completedHandoffs[id] = handoff
+            if (completedHandoffs.size > COMPLETED_HANDOFFS_MAX) {
+                val iterator = completedHandoffs.entries.iterator()
+                while (completedHandoffs.size > COMPLETED_HANDOFFS_MAX && iterator.hasNext()) {
+                    val _ = iterator.next()
+                    iterator.remove()
+                }
+            }
+        }
+    }
+
+    private fun wakeOutgoing() {
+        outgoingRetry.trySend(Unit)
+    }
+
+    private suspend fun publishNow(
+        event: NostrEvent,
+        queueIfUndelivered: Boolean,
+        tracked: Boolean,
+    ): PublishOutcome {
+        val recipient = GiftWrap.recipientOf(event)
+        if (recipient == null) {
+            Log.w(TAG, "Not sending kind ${event.kind}: it names no recipient to wrap it for")
+            return PublishOutcome.DONE
+        }
+        val targets = relaysFor(recipient, relays.keys.toList(), relayOwners)
+        if (targets.isEmpty()) {
+            return when {
+                !queueIfUndelivered -> PublishOutcome.DONE
+                // Keep a fire-and-forget event in memory until a target appears. A tracked owner
+                // already has its own durable copy and keeps it when told the hand-off failed.
+                tracked -> PublishOutcome.NOT_HANDED_OFF
+                else -> PublishOutcome.RETRY_LATER
+            }
+        }
         val frame = eventFrame(event)
-        val targets = relaysFor(GiftWrap.recipientOf(event), relays.keys.toList(), relayOwners)
         val wrap = when (val outcome = wrapForRelay(event, ephemeral = !queueIfUndelivered)) {
             is WrapOutcome.Ready -> outcome.wrap
-            WrapOutcome.Impossible -> return
+            WrapOutcome.Impossible -> return PublishOutcome.DONE
             WrapOutcome.KeyUnavailable -> {
+                // queueForRetry stores the row before it returns, so the caller may drop its copy.
                 if (queueIfUndelivered) targets.forEach { queueForRetry(it, listOf(frame)) }
-                return
+                return PublishOutcome.DONE
             }
         }
         // An event can wait here while earlier ones are wrapped, and the user can remove its
         // contact meanwhile. Check under the outbox lock, as [queuePending] does, so it cannot
         // reach a relay after [purgeQueuedFor] ran; the removal notices stay exempt.
-        outboxMutex.withLock {
+        return outboxMutex.withLock {
             if (removedRecipients.blocks(frame) { peerDao.getPeer(it) != null }) {
                 Log.d(TAG, "Dropped an outgoing event for a removed contact")
-                return
+                return@withLock PublishOutcome.DONE
             }
-            val rows = if (queueIfUndelivered && outlivesProcess(event.kind)) storeUnsent(targets, frame) else emptyMap()
+            val needsRows = queueIfUndelivered && outlivesProcess(event.kind)
+            val rows = if (needsRows) storeUnsent(targets, frame) else emptyMap()
             sendEvent(targets, wrap, frame, event.id, queueIfUndelivered, rows)
+            if (tracked && needsRows && rows.size != targets.size) {
+                PublishOutcome.NOT_HANDED_OFF
+            } else {
+                PublishOutcome.DONE
+            }
         }
     }
 
@@ -819,8 +971,12 @@ class NostrRelayClient @Inject constructor(
     }.toString()
 
     /** Re-send every active subscription so connected relays replay from their stored history. */
-    private fun resubscribeAll() {
-        relays.values.forEach { relay -> if (relay.isConnected) relay.replaySubscriptions() }
+    private fun resubscribeAll(restart: Boolean = false) {
+        relays.values.forEach { relay ->
+            if (relay.isConnected) {
+                if (restart) relay.replaySubscriptionsFromStart() else relay.replaySubscriptions()
+            }
+        }
     }
 
     /** Sends [wrap] to the relays in [targets]. [frame] is the unwrapped event the outbox keeps
@@ -1001,9 +1157,24 @@ class NostrRelayClient @Inject constructor(
             send(requestFrame(request.wireId, filter))
         }
 
-        fun replaySubscriptions() = synchronized(subsLock) {
+        fun replaySubscriptions() = replay(forceStart = false)
+
+        /** Replays from each subscription's original filter, ignoring any resume or page cursor. */
+        fun replaySubscriptionsFromStart() = replay(forceStart = true)
+
+        private fun replay(forceStart: Boolean) = synchronized(subsLock) {
+            // A reconnect must also replay from the start while a failed event still awaits retry,
+            // so its page or resume cursor cannot skip past it.
+            val restart = forceStart || synchronized(recentEventLock) {
+                retryInboundEvents.isNotEmpty() || retryInboundWraps.isNotEmpty()
+            }
             activeSubscriptions.forEach { (id, filter) ->
-                sendSubscription(id, historyRequests[id]?.filter ?: filter)
+                if (restart) {
+                    forgetLiveProgress(id)
+                    sendSubscription(id, filter)
+                } else {
+                    sendSubscription(id, historyRequests[id]?.filter ?: filter)
+                }
             }
         }
 
@@ -1507,16 +1678,15 @@ class NostrRelayClient @Inject constructor(
                 ok
             }
 
-        /** Settles events assumed delivered, as an OK would; see [OutboxAckTracker.expire]. */
+        /** Settles timed-out live sends, as an OK would; see [OutboxAckTracker.expire].
+         *  Durable entries are never settled here: their outbox row stays for retry. */
         private fun removeExpiredAcks() {
             // Same clock as the stamp in sendTracked. A wall clock set forward would expire
-            // every in-flight send at once, deleting outbox rows for events no relay accepted.
-            val arrived = acks.expire(android.os.SystemClock.elapsedRealtime())
-            if (arrived.isNotEmpty()) scope.launch {
-                arrived.forEach { entry ->
-                    entry.pendingRowId?.let { pendingMessageDao.deleteById(it) }
-                    _okEvents.emit(entry.innerId)
-                }
+            // every in-flight send at once.
+            val expired = acks.expire(android.os.SystemClock.elapsedRealtime())
+                .filter { it.pendingRowId == null }
+            if (expired.isNotEmpty()) scope.launch {
+                expired.forEach { entry -> _okEvents.emit(entry.innerId) }
             }
         }
 
@@ -1672,7 +1842,9 @@ class NostrRelayClient @Inject constructor(
                             // Fast path: skip a wrap already opened (a copy from another relay, a
                             // relay retransmit, a resubscribe replay), so steady-state duplicates
                             // cost neither a signature check nor a decryption.
-                            if (synchronized(recentEventLock) { openedWraps.isKnown(WRAP_BUCKET, wrap.id) }) {
+                            if (synchronized(recentEventLock) {
+                                    wrap.id !in retryInboundWraps && openedWraps.isKnown(WRAP_BUCKET, wrap.id)
+                                }) {
                                 // The id covers the date, so a matching one is as good as the
                                 // signature that was checked when the wrap was first opened.
                                 if (wireId.startsWith(HISTORY_SUBSCRIPTION_PREFIX) &&
@@ -1719,7 +1891,7 @@ class NostrRelayClient @Inject constructor(
                                 return
                             }
                             if (synchronized(recentEventLock) {
-                                    dedupCache.isKnown(event.pubkey, event.id).also {
+                                    isKnownInboundLocked(event).also {
                                         if (it) openedWraps.record(WRAP_BUCKET, wrap.id)
                                     }
                                 }) return
@@ -1735,16 +1907,18 @@ class NostrRelayClient @Inject constructor(
                             }
                             val enqueueState = synchronized(recentEventLock) {
                                 when {
-                                    dedupCache.isKnown(event.pubkey, event.id) -> {
+                                    isKnownInboundLocked(event) -> {
                                         openedWraps.record(WRAP_BUCKET, wrap.id)
                                         0
                                     }
                                     inboundQueuedBytes.get() + queuedBytes <= INBOUND_EVENT_QUEUE_MAX_BYTES &&
-                                        inboundEvents.trySend(InboundFrame.Event(event, queuedBytes, wrap.createdAt)).isSuccess -> {
+                                        inboundEvents.trySend(InboundFrame.Event(event, queuedBytes, wrap.createdAt, wrap.id)).isSuccess -> {
                                         inboundQueuedBytes.addAndGet(queuedBytes)
                                         inboundQueuedCount.incrementAndGet()
                                         dedupCache.record(event.pubkey, event.id)
                                         openedWraps.record(WRAP_BUCKET, wrap.id)
+                                        retryInboundEvents.remove(event.pubkey to event.id)
+                                        retryInboundWraps.remove(wrap.id)
                                         1
                                     }
                                     else -> {

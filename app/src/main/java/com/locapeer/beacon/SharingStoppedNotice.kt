@@ -102,7 +102,11 @@ class SharingStoppedNotice @Inject constructor(
             context.getSystemService(NotificationManager::class.java).cancel(NOTIF_ID_SHARING_STOPPED)
 
         /** Part of "Delete Identity & Erase All Data". */
-        fun clearAll(context: Context) =
-            context.getSharedPreferences(NOTICE_PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
+        fun clearAll(context: Context) {
+            check(
+                context.getSharedPreferences(NOTICE_PREFS, Context.MODE_PRIVATE)
+                    .edit().clear().commit()
+            ) { "Could not clear the stopped-sharing notice" }
+        }
     }
 }

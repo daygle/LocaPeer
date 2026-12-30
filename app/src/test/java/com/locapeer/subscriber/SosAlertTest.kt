@@ -44,6 +44,7 @@ class SosAlertTest {
     private val shown = mutableListOf<Pair<Notification, Boolean>>()
     private val stored = mutableListOf<HeartbeatEntity>()
     private var archivedAt = 0L
+    private var failPost = false
 
     private val heartbeatDao = mock(HeartbeatDao::class.java, Answer { call ->
         when (call.method.name) {
@@ -68,7 +69,10 @@ class SosAlertTest {
         notificationManager = mock(NotificationManager::class.java),
         heartbeatStore = HeartbeatStore(heartbeatDao, prefs),
         notificationHistory = mock(NotificationHistory::class.java, Answer {
-            if (it.method.name == "post") shown += it.getArgument<Notification>(2) to it.getArgument<Boolean>(5)
+            if (it.method.name == "post") {
+                if (failPost) error("notification failed")
+                shown += it.getArgument<Notification>(2) to it.getArgument<Boolean>(5)
+            }
             null
         }),
         notificationRecordDao = mock(NotificationRecordDao::class.java),
@@ -163,6 +167,33 @@ class SosAlertTest {
         receive(now)
         assertEquals("SOS from Alex!", titles().last())
         assertEquals(listOf(true, true, true), shown.map { it.second })
+    }
+
+    @Test fun `a failed late SOS notification remains eligible for replay`() {
+        val sentAt = now - 60 * minute
+        failPost = true
+        try {
+            receive(sentAt)
+            throw AssertionError("Expected notification failure")
+        } catch (e: IllegalStateException) {
+            assertEquals("notification failed", e.message)
+        }
+        failPost = false
+        receive(sentAt)
+        assertEquals(listOf("SOS from Alex!"), titles())
+    }
+
+    @Test fun `a failed SOS end notification remains eligible for replay`() {
+        failPost = true
+        try {
+            receiveEnd(now)
+            throw AssertionError("Expected notification failure")
+        } catch (e: IllegalStateException) {
+            assertEquals("notification failed", e.message)
+        }
+        failPost = false
+        receiveEnd(now)
+        assertEquals(listOf("SOS ended: Alex"), titles())
     }
 
     @Test fun `an SOS that began and ended while this phone was off is told once`() {

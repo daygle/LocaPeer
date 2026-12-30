@@ -125,8 +125,12 @@ internal enum class MapWarning(
         }
 
         /** Part of "Delete Identity & Erase All Data". */
-        fun clearAll(context: Context) =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
+        fun clearAll(context: Context) {
+            check(
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().clear().commit()
+            ) { "Could not clear map warnings" }
+        }
     }
 }
 

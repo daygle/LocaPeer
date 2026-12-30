@@ -68,7 +68,12 @@ private const val MAP_TILE_DATABASE = "mbgl-offline.db"
  * still have the database open, so this is only for the erase, which ends the process right after.
  */
 internal fun deleteMapTileCache(context: Context) {
-    context.filesDir.listFiles { file -> file.name.startsWith(MAP_TILE_DATABASE) }?.forEach { it.delete() }
+    val remaining = context.filesDir.listFiles { file -> file.name.startsWith(MAP_TILE_DATABASE) }
+        ?.filter { file -> file.exists() && (!file.delete() || file.exists()) }
+        .orEmpty()
+    check(remaining.isEmpty()) {
+        "Could not delete map tile cache: ${remaining.joinToString { it.name }}"
+    }
 }
 
 data class PinData(

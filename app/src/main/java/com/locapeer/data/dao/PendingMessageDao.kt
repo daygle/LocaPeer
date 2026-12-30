@@ -61,8 +61,8 @@ interface PendingMessageDao {
      * tag is written from the stored key as it is.
      */
     @Query(
-        "DELETE FROM pending_messages WHERE LOWER(content) LIKE " +
-            "'%[\"p\",\"' || LOWER(:pubkey) || '\"]%' " +
+        "DELETE FROM pending_messages WHERE instr(LOWER(substr(content, 1, 400)), " +
+            "'[\"p\",\"' || LOWER(:pubkey) || '\"]') > 0 " +
             "AND content NOT LIKE :keepPeerRemoved AND content NOT LIKE :keepDeleteMessages " +
             "AND content NOT LIKE :keepDeleteLocation"
     )

@@ -15,6 +15,8 @@ import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.stubbing.Answer
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** The sync point says from when to ask the relays for positions again after a restart. */
@@ -85,6 +87,40 @@ class HeartbeatSyncPointTest {
         failing = false
         withTimeout(5_000) { while (saved.isEmpty()) delay(10) }
         assertEquals(listOf(10_000L), saved)
+    }
+
+    @Test fun `live baseline waits for buffered positions to be written`() = runBlocking {
+        val store = HeartbeatStore(dao, prefs)
+        store.catchUpStarted(at = 10_000, savedEpoch = 1_000)
+        store.catchUpFinished()
+        store.enqueueHeartbeat(position(1), liveOnly = false)
+        store.advanceHeartbeatBaseline(20_000)
+        assertEquals(listOf(10_000L), saved)
+        failing = false
+        withTimeout(5_000) { while (saved.size < 2) delay(10) }
+        assertEquals(listOf(10_000L, 20_000L), saved)
+    }
+
+    @Test fun `invalidating catch-up during its final write prevents checkpoint advance`() = runBlocking {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val blocking = mock(HeartbeatDao::class.java, Answer {
+            if (it.method.name == "insertAllForExistingPeersReplacing") {
+                entered.countDown()
+                check(release.await(5, TimeUnit.SECONDS))
+            }
+            Unit
+        })
+        val store = HeartbeatStore(blocking, prefs)
+        store.catchUpStarted(at = 10_000, savedEpoch = 1_000)
+        store.enqueueHeartbeat(position(1), liveOnly = false)
+        val finish = launch(Dispatchers.IO) { store.catchUpFinished() }
+        assertTrue(entered.await(5, TimeUnit.SECONDS))
+        val invalidate = launch(Dispatchers.IO) { store.catchUpNeeded() }
+        delay(100)
+        release.countDown()
+        joinAll(finish, invalidate)
+        assertEquals(emptyList<Long>(), saved)
     }
 
     @Test fun `two events at once never save the older one last`() = runBlocking {

@@ -117,7 +117,10 @@ internal class DurableRelayQueue<T>(
 
     private suspend fun publish(item: T, event: NostrEvent) {
         relayUrl(item).takeIf { it.isNotBlank() }?.let(relayClient::connect)
-        relayClient.publishEvent(event)
+        relayClient.publishEvent(event, trackHandoff = true)
+        // Keep the stored item until the relay client has stored its outbox rows (or finished
+        // sending it). A process death before that hand-off must not lose the item.
+        relayClient.awaitPublished(event.id)
         onPublished(item)
     }
 

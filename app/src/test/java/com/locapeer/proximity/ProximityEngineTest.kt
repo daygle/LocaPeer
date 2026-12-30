@@ -20,6 +20,7 @@ import com.locapeer.notifications.ContactAlerts
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
@@ -84,6 +85,62 @@ class ProximityEngineTest {
 
     private fun field(name: String) =
         ProximityEngine::class.java.getDeclaredField(name).apply { isAccessible = true }
+
+    @Test
+    fun `failed notification is retried for the same position`() = runBlocking {
+        var attempts = 0
+        val failingAlerts = mock(ContactAlerts::class.java) { call ->
+            if (call.method.name == "show" && ++attempts == 1) error("post failed")
+            null
+        }
+        `when`(dao.getAll()).thenReturn(emptyFlow())
+        `when`(store.read(peerId)).thenReturn(ProximityPeerState(nearby = false, lastNotifiedAtMs = 0L))
+        `when`(dao.getForPeer(peerId)).thenReturn(ProximityAlertEntity(peerId))
+        val engine = ProximityEngine(RuntimeEnvironment.getApplication(), dao, store, failingAlerts)
+        field("cachedOwnLocation").set(engine, ownFix(accuracyM = 10f))
+        field("lastOwnLocationFetchAt").set(engine, SystemClock.elapsedRealtime())
+        val beat = besideUs()
+        try {
+            engine.evaluate(beat)
+            fail("notification failure must reach the receiver")
+        } catch (e: IllegalStateException) {
+            assertEquals("post failed", e.message)
+        }
+        engine.evaluate(beat)
+        engine.evaluate(beat)
+        assertEquals(2, attempts)
+        assertEquals(1, mockingDetails(failingAlerts).invocations.count { it.method.name == "tellPeer" })
+    }
+
+    @Test
+    fun `a state save failure after posting does not repeat the alert on replay`() = runBlocking {
+        var saveAttempts = 0
+        val failingStore = mock(ProximityStateStore::class.java) { call ->
+            when (call.method.name) {
+                "read" -> ProximityPeerState(nearby = false, lastNotifiedAtMs = 0L)
+                "save" -> {
+                    if (++saveAttempts == 1) error("save failed")
+                    null
+                }
+                else -> null
+            }
+        }
+        `when`(dao.getAll()).thenReturn(emptyFlow())
+        `when`(dao.getForPeer(peerId)).thenReturn(ProximityAlertEntity(peerId))
+        val engine = ProximityEngine(RuntimeEnvironment.getApplication(), dao, failingStore, alerts)
+        field("cachedOwnLocation").set(engine, ownFix(accuracyM = 10f))
+        field("lastOwnLocationFetchAt").set(engine, SystemClock.elapsedRealtime())
+        val beat = besideUs()
+        try {
+            engine.evaluate(beat)
+            fail("save failure must reach the receiver")
+        } catch (e: IllegalStateException) {
+            assertEquals("save failed", e.message)
+        }
+        engine.evaluate(beat)
+        assertEquals(2, saveAttempts)
+        assertEquals(1, alertsShown())
+    }
 
     @Test
     fun `an arrival is reported although another alert changes meanwhile`() {

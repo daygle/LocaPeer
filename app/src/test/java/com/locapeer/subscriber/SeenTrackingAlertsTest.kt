@@ -25,6 +25,15 @@ class SeenTrackingAlertsTest {
     }
 
     @Test
+    fun `a failed alert can be forgotten without losing newer events`() {
+        assertTrue(SeenArrivals.acceptTrackingAlert(context, "alex", "event-1", createdAt = 200))
+        assertTrue(SeenArrivals.acceptTrackingAlert(context, "alex", "event-2", createdAt = 201))
+        SeenArrivals.forget(context, "alex", "event-1", tracking = true)
+        assertTrue(SeenArrivals.acceptTrackingAlert(context, "alex", "event-1", createdAt = 200))
+        assertFalse(SeenArrivals.acceptTrackingAlert(context, "alex", "event-2", createdAt = 201))
+    }
+
+    @Test
     fun `tracking alerts and arrivals do not hide each other, and both go with the contact`() {
         assertTrue(SeenArrivals.acceptTrackingAlert(context, "alex", "event-1", createdAt = 200))
         assertTrue(SeenArrivals.accept(context, "alex", "event-1", "Home", createdAt = 200))

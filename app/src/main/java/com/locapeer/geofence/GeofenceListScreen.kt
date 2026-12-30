@@ -88,6 +88,7 @@ private fun GlobalGeofencesScreen(
     var editingArea by remember { mutableStateOf<GeofenceEntity?>(null) }
     var tellingArea by remember { mutableStateOf<GeofenceEntity?>(null) }
     var pendingDelete by remember { mutableStateOf<GeofenceEntity?>(null) }
+    val deleteAreaFailed by vm.deleteAreaFailed.collectAsStateWithLifecycle()
     // A map tap on a fence label navigates here with that area id; open its editor once
     // the areas have loaded, and never re-open it after the user dismisses the dialog.
     var consumedInitialAreaId by remember { mutableStateOf<String?>(null) }
@@ -332,6 +333,18 @@ private fun GlobalGeofencesScreen(
             text = { Text(text) },
             confirmButton = {
                 TextButton(onClick = { exchangeMessage = null }) {
+                    Text(stringResource(R.string.common_ok))
+                }
+            }
+        )
+    }
+
+    if (deleteAreaFailed) {
+        AlertDialog(
+            onDismissRequest = vm::dismissDeleteAreaError,
+            title = { Text(stringResource(R.string.geo_delete_failed)) },
+            confirmButton = {
+                TextButton(onClick = vm::dismissDeleteAreaError) {
                     Text(stringResource(R.string.common_ok))
                 }
             }

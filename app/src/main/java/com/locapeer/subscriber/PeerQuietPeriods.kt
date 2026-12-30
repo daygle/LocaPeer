@@ -35,7 +35,10 @@ object PeerQuietPeriods {
 
     /** Empties the store; part of "Delete Identity & Erase All Data". */
     fun clearAll(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
+        check(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().clear().commit()
+        ) { "Could not clear announced pause state" }
     }
 
     private fun parse(value: String?): Pair<Long, Long>? {

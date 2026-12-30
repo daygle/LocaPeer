@@ -63,6 +63,21 @@ internal fun publicKeyNeedsRepair(storedPubHex: String?, derivedPubHex: String):
 class KeyStoreUnavailableException(cause: Throwable) :
     IllegalStateException("Keystore unavailable; refusing to replace identity", cause)
 
+/** The identity wrapping key is absent from the Keystore, unlike a transient provider failure. */
+internal class IdentityWrapKeyMissingException :
+    IllegalStateException("Identity wrap key is missing")
+
+/**
+ * Only failures that prove the wrapped identity can never be decrypted justify replacing it.
+ * An [UnrecoverableKeyException] can be a temporary Keystore failure, so it must be retried.
+ */
+internal fun isPermanentIdentityKeyFailure(e: Exception): Boolean =
+    e is AEADBadTagException ||
+        e is KeyPermanentlyInvalidatedException ||
+        e is IdentityWrapKeyMissingException ||
+        e is IllegalArgumentException || // malformed Base64
+        e is IndexOutOfBoundsException // blob shorter than the IV
+
 @Singleton
 class KeyManager @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -98,8 +113,15 @@ class KeyManager @Inject constructor(
      */
     private fun getExistingKeystoreKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
-        return ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey
-            ?: throw UnrecoverableKeyException("Identity wrap key is missing")
+        return try {
+            ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey
+                ?: throw IdentityWrapKeyMissingException()
+        } catch (e: UnrecoverableKeyException) {
+            // Only an absent entry proves the identity is gone. Keep the provider's exception
+            // when the entry still exists, so decryptStoredKey retries a transient failure.
+            if (!ks.containsAlias(KEYSTORE_ALIAS)) throw IdentityWrapKeyMissingException()
+            throw e
+        }
     }
 
     /** The wrap key for saving a new identity; replaces an unusable entry. Write path only. */
@@ -213,7 +235,7 @@ class KeyManager @Inject constructor(
             try {
                 return decrypt(encoded)
             } catch (e: Exception) {
-                if (isPermanentKeyFailure(e)) {
+                if (isPermanentIdentityKeyFailure(e)) {
                     Log.e(TAG, "Stored key is unrecoverable, will regenerate", e)
                     return null
                 }
@@ -224,13 +246,6 @@ class KeyManager @Inject constructor(
         }
         throw KeyStoreUnavailableException(lastError ?: IllegalStateException("unknown Keystore failure"))
     }
-
-    private fun isPermanentKeyFailure(e: Exception): Boolean =
-        e is AEADBadTagException ||
-            e is UnrecoverableKeyException ||
-            e is KeyPermanentlyInvalidatedException ||
-            e is IllegalArgumentException || // malformed Base64
-            e is IndexOutOfBoundsException // blob shorter than the IV
 
     private suspend fun saveKeypair(privHex: String, pubHex: String) {
         context.keyStore.edit { prefs ->
@@ -395,34 +410,53 @@ class KeyManager @Inject constructor(
 
     private fun deleteKeystoreEntry(alias: String) {
         try {
-            KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }.deleteEntry(alias)
+            deleteKeystoreEntryChecked(alias)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to delete Keystore entry $alias", e)
         }
     }
 
+    private fun deleteKeystoreEntryChecked(alias: String) {
+        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
+        ks.deleteEntry(alias)
+        check(!ks.containsAlias(alias)) { "Keystore entry $alias is still present after deletion" }
+    }
+
     /**
      * Full identity erase for Settings -> "Delete identity & erase all data". Clears the stored
      * key DataStore (identity key blob and public metadata), every app Keystore entry (identity
-     * wrap key, App Lock keys), and resets the public-key cache. The next [ensureKeypair] call
-     * generates a brand-new identity; nothing about the old one survives in this process. Used
-     * only together with a full local data wipe and an immediate process restart, because
-     * mid-life state (services, ViewModels) still references the now-deleted key.
+     * wrap key, App Lock keys), and resets the public-key cache. Every target is attempted even
+     * if another fails, then an exception reports an incomplete erase so the caller does not
+     * restart as though it succeeded. The next [ensureKeypair] call generates a brand-new
+     * identity only after every stored key and Keystore entry is gone. Used only together with
+     * a full local data wipe, after writers stop, and an immediate process restart after success.
      */
     suspend fun eraseAll() = mutex.withLock {
         cachedPair = null
         withContext(Dispatchers.IO) {
+            val failures = mutableListOf<Throwable>()
             try {
                 context.keyStore.edit { it.clear() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                // The files get removed by the caller's erase too; failing here must not skip
-                // the Keystore deletions below.
                 Log.e(TAG, "Failed to clear identity DataStore", e)
+                failures += e
             }
-            deleteKeystoreEntry(KEYSTORE_ALIAS)
-            deleteKeystoreEntry(APPLOCK_KEYSTORE_ALIAS)
-            deleteKeystoreEntry(APPLOCK_KEYSTORE_ALIAS_V1)
+            for (alias in listOf(KEYSTORE_ALIAS, APPLOCK_KEYSTORE_ALIAS, APPLOCK_KEYSTORE_ALIAS_V1)) {
+                try {
+                    deleteKeystoreEntryChecked(alias)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to delete Keystore entry $alias", e)
+                    failures += e
+                }
+            }
             _publicKeyFlow.value = null
+            if (failures.isNotEmpty()) {
+                val error = IllegalStateException("Identity erase incomplete", failures.first())
+                failures.drop(1).forEach(error::addSuppressed)
+                throw error
+            }
         }
     }
 }

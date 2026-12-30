@@ -20,6 +20,7 @@ import com.locapeer.ui.theme.LocaPeerTheme
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,15 +36,17 @@ class ContactsScreenTest {
     private var shownOnMap: String? = null
     private lateinit var back: OnBackPressedDispatcher
 
-    /** Ann has shared a location; Bob has not. */
-    private fun show() {
+    /** Ann has shared a location; Bob has not, unless [contacts] is given. */
+    private fun show(contacts: List<ContactItem>? = null) {
         val now = System.currentTimeMillis()
         val ann = HeartbeatEntity(
             deviceId = "ann", displayName = "Ann", timestamp = now, lat = 1.0, lng = 1.0, accuracy = 5f,
             battery = 50, motionState = "still", receivedAt = now, expectedIntervalSeconds = 300
         )
         val vm = Mockito.mock(ContactsViewModel::class.java)
-        Mockito.`when`(vm.contacts).thenReturn(MutableStateFlow(listOf(contact("Ann", ann), contact("Bob", null))))
+        Mockito.`when`(vm.contacts).thenReturn(
+            MutableStateFlow(contacts ?: listOf(contact("Ann", ann), contact("Bob", null)))
+        )
         Mockito.`when`(vm.pendingRequestCount).thenReturn(MutableStateFlow(0))
         Mockito.`when`(vm.messages).thenReturn(MutableSharedFlow())
         Mockito.`when`(vm.formatLastSeen(Mockito.anyLong(), Mockito.anyLong())).thenReturn("Just now")
@@ -98,5 +101,25 @@ class ContactsScreenTest {
         compose.onNodeWithContentDescription("Search").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("zzz")
         compose.onNodeWithText("No results for \"zzz\"").assertIsDisplayed()
+    }
+
+    @Test
+    fun `last seen sort follows arrival time shown in each row`() {
+        val now = System.currentTimeMillis()
+        // Ann's sender clock is ahead, but Bob's update arrived more recently here.
+        val ann = HeartbeatEntity(
+            deviceId = "ann", displayName = "Ann", timestamp = now, lat = 1.0, lng = 1.0, accuracy = 5f,
+            battery = 50, motionState = "still", receivedAt = now - 7_200_000, expectedIntervalSeconds = 300
+        )
+        val bob = HeartbeatEntity(
+            deviceId = "bob", displayName = "Bob", timestamp = now - 3_600_000, lat = 1.0, lng = 1.0, accuracy = 5f,
+            battery = 50, motionState = "still", receivedAt = now, expectedIntervalSeconds = 300
+        )
+        show(listOf(contact("Ann", ann), contact("Bob", bob)))
+        compose.onNodeWithContentDescription("Sort").performClick()
+        compose.onNodeWithText("Last Seen").performClick()
+        val annTop = compose.onNodeWithText("Ann").fetchSemanticsNode().boundsInRoot.top
+        val bobTop = compose.onNodeWithText("Bob").fetchSemanticsNode().boundsInRoot.top
+        assertTrue("Bob's newer arrival should appear above Ann", bobTop < annTop)
     }
 }

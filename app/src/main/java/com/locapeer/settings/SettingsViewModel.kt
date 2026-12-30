@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.locapeer.beacon.HeartbeatService
-import com.locapeer.beacon.ACTION_STOP
 import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.GeofenceDao
@@ -77,7 +76,6 @@ class SettingsViewModel @Inject constructor(
     private val changeReporter: com.locapeer.supervised.SupervisionChangeReporter,
     private val workManager: WorkManager,
     private val appDatabase: com.locapeer.data.AppDatabase,
-    private val proximityStateStore: com.locapeer.proximity.ProximityStateStore,
     private val pauseNotifier: com.locapeer.sharing.SharingPauseNotifier,
     private val relayClient: com.locapeer.nostr.NostrRelayClient,
     private val heartbeatStore: com.locapeer.subscriber.HeartbeatStore,
@@ -942,92 +940,70 @@ class SettingsViewModel @Inject constructor(
     private val _erasingAllData = MutableStateFlow(false)
     val erasingAllData: StateFlow<Boolean> = _erasingAllData
 
-    /**
-     * "Delete identity & erase all data": stop the beacon, cancel pending background work,
-     * close and delete the SQLCipher database, clear both preference stores, delete the
-     * identity (and App Lock) Keystore entries and the database wrapping key, wipe caches,
-     * then start a fresh process in onboarding. Contacts are not told - unlike "Leave
-     * Contact", their devices keep this now abandoned identity - except a supervisor, who
-     * gets a best-effort notice first.
-     *
-     * Deliberately fails forward: every step is idempotent on a next attempt or on the
-     * regenerated-on-launch state, so any exception mid-way is logged and the process
-     * restart still happens rather than leaving a half-wiped app no one can redo.
-     */
+    /** True when an erase stopped before completion. The user must retry from the UI. */
+    private val _eraseAllDataFailed = MutableStateFlow(false)
+    val eraseAllDataFailed: StateFlow<Boolean> = _eraseAllDataFailed
+
+    fun dismissEraseAllDataFailed() {
+        _eraseAllDataFailed.value = false
+    }
+
+    /** Record erase intent, then move cleanup to a separate process with no open app database. */
     fun deleteIdentityAndEraseAllData() {
         if (_erasingAllData.value) return
         _erasingAllData.value = true
-        // Must run to the end even if the user leaves the screen: cancelled midway, the
-        // runCatching steps below swallowed the cancellation, so the database was deleted but
-        // the identity key and settings were not, and the process still restarted as if done.
+        _eraseAllDataFailed.value = false
+        // Must run to the end even if the user leaves the screen: a cancelled erase mid-way
+        // could leave the database deleted while the identity or settings survived.
         launchToCompletion { withContext(Dispatchers.IO) {
-            try {
-                // 0. Best-effort in-band notice to the supervisor (kind 1066) that this
-                //    identity is being erased, signed while the key still exists. This
-                //    doesn't gate the wipe (erase must remain an unblockable escape and
-                //    uninstall is out of the app's control anyway) - it just makes the
-                //    silence that follows explainable instead of a mystery.
-                //    Bounded, so a relay that never answers cannot stall the wipe: erase must
-                //    stay an unblockable escape. The notice is queued while the key and the
-                //    outbox database still exist.
-                runCatching {
-                    withTimeout(WIPE_NOTICE_TIMEOUT_MS) { supervisedModeManager.sendWipeNotice() }
-                }.onFailure { Log.w(TAG, "Wipe notice not delivered", it) }
-
-                // 1. Stop anything that would write after the deletions: the beacon service
-                //    (its own SOS restore path reads files), WorkManager jobs, notifications.
-                runCatching {
-                    context.startService(Intent(context, HeartbeatService::class.java).apply { action = ACTION_STOP })
-                }.onFailure { Log.w(TAG, "Could not stop heartbeat service during erase", it) }
-                val _ = runCatching { workManager.cancelAllWork() }
-                val _ = runCatching { (context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancelAll() }
-
-                // 2. Close Room first (deleting files behind open SQLCipher handles leaves
-                //    wal-referenced removed pages), then delete the database and its key file
-                //    plus the database wrap Keystore entry.
-                val _ = runCatching { appDatabase.close() }
-                val _ = runCatching { com.locapeer.data.DatabaseEncryption.eraseAll(context, com.locapeer.di.DatabaseModule.DB_NAME) }
-
-                // 3. Identity: key DataStore + identity/AppLock Keystore entries.
-                val _ = runCatching { keyManager.eraseAll() }
-
-                // 4. Settings: name, intervals, schedules, mute lists, supervision state - the
-                //    whole store. The key DataStore (step 3) holds the identity blob.
-                val _ = runCatching { prefs.wipeAllSettings() }
-                //    Per-contact proximity state (keyed by contact pubkeys) and the map's saved
-                //    camera position live in their own stores, outside the settings store.
-                val _ = runCatching { proximityStateStore.clearAll() }
-                val _ = runCatching { com.locapeer.map.clearMapPrefs(context) }
-                val _ = runCatching { com.locapeer.map.MapWarning.clearAll(context) }
-                val _ = runCatching { com.locapeer.subscriber.SeenArrivals.clearAll(context) }
-                val _ = runCatching { com.locapeer.subscriber.SosAlerts.clearAll(context) }
-                val _ = runCatching { com.locapeer.subscriber.SosEnds.clearAll(context) }
-                val _ = runCatching { com.locapeer.sos.AlertedContacts.clearAll(context) }
-                val _ = runCatching { com.locapeer.subscriber.PeerQuietPeriods.clearAll(context) }
-                val _ = runCatching { com.locapeer.subscriber.DeletedLocations.clearAll(context) }
-                val _ = runCatching { com.locapeer.subscriber.clearAllMissedHeartbeatAlertState(context) }
-                val _ = runCatching { com.locapeer.peer.OutdatedContacts.clearAll(context) }
-                val _ = runCatching { com.locapeer.beacon.SharingStoppedNotice.clearAll(context) }
-
-                // 5. Derived caches: decrypted media, recorded send audio, and the map tiles
-                //    (tiles map visited locations out of the device just like history would).
-                val _ = runCatching { context.cacheDir?.deleteRecursively() }
-                val _ = runCatching { com.locapeer.map.deleteMapTileCache(context) }
-                //    The app language is kept outside the settings store. Late, since changing it
-                //    can recreate the open screen.
-                val _ = runCatching { com.locapeer.util.AppLocale.eraseStored(context) }
-
-                // 6. Relaunch into onboarding and kill this process: Hilt singletons, service
-                //    connections and DataStore instances were built around the erased state,
-                //    so no runtime code should observe it.
-                context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { intent ->
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    val _ = runCatching { context.startActivity(intent) }
+            val failures = mutableListOf<Throwable>()
+            suspend fun attempt(step: String, block: suspend () -> Unit) {
+                try {
+                    block()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Erase step failed: $step", e)
+                    failures += e
                 }
-                Runtime.getRuntime().exit(0)
+            }
+            fun reportIncomplete() {
+                Log.e(TAG, "Identity erase incomplete; ${failures.size} step(s) failed", failures.first())
+                _erasingAllData.value = false
+                _eraseAllDataFailed.value = true
+            }
+
+            // 0. Best-effort in-band notice to the supervisor (kind 1066) that this
+            //    identity is being erased, signed while the key still exists. This
+            //    doesn't gate the wipe (erase must remain an unblockable escape and
+            //    uninstall is out of the app's control anyway) - it just makes the
+            //    silence that follows explainable instead of a mystery.
+            //    Bounded, so a relay that never answers cannot stall the wipe: erase must
+            //    stay an unblockable escape. The notice is queued while the key and the
+            //    outbox database still exist.
+            try {
+                withTimeout(WIPE_NOTICE_TIMEOUT_MS) { supervisedModeManager.sendWipeNotice() }
+            } catch (e: CancellationException) {
+                Log.w(TAG, "Wipe notice not delivered", e)
             } catch (e: Exception) {
-                Log.e(TAG, "Identity erase failed; restarting into a fresh process anyway", e)
-                Runtime.getRuntime().exit(0)
+                Log.w(TAG, "Wipe notice not delivered", e)
+            }
+
+            // No data is deleted in this process. Persist intent first, then disable entry
+            // points and terminate every singleton and writer by ending the process.
+            attempt("record erase intent") { check(IdentityErase.begin(context)) }
+            if (failures.isNotEmpty()) {
+                if (IdentityErase.pending(context)) IdentityErase.restartIntoRecovery(context)
+                reportIncomplete()
+                return@withContext
+            }
+            try {
+                IdentityErase.blockEntryPoints(context)
+            } catch (e: Exception) {
+                // The durable marker still gates the next launch and recovery retries the block.
+                Log.e(TAG, "Could not block all app entry points", e)
+            } finally {
+                IdentityErase.restartIntoRecovery(context)
             }
         } }
     }

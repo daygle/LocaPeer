@@ -52,22 +52,34 @@ class OutboxAckTrackerTest {
         assertFalse(tracker.isRowInFlight(3))
     }
 
-    @Test fun `events swallowed by a dead connection are handed back however long it took`() {
+    @Test fun `live sends swallowed by a dead connection are handed back however long it took`() {
         val tracker = OutboxAckTracker(ackTimeoutMs = 1_000)
-        tracker.sent("arrived", "m", pendingRowId = 1, nowMs = 0)
+        tracker.sent("arrived", "m", pendingRowId = null, nowMs = 0)
         tracker.answered(sentAtMs = 10)
-        tracker.sent("lost", "m", pendingRowId = 2, nowMs = 20)
+        tracker.sent("lost", "m", pendingRowId = null, nowMs = 20)
         assertEquals(listOf("arrived"), tracker.expire(nowMs = 200_000).map { it.eventId })
         assertEquals(listOf("lost"), tracker.drainOnClose().map { it.eventId })
     }
 
-    @Test fun `events a relay never answers expire instead of piling up`() {
+    @Test fun `live sends a relay never answers expire instead of piling up`() {
         val tracker = OutboxAckTracker(ackTimeoutMs = 1_000)
-        tracker.sent("old", "m", pendingRowId = 1, nowMs = 0)
-        tracker.sent("new", "m", pendingRowId = 2, nowMs = 900)
+        tracker.sent("old", "m", pendingRowId = null, nowMs = 0)
+        tracker.sent("new", "m", pendingRowId = null, nowMs = 900)
         tracker.answered(sentAtMs = 950)
         assertEquals(listOf("old"), tracker.expire(nowMs = 1_000).map { it.eventId })
         assertEquals(listOf("new"), tracker.drainOnClose().map { it.eventId })
+    }
+
+    @Test fun `a later answer never marks an unanswered durable row as delivered`() {
+        val tracker = OutboxAckTracker(ackTimeoutMs = 1_000)
+        tracker.sent("durable", "m", pendingRowId = 1, nowMs = 0)
+        tracker.answered(sentAtMs = 10)
+        assertEquals(emptyList<String>(), tracker.expire(nowMs = 200_000).map { it.eventId })
+        assertTrue("kept tracked until its reservation is released for retry", tracker.isRowInFlight(1))
+        tracker.releaseTimedOutRows(nowMs = 200_000)
+        assertFalse(tracker.isRowInFlight(1))
+        tracker.sent("durable", "m", pendingRowId = 1, nowMs = 200_000)
+        assertEquals(1L, tracker.acknowledged("durable")?.pendingRowId)
     }
 
     @Test fun `only final NIP-01 rejections stop retries`() {

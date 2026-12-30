@@ -24,6 +24,9 @@ private const val NOTIF_ID_LIVE_WATCH = 81000
 /** Don't re-alert for the same watcher more often than this (re-selecting a pin, or a
  *  lease lapsing and returning, would otherwise buzz the user repeatedly). */
 private const val LIVE_WATCH_ALERT_COOLDOWN_MS = 10 * 60_000L
+// A retry should not revive a live-view request after the viewer has stopped watching.
+private const val LIVE_VIEW_RETRY_MAX_AGE_MS = 30_000L
+private const val MAX_PENDING_WATCH_ALERTS = 500
 
 /** Handles a contact asking to watch our location live. */
 @Singleton
@@ -83,19 +86,28 @@ class LiveViewEvents @Inject constructor(
 
         val payload = try {
             json.decodeFromString<com.locapeer.beacon.LiveViewPayload>(event.content)
-        } catch (e: Exception) { return }
+        } catch (e: IllegalArgumentException) { return }
         // Anti-spoof: the payload identity must match the signer.
         if (payload.deviceId != event.pubkey) return
         // A stale replay must not silently re-arm the fast broadcast cadence.
-        if (!liveRequestFreshness.isFresh(
-                event.pubkey, payload.sentAtMs,
-                System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime()
+        val pending = pendingWatchAlerts[event.id]
+        val nowElapsed = android.os.SystemClock.elapsedRealtime()
+        if (pending != null && nowElapsed - pending.startedAtMs > LIVE_VIEW_RETRY_MAX_AGE_MS) {
+            pendingWatchAlerts.remove(event.id)
+            return
+        }
+        if (pending == null && !liveRequestFreshness.isFresh(
+                event.pubkey, payload.sentAtMs, System.currentTimeMillis(), nowElapsed
             )
         ) return
 
         // Without Live Boost there is no lease to grant, but they are looking all the same.
         if (!settings.allowLiveBoost) {
-            if (startsViewing(event.pubkey)) alertNewWatcher(peer, live = false)
+            if (pending != null || startsViewing(event.pubkey)) {
+                rememberPendingAlert(event.id, nowElapsed)
+                alertNewWatcher(peer, live = false)
+                pendingWatchAlerts.remove(event.id)
+            }
             return
         }
 
@@ -107,11 +119,29 @@ class LiveViewEvents @Inject constructor(
         }
         // Only the first viewer: while already live the service re-reads the registry every 5s.
         if (grant == com.locapeer.beacon.LiveViewRegistry.Grant.FIRST_VIEWER) nudgeLiveView()
-        if (grant != com.locapeer.beacon.LiveViewRegistry.Grant.RENEWED) alertNewWatcher(peer, live = true)
+        if (pending != null || grant != com.locapeer.beacon.LiveViewRegistry.Grant.RENEWED) {
+            rememberPendingAlert(event.id, nowElapsed)
+            alertNewWatcher(peer, live = true)
+            pendingWatchAlerts.remove(event.id)
+        }
         Log.d(TAG, "Live-view request granted for ${event.pubkey}")
     }
 
     private val liveRequestFreshness = com.locapeer.beacon.LiveRequestFreshness()
+
+    // A grant or viewing-session marker may already exist when the notification fails. Keep
+    // the event eligible for its alert on replay without treating a renewal as a new viewing.
+    // The ordered event collector is the sole caller. Expire and bound entries for dead relays.
+    private data class PendingWatchAlert(val startedAtMs: Long)
+    private val pendingWatchAlerts = LinkedHashMap<String, PendingWatchAlert>()
+
+    private fun rememberPendingAlert(eventId: String, now: Long) {
+        pendingWatchAlerts.entries.removeAll { now - it.value.startedAtMs > LIVE_VIEW_RETRY_MAX_AGE_MS }
+        if (eventId !in pendingWatchAlerts && pendingWatchAlerts.size >= MAX_PENDING_WATCH_ALERTS) {
+            pendingWatchAlerts.remove(pendingWatchAlerts.keys.first())
+        }
+        pendingWatchAlerts.putIfAbsent(eventId, PendingWatchAlert(now))
+    }
 
     // viewer pubkey -> elapsedRealtime of the last "watching you" alert, for the cooldown.
     private val lastWatchAlertAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -144,34 +174,40 @@ class LiveViewEvents @Inject constructor(
         }
         if (!due) return
 
-        val name = peer.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS)
-            .ifBlank { context.getString(R.string.geo_unknown) }
-        val intent = Intent(context, MainActivity::class.java).apply {
-            setPackage(context.packageName)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        try {
+            val name = peer.displayName.take(MAX_PEER_DISPLAY_NAME_CHARS)
+                .ifBlank { context.getString(R.string.geo_unknown) }
+            val intent = Intent(context, MainActivity::class.java).apply {
+                setPackage(context.packageName)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            val pi = PendingIntent.getActivity(context, NOTIF_ID_LIVE_WATCH, intent, PendingIntent.FLAG_IMMUTABLE)
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
+                .setSmallIcon(R.drawable.ic_notif_location)
+                .setContentTitle(
+                    context.getString(if (live) R.string.notif_live_watch_title else R.string.notif_watch_title, name)
+                )
+                // Below 20% battery live mode is suppressed (battery protection wins), so don't
+                // claim a real-time stream that isn't happening.
+                .setContentText(
+                    when {
+                        !live -> null
+                        isBatteryLow() -> context.getString(R.string.notif_live_watch_text_low_battery)
+                        else -> context.getString(R.string.notif_live_watch_text)
+                    }
+                )
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                // The watcher's name is hidden on a locked screen.
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .build()
+            notificationHistory.post(peer.publicKeyHex, NOTIF_ID_LIVE_WATCH, notification, peer.publicKeyHex)
+        } catch (e: Exception) {
+            // A failed post must not leave a cooldown that suppresses the replay.
+            lastWatchAlertAt.remove(peer.publicKeyHex, now)
+            throw e
         }
-        val pi = PendingIntent.getActivity(context, NOTIF_ID_LIVE_WATCH, intent, PendingIntent.FLAG_IMMUTABLE)
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID_ALERTS)
-            .setSmallIcon(R.drawable.ic_notif_location)
-            .setContentTitle(
-                context.getString(if (live) R.string.notif_live_watch_title else R.string.notif_watch_title, name)
-            )
-            // Below 20% battery live mode is suppressed (battery protection wins), so don't
-            // claim a real-time stream that isn't happening.
-            .setContentText(
-                when {
-                    !live -> null
-                    isBatteryLow() -> context.getString(R.string.notif_live_watch_text_low_battery)
-                    else -> context.getString(R.string.notif_live_watch_text)
-                }
-            )
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pi)
-            .setAutoCancel(true)
-            // The watcher's name is hidden on a locked screen.
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .build()
-        notificationHistory.post(peer.publicKeyHex, NOTIF_ID_LIVE_WATCH, notification, peer.publicKeyHex)
     }
 
     /** Same threshold as [com.locapeer.beacon.AdaptiveIntervalManager.isLowBattery]. */

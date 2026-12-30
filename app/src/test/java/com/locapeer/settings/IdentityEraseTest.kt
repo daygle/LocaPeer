@@ -1,0 +1,122 @@
+package com.locapeer.settings
+
+import android.app.ActivityManager
+import android.app.Application
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+
+@RunWith(AndroidJUnit4::class)
+@Config(application = Application::class, sdk = [35])
+class IdentityEraseTest {
+    private val context get() = RuntimeEnvironment.getApplication()
+    private val marker get() = File(context.noBackupFilesDir, "identity_erase_pending")
+
+    @Before fun reset() {
+        marker.delete()
+        File(context.noBackupFilesDir, "identity_erase_pending.tmp").delete()
+    }
+
+    @After fun cleanup() = reset()
+
+    @Test fun `marker is durable and read from disk on every check`() {
+        assertFalse(IdentityErase.pending(context))
+        assertTrue(IdentityErase.begin(context))
+        assertTrue(marker.exists())
+        assertTrue(IdentityErase.pending(context))
+        assertTrue(marker.delete())
+        assertFalse(IdentityErase.pending(context))
+    }
+
+    @Test fun `failed cleanup leaves the durable gate set and does not reopen the app`() {
+        assertTrue(IdentityErase.begin(context))
+        var reopened = false
+        try {
+            IdentityErase.finish(context, listOf(IllegalStateException("disk"))) { reopened = true }
+            fail("Failed cleanup must not finish")
+        } catch (_: IllegalStateException) { }
+        assertTrue(IdentityErase.pending(context))
+        assertFalse(reopened)
+    }
+
+    @Test fun `successful cleanup clears the gate and reopens entry points`() {
+        assertTrue(IdentityErase.begin(context))
+        var reopened = false
+        IdentityErase.finish(context, emptyList()) { reopened = true }
+        assertFalse(IdentityErase.pending(context))
+        assertTrue(reopened)
+    }
+
+    @Test fun `failed unblock leaves cleanup complete for recovery to retry`() {
+        assertTrue(IdentityErase.begin(context))
+        try {
+            IdentityErase.finish(context, emptyList()) { error("package manager unavailable") }
+            fail("Failed unblock must be reported")
+        } catch (_: IllegalStateException) { }
+        assertFalse(IdentityErase.pending(context))
+    }
+
+    @Test fun `recovery lock serializes instances in one process`() {
+        val locked = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val secondStarted = CountDownLatch(1)
+        val secondEntered = CountDownLatch(1)
+        val first = thread {
+            IdentityErase.withRecoveryLock(context) {
+                locked.countDown()
+                check(release.await(5, TimeUnit.SECONDS))
+            }
+        }
+        assertTrue(locked.await(5, TimeUnit.SECONDS))
+        val second = thread {
+            secondStarted.countDown()
+            IdentityErase.withRecoveryLock(context) { secondEntered.countDown() }
+        }
+        try {
+            assertTrue(secondStarted.await(5, TimeUnit.SECONDS))
+            assertFalse(secondEntered.await(100, TimeUnit.MILLISECONDS))
+        } finally {
+            release.countDown()
+            first.join(5_000)
+            second.join(5_000)
+        }
+        assertEquals(0L, secondEntered.count)
+    }
+
+    @Test fun `missing and incomplete process lists cannot authorize cleanup`() {
+        for (list in listOf(null, emptyList<ActivityManager.RunningAppProcessInfo>())) {
+            try {
+                IdentityErase.otherAppProcesses(list, 10, 1, "com.locapeer")
+                fail("A missing process list must be rejected")
+            } catch (_: IllegalStateException) { }
+        }
+    }
+
+    @Test fun `all other app processes are stopped before cleanup`() {
+        fun process(name: String, pid: Int, uid: Int) = ActivityManager.RunningAppProcessInfo().apply {
+            processName = name
+            this.pid = pid
+            this.uid = uid
+        }
+        val processes = listOf(
+            process("com.locapeer:erase_recovery", 1, 10),
+            process("com.locapeer", 2, 10),
+            process("com.locapeer:other", 3, 10),
+            process("another.app", 4, 10),
+            process("com.locapeer", 5, 11),
+        )
+        assertEquals(listOf(2, 3), IdentityErase.otherAppProcesses(processes, 10, 1, "com.locapeer"))
+    }
+}

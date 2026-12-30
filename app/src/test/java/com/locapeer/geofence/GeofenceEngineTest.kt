@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.mockito.ArgumentMatchers.any
@@ -130,11 +131,11 @@ class GeofenceEngineTest {
         }
     }
 
-    private fun engine(): GeofenceEngine = GeofenceEngine(
+    private fun engine(alerts: ContactAlerts = mock(ContactAlerts::class.java)): GeofenceEngine = GeofenceEngine(
         context = context,
         geofenceAssignmentDao = assignmentDao,
         geofenceDao = geofenceDao,
-        contactAlerts = mock(ContactAlerts::class.java)
+        contactAlerts = alerts
     )
 
     private fun insideState(engine: GeofenceEngine): Map<*, *> = readField(engine, "insideState") as Map<*, *>
@@ -146,6 +147,41 @@ class GeofenceEngineTest {
 
     private fun readField(engine: GeofenceEngine, name: String): Any? =
         GeofenceEngine::class.java.getDeclaredField(name).apply { isAccessible = true }.get(engine)
+
+    @Test
+    fun `failed notification is retried without repeating a completed fence`() = runBlocking {
+        val first = fence()
+        val second = first.copy(id = "fence-2")
+        activeFences = listOf(first, second)
+        seedGeofenceRow()
+        assignmentFlow.value = assignmentFlow.value + assignment().copy(id = "assignment-2", geofenceId = second.id)
+        geofenceFlow.value = geofenceFlow.value + geofenceFlow.value.first().copy(id = second.id)
+        val calls = mutableListOf<String>()
+        var failed = false
+        val alerts = mock(ContactAlerts::class.java) { call ->
+            if (call.method.name == "show") {
+                val tag = call.arguments[1] as String
+                calls += tag
+                if (tag.startsWith("fence-2:") && !failed) {
+                    failed = true
+                    throw IllegalStateException("post failed")
+                }
+            }
+            null
+        }
+        val engine = engine(alerts)
+        val outside = heartbeat(0.05, 0.05, 10f)
+        val inside = heartbeat(0.005, 0.005, 10f)
+        engine.evaluate(outside, null)
+        try {
+            engine.evaluate(inside, outside)
+            fail("notification failure must reach the receiver")
+        } catch (e: IllegalStateException) {
+            assertEquals("post failed", e.message)
+        }
+        engine.evaluate(inside, outside)
+        assertEquals(listOf("fence-1:$deviceId", "fence-2:$deviceId", "fence-2:$deviceId"), calls)
+    }
 
     @Test
     fun `a coarse fix inside a polygon is gated until a sharper arrival fix`() {

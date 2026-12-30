@@ -5,7 +5,6 @@ import com.locapeer.nostr.NostrEvent
 private const val MAX_EARLY_EVENTS = 500
 // Edits carry the whole new text, so the count alone doesn't bound the memory held.
 private const val MAX_EARLY_CHARS = 2 * 1024 * 1024
-private const val MAX_REACTION_TIMES = 500
 
 /**
  * Puts edits and reactions right that arrive in the wrong order. Relays send stored events newest
@@ -22,9 +21,6 @@ internal class EarlyMessageEvents(
 
     private val held = LinkedHashMap<Key, Held>()
     private var heldChars = 0
-
-    /** "reactor:message row id" to the time of the newest reaction applied, oldest use first. */
-    private val reactionTimes = LinkedHashMap<String, Long>()
 
     /**
      * Keeps [event] until the message it targets is stored. Of several from one signer about one
@@ -49,15 +45,4 @@ internal class EarlyMessageEvents(
     }
 
     private fun forget(key: Key): Held? = held.remove(key)?.also { heldChars -= it.event.content.length }
-
-    /** False when a newer reaction of [reactor] to the row [messageId] was applied already. */
-    fun isNewestReaction(reactor: String, messageId: String, createdAt: Long): Boolean {
-        val key = "$reactor:$messageId"
-        val last = reactionTimes.remove(key)
-        reactionTimes[key] = maxOf(last ?: createdAt, createdAt)
-        if (reactionTimes.size > MAX_REACTION_TIMES) {
-            val _ = reactionTimes.remove(reactionTimes.keys.first())
-        }
-        return last == null || createdAt >= last
-    }
 }

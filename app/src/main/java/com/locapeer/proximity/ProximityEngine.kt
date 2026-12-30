@@ -85,6 +85,9 @@ class ProximityEngine @Inject constructor(
     // waiting on the own-location fetch; two interleaved evaluations would both read the
     // old state before either wrote, double-alerting one arrival.
     private val decisionMutex = Mutex()
+    // A posted alert whose state save failed. Avoid posting it twice while the same beat retries.
+    // Access only under decisionMutex.
+    private val postedBeforeSave = mutableMapOf<String, Long>()
     // Whether each peer's alert was on at the last DB emission, so an alert switched back
     // on can report the visit already in progress.
     private val alertWasActive = ConcurrentHashMap<String, Boolean>()
@@ -207,9 +210,9 @@ class ProximityEngine @Inject constructor(
 
         val distanceMetres = metresFrom(ownLocation)
 
-        val notificationSnapshot = decisionMutex.withLock {
+        decisionMutex.withLock {
             // A newer position arrived while this one waited; that one decides.
-            if (newestHeartbeat[peerId]?.let(peerHeartbeat::isSentBefore) == true) return@withLock null
+            if (newestHeartbeat[peerId]?.let(peerHeartbeat::isSentBefore) == true) return@withLock
             // Loading the persisted state here (not at process start) keeps a restart
             // from re-alerting an arrival that already fired or forgetting a cooldown.
             val snapshot = stateCache.snapshot(peerId)
@@ -238,38 +241,36 @@ class ProximityEngine @Inject constructor(
             )
             // Hold: this reading can't decide, so keep the state (and any pending
             // re-enable announcement) for a sharper beat.
-            val nearby = decision.nearby ?: return@withLock null
+            val nearby = decision.nearby ?: return@withLock
             val notifiedAtMs = if (decision.notify) decision.notifiedAtMs else snapshot.lastNotifiedAtMs
-            // Persist the transition (and a fresh cooldown) before acting on it, so a
-            // restart right after an alert can't re-arm it or forget the cooldown. The
-            // save is refused if the contact was removed while this evaluation ran.
+            // The alert can change during the location lookup. Do not save or post an
+            // obsolete decision; a later beat will evaluate the updated alert instead.
+            if (decision.notify && activeAlertFor(peerId) != alert) return@withLock
+            val stillWanted: suspend () -> Boolean = { stateCache.isCurrent(peerId, snapshot) }
+            if (decision.notify && postedBeforeSave[peerId] != peerHeartbeat.timestamp) {
+                contactAlerts.show(
+                    source = "proximity",
+                    tag = peerId,
+                    id = NOTIF_ID_PROXIMITY,
+                    icon = R.drawable.ic_notif_location,
+                    title = context.getString(R.string.notif_person_nearby, peerHeartbeat.displayName),
+                    text = context.getString(R.string.notif_distance_from_you, DisplayFormat.distanceValue(distanceMetres)),
+                    personDeviceId = peerId,
+                    personName = peerHeartbeat.displayName,
+                    stillWanted = stillWanted
+                )
+                postedBeforeSave[peerId] = peerHeartbeat.timestamp
+            }
+            // A failed notification leaves the previous state in place for replay. If the
+            // save fails after posting, the marker prevents a duplicate on the same retry.
             if (nearby != wasInside || decision.notify) {
                 stateCache.save(peerId, snapshot, ProximityPeerState(nearby, notifiedAtMs))
             }
-            // Only now: a failed save leaves the announcement for the next beat.
+            postedBeforeSave.remove(peerId)
             if (announce) announceOnNextEvaluation.remove(peerId)
             scheduleStart.judged(peerId, nowMs)
-            snapshot.takeIf { decision.notify }
-        } ?: return
-        // Keep notification work outside the decision lock. This alert must still be the one the
-        // decision was made for. Only this one: the arrival is already recorded, so giving up
-        // because some other contact's alert changed would lose it for good.
-        if (activeAlertFor(peerId) != alert) return
-        val stillWanted: suspend () -> Boolean = { stateCache.isCurrent(peerId, notificationSnapshot) }
-        contactAlerts.show(
-            source = "proximity",
-            tag = peerId,
-            id = NOTIF_ID_PROXIMITY,
-            icon = R.drawable.ic_notif_location,
-            title = context.getString(R.string.notif_person_nearby, peerHeartbeat.displayName),
-            // The distance goes into the localized "%1$s from you" template, so it must not carry
-            // its own English suffix (that produced "500 m away from you").
-            text = context.getString(R.string.notif_distance_from_you, DisplayFormat.distanceValue(distanceMetres)),
-            personDeviceId = peerId,
-            personName = peerHeartbeat.displayName,
-            stillWanted = stillWanted
-        )
-        contactAlerts.tellPeer(peerId, type = "PROXIMITY", stillWanted = stillWanted)
+            if (decision.notify) contactAlerts.tellPeer(peerId, type = "PROXIMITY", stillWanted = stillWanted)
+        }
     }
 
     /**
@@ -281,10 +282,13 @@ class ProximityEngine @Inject constructor(
      * from [com.locapeer.peer.PeerManager] on every removal path.
      */
     suspend fun onPeerRemoved(deviceId: String) {
+        // Invalidate the generation before waiting for an active notification decision.
+        // This lets stillWanted reject a post for a contact being removed.
+        stateCache.remove(deviceId)
+        decisionMutex.withLock { postedBeforeSave.remove(deviceId) }
         announceOnNextEvaluation.remove(deviceId)
         newestHeartbeat.remove(deviceId)
         scheduleStart.forgetIf { it == deviceId }
-        stateCache.remove(deviceId)
     }
 
     // Fused fixes and elapsedRealtimeNanos share the same boot-relative clock.
