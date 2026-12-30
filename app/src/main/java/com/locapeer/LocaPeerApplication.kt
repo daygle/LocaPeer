@@ -28,47 +28,56 @@ import com.locapeer.util.AppNotifications
 import com.locapeer.util.DisplayFormat
 import com.locapeer.util.NotificationCancelToken
 import com.locapeer.util.backgroundScope
+import com.locapeer.util.retryOnFailure
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
+import javax.inject.Provider
 
 private const val TAG = "LocaPeerApplication"
 
 @HiltAndroidApp
 class LocaPeerApplication : Application(), Configuration.Provider {
 
-    @Inject lateinit var workerFactory: HiltWorkerFactory
-    @Inject lateinit var heartbeatReceiver: HeartbeatReceiver
-    @Inject lateinit var appPreferences: AppPreferences
-    @Inject lateinit var sharingConfigDao: com.locapeer.data.dao.PeerSharingConfigDao
-    @Inject lateinit var appLockManager: AppLockManager
-    @Inject lateinit var tipJar: TipJar
+    @Inject lateinit var workerFactoryProvider: Provider<HiltWorkerFactory>
+    @Inject lateinit var heartbeatReceiverProvider: Provider<HeartbeatReceiver>
+    @Inject lateinit var appPreferencesProvider: Provider<AppPreferences>
+    @Inject lateinit var sharingConfigDaoProvider: Provider<com.locapeer.data.dao.PeerSharingConfigDao>
+    @Inject lateinit var outdatedContactsProvider: Provider<com.locapeer.peer.OutdatedContacts>
+    @Inject lateinit var appLockManagerProvider: Provider<AppLockManager>
+    @Inject lateinit var tipJarProvider: Provider<TipJar>
     // Injected (not used here) so the singleton is constructed at app start and retries any
     // register answer whose publish failed or was interrupted by a process death.
-    @Inject lateinit var supervisionResponseSender: SupervisionResponseSender
+    @Inject lateinit var supervisionResponseSender: Provider<SupervisionResponseSender>
     // Injected so the singleton exists from start: it replays a supervisor answer that a
     // crash or a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var supervisionApprovalManager: SupervisionApprovalManager
+    @Inject lateinit var supervisionApprovalManager: Provider<SupervisionApprovalManager>
     // Injected so the singleton exists from start: it replays an invite answer that a crash
     // or a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var supervisionInviteResponder: SupervisionInviteResponder
+    @Inject lateinit var supervisionInviteResponder: Provider<SupervisionInviteResponder>
     // Injected so the singleton exists from start: it replays a supervision-ended notice
     // that a crash or a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var supervisionEndedSender: SupervisionEndedSender
+    @Inject lateinit var supervisionEndedSender: Provider<SupervisionEndedSender>
     // Injected so the singleton exists from start: it replays a TRACK_ACCEPT that a crash or
     // a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var trackResponseSender: TrackResponseSender
+    @Inject lateinit var trackResponseSender: Provider<TrackResponseSender>
     // Injected so the singleton exists from start: it replays a supervision invite that a
     // crash or a failed publish left unsent, as soon as a relay is reachable.
-    @Inject lateinit var supervisionInviteSender: SupervisionInviteSender
+    @Inject lateinit var supervisionInviteSender: Provider<SupervisionInviteSender>
 
     private val appScope = backgroundScope(TAG, Dispatchers.Default)
+    // Kept open for the lifetime of the normal process, to prevent recovery deleting live data.
+    private var eraseAppProcessLock: java.nio.channels.FileLock? = null
+    internal var eraseRecoveryMode = false
+        private set
 
     /**
      * Resolve resources in the app's chosen language from the start of the process. On
@@ -78,9 +87,23 @@ class LocaPeerApplication : Application(), Configuration.Provider {
      * See [AppLocale].
      */
     override fun attachBaseContext(base: Context) {
-        AppLocale.attach(base)
-        super.attachBaseContext(AppLocale.wrap(base))
+        // Recovery must not read or initialize normal app state before the erase gate.
+        if (com.locapeer.settings.IdentityErase.pending(base) || processName() != base.packageName) {
+            super.attachBaseContext(base)
+        } else {
+            AppLocale.attach(base)
+            super.attachBaseContext(AppLocale.wrap(base))
+        }
     }
+
+    /** /proc works on API 26–27 too, without relying on ActivityManager's process list. */
+    private fun processName(): String? = runCatching {
+        File("/proc/self/cmdline").inputStream().use { input ->
+            val bytes = ByteArray(256)
+            val count = input.read(bytes)
+            if (count <= 0) null else String(bytes, 0, count, Charsets.UTF_8).substringBefore('\u0000').takeIf { it.isNotBlank() }
+        }
+    }.getOrNull() ?: if (android.os.Build.VERSION.SDK_INT >= 28) Application.getProcessName() else null
 
     /**
      * On Android 8-12 the base context keeps the language the process started with, so a language
@@ -91,12 +114,61 @@ class LocaPeerApplication : Application(), Configuration.Provider {
         AppLocale.resourcesOverride() ?: super.getResources()
 
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder()
-            .setWorkerFactory(workerFactory)
-            .build()
+        get() = Configuration.Builder().apply {
+            // Never create injected workers while a partial erase is pending.
+            if (!eraseRecoveryMode && processName() == packageName &&
+                !com.locapeer.settings.IdentityErase.pending(this@LocaPeerApplication)) {
+                setWorkerFactory(workerFactoryProvider.get())
+            }
+        }.build()
 
     override fun onCreate() {
         super.onCreate()
+        val processName = processName()
+        // Unknown process names fail closed. Recovery never initializes normal app stores.
+        val pendingErase = com.locapeer.settings.IdentityErase.pending(this)
+        eraseRecoveryMode = processName != packageName || pendingErase
+        if (eraseRecoveryMode) {
+            if (processName == null || (processName == packageName && pendingErase)) {
+                // A service or receiver can start the main process before the launcher.
+                // Do not let it receive injected app singletons with an erase pending.
+                if (pendingErase) {
+                    try {
+                        com.locapeer.settings.IdentityErase.blockEntryPoints(this)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Could not block app entry points for erase", e)
+                    } finally {
+                        com.locapeer.settings.IdentityErase.restartIntoRecovery(this)
+                    }
+                } else {
+                    android.os.Process.killProcess(android.os.Process.myPid())
+                }
+            }
+            return
+        }
+        // This shared lock prevents recovery from erasing while the normal process is alive.
+        try {
+            eraseAppProcessLock = com.locapeer.settings.IdentityErase.acquireAppProcessLock(this)
+            // A recovery can have set the gate after the earlier startup check.
+            if (com.locapeer.settings.IdentityErase.pending(this)) {
+                com.locapeer.settings.IdentityErase.restartIntoRecovery(this)
+                return
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not secure the app against erase recovery", e)
+            android.os.Process.killProcess(android.os.Process.myPid())
+            return
+        }
+        // Instantiate the retry senders only after the erase gate has passed.
+        supervisionResponseSender.get()
+        supervisionApprovalManager.get()
+        supervisionInviteResponder.get()
+        supervisionEndedSender.get()
+        trackResponseSender.get()
+        supervisionInviteSender.get()
+        val appLockManager = appLockManagerProvider.get()
+        val tipJar = tipJarProvider.get()
+        val appPreferences = appPreferencesProvider.get()
         // Re-register the Application itself rather than its base context, so later lookups
         // hold an application-scoped context.
         AppLocale.attach(this)
@@ -167,7 +239,7 @@ class LocaPeerApplication : Application(), Configuration.Provider {
                 Log.w(TAG, "Failed to remove the old osmdroid cache", e)
             }
             try {
-                heartbeatReceiver.start()
+                heartbeatReceiverProvider.get().start()
 
                 val workManager = try {
                     WorkManager.getInstance(this@LocaPeerApplication)
@@ -180,7 +252,7 @@ class LocaPeerApplication : Application(), Configuration.Provider {
                     RetentionEnforcementWorker.schedule(wm)
                     // The missed-heartbeat check runs only while a contact has missed-location
                     // alerts on; the heartbeat service is watched by its own backstop alarm.
-                    sharingConfigDao.observeAll().map { configs ->
+                    sharingConfigDaoProvider.get().observeAll().retryOnFailure(TAG).map { configs ->
                         MissedHeartbeatWorker.isNeeded(
                             anyMissedAlertEnabled = configs.any { it.notifyOnMissedHeartbeat },
                         )
@@ -191,6 +263,14 @@ class LocaPeerApplication : Application(), Configuration.Provider {
                             Log.e(TAG, "Failed to update the missed-heartbeat check", e)
                         }
                     }.launchIn(appScope)
+                }
+
+                // Old-release warnings expire by time even when the contact sends nothing new.
+                appScope.launch {
+                    while (isActive) {
+                        delay(60_000L)
+                        outdatedContactsProvider.get().refreshExpired()
+                    }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Background initialization failure", e)

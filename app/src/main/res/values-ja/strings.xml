@@ -612,6 +612,7 @@
     <string name="geo_empty_title">ジオフェンスなし</string>
     <string name="geo_empty_sub">+をタップしてジオフェンスエリアを作成し、共有設定から連絡先を割り当てます。</string>
     <string name="geo_delete_title">ジオフェンスを削除しますか？</string>
+    <string name="geo_delete_failed">ジオフェンスを削除できませんでした。もう一度お試しください。</string>
     <string name="geo_delete_simple">「%1$s」を削除しますか？</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">「%1$s」は %2$d 件の連絡先に割り当てられています。削除するとこれらの割り当ても削除されます。</item>
@@ -1077,6 +1078,8 @@
     <string name="settings_erase_identity_final_title">最終確認</string>
     <string name="settings_erase_identity_final_message">すべて消去して新しいIDでやり直しますか? この操作は取り消せません。このIDが後で必要になる可能性があるなら、先に暗号化バックアップを書き出してください。</string>
     <string name="settings_erase_identity_confirm">消去してやり直す</string>
+    <string name="settings_erase_identity_failed_title">消去が完了していません</string>
+    <string name="settings_erase_identity_failed_message">一部のデータを消去できませんでした。このデバイスに残っている可能性があります。ストレージの空き容量を増やすと解決する場合があります。</string>
     <string name="toast_now_supervised">%1$s があなたを監視しています</string>
     <string name="toast_already_supervised">すでに監視されています。代わりにこのリクエストを拒否してください</string>
     <string name="toast_declined_supervision_invite">%1$s からの監視リクエストを拒否しました</string>

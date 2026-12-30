@@ -102,6 +102,11 @@ class UnconfirmedEventTest {
 
         fun confirm(eventId: String) = listener.onMessage(socket, """["OK","$eventId",true,""]""")
 
+        fun deliver(wrap: NostrEvent, wireId: String = "test") = listener.onMessage(
+            socket,
+            """["EVENT","$wireId",${Json.encodeToString(NostrEvent.serializer(), wrap)}]"""
+        )
+
         fun endHistory(wireId: String, metadata: String) =
             listener.onMessage(socket, """["EOSE","$wireId",$metadata]""")
 
@@ -135,6 +140,79 @@ class UnconfirmedEventTest {
 
     private fun event(kind: Int, content: String = "hello") =
         NostrEvent.rumor(me.second, kind, content, listOf(listOf("p", contact.second)), crypto)
+
+    @Test fun `a failed incoming event can be replayed after retryInbound`() = runBlocking {
+        val relay = Relay()
+        val app = startApp(relay)
+        app.subscribe(
+            "test",
+            NostrFilter(
+                kinds = listOf(NostrEventKind.GIFT_WRAP, NostrEventKind.EPHEMERAL_GIFT_WRAP),
+                pTags = listOf(me.second)
+            )
+        )
+        val inner = NostrEvent.rumor(
+            contact.second,
+            NostrEventKind.ENCRYPTED_DM,
+            "hello",
+            listOf(listOf("p", me.second)),
+            crypto,
+        )
+        val wrap = GiftWrap.wrap(inner, me.second, contact.first, crypto, ephemeral = false)
+        val first = async(start = CoroutineStart.UNDISPATCHED) {
+            withTimeout(10_000L) { app.updates.filterIsInstance<RelayUpdate.Event>().first() }
+        }
+        relay.deliver(wrap)
+        val update = first.await()
+        assertEquals(inner, update.event)
+
+        val before = relay.requestIds.size
+        val second = async(start = CoroutineStart.UNDISPATCHED) {
+            withTimeout(10_000L) { app.updates.filterIsInstance<RelayUpdate.Event>().first() }
+        }
+        app.retryInbound(update.event, update.wrapId)
+        until { relay.requestIds.size > before }
+        relay.deliver(wrap)
+        assertEquals(inner, second.await().event)
+    }
+
+    @Test fun `a queue flush gets past events the relay never answers`() = runBlocking {
+        repeat(OUTBOX_FLUSH_WINDOW + 2) {
+            db.pendingMessageDao().insert(
+                com.locapeer.data.entity.PendingMessageEntity(
+                    relayUrl = url,
+                    content = """["EVENT",${Json.encodeToString(NostrEvent.serializer(), event(NostrEventKind.ENCRYPTED_DM, "m$it"))}]"""
+                )
+            )
+        }
+        val relay = Relay()
+        startApp(relay)
+        until { relay.eventIds.size == OUTBOX_FLUSH_WINDOW }
+        delay(200)
+        assertEquals(OUTBOX_FLUSH_WINDOW, relay.eventIds.size)
+
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
+        until { relay.eventIds.size == OUTBOX_FLUSH_WINDOW + 2 }
+        assertEquals("unanswered events stay queued", OUTBOX_FLUSH_WINDOW + 2, queued())
+    }
+
+    @Test fun `a queueable event waits for the first relay target`() = runBlocking {
+        val relay = Relay()
+        val keys = mock(KeyManager::class.java) { call -> if (call.method.name in setOf("loadedKeypair", "storedKeypair")) me else null }
+        val app = NostrRelayClient(
+            RuntimeEnvironment.getApplication(), db.pendingMessageDao(), mock(PeerDao::class.java),
+            mock(AppPreferences::class.java), crypto, keys,
+        )
+        app.sockets = { relay }
+        app.connect()
+        app.publishEvent(event(NostrEventKind.ENCRYPTED_DM))
+        delay(300)
+        assertEquals(emptyList<String>(), relay.eventIds)
+
+        app.connect(url)
+        relay.open()
+        until { relay.eventIds.isNotEmpty() }
+    }
 
     @Test fun `a message is sent again by the next start, and forgotten once confirmed`() = runBlocking {
         val before = Relay()

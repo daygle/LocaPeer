@@ -70,9 +70,56 @@ class AlertScheduleStartTest {
         val zone = ZoneId.of("Europe/Berlin")
         val rule = ScheduleRule("a", startMinute = 150, endMinute = 360) // 02:30-06:00
         val threeOClock = LocalDateTime.of(2026, 3, 29, 3, 0).atZone(zone).toInstant().toEpochMilli()
+        val minuteBefore = LocalDateTime.of(2026, 3, 29, 1, 59).atZone(zone).toInstant().toEpochMilli()
+        assertNull(currentWindowStartMs(listOf(rule), minuteBefore, zone))
         for (minutes in listOf(0, 10, 120)) {
             assertEquals(threeOClock, currentWindowStartMs(listOf(rule), threeOClock + minutes * 60_000L, zone))
         }
+    }
+
+    @Test
+    fun `a start repeated when clocks fall back opens two windows`() {
+        val zone = ZoneId.of("Europe/Berlin")
+        val rule = ScheduleRule("a", startMinute = 150, endMinute = 165) // 02:30-02:45
+        fun utc(hour: Int, minute: Int) =
+            LocalDateTime.of(2026, 10, 25, hour, minute).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val firstStart = utc(0, 30) // 02:30 CEST
+        val secondStart = utc(1, 30) // 02:30 CET after the clocks fall back
+        assertEquals(firstStart, currentWindowStartMs(listOf(rule), firstStart, zone))
+        assertEquals(firstStart, currentWindowStartMs(listOf(rule), utc(0, 45), zone))
+        assertNull(currentWindowStartMs(listOf(rule), utc(1, 15), zone)) // 02:15 CET between windows
+        assertEquals(secondStart, currentWindowStartMs(listOf(rule), secondStart, zone))
+        assertEquals(secondStart, currentWindowStartMs(listOf(rule), utc(1, 40), zone))
+        assertNull(currentWindowStartMs(listOf(rule), utc(1, 46), zone))
+    }
+
+    @Test
+    fun `a fall-back transition reopens a window that had already closed`() {
+        val zone = ZoneId.of("Europe/Berlin")
+        val rule = ScheduleRule("a", startMinute = 60, endMinute = 150) // 01:00-02:30
+        fun utc(hour: Int, minute: Int) =
+            LocalDateTime.of(2026, 10, 25, hour, minute).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val firstStart = LocalDateTime.of(2026, 10, 24, 23, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val transition = utc(1, 0) // 02:00 CET
+        assertEquals(firstStart, currentWindowStartMs(listOf(rule), utc(0, 30), zone))
+        assertNull(currentWindowStartMs(listOf(rule), utc(0, 31), zone))
+        assertEquals(transition, currentWindowStartMs(listOf(rule), transition, zone))
+        assertEquals(transition, currentWindowStartMs(listOf(rule), utc(1, 30), zone))
+        assertNull(currentWindowStartMs(listOf(rule), utc(1, 31), zone))
+    }
+
+    @Test
+    fun `a window that crosses the repeated hour without closing keeps its first start`() {
+        val zone = ZoneId.of("Europe/Berlin")
+        val rule = ScheduleRule("a", startMinute = 120, endMinute = 180) // 02:00-03:00
+        fun utc(hour: Int, minute: Int) =
+            LocalDateTime.of(2026, 10, 25, hour, minute).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val firstStart = utc(0, 0)
+        assertEquals(firstStart, currentWindowStartMs(listOf(rule), utc(0, 30), zone))
+        assertEquals(firstStart, currentWindowStartMs(listOf(rule), utc(1, 0), zone)) // fall-back boundary
+        assertEquals(firstStart, currentWindowStartMs(listOf(rule), utc(1, 30), zone))
+        assertEquals(firstStart, currentWindowStartMs(listOf(rule), utc(2, 0), zone))
+        assertNull(currentWindowStartMs(listOf(rule), utc(2, 1), zone))
     }
 
     @Test

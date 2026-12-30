@@ -19,14 +19,21 @@ class DurableRelayQueueTest {
     private val sent = mutableListOf<String>()
     private var buildFails = false
     private var publishedFails = false
+    private var handoffFails = false
     /** Runs while an event is being built, as a change from another coroutine would. */
     private var whileBuilding: suspend () -> Unit = {}
 
     private val relay = mock(NostrRelayClient::class.java, Answer { call ->
-        if (call.method.name == "publishEvent") {
-            sent += (call.arguments[0] as NostrEvent).content
-            null
-        } else RETURNS_DEFAULTS.answer(call)
+        when (call.method.name) {
+            "publishEvent" -> {
+                sent += (call.arguments[0] as NostrEvent).content
+                null
+            }
+            // Internal Kotlin functions have a module-name suffix in their JVM name.
+            else -> if (call.method.name.startsWith("awaitPublished")) {
+                if (handoffFails) error("not stored") else null
+            } else RETURNS_DEFAULTS.answer(call)
+        }
     })
 
     private val queue = DurableRelayQueue(
@@ -64,6 +71,17 @@ class DurableRelayQueueTest {
         whileBuilding = { queue.update { emptyList() } }
         assertFalse(queue.deliver(item))
         assertEquals(emptyList<String>(), sent)
+    }
+
+    @Test fun `an item stays stored until the relay client has taken it`() = runBlocking {
+        val item = item("a")
+        queue.update { it + item }
+        handoffFails = true
+        assertFalse(queue.deliver(item))
+        assertTrue(stored!!.contains("\"a\""))
+        handoffFails = false
+        queue.retryAll()
+        assertNull(stored)
     }
 
     @Test fun `an item whose follow-up fails is kept for a retry`() = runBlocking {

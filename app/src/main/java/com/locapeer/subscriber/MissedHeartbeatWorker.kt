@@ -1,10 +1,12 @@
 package com.locapeer.subscriber
 
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import androidx.core.net.toUri
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.core.content.edit
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
@@ -22,6 +24,8 @@ import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
 import com.locapeer.onboarding.PermissionManager
 import com.locapeer.settings.AppPreferences
+import com.locapeer.util.AppNotifications
+import com.locapeer.util.clearPreferencesOrThrow
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
@@ -60,9 +64,7 @@ internal fun clearMissedHeartbeatAlertState(context: Context, deviceId: String) 
 }
 
 /** Forget every contact's alert marker; part of "Delete Identity & Erase All Data". */
-internal fun clearAllMissedHeartbeatAlertState(context: Context) {
-    context.getSharedPreferences(ALERT_STATE_PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
-}
+internal fun clearAllMissedHeartbeatAlertState(context: Context) = clearPreferencesOrThrow(context, ALERT_STATE_PREFS)
 
 @HiltWorker
 class MissedHeartbeatWorker @AssistedInject constructor(
@@ -91,8 +93,12 @@ class MissedHeartbeatWorker @AssistedInject constructor(
         // otherwise be lost forever, so instead of marking alertState (which would block a
         // later alert for this exact ping) we skip without recording - the next run may
         // re-alert once the window ends.
+        // Android silently drops a notification when the app lacks notification permission or
+        // the alert channel is disabled. Do not record an alert marker until it can be shown,
+        // so restoring access lets the next run alert for the same ping.
         val alertsAllowed = settings.alertNotificationsEnabled &&
-            !com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute)
+            !com.locapeer.util.QuietHours.isQuietNow(settings.quietHoursEnabled, settings.quietStartMinute, settings.quietEndMinute) &&
+            alertNotificationsAvailable()
 
         for (peer in receiveContacts) {
             if (isStopped) return Result.retry()
@@ -134,7 +140,6 @@ class MissedHeartbeatWorker @AssistedInject constructor(
             // a contact is removed and re-added a new ping could match the old alert's id.
             val alertKey = missedHeartbeatAlertKey(peer.deviceId)
             if (elapsed > overdueAfter && alertState.getLong(alertKey, -1L) != latest.receivedAt) {
-                alertState.edit { putLong(alertKey, latest.receivedAt) }
                 val minutesAgo = elapsed / 60_000
                 // A contact with no name would make the title read "<blank> went quiet".
                 val name = peer.displayName.ifBlank { applicationContext.getString(R.string.fallback_unknown) }
@@ -156,13 +161,13 @@ class MissedHeartbeatWorker @AssistedInject constructor(
                 )
                 // Lock-screen version keeps the "who went quiet" title but drops the
                 // last-seen detail carried in the private text.
-                val publicVersion = NotificationCompat.Builder(applicationContext, com.locapeer.util.AppNotifications.CHANNEL_ALERTS)
+                val publicVersion = NotificationCompat.Builder(applicationContext, AppNotifications.CHANNEL_ALERTS)
                     .setSmallIcon(R.drawable.ic_notif_alert)
                     .setContentTitle(applicationContext.getString(R.string.notif_missed_title, name))
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .build()
-                val notification = NotificationCompat.Builder(applicationContext, com.locapeer.util.AppNotifications.CHANNEL_ALERTS)
+                val notification = NotificationCompat.Builder(applicationContext, AppNotifications.CHANNEL_ALERTS)
                     .setSmallIcon(R.drawable.ic_notif_alert)
                     .setContentTitle(applicationContext.getString(R.string.notif_missed_title, name))
                     .setContentText(applicationContext.getString(R.string.notif_missed_text, minutesAgo.toString()))
@@ -173,9 +178,21 @@ class MissedHeartbeatWorker @AssistedInject constructor(
                     .setPublicVersion(publicVersion)
                     .build()
                 notificationHistory.post(peer.deviceId, NOTIF_ID_MISSED_HEARTBEAT, notification, peer.deviceId)
+                // Record only after the post returns. A SecurityException or another failure
+                // keeps this ping eligible for the next run instead of suppressing its alert.
+                alertState.edit { putLong(alertKey, latest.receivedAt) }
             }
         }
         return Result.success()
+    }
+
+    /** Whether notification permission is granted and the app's alert channel is enabled. */
+    private fun alertNotificationsAvailable(): Boolean {
+        val context = applicationContext
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        val importance = manager.getNotificationChannel(AppNotifications.CHANNEL_ALERTS)?.importance ?: return false
+        return importance != NotificationManager.IMPORTANCE_NONE
     }
 
     /**

@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.locapeer.data.entity.MessageReactionEntity
+import com.locapeer.data.entity.ReactionOrderEntity
 import kotlinx.coroutines.flow.Flow
 
 /** A circle reaction joined with the reactor's current display name for the bubble chip. */
@@ -32,11 +33,37 @@ interface MessageReactionDao {
     @Transaction
     suspend fun deleteOrphans() {
         deleteOrphanReactions()
+        deleteOrphanOrders()
         deleteOrphanReceipts()
     }
 
     @Query("DELETE FROM message_reactions WHERE messageId NOT IN (SELECT id FROM messages)")
     suspend fun deleteOrphanReactions()
+
+    /**
+     * Records [orderedAt] for [reactorPubkey]'s reaction on [messageId] when it is not older
+     * than the last recorded one. Equal values are accepted so a replayed event is not lost
+     * after a partial failure.
+     */
+    @Transaction
+    suspend fun rememberIfNewest(messageId: String, reactorPubkey: String, orderedAt: Long): Boolean {
+        val last = getReactionOrder(messageId, reactorPubkey)
+        if (last != null && orderedAt < last) return false
+        upsertReactionOrder(ReactionOrderEntity(messageId, reactorPubkey, orderedAt))
+        return true
+    }
+
+    @Query(
+        "SELECT orderedAt FROM reaction_orders " +
+            "WHERE messageId = :messageId AND reactorPubkey = :reactorPubkey"
+    )
+    suspend fun getReactionOrder(messageId: String, reactorPubkey: String): Long?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertReactionOrder(order: ReactionOrderEntity)
+
+    @Query("DELETE FROM reaction_orders WHERE messageId NOT IN (SELECT id FROM messages)")
+    suspend fun deleteOrphanOrders()
 
     /** [com.locapeer.data.entity.CircleReceiptEntity] rows go with their message in the same way. */
     @Query("DELETE FROM circle_receipts WHERE messageId NOT IN (SELECT id FROM messages)")

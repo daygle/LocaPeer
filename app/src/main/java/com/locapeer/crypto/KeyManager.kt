@@ -33,13 +33,17 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.keyStore by preferencesDataStore(name = "locapeer_keys")
+/** The DataStore file that holds the wrapped identity. */
+internal const val IDENTITY_STORE = "locapeer_keys"
+private val Context.keyStore by preferencesDataStore(name = IDENTITY_STORE)
 private const val TAG = "KeyManager"
 private const val KEYSTORE_ALIAS = "locapeer_private_key"
 // v2: per-use key that a device PIN/pattern/password can also authorise (API 30+). The v1
 // key was biometric-only, so a credential unlock could never use it; it is deleted on sight.
 private const val APPLOCK_KEYSTORE_ALIAS = "locapeer_applock_key_v2"
 private const val APPLOCK_KEYSTORE_ALIAS_V1 = "locapeer_applock_key"
+/** Every Keystore entry of the identity and App Lock, for the identity erase. */
+internal val IDENTITY_KEYSTORE_ALIASES = listOf(KEYSTORE_ALIAS, APPLOCK_KEYSTORE_ALIAS, APPLOCK_KEYSTORE_ALIAS_V1)
 private const val ANDROID_KEYSTORE = "AndroidKeyStore"
 private const val AES_GCM = "AES/GCM/NoPadding"
 private val APPLOCK_CHALLENGE = "locapeer-app-lock".toByteArray()
@@ -63,6 +67,21 @@ internal fun publicKeyNeedsRepair(storedPubHex: String?, derivedPubHex: String):
 class KeyStoreUnavailableException(cause: Throwable) :
     IllegalStateException("Keystore unavailable; refusing to replace identity", cause)
 
+/** The identity wrapping key is absent from the Keystore, unlike a transient provider failure. */
+internal class IdentityWrapKeyMissingException :
+    IllegalStateException("Identity wrap key is missing")
+
+/**
+ * Only failures that prove the wrapped identity can never be decrypted justify replacing it.
+ * An [UnrecoverableKeyException] can be a temporary Keystore failure, so it must be retried.
+ */
+internal fun isPermanentIdentityKeyFailure(e: Exception): Boolean =
+    e is AEADBadTagException ||
+        e is KeyPermanentlyInvalidatedException ||
+        e is IdentityWrapKeyMissingException ||
+        e is IllegalArgumentException || // malformed Base64
+        e is IndexOutOfBoundsException // blob shorter than the IV
+
 @Singleton
 class KeyManager @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -82,7 +101,7 @@ class KeyManager @Inject constructor(
      * reader during an import can never pair the new key with the old one. Inbound events each
      * need it, and a DataStore read plus a hardware Keystore unwrap per event made catch-up bursts
      * slow.
-     * Updated by [saveKeypair] and cleared by [eraseAll].
+     * Updated by [saveKeypair].
      */
     @Volatile private var cachedPair: Pair<String, String>? = null
 
@@ -98,8 +117,15 @@ class KeyManager @Inject constructor(
      */
     private fun getExistingKeystoreKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
-        return ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey
-            ?: throw UnrecoverableKeyException("Identity wrap key is missing")
+        return try {
+            ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey
+                ?: throw IdentityWrapKeyMissingException()
+        } catch (e: UnrecoverableKeyException) {
+            // Only an absent entry proves the identity is gone. Keep the provider's exception
+            // when the entry still exists, so decryptStoredKey retries a transient failure.
+            if (!ks.containsAlias(KEYSTORE_ALIAS)) throw IdentityWrapKeyMissingException()
+            throw e
+        }
     }
 
     /** The wrap key for saving a new identity; replaces an unusable entry. Write path only. */
@@ -213,7 +239,7 @@ class KeyManager @Inject constructor(
             try {
                 return decrypt(encoded)
             } catch (e: Exception) {
-                if (isPermanentKeyFailure(e)) {
+                if (isPermanentIdentityKeyFailure(e)) {
                     Log.e(TAG, "Stored key is unrecoverable, will regenerate", e)
                     return null
                 }
@@ -224,13 +250,6 @@ class KeyManager @Inject constructor(
         }
         throw KeyStoreUnavailableException(lastError ?: IllegalStateException("unknown Keystore failure"))
     }
-
-    private fun isPermanentKeyFailure(e: Exception): Boolean =
-        e is AEADBadTagException ||
-            e is UnrecoverableKeyException ||
-            e is KeyPermanentlyInvalidatedException ||
-            e is IllegalArgumentException || // malformed Base64
-            e is IndexOutOfBoundsException // blob shorter than the IV
 
     private suspend fun saveKeypair(privHex: String, pubHex: String) {
         context.keyStore.edit { prefs ->
@@ -398,31 +417,6 @@ class KeyManager @Inject constructor(
             KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }.deleteEntry(alias)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to delete Keystore entry $alias", e)
-        }
-    }
-
-    /**
-     * Full identity erase for Settings -> "Delete identity & erase all data". Clears the stored
-     * key DataStore (identity key blob and public metadata), every app Keystore entry (identity
-     * wrap key, App Lock keys), and resets the public-key cache. The next [ensureKeypair] call
-     * generates a brand-new identity; nothing about the old one survives in this process. Used
-     * only together with a full local data wipe and an immediate process restart, because
-     * mid-life state (services, ViewModels) still references the now-deleted key.
-     */
-    suspend fun eraseAll() = mutex.withLock {
-        cachedPair = null
-        withContext(Dispatchers.IO) {
-            try {
-                context.keyStore.edit { it.clear() }
-            } catch (e: Exception) {
-                // The files get removed by the caller's erase too; failing here must not skip
-                // the Keystore deletions below.
-                Log.e(TAG, "Failed to clear identity DataStore", e)
-            }
-            deleteKeystoreEntry(KEYSTORE_ALIAS)
-            deleteKeystoreEntry(APPLOCK_KEYSTORE_ALIAS)
-            deleteKeystoreEntry(APPLOCK_KEYSTORE_ALIAS_V1)
-            _publicKeyFlow.value = null
         }
     }
 }

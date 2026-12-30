@@ -612,6 +612,7 @@
     <string name="geo_empty_title">无地理围栏</string>
     <string name="geo_empty_sub">点击 + 创建地理围栏区域，然后在联系人的共享设置中将其分配给联系人。</string>
     <string name="geo_delete_title">删除地理围栏？</string>
+    <string name="geo_delete_failed">无法删除地理围栏。请重试。</string>
     <string name="geo_delete_simple">删除 \"%1$s\"？</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">\"%1$s\" 已分配给 %2$d 位联系人。删除它也将移除这些分配。</item>
@@ -1077,6 +1078,8 @@
     <string name="settings_erase_identity_final_title">最终确认</string>
     <string name="settings_erase_identity_final_message">清除所有内容并以新身份重新开始？此操作无法撤销。如果你之后可能还需要这个身份，请先导出一份加密备份。</string>
     <string name="settings_erase_identity_confirm">清除并重新开始</string>
+    <string name="settings_erase_identity_failed_title">清除未完成</string>
+    <string name="settings_erase_identity_failed_message">部分数据无法清除，可能仍保留在此设备上。释放存储空间可能会有帮助。</string>
     <string name="toast_now_supervised">现在由 %1$s 监督</string>
     <string name="toast_already_supervised">已处于监督之下；请改为拒绝此请求</string>
     <string name="toast_declined_supervision_invite">已拒绝 %1$s 的监督请求</string>

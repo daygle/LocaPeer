@@ -3,6 +3,7 @@ package com.locapeer.peer
 import android.content.Context
 import androidx.core.content.edit
 import com.locapeer.nostr.ProtocolInfo
+import com.locapeer.util.clearPreferencesOrThrow
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -303,8 +304,11 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
         publish(nowSec())
     }
 
-    // Every incoming event passes through here, so a mark that has aged out is dropped from the
-    // published set within the hour even if that contact never sends anything again.
+    /** Recompute expired marks without waiting for another event from the contact. */
+    fun refreshExpired() = synchronized(lock) { refreshIfDue(nowSec()) }
+
+    // Incoming events and the periodic application refresh call this, so an aged-out mark is
+    // dropped from the published set even if that contact never sends anything again.
     private fun refreshIfDue(now: Long) {
         if (now - publishedAtSec >= REFRESH_INTERVAL_S) publish(now)
     }
@@ -319,8 +323,6 @@ class OutdatedContacts @Inject constructor(@ApplicationContext context: Context)
 
     companion object {
         /** Empties the store; part of "Delete Identity & Erase All Data". */
-        fun clearAll(context: Context) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
-        }
+        fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
     }
 }

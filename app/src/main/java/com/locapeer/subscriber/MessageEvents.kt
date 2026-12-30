@@ -21,6 +21,7 @@ import com.locapeer.messaging.editOrderingTime
 import com.locapeer.messaging.MessageReplyPayload
 import com.locapeer.messaging.ReactionPayload
 import com.locapeer.messaging.ReadReceiptPayload
+import com.locapeer.messaging.reactionOrderingTime
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import com.locapeer.nostr.NostrRelayClient
@@ -468,16 +469,19 @@ class MessageEvents @Inject constructor(
         if (payload.emoji.length > ReactionPayload.MAX_EMOJI_CHARS) return
         if (payload.targetId.isBlank() || payload.targetId.length > MAX_MESSAGE_ID_CHARS) return
         val groupId = payload.groupId
+        // The author's millisecond time orders reactions made within one second; older
+        // releases omit it and fall back to the signed event time. Clamped to now, so a fast
+        // clock can't block the reactions that follow.
+        val orderedAt = minOf(reactionOrderingTime(event.createdAt, payload.reactedAt), System.currentTimeMillis())
+            .coerceAtLeast(0L)
         val target = findTarget(payload.targetId, groupId, event.pubkey)
         if (target == null) {
-            earlyEvents.hold(event, groupId, payload.targetId, event.createdAt * 1000L)
+            earlyEvents.hold(event, groupId, payload.targetId, orderedAt)
             return
         }
         // A circle reaction counts only while its sender is a member.
         if (groupId != null && !circleDao.getMemberPubkeys(groupId).contains(event.pubkey)) return
-        // Clamped to now, so a fast clock can't block the reactions that follow.
-        val reactedAt = minOf(event.createdAt, Instant.now().epochSecond)
-        if (!earlyEvents.isNewestReaction(event.pubkey, target.id, reactedAt)) return
+        if (!messageReactionDao.rememberIfNewest(target.id, event.pubkey, orderedAt)) return
         if (groupId == null) {
             messageDao.setPeerReaction(target.id, payload.emoji.ifBlank { null })
             if (target.isMine && payload.emoji != target.peerReaction.orEmpty()) {

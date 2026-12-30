@@ -622,6 +622,7 @@
     <string name="geo_empty_title">ജിയോഫെൻസുകളൊന്നുമില്ല</string>
     <string name="geo_empty_sub">ഒരു ജിയോഫെൻസ് ഏരിയ സൃഷ്ടിക്കാൻ + ടാപ്പ് ചെയ്യുക, തുടർന്ന് അവരുടെ പങ്കിടൽ ക്രമീകരണങ്ങളിൽ നിന്ന് കോൺടാക്റ്റുകളെ അതിലേക്ക് നിശ്ചയിക്കുക.</string>
     <string name="geo_delete_title">ജിയോഫെൻസ് ഇല്ലാതാക്കണോ?</string>
+    <string name="geo_delete_failed">ജിയോഫെൻസ് ഇല്ലാതാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="geo_delete_simple">\"%1$s\" ഇല്ലാതാക്കണോ?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d കോൺടാക്റ്റിനായി നിശ്ചയിച്ചിട്ടുണ്ട്. ഇത് ഇല്ലാതാക്കുന്നത് ആ നിശ്ചയങ്ങളും നീക്കംചെയ്യും.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">അന്തിമ സ്ഥിരീകരണം</string>
     <string name="settings_erase_identity_final_message">എല്ലാം മായ്ച്ച് പുതിയ ഐഡന്റിറ്റിയിൽ വീണ്ടും തുടങ്ങണോ? ഇത് പഴയപടിയാക്കാനാവില്ല. ഈ ഐഡന്റിറ്റി പിന്നീട് ആവശ്യമായേക്കാം എന്ന് തോന്നുന്നുവെങ്കിൽ ആദ്യം എൻക്രിപ്റ്റ് ചെയ്ത ബാക്കപ്പ് എക്സ്പോർട്ട് ചെയ്യുക.</string>
     <string name="settings_erase_identity_confirm">മായ്ച്ച് വീണ്ടും തുടങ്ങുക</string>
+    <string name="settings_erase_identity_failed_title">മായ്ക്കൽ പൂർത്തിയായില്ല</string>
+    <string name="settings_erase_identity_failed_message">ചില ഡാറ്റ മായ്ക്കാനായില്ല, അത് ഇപ്പോഴും ഈ ഉപകരണത്തിൽ ഉണ്ടായേക്കാം. സ്റ്റോറേജ് ഇടം ഒഴിവാക്കുന്നത് സഹായിച്ചേക്കാം.</string>
     <string name="toast_now_supervised">ഇപ്പോൾ %1$s മേൽനോട്ടം ചെയ്യുന്നു</string>
     <string name="toast_already_supervised">ഇതിനകം മേൽനോട്ടത്തിലാണ്; പകരം ഈ അഭ്യർത്ഥന നിരസിക്കുക</string>
     <string name="toast_declined_supervision_invite">%1$s എന്നയാളുടെ മേൽനോട്ട അഭ്യർത്ഥന നിരസിച്ചു</string>

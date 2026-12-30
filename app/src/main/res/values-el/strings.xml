@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Δεν υπάρχουν γεωφράκτες</string>
     <string name="geo_empty_sub">Πατήστε + για να δημιουργήσετε περιοχή γεωφράκτη και μετά αναθέστε της επαφές από τις ρυθμίσεις κοινοποίησής τους.</string>
     <string name="geo_delete_title">Διαγραφή γεωφράκτη;</string>
+    <string name="geo_delete_failed">Δεν ήταν δυνατή η διαγραφή του γεωφράκτη. Δοκίμασε ξανά.</string>
     <string name="geo_delete_simple">Διαγραφή του «%1$s»;</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">Το «%1$s» έχει ανατεθεί σε %2$d επαφή. Η διαγραφή αφαιρεί και αυτές τις αναθέσεις.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">Τελευταία επιβεβαίωση</string>
     <string name="settings_erase_identity_final_message">Σβήνεις τα πάντα και ξεκινάς με νέα ταυτότητα; Αυτό δεν αναιρείται. Αν δεν αποκλείεται να χρειαστείς ξανά αυτή την ταυτότητα, εξάγε πρώτα ένα κρυπτογραφημένο αντίγραφο ασφαλείας.</string>
     <string name="settings_erase_identity_confirm">Σβήσιμο και επανεκκίνηση</string>
+    <string name="settings_erase_identity_failed_title">Η διαγραφή δεν ολοκληρώθηκε</string>
+    <string name="settings_erase_identity_failed_message">Ορισμένα δεδομένα δεν διαγράφηκαν και ίσως υπάρχουν ακόμη σε αυτήν τη συσκευή. Η απελευθέρωση χώρου αποθήκευσης μπορεί να βοηθήσει.</string>
     <string name="toast_now_supervised">Επόπτης σου είναι πλέον ο/η %1$s</string>
     <string name="toast_already_supervised">Είσαι ήδη υπό εποπτεία· αρνήσου καλύτερα το αίτημα</string>
     <string name="toast_declined_supervision_invite">Απορρίφθηκε το αίτημα εποπτείας από %1$s</string>

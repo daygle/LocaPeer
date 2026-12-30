@@ -622,6 +622,7 @@
     <string name="geo_empty_title">జియోఫెన్సులు లేవు</string>
     <string name="geo_empty_sub">జియోఫెన్స్ ప్రాంతాన్ని సృష్టించడానికి + నొక్కండి, ఆపై వారి షేరింగ్ సెట్టింగ్‌ల నుండి పరిచయాలను దానికి కేటాయించండి.</string>
     <string name="geo_delete_title">జియోఫెన్స్‌ని తొలగించాలా?</string>
+    <string name="geo_delete_failed">జియోఫెన్స్‌ను తొలగించడం సాధ్యపడలేదు. మళ్లీ ప్రయత్నించండి.</string>
     <string name="geo_delete_simple">\"%1$s\" ని తొలగించాలా?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d పరిచయానికి కేటాయించబడింది. దీన్ని తొలగించడం వల్ల ఆ కేటాయింపులు కూడా తొలగించబడతాయి.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">చివరి నిర్ధారణ</string>
     <string name="settings_erase_identity_final_message">అన్నీ తుడిచి కొత్త గుర్తింపుతో మళ్లీ ప్రారంభించాలా? దీన్ని వెనక్కి తీసుకోలేరు. ఈ గుర్తింపు తర్వాత అవసరం కావచ్చనుకుంటే, మొదట ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను ఎగుమతి చేయండి.</string>
     <string name="settings_erase_identity_confirm">తుడిచి మళ్లీ ప్రారంభించు</string>
+    <string name="settings_erase_identity_failed_title">తుడిచివేత పూర్తి కాలేదు</string>
+    <string name="settings_erase_identity_failed_message">కొంత డేటాను తుడిచివేయడం సాధ్యపడలేదు, అది ఇంకా ఈ పరికరంలో ఉండవచ్చు. స్టోరేజ్ ఖాళీ చేయడం సహాయపడవచ్చు.</string>
     <string name="toast_now_supervised">ఇప్పుడు %1$s పర్యవేక్షిస్తున్నారు</string>
     <string name="toast_already_supervised">ఇప్పటికే పర్యవేక్షణలో ఉంది; బదులుగా ఈ అభ్యర్థనను తిరస్కరించండి</string>
     <string name="toast_declined_supervision_invite">%1$s నుండి పర్యవేక్షణ అభ్యర్థన తిరస్కరించబడింది</string>

@@ -294,6 +294,16 @@ class MigrationTest {
         helper.runMigrationsAndValidate(TEST_DB, 31, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
+    /** v32 -> v33: sender ordering for reactions, validated against schemas/.../33.json. */
+    @Test
+    @Throws(IOException::class)
+    fun migrate32To33() {
+        helper.createDatabase(TEST_DB, 32).apply {
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 33, true, *DatabaseModule.ALL_MIGRATIONS)
+    }
+
     /** v13 -> v14: index changes only, validated against schemas/.../14.json. */
     @Test
     @Throws(IOException::class)

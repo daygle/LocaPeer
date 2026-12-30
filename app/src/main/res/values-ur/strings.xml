@@ -622,6 +622,7 @@
     <string name="geo_empty_title">کوئی جیو فینس نہیں</string>
     <string name="geo_empty_sub">جیو فینس علاقہ بنانے کے لیے + پر ٹیپ کریں، پھر ان کی اشتراک کی ترتیبات سے رابطے تفویض کریں۔</string>
     <string name="geo_delete_title">جیو فینس حذف کریں؟</string>
+    <string name="geo_delete_failed">جیو فینس حذف نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="geo_delete_simple">\"%1$s\" حذف کریں؟</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d رابطے کو تفویض ہے۔ اسے حذف کرنے سے وہ تفویضات بھی ہٹ جائیں گی۔</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">حتمی تصدیق</string>
     <string name="settings_erase_identity_final_message">سب کچھ مٹا کر نئی شناخت کے ساتھ دوبارہ شروع کریں؟ یہ واپس نہیں ہو سکتا۔ اگر آگے چل کر یہ شناخت درکار ہو سکتی ہے، تو پہلے خفیہ کردہ بیک اپ برآمد کریں۔</string>
     <string name="settings_erase_identity_confirm">مٹا کر دوبارہ شروع کریں</string>
+    <string name="settings_erase_identity_failed_title">مٹانا مکمل نہیں ہوا</string>
+    <string name="settings_erase_identity_failed_message">کچھ ڈیٹا مٹایا نہیں جا سکا اور ممکن ہے کہ وہ اب بھی اس آلے پر ہو۔ اسٹوریج خالی کرنے سے مدد مل سکتی ہے۔</string>
     <string name="toast_now_supervised">اب آپ کی نگرانی %1$s کر رہے ہیں</string>
     <string name="toast_already_supervised">پہلے سے زیرِ نگرانی ہے؛ اس کے بجائے یہ درخواست مسترد کریں</string>
     <string name="toast_declined_supervision_invite">%1$s کی نگرانی کی درخواست مسترد کر دی گئی</string>

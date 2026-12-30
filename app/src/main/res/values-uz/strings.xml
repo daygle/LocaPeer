@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Geozonalar yo‘q</string>
     <string name="geo_empty_sub">Geozona hududini yaratish uchun + tugmasini bosing, so‘ngra unga kontaktlarni baham ko‘rish sozlamalaridan tayinlang.</string>
     <string name="geo_delete_title">Geozona o‘chirilsinmi?</string>
+    <string name="geo_delete_failed">Geozonani o‘chirib bo‘lmadi. Qayta urinib ko‘ring.</string>
     <string name="geo_delete_simple">\"%1$s\" o‘chirilsinmi?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d kontaktga tayinlangan. Uni o‘chirish shu tayinlovlarni ham olib tashlaydi.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">Yakuniy tasdiqlash</string>
     <string name="settings_erase_identity_final_message">Hammasini tozalash va yangi identifikatsiya bilan qaytadan boshlashmi? Bu qaytarilmaydi. Agar keyinchalik shu identifikatsiya kerak bo\'lishi mumkin bo\'lsa, avval shifrlangan zahira nusxani eksport qiling.</string>
     <string name="settings_erase_identity_confirm">Tozalash va qaytadan boshlash</string>
+    <string name="settings_erase_identity_failed_title">Tozalash tugallanmadi</string>
+    <string name="settings_erase_identity_failed_message">Ayrim ma’lumotlarni o‘chirib bo‘lmadi, ular hali ham shu qurilmada bo‘lishi mumkin. Xotirada joy boʻshatish yordam berishi mumkin.</string>
     <string name="toast_now_supervised">Endi %1$s kuzatyapti</string>
     <string name="toast_already_supervised">Allaqachon kuzatilmoqda; o\'rniga bu so\'rovni rad eting</string>
     <string name="toast_declined_supervision_invite">%1$s dan kuzatuv so\'rovi rad etildi</string>

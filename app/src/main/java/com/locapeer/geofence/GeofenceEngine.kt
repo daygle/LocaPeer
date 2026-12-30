@@ -213,14 +213,21 @@ class GeofenceEngine @Inject constructor(
             // reported as being there. The report waits for a fix that can tell.
             val canTell = !inNow || (metresOutside == 0.0 && !tooCoarse)
             val announce = pending && canTell
-            if (canTell) {
-                announceOnNextEvaluation -= key
-                scheduleStart.judged(key, nowMs)
+            // Commit this fence only after any notification succeeds. If that fails, the next
+            // position reports this fence again, and the fences before it stay handled.
+            fun commitDecision() {
+                if (canTell) {
+                    announceOnNextEvaluation -= key
+                    scheduleStart.judged(key, nowMs)
+                }
+                insideState[key] = inNow
             }
-            insideState[key] = inNow
             // First reliable observation for this fence+person: seed only - we don't
             // know where they came from, so neither entered nor exited can fire.
-            if (wasInside == null && !announce) return@forEach
+            if (wasInside == null && !announce) {
+                commitDecision()
+                return@forEach
+            }
 
             val entered = wasInside == false && inNow
             val exited = wasInside == true && !inNow
@@ -236,13 +243,18 @@ class GeofenceEngine @Inject constructor(
             }
             // Only notify if the current time matches the assignment's schedule. An empty
             // schedule is active on all days, at all times.
-            if (!shouldNotify || !SharingSchedule.isActive(rules)) return@forEach
+            if (!shouldNotify || !SharingSchedule.isActive(rules)) {
+                commitDecision()
+                return@forEach
+            }
 
             val cooldownKey = "$key:${if (exited) "exit" else "enter"}"
             val now = SystemClock.elapsedRealtime()
             val last = lastNotifiedAt[cooldownKey]
-            if (last != null && now - last < COOLDOWN_MS) return@forEach
-            lastNotifiedAt[cooldownKey] = now
+            if (last != null && now - last < COOLDOWN_MS) {
+                commitDecision()
+                return@forEach
+            }
 
             val titleRes = when {
                 exited -> R.string.notif_geofence_left_title
@@ -250,6 +262,9 @@ class GeofenceEngine @Inject constructor(
                 else -> R.string.notif_geofence_inside_title
             }
             val time = DisplayFormat.timeFormat().format(Date(current.positionTimeMs))
+            // After a restart this came from the previous position. If the alert fails, the next look
+            // must still know it, since this position is then the previous one.
+            if (wasInside != null) insideState[key] = wasInside
             contactAlerts.show(
                 source = "geofence/${fence.id}",
                 tag = key,
@@ -260,6 +275,8 @@ class GeofenceEngine @Inject constructor(
                 personDeviceId = current.deviceId,
                 personName = current.displayName
             )
+            lastNotifiedAt[cooldownKey] = now
+            commitDecision()
             // An "is inside" report follows a settings change or the clock, not a crossing, so the
             // peer's "you entered or exited a fence" alert would be false.
             //

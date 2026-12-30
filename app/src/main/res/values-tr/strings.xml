@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Coğrafi çit yok</string>
     <string name="geo_empty_sub">Coğrafi çit alanı oluşturmak için +\'ya dokunun, ardından paylaşım ayarlarından kişileri buna atayın.</string>
     <string name="geo_delete_title">Coğrafi çit silinsin mi?</string>
+    <string name="geo_delete_failed">Coğrafi çit silinemedi. Tekrar deneyin.</string>
     <string name="geo_delete_simple">\"%1$s\" silinsin mi?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d kişiye atanmış. Silinmesi bu atamaları da kaldırır.</item>
@@ -1093,6 +1094,8 @@
     <string name="settings_erase_identity_final_title">Son onay</string>
     <string name="settings_erase_identity_final_message">Her şey temizlenip yeni bir kimlikle başlansın mı? Bu geri alınamaz. Bu kimliğe hâla gereksiniminiz olabilir; önce şifreli bir yedek almayı düşünün.</string>
     <string name="settings_erase_identity_confirm">Temizle ve yeniden başlat</string>
+    <string name="settings_erase_identity_failed_title">Silme tamamlanmadı</string>
+    <string name="settings_erase_identity_failed_message">Bazı veriler silinemedi ve hâlâ bu cihazda olabilir. Depolama alanı açmak yardımcı olabilir.</string>
     <string name="toast_now_supervised">Artık %1$s denetliyor</string>
     <string name="toast_already_supervised">Zaten denetimdesiniz; bu isteği reddedin</string>
     <string name="toast_declined_supervision_invite">%1$s denetim isteği reddedildi</string>

@@ -622,6 +622,7 @@
     <string name="geo_empty_title">କୌଣସି ଜିଓଫେନ୍ସ ନାହିଁ</string>
     <string name="geo_empty_sub">ଏକ ଜିଓଫେନ୍ସ ଅଞ୍ଚଳ ସୃଷ୍ଟି କରିବା ପାଇଁ + ଟ୍ୟାପ୍ କରନ୍ତୁ, ତା’ପରେ ସେମାନଙ୍କର ଅଂଶୀଦାର ସେଟିଂସମୂହରୁ ସମ୍ପର୍କଗୁଡ଼ିକୁ ସେଠାରେ ଧାର୍ଯ୍ୟ କରନ୍ତୁ ।</string>
     <string name="geo_delete_title">ଜିଓଫେନ୍ସ ଡିଲିଟ୍ କରିବେ କି?</string>
+    <string name="geo_delete_failed">ଜିଓଫେନ୍ସ ଡିଲିଟ୍ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।</string>
     <string name="geo_delete_simple">\"%1$s\" ଡିଲିଟ୍ କରିବେ କି?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d ଜଣ ସମ୍ପର୍କଙ୍କୁ ଧାର୍ଯ୍ୟ କରାଯାଇଛି । ଏହାକୁ ଡିଲିଟ୍ କଲେ ସେହି ଧାର୍ଯ୍ୟ ମଧ୍ୟ ବାହାରିଯିବ ।</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">ଅନ୍ତିମ ନିଶ୍ଚିତକରଣ</string>
     <string name="settings_erase_identity_final_message">ସବୁ ଲିଭାଇ ନୂଆ ପରିଚୟ ସହ ପୁଣି ଆରମ୍ଭ କରିବେ? ଏହା ଫେରାଇ ଆଣିହେବ ନାହିଁ। ଏହି ପରିଚୟ ଆଗକୁ ଦରକାର ହୋଇପାରେ ବୋଲି ଭାବୁଥିଲେ ପ୍ରଥମେ ଏନକ୍ରିପ୍ଟେଡ ବ୍ୟାକଅପ ରପ୍ତାନି କରନ୍ତୁ।</string>
     <string name="settings_erase_identity_confirm">ଲିଭାଇ ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ</string>
+    <string name="settings_erase_identity_failed_title">ଲିଭାଇବା ଅସମ୍ପୂର୍ଣ୍ଣ</string>
+    <string name="settings_erase_identity_failed_message">କିଛି ଡାଟା ଲିଭାଯାଇପାରିଲା ନାହିଁ ଏବଂ ଏହା ଏବେ ବି ଏହି ଡିଭାଇସରେ ଥାଇପାରେ। ଷ୍ଟୋରେଜ ଖାଲି କରିବା ସାହାଯ୍ୟ କରିପାରେ।</string>
     <string name="toast_now_supervised">ଏବେ %1$s ମେଲନିରୀକ୍ଷଣ କରୁଛନ୍ତି</string>
     <string name="toast_already_supervised">ପୂର୍ବରୁ ମେଲନିରୀକ୍ଷଣରେ ଅଛି; ଏହା ବଦଳେ ଏହି ଅନୁରୋଧକୁ ମନା କରନ୍ତୁ</string>
     <string name="toast_declined_supervision_invite">%1$s ଙ୍କ ମେଲନିରୀକ୍ଷଣ ଅନୁରୋଧ ମନା କରାଗଲା</string>

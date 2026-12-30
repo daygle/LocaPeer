@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Sin geovallas</string>
     <string name="geo_empty_sub">Toque + para crear un área de geovalla, luego asigne contactos a ella desde sus Configuración de uso compartido.</string>
     <string name="geo_delete_title">¿Eliminar geovalla?</string>
+    <string name="geo_delete_failed">No se pudo eliminar la geovalla. Inténtalo de nuevo.</string>
     <string name="geo_delete_simple">¿Eliminar \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" está asignada a %2$d contacto. Al eliminarla también se eliminan esas asignaciones.</item>
@@ -1076,6 +1077,8 @@
     <string name="settings_erase_identity">Eliminar identidad &amp; borrar todos los datos</string>
     <string name="settings_erase_identity_card">Zona de peligro</string>
     <string name="settings_erase_identity_confirm">Borrar y reiniciar</string>
+    <string name="settings_erase_identity_failed_title">Borrado incompleto</string>
+    <string name="settings_erase_identity_failed_message">Algunos datos no se pudieron borrar y es posible que sigan en este dispositivo. Liberar espacio de almacenamiento puede ayudar.</string>
     <string name="settings_erase_identity_final_message">¿Borrar todo y reiniciar con una nueva identidad? No se puede deshacer. Si podrías querer esta identidad de nuevo, exporta primero una copia de seguridad cifrada.</string>
     <string name="settings_erase_identity_final_title">Confirmación final</string>
     <string name="settings_erase_identity_message">Esto borra definitivamente tu par de claves Nostr, todos los contactos, geocercas, historial de ubicación, mensajes y opciones de este dispositivo. Los contactos no se enteran y sus copias no se ven afectadas. No se envían solicitudes de borrado: para avisar a alguien, usa primero «Eliminar contacto y mensajes de círculos» en cada uno.</string>

@@ -1,6 +1,6 @@
 package com.locapeer.sharing
 
-import com.locapeer.util.epochMsAtMinute
+import com.locapeer.util.epochMsAtMinuteOccurrences
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -16,12 +16,24 @@ internal fun currentWindowStartMs(rules: List<ScheduleRule>, nowMs: Long, zone: 
     }
     if (rules.isEmpty() || !activeAt(nowMs)) return null
     val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
-    // Only the start of a rule can open a window. The latest one with nothing before it did.
-    return (0L..7L).flatMap { daysAgo ->
+    // A window opens at a rule start. It can also open when a fall-back transition moves the
+    // wall clock back into a window that had already closed, with no start minute at that instant.
+    val ruleStarts = (0L..7L).flatMap { daysAgo ->
         val date = today.minusDays(daysAgo)
         rules.filter { it.days and (1 shl (date.dayOfWeek.value - 1)) != 0 }
-            .map { date.epochMsAtMinute(it.startMinute, zone) }
-    }.filter { it <= nowMs && !activeAt(it - 60_000L) }.maxOrNull()
+            .flatMap { date.epochMsAtMinuteOccurrences(it.startMinute, zone) }
+    }
+    val transitions = buildList {
+        var transition = zone.rules.nextTransition(today.minusDays(8).atStartOfDay(zone).toInstant())
+        while (transition != null && transition.instant.toEpochMilli() <= nowMs) {
+            add(transition.instant.toEpochMilli())
+            transition = zone.rules.nextTransition(transition.instant)
+        }
+    }
+    // Keep only instants that changed the state from inactive to active; the latest is the start.
+    return (ruleStarts + transitions)
+        .filter { it <= nowMs && !activeAt(it - 1L) }
+        .maxOrNull()
 }
 
 /**

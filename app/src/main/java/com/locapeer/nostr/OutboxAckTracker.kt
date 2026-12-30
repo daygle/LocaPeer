@@ -11,9 +11,12 @@ private const val MAX_SEND_TIME_MS = 10 * 60_000L
  *
  * An entry is resolved by [acknowledged]; on a socket close, [drainOnClose] hands back the
  * entries still awaiting an answer so the caller can keep (or re-create) their outbox rows.
- * A relay that never sends `OK` must not make the outbox grow forever, so entries older than
- * [ackTimeoutMs] are treated as delivered and returned by [expire] for cleanup, but only once the
- * relay [answered] something sent after them: a dead connection swallows events in silence.
+ * An answer for a later event does not prove the relay stored an earlier one, so durable rows
+ * (entries with [InFlight.pendingRowId] set) are never expired by [expire]: their outbox row stays
+ * available for retry until [releaseTimedOutRows] releases its reservation, an `OK` resolves it,
+ * or [drainOnClose] ends its socket. Live sends have no stored row to retry, so a live entry older
+ * than [ackTimeoutMs] is treated as delivered and returned by [expire] for cleanup once the relay
+ * [answered] something sent after it: a dead connection swallows events in silence.
  *
  * Thread-safe: called from OkHttp callback threads and publishing coroutines.
  */
@@ -90,10 +93,16 @@ internal class OutboxAckTracker(private val ackTimeoutMs: Long) {
         }
     }
 
-    /** Removes and returns entries that arrived but got no `OK` within [ackTimeoutMs]. */
+    /**
+     * Removes and returns timed-out live sends (entries with no durable outbox row) that arrived but
+     * got no `OK` within [ackTimeoutMs]. Durable rows are never returned: an answer for a different
+     * event does not prove this one was stored, so its row must stay available for retry.
+     */
     @Synchronized
     fun expire(nowMs: Long): List<InFlight> {
-        val expired = inFlight.values.filter { nowMs - it.sentAtMs >= ackTimeoutMs && it.sentAtMs < answeredUpToMs }
+        val expired = inFlight.values.filter {
+            it.pendingRowId == null && nowMs - it.sentAtMs >= ackTimeoutMs && it.sentAtMs < answeredUpToMs
+        }
         expired.forEach { inFlight.remove(it.eventId) }
         return expired
     }

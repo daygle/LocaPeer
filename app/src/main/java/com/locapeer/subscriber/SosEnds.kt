@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.locapeer.data.entity.HeartbeatEntity
+import com.locapeer.util.clearPreferencesOrThrow
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -20,9 +21,13 @@ internal object SosEnds {
 
     fun get(context: Context, pubkey: String): SosEnd? = parse(prefs(context).getString(pubkey, null))
 
+    /** Whether [end] is older than, or already covered by, a recorded end. */
+    fun contains(context: Context, pubkey: String, end: SosEnd): Boolean =
+        get(context, pubkey)?.covers(end.endedAtMs, end.receivedAtMs) == true
+
     /** Saves [end], and returns false if it was known already or an SOS ended after it. */
     fun record(context: Context, pubkey: String, end: SosEnd): Boolean {
-        if (get(context, pubkey)?.covers(end.endedAtMs, end.receivedAtMs) == true) return false
+        if (contains(context, pubkey, end)) return false
         prefs(context).edit { putString(pubkey, "${end.endedAtMs},${end.receivedAtMs},${end.intervalSeconds}") }
         return true
     }
@@ -40,7 +45,7 @@ internal object SosEnds {
     fun clear(context: Context, pubkey: String) = prefs(context).edit { remove(pubkey) }
 
     /** Empties the store; part of "Delete Identity & Erase All Data". */
-    fun clearAll(context: Context) = prefs(context).edit(commit = true) { clear() }
+    fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
 
     private fun parse(value: String?): SosEnd? = value?.split(',')?.mapNotNull { it.toLongOrNull() }
         ?.takeIf { it.size == 3 }?.let { SosEnd(it[0], it[1], it[2]) }

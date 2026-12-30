@@ -359,6 +359,14 @@ fun SecuritySettingsScreen(
     var showEraseIdentityWarning by remember { mutableStateOf(false) }
     var showEraseIdentityFinalConfirm by remember { mutableStateOf(false) }
     val erasingAllData by vm.erasingAllData.collectAsStateWithLifecycle()
+    val eraseAllDataFailed by vm.eraseAllDataFailed.collectAsStateWithLifecycle()
+
+    LaunchedEffect(eraseAllDataFailed) {
+        if (eraseAllDataFailed) {
+            showEraseIdentityWarning = false
+            showEraseIdentityFinalConfirm = false
+        }
+    }
 
     SettingsSubScreen(stringResource(R.string.settings_section_security), onNavigateBack) {
         SettingsCard(
@@ -534,6 +542,26 @@ fun SecuritySettingsScreen(
             dismissButton = {
                 TextButton(enabled = !erasingAllData, onClick = { showEraseIdentityFinalConfirm = false }) {
                     Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
+    }
+
+    if (eraseAllDataFailed) {
+        AlertDialog(
+            onDismissRequest = { if (!erasingAllData) vm.dismissEraseAllDataFailed() },
+            title = { Text(stringResource(R.string.settings_erase_identity_failed_title)) },
+            text = { Text(stringResource(R.string.settings_erase_identity_failed_message)) },
+            confirmButton = {
+                TextButton(
+                    enabled = !erasingAllData,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    onClick = { vm.deleteIdentityAndEraseAllData() }
+                ) { Text(stringResource(R.string.common_try_again)) }
+            },
+            dismissButton = {
+                TextButton(enabled = !erasingAllData, onClick = { vm.dismissEraseAllDataFailed() }) {
+                    Text(stringResource(R.string.common_close))
                 }
             }
         )

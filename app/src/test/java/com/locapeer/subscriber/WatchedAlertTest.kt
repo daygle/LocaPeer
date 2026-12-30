@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
@@ -36,7 +37,11 @@ class WatchedAlertTest {
     private val shown = mutableListOf<String>()
     private val registry = LiveViewRegistry()
 
-    private fun events(settings: AppSettings, config: PeerSharingConfig? = null): LiveViewEvents {
+    private fun events(
+        settings: AppSettings,
+        config: PeerSharingConfig? = null,
+        beforePost: () -> Unit = {},
+    ): LiveViewEvents {
         val peer = PeerEntity(
             deviceId = alex, displayName = "Alex", publicKeyHex = alex, relayUrl = "",
             locationRole = PeerEntity.ROLE_SEND_RECEIVE
@@ -50,6 +55,7 @@ class WatchedAlertTest {
             prefs = prefs,
             liveViewRegistry = registry,
             notificationHistory = mock(NotificationHistory::class.java, Answer { call ->
+                beforePost()
                 call.arguments.filterIsInstance<Notification>().forEach {
                     shown += it.extras.getCharSequence(Notification.EXTRA_TITLE).toString()
                 }
@@ -92,6 +98,29 @@ class WatchedAlertTest {
         org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(5))
         events.watch(minutes = 1)
         assertEquals(2, shown.size)
+    }
+
+    @Test
+    fun `a failed alert is reported and retried for the same live view request`() = runBlocking {
+        var failNext = true
+        val events = events(watched, beforePost = {
+            if (failNext) {
+                failNext = false
+                error("notification failed")
+            }
+        })
+        val request = NostrEvent(
+            id = "retry", pubkey = alex, createdAt = 0, kind = NostrEventKind.LIVE_VIEW_REQUEST,
+            tags = emptyList(), content = Json.encodeToString(LiveViewPayload(alex, System.currentTimeMillis()))
+        )
+        try {
+            events.processLiveViewRequest(request)
+            fail("A failed alert must be reported")
+        } catch (e: IllegalStateException) {
+            assertEquals("notification failed", e.message)
+        }
+        events.processLiveViewRequest(request)
+        assertEquals(listOf("Alex is watching you live"), shown)
     }
 
     @Test

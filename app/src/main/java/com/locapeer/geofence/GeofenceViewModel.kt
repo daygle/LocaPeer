@@ -15,7 +15,10 @@ import com.locapeer.settings.AppPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -111,8 +114,25 @@ class GeofenceViewModel @Inject constructor(
         launchToCompletion { geofenceDao.upsert(area.copy(name = capAreaName(area.name))) }
     }
 
+    private val _deleteAreaFailed = MutableStateFlow(false)
+    val deleteAreaFailed: StateFlow<Boolean> = _deleteAreaFailed.asStateFlow()
+
+    fun dismissDeleteAreaError() {
+        _deleteAreaFailed.value = false
+    }
+
     fun deleteArea(area: GeofenceEntity) {
-        launchToCompletion { geofenceDao.deleteWithUses(area) }
+        _deleteAreaFailed.value = false
+        launchToCompletion {
+            try {
+                geofenceDao.deleteWithUses(area)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("GeofenceViewModel", "Could not delete an area", e)
+                _deleteAreaFailed.value = true
+            }
+        }
     }
 
     // --- Telling contacts about this user ---

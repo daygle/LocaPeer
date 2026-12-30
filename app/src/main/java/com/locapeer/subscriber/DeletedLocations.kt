@@ -2,6 +2,7 @@ package com.locapeer.subscriber
 
 import android.content.Context
 import androidx.core.content.edit
+import com.locapeer.util.clearPreferencesOrThrow
 
 /**
  * Up to when each contact's positions were deleted on this device. A relay can deliver a position
@@ -30,7 +31,5 @@ object DeletedLocations {
     }
 
     /** Empties the store; part of "Delete Identity & Erase All Data". */
-    fun clearAll(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
-    }
+    fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
 }

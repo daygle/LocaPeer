@@ -71,6 +71,12 @@
         android:theme="@style/Theme.LocaPeer"
         tools:targetApi="33">
 
+        <!-- Recovery runs in a separate process, without opening Room or app singletons. -->
+        <activity
+            android:name=".settings.EraseRecoveryActivity"
+            android:process=":erase_recovery"
+            android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -97,6 +103,18 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+
+        <!-- Keep the launcher available while MainActivity is blocked for an erase. -->
+        <activity-alias
+            android:name=".EraseRecoveryLauncher"
+            android:targetActivity=".settings.EraseRecoveryActivity"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Heartbeat foreground service -->
         <service

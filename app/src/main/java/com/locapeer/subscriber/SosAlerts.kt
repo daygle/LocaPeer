@@ -2,6 +2,7 @@ package com.locapeer.subscriber
 
 import android.content.Context
 import androidx.core.content.edit
+import com.locapeer.util.clearPreferencesOrThrow
 
 /**
  * The last SOS alert shown for each contact. An SOS that arrives late (either phone was off or
@@ -10,12 +11,12 @@ import androidx.core.content.edit
 internal object SosAlerts {
     private const val PREFS = "sos_alerts"
 
-    /** The alert to show for an SOS sent at [sentAtMs], which is then taken as shown, or null for none. */
-    fun next(context: Context, pubkey: String, sentAtMs: Long, nowMs: Long, isFresh: Boolean): SosAlert? {
-        val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val alert = nextSosAlert(lastShown(context, pubkey), sentAtMs, nowMs, isFresh) ?: return null
-        sp.edit { putString(pubkey, "$sentAtMs,$nowMs") }
-        return alert
+    /** Decide without recording: a failed notification must remain eligible for replay. */
+    fun next(context: Context, pubkey: String, sentAtMs: Long, nowMs: Long, isFresh: Boolean): SosAlert? =
+        nextSosAlert(lastShown(context, pubkey), sentAtMs, nowMs, isFresh)
+
+    fun shown(context: Context, pubkey: String, sentAtMs: Long, nowMs: Long) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString(pubkey, "$sentAtMs,$nowMs") }
     }
 
     fun lastShown(context: Context, pubkey: String): ShownSos? =
@@ -28,9 +29,7 @@ internal object SosAlerts {
     }
 
     /** Empties the store; part of "Delete Identity & Erase All Data". */
-    fun clearAll(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
-    }
+    fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
 }
 
 internal data class ShownSos(val sentAtMs: Long, val shownAtMs: Long)

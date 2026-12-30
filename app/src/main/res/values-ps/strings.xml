@@ -622,6 +622,7 @@
     <string name="geo_empty_title">هیڅ جیو فینس نشته</string>
     <string name="geo_empty_sub">د جیو فینس سیمې جوړولو لپاره + وټاکئ، بیا د خپلو اړیکو له ترتیباتو هغوی ته دا سیمه وټاکئ.</string>
     <string name="geo_delete_title">جیو فینس پاک کړو؟</string>
+    <string name="geo_delete_failed">جیو فینس پاک نه شو. بیا هڅه وکړئ.</string>
     <string name="geo_delete_simple">\"%1$s\" پاک کړو؟</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d اړیکې ته ټاکل شوی. د دې پاکول به هغه ټاکنې هم لیرې کړي.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">وروستی تایید</string>
     <string name="settings_erase_identity_final_message">هرڅه پاک او له نوي پېژندنې سره بیا پیل شي؟ دا نشي بېرته راګرځېدلی. که ګومان کوئ چې دا پېژندنه به وروسته ورته اړتیا وي، لومړی کوډ شوی بیک اپ صادر کړئ.</string>
     <string name="settings_erase_identity_confirm">پاک کړئ او بیا پیل کړئ</string>
+    <string name="settings_erase_identity_failed_title">پاکول بشپړ نه شول</string>
+    <string name="settings_erase_identity_failed_message">ځینې معلومات پاک نه شول او ښايي لا هم پر دې وسیله وي. د ذخیرې ځای خالي کول ممکن مرسته وکړي.</string>
     <string name="toast_now_supervised">اوس %1$s نظارت کوي</string>
     <string name="toast_already_supervised">لا دمخه د نظارت لاندې ده؛ پرځای یې دا غوښتنه رد کړئ</string>
     <string name="toast_declined_supervision_invite">د %1$s نظارت غوښتنه رد شوه</string>

@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Geofence tune</string>
     <string name="geo_empty_sub">Ji bo çêkirina herêmek geofence li ser + bitikînin, paşê têkiliyan ji sazkirinên parvekirinê ji wê re tayîn bikin.</string>
     <string name="geo_delete_title">Geofence jê bibe?</string>
+    <string name="geo_delete_failed">Geofence nehat jêbirin. Dîsa biceribîne.</string>
     <string name="geo_delete_simple">\"%1$s\" jê bibe?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" ji bo %2$d têkiliyê hatî tayîn kirin. Jêbirina wê dê wan tayînan jî rake.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">Pejirandina dawî</string>
     <string name="settings_erase_identity_final_message">Her tişt were jêbirin û bi nasnameyeke nû ji nû ve dest pê bike? Ev nayê vegerandin. Heke dibe ku paşê pêdivî bi vê nasnameyê bibî, pêşî backupa şîfrekirî derxe.</string>
     <string name="settings_erase_identity_confirm">Jê bibe û ji nû ve dest pê bike</string>
+    <string name="settings_erase_identity_failed_title">Jêbirin temam nebû</string>
+    <string name="settings_erase_identity_failed_message">Hin dane nehatin jêbirin û dibe ku hîn li ser vê cîhazê bin. Valakirina cihê tomarkirinê dibe ku bibe alîkar.</string>
     <string name="toast_now_supervised">Niha %1$s çavdêrî dike</string>
     <string name="toast_already_supervised">Jixwe di bin çavdêrîyê de ye; li şûna vê daxwazê red bike</string>
     <string name="toast_declined_supervision_invite">Daxwaza çavdêrîyê ya %1$s hate red kirin</string>

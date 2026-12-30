@@ -622,6 +622,7 @@
     <string name="geo_empty_title">Nincsenek geokerítések</string>
     <string name="geo_empty_sub">Koppintson a + gombra geokerítés-terület létrehozásához, majd rendeljen hozzá névjegyeket a megosztási beállításaikból.</string>
     <string name="geo_delete_title">Törli a geokerítést?</string>
+    <string name="geo_delete_failed">Nem sikerült törölni a geokerítést. Próbáld újra.</string>
     <string name="geo_delete_simple">Törli: „%1$s”?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">„%1$s” %2$d partnerhez van hozzárendelve. A törlés ezeket a hozzárendeléseket is eltávolítja.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">Végső megerősítés</string>
     <string name="settings_erase_identity_final_message">Biztosan törlöd az egészet, és új identitással kezded elölről? Ezt nem lehet visszavonni. Ha még egyaltalán szükséged lehet erre az identitásra, először exportálj egy titkosított biztonsági mentést.</string>
     <string name="settings_erase_identity_confirm">Törlés és újrakezdés</string>
+    <string name="settings_erase_identity_failed_title">A törlés nem fejeződött be</string>
+    <string name="settings_erase_identity_failed_message">Néhány adatot nem sikerült törölni, és lehet, hogy még ezen az eszközön vannak. Segíthet, ha tárhelyet szabadítasz fel.</string>
     <string name="toast_now_supervised">Mostantól %1$s felügyel téged</string>
     <string name="toast_already_supervised">Már felügyeled ezt az eszközt; inkább utasítsd el a kérelmet</string>
     <string name="toast_declined_supervision_invite">Eltutasítottad %1$s felügyeleti kérelmét</string>

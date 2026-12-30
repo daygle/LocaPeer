@@ -3,13 +3,15 @@ package com.locapeer.subscriber
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EarlyMessageEventsTest {
     private fun edit(text: String, signer: String = "alex") = NostrEvent(
         id = text, pubkey = signer, createdAt = 1L, kind = NostrEventKind.MESSAGE_EDIT, tags = emptyList(), content = text
+    )
+
+    private fun reaction(emoji: String, signer: String = "alex") = NostrEvent(
+        id = emoji, pubkey = signer, createdAt = 1L, kind = NostrEventKind.MESSAGE_REACTION, tags = emptyList(), content = emoji
     )
 
     private fun List<NostrEvent>.texts() = map { it.content }
@@ -51,13 +53,11 @@ class EarlyMessageEventsTest {
         assertEquals(listOf("0123456789"), early.take(null, "m4").texts())
     }
 
-    @Test fun `reactions are ordered per person and message`() {
+    @Test fun `only the newest early reaction of one signer is kept`() {
         val early = EarlyMessageEvents()
-        assertTrue(early.isNewestReaction("alex", "m", 5))
-        assertFalse(early.isNewestReaction("alex", "m", 4))
-        assertTrue(early.isNewestReaction("alex", "m", 5))
-        assertFalse(early.isNewestReaction("alex", "m", 4))
-        assertTrue(early.isNewestReaction("alex", "other", 1))
-        assertTrue(early.isNewestReaction("sam", "m", 1))
+        early.hold(reaction("newer"), null, "m", 2)
+        early.hold(reaction("older"), null, "m", 1)
+        early.hold(reaction("sam's", signer = "sam"), null, "m", 1)
+        assertEquals(listOf("newer", "sam's"), early.take(null, "m").texts())
     }
 }

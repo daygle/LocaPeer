@@ -612,6 +612,7 @@
     <string name="geo_empty_title">ဂျီအိုခြံစည်းရိုးများ မရှိပါ</string>
     <string name="geo_empty_sub">+ ကိုနှိပ်ပြီး ဂျီအိုခြံစည်းရိုး ဧရိယာတစ်ခု ဖန်တီးပါ၊ ထို့နောက် သူတို့၏ မျှဝေမှုဆက်တင်မှ အဆက်အသွယ်များကို သတ်မှတ်ပါ။</string>
     <string name="geo_delete_title">ဂျီအိုခြံစည်းရိုးကို ဖျက်မလား။</string>
+    <string name="geo_delete_failed">ဂျီအိုခြံစည်းရိုးကို မဖျက်နိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။</string>
     <string name="geo_delete_simple">\"%1$s\" ကို ဖျက်မလား။</string>
     <plurals name="geo_delete_assigned">
         <item quantity="other">\"%1$s\" ကို အဆက်အသွယ် %2$d ဦးတွင် သတ်မှတ်ထားသည်။ ၎င်းကို ဖျက်ခြင်းဖြင့် ထိုသတ်မှတ်ချက်များကိုလည်း ဖယ်ရှားပါမည်။</item>
@@ -1078,6 +1079,8 @@
     <string name="settings_erase_identity_final_title">နောက်ဆုံး အတည်ပြုချက်</string>
     <string name="settings_erase_identity_final_message">အားလုံးကို ဖျက်ပြီး အထောက်အထားအသစ်ဖြင့် ပြန်စမည်လား။ ဤအရာကို ပြန်လည်ရယူ၍ မရပါ။ ဤအထောက်အထားကို နောက်ပိုင်း လိုအပ်နိုင်သည်ဟု ထင်ပါက ဦးစွာ စာဝှက်ထားသော အရန်သိမ်းဆည်းမှု ထုတ်ယူပါ။</string>
     <string name="settings_erase_identity_confirm">ဖျက်ပြီး ပြန်စမည်</string>
+    <string name="settings_erase_identity_failed_title">ဖျက်ခြင်း မပြီးဆုံးပါ</string>
+    <string name="settings_erase_identity_failed_message">အချို့ဒေတာများကို မဖျက်နိုင်ခဲ့ပါ။ ၎င်းတို့သည် ဤစက်တွင် ကျန်နေနိုင်ပါသည်။ သိုလှောင်နေရာ လွတ်အောင်ပြုလုပ်ခြင်းက အထောက်အကူဖြစ်နိုင်ပါသည်။</string>
     <string name="toast_now_supervised">ယခု %1$s က ကြီးကြပ်နေသည်</string>
     <string name="toast_already_supervised">ရှိပြီးသား ကြီးကြပ်မှုအောက်တွင် ရှိနေသည်။ ယင်းအစား ဤတောင်းဆိုချက်ကို ငြင်းပယ်ပါ</string>
     <string name="toast_declined_supervision_invite">%1$s ထံမှ ကြီးကြပ်မှု တောင်းဆိုချက်ကို ငြင်းပယ်ခဲ့သည်</string>

@@ -30,13 +30,29 @@ data class ReactionPayload(
     val targetId: String,
     val emoji: String,
     /** Circle id when the target belongs to a circle thread; null for a 1:1 message. */
-    val groupId: String? = null
+    val groupId: String? = null,
+    /** When the reactor chose this reaction, in epoch ms. The event's own time is whole
+     *  seconds, so this orders reactions made within one second; 0 (absent) falls back to the
+     *  event time, as sent by older releases. */
+    val reactedAt: Long = 0L
 ) {
     companion object {
         /** A reaction is one emoji (plus optional modifiers); cap it so a hostile payload can't
          *  bloat a row or the bubble layout. */
         const val MAX_EMOJI_CHARS = 16
     }
+}
+
+/**
+ * The time a reaction is ordered by, in epoch ms. [payloadReactedAt] is trusted only when it is
+ * within a second of the signed [eventCreatedAtSec]; otherwise the event time alone is used, so
+ * a sender cannot choose an ordering value that blocks every later reaction.
+ */
+internal fun reactionOrderingTime(eventCreatedAtSec: Long, payloadReactedAt: Long): Long {
+    val signedMs = eventCreatedAtSec.coerceIn(0L, Long.MAX_VALUE / 1000L) * 1000L
+    val earliest = maxOf(0L, signedMs - 1000L)
+    val latest = minOf(Long.MAX_VALUE, signedMs + 999L)
+    return if (payloadReactedAt in earliest..latest) payloadReactedAt else signedMs
 }
 
 /**

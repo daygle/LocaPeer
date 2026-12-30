@@ -2,6 +2,7 @@ package com.locapeer.subscriber
 
 import android.content.Context
 import androidx.core.content.edit
+import com.locapeer.util.clearPreferencesOrThrow
 
 /**
  * The arrival announcements (kind 1077) already handled, per contact. A relay hands recent events
@@ -24,6 +25,18 @@ internal object SeenArrivals {
 
     private fun trackingKey(pubkey: String) = "tracking:$pubkey"
 
+    /** Roll back only this event if a later operation fails, leaving newer events intact. */
+    fun forget(context: Context, pubkey: String, eventId: String, tracking: Boolean = false) {
+        val key = if (tracking) trackingKey(pubkey) else pubkey
+        val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val entries = parseSeenArrivals(sp.getString(key, null)).filterNot { it.eventId == eventId }
+        sp.edit {
+            if (entries.isEmpty()) remove(key) else putString(key, entries.joinToString(",") {
+                "${it.eventId}:${it.area}:${it.createdAt}"
+            })
+        }
+    }
+
     private fun accept(context: Context, key: String, entry: SeenArrival): Boolean {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val entries = parseSeenArrivals(sp.getString(key, null))
@@ -43,9 +56,7 @@ internal object SeenArrivals {
         }
     }
 
-    fun clearAll(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { clear() }
-    }
+    fun clearAll(context: Context) = clearPreferencesOrThrow(context, PREFS)
 
     private const val MAX_ENTRIES = 50
 }

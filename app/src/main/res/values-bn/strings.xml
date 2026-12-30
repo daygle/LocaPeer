@@ -622,6 +622,7 @@
     <string name="geo_empty_title">কোনো জিওফেন্স নেই</string>
     <string name="geo_empty_sub">জিওফেন্স এলাকা তৈরি করতে + ট্যাপ করুন, তারপর তাদের শেয়ারিং সেটিংস থেকে পরিচিতি বরাদ্দ করুন।</string>
     <string name="geo_delete_title">জিওফেন্স মুছবেন?</string>
+    <string name="geo_delete_failed">জিওফেন্স মোছা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="geo_delete_simple">\"%1$s\" মুছবেন?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" %2$d পরিচিতিকে বরাদ্দ করা হয়েছে। মুছলে সেই বরাদ্দগুলোও সরে যাবে।</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">চূড়ান্ত নিশ্চিতকরণ</string>
     <string name="settings_erase_identity_final_message">সবকিছু মুছে নতুন পরিচয় নিয়ে আবার শুরু করবেন? এটি আর ফেরানো যাবে না। যদি এই পরিচয় পরে আবার দরকার হতে পারে, তাহলে প্রথমে এনক্রিপ্ট করা ব্যাকআপ রপ্তানি করুন।</string>
     <string name="settings_erase_identity_confirm">মুছে ফেলে পুনরায় শুরু করুন</string>
+    <string name="settings_erase_identity_failed_title">মোছা সম্পূর্ণ হয়নি</string>
+    <string name="settings_erase_identity_failed_message">কিছু ডেটা মোছা যায়নি এবং তা এখনও এই ডিভাইসে থাকতে পারে। স্টোরেজ খালি করলে সাহায্য হতে পারে।</string>
     <string name="toast_now_supervised">এখন আপনাকে তত্ত্বাবধান করছেন %1$s</string>
     <string name="toast_already_supervised">আগে থেকেই তত্ত্বাবধানে আছেন; বরং এই অনুরোধ প্রত্যাখ্যান করুন</string>
     <string name="toast_declined_supervision_invite">%1$s থেকে তত্ত্বাবধানের অনুরোধ প্রত্যাখ্যান করা হয়েছে।</string>

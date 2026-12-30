@@ -109,7 +109,8 @@ fun ContactsScreen(
         else contacts.filter { it.peer.displayName.contains(searchQuery, ignoreCase = true) }
         when (sortOrder) {
             SortOrder.NAME -> filtered.sortedBy { it.peer.displayName.lowercase(Locale.ROOT) }
-            SortOrder.LAST_SEEN -> filtered.sortedByDescending { it.lastHeartbeat?.timestamp ?: 0L }
+            // The row shows the age since this device received the update, not its sender timestamp.
+            SortOrder.LAST_SEEN -> filtered.sortedByDescending { it.lastHeartbeat?.receivedAt ?: 0L }
         }
     }
 

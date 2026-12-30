@@ -642,6 +642,7 @@
     <string name="geo_empty_title">Нет геозон</string>
     <string name="geo_empty_sub">Нажмите +, чтобы создать геозону, а затем назначьте ей контакты в их настройках обмена.</string>
     <string name="geo_delete_title">Удалить геозону?</string>
+    <string name="geo_delete_failed">Не удалось удалить геозону. Повторите попытку.</string>
     <string name="geo_delete_simple">Удалить «%1$s»?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">«%1$s» назначена %2$d контакту. При удалении эти назначения тоже будут удалены.</item>
@@ -1109,6 +1110,8 @@
     <string name="settings_erase_identity">Удалить личность &amp; стереть все данные</string>
     <string name="settings_erase_identity_card">Опасная зона</string>
     <string name="settings_erase_identity_confirm">Стереть и перезапустить</string>
+    <string name="settings_erase_identity_failed_title">Удаление не завершено</string>
+    <string name="settings_erase_identity_failed_message">Некоторые данные не удалось стереть, и они могут оставаться на этом устройстве. Освобождение места в памяти может помочь.</string>
     <string name="settings_erase_identity_final_message">Стереть всё и начать заново с новой личностью? Это необратимо. Если ещё захотите эту личность, сначала сделайте зашифрованную резервную копию.</string>
     <string name="settings_erase_identity_final_title">Финальное подтверждение</string>
     <string name="settings_erase_identity_message">Будут безвозвратно удалены ваши ключи Nostr, все контакты, ограды, история локации, сообщения и настройки этого устройства. Контакты не уведомляются, их копии не затрагиваются. Запрос об удалении не отправляется - чтобы предупредить доверенное лицо, используйте «Удалить контакт и сообщения в кругах» отдельно у каждого.</string>

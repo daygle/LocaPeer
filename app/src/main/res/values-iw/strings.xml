@@ -632,6 +632,7 @@
     <string name="geo_empty_title">אין גדרות גאוגרפיות</string>
     <string name="geo_empty_sub">הקש על + כדי ליצור אזור גדר גאוגרפית, ואז שייך אליו אנשי קשר מהגדרות השיתוף שלהם.</string>
     <string name="geo_delete_title">למחוק את הגדר הגאוגרפית?</string>
+    <string name="geo_delete_failed">לא ניתן היה למחוק את הגדר הגאוגרפית. יש לנסות שוב.</string>
     <string name="geo_delete_simple">למחוק את \"%1$s\"?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" משויך לאיש קשר %2$d. מחיקתו תסיר גם את השיוכים האלה.</item>
@@ -1109,6 +1110,8 @@
     <string name="settings_erase_identity_final_title">אישור סופי</string>
     <string name="settings_erase_identity_final_message">למחוק הכול ולהתחיל מחדש עם זהות חדשה? לא ניתן לבטל פעולה זו. אם ייתכן שתזדקק לזהות הזו בהמשך, ייצא תחילה גיבוי מוצפן.</string>
     <string name="settings_erase_identity_confirm">מחק והתחל מחדש</string>
+    <string name="settings_erase_identity_failed_title">המחיקה לא הושלמה</string>
+    <string name="settings_erase_identity_failed_message">לא ניתן היה למחוק חלק מהנתונים, וייתכן שהם עדיין במכשיר הזה. פינוי שטח אחסון עשוי לעזור.</string>
     <string name="toast_now_supervised">%1$s מפקח/ת כעת</string>
     <string name="toast_already_supervised">כבר בפיקוח; דחה בקשה זו במקום</string>
     <string name="toast_declined_supervision_invite">בקשת הפיקוח מ־%1$s נדחתה</string>

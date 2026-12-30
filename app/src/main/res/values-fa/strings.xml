@@ -622,6 +622,7 @@
     <string name="geo_empty_title">حصار جغرافیایی‌ای نیست</string>
     <string name="geo_empty_sub">برای ایجاد محدوده حصار جغرافیایی روی + بزنید، سپس از تنظیمات اشتراک‌گذاری مخاطبین، آن‌ها را اختصاص دهید.</string>
     <string name="geo_delete_title">حصار جغرافیایی حذف شود؟</string>
+    <string name="geo_delete_failed">حصار جغرافیایی حذف نشد. دوباره امتحان کنید.</string>
     <string name="geo_delete_simple">«%1$s» حذف شود؟</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">«%1$s» به %2$d مخاطب اختصاص یافته است. حذف آن این اختصاص‌ها را نیز از بین می‌برد.</item>
@@ -1094,6 +1095,8 @@
     <string name="settings_erase_identity_final_title">تأیید نهایی</string>
     <string name="settings_erase_identity_final_message">همه‌چیز پاک شود و با هویتی تازه از نو شروع کنید؟ این کار برگشت‌پذیر نیست. اگر ممکن است بعداً به این هویت نیاز داشته باشید، نخست یک پشتیبان رمزگذاری‌شده صادر کنید.</string>
     <string name="settings_erase_identity_confirm">پاک کن و از نو شروع کن</string>
+    <string name="settings_erase_identity_failed_title">پاک کردن کامل نشد</string>
+    <string name="settings_erase_identity_failed_message">برخی داده‌ها پاک نشدند و ممکن است هنوز روی این دستگاه باشند. آزاد کردن فضای ذخیره‌سازی ممکن است کمک کند.</string>
     <string name="toast_now_supervised">اکنون %1$s بر شما نظارت می‌کند</string>
     <string name="toast_already_supervised">از قبل تحت نظارت است؛ در عوض این درخواست را رد کنید</string>
     <string name="toast_declined_supervision_invite">درخواست نظارت از %1$s رد شد</string>

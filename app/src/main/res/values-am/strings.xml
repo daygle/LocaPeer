@@ -622,6 +622,7 @@
     <string name="geo_empty_title">ምንም ጂኦፌንሶች የሉም</string>
     <string name="geo_empty_sub">የጂኦፌንስ ቦታ ለመፍጠር + ይንኩ፣ ከዚያ ከማጋሪያ ቅንብሮቻቸው እውቂያዎችን ይመድቡላቸው።</string>
     <string name="geo_delete_title">ጂኦፌንስ ይጥፋ?</string>
+    <string name="geo_delete_failed">ጂኦፌንሱን ማጥፋት አልተቻለም። እንደገና ይሞክሩ።</string>
     <string name="geo_delete_simple">\"%1$s\" ይጥፋ?</string>
     <plurals name="geo_delete_assigned">
         <item quantity="one">\"%1$s\" ለ%2$d እውቂያ ተመድቧል። ማጥፋት እነዚያንም ምደባዎች ያስወግዳል።</item>
@@ -1095,6 +1096,8 @@
     <string name="settings_erase_identity_final_title">የመጨረሻ ማረጋገጫ</string>
     <string name="settings_erase_identity_final_message">ሁሉንም አጥፍተው በአዲስ ማንነት እንደገና ይጀምሩ? ይህ መመለስ አይቻልም። ይህ ማንነት በኋላ ሊያስፈልግ ይችላል ብለው ካሰቡ መጀመሪያ የተመሰጠረ ምትኬ ያውጡ።</string>
     <string name="settings_erase_identity_confirm">አጥፋ እና እንደገና ጀምር</string>
+    <string name="settings_erase_identity_failed_title">ማጥፋቱ አልተጠናቀቀም</string>
+    <string name="settings_erase_identity_failed_message">አንዳንድ ውሂብ ሊጠፋ አልቻለም፣ አሁንም በዚህ መሣሪያ ላይ ሊኖር ይችላል። የማከማቻ ቦታ ማስለቀቅ ሊረዳ ይችላል።</string>
     <string name="toast_now_supervised">አሁን %1$s ክትትል ያደርጋሉ</string>
     <string name="toast_already_supervised">ቀድሞውኑ በክትትል ላይ ነው፤ በምትኩ ይህን ጥያቄ ውድቅ ያድርጉ</string>
     <string name="toast_declined_supervision_invite">ከ%1$s የመጣው የክትትል ጥያቄ ውድቅ ተደርጓል</string>

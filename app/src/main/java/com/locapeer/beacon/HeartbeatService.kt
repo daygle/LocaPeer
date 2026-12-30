@@ -1778,7 +1778,6 @@ class HeartbeatService : LifecycleService() {
 
     override fun onDestroy() {
         sosManager.onServiceDestroyed()
-        isRunning = false
         if (!startFailed) {
             val _ = stoppedNotice.onServiceSwitchedOff()
         }
@@ -1813,6 +1812,12 @@ class HeartbeatService : LifecycleService() {
         } catch (e: Exception) {
             Log.e(TAG, "Error during onDestroy", e)
         }
-        super.onDestroy()
+        // Set after super: LifecycleService cancels lifecycleScope during super.onDestroy(), so
+        // an erase waiting for this flag to clear can safely close the database afterwards.
+        try {
+            super.onDestroy()
+        } finally {
+            isRunning = false
+        }
     }
 }

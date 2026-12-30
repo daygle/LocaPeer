@@ -47,6 +47,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 
 enum class SortOrder { DATE, NAME, UNREAD }
@@ -564,12 +565,26 @@ class MessagingViewModel @Inject constructor(
     /** A message's media bytes: from the cache, else read once from the database. */
     suspend fun loadMedia(messageId: String): String? = mediaCache.load(messageId)
 
+    /** Last reaction ordering time handed out by this process; kept strictly increasing. */
+    private val lastReactionOrderMs = AtomicLong(0L)
+
+    /** A millisecond time later than the previous one, even for quick changes in one millisecond. */
+    private fun nextReactionOrderMs(): Long {
+        var previous = lastReactionOrderMs.get()
+        while (true) {
+            val next = maxOf(System.currentTimeMillis(), previous + 1L)
+            if (lastReactionOrderMs.compareAndSet(previous, next)) return next
+            previous = lastReactionOrderMs.get()
+        }
+    }
+
     /**
      * Set (or clear, when [emoji] is null) this user's reaction on a message. The row updates
      * locally first, then the same reaction is published so the contact - or every circle
      * member - sees it on their copy of the message.
      */
     fun setReaction(msg: MessageEntity, emoji: String?) {
+        val reactedAt = nextReactionOrderMs()
         launchToCompletion {
             messageDao.setReaction(msg.id, emoji)
             if (msg.groupId != null) {
@@ -590,7 +605,7 @@ class MessagingViewModel @Inject constructor(
                     )
                 }
             }
-            sendReaction(msg, emoji)
+            sendReaction(msg, emoji, reactedAt)
         }
     }
 
@@ -606,13 +621,13 @@ class MessagingViewModel @Inject constructor(
      * addressed by their Nostr event id; circle messages by the author's logical id, which every
      * member stores, and are fanned out to each member like the message itself.
      */
-    private suspend fun sendReaction(msg: MessageEntity, emoji: String?) {
+    private suspend fun sendReaction(msg: MessageEntity, emoji: String?, reactedAt: Long) {
         try {
             val groupId = msg.groupId
             // Blank for a circle message from an older client, which has no logical id to match.
             val targetId = wireMessageId(msg)
             if (targetId.isNullOrBlank()) return
-            val payload = json.encodeToString(ReactionPayload(targetId, emoji ?: "", groupId))
+            val content = json.encodeToString(ReactionPayload(targetId, emoji ?: "", groupId, reactedAt))
             val (_, pubHex) = keyManager.ensureKeypair()
             val recipients = if (groupId != null) {
                 circleDao.getMemberPubkeys(groupId).filter { !it.equals(pubHex, ignoreCase = true) }
@@ -622,13 +637,7 @@ class MessagingViewModel @Inject constructor(
             withContext(Dispatchers.Default) {
                 recipients.forEach { recipientPub ->
                     try {
-                        val event = NostrEvent.rumor(
-                            pubKeyHex = pubHex,
-                            kind = NostrEventKind.MESSAGE_REACTION,
-                            content = payload,
-                            tags = listOf(listOf("p", recipientPub)),
-                            crypto = crypto
-                        )
+                        val event = buildReactionEvent(pubHex, recipientPub, content, crypto, reactedAt / 1000L)
                         relayClient.publishEvent(event)
                     } catch (e: Exception) {
                         if (e is CancellationException) throw e

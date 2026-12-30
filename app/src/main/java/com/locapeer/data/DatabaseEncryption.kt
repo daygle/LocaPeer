@@ -232,25 +232,61 @@ object DatabaseEncryption {
 
     /**
      * Full local-data wipe used by Settings -> "Delete identity & erase all data": delete the
-     * database files and the wrapping key file. The caller MUST have closed the Room connection
-     * first (deleting a file behind an open SQLCipher handle leaves handles pointing at removed
-     * inodes, and a mid-flush failure can strand a -wal that references an unrecoverable page
-     * set); and MUST restart the process afterwards so the heuristics in [prepare] run against
-     * a fresh filesystem instead of a half-deleted one. The Keystore wrap key [WRAP_KEY_ALIAS]
-     * is deleted here too; [prepare] creates a new one on the next launch.
+     * database files and the wrapping key file. The caller MUST have stopped writers and closed
+     * the Room connection first (deleting a file behind an open SQLCipher handle leaves handles
+     * pointing at removed inodes, and a mid-flush failure can strand a -wal that references an
+     * unrecoverable page set); and MUST restart the process after a complete wipe so the
+     * heuristics in [prepare] run against a fresh filesystem. Every target is attempted so one
+     * failure does not preserve the rest, then an exception reports any file or Keystore entry
+     * that could not be removed. The caller must not treat the wipe as complete in that case.
      */
     fun eraseAll(context: Context, dbName: String) {
         val dbFile = context.getDatabasePath(dbName)
-        deleteDatabaseFiles(dbFile)
-        File(dbFile.path + ".enc-tmp").delete()
-        File(context.noBackupFilesDir, KEY_FILE).delete()
-        File(context.noBackupFilesDir, KEY_FILE + ".tmp").delete()
-        deleteWrapKeyEntry()
+        val remaining = deleteDatabaseEraseFiles(dbFile, context.noBackupFilesDir)
+        val failures = mutableListOf<Throwable>()
+        if (remaining.isNotEmpty()) {
+            failures += IllegalStateException(
+                "Could not delete database files: ${remaining.joinToString { it.name }}"
+            )
+        }
+        try {
+            deleteWrapKeyEntryChecked()
+        } catch (e: Exception) {
+            failures += e
+        }
+        if (failures.isNotEmpty()) {
+            val error = IllegalStateException("Database erase incomplete", failures.first())
+            failures.drop(1).forEach(error::addSuppressed)
+            throw error
+        }
+    }
+
+    /** Deletes every database file and reports the paths that still exist afterwards. */
+    internal fun deleteDatabaseEraseFiles(dbFile: File, noBackupDir: File): List<File> {
+        val targets = listOf(
+            File(dbFile.path),
+            File(dbFile.path + "-wal"),
+            File(dbFile.path + "-shm"),
+            File(dbFile.path + "-journal"),
+            File(dbFile.path + ".enc-tmp"),
+            File(noBackupDir, KEY_FILE),
+            File(noBackupDir, KEY_FILE + ".tmp"),
+        )
+        return targets.filter { file ->
+            if (file.exists()) file.delete()
+            file.exists()
+        }
+    }
+
+    private fun deleteWrapKeyEntryChecked() {
+        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }
+        ks.deleteEntry(WRAP_KEY_ALIAS)
+        check(!ks.containsAlias(WRAP_KEY_ALIAS)) { "Database wrap key is still present after deletion" }
     }
 
     private fun deleteWrapKeyEntry() {
         try {
-            KeyStore.getInstance(ANDROID_KEYSTORE).also { it.load(null) }.deleteEntry(WRAP_KEY_ALIAS)
+            deleteWrapKeyEntryChecked()
         } catch (e: Exception) {
             Log.w(TAG, "Could not delete the database wrap key", e)
         }

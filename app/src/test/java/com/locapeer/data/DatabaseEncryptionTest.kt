@@ -41,6 +41,43 @@ class DatabaseEncryptionTest {
         DatabaseEncryption.rawKeyLiteral(ByteArray(16))
     }
 
+    @Test fun `erase deletes database sidecars and key files`() {
+        val root = File.createTempFile("locapeer-erase", null).apply { delete(); mkdirs() }
+        try {
+            val db = File(root, "app.db")
+            val noBackup = File(root, "no_backup").apply { mkdirs() }
+            val targets = listOf(
+                db,
+                File(db.path + "-wal"),
+                File(db.path + "-shm"),
+                File(db.path + "-journal"),
+                File(db.path + ".enc-tmp"),
+                File(noBackup, "db_key.bin"),
+                File(noBackup, "db_key.bin.tmp"),
+            )
+            targets.forEach { it.writeBytes(byteArrayOf(1, 2, 3)) }
+            assertTrue(DatabaseEncryption.deleteDatabaseEraseFiles(db, noBackup).isEmpty())
+            assertTrue(targets.none { it.exists() })
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun `erase reports database files that remain`() {
+        val root = File.createTempFile("locapeer-erase", null).apply { delete(); mkdirs() }
+        try {
+            val db = File(root, "app.db").apply { writeBytes(byteArrayOf(1)) }
+            val noBackup = File(root, "no_backup").apply { mkdirs() }
+            val blocked = File(noBackup, "db_key.bin").apply { mkdirs() }
+            File(blocked, "child").writeBytes(byteArrayOf(1))
+            assertEquals(listOf(blocked), DatabaseEncryption.deleteDatabaseEraseFiles(db, noBackup))
+            assertFalse(db.exists())
+            assertTrue(blocked.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test fun `pending sidecar data is detected from a non-empty wal or journal`() {
         val db = File.createTempFile("locapeer", ".db")
         try {

@@ -49,20 +49,7 @@ class OutOfOrderMessageTest {
     @Before fun setUp() = runBlocking {
         db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), AppDatabase::class.java)
             .allowMainThreadQueries().build()
-        events = MessageEvents(
-            context = mock(Context::class.java),
-            relayClient = mock(NostrRelayClient::class.java),
-            keyManager = answering<KeyManager>("ensureKeypair" to { "00" to me }),
-            crypto = answering<CryptoUtils>("sha256" to { byteArrayOf(0) }, "bytesToHex" to { "ack" }),
-            messageDao = db.messageDao(),
-            circleReceiptDao = db.circleReceiptDao(),
-            messageReactionDao = db.messageReactionDao(),
-            peerDao = db.peerDao(),
-            circleDao = db.circleDao(),
-            prefs = answering<AppPreferences>("getLeftCircles" to { flowOf(emptyMap<String, Any>()) }),
-            messageNotifier = mock(MessageNotifier::class.java),
-            circleEvents = answering<CircleEvents>("applyPendingDisband" to { false }),
-        )
+        events = newEvents()
         listOf(alex, sam).forEach {
             db.peerDao().upsertPeer(
                 PeerEntity(deviceId = it, displayName = "Peer", publicKeyHex = it, relayUrl = "", locationRole = "NONE")
@@ -71,6 +58,22 @@ class OutOfOrderMessageTest {
     }
 
     @After fun tearDown() = db.close()
+
+    /** A fresh event handler over the same database, as after a process restart. */
+    private fun newEvents() = MessageEvents(
+        context = mock(Context::class.java),
+        relayClient = mock(NostrRelayClient::class.java),
+        keyManager = answering<KeyManager>("ensureKeypair" to { "00" to me }),
+        crypto = answering<CryptoUtils>("sha256" to { byteArrayOf(0) }, "bytesToHex" to { "ack" }),
+        messageDao = db.messageDao(),
+        circleReceiptDao = db.circleReceiptDao(),
+        messageReactionDao = db.messageReactionDao(),
+        peerDao = db.peerDao(),
+        circleDao = db.circleDao(),
+        prefs = answering<AppPreferences>("getLeftCircles" to { flowOf(emptyMap<String, Any>()) }),
+        messageNotifier = mock(MessageNotifier::class.java),
+        circleEvents = answering<CircleEvents>("applyPendingDisband" to { false }),
+    )
 
     private inline fun <reified T : Any> answering(vararg answers: Pair<String, (Array<Any?>) -> Any?>): T {
         val byName = answers.toMap()
@@ -102,10 +105,20 @@ class OutOfOrderMessageTest {
             )
         )
 
-    private suspend fun react(emoji: String, at: Long, from: String = alex, target: String = "m", group: String? = null) =
-        events.processReaction(
-            event(from, at, NostrEventKind.MESSAGE_REACTION, Json.encodeToString(ReactionPayload(target, emoji, group)))
+    private suspend fun react(
+        emoji: String,
+        at: Long,
+        from: String = alex,
+        target: String = "m",
+        group: String? = null,
+        reactedAt: Long? = null,
+        handler: MessageEvents = events,
+    ) = handler.processReaction(
+        event(
+            from, at, NostrEventKind.MESSAGE_REACTION,
+            Json.encodeToString(ReactionPayload(target, emoji, group, reactedAt ?: 0L))
         )
+    )
 
     private suspend fun stored(id: String = "m"): MessageEntity = checkNotNull(db.messageDao().getByNostrEventId(id))
 
@@ -168,5 +181,30 @@ class OutOfOrderMessageTest {
         assertEquals("❤️", db.messageReactionDao().getEmoji("cm", sam))
         // Each member's reactions are ordered on their own.
         assertEquals("👍", db.messageReactionDao().getEmoji("cm", alex))
+    }
+
+    @Test fun `reactions within one second are ordered by the sender milliseconds`() = runBlocking {
+        message(at = 300)
+        react("❤️", at = 300, reactedAt = 300_100L)
+        react("👍", at = 300, reactedAt = 300_900L)
+        assertEquals("👍", stored().peerReaction)
+        react("😀", at = 300, reactedAt = 300_500L)
+        assertEquals("👍", stored().peerReaction)
+    }
+
+    @Test fun `reaction order survives a restart for direct messages`() = runBlocking {
+        message(at = 300)
+        react("❤️", at = 300, reactedAt = 300_900L)
+        val restarted = newEvents()
+        react("👍", at = 300, reactedAt = 300_500L, handler = restarted)
+        assertEquals("❤️", stored().peerReaction)
+    }
+
+    @Test fun `cleared reaction order survives a restart in a circle`() = runBlocking {
+        circleMessage()
+        react("", at = 300, from = sam, target = logicalId, group = circle, reactedAt = 300_900L)
+        val restarted = newEvents()
+        react("👍", at = 300, from = sam, target = logicalId, group = circle, reactedAt = 300_500L, handler = restarted)
+        assertNull(db.messageReactionDao().getEmoji("cm", sam))
     }
 }
