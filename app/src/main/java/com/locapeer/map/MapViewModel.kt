@@ -149,6 +149,7 @@ class MapViewModel @Inject constructor(
     private val heartbeatDao: HeartbeatDao,
     private val geofenceDao: GeofenceDao,
     private val geofenceAssignmentDao: com.locapeer.data.dao.GeofenceAssignmentDao,
+    proximityAlertDao: com.locapeer.data.dao.ProximityAlertDao,
     geofenceAnnouncementDao: com.locapeer.data.dao.GeofenceAnnouncementDao,
     private val sharingConfigDao: PeerSharingConfigDao,
     private val sosManager: SosManager,
@@ -184,6 +185,14 @@ class MapViewModel @Inject constructor(
         reverseGeocodingEnabled = reverseGeocodingEnabled,
         sharingOn = canShareRoutineLocation,
     )
+
+    /** Alerts about contacts are on while location sharing is known to be off (see [MapWarning.ALERTS_NEED_SHARING]). */
+    val alertsWithoutSharing: StateFlow<Boolean> = combine(
+        appPreferences.settings.map { it.canShareRoutineLocation }.distinctUntilChanged(),
+        geofenceAssignmentDao.observeAll().map { all -> all.any { it.active } },
+        proximityAlertDao.getAll().map { all -> all.any { it.active } },
+    ) { sharing, geofences, proximity -> !sharing && (geofences || proximity) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Choosing what the phone uses anyway goes back to following the phone. */
     fun setMapDark(dark: Boolean, systemDark: Boolean) {

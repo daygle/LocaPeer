@@ -1013,6 +1013,7 @@
     <string name="map_location_off_message">Cihê te nayê nûvekirin an parvekirin heya ku tu cihê cîhazê venekî.</string>
     <string name="map_location_off_action">Sazkirin veke</string>
     <string name="map_warning_never">Careke din bi bîr nexe</string>
+    <string name="map_alerts_need_sharing">Dema ku ev girtî be, Android dikare LocaPeer di paşperdeyê de rawestîne. Wê demê hişyariyên li ser têkiliyan dikarin dereng werin.</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">Nûvekirinên zindî gihîştin sînorê demê.</string>
     <string name="map_live_resume">Berdewam bike</string>

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.locapeer.R
+import com.locapeer.map.MapWarning.ALERTS_NEED_SHARING
 import com.locapeer.map.MapWarning.BACKGROUND_LOCATION
 import com.locapeer.map.MapWarning.BATTERY
 import com.locapeer.map.MapWarning.LOCATION_OFF
@@ -38,7 +39,9 @@ class MapWarningTest {
 
     private val app = RuntimeEnvironment.getApplication()
 
-    private fun current(sharing: Boolean = true) = MapWarning.current(app, sharing)
+    private fun current(
+        sharing: Boolean = true, alerts: Boolean = false, nowMs: Long = System.currentTimeMillis()
+    ) = MapWarning.current(app, sharing, alerts, nowMs)
     private fun setLocationOn(on: Boolean) =
         shadowOf(app.getSystemService(LocationManager::class.java)).setLocationEnabled(on)
     private fun setNotifications(on: Boolean) =
@@ -73,6 +76,17 @@ class MapWarningTest {
         assertEquals(NOTIFICATIONS, current(sharing = false))
     }
 
+    @Test fun `alerts about contacts need sharing on`() {
+        setNotifications(true)
+        assertEquals(ALERTS_NEED_SHARING, current(sharing = false, alerts = true))
+        assertEquals(BATTERY, current(sharing = false, alerts = false))
+        ALERTS_NEED_SHARING.dismiss(app)
+        assertEquals(BATTERY, current(sharing = false, alerts = true))
+        // Switching sharing on fixes it, so it warns again if sharing is switched off later.
+        current(sharing = true, alerts = true)
+        assertEquals(ALERTS_NEED_SHARING, current(sharing = false, alerts = true))
+    }
+
     @Test fun `a dismissed one returns after a week, or once it was fixed and comes back`() {
         shadowOf(app).grantPermissions(ACCESS_FINE_LOCATION, ACCESS_BACKGROUND_LOCATION)
         setLocationOn(true)
@@ -80,8 +94,8 @@ class MapWarningTest {
         val now = System.currentTimeMillis()
         val dayMs = 24 * 60 * 60_000L
         BATTERY.dismiss(app)
-        assertNull(MapWarning.current(app, sharing = true, now + 6 * dayMs))
-        assertEquals(BATTERY, MapWarning.current(app, sharing = true, now + 8 * dayMs))
+        assertNull(current(nowMs = now + 6 * dayMs))
+        assertEquals(BATTERY, current(nowMs = now + 8 * dayMs))
 
         setExempt(true)
         assertNull(current())
@@ -96,7 +110,7 @@ class MapWarningTest {
         // The others still show.
         assertEquals(BATTERY, current())
         BATTERY.dismiss(app, forever = true)
-        assertNull(MapWarning.current(app, sharing = true, System.currentTimeMillis() + 3_650L * 24 * 60 * 60_000))
+        assertNull(current(nowMs = System.currentTimeMillis() + 3_650L * 24 * 60 * 60_000))
         setExempt(true)
         assertNull(current())
         setExempt(false)

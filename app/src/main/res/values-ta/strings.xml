@@ -1013,6 +1013,7 @@
     <string name="map_location_off_message">சாதன இருப்பிடத்தை நீங்கள் ஆன் செய்யும் வரை உங்கள் நிலையைப் புதுப்பிக்கவோ பகிரவோ முடியாது.</string>
     <string name="map_location_off_action">அமைப்புகளைத் திற</string>
     <string name="map_warning_never">மீண்டும் நினைவூட்ட வேண்டாம்</string>
+    <string name="map_alerts_need_sharing">இது முடக்கத்தில் இருக்கும்போது, ஆண்ட்ராய்டு பின்னணியில் LocaPeer-ஐ நிறுத்தலாம். அப்போது தொடர்புகள் பற்றிய எச்சரிக்கைகள் தாமதமாக வரலாம்.</string>
     <string name="map_live">● நேரலை</string>
     <string name="map_live_session_ended">நேரலை புதுப்பிப்புகள் நேர வரம்பை அடைந்தன.</string>
     <string name="map_live_resume">மீண்டும் தொடங்கு</string>

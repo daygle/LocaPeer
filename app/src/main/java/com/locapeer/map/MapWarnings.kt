@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationDisabled
 import androidx.compose.material.icons.filled.LocationOff
+import androidx.compose.material.icons.filled.NotificationsPaused
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -78,19 +79,29 @@ internal enum class MapWarning(
         R.string.perm_notifications_title, R.string.perm_notifications_denied,
         R.string.map_location_off_action, Icons.Default.NotificationsOff
     ),
+
+    /** Only the location service keeps the app running in the background, to hear from contacts. */
+    ALERTS_NEED_SHARING(
+        R.string.settings_share_location, R.string.map_alerts_need_sharing,
+        R.string.map_location_off_action, Icons.Default.NotificationsPaused
+    ),
     BATTERY(
         R.string.settings_battery_optimization, R.string.onboarding_battery_desc,
         R.string.onboarding_disable_optimizations, Icons.Default.BatteryAlert
     );
 
-    /** [sharing]: whether location sharing is on. Without it the permissions for it aren't missed. */
-    private fun applies(context: Context, sharing: Boolean): Boolean = when (this) {
+    /**
+     * [sharing]: whether location sharing is on. Without it the permissions for it aren't missed.
+     * [alerts]: whether any geofence or proximity alert about a contact is on.
+     */
+    private fun applies(context: Context, sharing: Boolean, alerts: Boolean): Boolean = when (this) {
         LOCATION_PERMISSION -> sharing && !PermissionManager.hasLocationPermission(context)
         LOCATION_OFF -> PermissionManager.hasLocationPermission(context) &&
             !PermissionManager.isLocationServicesEnabled(context)
         BACKGROUND_LOCATION -> sharing && PermissionManager.hasLocationPermission(context) &&
             !PermissionManager.canLocateWhenClosed(context)
         NOTIFICATIONS -> !NotificationManagerCompat.from(context).areNotificationsEnabled()
+        ALERTS_NEED_SHARING -> alerts && !sharing
         BATTERY -> !PermissionManager.isIgnoringBatteryOptimizations(context)
     }
 
@@ -101,10 +112,12 @@ internal enum class MapWarning(
 
     companion object {
         /** The one to show, if any. */
-        fun current(context: Context, sharing: Boolean, nowMs: Long = System.currentTimeMillis()): MapWarning? {
+        fun current(
+            context: Context, sharing: Boolean, alerts: Boolean, nowMs: Long = System.currentTimeMillis()
+        ): MapWarning? {
             val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val hiddenUntil = entries.associateWith { sp.getLong(it.name, 0L) }
-            val (applying, fixed) = entries.partition { it.applies(context, sharing) }
+            val (applying, fixed) = entries.partition { it.applies(context, sharing, alerts) }
             // With sharing off, a permission that is still refused only looks fixed.
             val over = fixed.filter { sharing && hiddenUntil[it] != 0L && hiddenUntil[it] != Long.MAX_VALUE }
             if (over.isNotEmpty()) sp.edit { over.forEach { remove(it.name) } }

@@ -36,4 +36,17 @@ class KeepAliveTest {
     fun `a relay that may not have the probe yet is waited for`() {
         assertEquals(KeepAliveAction.WAIT, action(connected = true, probeUnanswered = true, stillSending = true))
     }
+
+    @Test
+    fun `a check is due once its interval has passed, asleep or not`() {
+        assertEquals(20_000L, keepAliveDelayMs(120_000L, sinceTickElapsedMs = 100_000L, sinceTickUptimeMs = 100_000L))
+        assertEquals(0L, keepAliveDelayMs(120_000L, sinceTickElapsedMs = 120_000L, sinceTickUptimeMs = 120_000L))
+        // Asleep for most of an hour.
+        assertEquals(0L, keepAliveDelayMs(300_000L, sinceTickElapsedMs = 3_000_000L, sinceTickUptimeMs = 40_000L))
+    }
+
+    @Test
+    fun `a phone that has only just woken up may still have the answer to read`() {
+        assertEquals(4_000L, keepAliveDelayMs(300_000L, sinceTickElapsedMs = 3_000_000L, sinceTickUptimeMs = 1_000L))
+    }
 }

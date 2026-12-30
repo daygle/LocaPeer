@@ -79,4 +79,14 @@ class ArrivalPulseTest {
         assertTrue(ArrivalPulse.isSameStop(30.0, Float.NaN, 10f))
         assertFalse(ArrivalPulse.isSameStop(150.0, Float.POSITIVE_INFINITY, 10f))
     }
+
+    @Test
+    fun `another place is one that the accuracy of the fixes cannot explain`() {
+        assertFalse(ArrivalPulse.hasMoved(distanceM = 40.0, sharedAccuracyM = 5f, fixAccuracyM = 5f))
+        assertTrue(ArrivalPulse.hasMoved(distanceM = 60.0, sharedAccuracyM = 5f, fixAccuracyM = 5f))
+        assertFalse(ArrivalPulse.hasMoved(distanceM = 100.0, sharedAccuracyM = 10f, fixAccuracyM = 100f))
+        assertTrue(ArrivalPulse.hasMoved(distanceM = 120.0, sharedAccuracyM = 10f, fixAccuracyM = 100f))
+        assertFalse(ArrivalPulse.hasMoved(Double.NaN, 10f, 10f))
+        assertFalse(ArrivalPulse.hasMoved(200.0, Float.NaN, 10f))
+    }
 }

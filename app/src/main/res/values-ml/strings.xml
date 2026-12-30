@@ -1013,6 +1013,7 @@
     <string name="map_location_off_message">നിങ്ങൾ ഉപകരണ ലൊക്കേഷൻ ഓണാക്കുന്നത് വരെ നിങ്ങളുടെ സ്ഥാനം അപ്ഡേറ്റ് ചെയ്യാനോ പങ്കിടാനോ കഴിയില്ല.</string>
     <string name="map_location_off_action">ക്രമീകരണങ്ങൾ തുറക്കുക</string>
     <string name="map_warning_never">വീണ്ടും ഓർമ്മിപ്പിക്കരുത്</string>
+    <string name="map_alerts_need_sharing">ഇത് ഓഫായിരിക്കുമ്പോൾ, ആൻഡ്രോയിഡ് പശ്ചാത്തലത്തിൽ LocaPeer-നെ നിർത്തിയേക്കാം. അപ്പോൾ കോൺടാക്റ്റുകളെക്കുറിച്ചുള്ള മുന്നറിയിപ്പുകൾ വൈകിയേക്കാം.</string>
     <string name="map_live">● Live</string>
     <string name="map_live_session_ended">തത്സമയ അപ്‌ഡേറ്റുകൾ സമയപരിധിയിൽ എത്തി.</string>
     <string name="map_live_resume">പുനരാരംഭിക്കുക</string>
