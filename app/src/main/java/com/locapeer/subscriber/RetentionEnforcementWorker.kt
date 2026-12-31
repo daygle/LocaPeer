@@ -1,5 +1,6 @@
 package com.locapeer.subscriber
 
+import android.app.NotificationManager
 import android.content.Context
 import android.util.Log
 import androidx.hilt.work.HiltWorker
@@ -89,7 +90,14 @@ class RetentionEnforcementWorker @AssistedInject constructor(
             // Age out stale incoming track requests (never actioned) regardless of retention
             // settings, so the table and its notifications can't grow without bound from a
             // stranger cycling keys.
-            pendingRequestDao.deleteOlderThan(now - PENDING_REQUEST_TTL_DAYS * DAY_MS)
+            val requestCutoff = now - PENDING_REQUEST_TTL_DAYS * DAY_MS
+            val expiredRequests = pendingRequestDao.sendersOlderThan(requestCutoff)
+            pendingRequestDao.deleteOlderThan(requestCutoff)
+            // The buttons of their notifications no longer do anything. A sender who asked again
+            // meanwhile keeps the new one.
+            val tray = applicationContext.getSystemService(NotificationManager::class.java)
+            expiredRequests.filter { pendingRequestDao.getByPubkey(it) == null }
+                .forEach { tray.cancel(it, NOTIF_ID_TRACK_REQUEST) }
 
             notificationRecordDao.deleteOlderThan(
                 com.locapeer.notifications.NotificationHistory.cutoff(now, settings.localLocationRetentionDays)

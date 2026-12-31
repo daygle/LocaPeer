@@ -72,7 +72,7 @@ class MessageActionReceiver : BroadcastReceiver() {
             AppNotifications.cancelConversation(context, conversationId)
             return
         }
-        // Keep what was typed: it waits in the chat's text field.
+        // Keep what was typed.
         keepText(app, conversationId, text)
         // Posting the notification again ends its "sending" spinner.
         app.messageNotifier().refresh(conversationId)
@@ -91,10 +91,9 @@ class MessageActionReceiver : BroadcastReceiver() {
         return true
     }
 
-    private fun keepText(app: MessageActionReceiverEntryPoint, conversationId: String, text: String) {
-        val drafts = app.attachmentDrafts()
-        if (drafts.typedText(conversationId).isEmpty()) drafts.setTypedText(conversationId, text)
-    }
+    /** The text waits in the chat's text field, after anything already typed there. */
+    private fun keepText(app: MessageActionReceiverEntryPoint, conversationId: String, text: String) =
+        app.attachmentDrafts().returnText(conversationId, text)
 
     companion object {
         private const val TAG = "MessageActionReceiver"

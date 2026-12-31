@@ -688,7 +688,7 @@ fun MapSettingsScreen(
                 onClick = { showMapStartingPointDialog = true }
             )
             if (settings.mapStartingPoint == "FIXED_LOCATION") {
-                val hasFixed = settings.mapFixedLat != 0.0 || settings.mapFixedLng != 0.0
+                val hasFixed = com.locapeer.map.isMapPointSet(settings.mapFixedLat, settings.mapFixedLng)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

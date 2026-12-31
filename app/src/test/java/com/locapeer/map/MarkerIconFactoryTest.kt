@@ -89,4 +89,17 @@ class MarkerIconFactoryTest {
         val byName = listOf("Ada", "Bob", "Cleo", "Dan").map { contactColor(it, "") }
         assertTrue(byName.toSet().size > 1)
     }
+
+    @Test
+    fun `labels that differ only in where the dash falls are kept apart`() {
+        fun label(title: String, contact: String) = MarkerIconFactory.createGeofenceLabel(context, title, contact, 0).bitmap
+        assertNotSame(label("Home-Alex", "Sam"), label("Home", "Alex-Sam"))
+        assertSame(label("Home", "Alex-Sam"), label("Home", "Alex-Sam"))
+    }
+
+    @Test
+    fun `a fixed start on the equator or the prime meridian counts as set`() {
+        assertTrue(isMapPointSet(0.0, 9.45) && isMapPointSet(51.48, 0.0))
+        assertEquals(false, isMapPointSet(0.0, 0.0))
+    }
 }

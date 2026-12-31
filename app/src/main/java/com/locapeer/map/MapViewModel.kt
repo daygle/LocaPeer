@@ -69,13 +69,17 @@ private const val MAP_TILE_DATABASE = "mbgl-offline.db"
  * still have the database open, so this is only for the erase, which ends the process right after.
  */
 internal fun deleteMapTileCache(context: Context) {
-    val remaining = context.filesDir.listFiles { file -> file.name.startsWith(MAP_TILE_DATABASE) }
-        ?.filter { file -> file.exists() && (!file.delete() || file.exists()) }
-        .orEmpty()
+    val directory = context.filesDir
+    val files = directory.listFiles { file -> file.name.startsWith(MAP_TILE_DATABASE) }
+    check(files != null || !directory.exists()) { "Could not list the map tile cache" }
+    val remaining = files.orEmpty().filter { file -> file.exists() && (!file.delete() || file.exists()) }
     check(remaining.isEmpty()) {
         "Could not delete map tile cache: ${remaining.joinToString { it.name }}"
     }
 }
+
+/** Whether a fixed start point was chosen; unset, both are 0. One alone is the equator or the prime meridian. */
+internal fun isMapPointSet(lat: Double, lng: Double): Boolean = lat != 0.0 || lng != 0.0
 
 data class PinData(
     val peer: PeerEntity,
@@ -107,8 +111,6 @@ data class MapUiState(
     val geofences: List<GeofenceOnMap> = emptyList()
 )
 
-// Holds the latest raw data from the five DB/key flows so the ticker can combine
-// with it without nesting six incompatible types in a single combine call.
 /** How long an SOS keeps the pin of a contact whose location isn't otherwise received. */
 private const val SOS_PIN_MS = 24 * 60 * 60_000L
 
@@ -117,6 +119,8 @@ internal fun hasMapPin(peer: PeerEntity, latest: HeartbeatEntity?, nowMs: Long):
     peer.locationRole == PeerEntity.ROLE_RECEIVE || peer.locationRole == PeerEntity.ROLE_SEND_RECEIVE ||
         (latest != null && latest.isSos && nowMs - latest.receivedAt < SOS_PIN_MS)
 
+// Holds the latest raw data from the five DB/key flows so the ticker can combine
+// with it without nesting six incompatible types in a single combine call.
 private data class UiSnapshot(
     val peers: List<PeerEntity>,
     val heartbeats: List<HeartbeatEntity>,

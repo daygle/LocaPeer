@@ -148,6 +148,19 @@ internal object IdentityErase {
         setEnabled(context, recoveryLauncher(context), PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
     }
 
+    /**
+     * For a normal start, once the marker is known to be gone: finishes an [unblockEntryPoints] that
+     * was cut short. The app opens without recovery then, and location sharing could not start.
+     */
+    fun repairEntryPoints(context: Context) {
+        val components = (backgroundEntryPoints + MainActivity::class.java)
+            .map { ComponentName(context, it) } + recoveryLauncher(context)
+        val changed = components.any {
+            context.packageManager.getComponentEnabledSetting(it) != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+        }
+        if (changed) unblockEntryPoints(context)
+    }
+
     /** Request recovery in a separate process, then end the old process even if launch fails. */
     fun restartIntoRecovery(context: Context) {
         try {
@@ -261,7 +274,10 @@ internal object IdentityErase {
         val _ = WorkManager.getInstance(context).pruneWork().result.get(10, TimeUnit.SECONDS)
     }
 
-    /** Cleanup has finished before removing the gate; the recovery launcher repairs an interrupted unblock. */
+    /**
+     * Cleanup has finished before removing the gate. The recovery launcher or the next normal start
+     * ([repairEntryPoints]) repairs an interrupted unblock.
+     */
     internal fun finish(context: Context, failures: List<Throwable>, unblock: () -> Unit) {
         if (failures.isNotEmpty()) throw IllegalStateException("Erase incomplete", failures.first())
         Files.delete(marker(context).toPath())

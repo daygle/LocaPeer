@@ -159,6 +159,11 @@ class LocaPeerApplication : Application(), Configuration.Provider {
             android.os.Process.killProcess(android.os.Process.myPid())
             return
         }
+        try {
+            com.locapeer.settings.IdentityErase.repairEntryPoints(this)
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not re-enable the app's components after an erase", e)
+        }
         // Instantiate the retry senders only after the erase gate has passed.
         supervisionResponseSender.get()
         supervisionApprovalManager.get()

@@ -25,7 +25,7 @@ internal data class ProximityStateSnapshot(
  * [remove] awaits the persisted clear and bumps the peer's generation. A save from an
  * evaluation that started before the removal still carries the old generation and is
  * refused, so a fire-and-forget clear can't be overtaken by stale nearby state; an
- * evaluation that starts after the removal seeds again from the (cleared) store.
+ * evaluation that starts after the removal seeds again, from nothing.
  */
 internal class ProximityStateCache(private val persistence: ProximityStatePersistence) {
 
@@ -68,7 +68,9 @@ internal class ProximityStateCache(private val persistence: ProximityStatePersis
     suspend fun remove(peerId: String) {
         mutex.withLock {
             generations[peerId] = (generations[peerId] ?: 0L) + 1
-            states.remove(peerId)
+            // Known to be empty rather than unknown: if the clear below fails, the old state is still
+            // in the store and must not be read back.
+            states[peerId] = null
             unsaved -= peerId
             persistence.clear(peerId)
         }

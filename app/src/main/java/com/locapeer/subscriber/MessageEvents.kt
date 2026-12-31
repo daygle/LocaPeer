@@ -44,8 +44,6 @@ private const val MAX_REMOTE_CIRCLES = 100
 // bound, a contact could store a multi-megabyte row that overflows Android's 2 MB
 // CursorWindow and crashes every screen that loads the conversation.
 private const val MAX_DM_PLAINTEXT_CHARS = 512 * 1024
-// Reply links remembered while the reply they describe is still on its way (see earlyReplyLinks).
-private const val MAX_EARLY_REPLY_LINKS = 500
 // Bounds on the sender-controlled parts of a circle envelope that get persisted.
 private const val MAX_CIRCLE_MEMBERS = 256
 // Cap on how many "e" tags of one NIP-09 deletion event are processed. Each tag costs a
@@ -79,13 +77,8 @@ class MessageEvents @Inject constructor(
      */
     private val earlyDeletions = LinkedHashSet<String>()
 
-    /**
-     * 1:1 reply links ("senderPubkey:replyEventId" -> quoted event id) that arrived before the
-     * reply they describe. The link is published right after the reply, but catch-up from several
-     * relays can deliver it first; it is applied when the reply is stored. Oldest dropped first,
-     * and only the signer's own replies can be linked. Touched only from the ordered collector.
-     */
-    private val earlyReplyLinks = LinkedHashMap<String, String>()
+    /** Replies whose quote can't be shown yet. Touched only from the ordered collector. */
+    private val waitingReplies = WaitingReplies()
 
     /** Edits and reactions that arrived out of order. Touched only from the ordered collector. */
     private val earlyEvents = EarlyMessageEvents()
@@ -258,8 +251,8 @@ class MessageEvents @Inject constructor(
             // message) has it dropped: the first message to claim an id keeps it.
             val logicalId = group.mid.ifBlank { null }
                 ?.takeIf { messageDao.findCircleReactionTarget(it, group.gid) == null }
-            // A reply quotes an earlier message of this circle by its logical id. A target this
-            // device never received (or has deleted) just shows the message without a quote.
+            // A reply quotes an earlier message of this circle by its logical id. Until that message
+            // is here (see linkWaitingReplies) the reply is shown without a quote.
             val replyToId = group.rto.ifBlank { null }
                 ?.let { messageDao.findCircleReactionTarget(it, group.gid)?.id }
             val innerMedia = com.locapeer.messaging.MediaWire.decode(group.text)
@@ -292,7 +285,7 @@ class MessageEvents @Inject constructor(
                         replyToId = replyToId,
                     )
                 )
-                logicalId?.let { applyEarlyEvents(group.gid, it) }
+                afterCircleMessageStored(event, group, logicalId, replyToId)
                 messageNotifier.announce(group.gid, isCircle = true)
                 sendDeliveryAck(event.pubkey, event.id)
                 return
@@ -317,7 +310,7 @@ class MessageEvents @Inject constructor(
                     replyToId = replyToId
                 )
             )
-            logicalId?.let { applyEarlyEvents(group.gid, it) }
+            afterCircleMessageStored(event, group, logicalId, replyToId)
             messageNotifier.announce(group.gid, isCircle = true)
             sendDeliveryAck(event.pubkey, event.id)
             return
@@ -352,7 +345,7 @@ class MessageEvents @Inject constructor(
                 peerDao.unarchive(event.pubkey)
             }
             messageDao.insert(mediaMsg)
-            applyEarlyReplyLink(event.pubkey, event.id)
+            linkWaitingReplies(groupId = null, storedId = event.id)
             applyEarlyEvents(groupId = null, targetId = event.id)
             if (!isBlocked) {
                 messageNotifier.announce(event.pubkey, isCircle = false)
@@ -384,7 +377,7 @@ class MessageEvents @Inject constructor(
             peerDao.unarchive(event.pubkey)
         }
         messageDao.insert(msg)
-        applyEarlyReplyLink(event.pubkey, event.id)
+        linkWaitingReplies(groupId = null, storedId = event.id)
         applyEarlyEvents(groupId = null, targetId = event.id)
         if (!isBlocked) {
             messageNotifier.announce(event.pubkey, isCircle = false)
@@ -565,30 +558,43 @@ class MessageEvents @Inject constructor(
             json.decodeFromString<MessageReplyPayload>(event.content)
         } catch (e: Exception) { return }
         if (!isEventIdHex(payload.messageId) || !isEventIdHex(payload.targetId)) return
-        val reply = messageDao.findDirectReactionTarget(payload.messageId, event.pubkey)
-        if (reply == null) {
-            // The reply is still on its way: link it when it is stored.
-            if (earlyReplyLinks.size >= MAX_EARLY_REPLY_LINKS) {
-                earlyReplyLinks.iterator().let { val _ = it.next(); it.remove() }
-            }
-            earlyReplyLinks[earlyDeletionKey(event.pubkey, payload.messageId)] = payload.targetId
+        linkOrHold(ReplyLink(event.pubkey, groupId = null, replyId = payload.messageId, targetId = payload.targetId))
+    }
+
+    /** Applies what was waiting for a circle message, and lets its own quote wait if it has to. */
+    private suspend fun afterCircleMessageStored(
+        event: NostrEvent,
+        group: com.locapeer.messaging.GroupMessage,
+        logicalId: String?,
+        replyToId: String?,
+    ) {
+        if (replyToId == null && group.rto.isNotBlank() && group.rto.length <= MAX_MESSAGE_ID_CHARS) {
+            waitingReplies.hold(ReplyLink(event.pubkey, group.gid, replyId = event.id, targetId = group.rto))
+        }
+        if (logicalId == null) return
+        linkWaitingReplies(group.gid, logicalId)
+        applyEarlyEvents(group.gid, logicalId)
+    }
+
+    /** Links the replies that waited for the message [storedId], as the reply itself or its quote. */
+    private suspend fun linkWaitingReplies(groupId: String?, storedId: String) =
+        waitingReplies.take(groupId, storedId).forEach { linkOrHold(it) }
+
+    /**
+     * Shows a reply's quote once both messages are here, and until then keeps the link: relays send
+     * stored events newest first, so a reply normally comes before the message it quotes. Only the
+     * signer's own reply can be linked, and only to a message in the same thread.
+     */
+    private suspend fun linkOrHold(link: ReplyLink) {
+        val reply = messageDao.getByNostrEventId(link.replyId)
+        val target = findTarget(link.targetId, link.groupId, link.signer)
+        if (reply == null || target == null) {
+            waitingReplies.hold(link)
             return
         }
-        linkReply(reply, event.pubkey, payload.targetId)
-    }
-
-    /** Applies a reply link that arrived before the reply [eventId] from [senderPubkey]. */
-    private suspend fun applyEarlyReplyLink(senderPubkey: String, eventId: String) {
-        val targetId = earlyReplyLinks.remove(earlyDeletionKey(senderPubkey, eventId)) ?: return
-        val reply = messageDao.findDirectReactionTarget(eventId, senderPubkey) ?: return
-        linkReply(reply, senderPubkey, targetId)
-    }
-
-    /** Only the signer's own 1:1 reply can be linked, and only to a message in that same thread. */
-    private suspend fun linkReply(reply: MessageEntity, senderPubkey: String, targetEventId: String) {
-        if (reply.isMine || reply.senderPublicKeyHex != senderPubkey || reply.replyToId != null) return
-        val target = messageDao.findDirectReactionTarget(targetEventId, senderPubkey) ?: return
-        if (target.id == reply.id) return
+        // A 1:1 row's thread is its sender, so for those the two checks are one.
+        if (reply.isMine || reply.senderPublicKeyHex != link.signer || reply.groupId != link.groupId) return
+        if (reply.replyToId != null || target.id == reply.id) return
         messageDao.setReplyTo(reply.id, target.id)
     }
 

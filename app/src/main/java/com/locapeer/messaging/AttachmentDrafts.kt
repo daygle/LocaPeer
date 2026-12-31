@@ -59,7 +59,7 @@ class AttachmentDrafts @Inject constructor() {
     }
 
     private val _returned = MutableStateFlow<Map<String, String>>(emptyMap())
-    /** Captions that could not be sent, on their way back to the message box. Apart from [drafts]:
+    /** Captions and notification replies that could not be sent, on their way back to the message box. Apart from [drafts]:
      *  the user may have picked new attachments meanwhile, and those must stay. */
     val returned: StateFlow<Map<String, String>> = _returned.asStateFlow()
 

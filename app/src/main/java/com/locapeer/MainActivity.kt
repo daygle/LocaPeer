@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.locapeer.beacon.HeartbeatService
 import com.locapeer.crypto.KeyManager
@@ -56,10 +57,14 @@ import com.locapeer.ui.theme.LocaPeerTheme
 import com.locapeer.util.AppLocale
 import com.locapeer.util.NotificationCancelToken
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -108,6 +113,9 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var attachmentDrafts: AttachmentDrafts
 
     private val pendingNavTarget = mutableStateOf<NavTarget?>(null)
+
+    /** Reads what another app shared; a newer share replaces it. */
+    private var shareJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         if (com.locapeer.settings.IdentityErase.pending(this)) {
@@ -321,16 +329,26 @@ class MainActivity : AppCompatActivity() {
 
         if (intent != null && (action == Intent.ACTION_SEND || action == Intent.ACTION_SEND_MULTIPLE)) {
             // Reopening the app from Recents repeats the old intent; that isn't a new share.
-            val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-            val draft = if (replayed) null else sharedDraftOf(intent, packageName) { uri ->
-                // Asks the sharing app, which can fail in any way it likes.
-                runCatching { contentResolver.getType(uri) }.getOrNull()
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
+                setIntent(Intent(this, MainActivity::class.java))
+                return
             }
-            if (draft != null) {
-                attachmentDrafts.receiveShared(draft)
-                pendingNavTarget.value = NavTarget("share-to", null)
+            // Kept until the share is read, so that turning the phone meanwhile doesn't lose it.
+            setIntent(intent)
+            shareJob?.cancel()
+            shareJob = lifecycleScope.launch {
+                val draft = withContext(Dispatchers.IO) {
+                    sharedDraftOf(intent, packageName) { uri ->
+                        // Asks the sharing app, which can be slow or fail in any way it likes.
+                        runCatching { contentResolver.getType(uri) }.getOrNull()
+                    }
+                }
+                if (draft != null) {
+                    attachmentDrafts.receiveShared(draft)
+                    pendingNavTarget.value = NavTarget("share-to", null)
+                }
+                setIntent(Intent(this@MainActivity, MainActivity::class.java))
             }
-            setIntent(Intent(this, MainActivity::class.java))
             return
         }
 

@@ -7,7 +7,6 @@ import android.util.Log
 import android.widget.Toast
 import com.locapeer.R
 import com.locapeer.data.dao.PeerDao
-import com.locapeer.data.entity.PeerEntity
 import com.locapeer.settings.AppPreferences
 import com.locapeer.util.launchForBroadcast
 import dagger.hilt.EntryPoint
@@ -64,6 +63,8 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
             .fromApplication(context.applicationContext, SupervisedInviteReceiverEntryPoint::class.java)
 
         launchForBroadcast(TAG) {
+            // Removed since they asked: nobody is left to supervise this device or be answered.
+            if (ep.peerDao().getPeer(supervisorPubkey) == null) return@launchForBroadcast
             when (intent.action) {
                 ACTION_SUPERVISED_INVITE_ACCEPT -> {
                     Log.d(TAG, "Accepted supervision invite from $supervisorName")
@@ -81,13 +82,7 @@ class SupervisedInviteReceiver : BroadcastReceiver() {
                     // Supervision only works if the supervisor receives this device's
                     // location: promote the SEND role on their contact row (mirrors
                     // SettingsViewModel.enableSupervisedMode).
-                    val supervisor = ep.peerDao().getPeer(supervisorPubkey)
-                    if (supervisor != null) {
-                        val promotedRole = PeerEntity.roleWithSend(supervisor.locationRole)
-                        if (promotedRole != supervisor.locationRole) {
-                            ep.peerDao().upsertPeer(supervisor.copy(locationRole = promotedRole))
-                        }
-                    }
+                    val _ = ep.peerDao().changeSendRole(supervisorPubkey, enabled = true)
                     // The supervisor has already flagged this device, so its register
                     // handler auto-answers with an accept - no extra notification there.
                     ep.supervisedModeManager().sendRegisterRequest(supervisorPubkey)

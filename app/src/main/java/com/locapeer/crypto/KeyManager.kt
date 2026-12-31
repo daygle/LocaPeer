@@ -356,11 +356,12 @@ class KeyManager @Inject constructor(
             val cipher = Cipher.getInstance(AES_GCM)
             try {
                 cipher.init(Cipher.ENCRYPT_MODE, getOrCreateAppLockKey())
-            } catch (e: KeyPermanentlyInvalidatedException) {
-                // A biometric was added or the screen lock removed since the key was made.
-                // Replace it: the new key still needs a fresh authentication before it works,
-                // so this only recovers from an otherwise permanent lockout.
-                Log.w(TAG, "App lock key invalidated; generating a new one", e)
+            } catch (e: Exception) {
+                // A biometric was added or the screen lock removed since the key was made, or the
+                // Keystore can no longer read it. Replace it: it protects no data, and the new key
+                // still needs a fresh authentication before it works, so this only recovers from an
+                // otherwise permanent lockout.
+                Log.w(TAG, "App lock key unusable; generating a new one", e)
                 deleteKeystoreEntry(APPLOCK_KEYSTORE_ALIAS)
                 cipher.init(Cipher.ENCRYPT_MODE, getOrCreateAppLockKey())
             }

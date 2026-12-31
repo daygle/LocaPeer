@@ -115,4 +115,14 @@ class ProximityStateCacheTest {
         cache.save("peer", reseed, ProximityPeerState(nearby = true, lastNotifiedAtMs = 7L))
         assertEquals(ProximityPeerState(true, 7L), persistence.stored["peer"])
     }
+
+    @Test fun `a clear that fails does not bring the old state back`() = runBlocking {
+        val inner = FakePersistence()
+        inner.stored["peer"] = ProximityPeerState(nearby = true, lastNotifiedAtMs = 42L)
+        val cache = ProximityStateCache(object : ProximityStatePersistence by inner {
+            override suspend fun clear(peerId: String) { throw java.io.IOException("full") }
+        })
+        val _ = runCatching { cache.remove("peer") }
+        assertNull(cache.snapshot("peer").nearby)
+    }
 }

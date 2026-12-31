@@ -296,4 +296,20 @@ class SupervisionChangeReporterTest {
         withTimeout(5_000) { while (store.json != null) delay(5) }
         assertEquals(entries, published.flatMap { entriesOf(it) })
     }
+
+    @Test fun `unreadable settings keep the entries, which go out once they can be read`() = runBlocking {
+        val entry = SettingsChangeEntry(area = SupervisionChangeReporter.Areas.PAUSE, supervisorPubkey = supervisor)
+        val store = Store(Json.encodeToString(listOf(entry)))
+        val settings = MutableStateFlow(AppSettings(unreadable = true))
+        val published = java.util.concurrent.CopyOnWriteArrayList<NostrEvent>()
+        val prefs = prefs(store, AppSettings())
+        `when`(prefs.settings).thenReturn(settings)
+        SupervisionChangeReporter(keyManager(), crypto(), relay(onPublish = { published += it }), prefs)
+        delay(300)
+        assertEquals(listOf(entry), store.json?.let { Json.decodeFromString<List<SettingsChangeEntry>>(it) })
+
+        settings.value = AppSettings(supervisedModeEnabled = true, supervisorPubkey = supervisor)
+        withTimeout(5_000) { while (store.json != null) delay(5) }
+        assertEquals(1, published.size)
+    }
 }
