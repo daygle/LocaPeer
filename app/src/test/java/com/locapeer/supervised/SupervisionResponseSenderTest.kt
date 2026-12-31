@@ -258,7 +258,8 @@ class SupervisionResponseSenderTest {
     @Test fun `an accept for a contact removed meanwhile is dropped, not applied`() = runBlocking {
         val steps = java.util.Collections.synchronizedList(mutableListOf<String>())
         val prefs = prefsRecording(steps, initial = null)
-        val relay = fakeRelay(status = connected(), onPublish = { steps.add("publish") })
+        // Offline, so that no retry pass at the start handles the record as well.
+        val relay = fakeRelay(onPublish = { steps.add("publish") })
 
         val accepted = SupervisionResponseSender(
             prefs, keyManager(), crypto(), relay, sharingConfig(steps), mock(PeerDao::class.java)
