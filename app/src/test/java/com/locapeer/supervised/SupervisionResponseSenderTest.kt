@@ -4,6 +4,7 @@ import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.dao.PeerDao
 import com.locapeer.data.dao.PeerSharingConfigDao
+import com.locapeer.data.entity.PeerEntity
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
 import kotlinx.coroutines.delay
@@ -49,7 +50,8 @@ class SupervisionResponseSenderTest {
     private fun peers(steps: MutableList<String>? = null): PeerDao =
         mock(PeerDao::class.java, Answer { invocation ->
             if (steps != null && invocation.method.name == "enableReceive") steps.add("receive")
-            Mockito.RETURNS_DEFAULTS.answer(invocation)
+            if (invocation.method.name == "getPeer") PeerEntity("peer", "Peer", "peer", "", PeerEntity.ROLE_NONE)
+            else Mockito.RETURNS_DEFAULTS.answer(invocation)
         })
 
     private fun connected() = MutableStateFlow(mapOf("wss://relay.example" to true))
@@ -251,5 +253,20 @@ class SupervisionResponseSenderTest {
         assertEquals(listOf("clear"), steps.toList())
         delay(100)
         assertEquals(0, published.get())
+    }
+
+    @Test fun `an accept for a contact removed meanwhile is dropped, not applied`() = runBlocking {
+        val steps = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val prefs = prefsRecording(steps, initial = null)
+        // Offline, so that no retry pass at the start handles the record as well.
+        val relay = fakeRelay(onPublish = { steps.add("publish") })
+
+        val accepted = SupervisionResponseSender(
+            prefs, keyManager(), crypto(), relay, sharingConfig(steps), mock(PeerDao::class.java)
+        ).accept("peer", "wss://relay.example", 123L)
+
+        assertEquals(false, accepted)
+        delay(100)
+        assertEquals(listOf("record", "clear"), steps.toList())
     }
 }

@@ -96,6 +96,15 @@ class IdentityEraseTest {
         }
     }
 
+    @Test fun `a normal start finishes an unblock that was cut short`() {
+        val packages = context.packageManager
+        fun states() = listOf("beacon.HeartbeatService", "beacon.BootReceiver", "MainActivity", "EraseRecoveryLauncher")
+            .map { packages.getComponentEnabledSetting(ComponentName(context, "com.locapeer.$it")) }
+        IdentityErase.blockEntryPoints(context)
+        IdentityErase.repairEntryPoints(context)
+        assertEquals(List(4) { PackageManager.COMPONENT_ENABLED_STATE_DEFAULT }, states())
+    }
+
     @Test fun `erasing leaves no work that names a contact`() {
         WorkManager.initialize(context, Configuration.Builder().build())
         val work = WorkManager.getInstance(context)

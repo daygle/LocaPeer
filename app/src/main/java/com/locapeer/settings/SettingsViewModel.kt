@@ -631,6 +631,8 @@ class SettingsViewModel @Inject constructor(
                         val restoreNowMs = System.currentTimeMillis()
                         val localSettings = prefs.settings.first()
                         val restoredTempShares = mutableListOf<Pair<String, Long>>()
+                        // (area, contact name) of each change the supervisor would see made by hand.
+                        val sharingChanges = mutableListOf<Pair<String, String>>()
                         val contactCount = appDatabase.withTransaction {
                             // Supervisions this device already approved. Restore merges into the
                             // existing rows, so writing the file's (always false) claim over one
@@ -674,13 +676,16 @@ class SettingsViewModel @Inject constructor(
                                 // does. Empty means "no direct relay", never a URL that cannot open.
                                 val existing = peerDao.getPeer(c.deviceId)
                                 val relayUrl = BackupValidation.contactRelayUrl(c.relayUrl, existing?.relayUrl)
+                                val toSupervisor = com.locapeer.sharing.isActiveSupervisor(
+                                    localSettings.supervisionActive, localSettings.supervisorPubkey, c.publicKeyHex
+                                )
+                                val sharingBefore =
+                                    ContactSharing(existing?.locationRole, sharingConfigDao.getForPeer(c.deviceId))
                                 val role = BackupValidation.restoredRole(
                                     fileRole = c.locationRole,
                                     existingRole = existing?.locationRole,
                                     supervisionActive = localSettings.supervisionActive,
-                                    activeSupervisor = com.locapeer.sharing.isActiveSupervisor(
-                                        localSettings.supervisionActive, localSettings.supervisorPubkey, c.publicKeyHex
-                                    )
+                                    activeSupervisor = toSupervisor
                                 )
                                 if (relayUrl.isBlank() && c.relayUrl.isNotBlank()) {
                                     Log.w(TAG, "Restored contact has no usable relay; storing no direct relay")
@@ -713,6 +718,12 @@ class SettingsViewModel @Inject constructor(
                                         restoredTempShares += c.deviceId to endsAt
                                     }
                                 }
+                                changedSharingAreas(
+                                    before = sharingBefore,
+                                    after = ContactSharing(role, sharingConfigDao.getForPeer(c.deviceId)),
+                                    toSupervisor = toSupervisor,
+                                    nowSec = restoreNowMs / 1000L
+                                ).mapTo(sharingChanges) { it to c.displayName }
                                 c.proximityAlert?.let {
                                     proximityAlertDao.upsert(BackupValidation.proximityAlert(it, c.deviceId))
                                 }
@@ -721,6 +732,7 @@ class SettingsViewModel @Inject constructor(
                             // the first one holds, such as a pause, stays. It counts once.
                             validContacts.distinctBy { it.deviceId }.size
                         }
+                        sharingChanges.forEach { (area, name) -> changeReporter.report(area, name) }
                         // Re-arm the expiry worker for every restored temp share: without it a
                         // restored share would stay on past its deadline until manually cleared.
                         restoredTempShares.forEach { (peerId, endsAtSec) ->
@@ -825,7 +837,11 @@ class SettingsViewModel @Inject constructor(
                             failed += context.getString(com.locapeer.R.string.settings_share_location)
                         }
                         // Onboarding completion belongs to this installation, never to the backup.
+                        val scheduleChanged = prefs.settings.first().globalScheduleRules != s.globalScheduleRules
                         prefs.setGlobalScheduleRules(s.globalScheduleRules)
+                        if (scheduleChanged) {
+                            changeReporter.report(com.locapeer.supervised.SupervisionChangeReporter.Areas.GLOBAL_SCHEDULE)
+                        }
                         prefs.setUseImperialSpeed(s.useImperialSpeed)
                         prefs.setUse24HourTime(s.use24HourTime)
                         prefs.setUseImperialElevation(s.useImperialElevation)

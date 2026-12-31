@@ -100,7 +100,7 @@ class SupervisionChangeReporter @Inject constructor(
      *  settings change fail-or-slow, so everything non-trivial runs in our scope. */
     fun report(area: String, peerName: String? = null) {
         scope.launch {
-            val settings = prefs.settings.first()
+            val settings = readableSettings()
             // Only relevant while supervision is active; early-out keeps unsupervised
             // devices' reports a no-op (callers also check, belt-and-braces).
             if (!settings.supervisionActive || settings.supervisorPubkey.isBlank()) return@launch
@@ -122,6 +122,10 @@ class SupervisionChangeReporter @Inject constructor(
             }
         }
     }
+
+    /** Waits while the settings can't be read: they would name no supervisor, and entries that are
+     *  still owed to one would be dropped. */
+    private suspend fun readableSettings() = prefs.settings.first { !it.unreadable }
 
     /** Called under mutex. A later edit may cancel the timer, never a publish in progress. */
     private fun scheduleFlush() {
@@ -145,7 +149,7 @@ class SupervisionChangeReporter @Inject constructor(
      *  has awaited [initialization] and does not hold [flushMutex]. */
     private suspend fun flushOneSummary(): Boolean {
         flushMutex.withLock {
-            val settings = prefs.settings.first()
+            val settings = readableSettings()
             val supervisorPubkey = settings.supervisorPubkey
             // Entries recorded under a supervision that has ended are dropped, not sent to
             // whoever is configured now: they describe changes to a party who was not the

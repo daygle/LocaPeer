@@ -105,9 +105,16 @@ class SupervisionResponseSender @Inject constructor(
      * finishes it, and only then is the device told that it is supervised.
      */
     private suspend fun configure(response: PendingResponse): Boolean = try {
-        applyAcceptConfiguration(response.requesterPubkey)
-        queue.update { pending -> pending.map { if (sameRecord(it, response)) it.copy(configApplied = true) else it } }
-        true
+        // A contact removed since they asked can't be supervised: writing the settings would leave
+        // some for nobody, and turn supervision on by itself if they are added again.
+        val known = peerDao.getPeer(response.requesterPubkey) != null
+        if (known) {
+            applyAcceptConfiguration(response.requesterPubkey)
+            queue.update { pending -> pending.map { if (sameRecord(it, response)) it.copy(configApplied = true) else it } }
+        } else {
+            queue.update { pending -> pending.filterNot { sameRecord(it, response) } }
+        }
+        known
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

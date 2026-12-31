@@ -9,7 +9,6 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.locapeer.di.DatabaseModule
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -19,19 +18,30 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** v33 adds `reaction_orders`. The device tests cover every version; this one runs with the unit tests. */
+/** The device tests cover every version; these run with the unit tests. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, sdk = [35])
 class ReactionOrderMigrationTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
-    @Test fun `a version 32 database opens in this version with its data`() = runBlocking {
-        val schema = checkNotNull(javaClass.classLoader?.getResourceAsStream("com.locapeer.data.AppDatabase/32.json"))
+    /** The whole chain an old install walks, from the earliest schema kept. */
+    @Test fun `a version 2 database opens in this version`() = opensInThisVersion(
+        2, "INSERT INTO geofences (id, name, lat, lng, radiusMetres, trackedDeviceId, triggerOn, active, createdAt) " +
+            "VALUES ('g', 'Home', 1.0, 2.0, 150, 'peer', 'BOTH', 1, 3)"
+    )
+
+    /** v33 adds `reaction_orders`. */
+    @Test fun `a version 32 database opens in this version with its data`() = opensInThisVersion(
+        32, "INSERT INTO geofences (id, name, lat, lng, radiusMetres, createdAt) VALUES ('g', 'Home', 1.0, 2.0, 150, 3)"
+    )
+
+    private fun opensInThisVersion(from: Int, insertHome: String) {
+        val schema = checkNotNull(javaClass.classLoader?.getResourceAsStream("com.locapeer.data.AppDatabase/$from.json"))
             .bufferedReader().use { Json.parseToJsonElement(it.readText()) }.jsonObject.getValue("database").jsonObject
-        val name = "migration-32-33"
+        val name = "migration-$from-33"
         FrameworkSQLiteOpenHelperFactory().create(
             SupportSQLiteOpenHelper.Configuration.builder(context).name(name)
-                .callback(object : SupportSQLiteOpenHelper.Callback(32) {
+                .callback(object : SupportSQLiteOpenHelper.Callback(from) {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         schema.getValue("entities").jsonArray.map { it.jsonObject }.forEach { entity ->
                             val table = entity.getValue("tableName").jsonPrimitive.content
@@ -44,9 +54,7 @@ class ReactionOrderMigrationTest {
                     override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
                 }).build()
         ).use {
-            it.writableDatabase.execSQL(
-                "INSERT INTO geofences (id, name, lat, lng, radiusMetres, createdAt) VALUES ('g', 'Home', 1.0, 2.0, 150, 3)"
-            )
+            it.writableDatabase.execSQL(insertHome)
         }
         // Room checks every table against this version's entities when it opens the file.
         val db = Room.databaseBuilder(context, AppDatabase::class.java, name)

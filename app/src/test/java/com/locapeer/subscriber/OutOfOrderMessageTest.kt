@@ -13,6 +13,7 @@ import com.locapeer.messaging.GroupMessage
 import com.locapeer.messaging.GroupWire
 import com.locapeer.messaging.MessageEditPayload
 import com.locapeer.messaging.MessageNotifier
+import com.locapeer.messaging.MessageReplyPayload
 import com.locapeer.messaging.ReactionPayload
 import com.locapeer.nostr.NostrEvent
 import com.locapeer.nostr.NostrEventKind
@@ -206,5 +207,48 @@ class OutOfOrderMessageTest {
         val restarted = newEvents()
         react("👍", at = 300, from = sam, target = logicalId, group = circle, reactedAt = 300_500L, handler = restarted)
         assertNull(db.messageReactionDao().getEmoji("cm", sam))
+    }
+
+    private val quoted = "1".repeat(64)
+    private val reply = "2".repeat(64)
+
+    private suspend fun direct(id: String, at: Long, from: String = alex) =
+        events.processDmInBackground(event(from, at, NostrEventKind.ENCRYPTED_DM, "text", id = id))
+
+    private suspend fun link(from: String = alex) = events.processMessageReply(
+        event(from, 201, NostrEventKind.MESSAGE_REPLY, Json.encodeToString(MessageReplyPayload(reply, quoted)))
+    )
+
+    @Test fun `a reply shows its quote in whatever order the three events arrive`() = runBlocking {
+        val steps = listOf<suspend () -> Unit>({ link() }, { direct(reply, 200) }, { direct(quoted, 100) })
+        for (order in listOf("012", "021", "102", "120", "201", "210")) {
+            order.forEach { steps[it.digitToInt()]() }
+            assertEquals(order, quoted, stored(reply).replyToId)
+            db.messageDao().deleteAll()
+        }
+    }
+
+    @Test fun `only the author can link a reply, early or not`() = runBlocking {
+        link(from = sam)
+        direct(reply, 200)
+        direct(quoted, 100)
+        assertNull(stored(reply).replyToId)
+    }
+
+    private suspend fun circleReply(at: Long = 200) = events.processDmInBackground(
+        event(
+            sam, at, NostrEventKind.ENCRYPTED_DM, id = "cr",
+            content = GroupWire.encode(
+                GroupMessage(circle, "Family", listOf(me, alex, sam), "reply", creator = alex, mid = "other", rto = logicalId)
+            )
+        )
+    )
+
+    @Test fun `a circle reply shows its quote even if the quoted message arrives later`() = runBlocking {
+        circleReply()
+        // Until then it reads as a plain message, not as a reply to something deleted.
+        assertNull(stored("cr").replyToId)
+        circleMessage()
+        assertEquals("cm", stored("cr").replyToId)
     }
 }

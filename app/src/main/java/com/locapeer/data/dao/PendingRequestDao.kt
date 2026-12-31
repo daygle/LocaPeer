@@ -35,6 +35,9 @@ interface PendingRequestDao {
         request.isRoleChange, request.requestedRole, request.receivedAt
     )
 
+    @Query("SELECT senderPubkey FROM pending_requests WHERE receivedAt < :cutoff")
+    suspend fun sendersOlderThan(cutoff: Long): List<String>
+
     /** Age out stale incoming requests so a stranger cycling keys can't grow this table
      *  without bound (each request is a notification + a row). */
     @Query("DELETE FROM pending_requests WHERE receivedAt < :cutoff")

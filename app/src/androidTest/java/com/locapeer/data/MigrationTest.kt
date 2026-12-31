@@ -65,13 +65,13 @@ class MigrationTest {
     @Throws(IOException::class)
     fun migrateAll() {
         // Earliest committed schema is v2; run every migration forward to the current
-        // latest version (28), validating the schema after the last one. This is the chain an
+        // latest version (33), validating the schema after the last one. This is the chain an
         // installed device actually walks, so it also proves no intermediate step leaves
         // a table or index missing.
         helper.createDatabase(TEST_DB, 2).apply {
             close()
         }
-        helper.runMigrationsAndValidate(TEST_DB, 28, true, *DatabaseModule.ALL_MIGRATIONS)
+        helper.runMigrationsAndValidate(TEST_DB, 33, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
     @Test
@@ -292,6 +292,16 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(TEST_DB, 31, true, *DatabaseModule.ALL_MIGRATIONS)
+    }
+
+    /** v31 -> v32: the emoji on a location's pin, validated against schemas/.../32.json. */
+    @Test
+    @Throws(IOException::class)
+    fun migrate31To32() {
+        helper.createDatabase(TEST_DB, 31).apply {
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 32, true, *DatabaseModule.ALL_MIGRATIONS)
     }
 
     /** v32 -> v33: sender ordering for reactions, validated against schemas/.../33.json. */

@@ -689,7 +689,7 @@ private fun MainMapView(
     // state when it arrived used to reset a flag that was already consumed, and the next own
     // heartbeat then pulled an already-panned map back onto the user's pin.
     val startingPointPlacesCamera =
-        (mapStartingPoint == "FIXED_LOCATION" && mapFixedLat != 0.0 && mapFixedLng != 0.0) ||
+        (mapStartingPoint == "FIXED_LOCATION" && isMapPointSet(mapFixedLat, mapFixedLng)) ||
             (mapStartingPoint != "OWN_PIN" && mapStartingPoint != "FIT_ALL" && lastMapCenter != null)
     // Set once the camera has been placed (or moved by an explicit target); never reset by the
     // saved position arriving.
@@ -891,7 +891,7 @@ private fun MainMapView(
                 }
                 hasExplicitTarget -> controller.map.moveCamera(CameraUpdateFactory.zoomTo(startZoom))
                 isFitAll -> controller.map.moveCamera(CameraUpdateFactory.zoomTo(startZoom))
-                mapStartingPoint == "FIXED_LOCATION" && mapFixedLat != 0.0 && mapFixedLng != 0.0 ->
+                mapStartingPoint == "FIXED_LOCATION" && isMapPointSet(mapFixedLat, mapFixedLng) ->
                     controller.moveTo(mapFixedLat, mapFixedLng, startZoom)
                 lastMapCenter != null -> {
                     val (lat, lng, zoom) = lastMapCenter

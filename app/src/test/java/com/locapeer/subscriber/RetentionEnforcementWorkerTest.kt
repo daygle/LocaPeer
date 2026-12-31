@@ -1,6 +1,7 @@
 package com.locapeer.subscriber
 
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import androidx.room.Room
@@ -11,6 +12,7 @@ import com.locapeer.crypto.KeyManager
 import com.locapeer.data.AppDatabase
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.MessageEntity
+import com.locapeer.data.entity.PendingRequestEntity
 import com.locapeer.messaging.MessageNotifier
 import com.locapeer.nostr.NostrRelayClient
 import com.locapeer.settings.AppPreferences
@@ -119,5 +121,20 @@ class RetentionEnforcementWorkerTest {
         run()
         assertEquals(false, opened.exists())
         assertEquals(listOf("new"), messages())
+    }
+
+    @Test fun `an expired track request takes its notification along`() = runBlocking {
+        keep(locationDays = 0, messageDays = 0)
+        for ((sender, ageDays) in listOf("old" to 31L, "new" to 1L)) {
+            db.pendingRequestDao().upsert(
+                PendingRequestEntity(sender, sender, "", receivedAt = now - ageDays * 86_400_000L)
+            )
+            tray.notify(
+                sender, NOTIF_ID_TRACK_REQUEST,
+                Notification.Builder(app, CHANNEL_ID_ALERTS).setSmallIcon(android.R.drawable.ic_dialog_info).build()
+            )
+        }
+        run()
+        assertEquals(listOf("new"), tray.activeNotifications.map { it.tag })
     }
 }

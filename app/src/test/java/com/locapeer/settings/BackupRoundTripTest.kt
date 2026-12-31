@@ -12,9 +12,11 @@ import com.locapeer.crypto.CryptoUtils
 import com.locapeer.crypto.KeyManager
 import com.locapeer.data.AppDatabase
 import com.locapeer.data.entity.PeerEntity
+import com.locapeer.data.entity.PeerSharingConfig
 import com.locapeer.data.entity.ProximityAlertEntity
 import com.locapeer.invite.QrCodeGenerator
 import com.locapeer.nostr.NostrRelayClient
+import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.SharingPauseNotifier
 import com.locapeer.subscriber.HeartbeatStore
 import com.locapeer.supervised.SupervisedModeManager
@@ -37,6 +39,7 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
+import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.Mockito.`when`
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -70,13 +73,18 @@ class BackupRoundTripTest {
     private fun preferences(settings: AppSettings = AppSettings()): AppPreferences =
         mock(AppPreferences::class.java).also { `when`(it.settings).thenReturn(flowOf(settings)) }
 
-    private fun viewModel(db: AppDatabase, prefs: AppPreferences = preferences(), crypto: CryptoUtils = CryptoUtils()): SettingsViewModel {
+    private fun viewModel(
+        db: AppDatabase,
+        prefs: AppPreferences = preferences(),
+        crypto: CryptoUtils = CryptoUtils(),
+        reporter: SupervisionChangeReporter = mock(SupervisionChangeReporter::class.java)
+    ): SettingsViewModel {
         return SettingsViewModel(
             context, prefs, mock(KeyManager::class.java), crypto,
             db.peerDao(), db.geofenceDao(), db.geofenceAssignmentDao(), db.geofenceAnnouncementDao(),
             db.heartbeatDao(), db.messageDao(), db.messageReactionDao(), db.peerSharingConfigDao(),
             db.proximityAlertDao(), mock(QrCodeGenerator::class.java), mock(SupervisedModeManager::class.java),
-            mock(SupervisionInviteResponder::class.java), mock(SupervisionChangeReporter::class.java),
+            mock(SupervisionInviteResponder::class.java), reporter,
             mock(WorkManager::class.java), db,
             mock(SharingPauseNotifier::class.java), mock(NostrRelayClient::class.java),
             HeartbeatStore(db.heartbeatDao(), prefs)
@@ -229,5 +237,35 @@ class BackupRoundTripTest {
         awaitTrue { vm.pendingRestore.value != null }
         vm.applyRestore(setOf(BackupSection.SETTINGS))
         awaitTrue { vm.backupResult.value != null }
+    }
+
+    @Test
+    fun `a supervisor is told what a restore changed`() {
+        val old = device()
+        runBlocking {
+            old.peerDao().upsertPeer(PeerEntity(alex, "Alex", alex, "", PeerEntity.ROLE_SEND))
+            old.peerSharingConfigDao().upsert(PeerSharingConfig(alex, sharingEnabled = false))
+        }
+        val rules = listOf(ScheduleRule(id = "r", days = 1))
+        val source = preferences(AppSettings(globalScheduleRules = rules))
+        val file = folder.newFile()
+        val sections = setOf(BackupSection.CONTACTS, BackupSection.SETTINGS)
+        val exporter = viewModel(old, source)
+        exporter.exportBackup(Uri.fromFile(file), sections, null)
+        awaitTrue { exporter.backupResult.value != null }
+
+        val new = device()
+        runBlocking { new.peerDao().upsertPeer(PeerEntity(alex, "Alex", alex, "", PeerEntity.ROLE_SEND)) }
+        val reporter = mock(SupervisionChangeReporter::class.java)
+        val vm = viewModel(
+            new, preferences(AppSettings(supervisedModeEnabled = true, supervisorPubkey = sam)), reporter = reporter
+        )
+        vm.loadBackupForRestore(Uri.fromFile(file))
+        awaitTrue { vm.pendingRestore.value != null }
+        vm.applyRestore(sections)
+        awaitTrue { vm.backupResult.value != null }
+        verify(reporter).report(SupervisionChangeReporter.Areas.PAUSE, "Alex")
+        verify(reporter).report(SupervisionChangeReporter.Areas.GLOBAL_SCHEDULE, null)
+        verifyNoMoreInteractions(reporter)
     }
 }

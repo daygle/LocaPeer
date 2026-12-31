@@ -65,7 +65,13 @@ class TrackRequestReceiver : BroadcastReceiver() {
             // Consume the request first, with the compare-and-delete the accept uses, so
             // accept and decline stay mutually exclusive (see PendingRequestActions).
             // Only the request this notification was for: a replacement is not declined.
-            if (ep.pendingRequestDao().deleteIfUnchanged(request) == 0) return@launchForBroadcast
+            if (ep.pendingRequestDao().deleteIfUnchanged(request) == 0) {
+                // Answered elsewhere or expired. A replacement has this notification's place by now.
+                if (ep.pendingRequestDao().getByPubkey(senderPubkey) == null) {
+                    notificationManager.cancel(senderPubkey, com.locapeer.subscriber.NOTIF_ID_TRACK_REQUEST)
+                }
+                return@launchForBroadcast
+            }
             notificationManager.cancel(senderPubkey, com.locapeer.subscriber.NOTIF_ID_TRACK_REQUEST)
             Log.d(TAG, "Declined track request from $senderName")
             try {

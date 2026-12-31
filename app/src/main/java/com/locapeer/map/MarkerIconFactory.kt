@@ -316,7 +316,8 @@ object MarkerIconFactory {
         // device) could exceed the maximum bitmap size; a map label only needs the start.
         val title = if (rawTitle.length > MAX_LABEL_CHARS) rawTitle.take(MAX_LABEL_CHARS - 1) + "…" else rawTitle
         val dp = context.resources.displayMetrics.density
-        val key = "gflabel-$dp-$title-$subtitle-$color"
+        // The length keeps "A-B" with "C" apart from "A" with "B-C".
+        val key = "gflabel-$dp-${title.length}-$title-$subtitle-$color"
         cache.get(key)?.let { return it.toDrawable(context.resources) }
 
         val padH = dp * 8
