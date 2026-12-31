@@ -1,0 +1,4 @@
+• New Notification History in Settings shows your past alerts with their date and time
+• Nearby alerts no longer ring because of an old position after your contact has left
+• Geofence alerts show when your contact was there, not when the update was sent
+• Positions more than 10 minutes old no longer set off geofence or nearby alerts

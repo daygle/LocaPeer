@@ -1,0 +1,3 @@
+• Photos and other large messages now get through on very slow connections instead of starting over
+• A photo is no longer sent twice while it is still uploading
+• Messages are no longer missed if the connection drops while LocaPeer is catching up

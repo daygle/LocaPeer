@@ -1,0 +1,8 @@
+• SOS contacts are told when an SOS ends, and you're warned if yours isn't getting out
+• The map warns you about missing permissions and battery optimization
+• Positions recorded offline are sent once you're back online
+• Alerts with a schedule can tell you if someone is already there
+• Fixes to missed and repeated geofence and nearby alerts
+• Swipe to delete an alert from Notification History
+• Nearby alerts are included in backups
+• Better Yoruba, Hausa, Oromo and Pashto translations

@@ -1,0 +1,6 @@
+• Replies now show the message they quote, even if it arrives after the reply
+• A reply typed in a notification is kept in the chat if it can't be sent, even if you already have a draft there
+• App Lock recovers if your phone can no longer read its key, so you aren't locked out
+• While supervised, your supervisor is told if restoring a backup changes your sharing
+• Sharing from a slow app no longer freezes LocaPeer
+• Smaller fixes to contact requests, nearby alerts and the map
