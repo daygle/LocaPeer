@@ -1,0 +1,4 @@
+• Location sharing now pauses if your settings can't be read, so nothing is shared by mistake
+• More reliable catch-up on messages and locations after you've been offline
+• Importing geofences only reports success once they are saved
+• Clearer set-up when someone already supervises your phone

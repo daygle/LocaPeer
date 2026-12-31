@@ -1,0 +1,6 @@
+• Going back from a message you found by searching now returns to your results
+• Add Contact opens the app's settings if the camera isn't allowed
+• "My location" in the geofence editor now asks for the location permission if it needs it
+• An invite you cancelled no longer comes back when you turn the phone
+• A photo you leave out of a message, or a draft to a contact you remove, is now deleted
+• The history map tells you why a day is empty

@@ -1,0 +1,5 @@
+• New Support LocaPeer page in Settings, if you'd like to leave a tip. Tips are optional and unlock nothing
+• Edits and reactions are no longer lost if they arrive before their message
+• Locations are no longer skipped when saving them fails for a moment
+• Contacts who declined to be supervised no longer show as supervised
+• Exported geofence files now open properly, and imported areas keep their full size

@@ -1,0 +1,6 @@
+• Clearing your message history now clears its notifications too
+• Messages that arrive late in an open chat are marked as read
+• You can rename a circle after everyone else has left
+• Finding a contact from the map list stops following the previous one
+• Fixes to supervision requests sent again after being cancelled
+• Fixes to the geofence editor and to positions that jump far away
