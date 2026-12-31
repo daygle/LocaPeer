@@ -212,14 +212,17 @@ class HeartbeatStore @Inject constructor(
      * are queued; otherwise arms a timer so a trickle of live heartbeats still lands
      * within HB_BATCH_MAX_DELAY_MS. After a failed flush only its retry timer flushes: new
      * arrivals would otherwise use up every attempt at once. Callers must have de-duplicated via
-     * [isDuplicateHeartbeat] first.
+     * [isDuplicateHeartbeat] first. [trail] holds the positions on the way to [entity]. They are
+     * written in the same transaction, so none of them is ever taken for the latest position.
      */
-    suspend fun enqueueHeartbeat(entity: HeartbeatEntity, liveOnly: Boolean) {
+    suspend fun enqueueHeartbeat(
+        entity: HeartbeatEntity, liveOnly: Boolean, trail: List<HeartbeatEntity> = emptyList()
+    ) {
         val flushNow = batchMutex.withLock {
             replaceLivePointLocked(entity, liveOnly)
             // The buffer only grows past HB_BATCH_MAX_SIZE while flushes are failing;
             // bound it so a stuck database can't turn a catch-up burst into a memory leak.
-            if (pendingHeartbeats.size >= HB_PENDING_MAX) {
+            while (pendingHeartbeats.size + trail.size >= HB_PENDING_MAX && pendingHeartbeats.isNotEmpty()) {
                 val oldest = pendingHeartbeats.removeAt(0)
                 pendingKeys.remove(hbKey(oldest.deviceId, oldest.timestamp))
                 positionsLost = true
@@ -227,8 +230,10 @@ class HeartbeatStore @Inject constructor(
                 finishAfterFlush = false
                 pendingAdvanceEpoch = 0L
             }
-            pendingHeartbeats.add(entity)
-            pendingKeys.add(hbKey(entity.deviceId, entity.timestamp))
+            for (row in trail + entity) {
+                pendingHeartbeats.add(row)
+                pendingKeys.add(hbKey(row.deviceId, row.timestamp))
+            }
             if (flushJob == null) {
                 flushJob = scope.launch {
                     delay(HB_BATCH_MAX_DELAY_MS)

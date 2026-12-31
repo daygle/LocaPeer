@@ -24,6 +24,7 @@ import com.locapeer.settings.AppSettings
 import com.locapeer.sos.AlertedContacts
 import com.locapeer.sos.SosDelivery
 import com.locapeer.sos.SosEndedPayload
+import com.locapeer.subscriber.DeletedLocations
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -66,7 +67,13 @@ internal class HeartbeatReading(
     /** During an SOS: a regular update is due too, for the contacts who are not SOS contacts, and
      *  this reading is good enough for one. */
     val regularDuringSos: Boolean = false,
+    /** Where we passed since the last regular update, oldest first. */
+    val trail: List<TrailReading> = emptyList(),
 )
+
+/** A position on the way to a [HeartbeatReading], and when we were there on the clock of
+ *  [HeartbeatReading.attemptTimeMs]. */
+internal class TrailReading(val timeMs: Long, val fix: ReportedFix, val motionState: String)
 
 /** Stores a reading in our own history and sends it to the contacts who may have it now. */
 @Singleton
@@ -183,36 +190,52 @@ class HeartbeatSender @Inject constructor(
             // last 5s pulse. Watchers detect live streaming from the arrival gaps.
             val cadenceIntervalSec = intervalManager.cadenceIntervalMillis(settings) / 1000
             val sosIntervalSec = intervalManager.getIntervalMillis(settings) / 1000
+            val own = HeartbeatEntity(
+                deviceId = pubHex,
+                displayName = settings.displayName,
+                timestamp = nowMs,
+                lat = reading.lat,
+                lng = reading.lng,
+                accuracy = reading.accuracy,
+                battery = reading.battery,
+                motionState = reading.motionStateLabel,
+                isSos = reading.isSos,
+                receivedAt = nowMs,
+                pinColor = settings.pinColor,
+                pinEmoji = settings.pinEmoji,
+                speed = reading.speed,
+                bearing = reading.bearing,
+                altitude = reading.altitude,
+                expectedIntervalSeconds = if (reading.isSos) sosIntervalSec else cadenceIntervalSec,
+                capturedAt = reading.capturedAt,
+                capturedAtOffsetMinutes = reading.captureOffsetMinutes,
+                source = reading.provider,
+                fixAgeSeconds = reading.fixAgeSeconds,
+                status = reading.verdict.status.dbValue,
+                rejectReason = reading.verdict.rejectReason?.code
+            )
+            // Not what was deleted since: "Clear All Location Data" covers the way here too.
+            val trail = reading.trail.filterNot { DeletedLocations.covers(context, pubHex, it.timeMs) }.map {
+                own.copy(
+                    timestamp = it.timeMs,
+                    lat = it.fix.lat,
+                    lng = it.fix.lng,
+                    accuracy = it.fix.accuracy,
+                    motionState = it.motionState,
+                    speed = it.fix.speed,
+                    bearing = it.fix.bearing,
+                    altitude = it.fix.altitude,
+                    capturedAt = it.timeMs,
+                    source = it.fix.provider,
+                    fixAgeSeconds = 0L,
+                )
+            }
             // Every cadence attempt is stored, including the rejected ones, so the
             // timeline has no hole and a gap can be explained from the stored reason.
             // Live-only pulses still do not add history rows, exactly as before.
             if (reading.cadencePulse) try {
-                heartbeatDao.insert(
-                    HeartbeatEntity(
-                        deviceId = pubHex,
-                        displayName = settings.displayName,
-                        timestamp = nowMs,
-                        lat = reading.lat,
-                        lng = reading.lng,
-                        accuracy = reading.accuracy,
-                        battery = reading.battery,
-                        motionState = reading.motionStateLabel,
-                        isSos = reading.isSos,
-                        receivedAt = nowMs,
-                        pinColor = settings.pinColor,
-                        pinEmoji = settings.pinEmoji,
-                        speed = reading.speed,
-                        bearing = reading.bearing,
-                        altitude = reading.altitude,
-                        expectedIntervalSeconds = if (reading.isSos) sosIntervalSec else cadenceIntervalSec,
-                        capturedAt = reading.capturedAt,
-                        capturedAtOffsetMinutes = reading.captureOffsetMinutes,
-                        source = reading.provider,
-                        fixAgeSeconds = reading.fixAgeSeconds,
-                        status = reading.verdict.status.dbValue,
-                        rejectReason = reading.verdict.rejectReason?.code
-                    )
-                )
+                // Together, so a position from the way here is never taken for the latest one.
+                heartbeatDao.insertAll(trail + own)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -347,10 +370,19 @@ class HeartbeatSender @Inject constructor(
                         reading.lat to reading.lng
                     }
 
+                    val sentAt = Instant.now()
+                    // The way here can lead through a time when this contact may not see us: only
+                    // the part within their schedule is theirs. An SOS alert says where we are now.
+                    val sharedTrail = if (suburb || isSos) emptyList() else trail.filter {
+                        toSupervisor || SharingSchedule.sharesAt(
+                            settings.globalScheduleRules, peerRules, tempShareEnd, it.timestamp, zone
+                        )
+                    }
+
                     val payload = HeartbeatPayload(
                         deviceId = pubHex,
                         displayName = settings.displayName,
-                        timestamp = Instant.now().toString(),
+                        timestamp = sentAt.toString(),
                         lat = sendLat,
                         lng = sendLng,
                         accuracy = if (suburb) 1100f else reading.accuracy,
@@ -365,7 +397,8 @@ class HeartbeatSender @Inject constructor(
                         expectedIntervalSeconds = if (isSos) sosIntervalSec else cadenceIntervalSec,
                         live = !reading.cadencePulse,
                         quietUntilMs = quietUntil,
-                        positionAgeSeconds = if (reading.stationary) 0L else reading.fixAgeSeconds
+                        positionAgeSeconds = if (reading.stationary) 0L else reading.fixAgeSeconds,
+                        trail = sharedTrail.map { trailPoint(it, sentAt.toEpochMilli(), reading.motionStateLabel) }
                     )
                     // One recipient's failure (a malformed key, an encryption error) must not
                     // stop the heartbeat reaching everyone after it in the list.

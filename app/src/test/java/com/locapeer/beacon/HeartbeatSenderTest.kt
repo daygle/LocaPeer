@@ -13,6 +13,7 @@ import com.locapeer.data.dao.PeerSharingConfigDao
 import com.locapeer.data.entity.HeartbeatEntity
 import com.locapeer.data.entity.PeerEntity
 import com.locapeer.data.entity.PeerSharingConfig
+import com.locapeer.data.entity.PrecisionMode
 import com.locapeer.data.entity.ReadingStatus
 import com.locapeer.geofence.GeofenceEngine
 import com.locapeer.map.PinStyle
@@ -28,9 +29,11 @@ import com.locapeer.notifications.NotificationHistory
 import com.locapeer.proximity.ProximityEngine
 import com.locapeer.settings.AppPreferences
 import com.locapeer.settings.AppSettings
+import com.locapeer.sharing.ScheduleRule
 import com.locapeer.sharing.SharingSchedule
 import com.locapeer.sos.SosDelivery
 import com.locapeer.sos.SosEndedPayload
+import com.locapeer.subscriber.DeletedLocations
 import com.locapeer.subscriber.HeartbeatStore
 import com.locapeer.subscriber.LocationEvents
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -73,6 +76,8 @@ class HeartbeatSenderTest {
         /** Each event sent, and whether it waits in the outbox when it can't be delivered. */
         val sent = mutableListOf<Pair<NostrEvent, Boolean>>()
         val intervals = AdaptiveIntervalManager(LiveViewRegistry())
+        /** Our own history. */
+        val stored = mutableListOf<HeartbeatEntity>()
 
         private val sender = HeartbeatSender(
             context = RuntimeEnvironment.getApplication(),
@@ -97,7 +102,9 @@ class HeartbeatSenderTest {
                 configs.toList()
             }),
             heartbeatDao = mock(HeartbeatDao::class.java, Answer {
-                if (storageFull) throw IllegalStateException("disk full") else Unit
+                if (storageFull) throw IllegalStateException("disk full")
+                if (it.method.name == "insertAll") stored += it.getArgument<List<HeartbeatEntity>>(0)
+                Unit
             }),
             prefs = mock(AppPreferences::class.java, Answer { flowOf(settings) }),
             intervalManager = intervals,
@@ -108,21 +115,31 @@ class HeartbeatSenderTest {
 
         fun send(
             isSos: Boolean = false, regularDuringSos: Boolean = false, live: Boolean = false,
-            hasFix: Boolean = true, status: ReadingStatus = ReadingStatus.ACCEPTED
+            hasFix: Boolean = true, status: ReadingStatus = ReadingStatus.ACCEPTED,
+            passedSecondsAgo: List<Int> = emptyList()
         ) = apply {
+            val now = System.currentTimeMillis()
             intervals.setSosMode(isSos)
             val reading = HeartbeatReading(
                 lat = 1.0, lng = 1.0, accuracy = 5f, speed = 0f, bearing = 0f, altitude = 0.0,
                 capturedAt = 1_000L, provider = "gps", fixAgeSeconds = 0L, stationary = false, hasFix = hasFix,
-                motionStateLabel = "WALKING", attemptTimeMs = System.currentTimeMillis(), captureOffsetMinutes = 0,
+                motionStateLabel = "WALKING", attemptTimeMs = now, captureOffsetMinutes = 0,
                 battery = 80, isSos = isSos, cadencePulse = !live, livePulse = live,
                 liveViewers = if (live) setOf(friend) else emptySet(),
                 verdict = QualityVerdict(status, null), regularDuringSos = regularDuringSos,
+                trail = passedSecondsAgo.map {
+                    TrailReading(now - it * 1000L, ReportedFix(lat = 1.0 + it / 1000.0, lng = 1.0, accuracy = 5f), "DRIVING")
+                },
             )
             runBlocking { sender.send(reading, awaitingFreshFix = { false }, tempShareRunning = { false }) }
         }
 
         fun kinds() = sent.associate { (event, _) -> event.tags.first { it[0] == "p" }[1] to event.kind }
+        /** How long ago, in seconds, each contact who got something is told that we passed somewhere. */
+        fun trails() = sent.associate { (event, _) ->
+            event.tags.first { it[0] == "p" }[1] to
+                Json.decodeFromString<HeartbeatPayload>(event.content).trail.map { it.ageSeconds.toInt() }
+        }
         fun ended() = Json.decodeFromString<SosEndedPayload>(sent.single { it.first.kind == SOS_ENDED }.first.content)
         fun payload(kind: Int) =
             Json.decodeFromString<HeartbeatPayload>(sent.single { it.first.kind == kind }.first.content)
@@ -163,6 +180,15 @@ class HeartbeatSenderTest {
                 db.heartbeatDao().getLatestHeartbeatPerDevice().first { it.singleOrNull()?.pinStyle == expected }
             }
             pinSymbol("Ann", expected.emoji)
+        }
+
+        /** Every position of Ann once [phone]'s last update is stored, oldest first, and the latest pin. */
+        fun history(phone: Phone): Pair<List<HeartbeatEntity>, HeartbeatEntity?> = runBlocking {
+            events.processEvent(phone.sent.map { it.first }.last { listOf("p", id) in it.tags })
+            withTimeout(10_000) {
+                val rows = db.heartbeatDao().getHeartbeatsForDay(ann, 0, Long.MAX_VALUE).first { it.isNotEmpty() }
+                rows to db.heartbeatDao().getLatestReceivedHeartbeat(ann)
+            }
         }
 
         override fun close() = db.close()
@@ -296,4 +322,54 @@ class HeartbeatSenderTest {
         mapOf(sosContact to SOS_ALERT),
         Phone(settings = AppSettings(heartbeatEnabled = false)).send(isSos = true, regularDuringSos = true).kinds()
     )
+
+    @Test fun `the way since the last update goes along, into our own history too`() {
+        val phone = Phone().send(passedSecondsAgo = listOf(50, 20))
+        assertEquals(mapOf(sosContact to listOf(50, 20), friend to listOf(50, 20)), phone.trails())
+        assertEquals(listOf(1.05, 1.02, 1.0), phone.stored.map { it.lat })
+        assertEquals(listOf("DRIVING", "DRIVING", "WALKING"), phone.stored.map { it.motionState })
+        assertEquals(phone.stored.map { it.timestamp }.sorted(), phone.stored.map { it.timestamp })
+
+        ContactPhone(friend).use {
+            val (rows, latest) = it.history(phone)
+            assertEquals(listOf(1.05, 1.02, 1.0), rows.map { row -> row.lat })
+            assertEquals(listOf("DRIVING", "DRIVING", "WALKING"), rows.map { row -> row.motionState })
+            assertEquals("the pin stays at the update itself", rows.last(), latest)
+        }
+    }
+
+    @Test fun `a contact who gets only the approximate area gets no trail`() {
+        configs += PeerSharingConfig(peerDeviceId = friend, precisionMode = PrecisionMode.SUBURB.name)
+        assertEquals(
+            mapOf(sosContact to listOf(50), friend to emptyList()), Phone().send(passedSecondsAgo = listOf(50)).trails()
+        )
+    }
+
+    @Test fun `the way through a time outside a contact's schedule is not theirs`() {
+        val minute = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+        val open = ScheduleRule(id = "open", startMinute = (minute + 1435) % 1440, endMinute = (minute + 5) % 1440)
+        configs += PeerSharingConfig(peerDeviceId = friend, scheduleRulesJson = Json.encodeToString(listOf(open)))
+        assertEquals(
+            mapOf(sosContact to listOf(600, 60), friend to listOf(60)),
+            Phone().send(passedSecondsAgo = listOf(600, 60)).trails()
+        )
+    }
+
+    @Test fun `an SOS alert carries no trail`() = assertEquals(
+        mapOf(sosContact to emptyList<Int>()), Phone().send(isSos = true, passedSecondsAgo = listOf(50)).trails()
+    )
+
+    @Test fun `what was cleared before the update went out is neither stored nor sent`() {
+        val context = RuntimeEnvironment.getApplication()
+        DeletedLocations.record(context, deviceId = null, System.currentTimeMillis() - 30_000)
+        val phone = Phone().send(passedSecondsAgo = listOf(50, 10))
+        assertEquals(mapOf(sosContact to listOf(10), friend to listOf(10)), phone.trails())
+        assertEquals(listOf(1.01, 1.0), phone.stored.map { it.lat })
+    }
+
+    @Test fun `a contact's phone doesn't bring back what was deleted there`() {
+        val phone = Phone().send(passedSecondsAgo = listOf(50, 10))
+        DeletedLocations.record(RuntimeEnvironment.getApplication(), ann, System.currentTimeMillis() - 30_000)
+        ContactPhone(friend).use { assertEquals(listOf(1.01, 1.0), it.history(phone).first.map { row -> row.lat }) }
+    }
 }
