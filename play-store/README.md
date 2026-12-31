@@ -15,6 +15,8 @@ Each language has a folder named after its Play Console code, such as `en-AU`.
 | `screenshots-7-inch/` | 7-inch tablet screenshots | 4 to 8 images |
 | `screenshots-10-inch/` | 10-inch tablet screenshots | 4 to 8 images |
 
+The release notes of the next version are written in `en-AU` along with the changes they describe: a pull request that users would notice adds its line to that version's file. The release workflow stops if the file is missing or empty, and puts the notes at the top of the GitHub Release. A version without anything to notice still needs a line, such as "Small fixes and improvements".
+
 `PlayStoreTextTest` checks the limits, and that the texts use normal dashes.
 
 `StoreScreenshotsTest` draws the phone screenshots of the chat, message list, contacts and settings. Its comments explain how to run it, and how the map, history and tablet ones are taken.
