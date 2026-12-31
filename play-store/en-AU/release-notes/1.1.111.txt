@@ -1,0 +1,3 @@
+• On the move, the trail on the map now follows the road more closely instead of cutting across bends. You and your contact both need this version
+• Contacts who only see your suburb don't get the extra detail
+• Contacts with a sharing schedule only get the part of the trail inside it

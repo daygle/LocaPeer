@@ -1,0 +1,5 @@
+• Messages a relay didn't confirm are now sent again by themselves
+• Location updates and alerts that couldn't be processed are tried again instead of being lost
+• The same nearby alert no longer repeats with every new position
+• Erasing your identity now finishes properly if it's interrupted, and clears more leftover data
+• Changing a reaction quickly now always keeps your last choice

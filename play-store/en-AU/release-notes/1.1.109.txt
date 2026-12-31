@@ -1,0 +1,6 @@
+• Geofence alerts should arrive sooner: arrivals and overdue updates are now sent earlier
+• The map warns you if alerts may be late because your location sharing is off
+• While supervised, Relays, queued messages, notification history and tab settings now need your supervisor's approval
+• Sharing schedules and alerts no longer start late when the clocks go forward
+• The map redraws properly when you return to it
+• Smaller fixes to history, search and backups
