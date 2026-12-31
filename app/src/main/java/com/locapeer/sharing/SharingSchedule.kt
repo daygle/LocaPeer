@@ -91,6 +91,19 @@ object SharingSchedule {
         return isActive(rules, local.dayOfWeek.value - 1, local.hour * 60 + local.minute)
     }
 
+    /** Whether a contact may know where we are at [epochMs]: both schedules allow it, or a temporary
+     *  share, which must have started by then, still runs. */
+    fun sharesAt(
+        globalRules: List<ScheduleRule>,
+        peerRules: List<ScheduleRule>,
+        tempEndsAtEpochSeconds: Long?,
+        epochMs: Long,
+        zone: ZoneId,
+    ): Boolean {
+        if (tempEndsAtEpochSeconds != null && epochMs / 1000L < tempEndsAtEpochSeconds) return true
+        return isActiveAt(globalRules, epochMs, zone) && isActiveAt(peerRules, epochMs, zone)
+    }
+
     /**
      * Milliseconds from [nowMs] until [isActive] next returns true in [zone], or null when the
      * rules can never match (every rule's day-mask is empty). Returns 0 when the schedule is
@@ -144,10 +157,7 @@ object SharingSchedule {
         zone: ZoneId,
     ): Long {
         if (globalRules.isEmpty() && peerRules.isEmpty()) return 0L
-        fun sendingAt(epochMs: Long): Boolean {
-            if (tempEndsAtEpochSeconds != null && epochMs / 1000L < tempEndsAtEpochSeconds) return true
-            return isActiveAt(globalRules, epochMs, zone) && isActiveAt(peerRules, epochMs, zone)
-        }
+        fun sendingAt(epochMs: Long) = sharesAt(globalRules, peerRules, tempEndsAtEpochSeconds, epochMs, zone)
         // Minute boundaries from the next one, so "now" itself (already being sent) doesn't count.
         var t = (nowMs / MINUTE_MS + 1) * MINUTE_MS
         val horizonEnd = nowMs + horizonMs

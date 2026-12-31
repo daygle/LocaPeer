@@ -79,6 +79,37 @@ private const val ARRIVAL_MAX_AGE_S = 6 * 3600L
 /** SOS priority comes from the signed event kind, not the optional payload flag. */
 internal fun isSosEvent(eventKind: Int): Boolean = eventKind == NostrEventKind.SOS_ALERT
 
+/** The most trail positions taken from one heartbeat. Above what a sender adds, so it can add more later. */
+private const val MAX_TRAIL_POINTS = 100
+
+/**
+ * The positions on the way to [heartbeat] as history rows. They are the contact's word, so what
+ * can't be right is left out, above all a position newer than the heartbeat's own.
+ */
+internal fun trailRows(payload: HeartbeatPayload, heartbeat: HeartbeatEntity): List<HeartbeatEntity> =
+    payload.trail.asSequence()
+        .filter { it.ageSeconds in maxOf(1L, payload.positionAgeSeconds)..MAX_POSITION_AGE_S }
+        .filter { it.lat in -90.0..90.0 && it.lng in -180.0..180.0 }
+        .distinctBy { it.ageSeconds }
+        .take(MAX_TRAIL_POINTS)
+        .map {
+            val at = heartbeat.timestamp - it.ageSeconds * 1000L
+            heartbeat.copy(
+                timestamp = at,
+                lat = it.lat,
+                lng = it.lng,
+                accuracy = finiteInRange(it.accuracy, 0f, MAX_HEARTBEAT_ACCURACY_M),
+                motionState = it.motionState?.take(MAX_MOTION_STATE_CHARS)?.ifBlank { null } ?: heartbeat.motionState,
+                isSos = false,
+                speed = finiteInRange(it.speed, 0f, MAX_HEARTBEAT_SPEED_MPS),
+                bearing = finiteInRange(it.bearing, 0f, 360f),
+                altitude = 0.0,
+                capturedAt = at,
+                fixAgeSeconds = 0L,
+            )
+        }
+        .toList()
+
 /** Handles what contacts send about where they are: positions, SOS alerts, arrivals, alerts and pauses. */
 @Singleton
 class LocationEvents @Inject constructor(
@@ -259,7 +290,9 @@ class LocationEvents @Inject constructor(
         // catch-up burst produces a handful of Room invalidations, not hundreds.
         // Only after the SOS alert: if that failed, the event is replayed, and a buffered
         // position would make the replay look like a duplicate.
-        heartbeatStore.enqueueHeartbeat(entity, liveOnly)
+        heartbeatStore.enqueueHeartbeat(
+            entity, liveOnly, trailRows(payload, entity).filterNot { DeletedLocations.covers(context, canonicalDeviceId, it.timestamp) }
+        )
         // An old position sent just now is as stale as one that arrived late: it says where
         // they were. The next real fix decides, so a crossing is reported then, not lost.
         val positionFresh = System.currentTimeMillis() - entity.positionTimeMs < FRESH_HEARTBEAT_MS

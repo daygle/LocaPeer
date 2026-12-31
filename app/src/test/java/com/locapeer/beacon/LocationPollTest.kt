@@ -48,4 +48,11 @@ class LocationPollTest {
             assertEquals(30_000L, drivingPollMs(minutes * 60_000L, arConfirmsDriving = false))
         }
     }
+
+    @Test fun `locations another app asked for are taken only while they may be`() {
+        assertEquals(5_000L, minUpdateIntervalMs(30_000L, useSharedFixes = true))
+        assertEquals(15_000L, minUpdateIntervalMs(30_000L, useSharedFixes = false))
+        // Live view is quicker already.
+        assertEquals(2_500L, minUpdateIntervalMs(5_000L, useSharedFixes = true))
+    }
 }

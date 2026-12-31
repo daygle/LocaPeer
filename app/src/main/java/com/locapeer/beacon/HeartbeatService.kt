@@ -153,6 +153,13 @@ class HeartbeatService : LifecycleService() {
     // the tunables can be calibrated from real-world logs (see PipelineDiagnostics).
     private val diagnostics = PipelineDiagnostics()
 
+    /** The positions between two regular heartbeats, for the trail (see [TrailRecorder]). */
+    private val trail = TrailRecorder()
+    /** Closest together that fixes are judged for motion (0 = all are), and when the last one was,
+     *  on the monotonic clock (0 = none yet from this request). */
+    private var motionFixGapNs = 0L
+    private var lastMotionFixNs = 0L
+
     /** The position that heartbeats carry. */
     @Volatile private var reportedFix = ReportedFix()
     /**
@@ -332,6 +339,14 @@ class HeartbeatService : LifecycleService() {
 
         private fun handleFix(result: LocationResult) {
             result.lastLocation?.let { loc ->
+                // More often than we asked for: another app is using location (see
+                // minUpdateIntervalMs). The motion logic counts fixes, so at that rate a red light
+                // would pass for an arrival. These only make the trail finer.
+                if (loc.elapsedRealtimeNanos - lastMotionFixNs in 1 until motionFixGapNs && !awaitingFreshFix) {
+                    handleSharedFix(loc)
+                    return
+                }
+                lastMotionFixNs = loc.elapsedRealtimeNanos
                 // Outlier fixes are dropped wholesale - before motion
                 // classification too, since a glitch fix also poisons the
                 // displacement-derived speed of the fix after it.
@@ -416,6 +431,7 @@ class HeartbeatService : LifecycleService() {
                 }
                 if (selected) {
                     reportedFix = reportedFix.followedBy(loc, speed)
+                    recordTrail()
                 } else {
                     diagnostics.onSelectorHeld()
                 }
@@ -455,6 +471,29 @@ class HeartbeatService : LifecycleService() {
             }
         }
     }
+
+    /** A fix between those we asked for, while moving: a position for the trail and the next heartbeat. */
+    private fun handleSharedFix(loc: Location) {
+        // At rest every fix goes through the exit detector, or it could move the resting pin.
+        if (currentMotionState == MotionState.STATIONARY) return
+        if (!locationFilter.accept(loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos)) return
+        if (!fixSelector.select(loc.latitude, loc.longitude, loc.accuracy, loc.elapsedRealtimeNanos)) return
+        streamHealth.observed(loc.elapsedRealtimeNanos / 1_000_000L, SystemClock.elapsedRealtime())
+        reportedFix = reportedFix.followedBy(loc, if (loc.hasSpeed()) loc.speed else reportedFix.speed)
+        recordTrail()
+    }
+
+    /** Adds the position just reported to the trail while on the move. An SOS sends every few seconds
+     *  anyway, and with location sharing off it must leave nothing for a regular update later. */
+    private fun recordTrail() {
+        if (isSos || !currentSettings.heartbeatEnabled) return
+        if (currentMotionState == MotionState.STATIONARY || appliedCadenceState == MotionState.STATIONARY) return
+        trail.add(reportedFix, motionLabel())
+    }
+
+    /** What history and contacts are told about how we move: GPS and Activity Recognition combined. */
+    private fun motionLabel(): String =
+        MotionFusion.fuse(currentMotionState, activityFeed.state, activityFeed.isStale()).name
 
     /**
      * Battery is also sampled once per pulse, but the pulse can be a full low-battery
@@ -796,6 +835,12 @@ class HeartbeatService : LifecycleService() {
             prefs.settings.collect { settings ->
                 val previous = currentSettings
                 currentSettings = settings
+                // What was passed under other rules is not for those who may see us now.
+                if (settings.heartbeatEnabled != previous.heartbeatEnabled ||
+                    settings.globalScheduleRules != previous.globalScheduleRules ||
+                    settings.supervisionActive != previous.supervisionActive ||
+                    settings.supervisorPubkey != previous.supervisorPubkey
+                ) trail.clear()
                 // Until startup has loaded settings and restored a persisted SOS, a change seen
                 // here can't be judged: "sharing is off" would otherwise stop an SOS that is
                 // about to be restored. Startup applies the settings it loads itself.
@@ -848,6 +893,18 @@ class HeartbeatService : LifecycleService() {
                     reschedulePulse()
                 }
             }
+        }
+        lifecycleScope.launch {
+            // A contact who is added, unpaused, given a temporary share or the exact position gets
+            // where we are from now on, not where we came from.
+            combine(peerDao.getPeersReceivingMyLocation(), sharingConfigDao.observeAll()) { peers, configs ->
+                peers.mapTo(HashSet()) { it.deviceId } to configs.mapTo(HashSet()) {
+                    listOf(
+                        it.peerDeviceId, it.sharingEnabled, it.precisionMode, it.scheduleRulesJson,
+                        it.temporaryShareEndsAtEpochSeconds
+                    )
+                }
+            }.distinctUntilChanged().collect { trail.clear() }
         }
         lifecycleScope.launch {
             // Room re-emits on every peers-table write; only reschedule when the
@@ -1146,8 +1203,13 @@ class HeartbeatService : LifecycleService() {
         val maxFirstFixAgeMs = firstFixMaxAgeMs(appliedPriority, appliedPollMs, plan.priority, plan.pollMs)
         appliedPriority = plan.priority
         appliedPollMs = plan.pollMs
+        val useSharedFixes = cadenceState.isMoving() && !isSos && !lowBattery && !batterySaver
+        // At the rate this app itself asks for, every fix counts for the motion logic. So does the
+        // first one of a new request, however soon it comes: it can confirm a departure.
+        motionFixGapNs = if (useSharedFixes) minUpdateIntervalMs(plan.pollMs, useSharedFixes = false) * 1_000_000L else 0L
+        lastMotionFixNs = 0L
         return LocationRequest.Builder(plan.priority, plan.pollMs)
-            .setMinUpdateIntervalMillis(plan.pollMs / 2)
+            .setMinUpdateIntervalMillis(minUpdateIntervalMs(plan.pollMs, useSharedFixes))
             .setMaxUpdateDelayMillis(plan.maxDelayMs)
             // Hold briefly for a sharper first fix after each request reboot instead of
             // returning the first coarse one; the reboot happens on every state change.
@@ -1557,7 +1619,7 @@ class HeartbeatService : LifecycleService() {
         val fix = reportedFix
         // Stored/broadcast label fuses the GPS classifier with the Activity Recognition
         // reading (staleness-aware); interval selection stays keyed off the cadence state.
-        val motionStateLabel = MotionFusion.fuse(currentMotionState, activityFeed.state, activityFeed.isStale()).name
+        val motionStateLabel = motionLabel()
 
         // When this attempt happened, and how old the fix it carries already was. Both are
         // snapshotted here so the stored row and the log describe the same reading.
@@ -1648,6 +1710,16 @@ class HeartbeatService : LifecycleService() {
         if (cadencePulse && (!isSos || regularDuringSos) && verdict.accepted) {
             lastShared = ReportedStop(fix.lat, fix.lng, fix.accuracy)
         }
+        // A rejected attempt leaves the trail for the next one that is sent.
+        val passed = when {
+            isSos -> { trail.clear(); emptyList() }
+            cadencePulse && verdict.accepted ->
+                trail.take(fix, SystemClock.elapsedRealtimeNanos(), currentSettings.sendMaxAccuracyMeters)
+            else -> emptyList()
+        }.map {
+            val ageMs = (SystemClock.elapsedRealtimeNanos() - it.fix.elapsedNanos) / 1_000_000L
+            TrailReading(attemptTimeMs - ageMs, it.fix, it.motionState)
+        }
         // One line per attempt, accepted or rejected, including the reason. The old code
         // was silent on rejection, which is why a six-reading gap took a manual
         // investigation to explain.
@@ -1656,7 +1728,7 @@ class HeartbeatService : LifecycleService() {
             "Reading attempt: status=${verdict.status.dbValue} " +
                 "reason=${verdict.rejectReason?.code ?: "none"} accuracy=${fix.accuracy}m " +
                 "fixAge=${fixAgeSeconds}s source=${fix.provider.ifBlank { "unknown" }} " +
-                "cadence=$cadencePulse live=$livePulse sos=$isSos",
+                "cadence=$cadencePulse live=$livePulse sos=$isSos trail=${passed.size}",
         )
         val captureOffsetMinutes = TimeZone.getDefault()
             .getOffset(if (fix.capturedAtMs > 0L) fix.capturedAtMs else attemptTimeMs) / 60_000
@@ -1683,6 +1755,7 @@ class HeartbeatService : LifecycleService() {
             liveViewers = liveViewers,
             verdict = verdict,
             regularDuringSos = regularDuringSos,
+            trail = passed,
         )
         lifecycleScope.launch {
             heartbeatSender.send(reading, { awaitingFreshFix }, { tempShareRunning() })

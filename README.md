@@ -12,6 +12,7 @@ Bug reports and feature requests belong in [GitHub Issues](https://github.com/da
 
 - **Real-time Location Sharing** - Broadcast your location on a configurable schedule or continuously; contacts see your live position on an interactive map. "Live View" (kind 1060) automatically boosts your update cadence while a contact has your pin selected on their map. A boost lasts at most 15 minutes per viewing session; the viewer then sees "Live updates reached their time limit." with a **Resume** button to start another. Boosting your own updates can be turned off in Settings, and the live interval can be set to 5, 10, 15 or 30 seconds (never faster than 15 while the phone is still or Battery Saver is on). Live-only points are sent once and never queued for an offline relay.
 - **Motion-Adaptive Heartbeats** - Update frequency scales automatically with your activity (vehicle/running/cycling/walking/stationary), detected by a custom GPS speed engine fused with Android Activity Recognition, saving power during low battery and while stationary without sacrificing accuracy. Per-motion intervals are user-tunable (Settings → Location → Update Cadence) with sensible defaults from the engagement table below.
+- **Detailed Trail** - The phone gets a location more often than it sends one. Those in-between positions travel with the next update, so the trail follows the bends of the road instead of cutting across them, without extra GPS use or messages.
 - **Sender-Side Quality Gates** - Share only fixes within a configurable accuracy radius (SOS is never gated), but keep every attempt in local history with its accuracy, fix age, provider and reject reason. A coarse fix is marked rejected instead of disappearing, so a gap in the shared trail can be explained after the fact. A separate history-only accuracy filter and a minimum-distance spacer declutter the timeline without deleting anything.
 - **Modern End-to-End Encryption** - Every event is sealed and gift-wrapped (**NIP-59**) for its one recipient, using **NIP-44 v2** (ChaCha20-HMAC-SHA256) with full support for the standard bucketing padding scheme and extended length payloads (>64KiB, a LocaPeer extension so an image fits in one event), checked against the official NIP-44 test vectors, so relays store only opaque ciphertext and cannot read your location or message content, or even tell who sent an event or what kind it is.
 - **Per-Contact Privacy Controls** - Choose `EXACT` or `SUBURB` precision per contact, and `SEND`, `RECEIVE`, `SEND_RECEIVE`, or `NONE` for the relationship role independently. Set independent location and message retention windows; old data is automatically purged from your contact's device via encrypted remote purge requests.
@@ -94,6 +95,11 @@ Priority, highest first: SOS, then low battery (which also suppresses Live View)
 
 Motion state is detected by a custom speed-based classifier and corroborated by Android Activity Recognition (sensor-based), so GPS scatter alone can't mislabel a walk as a drive. It is displayed alongside each location ping.
 
+### Trail Between Updates
+Each regular update also carries the positions the phone passed since the last one, and both devices add them to the history at the time the person was there. Only positions that show a bend are kept: at least 15 m off the straight line, or further off than their own accuracy radius. Positions less accurate than 50 m, or than the sharing accuracy limit, are left out, and an update carries at most 40.
+
+The trail is history only. It never becomes the current pin and raises no geofence or proximity alert, and the pin still moves once per update (Live View is for watching in real time). A contact who gets the approximate area gets no trail, nor does an SOS alert. A contact with a sharing schedule gets only the part that falls inside it, and one who is added, unpaused or given a temporary share gets nothing from before that. An older app version ignores the trail and shows the updates as before.
+
 ### Battery Use
 The interval above is how often a location is *sent*. How often the phone *gets* a location is set separately, as rarely as the current state allows:
 
@@ -107,7 +113,7 @@ The interval above is how often a location is *sent*. How often the phone *gets*
 | Live View / SOS | at the live interval / every 10 s |
 | Confirming a change of motion (briefly) | every 15 s |
 
-Allowing the **Physical activity** permission therefore saves the most battery; Settings → Location offers it when it is missing. A location request that only relaxes accepts a recent fix instead of waking the GPS for a new one. Relays are kept alive by one shared check every 2 minutes (a NIP-01 `REQ` for an event that cannot exist), instead of a ping per relay, and a relay that doesn't answer is reconnected. With the screen off the phone sleeps between locations, and timers stand still, so each location also sends an update that has become due and, at most every 5 minutes, checks the relays. One backstop alarm, at most every 15 minutes, revives the heartbeat service if the system stops it, and the missed-location worker only runs while at least one contact has missed-location alerts on.
+Allowing the **Physical activity** permission therefore saves the most battery; Settings → Location offers it when it is missing. While you move, locations that another app asked for, such as a navigation app, are used too (at most one every 5 s, not on low battery or with Battery Saver on). GPS runs for that app anyway, so this makes the trail finer at no extra GPS cost. A location request that only relaxes accepts a recent fix instead of waking the GPS for a new one. Relays are kept alive by one shared check every 2 minutes (a NIP-01 `REQ` for an event that cannot exist), instead of a ping per relay, and a relay that doesn't answer is reconnected. With the screen off the phone sleeps between locations, and timers stand still, so each location also sends an update that has become due and, at most every 5 minutes, checks the relays. One backstop alarm, at most every 15 minutes, revives the heartbeat service if the system stops it, and the missed-location worker only runs while at least one contact has missed-location alerts on.
 
 ### Reading Quality and Retention
 
@@ -158,7 +164,7 @@ Inside each wrap is a NIP-59 seal (kind 13) holding one of these:
 | Kind | Name | Purpose |
 |---|---|---|
 | 5 | `EVENT_DELETION` | NIP-09 plaintext deletion request for a published event |
-| 1040 | `HEARTBEAT` | Encrypted location ping with motion state |
+| 1040 | `HEARTBEAT` | Encrypted location ping with motion state, and the positions passed since the last one |
 | 1041 | `SOS_ALERT` | High-priority emergency broadcast with coordinates |
 | 1042 | `TRACK_REQUEST` | Initiate or change a peer tracking relationship |
 | 1043 | `TRACK_ACCEPT` | Accept a tracking request |

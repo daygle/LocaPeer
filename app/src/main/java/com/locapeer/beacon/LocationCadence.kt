@@ -174,3 +174,14 @@ internal fun firstFixMaxAgeMs(oldPriority: Int, oldPollMs: Long, newPriority: In
 /** One power policy for the location stream and one-shot arrival fixes. */
 internal fun accurateFixPriority(batterySaver: Boolean, lowBattery: Boolean, isSos: Boolean): Int =
     if ((batterySaver || lowBattery) && !isSos) Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY
+
+/** How often a moving phone takes a location that another app asked for (see [minUpdateIntervalMs]). */
+private const val SHARED_FIX_INTERVAL_MS = 5_000L
+
+/**
+ * The closest together that locations are taken. [pollMs] is what this app asks for. While another
+ * app, such as a navigation app, has the phone locate itself more often, those locations come at no
+ * cost to GPS and make the trail much finer ([useSharedFixes]). Half the poll otherwise.
+ */
+internal fun minUpdateIntervalMs(pollMs: Long, useSharedFixes: Boolean): Long =
+    if (useSharedFixes) minOf(pollMs / 2, SHARED_FIX_INTERVAL_MS) else pollMs / 2
