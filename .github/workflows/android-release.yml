@@ -73,11 +73,18 @@ jobs:
             echo "::error::$VERSION is not MAJOR.MINOR.PATCH with minor and patch 0-999."
             exit 1
           fi
+          # They are written with the changes they describe, so nobody has to recall them here.
+          NOTES="play-store/en-AU/release-notes/$VERSION.txt"
+          if [ "$PUBLISH" = "true" ] && ! grep -q '[^[:space:]]' "$NOTES" 2>/dev/null; then
+            echo "::error::$NOTES is missing or empty. Add the release notes for $VERSION to main first."
+            exit 1
+          fi
           echo "Version $VERSION, publish: $PUBLISH"
           {
             echo "VERSION=$VERSION"
             echo "TAG=v$VERSION"
             echo "PUBLISH=$PUBLISH"
+            echo "NOTES=$NOTES"
             echo "AAB_NAME=LocaPeer-$VERSION.aab"
           } >> "$GITHUB_ENV"
 
@@ -212,5 +219,8 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$AAB" --clobber
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes "$AAB"
+            # The notes come first, then GitHub's list of pull requests. Markdown has no "•" bullet.
+            sed 's/^• /* /' "$NOTES" > "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" \
+              --notes-file "$RUNNER_TEMP/notes.md" --generate-notes "$AAB"
           fi

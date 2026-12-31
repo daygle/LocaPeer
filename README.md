@@ -244,6 +244,9 @@ Release -> Run workflow** and press the button. It takes the next patch version 
 (1.1.106 -> 1.1.107), and creates the tag and the GitHub Release once the bundle is built, so a failed
 run leaves nothing behind. Untick *Publish the release* to only build the bundle.
 
+A release needs its notes in `play-store/en-AU/release-notes/<version>.txt` on `main` and stops at the
+start without them (see `play-store/README.md`). They go at the top of the GitHub Release.
+
 To choose the version yourself, push a tag instead:
 
 ```bash
